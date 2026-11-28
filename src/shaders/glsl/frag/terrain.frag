@@ -36,9 +36,10 @@ uniform int u_caveCount;
 uniform vec4 u_caveA[MAX_CAVE_SHAPES];     // one end of a capsule: x, y, z, radius
 uniform vec4 u_caveB[MAX_CAVE_SHAPES];     // the other end
 uniform float u_caveGroup[MAX_CAVE_SHAPES]; // the cave it belongs to
-uniform vec2 u_caveNoise[MAX_CAVE_SHAPES];  // its cave's mouth bumps: how far (m), seed
+uniform vec2 u_caveNoise[MAX_CAVE_SHAPES];  // its cave's mouth bumps: how far (m), its seed
 uniform vec4 u_caveFrame;                    // world to terrain space: the terrain's position, 1 / its scale
-#define CAVE_MOUTH_SCALE 3.2
+#define CAVE_MOUTH_SCALE 3.6
+#define CAVE_SQUASH 1.35
 
 // The same value noise as noise3 in terrain-cave.ts (integer hash, smooth steps).
 float caveHash(int i, int j, int k, uint seed) {
@@ -67,7 +68,9 @@ float caveCapsule(vec3 p, vec4 a, vec4 b) {
     float len2 = dot(d, d);
     float t = len2 > 0.0 ? clamp(dot(q, d) / len2, 0.0, 1.0) : 0.0;
     float r = mix(a.w, b.w, t);
-    return max(length(q - d * t) - r, a.y + d.y * t - CAVE_FLOOR * r - p.y);
+    vec3 across = q - d * t;
+    across.y *= CAVE_SQUASH;
+    return max(length(across) - r, a.y + d.y * t - CAVE_FLOOR * r - p.y);
 }
 
 float caveSmoothMin(float a, float b, float k) {
@@ -79,7 +82,9 @@ float caveSmoothMin(float a, float b, float k) {
 // A cave's distance with its mouth bumps.
 float caveWithBumps(float d, vec3 p, vec2 bumps) {
     if (bumps.x <= 0.0) return d;
-    return d + caveNoise(p / CAVE_MOUTH_SCALE, uint(bumps.y)) * bumps.x;
+    uint seed = uint(bumps.y);
+    float n = caveNoise(p / CAVE_MOUTH_SCALE, seed + 13u) * 0.7 + caveNoise(p / (CAVE_MOUTH_SCALE * 0.4), seed + 29u) * 0.3;
+    return d + n * bumps.x;
 }
 
 bool inCaveAir(vec3 p) {

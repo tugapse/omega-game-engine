@@ -50,6 +50,12 @@ export const CAVE_BLEND = 0.35;
  * (1 a round bottom): something to walk on. Keep in step with terrain.frag.
  */
 export const CAVE_FLOOR = 0.6;
+/**
+ * Tunnels are this much wider than they are tall (an arch on a flat floor,
+ * not a pipe): heights across a tunnel count this many times. Keep in step
+ * with terrain.frag.
+ */
+export const CAVE_SQUASH = 1.35;
 /** The bumps of rough walls come in fully this far below the ground (m), from nothing at half a metre. */
 const ROUGH_FADE: [number, number] = [0.5, 3];
 /** The cave's mesh follows the ground this far below it, so the ground drawn over it hides it. */
@@ -91,14 +97,15 @@ export function boxesMeetXZ(a: CaveBox, b: CaveBox): boolean {
 
 /**
  * Distance from a point to a capsule from node a to node b, its radius going
- * from a's to b's, its floor cut flat CAVE_FLOOR of the radius below the axis.
+ * from a's to b's, lower than wide (CAVE_SQUASH), its floor cut flat
+ * CAVE_FLOOR of the radius below the axis.
  */
 function capsule(a: CaveNode, b: CaveNode, x: number, y: number, z: number): number {
   const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
   const px = x - a.x, py = y - a.y, pz = z - a.z;
   const len2 = dx * dx + dy * dy + dz * dz;
   const t = len2 > 0 ? Math.min(Math.max((px * dx + py * dy + pz * dz) / len2, 0), 1) : 0;
-  const qx = px - dx * t, qy = py - dy * t, qz = pz - dz * t;
+  const qx = px - dx * t, qy = (py - dy * t) * CAVE_SQUASH, qz = pz - dz * t;
   const r = a.r + (b.r - a.r) * t;
   return Math.max(Math.sqrt(qx * qx + qy * qy + qz * qz) - r, a.y + dy * t - CAVE_FLOOR * r - y);
 }
@@ -148,7 +155,7 @@ export function caveDistance(cave: TerrainCave, x: number, y: number, z: number,
   });
   // The mouth's bumps: everywhere, the same in the ground's shader (terrain.frag), so mouths are not round.
   const mouth = mouthRoughness(cave);
-  if (mouth > 0 && d < mouth + roughness(cave) + 0.5) d += noise3(x / MOUTH_SCALE, y / MOUTH_SCALE, z / MOUTH_SCALE, (cave.seed ?? 1) + 13) * mouth;
+  if (mouth > 0 && d < mouth + roughness(cave) + 0.5) d += mouthNoise(x, y, z, cave.seed ?? 1) * mouth;
   const amp = roughness(cave);
   if (amp > 0 && depth > ROUGH_FADE[0] && d < amp + 0.5) {
     const t = Math.min((depth - ROUGH_FADE[0]) / (ROUGH_FADE[1] - ROUGH_FADE[0]), 1);
@@ -161,16 +168,23 @@ export function caveDistance(cave: TerrainCave, x: number, y: number, z: number,
 }
 
 /** The size of the mouth's bumps (m), and how far they move it at most, as a share of the narrowest radius. */
-export const MOUTH_SCALE = 3.2;
-const MOUTH_SHARE = 0.3;
+export const MOUTH_SCALE = 3.6;
+/** How far the mouth's bumps move it at most, as a share of the narrowest radius: this much at the least roughness, up to MOUTH_SHARE[1] at 1. */
+const MOUTH_SHARE: [number, number] = [0.3, 0.65];
 
-/** How far a cave's mouth bumps move it at most (m): with its roughness. */
+/** The mouth's bumps, -1 to 1: big lumps and smaller ones on them. The same in terrain.frag (caveBumps). */
+function mouthNoise(x: number, y: number, z: number, seed: number): number {
+  return noise3(x / MOUTH_SCALE, y / MOUTH_SCALE, z / MOUTH_SCALE, seed + 13) * 0.7
+    + noise3(x / (MOUTH_SCALE * 0.4), y / (MOUTH_SCALE * 0.4), z / (MOUTH_SCALE * 0.4), seed + 29) * 0.3;
+}
+
+/** How far a cave's mouth bumps move it at most (m): none when smooth, then more the rougher. */
 export function mouthRoughness(cave: TerrainCave): number {
   const rough = cave.rough ?? 0;
   if (rough <= 0 || !cave.nodes.length) return 0;
   let narrow = Infinity;
   for (const n of cave.nodes) narrow = Math.min(narrow, n.r);
-  return Math.min(rough, 1) * MOUTH_SHARE * narrow;
+  return (MOUTH_SHARE[0] + (MOUTH_SHARE[1] - MOUTH_SHARE[0]) * Math.min(rough, 1)) * narrow;
 }
 
 /** The most a cave's rough walls move below the ground (m). */
@@ -413,7 +427,7 @@ export function caveShapes(caves: TerrainCave[], box: CaveBox, max = MAX_CAVE_SH
   };
   caves.forEach((cave, g) => {
     if (!boxesMeetXZ(caveBounds(cave), box)) return;
-    mouth = [mouthRoughness(cave), (cave.seed ?? 1) + 13];
+    mouth = [mouthRoughness(cave), cave.seed ?? 1];
     const linked = new Uint8Array(cave.nodes.length);
     for (const [i, j] of cave.edges) {
       if (!cave.nodes[i] || !cave.nodes[j]) continue;

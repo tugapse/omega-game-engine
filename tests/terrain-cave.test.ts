@@ -15,12 +15,15 @@ describe('a cave', () => {
     // The floor is flat 0.6 of the radius below the axis: nearer than the walls there.
     expect(caveDistance(cave, 0, 0, 0)).toBeCloseTo(-1.2, 5);
     expect(caveDistance(cave, 5, 0, 0)).toBeCloseTo(-0.9, 5);
-    expect(caveDistance(cave, 5, 0.5, 0)).toBeCloseTo(-1, 5);
+    expect(caveDistance(cave, 5, 0.5, 0)).toBeCloseTo(0.5 * 1.35 - 1.5, 5); // heights count 1.35 times
+    // An arch: wider than tall. 1.4 m to the side is inside, 1.4 m up is out.
+    expect(caveDistance(cave, 5, 0, 1.4)).toBeLessThan(0);
+    expect(caveDistance(cave, 5, 1.4, 0)).toBeGreaterThan(0);
     expect(caveDistance(cave, 5, -1, 0)).toBeGreaterThan(0); // below the floor
     expect(caveDistance(cave, 5, 3, 0)).toBeGreaterThan(0);
     expect(caveDistance(cave, 0, 0, -3)).toBeCloseTo(1, 1);
     // A lone node is a sphere.
-    expect(caveDistance({ nodes: [{ x: 0, y: 0, z: 0, r: 3 }], edges: [] }, 0, 4, 0)).toBeCloseTo(1, 5);
+    expect(caveDistance({ nodes: [{ x: 0, y: 0, z: 0, r: 3 }], edges: [] }, 4, 0, 0)).toBeCloseTo(1, 5);
     expect(caveBounds(cave)).toEqual([-2, -2, -2, 11, 2, 2]);
   });
 
@@ -33,21 +36,22 @@ describe('a cave', () => {
         const y = -10 + Math.sin(a) * 4, z = Math.cos(a) * 4;
         const diff = caveDistance(rough, x, y, z, 10) - caveDistance(smooth, x, y, z, 10);
         most = Math.max(most, Math.abs(diff));
-        expect(Math.abs(diff)).toBeLessThanOrEqual(2.4 + 1e-6); // walls 0.3 r, mouth 0.3 r
+        expect(Math.abs(diff)).toBeLessThanOrEqual(3.8 + 1e-6); // walls 0.3 r, mouth 0.65 r
       }
     }
     expect(most).toBeGreaterThan(0.3);
     // Near the ground only the mouth's bumps (which the shader repeats) are left.
-    expect(mouthRoughness(rough)).toBeCloseTo(1.2, 6);
+    expect(mouthRoughness(rough)).toBeCloseTo(2.6, 6);
+    expect(mouthRoughness({ ...smooth, rough: 0.01 })).toBeCloseTo(4 * (0.3 + 0.35 * 0.01), 6);
     let mouthMost = 0;
     for (let x = 0; x <= 30; x += 0.9) {
       const diff = caveDistance(rough, x, -7, 1, 0.3) - caveDistance(smooth, x, -7, 1, 0.3);
-      expect(Math.abs(diff)).toBeLessThanOrEqual(1.2 + 1e-6);
+      expect(Math.abs(diff)).toBeLessThanOrEqual(2.6 + 1e-6);
       mouthMost = Math.max(mouthMost, Math.abs(diff));
     }
     expect(mouthMost).toBeGreaterThan(0.1);
     expect(mouthRoughness(smooth)).toBe(0);
-    expect(caveBounds(rough)[0]).toBeCloseTo(-6.4, 5);
+    expect(caveBounds(rough)[0]).toBeCloseTo(-7.8, 5);
   });
 
   it('as a pit, opens above the highest ground and ends depth below it', () => {
