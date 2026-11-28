@@ -9,6 +9,7 @@
 ### Fixed
 
 - Saving physics with a scene: a collider keeps its `shape` and `offset`, which are lists that the automatic saving left out, and both behaviours keep `active` and `uuid`.
+- `PhysicsWorld.destroy()` can be called twice: a scene destroyed again no longer frees the backend world twice (Rapier threw).
 - Physics behaviours in a scene that is being edited (not running) no longer warn that there is no `PhysicsWorld`. They join one when the scene runs.
 
 ## 6.4.0 (2026-11-28)
