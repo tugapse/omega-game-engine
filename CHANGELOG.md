@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `RigidBodyBehaviour` and `ColliderBehaviour` are registered (`Behaviours/Physics`), so editors can add them and scenes load them.
+
+### Fixed
+
+- Saving physics with a scene: a collider keeps its `shape` and `offset`, which are lists that the automatic saving left out, and both behaviours keep `active` and `uuid`.
+- Physics behaviours in a scene that is being edited (not running) no longer warn that there is no `PhysicsWorld`. They join one when the scene runs.
+
 ## 6.4.0 (2026-11-28)
 
 ### Fixed
