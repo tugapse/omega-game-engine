@@ -45,7 +45,8 @@ export class RigidBodyBehaviour extends EntityBehaviour {
 
   override initialize(): boolean {
     this.world ??= PhysicsWorld.main;
-    if (!this.world) console.warn('RigidBodyBehaviour: no PhysicsWorld; create one before adding bodies.');
+    // A scene being edited (not running, or not yet joined) has no world yet: it joins one when it runs.
+    if (!this.world && this.parent?.scene?.isRunning) console.warn('RigidBodyBehaviour: no PhysicsWorld; create one before adding bodies.');
     this.world?._addBody(this);
     return super.initialize();
   }
@@ -128,7 +129,7 @@ export class RigidBodyBehaviour extends EntityBehaviour {
   }
 
   override toJsonObject(): JsonSerializedData {
-    return this.serializeAutomatically();
+    return { ...super.toJsonObject(), ...this.serializeAutomatically() };
   }
 
   override fromJson(jsonObject: JsonSerializedData): void {

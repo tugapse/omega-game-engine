@@ -227,3 +227,64 @@ describe('heightfield', () => {
     }
   });
 });
+
+describe('physics in a saved scene', () => {
+  it('registers the body and the collider for editors and scene loading', async () => {
+    world = new PhysicsWorld(backend);
+    const { DependencyManager, ObjectInstanciator } = await import('../src');
+    new DependencyManager().registerDependencies();
+    const c = ObjectInstanciator.instanciateObjectFromJsonData<ColliderBehaviour>('ColliderBehaviour');
+    const b = ObjectInstanciator.instanciateObjectFromJsonData<RigidBodyBehaviour>('RigidBodyBehaviour');
+    expect(c).toBeInstanceOf(ColliderBehaviour);
+    expect(b).toBeInstanceOf(RigidBodyBehaviour);
+    const names = ObjectInstanciator.getMetadata().map((m) => m.name);
+    expect(names).toContain('ColliderBehaviour');
+    expect(names).toContain('RigidBodyBehaviour');
+  });
+
+  it('keeps a collider\'s shape and offset and a body\'s numbers', () => {
+    world = new PhysicsWorld(backend);
+    const c = collider({ type: 'capsule', halfHeight: 0.7, radius: 0.3 }, { friction: 0.2, restitution: 0.6, sensor: true });
+    c.offset = [0, 1, 0];
+    const c2 = new ColliderBehaviour();
+    c2.fromJson(JSON.parse(JSON.stringify(c.toJsonObject())));
+    expect(c2.shape).toEqual({ type: 'capsule', halfHeight: 0.7, radius: 0.3 });
+    expect(c2.offset).toEqual([0, 1, 0]);
+    expect([c2.friction, c2.restitution, c2.sensor]).toEqual([0.2, 0.6, true]);
+    const box = collider({ type: 'box', halfExtents: [1, 2, 3] });
+    const box2 = new ColliderBehaviour();
+    box2.fromJson(JSON.parse(JSON.stringify(box.toJsonObject())));
+    expect(box2.shape).toEqual({ type: 'box', halfExtents: [1, 2, 3] });
+
+    const rb = body(RigidBodyType.Kinematic, { mass: 3, ccd: true, gravityScale: 0.5 });
+    const rb2 = new RigidBodyBehaviour();
+    rb2.fromJson(JSON.parse(JSON.stringify(rb.toJsonObject())));
+    expect([rb2.bodyType, rb2.mass, rb2.ccd, rb2.gravityScale]).toEqual([RigidBodyType.Kinematic, 3, true, 0.5]);
+    expect(rb2.created).toBe(false);
+  });
+
+  it('can be destroyed twice (a scene destroyed again)', () => {
+    world = new PhysicsWorld(backend);
+    world.destroy();
+    expect(() => world.destroy()).not.toThrow();
+    expect(PhysicsWorld.main).toBeNull();
+  });
+
+  it('joins the world when its scene starts running, not while it is edited', async () => {
+    const { Scene } = await import('../src');
+    const scene = new Scene();
+    scene.isRunning = false;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const rb = body();
+    const e = entity([0, 3, 0], rb, collider({ type: 'sphere', radius: 0.5 }));
+    scene.addEntity(e);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+    world = new PhysicsWorld(backend);
+    scene.addBehaviour(world);
+    scene.isRunning = true;
+    scene.initialize();
+    world.stepOnce();
+    expect(rb.created).toBe(true);
+  });
+});

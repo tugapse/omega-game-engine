@@ -1,4 +1,6 @@
 import { TerrainBehaviour } from '../terrain/terrain-behaviour';
+import { ColliderBehaviour } from '../physics/collider-behaviour';
+import { RigidBodyBehaviour } from '../physics/rigid-body-behaviour';
 import { TerrainVegetationBehaviour } from '../terrain/terrain-vegetation';
 import { TerrainGrassBehaviour } from '../terrain/terrain-grass';
 import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mesh-renderer-behaviour';
@@ -284,6 +286,18 @@ export class DependencyManager {
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Terrain',
       description: 'Grass swaying in the wind near the camera, where the grass layers cover the terrain beside it.',
+    });
+    ObjectInstanciator.addDependency('RigidBodyBehaviour', RigidBodyBehaviour.instanciate, {
+      name: 'RigidBodyBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Physics',
+      description: 'Makes the entity a physics body (dynamic, kinematic or fixed) moved by PhysicsWorld.main; its colliders give it its shape.',
+    });
+    ObjectInstanciator.addDependency('ColliderBehaviour', ColliderBehaviour.instanciate, {
+      name: 'ColliderBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Physics',
+      description: 'A collision shape (box, sphere, capsule, cylinder) for the body on this entity or above it; without a body, a fixed collider.',
     });
     ObjectInstanciator.addDependency('Animator', Animator.instanciate, {
       name: 'Animator',
