@@ -24,6 +24,7 @@
   - The holes, the mesh and the trimesh collider are made again only when a cave or the ground over it changes (`groundChecksum`), never per frame.
   - Drawing: the mesh uses `TerrainShader` with `cave` (the `CAVE` define): the terrain's rules near the mouth, rock walls and an earth floor deeper (`caveLayers`), darker with depth (`caveDarkDepth`, `caveDarkness`).
   - Chunk shaders get the caves near them (`caveShapes`, up to `MAX_CAVE_SHAPES`) and cut their air out of edge cells per pixel, so the mouth is round.
+- `terrain-cave-draft.ts`: a cave editor's draft, shared by any editor. Nodes are kept as world x, z plus a depth below the ground. It provides `emptyCaveDraft`, `addCaveNode`, `removeCaveNode`, `setCaveNodeKind`, `linkCaveDraft`, `draftToCave` and `caveToDraft`. `cavePathBetween` makes tunnels follow the ground with `CAVE_MIN_COVER` of rock and wind, and editing a cave again folds those path nodes back.
 - `TerrainHistory.saveValue` (`HistoryValue`): a stroke can also undo values outside the chunks.
 - `TerrainChunkData.isOpen`: holes are open (1) or edges (2). The mesh leaves out only open cells; the collider leaves out both (a cave's mesh carries the ground at its rim), and plants avoid both.
 - `TerrainBehaviour.heightAt(x, z, throughHoles)` returns undefined over a hole unless `throughHoles` is set. `raycast(..., overHoles)` goes down through holes unless `overHoles` is set.
