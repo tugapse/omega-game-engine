@@ -17,7 +17,8 @@
   - From that one shape come the holes (`caveHoles`: open cells, 1, and edge cells, 2) and the cave's mesh (`caveMesh`, surface nets clipped by the ground, with normals facing the air).
   - `TerrainBehaviour.caves`, `addCave`/`removeCave` (undone), `addPit`, `addTunnel` (between two points, each at its own height), `extendCave`/`caveEndAt` (carry a tunnel on from a node), `caveAt`, `saveCaves`/`loadCaves` (also kept in the scene JSON) and `refreshCaves`.
   - `applyCave(next, replaces)` puts an edited or joined cave in place of others as one undo step. `CaveNode.kind` (`entrance`, `tunnel`, `chamber`, or `path` for editor bend points) is kept and saved but does not change the shape.
-  - Rough caves also have bumps at their mouths (`mouthRoughness`, `MOUTH_SCALE`). The bumps use the same integer-hash noise in `caveDistance` and in terrain.frag, so the holes and the shader's cut agree. The shader's cut is evaluated in terrain space (`TerrainShader.terrainMatrix`).
+  - Tunnels are an arch on a flat floor, wider than tall (`CAVE_SQUASH` 1.35, also in terrain.frag).
+  - Rough caves also have bumps at their mouths (`mouthRoughness`, `MOUTH_SCALE`), at two scales, moving the mouth by 0.3 to 0.65 of the narrowest radius. The bumps use the same integer-hash noise in `caveDistance` and in terrain.frag, so the holes and the shader's cut agree. The shader's cut is evaluated in terrain space (`TerrainShader.terrainMatrix`).
   - In caves, `caveDarkness` (now 0.9) dims only the sky's light (ambient and directional). Point and spot lights carried in, such as a lantern, light the walls in full.
   - Tunnels have a flat floor (`CAVE_FLOOR`, also in the shader). `TerrainCave.rough`/`seed` add bumps to the walls; the bumps fade out near the ground, so the mouth stays exact.
   - The holes, the mesh and the trimesh collider are made again only when a cave or the ground over it changes (`groundChecksum`), never per frame.
