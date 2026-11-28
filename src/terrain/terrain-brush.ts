@@ -201,14 +201,30 @@ interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array]; 
 export type StrokeKind = 'heights' | 'splat' | 'holes';
 
 /**
+ * Something outside the chunks a stroke can change and undo (such as the
+ * terrain's caves): `get` returns a copy of it as it is, `set` puts a copy
+ * back.
+ */
+export interface HistoryValue<T = unknown> {
+  get(): T;
+  set(value: T): void;
+}
+
+interface Step {
+  chunks: Map<TerrainChunkData, ChunkCopy>;
+  values: Map<HistoryValue, unknown>;
+}
+
+/**
  * Undo and redo of whole strokes. `begin` before a stroke, `save(chunk)`
- * before each chunk's first change in it (cheap to call every step), `end`
- * after. Keeps the last `limit` strokes.
+ * before each chunk's first change in it (cheap to call every step), and
+ * `saveValue` before changing anything else it should undo; `end` after.
+ * Keeps the last `limit` strokes.
  */
 export class TerrainHistory {
-  private undoStack: Map<TerrainChunkData, ChunkCopy>[] = [];
-  private redoStack: Map<TerrainChunkData, ChunkCopy>[] = [];
-  private open: Map<TerrainChunkData, ChunkCopy> | null = null;
+  private undoStack: Step[] = [];
+  private redoStack: Step[] = [];
+  private open: Step | null = null;
   private kind: StrokeKind = 'heights';
 
   constructor(public limit = 24) {}
@@ -219,14 +235,20 @@ export class TerrainHistory {
   get canRedo(): boolean { return this.redoStack.length > 0; }
 
   begin(kind: StrokeKind): void {
-    this.open = new Map();
+    this.open = { chunks: new Map(), values: new Map() };
     this.kind = kind;
   }
 
   /** Keeps a copy of a chunk as it is, the first time the stroke touches it. */
   save(chunk: TerrainChunkData): void {
-    if (!this.open || this.open.has(chunk)) return;
-    this.open.set(chunk, copyOf(chunk, this.kind));
+    if (!this.open || this.open.chunks.has(chunk)) return;
+    this.open.chunks.set(chunk, copyOf(chunk, this.kind));
+  }
+
+  /** Keeps a copy of a value as it is, the first time the stroke changes it. */
+  saveValue(value: HistoryValue): void {
+    if (!this.open || this.open.values.has(value)) return;
+    this.open.values.set(value, value.get());
   }
 
   /** Saves every chunk overlapping a terrain-space circle (call before the step). */
@@ -241,7 +263,7 @@ export class TerrainHistory {
   }
 
   end(): void {
-    if (this.open && this.open.size) {
+    if (this.open && (this.open.chunks.size || this.open.values.size)) {
       this.undoStack.push(this.open);
       if (this.undoStack.length > this.limit) this.undoStack.shift();
       this.redoStack = [];
@@ -255,12 +277,12 @@ export class TerrainHistory {
 
   clear(): void { this.undoStack = []; this.redoStack = []; this.open = null; }
 
-  private swap(from: Map<TerrainChunkData, ChunkCopy>[], to: Map<TerrainChunkData, ChunkCopy>[], grid?: TerrainGrid): boolean {
+  private swap(from: Step[], to: Step[], grid?: TerrainGrid): boolean {
     const step = from.pop();
     if (!step) return false;
-    const back = new Map<TerrainChunkData, ChunkCopy>();
-    for (const [c, copy] of step) {
-      back.set(c, {
+    const back: Step = { chunks: new Map(), values: new Map() };
+    for (const [c, copy] of step.chunks) {
+      back.chunks.set(c, {
         heights: copy.heights ? c.heights.slice() : undefined,
         splat: copy.splat ? [c.splat[0].slice(), c.splat[1].slice()] : undefined,
         holes: copy.holes ? { mask: c.holes?.slice() ?? null } : undefined,
@@ -273,6 +295,10 @@ export class TerrainHistory {
         if (grid) touchAround(grid, { i0: c.cx * n, j0: c.cz * n, i1: c.cx * n + n, j1: c.cz * n + n });
       }
       if (copy.splat) { c.splat[0].set(copy.splat[0]); c.splat[1].set(copy.splat[1]); c.splatVersion++; }
+    }
+    for (const [value, copy] of step.values) {
+      back.values.set(value, value.get());
+      value.set(copy);
     }
     to.push(back);
     return true;

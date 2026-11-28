@@ -25,6 +25,55 @@ uniform float u_heightBlend;              // depth of the blend by texture heigh
 uniform float u_terrainBaseY;             // world height of the terrain's origin
 uniform float u_macroVariation;           // large-scale brightness variation (0 to 1)
 uniform vec4 u_brush;                     // the editing brush: world x, z, radius, shown (1/0)
+#ifndef CAVE
+// The caves near this chunk (terrain/terrain-cave.ts, caveShapes), in world
+// space: the ground on the edge of a hole is cut where it is in their air, so
+// a cave's mouth is round, not the cells' steps. Keep in step with
+// caveDistance there.
+#define MAX_CAVE_SHAPES 16
+#define CAVE_BLEND 0.35
+uniform int u_caveCount;
+uniform vec4 u_caveA[MAX_CAVE_SHAPES];     // one end of a capsule: x, y, z, radius
+uniform vec4 u_caveB[MAX_CAVE_SHAPES];     // the other end
+uniform float u_caveGroup[MAX_CAVE_SHAPES]; // the cave it belongs to
+
+float caveCapsule(vec3 p, vec4 a, vec4 b) {
+    vec3 d = b.xyz - a.xyz, q = p - a.xyz;
+    float len2 = dot(d, d);
+    float t = len2 > 0.0 ? clamp(dot(q, d) / len2, 0.0, 1.0) : 0.0;
+    return length(q - d * t) - mix(a.w, b.w, t);
+}
+
+float caveSmoothMin(float a, float b, float k) {
+    if (k <= 0.0) return min(a, b);
+    float h = max(k - abs(a - b), 0.0) / k;
+    return min(a, b) - h * h * k * 0.25;
+}
+
+bool inCaveAir(vec3 p) {
+    float d = 1e9;
+    float group = -1.0;
+    for (int i = 0; i < MAX_CAVE_SHAPES; i++) {
+        if (i >= u_caveCount) break;
+        if (u_caveGroup[i] != group) {
+            if (d < 0.0) return true;
+            d = 1e9;
+            group = u_caveGroup[i];
+        }
+        d = caveSmoothMin(d, caveCapsule(p, u_caveA[i], u_caveB[i]), min(u_caveA[i].w, u_caveB[i].w) * CAVE_BLEND);
+    }
+    return d < 0.0;
+}
+#endif
+
+#ifdef CAVE
+// A cave's walls (terrain/terrain-cave.ts): v_uv.x is how far below the
+// ground a point is. Near the mouth the rules go on, so it meets the ground;
+// deeper the walls and roof are the wall layer and the floor the floor layer,
+// darker the deeper they are.
+uniform ivec2 u_caveLayers;               // wall layer, floor layer
+uniform vec2 u_caveDark;                  // depth (m) at which it is darkest, how dark (0 to 1)
+#endif
 
 in vec2 v_uv;
 in vec3 v_normal;
@@ -63,6 +112,9 @@ vec4 sampleLayer(highp sampler2DArray tex, int i, vec3 p, vec3 blend, bool tri) 
 }
 
 void main() {
+#ifndef CAVE
+    if (u_caveCount > 0 && inCaveAir(v_position)) discard;
+#endif
     vec3 geo = normalize(v_normal);
     float slope = degrees(acos(clamp(geo.y, 0.0, 1.0)));
     float height = v_position.y - u_terrainBaseY;
@@ -79,6 +131,14 @@ void main() {
         w[i] = c;
     }
 
+#ifdef CAVE
+    float under = smoothstep(0.5, 2.5, v_uv.x);
+    float floorCover = smoothstep(0.5, 0.8, geo.y + n * 0.3);
+    for (int i = 0; i < MAX_LAYERS; i++) w[i] *= 1.0 - under;
+    w[u_caveLayers.x] += under * (1.0 - floorCover);
+    w[u_caveLayers.y] += under * floorCover;
+#endif
+
     // 2. The painting on top: its weights sum to how much it covers.
     vec4 s0 = texture(u_splat0, v_uv);
     vec4 s1 = texture(u_splat1, v_uv);
@@ -88,6 +148,9 @@ void main() {
     // 3. Sample the layers that show, blended by their texture heights.
     bool tri = false;
 #ifdef TRIPLANAR
+    tri = geo.y < 0.7;
+#endif
+#ifdef CAVE
     tri = geo.y < 0.7;
 #endif
     vec3 tb = pow(abs(geo), vec3(4.0));
@@ -141,6 +204,9 @@ void main() {
     normal = normalize(mix(geo, normal, clamp(geo.y * 1.4, 0.0, 1.0)));
 
     vec3 lit = calculateLitColorWithNormal(color, normal, 0.04 * (1.0 - rough), rough, 1.0, vec3(0.0));
+#ifdef CAVE
+    lit *= 1.0 - u_caveDark.y * smoothstep(0.0, max(u_caveDark.x, 0.01), v_uv.x);
+#endif
 
     vec3 fogged = lit;
     if (u_fogEnabled == 1) {

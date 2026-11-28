@@ -13,8 +13,10 @@
 // what is drawn and what the physics collides with.
 //
 // A chunk can have holes: cells (i, j) — the square from vertex (i, j) to
-// (i+1, j+1) — where there is no ground, so a cave can open under them. Each
-// cell belongs to one chunk only, so holes need no copies across borders.
+// (i+1, j+1) — where there is no ground, so a cave can open under them. A
+// cell is open (1: no ground at all, not drawn) or on the edge of a hole (2:
+// partly air; drawn, and the shader cuts the caves' air out of it). Each cell
+// belongs to one chunk only, so holes need no copies across borders.
 import { vec3 } from 'gl-matrix';
 
 /** Settings shared by every chunk of a terrain. */
@@ -53,8 +55,9 @@ export class TerrainChunkData {
   /** Goes up on every change to the splat. */
   splatVersion = 0;
   /**
-   * The holes: one byte per cell (N², row by row along z), 1 where there is
-   * no ground. Null while the chunk has none (most chunks).
+   * The holes: one byte per cell (N², row by row along z): 0 ground, 1 open
+   * (no ground), 2 the edge of a hole (partly air). Null while the chunk has
+   * none (most chunks).
    */
   holes: Uint8Array | null = null;
   /**
@@ -87,14 +90,21 @@ export class TerrainChunkData {
     return this.heights[j * (n + 1) + i];
   }
 
-  /** Whether cell (i, j) is a hole (false outside the chunk). */
+  /** Whether cell (i, j) is open: no ground at all, not drawn and not collided with. */
+  isOpen(i: number, j: number): boolean {
+    const n = this.settings.resolution;
+    if (!this.holes || i < 0 || j < 0 || i >= n || j >= n) return false;
+    return this.holes[j * n + i] === 1;
+  }
+
+  /** Whether cell (i, j) is a hole or on a hole's edge (false outside the chunk). */
   isHole(i: number, j: number): boolean {
     const n = this.settings.resolution;
     if (!this.holes || i < 0 || j < 0 || i >= n || j >= n) return false;
     return this.holes[j * n + i] !== 0;
   }
 
-  /** Whether there is a hole at (u, v) metres from the chunk's corner. */
+  /** Whether there is a hole (or a hole's edge) at (u, v) metres from the chunk's corner. */
   holeAtLocal(u: number, v: number): boolean {
     if (!this.holes) return false;
     const n = this.settings.resolution;
@@ -104,7 +114,7 @@ export class TerrainChunkData {
   }
 
   /**
-   * Makes cell (i, j) a hole or ground again. Returns whether it changed. The
+   * Makes cell (i, j) open (a hole) or ground again. Returns whether it changed. The
    * versions go up only when something changed; the mask is dropped once the
    * last hole is filled.
    */
@@ -116,7 +126,7 @@ export class TerrainChunkData {
       this.holes = new Uint8Array(n * n);
     }
     const k = j * n + i;
-    if ((this.holes[k] !== 0) === hole) return false;
+    if (this.holes[k] === (hole ? 1 : 0)) return false;
     this.holes[k] = hole ? 1 : 0;
     if (!hole && !this.holes.some((v) => v)) this.holes = null;
     this.holeVersion++;
@@ -240,7 +250,7 @@ export class TerrainGrid {
     return [Math.floor(x / this.settings.size), Math.floor(z / this.settings.size)];
   }
 
-  /** Whether there is a hole at terrain-space (x, z) (false off the terrain). */
+  /** Whether there is a hole (or a hole's edge) at terrain-space (x, z) (false off the terrain). */
   holeAt(x: number, z: number): boolean {
     const [cx, cz] = this.cellAt(x, z);
     const c = this.get(cx, cz);

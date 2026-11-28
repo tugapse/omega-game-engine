@@ -12,6 +12,15 @@
   - Physics: a chunk with holes collides as a trimesh (`chunkCollisionMesh`), because Rapier heightfields cannot have holes.
   - Plants: `scatter`, `grassTile` and `layerWeightsAt` grow nothing in holes.
   - Saving: `SavedTerrainChunk.holes` stores one bit per cell (`packHoleBits` / `unpackHoleBits`).
+- Caves (`terrain-cave.ts`):
+  - A cave is a graph (`TerrainCave`): nodes with a radius, and edges that are capsules between nodes, joined with a smooth union (`caveDistance`). `pitCave` and `caveBounds` work on it.
+  - From that one shape come the holes (`caveHoles`: open cells, 1, and edge cells, 2) and the cave's mesh (`caveMesh`, surface nets clipped by the ground, with normals facing the air).
+  - `TerrainBehaviour.caves`, `addCave`/`removeCave` (undone), `addPit`, `addTunnel` (a level tunnel along a direction), `caveAt`, `saveCaves`/`loadCaves` (also kept in the scene JSON) and `refreshCaves`.
+  - The holes, the mesh and the trimesh collider are made again only when a cave or the ground over it changes (`groundChecksum`), never per frame.
+  - Drawing: the mesh uses `TerrainShader` with `cave` (the `CAVE` define): the terrain's rules near the mouth, rock walls and an earth floor deeper (`caveLayers`), darker with depth (`caveDarkDepth`, `caveDarkness`).
+  - Chunk shaders get the caves near them (`caveShapes`, up to `MAX_CAVE_SHAPES`) and cut their air out of edge cells per pixel, so the mouth is round.
+- `TerrainHistory.saveValue` (`HistoryValue`): a stroke can also undo values outside the chunks.
+- `TerrainChunkData.isOpen`: holes are open (1) or edges (2). The mesh and the collider leave out only open cells; plants avoid both kinds.
 - `TerrainBehaviour.heightAt(x, z, throughHoles)` returns undefined over a hole unless `throughHoles` is set. `raycast(..., overHoles)` goes down through holes unless `overHoles` is set.
 
 ## 6.3.0 (2026-11-28)

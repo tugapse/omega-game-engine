@@ -9,7 +9,10 @@ import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { PhysicsWorld } from '../physics/physics-world';
 import { Shader } from '../shaders/shader';
 import { decodeHeights, DEFAULT_TERRAIN_SETTINGS, encodeHeights, MAX_TERRAIN_LAYERS, TerrainChunkData, TerrainGrid, TerrainSettings } from './terrain-data';
-import { BrushSettings, clearSplat, cutHoles, fillSplat, paint, sculpt, SculptTool, StrokeKind, TerrainHistory, touchAround } from './terrain-brush';
+import { BrushSettings, clearSplat, cutHoles, fillSplat, HistoryValue, paint, sculpt, SculptTool, StrokeKind, TerrainHistory, touchAround } from './terrain-brush';
+import { boxesMeetXZ, CaveBox, caveBounds, caveHoles, caveMesh, caveShapes, groundChecksum, pitCave, TerrainCave } from './terrain-cave';
+import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
+import { Mesh, MeshData } from '../core/mesh';
 import { chunkCollisionMesh } from './terrain-mesh';
 import { TerrainChunkRenderer } from './terrain-chunk-renderer';
 import { erode, EROSION } from './terrain-erosion';
@@ -57,15 +60,35 @@ export class TerrainBehaviour extends EntityBehaviour {
   /** Undo and redo of brush strokes. */
   public readonly history = new TerrainHistory();
 
+  /**
+   * The caves under the ground (terrain space). Change them with addCave and
+   * removeCave (undone like strokes), or replace the list and the terrain
+   * follows on its next update. Each cave cuts its holes and gets a mesh and
+   * a collider, made again only when it or the ground over it changes. The
+   * holes of a chunk a cave touches are the caves' own: holes cut by hand
+   * there are replaced.
+   */
+  public caves: TerrainCave[] = [];
+  /**
+   * The grid a cave's mesh is made on (m): finer is smoother and slower. A
+   * wide cave uses a coarser one, at least a 24th of its widest radius.
+   */
+  public caveSpacing = 0.5;
+
   private readonly chunkEntities = new Map<string, SceneEntity>();
   private readonly colliderVersions = new Map<SceneEntity, number>();
+  private readonly caveStates = new Map<TerrainCave, { entity: SceneEntity | null; shape: string; versions: string; ground: number; box: CaveBox }>();
+  private readonly cavesValue: HistoryValue<TerrainCave[]> = {
+    get: () => cloneCaves(this.caves),
+    set: (v) => { this.caves = v; },
+  };
   private pending: SavedTerrainChunk[] | null = null;
 
   constructor(public gl: WebGL2RenderingContext, settings: TerrainSettings = { ...DEFAULT_TERRAIN_SETTINGS }) {
     super();
     this.grid = new TerrainGrid(settings);
     this.material = new TerrainMaterial();
-    this._serializationIgnoreKeys.push('gl', 'grid', 'material', 'chunkEntities', 'pending', 'history', 'colliderVersions', 'scratchNormal', 'scratchWorld', 'scratchWeights');
+    this._serializationIgnoreKeys.push('gl', 'grid', 'material', 'chunkEntities', 'pending', 'history', 'colliderVersions', 'caves', 'caveStates', 'cavesValue', 'scratchNormal', 'scratchWorld', 'scratchWeights');
   }
 
   get settings(): TerrainSettings {
@@ -83,7 +106,221 @@ export class TerrainBehaviour extends EntityBehaviour {
   override update(elapsed: number): void {
     super.update(elapsed);
     this.sync();
+    this.refreshCaves();
     this.refreshColliders();
+  }
+
+  // ---- Caves ----
+
+  /** Adds a cave (one undo step, or within the stroke already open). */
+  addCave(cave: TerrainCave): void {
+    this.changeCaves((list) => [...list, cave]);
+  }
+
+  /**
+   * Digs a pit at a world point: a shaft `radius` wide (world) down to a
+   * bowl `depth` m below the ground there, open on every side of a slope.
+   * One undo step (or within the stroke already open). Returns the cave.
+   */
+  addPit(point: vec3, radius: number, depth: number): TerrainCave {
+    const local = this.toLocal(point);
+    const scale = this.transform.worldScale?.[0] || 1;
+    const r = radius / scale, d = depth / (this.transform.worldScale?.[1] || 1);
+    const ground = this.grid.heightAt(local[0], local[2]) ?? local[1];
+    let top = ground;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      top = Math.max(top, this.grid.heightAt(local[0] + Math.cos(a) * r, local[2] + Math.sin(a) * r) ?? top);
+    }
+    const cave = pitCave(local[0], local[2], r, d, ground, top);
+    this.addCave(cave);
+    return cave;
+  }
+
+  /**
+   * Digs a level tunnel at a world point: a cylinder `radius` wide (world)
+   * running `length` m along `direction` (made level), its axis at the
+   * point's height, starting a radius behind it so its mouth opens cleanly.
+   * Into a slope it is a tunnel; on flat ground, a trench until the ground
+   * rises over it. One undo step (or within the stroke already open).
+   */
+  addTunnel(point: vec3, direction: vec3, radius: number, length: number): TerrainCave {
+    const local = this.toLocal(point);
+    const scale = this.transform.worldScale?.[0] || 1;
+    const r = Math.max(radius / scale, 0.5), len = length / scale;
+    let dx = direction[0], dz = direction[2];
+    const flat = Math.hypot(dx, dz) || 1;
+    dx /= flat; dz /= flat;
+    const cave: TerrainCave = {
+      nodes: [
+        { x: local[0] - dx * r, y: local[1], z: local[2] - dz * r, r },
+        { x: local[0] + dx * len, y: local[1], z: local[2] + dz * len, r },
+      ],
+      edges: [[0, 1]],
+    };
+    this.addCave(cave);
+    return cave;
+  }
+
+  /** Removes a cave (one undo step, or within the stroke already open). */
+  removeCave(cave: TerrainCave): void {
+    this.changeCaves((list) => list.filter((c) => c !== cave));
+  }
+
+  /**
+   * The cave under world (x, z) (its shapes seen from above, within their
+   * radius), the nearest if several; undefined if none.
+   */
+  caveAt(x: number, z: number): TerrainCave | undefined {
+    const local = this.toLocal(vec3.fromValues(x, this.transform.modelMatrix[13], z));
+    const px = local[0], pz = local[2];
+    let best: TerrainCave | undefined, bestD = Infinity;
+    const consider = (cave: TerrainCave, a: { x: number; z: number; r: number }, b: { x: number; z: number; r: number }) => {
+      const dx = b.x - a.x, dz = b.z - a.z, len2 = dx * dx + dz * dz;
+      const t = len2 > 0 ? Math.min(Math.max(((px - a.x) * dx + (pz - a.z) * dz) / len2, 0), 1) : 0;
+      const d = Math.hypot(px - a.x - dx * t, pz - a.z - dz * t);
+      if (d <= a.r + (b.r - a.r) * t && d < bestD) { best = cave; bestD = d; }
+    };
+    for (const cave of this.caves) {
+      for (const [i, j] of cave.edges) if (cave.nodes[i] && cave.nodes[j]) consider(cave, cave.nodes[i], cave.nodes[j]);
+      for (const n of cave.nodes) consider(cave, n, n);
+    }
+    return best;
+  }
+
+  private changeCaves(change: (list: TerrainCave[]) => TerrainCave[]): void {
+    const open = this.history.isOpen;
+    if (!open) this.history.begin('holes');
+    this.history.saveValue(this.cavesValue);
+    this.caves = change(this.caves);
+    if (!open) this.history.end();
+  }
+
+  /**
+   * Makes again what changed since the last time: the holes and the mesh of
+   * each cave that is new, changed or has new ground over it, and the holes
+   * where a cave was removed. Not during a stroke (once it ends). Called
+   * every update; cheap when nothing changed.
+   */
+  refreshCaves(force = false): void {
+    if (this.history.isOpen && !force) return;
+    const scene = this.parent?.scene;
+    const regions: CaveBox[] = [];
+    const dirty: TerrainCave[] = [];
+    for (const [cave, st] of [...this.caveStates]) {
+      if (this.caves.includes(cave)) continue;
+      regions.push(st.box);
+      this.dropCaveEntity(st.entity);
+      this.caveStates.delete(cave);
+    }
+    const size = this.settings.size;
+    for (const cave of this.caves) {
+      const box = caveBounds(cave);
+      const shape = JSON.stringify(cave);
+      // The ground over it: its chunks' versions first, the heights only when those moved.
+      const versions = this.grid.all()
+        .filter((c) => boxesMeetXZ(box, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))
+        .map((c) => `${c.cx},${c.cz}:${c.heightVersion}`).join(' ');
+      const st = this.caveStates.get(cave);
+      if (st && !force && st.shape === shape && st.versions === versions && (st.entity || !scene)) continue;
+      const ground = groundChecksum(this.grid, box);
+      if (st && !force && st.shape === shape && st.ground === ground && (st.entity || !scene)) { st.versions = versions; continue; }
+      regions.push(box);
+      if (st) regions.push(st.box);
+      dirty.push(cave);
+      this.caveStates.set(cave, { entity: st?.entity ?? null, shape, versions, ground, box });
+    }
+    if (!regions.length) return;
+    // The holes first: the meshes fill what the holes leave around the walls.
+    for (const c of this.grid.all()) {
+      if (!regions.some((r) => boxesMeetXZ(r, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))) continue;
+      const mask = caveHoles(this.grid, c.cx, c.cz, this.caves);
+      if (!sameMask(mask, c.holes)) c.setHoles(mask);
+    }
+    this.applyCaveShapes();
+    for (const cave of dirty) {
+      const st = this.caveStates.get(cave)!;
+      this.dropCaveEntity(st.entity);
+      st.entity = scene ? this.makeCaveEntity(cave) : null;
+      // The holes raised the chunks' versions: take them as they are now.
+      st.versions = this.grid.all()
+        .filter((c) => boxesMeetXZ(st.box, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))
+        .map((c) => `${c.cx},${c.cz}:${c.heightVersion}`).join(' ');
+    }
+  }
+
+  /** Gives each chunk's shader the caves near it, in world space, to cut the edges of their holes. */
+  private applyCaveShapes(only?: TerrainChunkData): void {
+    const m = this.transform.modelMatrix;
+    const sx = Math.hypot(m[0], m[1], m[2]) || 1;
+    const size = this.settings.size;
+    for (const c of only ? [only] : this.grid.all()) {
+      const shader = this.rendererOf(c.cx, c.cz)?.shader;
+      if (!(shader instanceof TerrainShader)) continue;
+      const pad = 1;
+      const shapes = caveShapes(this.caves, [c.originX - pad, 0, c.originZ - pad, c.originX + size + pad, 0, c.originZ + size + pad]);
+      for (const arr of [shapes.a, shapes.b]) {
+        for (let k = 0; k < shapes.count; k++) {
+          const o = k * 4;
+          const x = arr[o], y = arr[o + 1], z = arr[o + 2];
+          arr[o] = m[0] * x + m[4] * y + m[8] * z + m[12];
+          arr[o + 1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+          arr[o + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+          arr[o + 3] *= sx;
+        }
+      }
+      shader.caveShapes = shapes.count ? shapes : null;
+    }
+  }
+
+  /** The entity drawing a cave (and colliding with it), made from its mesh. */
+  private makeCaveEntity(cave: TerrainCave): SceneEntity | null {
+    const scene = this.parent?.scene;
+    if (!scene) return null;
+    const widest = Math.max(...cave.nodes.map((n) => n.r));
+    const m = caveMesh(this.grid, cave, Math.max(this.caveSpacing, widest / 24));
+    if (!m.indices.length) return null;
+    const e = new SceneEntity('Cave');
+    e.transient = true;
+    e.transform.setParent(this.transform);
+    const count = m.positions.length / 3;
+    const vertices = [], normals = [], uvs = [];
+    for (let i = 0; i < count; i++) {
+      vertices.push(vec3.fromValues(m.positions[i * 3], m.positions[i * 3 + 1], m.positions[i * 3 + 2]));
+      normals.push(vec3.fromValues(m.normals[i * 3], m.normals[i * 3 + 1], m.normals[i * 3 + 2]));
+      uvs.push([m.uvs[i * 2], m.uvs[i * 2 + 1]] as [number, number]);
+    }
+    const r = new MeshRendererBehaviour(this.gl);
+    r.mesh = new Mesh();
+    r.mesh.meshData = new MeshData(vertices, normals, uvs as any, Array.from(m.indices));
+    const shader = new TerrainShader(this.gl, this.material, undefined, true);
+    shader.baseY = this.transform.modelMatrix[13];
+    r.shader = shader;
+    r.castShadows = this.castShadows;
+    e.addBehaviour(r);
+    if (this.colliders && PhysicsWorld.main) {
+      const col = new ColliderBehaviour({ type: 'trimesh', vertices: Array.from(m.positions), indices: Array.from(m.indices) });
+      col.friction = this.friction;
+      e.addBehaviour(col);
+    }
+    scene.addEntity(e);
+    return e;
+  }
+
+  private dropCaveEntity(e: SceneEntity | null): void {
+    if (!e) return;
+    this.parent?.scene?.removeEntity(e);
+    e.transform.setParent(null);
+  }
+
+  /** The caves as saved data (plain numbers). */
+  saveCaves(): TerrainCave[] {
+    return cloneCaves(this.caves);
+  }
+
+  /** Replaces the caves (not undone); the terrain follows on its next update. */
+  loadCaves(caves: TerrainCave[] | undefined): void {
+    this.caves = cloneCaves(caves ?? []);
   }
 
   /**
@@ -452,6 +689,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       e.addBehaviour(r);
       scene.addEntity(e);
       this.chunkEntities.set(key, e);
+      if (this.caves.length) this.applyCaveShapes(c);
     }
     for (const [key, e] of [...this.chunkEntities]) {
       const [cx, cz] = key.split(',').map(Number);
@@ -479,6 +717,8 @@ export class TerrainBehaviour extends EntityBehaviour {
     }
     this.chunkEntities.clear();
     this.colliderVersions.clear();
+    for (const st of this.caveStates.values()) this.dropCaveEntity(st.entity);
+    this.caveStates.clear();
     super.destroy();
   }
 
@@ -492,7 +732,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       heights: toBase64(new Uint8Array(encodeHeights(c.heights, this.settings.heightRange).buffer)),
       // Unpainted chunks (most) keep no splat.
       splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [toBase64(c.splat[0]), toBase64(c.splat[1])] : undefined,
-      holes: c.holes ? toBase64(packHoleBits(c.holes)) : undefined,
+      holes: c.holes?.some((v) => v === 1) ? toBase64(packHoleBits(c.holes)) : undefined,
     }));
   }
 
@@ -529,12 +769,14 @@ export class TerrainBehaviour extends EntityBehaviour {
       settings: { ...this.settings },
       material: this.material.toJsonObject(),
       chunks: this.saveChunks(),
+      caves: this.caves.length ? this.saveCaves() : undefined,
     };
   }
 
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    const { settings, material, chunks, ...rest } = jsonObject as any;
+    const { settings, material, chunks, caves, ...rest } = jsonObject as any;
+    if (caves) this.loadCaves(caves);
     this.deserializeAutomatically(rest);
     if (settings) this.grid = new TerrainGrid({ ...DEFAULT_TERRAIN_SETTINGS, ...settings });
     if (material) void this.material.fromJson(material);
@@ -542,10 +784,24 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 }
 
-/** One byte per cell (0 or not) to one bit per cell, low bit first. */
+function cloneCaves(caves: TerrainCave[]): TerrainCave[] {
+  return caves.map((c) => ({ nodes: c.nodes.map((n) => ({ x: n.x, y: n.y, z: n.z, r: n.r })), edges: c.edges.map(([a, b]) => [a, b] as [number, number]) }));
+}
+
+function sameMask(a: Uint8Array | null, b: Uint8Array | null): boolean {
+  if (!a || !b) return !a && !b;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+/**
+ * The open cells (1) to one bit per cell, low bit first. Edges (2) are not
+ * kept: the caves that make them make them again.
+ */
 export function packHoleBits(cells: Uint8Array): Uint8Array {
   const out = new Uint8Array(Math.ceil(cells.length / 8));
-  for (let i = 0; i < cells.length; i++) if (cells[i]) out[i >> 3] |= 1 << (i & 7);
+  for (let i = 0; i < cells.length; i++) if (cells[i] === 1) out[i >> 3] |= 1 << (i & 7);
   return out;
 }
 
