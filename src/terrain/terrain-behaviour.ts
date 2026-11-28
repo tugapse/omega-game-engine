@@ -306,26 +306,17 @@ export class TerrainBehaviour extends EntityBehaviour {
     }
   }
 
-  /** Gives each chunk's shader the caves near it, in world space, to cut the edges of their holes. */
+  /**
+   * Gives each chunk's shader the caves near it (in terrain space; the shader
+   * takes its pixels there), to cut the edges of their holes.
+   */
   private applyCaveShapes(only?: TerrainChunkData): void {
-    const m = this.transform.modelMatrix;
-    const sx = Math.hypot(m[0], m[1], m[2]) || 1;
     const size = this.settings.size;
     for (const c of only ? [only] : this.grid.all()) {
       const shader = this.rendererOf(c.cx, c.cz)?.shader;
       if (!(shader instanceof TerrainShader)) continue;
       const pad = 1;
       const shapes = caveShapes(this.caves, [c.originX - pad, 0, c.originZ - pad, c.originX + size + pad, 0, c.originZ + size + pad]);
-      for (const arr of [shapes.a, shapes.b]) {
-        for (let k = 0; k < shapes.count; k++) {
-          const o = k * 4;
-          const x = arr[o], y = arr[o + 1], z = arr[o + 2];
-          arr[o] = m[0] * x + m[4] * y + m[8] * z + m[12];
-          arr[o + 1] = m[1] * x + m[5] * y + m[9] * z + m[13];
-          arr[o + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
-          arr[o + 3] *= sx;
-        }
-      }
       shader.caveShapes = shapes.count ? shapes : null;
     }
   }

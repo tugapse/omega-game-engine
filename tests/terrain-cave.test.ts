@@ -5,7 +5,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import {
-  caveBounds, caveDistance, caveHoles, caveLayers, caveMesh, caveShapes, groundChecksum, pitCave, SceneEntity,
+  caveBounds, caveDistance, caveHoles, caveLayers, caveMesh, caveShapes, mouthRoughness, groundChecksum, pitCave, SceneEntity,
   TerrainBehaviour, TerrainGrid, TerrainHistory, TerrainMaterial,
 } from '../src';
 
@@ -33,13 +33,21 @@ describe('a cave', () => {
         const y = -10 + Math.sin(a) * 4, z = Math.cos(a) * 4;
         const diff = caveDistance(rough, x, y, z, 10) - caveDistance(smooth, x, y, z, 10);
         most = Math.max(most, Math.abs(diff));
-        expect(Math.abs(diff)).toBeLessThanOrEqual(1.2 + 1e-6);
+        expect(Math.abs(diff)).toBeLessThanOrEqual(2.4 + 1e-6); // walls 0.3 r, mouth 0.3 r
       }
     }
     expect(most).toBeGreaterThan(0.3);
-    // Near the ground (the mouth) it is exact.
-    expect(caveDistance(rough, 3, -7, 1, 0.3)).toBe(caveDistance(smooth, 3, -7, 1, 0.3));
-    expect(caveBounds(rough)[0]).toBeCloseTo(-5.2, 5);
+    // Near the ground only the mouth's bumps (which the shader repeats) are left.
+    expect(mouthRoughness(rough)).toBeCloseTo(1.2, 6);
+    let mouthMost = 0;
+    for (let x = 0; x <= 30; x += 0.9) {
+      const diff = caveDistance(rough, x, -7, 1, 0.3) - caveDistance(smooth, x, -7, 1, 0.3);
+      expect(Math.abs(diff)).toBeLessThanOrEqual(1.2 + 1e-6);
+      mouthMost = Math.max(mouthMost, Math.abs(diff));
+    }
+    expect(mouthMost).toBeGreaterThan(0.1);
+    expect(mouthRoughness(smooth)).toBe(0);
+    expect(caveBounds(rough)[0]).toBeCloseTo(-6.4, 5);
   });
 
   it('as a pit, opens above the highest ground and ends depth below it', () => {

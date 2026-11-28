@@ -17,12 +17,14 @@
   - From that one shape come the holes (`caveHoles`: open cells, 1, and edge cells, 2) and the cave's mesh (`caveMesh`, surface nets clipped by the ground, with normals facing the air).
   - `TerrainBehaviour.caves`, `addCave`/`removeCave` (undone), `addPit`, `addTunnel` (between two points, each at its own height), `extendCave`/`caveEndAt` (carry a tunnel on from a node), `caveAt`, `saveCaves`/`loadCaves` (also kept in the scene JSON) and `refreshCaves`.
   - `applyCave(next, replaces)` puts an edited or joined cave in place of others as one undo step. `CaveNode.kind` (`entrance`, `tunnel`, `chamber`, or `path` for editor bend points) is kept and saved but does not change the shape.
+  - Rough caves also have bumps at their mouths (`mouthRoughness`, `MOUTH_SCALE`). The bumps use the same integer-hash noise in `caveDistance` and in terrain.frag, so the holes and the shader's cut agree. The shader's cut is evaluated in terrain space (`TerrainShader.terrainMatrix`).
+  - In caves, `caveDarkness` (now 0.9) dims only the sky's light (ambient and directional). Point and spot lights carried in, such as a lantern, light the walls in full.
   - Tunnels have a flat floor (`CAVE_FLOOR`, also in the shader). `TerrainCave.rough`/`seed` add bumps to the walls; the bumps fade out near the ground, so the mouth stays exact.
   - The holes, the mesh and the trimesh collider are made again only when a cave or the ground over it changes (`groundChecksum`), never per frame.
   - Drawing: the mesh uses `TerrainShader` with `cave` (the `CAVE` define): the terrain's rules near the mouth, rock walls and an earth floor deeper (`caveLayers`), darker with depth (`caveDarkDepth`, `caveDarkness`).
   - Chunk shaders get the caves near them (`caveShapes`, up to `MAX_CAVE_SHAPES`) and cut their air out of edge cells per pixel, so the mouth is round.
 - `TerrainHistory.saveValue` (`HistoryValue`): a stroke can also undo values outside the chunks.
-- `TerrainChunkData.isOpen`: holes are open (1) or edges (2). The mesh and the collider leave out only open cells; plants avoid both kinds.
+- `TerrainChunkData.isOpen`: holes are open (1) or edges (2). The mesh leaves out only open cells; the collider leaves out both (a cave's mesh carries the ground at its rim), and plants avoid both.
 - `TerrainBehaviour.heightAt(x, z, throughHoles)` returns undefined over a hole unless `throughHoles` is set. `raycast(..., overHoles)` goes down through holes unless `overHoles` is set.
 
 ## 6.3.0 (2026-11-28)

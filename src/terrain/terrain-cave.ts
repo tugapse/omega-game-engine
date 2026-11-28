@@ -75,7 +75,7 @@ export function pitCave(x: number, z: number, radius: number, depth: number, gro
 /** The box around a cave's air. */
 export function caveBounds(cave: TerrainCave): CaveBox {
   const b: CaveBox = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
-  const pad = roughness(cave);
+  const pad = roughness(cave) + mouthRoughness(cave);
   for (const n of cave.nodes) {
     const r = n.r + pad;
     b[0] = Math.min(b[0], n.x - r); b[1] = Math.min(b[1], n.y - r); b[2] = Math.min(b[2], n.z - r);
@@ -146,6 +146,9 @@ export function caveDistance(cave: TerrainCave, x: number, y: number, z: number,
     if (linked[k]) return;
     d = smoothMin(d, capsule(n, n, x, y, z), n.r * CAVE_BLEND);
   });
+  // The mouth's bumps: everywhere, the same in the ground's shader (terrain.frag), so mouths are not round.
+  const mouth = mouthRoughness(cave);
+  if (mouth > 0 && d < mouth + roughness(cave) + 0.5) d += noise3(x / MOUTH_SCALE, y / MOUTH_SCALE, z / MOUTH_SCALE, (cave.seed ?? 1) + 13) * mouth;
   const amp = roughness(cave);
   if (amp > 0 && depth > ROUGH_FADE[0] && d < amp + 0.5) {
     const t = Math.min((depth - ROUGH_FADE[0]) / (ROUGH_FADE[1] - ROUGH_FADE[0]), 1);
@@ -157,7 +160,20 @@ export function caveDistance(cave: TerrainCave, x: number, y: number, z: number,
   return d;
 }
 
-/** The most a cave's rough walls move (m). */
+/** The size of the mouth's bumps (m), and how far they move it at most, as a share of the narrowest radius. */
+export const MOUTH_SCALE = 3.2;
+const MOUTH_SHARE = 0.3;
+
+/** How far a cave's mouth bumps move it at most (m): with its roughness. */
+export function mouthRoughness(cave: TerrainCave): number {
+  const rough = cave.rough ?? 0;
+  if (rough <= 0 || !cave.nodes.length) return 0;
+  let narrow = Infinity;
+  for (const n of cave.nodes) narrow = Math.min(narrow, n.r);
+  return Math.min(rough, 1) * MOUTH_SHARE * narrow;
+}
+
+/** The most a cave's rough walls move below the ground (m). */
 function roughness(cave: TerrainCave): number {
   const rough = cave.rough ?? 0;
   if (rough <= 0 || !cave.nodes.length) return 0;
@@ -381,20 +397,23 @@ export const MAX_CAVE_SHAPES = 16;
 /**
  * The shapes of the caves near a box, for the ground's shader to cut their
  * air out of the edges of holes: per shape the two ends of a capsule (x, y,
- * z, radius) and which cave it belongs to (shapes of one cave blend, caves do
- * not). In the order caveDistance takes them, so both agree. At most `max`.
+ * z, radius), which cave it belongs to (shapes of one cave blend, caves do
+ * not) and its cave's mouth bumps (how far, seed). In the order caveDistance takes them, so both agree. At most `max`.
  */
-export function caveShapes(caves: TerrainCave[], box: CaveBox, max = MAX_CAVE_SHAPES): { a: Float32Array; b: Float32Array; group: Float32Array; count: number } {
-  const a = new Float32Array(max * 4), b = new Float32Array(max * 4), group = new Float32Array(max);
+export function caveShapes(caves: TerrainCave[], box: CaveBox, max = MAX_CAVE_SHAPES): { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number } {
+  const a = new Float32Array(max * 4), b = new Float32Array(max * 4), group = new Float32Array(max), noise = new Float32Array(max * 2);
   let count = 0;
+  let mouth = [0, 0];
   const put = (p: CaveNode, q: CaveNode, g: number) => {
     if (count >= max) return;
     a.set([p.x, p.y, p.z, p.r], count * 4);
     b.set([q.x, q.y, q.z, q.r], count * 4);
+    noise.set(mouth, count * 2);
     group[count++] = g;
   };
   caves.forEach((cave, g) => {
     if (!boxesMeetXZ(caveBounds(cave), box)) return;
+    mouth = [mouthRoughness(cave), (cave.seed ?? 1) + 13];
     const linked = new Uint8Array(cave.nodes.length);
     for (const [i, j] of cave.edges) {
       if (!cave.nodes[i] || !cave.nodes[j]) continue;
@@ -403,7 +422,7 @@ export function caveShapes(caves: TerrainCave[], box: CaveBox, max = MAX_CAVE_SH
     }
     cave.nodes.forEach((nd, k) => { if (!linked[k]) put(nd, nd, g); });
   });
-  return { a, b, group, count };
+  return { a, b, group, noise, count };
 }
 
 /** A number that changes when the ground under a box changes (to know when a cave must be made again). */

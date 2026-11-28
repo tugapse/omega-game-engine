@@ -91,7 +91,8 @@ export function chunkIndices(n: number, lod: number, holes: Uint8Array | null = 
 
 /**
  * A chunk's ground as a triangle mesh for a collider, in the chunk's own
- * space (its corner at the origin), without the open cells: what a chunk with
+ * space (its corner at the origin), without its holes, edges included (the
+ * edges' ground is in the caves' meshes, which collide too): what a chunk with
  * holes collides with, since a heightfield collider cannot have any.
  */
 export function chunkCollisionMesh(c: TerrainChunkData): { vertices: number[]; indices: number[] } {
@@ -108,7 +109,7 @@ export function chunkCollisionMesh(c: TerrainChunkData): { vertices: number[]; i
   const indices: number[] = [];
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
-      if (c.isOpen(i, j)) continue;
+      if (c.isHole(i, j)) continue;
       const a = j * w + i, b = (j + 1) * w + i, cc = (j + 1) * w + i + 1, d = j * w + i + 1;
       indices.push(a, b, cc, a, cc, d);
     }

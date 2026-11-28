@@ -112,7 +112,11 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
   override beforeRender(): void {
     this.refresh();
     if (!this.shader || !this.parent) return;
-    if (this.shader instanceof TerrainShader) this.shader.baseY = this.parent.transform.modelMatrix[13];
+    if (this.shader instanceof TerrainShader) {
+      this.shader.baseY = this.parent.transform.modelMatrix[13];
+      // The chunk's parent is the terrain: caves are in its space.
+      this.shader.terrainMatrix = this.parent.transform.parent?.modelMatrix ?? null;
+    }
     const lod = chooseLod(this.distanceTo(Camera.mainCamera?.transform.worldPosition), this.lodDistances);
     if (lod !== this.lod) {
       this.lod = lod;

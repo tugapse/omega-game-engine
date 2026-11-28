@@ -26,13 +26,16 @@ export class TerrainShader extends LitShader {
   /** Darkest at this depth below the ground (m), for caves. */
   public caveDarkDepth = 14;
   /** How dark a cave gets there (0 to 1). */
-  public caveDarkness = 0.75;
+  public caveDarkness = 0.9;
 
   /**
-   * The caves near the chunk, in world space (caveShapes): the ground on the
-   * edges of holes is cut where it is in their air. None by default.
+   * The caves near the chunk, in terrain space (caveShapes): the ground on
+   * the edges of holes is cut where it is in their air. None by default.
    */
-  public caveShapes: { a: Float32Array; b: Float32Array; group: Float32Array; count: number } | null = null;
+  public caveShapes: { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number } | null = null;
+
+  /** The terrain's model matrix (for caveShapes, in terrain space). */
+  public terrainMatrix: ArrayLike<number> | null = null;
 
   private splatTextures: [WebGLTexture | null, WebGLTexture | null] = [null, null];
   private splatVersion = -1;
@@ -90,9 +93,13 @@ export class TerrainShader extends LitShader {
       const c = this.caveShapes;
       gl.uniform1i(loc('u_caveCount'), c?.count ?? 0);
       if (c?.count) {
+        // From world to terrain space: the terrain's position and scale (it is not turned).
+        const mm = this.terrainMatrix;
+        gl.uniform4f(loc('u_caveFrame'), mm ? mm[12] : 0, mm ? mm[13] : 0, mm ? mm[14] : 0, mm ? 1 / (Math.hypot(mm[0], mm[1], mm[2]) || 1) : 1);
         gl.uniform4fv(loc('u_caveA[0]'), c.a);
         gl.uniform4fv(loc('u_caveB[0]'), c.b);
         gl.uniform1fv(loc('u_caveGroup[0]'), c.group);
+        gl.uniform2fv(loc('u_caveNoise[0]'), c.noise);
       }
     }
     if (this.cave) {

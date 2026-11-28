@@ -26,8 +26,8 @@ uniform float u_terrainBaseY;             // world height of the terrain's origi
 uniform float u_macroVariation;           // large-scale brightness variation (0 to 1)
 uniform vec4 u_brush;                     // the editing brush: world x, z, radius, shown (1/0)
 #ifndef CAVE
-// The caves near this chunk (terrain/terrain-cave.ts, caveShapes), in world
-// space: the ground on the edge of a hole is cut where it is in their air, so
+// The caves near this chunk (terrain/terrain-cave.ts, caveShapes), in the
+// terrain's space: the ground on the edge of a hole is cut where it is in their air, so
 // a cave's mouth is round, not the cells' steps. Keep in step with
 // caveDistance there.
 #define MAX_CAVE_SHAPES 16
@@ -36,6 +36,28 @@ uniform int u_caveCount;
 uniform vec4 u_caveA[MAX_CAVE_SHAPES];     // one end of a capsule: x, y, z, radius
 uniform vec4 u_caveB[MAX_CAVE_SHAPES];     // the other end
 uniform float u_caveGroup[MAX_CAVE_SHAPES]; // the cave it belongs to
+uniform vec2 u_caveNoise[MAX_CAVE_SHAPES];  // its cave's mouth bumps: how far (m), seed
+uniform vec4 u_caveFrame;                    // world to terrain space: the terrain's position, 1 / its scale
+#define CAVE_MOUTH_SCALE 3.2
+
+// The same value noise as noise3 in terrain-cave.ts (integer hash, smooth steps).
+float caveHash(int i, int j, int k, uint seed) {
+    uint n = uint(i) * 374761393u + uint(j) * 668265263u + uint(k) * 1274126177u + seed * 2246822519u;
+    n = (n ^ (n >> 13u)) * 1274126177u;
+    return float((n ^ (n >> 16u)) & 0xffffu) / 32767.5 - 1.0;
+}
+
+float caveNoise(vec3 p, uint seed) {
+    vec3 f0 = floor(p);
+    ivec3 i = ivec3(f0);
+    vec3 f = p - f0;
+    vec3 u = f * f * (3.0 - 2.0 * f);
+    float a = mix(caveHash(i.x, i.y, i.z, seed), caveHash(i.x + 1, i.y, i.z, seed), u.x);
+    float b = mix(caveHash(i.x, i.y + 1, i.z, seed), caveHash(i.x + 1, i.y + 1, i.z, seed), u.x);
+    float c = mix(caveHash(i.x, i.y, i.z + 1, seed), caveHash(i.x + 1, i.y, i.z + 1, seed), u.x);
+    float e = mix(caveHash(i.x, i.y + 1, i.z + 1, seed), caveHash(i.x + 1, i.y + 1, i.z + 1, seed), u.x);
+    return mix(mix(a, b, u.y), mix(c, e, u.y), u.z);
+}
 
 #define CAVE_FLOOR 0.6
 
@@ -54,19 +76,27 @@ float caveSmoothMin(float a, float b, float k) {
     return min(a, b) - h * h * k * 0.25;
 }
 
+// A cave's distance with its mouth bumps.
+float caveWithBumps(float d, vec3 p, vec2 bumps) {
+    if (bumps.x <= 0.0) return d;
+    return d + caveNoise(p / CAVE_MOUTH_SCALE, uint(bumps.y)) * bumps.x;
+}
+
 bool inCaveAir(vec3 p) {
     float d = 1e9;
     float group = -1.0;
+    vec2 bumps = vec2(0.0);
     for (int i = 0; i < MAX_CAVE_SHAPES; i++) {
         if (i >= u_caveCount) break;
         if (u_caveGroup[i] != group) {
-            if (d < 0.0) return true;
+            if (caveWithBumps(d, p, bumps) < 0.0) return true;
             d = 1e9;
             group = u_caveGroup[i];
+            bumps = u_caveNoise[i];
         }
         d = caveSmoothMin(d, caveCapsule(p, u_caveA[i], u_caveB[i]), min(u_caveA[i].w, u_caveB[i].w) * CAVE_BLEND);
     }
-    return d < 0.0;
+    return caveWithBumps(d, p, bumps) < 0.0;
 }
 #endif
 
@@ -117,7 +147,7 @@ vec4 sampleLayer(highp sampler2DArray tex, int i, vec3 p, vec3 blend, bool tri) 
 
 void main() {
 #ifndef CAVE
-    if (u_caveCount > 0 && inCaveAir(v_position)) discard;
+    if (u_caveCount > 0 && inCaveAir((v_position - u_caveFrame.xyz) * u_caveFrame.w)) discard;
 #endif
     vec3 geo = normalize(v_normal);
     float slope = degrees(acos(clamp(geo.y, 0.0, 1.0)));
@@ -209,7 +239,18 @@ void main() {
 
     vec3 lit = calculateLitColorWithNormal(color, normal, 0.04 * (1.0 - rough), rough, 1.0, vec3(0.0));
 #ifdef CAVE
-    lit *= 1.0 - u_caveDark.y * smoothstep(0.0, max(u_caveDark.x, 0.01), v_uv.x);
+    // Deeper, less of the sky's light (ambient and sun) reaches; lights
+    // carried in (points, spots) light it all the same.
+    {
+        vec3 caveView = normalize(u_cameraPosition - v_position);
+        float caveRough = clamp(rough * rough, 0.001, 0.999);
+        float caveShine = 2.0 / caveRough - 2.0;
+        vec3 carried = vec3(0.0);
+        for (int i = 0; i < u_lightCounts.y; ++i) carried += applyPointLight(i, color, caveView, normal, caveShine, 0.04 * (1.0 - rough));
+        for (int i = 0; i < u_lightCounts.z; ++i) carried += applySpotLight(i, color, caveView, normal, caveShine, 0.04 * (1.0 - rough));
+        float dark = u_caveDark.y * smoothstep(0.0, max(u_caveDark.x, 0.01), v_uv.x);
+        lit = (lit - carried) * (1.0 - dark) + carried;
+    }
 #endif
 
     vec3 fogged = lit;
