@@ -22,6 +22,14 @@ export interface CaveNode {
 export interface TerrainCave {
   nodes: CaveNode[];
   edges: [number, number][];
+  /**
+   * How rough its walls are, 0 (smooth, drilled) to 1: bumps up to 0.3 of
+   * its narrowest radius. Below the ground only, so its mouth stays exact.
+   * 0 when absent.
+   */
+  rough?: number;
+  /** The seed of its bumps. */
+  seed?: number;
 }
 
 /** An axis-aligned box: min x, y, z, then max x, y, z. */
@@ -29,6 +37,13 @@ export type CaveBox = [number, number, number, number, number, number];
 
 /** How far the shapes blend into each other, as a share of the smaller radius. */
 export const CAVE_BLEND = 0.35;
+/**
+ * A tunnel's floor is flat this far below its axis, as a share of its radius
+ * (1 a round bottom): something to walk on. Keep in step with terrain.frag.
+ */
+export const CAVE_FLOOR = 0.6;
+/** The bumps of rough walls come in fully this far below the ground (m), from nothing at half a metre. */
+const ROUGH_FADE: [number, number] = [0.5, 3];
 /** The cave's mesh follows the ground this far below it, so the ground drawn over it hides it. */
 export const CAVE_SURFACE_SINK = 0.04;
 
@@ -42,7 +57,8 @@ export function pitCave(x: number, z: number, radius: number, depth: number, gro
   return {
     nodes: [
       { x, y: top + r, z, r },
-      { x, y: ground - Math.max(depth, r * 0.5) + r, z, r },
+      // Its flat floor depth below the ground.
+      { x, y: ground - Math.max(depth, r * 0.5) + CAVE_FLOOR * r, z, r },
     ],
     edges: [[0, 1]],
   };
@@ -51,9 +67,11 @@ export function pitCave(x: number, z: number, radius: number, depth: number, gro
 /** The box around a cave's air. */
 export function caveBounds(cave: TerrainCave): CaveBox {
   const b: CaveBox = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  const pad = roughness(cave);
   for (const n of cave.nodes) {
-    b[0] = Math.min(b[0], n.x - n.r); b[1] = Math.min(b[1], n.y - n.r); b[2] = Math.min(b[2], n.z - n.r);
-    b[3] = Math.max(b[3], n.x + n.r); b[4] = Math.max(b[4], n.y + n.r); b[5] = Math.max(b[5], n.z + n.r);
+    const r = n.r + pad;
+    b[0] = Math.min(b[0], n.x - r); b[1] = Math.min(b[1], n.y - r); b[2] = Math.min(b[2], n.z - r);
+    b[3] = Math.max(b[3], n.x + r); b[4] = Math.max(b[4], n.y + r); b[5] = Math.max(b[5], n.z + r);
   }
   return b;
 }
@@ -63,14 +81,36 @@ export function boxesMeetXZ(a: CaveBox, b: CaveBox): boolean {
   return a[0] <= b[3] && b[0] <= a[3] && a[2] <= b[5] && b[2] <= a[5];
 }
 
-/** Distance from a point to a capsule from node a to node b, its radius going from a's to b's. */
+/**
+ * Distance from a point to a capsule from node a to node b, its radius going
+ * from a's to b's, its floor cut flat CAVE_FLOOR of the radius below the axis.
+ */
 function capsule(a: CaveNode, b: CaveNode, x: number, y: number, z: number): number {
   const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
   const px = x - a.x, py = y - a.y, pz = z - a.z;
   const len2 = dx * dx + dy * dy + dz * dz;
   const t = len2 > 0 ? Math.min(Math.max((px * dx + py * dy + pz * dz) / len2, 0), 1) : 0;
   const qx = px - dx * t, qy = py - dy * t, qz = pz - dz * t;
-  return Math.sqrt(qx * qx + qy * qy + qz * qz) - (a.r + (b.r - a.r) * t);
+  const r = a.r + (b.r - a.r) * t;
+  return Math.max(Math.sqrt(qx * qx + qy * qy + qz * qz) - r, a.y + dy * t - CAVE_FLOOR * r - y);
+}
+
+/** Smooth value noise in 3D, -1 to 1, about one bump a metre. */
+function noise3(x: number, y: number, z: number, seed: number): number {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const fx = x - xi, fy = y - yi, fz = z - zi;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
+  const h = (i: number, j: number, k: number) => {
+    let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177) + Math.imul(seed, 2246822519)) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) & 0xffff) / 32767.5 - 1;
+  };
+  const l = (a: number, b: number, t: number) => a + (b - a) * t;
+  return l(
+    l(l(h(xi, yi, zi), h(xi + 1, yi, zi), u), l(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), u), v),
+    l(l(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), u), l(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), u), v),
+    w,
+  );
 }
 
 /** The smooth minimum of two distances, blended within k. */
@@ -81,10 +121,11 @@ function smoothMin(a: number, b: number, k: number): number {
 }
 
 /**
- * Signed distance to the cave's air (roughly, where shapes blend): negative
- * inside it. Nodes without an edge are spheres.
+ * Signed distance to the cave's air (roughly, where shapes blend or walls are
+ * rough): negative inside it. Nodes without an edge are spheres. `depth` is
+ * how far below the ground the point is: rough walls are smooth near it.
  */
-export function caveDistance(cave: TerrainCave, x: number, y: number, z: number): number {
+export function caveDistance(cave: TerrainCave, x: number, y: number, z: number, depth = 0): number {
   let d = Infinity;
   const linked = new Uint8Array(cave.nodes.length);
   for (const [i, j] of cave.edges) {
@@ -95,9 +136,26 @@ export function caveDistance(cave: TerrainCave, x: number, y: number, z: number)
   }
   cave.nodes.forEach((n, k) => {
     if (linked[k]) return;
-    d = smoothMin(d, Math.hypot(x - n.x, y - n.y, z - n.z) - n.r, n.r * CAVE_BLEND);
+    d = smoothMin(d, capsule(n, n, x, y, z), n.r * CAVE_BLEND);
   });
+  const amp = roughness(cave);
+  if (amp > 0 && depth > ROUGH_FADE[0] && d < amp + 0.5) {
+    const t = Math.min((depth - ROUGH_FADE[0]) / (ROUGH_FADE[1] - ROUGH_FADE[0]), 1);
+    const fade = t * t * (3 - 2 * t);
+    const seed = cave.seed ?? 1;
+    const bumps = noise3(x / 2.6, y / 2.6, z / 2.6, seed) * 0.7 + noise3(x / 1.1, y / 1.1, z / 1.1, seed + 7) * 0.3;
+    d += bumps * amp * fade;
+  }
   return d;
+}
+
+/** The most a cave's rough walls move (m). */
+function roughness(cave: TerrainCave): number {
+  const rough = cave.rough ?? 0;
+  if (rough <= 0 || !cave.nodes.length) return 0;
+  let narrow = Infinity;
+  for (const n of cave.nodes) narrow = Math.min(narrow, n.r);
+  return Math.min(rough, 1) * 0.3 * narrow;
 }
 
 /** The cave's mesh: positions and normals (3 per vertex), uvs (2 per vertex: metres below the ground, 0) and triangles. */
@@ -143,18 +201,19 @@ export function caveMesh(grid: TerrainGrid, cave: TerrainCave, spacing = 0.5): C
       const y = y0 + j * s;
       for (let i = 0; i < nx; i++) {
         const x = x0 + i * s, z = z0 + k * s;
-        field[at(i, j, k)] = Math.max(y - ground[k * nx + i], -caveDistance(cave, x, y, z));
+        const g = ground[k * nx + i];
+        field[at(i, j, k)] = Math.max(y - g, -caveDistance(cave, x, y, z, g + CAVE_SURFACE_SINK - y));
       }
     }
   }
   const rock = (x: number, y: number, z: number) => {
-    const g = (grid.heightAt(x, z) ?? -Infinity) - CAVE_SURFACE_SINK;
-    return Math.max(y - g, -caveDistance(cave, x, y, z));
+    const h = grid.heightAt(x, z) ?? -Infinity;
+    return Math.max(y - h + CAVE_SURFACE_SINK, -caveDistance(cave, x, y, z, h - y));
   };
   /** Whether the ground (not the cave) makes the surface at a point. */
   const groundSide = (x: number, y: number, z: number) => {
-    const g = (grid.heightAt(x, z) ?? -Infinity) - CAVE_SURFACE_SINK;
-    return y - g > -caveDistance(cave, x, y, z);
+    const h = grid.heightAt(x, z) ?? -Infinity;
+    return y - h + CAVE_SURFACE_SINK > -caveDistance(cave, x, y, z, h - y);
   };
   const nearHole = (x: number, z: number) => {
     for (const [dx, dz] of [[0, 0], [cell, 0], [-cell, 0], [0, cell], [0, -cell], [cell, cell], [-cell, -cell], [cell, -cell], [-cell, cell]]) {

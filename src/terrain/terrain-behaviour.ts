@@ -122,7 +122,7 @@ export class TerrainBehaviour extends EntityBehaviour {
    * bowl `depth` m below the ground there, open on every side of a slope.
    * One undo step (or within the stroke already open). Returns the cave.
    */
-  addPit(point: vec3, radius: number, depth: number): TerrainCave {
+  addPit(point: vec3, radius: number, depth: number, rough = 0.5, seed = 1): TerrainCave {
     const local = this.toLocal(point);
     const scale = this.transform.worldScale?.[0] || 1;
     const r = radius / scale, d = depth / (this.transform.worldScale?.[1] || 1);
@@ -132,34 +132,78 @@ export class TerrainBehaviour extends EntityBehaviour {
       const a = (k / 16) * Math.PI * 2;
       top = Math.max(top, this.grid.heightAt(local[0] + Math.cos(a) * r, local[2] + Math.sin(a) * r) ?? top);
     }
-    const cave = pitCave(local[0], local[2], r, d, ground, top);
+    const cave: TerrainCave = { ...pitCave(local[0], local[2], r, d, ground, top), rough, seed };
     this.addCave(cave);
     return cave;
   }
 
   /**
-   * Digs a level tunnel at a world point: a cylinder `radius` wide (world)
-   * running `length` m along `direction` (made level), its axis at the
-   * point's height, starting a radius behind it so its mouth opens cleanly.
-   * Into a slope it is a tunnel; on flat ground, a trench until the ground
-   * rises over it. One undo step (or within the stroke already open).
+   * Digs a tunnel between two world points, each at its own height (like a
+   * ramp): `radius` wide (world), its floor flat, starting a radius behind
+   * `from` (away from `to`) so its mouth opens cleanly. Into a slope it is a
+   * tunnel; on flat ground, a trench until the ground rises over it. `rough`
+   * (0 to 1) bumps its walls below the ground. One undo step (or within the
+   * stroke already open). Returns the cave.
    */
-  addTunnel(point: vec3, direction: vec3, radius: number, length: number): TerrainCave {
-    const local = this.toLocal(point);
-    const scale = this.transform.worldScale?.[0] || 1;
-    const r = Math.max(radius / scale, 0.5), len = length / scale;
-    let dx = direction[0], dz = direction[2];
+  addTunnel(from: vec3, to: vec3, radius: number, rough = 0.5, seed = 1): TerrainCave {
+    const a = this.toLocal(from), b = this.toLocal(to);
+    const r = Math.max(radius / (this.transform.worldScale?.[0] || 1), 0.5);
+    let dx = b[0] - a[0], dz = b[2] - a[2];
     const flat = Math.hypot(dx, dz) || 1;
     dx /= flat; dz /= flat;
     const cave: TerrainCave = {
       nodes: [
-        { x: local[0] - dx * r, y: local[1], z: local[2] - dz * r, r },
-        { x: local[0] + dx * len, y: local[1], z: local[2] + dz * len, r },
+        { x: a[0] - dx * r, y: a[1], z: a[2] - dz * r, r },
+        { x: b[0], y: b[1], z: b[2], r },
       ],
       edges: [[0, 1]],
+      rough,
+      seed,
     };
     this.addCave(cave);
     return cave;
+  }
+
+  /**
+   * Carries a cave on from one of its nodes to a world point: a new node
+   * there, `radius` wide (world), and a tunnel to it, for bends and branches.
+   * One undo step (or within the stroke already open). Returns the new cave
+   * that replaces it in `caves`.
+   */
+  extendCave(cave: TerrainCave, node: number, to: vec3, radius: number): TerrainCave {
+    const b = this.toLocal(to);
+    const r = Math.max(radius / (this.transform.worldScale?.[0] || 1), 0.5);
+    const next = cloneCaves([cave])[0];
+    next.nodes.push({ x: b[0], y: b[1], z: b[2], r });
+    next.edges.push([node, next.nodes.length - 1]);
+    this.changeCaves((list) => list.map((c) => (c === cave ? next : c)));
+    return next;
+  }
+
+  /**
+   * The cave node under world (x, z), within its radius seen from above, the
+   * nearest if several (ends of tunnels first): where a tunnel can be
+   * carried on. Its world position too.
+   */
+  caveEndAt(x: number, z: number): { cave: TerrainCave; node: number; point: vec3 } | undefined {
+    const local = this.toLocal(vec3.fromValues(x, this.transform.modelMatrix[13], z));
+    let best: { cave: TerrainCave; node: number; score: number } | undefined;
+    for (const cave of this.caves) {
+      const degree = new Array(cave.nodes.length).fill(0);
+      for (const [i, j] of cave.edges) { degree[i]++; degree[j]++; }
+      cave.nodes.forEach((n, k) => {
+        const d = Math.hypot(n.x - local[0], n.z - local[2]);
+        if (d > n.r) return;
+        // A mouth (the node behind the opening) is not an end to carry on from.
+        if (k === 0 && cave.edges.length && degree[0] === 1) return;
+        const score = d - (degree[k] <= 1 ? n.r : 0);
+        if (!best || score < best.score) best = { cave, node: k, score };
+      });
+    }
+    if (!best) return undefined;
+    const n = best.cave.nodes[best.node];
+    const point = vec3.transformMat4(vec3.create(), vec3.fromValues(n.x, n.y, n.z), this.transform.modelMatrix);
+    return { cave: best.cave, node: best.node, point };
   }
 
   /** Removes a cave (one undo step, or within the stroke already open). */
@@ -785,7 +829,12 @@ export class TerrainBehaviour extends EntityBehaviour {
 }
 
 function cloneCaves(caves: TerrainCave[]): TerrainCave[] {
-  return caves.map((c) => ({ nodes: c.nodes.map((n) => ({ x: n.x, y: n.y, z: n.z, r: n.r })), edges: c.edges.map(([a, b]) => [a, b] as [number, number]) }));
+  return caves.map((c) => ({
+    nodes: c.nodes.map((n) => ({ x: n.x, y: n.y, z: n.z, r: n.r })),
+    edges: c.edges.map(([a, b]) => [a, b] as [number, number]),
+    ...(c.rough !== undefined ? { rough: c.rough } : {}),
+    ...(c.seed !== undefined ? { seed: c.seed } : {}),
+  }));
 }
 
 function sameMask(a: Uint8Array | null, b: Uint8Array | null): boolean {

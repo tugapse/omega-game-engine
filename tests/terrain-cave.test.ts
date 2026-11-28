@@ -12,13 +12,34 @@ import {
 describe('a cave', () => {
   it('is air inside its tunnels, blended where they meet', () => {
     const cave = { nodes: [{ x: 0, y: 0, z: 0, r: 2 }, { x: 10, y: 0, z: 0, r: 1 }], edges: [[0, 1]] as [number, number][] };
-    expect(caveDistance(cave, 0, 0, 0)).toBeCloseTo(-2, 5);
-    expect(caveDistance(cave, 5, 0, 0)).toBeCloseTo(-1.5, 5);
+    // The floor is flat 0.6 of the radius below the axis: nearer than the walls there.
+    expect(caveDistance(cave, 0, 0, 0)).toBeCloseTo(-1.2, 5);
+    expect(caveDistance(cave, 5, 0, 0)).toBeCloseTo(-0.9, 5);
+    expect(caveDistance(cave, 5, 0.5, 0)).toBeCloseTo(-1, 5);
+    expect(caveDistance(cave, 5, -1, 0)).toBeGreaterThan(0); // below the floor
     expect(caveDistance(cave, 5, 3, 0)).toBeGreaterThan(0);
     expect(caveDistance(cave, 0, 0, -3)).toBeCloseTo(1, 1);
     // A lone node is a sphere.
     expect(caveDistance({ nodes: [{ x: 0, y: 0, z: 0, r: 3 }], edges: [] }, 0, 4, 0)).toBeCloseTo(1, 5);
     expect(caveBounds(cave)).toEqual([-2, -2, -2, 11, 2, 2]);
+  });
+
+  it('has rough walls below the ground only, inside a padded box', () => {
+    const smooth = { nodes: [{ x: 0, y: -10, z: 0, r: 4 }, { x: 30, y: -10, z: 0, r: 4 }], edges: [[0, 1]] as [number, number][] };
+    const rough = { ...smooth, rough: 1, seed: 3 };
+    let most = 0;
+    for (let x = 0; x <= 30; x += 0.7) {
+      for (let a = 0; a < 6.28; a += 0.5) {
+        const y = -10 + Math.sin(a) * 4, z = Math.cos(a) * 4;
+        const diff = caveDistance(rough, x, y, z, 10) - caveDistance(smooth, x, y, z, 10);
+        most = Math.max(most, Math.abs(diff));
+        expect(Math.abs(diff)).toBeLessThanOrEqual(1.2 + 1e-6);
+      }
+    }
+    expect(most).toBeGreaterThan(0.3);
+    // Near the ground (the mouth) it is exact.
+    expect(caveDistance(rough, 3, -7, 1, 0.3)).toBe(caveDistance(smooth, 3, -7, 1, 0.3));
+    expect(caveBounds(rough)[0]).toBeCloseTo(-5.2, 5);
   });
 
   it('as a pit, opens above the highest ground and ends depth below it', () => {
@@ -128,8 +149,9 @@ describe('a terrain with caves', () => {
     // Ground rising along x: 0.5 m a metre.
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) c.heights[j * (n + 1) + i] = i * c.spacing * 0.5;
     c.heightVersion++;
-    const cave = t.addTunnel(new Float32Array([40, 20, 64]), new Float32Array([1, -0.3, 0]), 3, 30);
+    const cave = t.addTunnel(new Float32Array([40, 20, 64]), new Float32Array([70, 20, 64]), 3, 0);
     expect(cave.nodes[0].y).toBe(20);
+    expect(cave.nodes[0].x).toBeCloseTo(37, 5); // a radius behind the mouth
     expect(cave.nodes[1].y).toBe(20);
     expect(cave.nodes[1].x).toBeCloseTo(70, 5);
     t.refreshCaves();
@@ -137,6 +159,26 @@ describe('a terrain with caves', () => {
     expect(t.holeAt(60, 64)).toBe(false); // deep inside: the ground is over it
     expect(t.caveAt(60, 64)).toBe(cave);
     expect(t.caveAt(60, 70)).toBeUndefined();
+  });
+
+  it('carries a tunnel on from its end, as one cave, undone as a step', () => {
+    const t = terrain();
+    const cave = t.addTunnel(new Float32Array([20, 0, 20]), new Float32Array([50, -6, 20]), 3);
+    expect(cave.rough).toBe(0.5);
+    // Over the mouth there is no end to carry on from; over the far end there is.
+    expect(t.caveEndAt(18, 20)).toBeUndefined();
+    const end = t.caveEndAt(49, 21)!;
+    expect(end.node).toBe(1);
+    expect(end.point[1]).toBeCloseTo(-6, 5);
+    const next = t.extendCave(end.cave, end.node, new Float32Array([50, -9, 60]), 4);
+    expect(t.caves).toEqual([next]);
+    expect(next.nodes.length).toBe(3);
+    expect(next.edges).toEqual([[0, 1], [1, 2]]);
+    expect(t.caveAt(50, 40)).toBe(next);
+    expect(t.caveEndAt(50, 59)!.node).toBe(2);
+    t.undo();
+    expect(t.caves.length).toBe(1);
+    expect(t.caves[0].nodes.length).toBe(2);
   });
 
   it('undoes and redoes caves', () => {

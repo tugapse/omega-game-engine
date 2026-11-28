@@ -37,11 +37,15 @@ uniform vec4 u_caveA[MAX_CAVE_SHAPES];     // one end of a capsule: x, y, z, rad
 uniform vec4 u_caveB[MAX_CAVE_SHAPES];     // the other end
 uniform float u_caveGroup[MAX_CAVE_SHAPES]; // the cave it belongs to
 
+#define CAVE_FLOOR 0.6
+
+// A capsule with its floor cut flat (CAVE_FLOOR of its radius below the axis).
 float caveCapsule(vec3 p, vec4 a, vec4 b) {
     vec3 d = b.xyz - a.xyz, q = p - a.xyz;
     float len2 = dot(d, d);
     float t = len2 > 0.0 ? clamp(dot(q, d) / len2, 0.0, 1.0) : 0.0;
-    return length(q - d * t) - mix(a.w, b.w, t);
+    float r = mix(a.w, b.w, t);
+    return max(length(q - d * t) - r, a.y + d.y * t - CAVE_FLOOR * r - p.y);
 }
 
 float caveSmoothMin(float a, float b, float k) {
