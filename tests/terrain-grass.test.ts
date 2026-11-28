@@ -115,3 +115,34 @@ describe('kinds of grass', () => {
     for (const k of GRASS_PRESETS) expect(grassTuft(k.tuft).indices.length, k.name).toBeGreaterThan(0);
   });
 });
+
+describe('saving grass', () => {
+  it('keeps its kinds, layers and wind with the scene', async () => {
+    const { TerrainGrassBehaviour: Grass, GRASS_PRESETS: presets } = await import('../src');
+    const g = new Grass({} as WebGL2RenderingContext);
+    g.kinds = [structuredClone(presets[1]), structuredClone(presets[3])];
+    g.kinds[0].color = [0.1, 0.2, 0.3];
+    g.layers = [0, 2];
+    g.wind = [1, 0, 0.3, 2];
+    g.density = 4;
+    const json = JSON.parse(JSON.stringify(g.toJsonObject()));
+    const h = new Grass({} as WebGL2RenderingContext);
+    h.fromJson(json);
+    expect(h.kinds.map((k) => k.name)).toEqual([presets[1].name, presets[3].name]);
+    expect(h.kinds[0].color).toEqual([0.1, 0.2, 0.3]);
+    expect(h.kinds[0]).not.toBe(g.kinds[0]);
+    expect(h.layers).toEqual([0, 2]);
+    expect(h.wind).toEqual([1, 0, 0.3, 2]);
+    expect(h.density).toBe(4);
+  });
+
+  it('keeps the trees\' numbers too', async () => {
+    const { TerrainVegetationBehaviour: Trees } = await import('../src');
+    const t = new Trees({} as WebGL2RenderingContext);
+    t.density = 0.8; t.woods = 40; t.open = 0.3; t.seed = 9;
+    const u = new Trees({} as WebGL2RenderingContext);
+    u.fromJson(JSON.parse(JSON.stringify(t.toJsonObject())));
+    expect([u.density, u.woods, u.open, u.seed]).toEqual([0.8, 40, 0.3, 9]);
+    expect(u.species.length).toBeGreaterThan(0);
+  });
+});

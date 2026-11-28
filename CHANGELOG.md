@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- `TerrainGrassBehaviour` and `TerrainVegetationBehaviour` are now saved with the scene. Before, only their class was kept, and their numbers were lost on load. The grass also keeps its `kinds`, `layers` and `wind`, which the automatic saving leaves out because they are lists.
+
 ### Added
 
 - Holes in the terrain, the first step towards caves:

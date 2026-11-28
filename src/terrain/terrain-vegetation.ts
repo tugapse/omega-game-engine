@@ -3,6 +3,7 @@
 // part and look on each chunk, transient child entities), built again when a
 // chunk's heights, painting or the numbers change.
 import { vec2, vec3 } from 'gl-matrix';
+import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { INSTANCE_FLOATS, packInstance } from '../core/render/instancing';
@@ -143,6 +144,16 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     super();
     this.species = species ?? defaultTrees();
     this._serializationIgnoreKeys.push('gl', 'species', 'chunks', 'speciesVersion', 'cover');
+  }
+
+  /** Saved with the scene: its numbers (the species are code, not saved). */
+  override toJsonObject(): JsonSerializedData {
+    return { ...super.toJsonObject(), ...this.serializeAutomatically() };
+  }
+
+  override fromJson(jsonObject: JsonSerializedData): void {
+    super.fromJson(jsonObject);
+    this.deserializeAutomatically(jsonObject);
   }
 
   /** The terrain beside it. */
