@@ -181,6 +181,20 @@ describe('a terrain with caves', () => {
     expect(t.caves[0].nodes.length).toBe(2);
   });
 
+  it('puts an edited or joined cave in place of others, as one step', () => {
+    const t = terrain();
+    const a = pitCave(30, 30, 3, 6, 0), b = pitCave(90, 30, 3, 6, 0), c = pitCave(30, 90, 3, 6, 0);
+    t.addCave(a); t.addCave(b); t.addCave(c);
+    const joined = { nodes: [...a.nodes, ...b.nodes.map((n) => ({ ...n, kind: 'chamber' as const }))], edges: [[0, 1], [2, 3], [1, 3]] as [number, number][] };
+    t.applyCave(joined, [a, b]);
+    expect(t.caves).toEqual([joined, c]);
+    expect(t.saveCaves()[0].nodes[2].kind).toBe('chamber');
+    t.undo();
+    expect(t.caves.length).toBe(3);
+    t.applyCave(pitCave(60, 60, 3, 6, 0));
+    expect(t.caves.length).toBe(4);
+  });
+
   it('undoes and redoes caves', () => {
     const t = terrain();
     t.addCave(pitCave(40, 40, 5, 10, 0));

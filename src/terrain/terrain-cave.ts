@@ -16,7 +16,15 @@ export interface CaveNode {
   z: number;
   /** Radius (m). */
   r: number;
+  /**
+   * What it is to an editor (the shape does not depend on it): a mouth, a bit
+   * of tunnel, a chamber, or a point an editor put along a tunnel to bend it
+   * (not shown as a node of its own).
+   */
+  kind?: CaveNodeKind | 'path';
 }
+
+export type CaveNodeKind = 'entrance' | 'tunnel' | 'chamber';
 
 /** A cave: its nodes, and the tunnels between them as pairs of node indices. */
 export interface TerrainCave {

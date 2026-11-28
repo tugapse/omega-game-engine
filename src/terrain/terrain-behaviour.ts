@@ -206,6 +206,19 @@ export class TerrainBehaviour extends EntityBehaviour {
     return { cave: best.cave, node: best.node, point };
   }
 
+  /**
+   * Puts a cave in place of others (none for a new one): an edited cave, or
+   * caves joined into one. One undo step (or within the stroke already open).
+   */
+  applyCave(next: TerrainCave, replaces: TerrainCave[] = []): void {
+    this.changeCaves((list) => {
+      const out = list.filter((c) => !replaces.includes(c));
+      const at = list.findIndex((c) => replaces.includes(c));
+      out.splice(at < 0 ? out.length : Math.min(at, out.length), 0, next);
+      return out;
+    });
+  }
+
   /** Removes a cave (one undo step, or within the stroke already open). */
   removeCave(cave: TerrainCave): void {
     this.changeCaves((list) => list.filter((c) => c !== cave));
@@ -830,7 +843,7 @@ export class TerrainBehaviour extends EntityBehaviour {
 
 function cloneCaves(caves: TerrainCave[]): TerrainCave[] {
   return caves.map((c) => ({
-    nodes: c.nodes.map((n) => ({ x: n.x, y: n.y, z: n.z, r: n.r })),
+    nodes: c.nodes.map((n) => ({ x: n.x, y: n.y, z: n.z, r: n.r, ...(n.kind ? { kind: n.kind } : {}) })),
     edges: c.edges.map(([a, b]) => [a, b] as [number, number]),
     ...(c.rough !== undefined ? { rough: c.rough } : {}),
     ...(c.seed !== undefined ? { seed: c.seed } : {}),

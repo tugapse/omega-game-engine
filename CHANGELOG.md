@@ -16,6 +16,7 @@
   - A cave is a graph (`TerrainCave`): nodes with a radius, and edges that are capsules between nodes, joined with a smooth union (`caveDistance`). `pitCave` and `caveBounds` work on it.
   - From that one shape come the holes (`caveHoles`: open cells, 1, and edge cells, 2) and the cave's mesh (`caveMesh`, surface nets clipped by the ground, with normals facing the air).
   - `TerrainBehaviour.caves`, `addCave`/`removeCave` (undone), `addPit`, `addTunnel` (between two points, each at its own height), `extendCave`/`caveEndAt` (carry a tunnel on from a node), `caveAt`, `saveCaves`/`loadCaves` (also kept in the scene JSON) and `refreshCaves`.
+  - `applyCave(next, replaces)` puts an edited or joined cave in place of others as one undo step. `CaveNode.kind` (`entrance`, `tunnel`, `chamber`, or `path` for editor bend points) is kept and saved but does not change the shape.
   - Tunnels have a flat floor (`CAVE_FLOOR`, also in the shader). `TerrainCave.rough`/`seed` add bumps to the walls; the bumps fade out near the ground, so the mouth stays exact.
   - The holes, the mesh and the trimesh collider are made again only when a cave or the ground over it changes (`groundChecksum`), never per frame.
   - Drawing: the mesh uses `TerrainShader` with `cave` (the `CAVE` define): the terrain's rules near the mouth, rock walls and an earth floor deeper (`caveLayers`), darker with depth (`caveDarkDepth`, `caveDarkness`).
