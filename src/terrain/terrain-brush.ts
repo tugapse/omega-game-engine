@@ -173,7 +173,32 @@ export function clearSplat(grid: TerrainGrid): void {
   for (const c of grid.all()) { c.splat[0].fill(0); c.splat[1].fill(0); c.splatVersion++; }
 }
 
-interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array] }
+/**
+ * Makes every cell whose centre is within `radius` of terrain-space (x, z) a
+ * hole (or ground again with `hole` false). Returns the chunks changed.
+ */
+export function cutHoles(grid: TerrainGrid, x: number, z: number, radius: number, hole = true): TerrainChunkData[] {
+  const changed: TerrainChunkData[] = [];
+  for (const c of grid.all()) {
+    const s = c.spacing, n = c.resolution;
+    const i0 = Math.max(0, Math.floor((x - radius - c.originX) / s)), i1 = Math.min(n - 1, Math.ceil((x + radius - c.originX) / s));
+    const j0 = Math.max(0, Math.floor((z - radius - c.originZ) / s)), j1 = Math.min(n - 1, Math.ceil((z + radius - c.originZ) / s));
+    let any = false;
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const dx = c.originX + (i + 0.5) * s - x, dz = c.originZ + (j + 0.5) * s - z;
+        if (dx * dx + dz * dz <= radius * radius && c.setHole(i, j, hole)) any = true;
+      }
+    }
+    if (any) changed.push(c);
+  }
+  return changed;
+}
+
+interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array]; holes?: { mask: Uint8Array | null } }
+
+/** What a stroke changes: the heights, the painting or the holes. */
+export type StrokeKind = 'heights' | 'splat' | 'holes';
 
 /**
  * Undo and redo of whole strokes. `begin` before a stroke, `save(chunk)`
@@ -184,7 +209,7 @@ export class TerrainHistory {
   private undoStack: Map<TerrainChunkData, ChunkCopy>[] = [];
   private redoStack: Map<TerrainChunkData, ChunkCopy>[] = [];
   private open: Map<TerrainChunkData, ChunkCopy> | null = null;
-  private kind: 'heights' | 'splat' = 'heights';
+  private kind: StrokeKind = 'heights';
 
   constructor(public limit = 24) {}
 
@@ -193,7 +218,7 @@ export class TerrainHistory {
   get canUndo(): boolean { return this.undoStack.length > 0; }
   get canRedo(): boolean { return this.redoStack.length > 0; }
 
-  begin(kind: 'heights' | 'splat'): void {
+  begin(kind: StrokeKind): void {
     this.open = new Map();
     this.kind = kind;
   }
@@ -235,7 +260,12 @@ export class TerrainHistory {
     if (!step) return false;
     const back = new Map<TerrainChunkData, ChunkCopy>();
     for (const [c, copy] of step) {
-      back.set(c, { heights: copy.heights ? c.heights.slice() : undefined, splat: copy.splat ? [c.splat[0].slice(), c.splat[1].slice()] : undefined });
+      back.set(c, {
+        heights: copy.heights ? c.heights.slice() : undefined,
+        splat: copy.splat ? [c.splat[0].slice(), c.splat[1].slice()] : undefined,
+        holes: copy.holes ? { mask: c.holes?.slice() ?? null } : undefined,
+      });
+      if (copy.holes) c.setHoles(copy.holes.mask);
       if (copy.heights) {
         c.heights.set(copy.heights);
         c.heightVersion++;
@@ -249,6 +279,7 @@ export class TerrainHistory {
   }
 }
 
-function copyOf(c: TerrainChunkData, kind: 'heights' | 'splat'): ChunkCopy {
+function copyOf(c: TerrainChunkData, kind: StrokeKind): ChunkCopy {
+  if (kind === 'holes') return { holes: { mask: c.holes?.slice() ?? null } };
   return kind === 'heights' ? { heights: c.heights.slice() } : { splat: [c.splat[0].slice(), c.splat[1].slice()] };
 }

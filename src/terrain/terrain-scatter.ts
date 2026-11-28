@@ -88,6 +88,7 @@ export function scatter(grid: TerrainGrid, c: TerrainChunkData, species: Scatter
       const r0 = random(), r1 = random(), r2 = random(), r3 = random(), r4 = random(), r5 = random(), r6 = random();
       const x = c.originX + (i + 0.1 + r1 * 0.8) * o.cell;
       const z = c.originZ + (j + 0.1 + r2 * 0.8) * o.cell;
+      if (c.holeAtLocal(x - c.originX, z - c.originZ)) continue;
       const h = c.heightAtLocal(x - c.originX, z - c.originZ);
       if (o.water !== null && h < o.water + o.shore) continue;
       const n = grid.normalAt(x, z, normal);

@@ -31,15 +31,41 @@ export function skirtSource(n: number, side: number, k: number): [number, number
  * The triangles of level `lod`: the grid every 2^lod vertices (the same
  * diagonal as heightAt), then the skirt walls, both ways round so they show
  * from either side whatever the culling.
+ *
+ * With `holes` (a chunk's mask, N² cells), a cell of the level is left out
+ * when every cell of level 0 under it is a hole: up close the holes are
+ * exact, and far away a small hole closes rather than grows (a hole drawn
+ * bigger than it is would show the void beside a cave). The skirt is left out
+ * along a cell that is left out.
  */
-export function chunkIndices(n: number, lod: number): Uint32Array {
+export function chunkIndices(n: number, lod: number, holes: Uint8Array | null = null): Uint32Array {
   const st = Math.min(1 << lod, n);
   const cells = n / st;
   const w = n + 1;
-  const out = new Uint32Array(cells * cells * 6 + 4 * cells * 12);
+  // Which cells of this level are holes.
+  let open: Uint8Array | null = null;
+  let holeCount = 0;
+  if (holes) {
+    open = new Uint8Array(cells * cells);
+    for (let cj = 0; cj < cells; cj++) {
+      for (let ci = 0; ci < cells; ci++) {
+        let all = 1;
+        for (let j = cj * st; all && j < (cj + 1) * st; j++) {
+          for (let i = ci * st; i < (ci + 1) * st; i++) if (!holes[j * n + i]) { all = 0; break; }
+        }
+        open[cj * cells + ci] = all;
+        holeCount += all;
+      }
+    }
+  }
+  const isOpen = (ci: number, cj: number) => !!open && open[cj * cells + ci] === 1;
+  let skirtOpen = 0;
+  if (open) for (let k = 0; k < cells; k++) skirtOpen += +isOpen(k, 0) + +isOpen(cells - 1, k) + +isOpen(k, cells - 1) + +isOpen(0, k);
+  const out = new Uint32Array((cells * cells - holeCount) * 6 + (4 * cells - skirtOpen) * 12);
   let o = 0;
   for (let j = 0; j < n; j += st) {
     for (let i = 0; i < n; i += st) {
+      if (isOpen(i / st, j / st)) continue;
       const a = j * w + i, b = (j + st) * w + i, c = (j + st) * w + i + st, d = j * w + i + st;
       out[o++] = a; out[o++] = b; out[o++] = c;
       out[o++] = a; out[o++] = c; out[o++] = d;
@@ -48,6 +74,9 @@ export function chunkIndices(n: number, lod: number): Uint32Array {
   const skirt = w * w;
   for (let side = 0; side < 4; side++) {
     for (let k = 0; k < n; k += st) {
+      const q = k / st, last = cells - 1;
+      const cell: [number, number] = side === 0 ? [q, 0] : side === 1 ? [last, q] : side === 2 ? [q, last] : [0, q];
+      if (isOpen(cell[0], cell[1])) continue;
       const [i0, j0] = skirtSource(n, side, k), [i1, j1] = skirtSource(n, side, k + st);
       const g0 = j0 * w + i0, g1 = j1 * w + i1;
       const s0 = skirt + side * w + k, s1 = skirt + side * w + k + st;
@@ -58,6 +87,33 @@ export function chunkIndices(n: number, lod: number): Uint32Array {
     }
   }
   return out;
+}
+
+/**
+ * A chunk's ground as a triangle mesh for a collider, in the chunk's own
+ * space (its corner at the origin), without the holes: what a chunk with
+ * holes collides with, since a heightfield collider cannot have any.
+ */
+export function chunkCollisionMesh(c: TerrainChunkData): { vertices: number[]; indices: number[] } {
+  const n = c.resolution, w = n + 1, s = c.spacing;
+  const vertices = new Array<number>(w * w * 3);
+  for (let j = 0; j <= n; j++) {
+    for (let i = 0; i <= n; i++) {
+      const v = j * w + i;
+      vertices[v * 3] = i * s;
+      vertices[v * 3 + 1] = c.heights[v];
+      vertices[v * 3 + 2] = j * s;
+    }
+  }
+  const indices: number[] = [];
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      if (c.isHole(i, j)) continue;
+      const a = j * w + i, b = (j + 1) * w + i, cc = (j + 1) * w + i + 1, d = j * w + i + 1;
+      indices.push(a, b, cc, a, cc, d);
+    }
+  }
+  return { vertices, indices };
 }
 
 /**

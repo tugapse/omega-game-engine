@@ -1,7 +1,8 @@
 // Draws one terrain chunk. Its vertex buffers are written straight from the
 // chunk's heights (no MeshData), again whenever the heights change, and it has
 // one index buffer per level of detail, picked before each frame by the
-// camera's distance. The shadow pass draws the same buffers and count.
+// camera's distance. The shadow pass draws the same buffers and count. The
+// index buffers are made again when the chunk's holes change.
 import { vec3 } from 'gl-matrix';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { MeshData } from '../core/mesh';
@@ -27,6 +28,7 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
   private lodBuffers: (WebGLBuffer | null)[] = [];
   private lodCounts: number[] = [];
   private builtVersion = -1;
+  private builtHoles = -1;
   private version = 0;
   private bounds: [number, number] = [0, 0];
 
@@ -64,23 +66,34 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     b.bitangent = null;
     this.lodBuffers = [];
     this.lodCounts = [];
-    for (let l = 0; l < TERRAIN_LODS; l++) {
-      const idx = chunkIndices(this.chunk.resolution, l);
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-      this.lodBuffers.push(buf);
-      this.lodCounts.push(idx.length);
-    }
-    b.indices = this.lodBuffers[0];
+    for (let l = 0; l < TERRAIN_LODS; l++) this.lodBuffers.push(gl.createBuffer());
     this.shader.indexType = gl.UNSIGNED_INT;
     this.builtVersion = -1;
+    this.builtHoles = -1;
     this.refresh();
+    b.indices = this.lodBuffers[this.lod] ?? null;
   }
 
-  /** Rewrites the vertex buffers if the chunk's heights changed since the last time. */
+  /** Writes the index buffer of every level, leaving the holes out. */
+  private writeIndices(): void {
+    const gl = this._gl;
+    for (let l = 0; l < TERRAIN_LODS; l++) {
+      const idx = chunkIndices(this.chunk.resolution, l, this.chunk.holes);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.lodBuffers[l]);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      this.lodCounts[l] = idx.length;
+    }
+    this.builtHoles = this.chunk.holeVersion;
+  }
+
+  /** Rewrites the vertex buffers if the chunk's heights changed since the last time (and the index buffers if its holes did). */
   public refresh(force = false): void {
-    if (!this.shader || (!force && this.builtVersion === this.chunk.heightVersion)) return;
+    if (!this.shader) return;
+    if (force || this.builtHoles !== this.chunk.holeVersion) {
+      this.writeIndices();
+      this.version++;
+    }
+    if (!force && this.builtVersion === this.chunk.heightVersion) return;
     const gl = this._gl;
     fillChunkVertices(this.grid, this.chunk, this.skirtDepth, this.positions, this.normals, this.uvs);
     const b = this.shader.buffers;

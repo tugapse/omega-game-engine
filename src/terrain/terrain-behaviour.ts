@@ -9,7 +9,8 @@ import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { PhysicsWorld } from '../physics/physics-world';
 import { Shader } from '../shaders/shader';
 import { decodeHeights, DEFAULT_TERRAIN_SETTINGS, encodeHeights, MAX_TERRAIN_LAYERS, TerrainChunkData, TerrainGrid, TerrainSettings } from './terrain-data';
-import { BrushSettings, clearSplat, fillSplat, paint, sculpt, SculptTool, TerrainHistory, touchAround } from './terrain-brush';
+import { BrushSettings, clearSplat, cutHoles, fillSplat, paint, sculpt, SculptTool, StrokeKind, TerrainHistory, touchAround } from './terrain-brush';
+import { chunkCollisionMesh } from './terrain-mesh';
 import { TerrainChunkRenderer } from './terrain-chunk-renderer';
 import { erode, EROSION } from './terrain-erosion';
 import { fillChunk } from './terrain-grow';
@@ -24,6 +25,8 @@ export interface SavedTerrainChunk {
   cz: number;
   heights: string;
   splat?: [string, string];
+  /** The holes, one bit per cell (row by row along z, low bit first); absent when there are none. */
+  holes?: string;
 }
 
 export class TerrainBehaviour extends EntityBehaviour {
@@ -44,7 +47,8 @@ export class TerrainBehaviour extends EntityBehaviour {
   public castShadows = true;
   /**
    * Gives each chunk a heightfield collider in PhysicsWorld.main (when there
-   * is one), made again once a stroke ends.
+   * is one), made again once a stroke ends. A chunk with holes gets a
+   * triangle mesh without them instead (a heightfield cannot have holes).
    */
   public colliders = true;
   /** Friction of the ground's colliders. */
@@ -97,8 +101,13 @@ export class TerrainBehaviour extends EntityBehaviour {
       if (!c || (!force && this.colliderVersions.get(e) === c.heightVersion)) continue;
       const old = e.getBehaviour(ColliderBehaviour);
       if (old) e.removeBehaviour(old);
-      const col = new ColliderBehaviour({ type: 'heightfield', rows: n, cols: n, heights: c.heights.slice(), size: [size, size] });
-      col.offset = [size / 2, 0, size / 2];
+      let col: ColliderBehaviour;
+      if (c.holes) {
+        col = new ColliderBehaviour({ type: 'trimesh', ...chunkCollisionMesh(c) });
+      } else {
+        col = new ColliderBehaviour({ type: 'heightfield', rows: n, cols: n, heights: c.heights.slice(), size: [size, size] });
+        col.offset = [size / 2, 0, size / 2];
+      }
       col.friction = this.friction;
       e.addBehaviour(col);
       this.colliderVersions.set(e, c.heightVersion);
@@ -162,10 +171,15 @@ export class TerrainBehaviour extends EntityBehaviour {
     return vec3.transformMat4(out, point, inv ?? mat4.create());
   }
 
-  /** The world height of the ground under world (x, z), or undefined off the terrain. */
-  heightAt(x: number, z: number): number | undefined {
+  /**
+   * The world height of the ground under world (x, z), or undefined off the
+   * terrain or over a hole (unless `throughHoles`: then where the ground
+   * would be).
+   */
+  heightAt(x: number, z: number, throughHoles = false): number | undefined {
     const m = this.transform.modelMatrix;
     const local = this.toLocal(vec3.fromValues(x, m[13], z));
+    if (!throughHoles && this.grid.holeAt(local[0], local[2])) return undefined;
     const h = this.grid.heightAt(local[0], local[2]);
     if (h === undefined) return undefined;
     return vec3.transformMat4(vec3.create(), vec3.fromValues(local[0], h, local[2]), m)[1];
@@ -187,15 +201,16 @@ export class TerrainBehaviour extends EntityBehaviour {
   /**
    * Where a world ray first meets the ground, by stepping along it and then
    * halving the step (for the brush and picking). Undefined if it misses
-   * within `maxDistance` m.
+   * within `maxDistance` m. Rays go down through holes; with `overHoles`
+   * holes count as ground (to aim at a hole and fill it).
    */
-  raycast(origin: vec3, direction: vec3, maxDistance = 2000): vec3 | undefined {
+  raycast(origin: vec3, direction: vec3, maxDistance = 2000, overHoles = false): vec3 | undefined {
     const dir = vec3.normalize(vec3.create(), direction);
     const step = Math.max(this.settings.size / this.settings.resolution, 0.25);
     const p = vec3.create();
     const above = (t: number) => {
       vec3.scaleAndAdd(p, origin, dir, t);
-      const h = this.heightAt(p[0], p[2]);
+      const h = this.heightAt(p[0], p[2], overHoles);
       return h === undefined ? undefined : p[1] - h;
     };
     let prevT = 0;
@@ -218,8 +233,14 @@ export class TerrainBehaviour extends EntityBehaviour {
 
   // ---- Editing (world space) ----
 
-  /** Starts a brush stroke (one undo step): 'heights' to sculpt, 'splat' to paint. */
-  beginStroke(kind: 'heights' | 'splat'): void {
+  /** Whether there is a hole in the ground under world (x, z). */
+  holeAt(x: number, z: number): boolean {
+    const local = this.toLocal(vec3.fromValues(x, this.transform.modelMatrix[13], z));
+    return this.grid.holeAt(local[0], local[2]);
+  }
+
+  /** Starts a brush stroke (one undo step): 'heights' to sculpt, 'splat' to paint, 'holes' to cut holes. */
+  beginStroke(kind: StrokeKind): void {
     this.history.begin(kind);
   }
 
@@ -235,6 +256,32 @@ export class TerrainBehaviour extends EntityBehaviour {
     this.history.saveAround(this.grid, local[0], local[2], b.radius);
     const t = target === undefined ? 0 : this.toLocal(vec3.fromValues(point[0], target, point[2]))[1];
     return !!sculpt(this.grid, tool, local[0], local[2], b, dt, t);
+  }
+
+  /**
+   * Cuts holes within `radius` (world) of a world point, or fills them with
+   * `fill`. Inside the stroke already open (begun with 'holes'), or as its
+   * own undo step.
+   */
+  holesAt(point: vec3, radius: number, fill = false): boolean {
+    const local = this.toLocal(point);
+    const r = radius / (this.transform.worldScale?.[0] || 1);
+    const step = () => {
+      this.history.saveAround(this.grid, local[0], local[2], r);
+      return cutHoles(this.grid, local[0], local[2], r, !fill).length > 0;
+    };
+    if (this.history.isOpen) return step();
+    this.history.begin('holes');
+    const done = step();
+    this.history.end();
+    return done;
+  }
+
+  /** Fills every hole (one undo step). */
+  clearHoles(): void {
+    this.history.begin('holes');
+    for (const c of this.grid.all()) if (c.holes) { this.history.save(c); c.setHoles(null); }
+    this.history.end();
   }
 
   /** One step of painting a layer (or erasing the painting) at a world point. */
@@ -317,13 +364,13 @@ export class TerrainBehaviour extends EntityBehaviour {
   /**
    * What the ground is at a terrain-space point, as drawn: each layer's weight
    * (0 to 1, summing to 1), the painting over the rules. All zero off the
-   * terrain. What plants use to know where they grow.
+   * terrain and over a hole. What plants use to know where they grow.
    */
   layerWeightsAt(x: number, z: number, out: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS)): Float32Array {
     out.fill(0);
     const [cx, cz] = this.grid.cellAt(x, z);
     const c = this.grid.get(cx, cz);
-    if (!c) return out;
+    if (!c || c.holeAtLocal(x - c.originX, z - c.originZ)) return out;
     const h = c.heightAtLocal(x - c.originX, z - c.originZ);
     const nrm = this.grid.normalAt(x, z, this.scratchNormal) ?? vec3.set(this.scratchNormal, 0, 1, 0);
     const slope = Math.acos(Math.min(Math.max(nrm[1], 0), 1)) * 180 / Math.PI;
@@ -445,6 +492,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       heights: toBase64(new Uint8Array(encodeHeights(c.heights, this.settings.heightRange).buffer)),
       // Unpainted chunks (most) keep no splat.
       splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [toBase64(c.splat[0]), toBase64(c.splat[1])] : undefined,
+      holes: c.holes ? toBase64(packHoleBits(c.holes)) : undefined,
     }));
   }
 
@@ -469,6 +517,7 @@ export class TerrainBehaviour extends EntityBehaviour {
         c.splat[0].set(fromBase64(s.splat[0]).subarray(0, c.splat[0].length));
         c.splat[1].set(fromBase64(s.splat[1]).subarray(0, c.splat[1].length));
       }
+      if (s.holes) c.setHoles(unpackHoleBits(fromBase64(s.holes), this.settings.resolution ** 2));
       c.heightVersion++;
       c.splatVersion++;
     }
@@ -491,6 +540,19 @@ export class TerrainBehaviour extends EntityBehaviour {
     if (material) void this.material.fromJson(material);
     if (chunks) this.pending = chunks;
   }
+}
+
+/** One byte per cell (0 or not) to one bit per cell, low bit first. */
+export function packHoleBits(cells: Uint8Array): Uint8Array {
+  const out = new Uint8Array(Math.ceil(cells.length / 8));
+  for (let i = 0; i < cells.length; i++) if (cells[i]) out[i >> 3] |= 1 << (i & 7);
+  return out;
+}
+
+export function unpackHoleBits(bits: Uint8Array, count: number): Uint8Array {
+  const out = new Uint8Array(count);
+  for (let i = 0; i < count; i++) out[i] = (bits[i >> 3] >> (i & 7)) & 1;
+  return out;
 }
 
 function toBase64(bytes: Uint8Array): string {

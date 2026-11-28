@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Holes in the terrain, the first step towards caves:
+  - The data: `TerrainChunkData.holes` (one byte per cell, null when the chunk has none), `holeVersion`, `isHole`, `holeAtLocal`, `setHole`, `setHoles` and `TerrainGrid.holeAt`. A change to the holes also raises `heightVersion`, so colliders, trees and grass follow.
+  - The brush: `cutHoles` and `TerrainBehaviour.holesAt`, `holeAt` and `clearHoles`.
+  - Undo: strokes of kind `'holes'` (`StrokeKind`).
+  - Drawing: `chunkIndices(n, lod, holes)` leaves hole cells and the skirt beside them out. Far away, a cell is left out only when all of it is a hole.
+  - Physics: a chunk with holes collides as a trimesh (`chunkCollisionMesh`), because Rapier heightfields cannot have holes.
+  - Plants: `scatter`, `grassTile` and `layerWeightsAt` grow nothing in holes.
+  - Saving: `SavedTerrainChunk.holes` stores one bit per cell (`packHoleBits` / `unpackHoleBits`).
+- `TerrainBehaviour.heightAt(x, z, throughHoles)` returns undefined over a hole unless `throughHoles` is set. `raycast(..., overHoles)` goes down through holes unless `overHoles` is set.
+
 ## 6.3.0 (2026-11-28)
 
 ### Added
