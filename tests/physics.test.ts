@@ -263,6 +263,13 @@ describe('physics in a saved scene', () => {
     expect(rb2.created).toBe(false);
   });
 
+  it('can be destroyed twice (a scene destroyed again)', () => {
+    world = new PhysicsWorld(backend);
+    world.destroy();
+    expect(() => world.destroy()).not.toThrow();
+    expect(PhysicsWorld.main).toBeNull();
+  });
+
   it('joins the world when its scene starts running, not while it is edited', async () => {
     const { Scene } = await import('../src');
     const scene = new Scene();

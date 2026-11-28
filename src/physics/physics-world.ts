@@ -84,7 +84,7 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     this.world = backend.createWorld(this._gravity);
     PhysicsWorld.main ??= this;
     this._serializationIgnoreKeys.push('backend', 'world', 'bodies', 'pendingBodies', 'pendingColliders',
-      'colliders', 'contactListeners', 'forceListeners', 'stepListeners', 'accumulator');
+      'colliders', 'contactListeners', 'forceListeners', 'stepListeners', 'accumulator', 'gone');
   }
 
   get gravity(): vec3 {
@@ -194,7 +194,12 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
   beforeDraw(): void {}
   afterDraw(): void {}
 
+  /** Destroying again does nothing (a scene can be destroyed twice, and the backend world must be freed once). */
+  private gone = false;
+
   override destroy(): void {
+    if (this.gone) return;
+    this.gone = true;
     for (const body of this.bodies) body._handle = -1;
     for (const collider of this.colliders.values()) collider._handle = -1;
     this.bodies.clear();
