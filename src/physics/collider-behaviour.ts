@@ -48,7 +48,8 @@ export class ColliderBehaviour extends EntityBehaviour {
 
   override initialize(): boolean {
     this.world ??= PhysicsWorld.main;
-    if (!this.world) console.warn('ColliderBehaviour: no PhysicsWorld; create one before adding colliders.');
+    // A scene being edited (not running, or not yet joined) has no world yet: it joins one when it runs.
+    if (!this.world && this.parent?.scene?.isRunning) console.warn('ColliderBehaviour: no PhysicsWorld; create one before adding colliders.');
     this.world?._addCollider(this);
     return super.initialize();
   }
@@ -62,12 +63,23 @@ export class ColliderBehaviour extends EntityBehaviour {
     return this._body;
   }
 
+  /** Saved with the scene, the shape and offset included (the automatic saving leaves lists out). */
   override toJsonObject(): JsonSerializedData {
-    return this.serializeAutomatically();
+    return { ...super.toJsonObject(), ...this.serializeAutomatically(), shape: plainShape(this.shape), offset: [...this.offset] };
   }
 
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    this.deserializeAutomatically(jsonObject);
+    const { shape, offset, ...rest } = jsonObject as { shape?: ColliderShape; offset?: number[] } & JsonSerializedData;
+    this.deserializeAutomatically(rest);
+    if (shape && typeof shape === 'object' && 'type' in shape) this.shape = plainShape(shape);
+    if (Array.isArray(offset) && offset.length === 3) this.offset = [...offset];
   }
+}
+
+/** A copy of a shape with plain arrays (heights may be a typed array), for JSON. */
+function plainShape(shape: ColliderShape): ColliderShape {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(shape)) out[k] = ArrayBuffer.isView(v) || Array.isArray(v) ? Array.from(v as ArrayLike<number>) : v;
+  return out as unknown as ColliderShape;
 }
