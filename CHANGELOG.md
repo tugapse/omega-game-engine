@@ -1,5 +1,38 @@
 # Changelog
 
+## 6.4.0 (2026-11-28)
+
+### Fixed
+
+- `TerrainGrassBehaviour` and `TerrainVegetationBehaviour` are now saved with the scene. Before, only their class was kept, and their numbers were lost on load. The grass also keeps its `kinds`, `layers` and `wind`, which the automatic saving leaves out because they are lists.
+
+### Added
+
+- Holes in the terrain, the first step towards caves:
+  - The data: `TerrainChunkData.holes` (one byte per cell, null when the chunk has none), `holeVersion`, `isHole`, `holeAtLocal`, `setHole`, `setHoles` and `TerrainGrid.holeAt`. A change to the holes also raises `heightVersion`, so colliders, trees and grass follow.
+  - The brush: `cutHoles` and `TerrainBehaviour.holesAt`, `holeAt` and `clearHoles`.
+  - Undo: strokes of kind `'holes'` (`StrokeKind`).
+  - Drawing: `chunkIndices(n, lod, holes)` leaves hole cells and the skirt beside them out. Far away, a cell is left out only when all of it is a hole.
+  - Physics: a chunk with holes collides as a trimesh (`chunkCollisionMesh`), because Rapier heightfields cannot have holes.
+  - Plants: `scatter`, `grassTile` and `layerWeightsAt` grow nothing in holes.
+  - Saving: `SavedTerrainChunk.holes` stores one bit per cell (`packHoleBits` / `unpackHoleBits`).
+- Caves (`terrain-cave.ts`):
+  - A cave is a graph (`TerrainCave`): nodes with a radius, and edges that are capsules between nodes, joined with a smooth union (`caveDistance`). `pitCave` and `caveBounds` work on it.
+  - From that one shape come the holes (`caveHoles`: open cells, 1, and edge cells, 2) and the cave's mesh (`caveMesh`, surface nets clipped by the ground, with normals facing the air).
+  - `TerrainBehaviour.caves`, `addCave`/`removeCave` (undone), `addPit`, `addTunnel` (between two points, each at its own height), `extendCave`/`caveEndAt` (carry a tunnel on from a node), `caveAt`, `saveCaves`/`loadCaves` (also kept in the scene JSON) and `refreshCaves`.
+  - `applyCave(next, replaces)` puts an edited or joined cave in place of others as one undo step. `CaveNode.kind` (`entrance`, `tunnel`, `chamber`, or `path` for editor bend points) is kept and saved but does not change the shape.
+  - Tunnels are an arch on a flat floor, wider than tall (`CAVE_SQUASH` 1.35, also in terrain.frag).
+  - Rough caves also have bumps at their mouths (`mouthRoughness`, `MOUTH_SCALE`), at two scales, moving the mouth by 0.3 to 0.65 of the narrowest radius. The bumps use the same integer-hash noise in `caveDistance` and in terrain.frag, so the holes and the shader's cut agree. The shader's cut is evaluated in terrain space (`TerrainShader.terrainMatrix`).
+  - In caves, `caveDarkness` (now 0.9) dims only the sky's light (ambient and directional). Point and spot lights carried in, such as a lantern, light the walls in full.
+  - Tunnels have a flat floor (`CAVE_FLOOR`, also in the shader). `TerrainCave.rough`/`seed` add bumps to the walls; the bumps fade out near the ground, so the mouth stays exact.
+  - The holes, the mesh and the trimesh collider are made again only when a cave or the ground over it changes (`groundChecksum`), never per frame.
+  - Drawing: the mesh uses `TerrainShader` with `cave` (the `CAVE` define): the terrain's rules near the mouth, rock walls and an earth floor deeper (`caveLayers`), darker with depth (`caveDarkDepth`, `caveDarkness`).
+  - Chunk shaders get the caves near them (`caveShapes`, up to `MAX_CAVE_SHAPES`) and cut their air out of edge cells per pixel, so the mouth is round.
+- `terrain-cave-draft.ts`: a cave editor's draft, shared by any editor. Nodes are kept as world x, z plus a depth below the ground. It provides `emptyCaveDraft`, `addCaveNode`, `removeCaveNode`, `setCaveNodeKind`, `linkCaveDraft`, `draftToCave` and `caveToDraft`. `cavePathBetween` makes tunnels follow the ground with `CAVE_MIN_COVER` of rock and wind, and editing a cave again folds those path nodes back.
+- `TerrainHistory.saveValue` (`HistoryValue`): a stroke can also undo values outside the chunks.
+- `TerrainChunkData.isOpen`: holes are open (1) or edges (2). The mesh leaves out only open cells; the collider leaves out both (a cave's mesh carries the ground at its rim), and plants avoid both.
+- `TerrainBehaviour.heightAt(x, z, throughHoles)` returns undefined over a hole unless `throughHoles` is set. `raycast(..., overHoles)` goes down through holes unless `overHoles` is set.
+
 ## 6.3.0 (2026-11-28)
 
 ### Added

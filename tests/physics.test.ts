@@ -207,4 +207,23 @@ describe('heightfield', () => {
       expect(hit!.point[1] - 1, `${x}, ${z}`).toBeCloseTo(g.heightAt(x, z)!, 3);
     }
   });
+
+  it('lets a chunk with holes collide as a mesh, through its holes and on its ground', async () => {
+    const { TerrainGrid } = await import('../src/terrain/terrain-data');
+    const { chunkCollisionMesh } = await import('../src/terrain/terrain-mesh');
+    world = new PhysicsWorld(backend);
+    const g = new TerrainGrid({ resolution: 8, size: 8, heightRange: [-10, 10], splatResolution: 8 });
+    const c = g.add(0, 0);
+    c.heights.forEach((_, k) => (c.heights[k] = ((k * 7) % 5) * 0.3));
+    for (let j = 3; j < 5; j++) for (let i = 3; i < 5; i++) c.setHole(i, j, true);
+    entity([10, 1, -3], collider({ type: 'trimesh', ...chunkCollisionMesh(c) }));
+    world.stepOnce();
+    const down = vec3.fromValues(0, -1, 0);
+    expect(world.raycast(vec3.fromValues(14, 20, 1), down, 50)).toBeNull(); // the hole at (4, 4)
+    for (const [x, z] of [[0.7, 1.5], [1.5, 0.7], [6.6, 2.2], [2.5, 4]]) {
+      const hit = world.raycast(vec3.fromValues(10 + x, 20, -3 + z), down, 50);
+      expect(hit, `${x}, ${z}`).not.toBeNull();
+      expect(hit!.point[1] - 1, `${x}, ${z}`).toBeCloseTo(g.heightAt(x, z)!, 3);
+    }
+  });
 });

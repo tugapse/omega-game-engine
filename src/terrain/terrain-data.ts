@@ -11,6 +11,12 @@
 // The surface between vertices is the mesh's: each cell is split into two
 // triangles along the diagonal from (i, j) to (i+1, j+1), so heightAt matches
 // what is drawn and what the physics collides with.
+//
+// A chunk can have holes: cells (i, j) — the square from vertex (i, j) to
+// (i+1, j+1) — where there is no ground, so a cave can open under them. A
+// cell is open (1: no ground at all, not drawn) or on the edge of a hole (2:
+// partly air; drawn, and the shader cuts the caves' air out of it). Each cell
+// belongs to one chunk only, so holes need no copies across borders.
 import { vec3 } from 'gl-matrix';
 
 /** Settings shared by every chunk of a terrain. */
@@ -48,6 +54,18 @@ export class TerrainChunkData {
   heightVersion = 0;
   /** Goes up on every change to the splat. */
   splatVersion = 0;
+  /**
+   * The holes: one byte per cell (N², row by row along z): 0 ground, 1 open
+   * (no ground), 2 the edge of a hole (partly air). Null while the chunk has
+   * none (most chunks).
+   */
+  holes: Uint8Array | null = null;
+  /**
+   * Goes up on every change to the holes. A change to the holes is a change
+   * to the ground too: heightVersion goes up with it, so colliders and plants
+   * follow without knowing about holes.
+   */
+  holeVersion = 0;
 
   constructor(readonly cx: number, readonly cz: number, readonly settings: TerrainSettings) {
     const n = settings.resolution + 1;
@@ -70,6 +88,59 @@ export class TerrainChunkData {
     i = i < 0 ? 0 : i > n ? n : i;
     j = j < 0 ? 0 : j > n ? n : j;
     return this.heights[j * (n + 1) + i];
+  }
+
+  /** Whether cell (i, j) is open: no ground at all, not drawn and not collided with. */
+  isOpen(i: number, j: number): boolean {
+    const n = this.settings.resolution;
+    if (!this.holes || i < 0 || j < 0 || i >= n || j >= n) return false;
+    return this.holes[j * n + i] === 1;
+  }
+
+  /** Whether cell (i, j) is a hole or on a hole's edge (false outside the chunk). */
+  isHole(i: number, j: number): boolean {
+    const n = this.settings.resolution;
+    if (!this.holes || i < 0 || j < 0 || i >= n || j >= n) return false;
+    return this.holes[j * n + i] !== 0;
+  }
+
+  /** Whether there is a hole (or a hole's edge) at (u, v) metres from the chunk's corner. */
+  holeAtLocal(u: number, v: number): boolean {
+    if (!this.holes) return false;
+    const n = this.settings.resolution;
+    const i = Math.min(Math.max(Math.floor(u / this.spacing), 0), n - 1);
+    const j = Math.min(Math.max(Math.floor(v / this.spacing), 0), n - 1);
+    return this.holes[j * n + i] !== 0;
+  }
+
+  /**
+   * Makes cell (i, j) open (a hole) or ground again. Returns whether it changed. The
+   * versions go up only when something changed; the mask is dropped once the
+   * last hole is filled.
+   */
+  setHole(i: number, j: number, hole: boolean): boolean {
+    const n = this.settings.resolution;
+    if (i < 0 || j < 0 || i >= n || j >= n) return false;
+    if (!this.holes) {
+      if (!hole) return false;
+      this.holes = new Uint8Array(n * n);
+    }
+    const k = j * n + i;
+    if (this.holes[k] === (hole ? 1 : 0)) return false;
+    this.holes[k] = hole ? 1 : 0;
+    if (!hole && !this.holes.some((v) => v)) this.holes = null;
+    this.holeVersion++;
+    this.heightVersion++;
+    return true;
+  }
+
+  /** Replaces all the holes (null for none), as one change. */
+  setHoles(mask: Uint8Array | null): void {
+    const n = this.settings.resolution;
+    if (mask && mask.length !== n * n) throw new Error(`a hole mask needs ${n * n} cells, got ${mask.length}`);
+    this.holes = mask && mask.some((v) => v) ? mask.slice() : null;
+    this.holeVersion++;
+    this.heightVersion++;
   }
 
   /** The lowest and highest heights. */
@@ -179,7 +250,17 @@ export class TerrainGrid {
     return [Math.floor(x / this.settings.size), Math.floor(z / this.settings.size)];
   }
 
-  /** The height of the surface at terrain-space (x, z), or undefined off the terrain. */
+  /** Whether there is a hole (or a hole's edge) at terrain-space (x, z) (false off the terrain). */
+  holeAt(x: number, z: number): boolean {
+    const [cx, cz] = this.cellAt(x, z);
+    const c = this.get(cx, cz);
+    return !!c && c.holeAtLocal(x - c.originX, z - c.originZ);
+  }
+
+  /**
+   * The height of the surface at terrain-space (x, z), or undefined off the
+   * terrain. Holes are ignored: this is where the ground would be.
+   */
   heightAt(x: number, z: number): number | undefined {
     const [cx, cz] = this.cellAt(x, z);
     const c = this.get(cx, cz);

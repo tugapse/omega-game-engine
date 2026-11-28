@@ -6,6 +6,7 @@
 // ones thins it evenly. Tiles are made as the camera comes near and dropped as
 // it goes; a tile is made again when its chunk's heights or painting change.
 import { vec2, vec3 } from 'gl-matrix';
+import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { Color } from '../core/color';
@@ -179,7 +180,7 @@ export function grassTile(grid: TerrainGrid, tx: number, tz: number, size: numbe
       const x = tx * size + (i + r1) * cell, z = tz * size + (j + r2) * cell;
       const [cx, cz] = grid.cellAt(x, z);
       const c = grid.get(cx, cz);
-      if (!c) continue;
+      if (!c || c.holeAtLocal(x - c.originX, z - c.originZ)) continue;
       const h = c.heightAtLocal(x - c.originX, z - c.originZ);
       if (o.water !== null && h < o.water + 0.1) continue;
       const fit = fitAt((i + r1) * cell, (j + r2) * cell);
@@ -300,6 +301,26 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
 
   get terrain(): TerrainBehaviour | undefined {
     return this.parent?.getBehaviour(TerrainBehaviour) ?? undefined;
+  }
+
+  /** Saved with the scene: the numbers, and the lists the automatic saving leaves out (kinds, layers, wind). */
+  override toJsonObject(): JsonSerializedData {
+    return {
+      ...super.toJsonObject(),
+      ...this.serializeAutomatically(),
+      kinds: structuredClone(this.kinds),
+      layers: [...this.layers],
+      wind: [...this.wind],
+    };
+  }
+
+  override fromJson(jsonObject: JsonSerializedData): void {
+    super.fromJson(jsonObject);
+    const { kinds, layers, wind, ...rest } = jsonObject as { kinds?: GrassKind[]; layers?: number[]; wind?: number[] } & JsonSerializedData;
+    this.deserializeAutomatically(rest);
+    if (Array.isArray(kinds)) this.kinds = structuredClone(kinds);
+    if (Array.isArray(layers)) this.layers = [...layers];
+    if (Array.isArray(wind) && wind.length === 4) this.wind = [wind[0], wind[1], wind[2], wind[3]];
   }
 
   /** Tufts drawn now. */
