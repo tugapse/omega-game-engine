@@ -25,6 +25,89 @@ uniform float u_heightBlend;              // depth of the blend by texture heigh
 uniform float u_terrainBaseY;             // world height of the terrain's origin
 uniform float u_macroVariation;           // large-scale brightness variation (0 to 1)
 uniform vec4 u_brush;                     // the editing brush: world x, z, radius, shown (1/0)
+#ifndef CAVE
+// The caves near this chunk (terrain/terrain-cave.ts, caveShapes), in the
+// terrain's space: the ground on the edge of a hole is cut where it is in their air, so
+// a cave's mouth is round, not the cells' steps. Keep in step with
+// caveDistance there.
+#define MAX_CAVE_SHAPES 16
+#define CAVE_BLEND 0.35
+uniform int u_caveCount;
+uniform vec4 u_caveA[MAX_CAVE_SHAPES];     // one end of a capsule: x, y, z, radius
+uniform vec4 u_caveB[MAX_CAVE_SHAPES];     // the other end
+uniform float u_caveGroup[MAX_CAVE_SHAPES]; // the cave it belongs to
+uniform vec2 u_caveNoise[MAX_CAVE_SHAPES];  // its cave's mouth bumps: how far (m), seed
+uniform vec4 u_caveFrame;                    // world to terrain space: the terrain's position, 1 / its scale
+#define CAVE_MOUTH_SCALE 3.2
+
+// The same value noise as noise3 in terrain-cave.ts (integer hash, smooth steps).
+float caveHash(int i, int j, int k, uint seed) {
+    uint n = uint(i) * 374761393u + uint(j) * 668265263u + uint(k) * 1274126177u + seed * 2246822519u;
+    n = (n ^ (n >> 13u)) * 1274126177u;
+    return float((n ^ (n >> 16u)) & 0xffffu) / 32767.5 - 1.0;
+}
+
+float caveNoise(vec3 p, uint seed) {
+    vec3 f0 = floor(p);
+    ivec3 i = ivec3(f0);
+    vec3 f = p - f0;
+    vec3 u = f * f * (3.0 - 2.0 * f);
+    float a = mix(caveHash(i.x, i.y, i.z, seed), caveHash(i.x + 1, i.y, i.z, seed), u.x);
+    float b = mix(caveHash(i.x, i.y + 1, i.z, seed), caveHash(i.x + 1, i.y + 1, i.z, seed), u.x);
+    float c = mix(caveHash(i.x, i.y, i.z + 1, seed), caveHash(i.x + 1, i.y, i.z + 1, seed), u.x);
+    float e = mix(caveHash(i.x, i.y + 1, i.z + 1, seed), caveHash(i.x + 1, i.y + 1, i.z + 1, seed), u.x);
+    return mix(mix(a, b, u.y), mix(c, e, u.y), u.z);
+}
+
+#define CAVE_FLOOR 0.6
+
+// A capsule with its floor cut flat (CAVE_FLOOR of its radius below the axis).
+float caveCapsule(vec3 p, vec4 a, vec4 b) {
+    vec3 d = b.xyz - a.xyz, q = p - a.xyz;
+    float len2 = dot(d, d);
+    float t = len2 > 0.0 ? clamp(dot(q, d) / len2, 0.0, 1.0) : 0.0;
+    float r = mix(a.w, b.w, t);
+    return max(length(q - d * t) - r, a.y + d.y * t - CAVE_FLOOR * r - p.y);
+}
+
+float caveSmoothMin(float a, float b, float k) {
+    if (k <= 0.0) return min(a, b);
+    float h = max(k - abs(a - b), 0.0) / k;
+    return min(a, b) - h * h * k * 0.25;
+}
+
+// A cave's distance with its mouth bumps.
+float caveWithBumps(float d, vec3 p, vec2 bumps) {
+    if (bumps.x <= 0.0) return d;
+    return d + caveNoise(p / CAVE_MOUTH_SCALE, uint(bumps.y)) * bumps.x;
+}
+
+bool inCaveAir(vec3 p) {
+    float d = 1e9;
+    float group = -1.0;
+    vec2 bumps = vec2(0.0);
+    for (int i = 0; i < MAX_CAVE_SHAPES; i++) {
+        if (i >= u_caveCount) break;
+        if (u_caveGroup[i] != group) {
+            if (caveWithBumps(d, p, bumps) < 0.0) return true;
+            d = 1e9;
+            group = u_caveGroup[i];
+            bumps = u_caveNoise[i];
+        }
+        d = caveSmoothMin(d, caveCapsule(p, u_caveA[i], u_caveB[i]), min(u_caveA[i].w, u_caveB[i].w) * CAVE_BLEND);
+    }
+    return caveWithBumps(d, p, bumps) < 0.0;
+}
+#endif
+
+#ifdef CAVE
+// A cave's walls (terrain/terrain-cave.ts): v_uv.x is how far below the
+// ground a point is. Near the mouth the rules go on, so it meets the ground;
+// deeper the walls and roof are the wall layer and the floor the floor layer,
+// darker the deeper they are.
+uniform ivec2 u_caveLayers;               // wall layer, floor layer
+uniform vec2 u_caveDark;                  // depth (m) at which it is darkest, how dark (0 to 1)
+#endif
 
 in vec2 v_uv;
 in vec3 v_normal;
@@ -63,6 +146,9 @@ vec4 sampleLayer(highp sampler2DArray tex, int i, vec3 p, vec3 blend, bool tri) 
 }
 
 void main() {
+#ifndef CAVE
+    if (u_caveCount > 0 && inCaveAir((v_position - u_caveFrame.xyz) * u_caveFrame.w)) discard;
+#endif
     vec3 geo = normalize(v_normal);
     float slope = degrees(acos(clamp(geo.y, 0.0, 1.0)));
     float height = v_position.y - u_terrainBaseY;
@@ -79,6 +165,14 @@ void main() {
         w[i] = c;
     }
 
+#ifdef CAVE
+    float under = smoothstep(0.5, 2.5, v_uv.x);
+    float floorCover = smoothstep(0.5, 0.8, geo.y + n * 0.3);
+    for (int i = 0; i < MAX_LAYERS; i++) w[i] *= 1.0 - under;
+    w[u_caveLayers.x] += under * (1.0 - floorCover);
+    w[u_caveLayers.y] += under * floorCover;
+#endif
+
     // 2. The painting on top: its weights sum to how much it covers.
     vec4 s0 = texture(u_splat0, v_uv);
     vec4 s1 = texture(u_splat1, v_uv);
@@ -88,6 +182,9 @@ void main() {
     // 3. Sample the layers that show, blended by their texture heights.
     bool tri = false;
 #ifdef TRIPLANAR
+    tri = geo.y < 0.7;
+#endif
+#ifdef CAVE
     tri = geo.y < 0.7;
 #endif
     vec3 tb = pow(abs(geo), vec3(4.0));
@@ -141,6 +238,20 @@ void main() {
     normal = normalize(mix(geo, normal, clamp(geo.y * 1.4, 0.0, 1.0)));
 
     vec3 lit = calculateLitColorWithNormal(color, normal, 0.04 * (1.0 - rough), rough, 1.0, vec3(0.0));
+#ifdef CAVE
+    // Deeper, less of the sky's light (ambient and sun) reaches; lights
+    // carried in (points, spots) light it all the same.
+    {
+        vec3 caveView = normalize(u_cameraPosition - v_position);
+        float caveRough = clamp(rough * rough, 0.001, 0.999);
+        float caveShine = 2.0 / caveRough - 2.0;
+        vec3 carried = vec3(0.0);
+        for (int i = 0; i < u_lightCounts.y; ++i) carried += applyPointLight(i, color, caveView, normal, caveShine, 0.04 * (1.0 - rough));
+        for (int i = 0; i < u_lightCounts.z; ++i) carried += applySpotLight(i, color, caveView, normal, caveShine, 0.04 * (1.0 - rough));
+        float dark = u_caveDark.y * smoothstep(0.0, max(u_caveDark.x, 0.01), v_uv.x);
+        lit = (lit - carried) * (1.0 - dark) + carried;
+    }
+#endif
 
     vec3 fogged = lit;
     if (u_fogEnabled == 1) {

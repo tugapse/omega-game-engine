@@ -179,7 +179,7 @@ export function grassTile(grid: TerrainGrid, tx: number, tz: number, size: numbe
       const x = tx * size + (i + r1) * cell, z = tz * size + (j + r2) * cell;
       const [cx, cz] = grid.cellAt(x, z);
       const c = grid.get(cx, cz);
-      if (!c) continue;
+      if (!c || c.holeAtLocal(x - c.originX, z - c.originZ)) continue;
       const h = c.heightAtLocal(x - c.originX, z - c.originZ);
       if (o.water !== null && h < o.water + 0.1) continue;
       const fit = fitAt((i + r1) * cell, (j + r2) * cell);
