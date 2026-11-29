@@ -7,6 +7,7 @@
 - Painted plants: trees and grass can be painted in or out by hand over what the layers give. `TerrainChunkData.plants` (two bytes per splat texel, trees then grass; 128 leaves it to the layers, 0 none, 255 as if the ground suited them fully; null while nothing is painted) and `plantsVersion`; `paintPlants` (`draw`, `erase`, `restore`), `paintedFit`, `TerrainGrid.plantsAt`; the stroke kind `'plants'` for undo. Painted-in trees ignore the layers and the woods' noise but still keep to each species' heights and slopes.
 - `TerrainBehaviour.paintPlantsAt`, `clearPlants(channel?)` (one undo step) and `hasPaintedPlants`. The painted plants are saved with the chunks (`SavedTerrainChunk.plants`).
 - `TerrainBehaviour.relief`: the relief the ground was generated with, saved with the scene, so an editor can show it again and new chunks can carry it on.
+- `TerrainVegetationBehaviour.autoFill` and `TerrainGrassBehaviour.autoFill` (true by default, as before): off, trees or grass grow only where they are painted in. The `fill` option of `scatter` and `grassTile` does the same.
 
 ### Changed
 

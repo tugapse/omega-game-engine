@@ -72,6 +72,20 @@ describe('scatter and grass with painted plants', () => {
     for (const t of cleared) expect(Math.hypot(t.x - 32, t.z - 32)).toBeGreaterThan(brush.radius * 0.8);
   });
 
+  it('grows only what is painted in when fill is off', () => {
+    const g = flat(), c = g.get(0, 0)!;
+    const trees = defaultTrees();
+    expect(scatter(g, c, trees, layer0, { density: 1, woods: 0 }).length).toBeGreaterThan(10);
+    expect(scatter(g, c, trees, layer0, { density: 1, woods: 0, fill: false })).toEqual([]);
+    expect(grassTile(g, 1, 1, 16, layer0, { density: 2, fill: false }).count).toBe(0);
+    for (let k = 0; k < 20; k++) paintPlants(g, 0, 32, 32, brush, 0.1, 'draw');
+    for (let k = 0; k < 20; k++) paintPlants(g, 1, 24, 24, brush, 0.1, 'draw');
+    const painted = scatter(g, c, trees, layer0, { density: 1, woods: 0, fill: false });
+    expect(painted.length).toBeGreaterThan(3);
+    for (const t of painted) expect(Math.hypot(t.x - 32, t.z - 32)).toBeLessThan(brush.radius + 1);
+    expect(grassTile(g, 1, 1, 16, layer0, { density: 2, fill: false }).count).toBeGreaterThan(50);
+  });
+
   it('grass follows its own channel', () => {
     const g = flat();
     expect(grassTile(g, 1, 1, 16, rock, { density: 2 }).count).toBe(0);

@@ -136,9 +136,11 @@ export interface GrassOptions {
   width: number;
   /** The water's level (terrain space) or null: no grass under it. */
   water: number | null;
+  /** Grow on the grass layers (true), or only where grass is painted in (false). */
+  fill: boolean;
 }
 
-export const DEFAULT_GRASS: GrassOptions = { seed: 1, density: 2.5, layers: [0], height: 0.45, width: 0.3, water: null };
+export const DEFAULT_GRASS: GrassOptions = { seed: 1, density: 2.5, layers: [0], height: 0.45, width: 0.3, water: null, fill: true };
 
 /** Each layer's weight (0 to 1) at a terrain-space point. */
 export type GrassCover = (x: number, z: number, out: Float32Array) => Float32Array;
@@ -162,9 +164,11 @@ export function grassTile(grid: TerrainGrid, tx: number, tz: number, size: numbe
   const fits = new Float32Array((n + 1) * (n + 1));
   for (let j = 0; j <= n; j++) {
     for (let i = 0; i <= n; i++) {
-      cover(tx * size + i * gap, tz * size + j * gap, weights);
       let f = 0;
-      for (const l of o.layers) f += weights[l] ?? 0;
+      if (o.fill) {
+        cover(tx * size + i * gap, tz * size + j * gap, weights);
+        for (const l of o.layers) f += weights[l] ?? 0;
+      }
       // Grass painted in or out by hand over what the layers give.
       fits[j * (n + 1) + i] = paintedFit(Math.min(f, 1), grid.plantsAt(tx * size + i * gap, tz * size + j * gap, 1));
     }
@@ -265,6 +269,8 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   height = DEFAULT_GRASS.height;
   width = DEFAULT_GRASS.width;
   water: number | null = null;
+  /** Grow on the grass layers by themselves (true), or only where grass is painted in (false). */
+  autoFill = true;
   /** Metres from the camera with grass; it thins out towards it. */
   radius = 60;
   /** A tile's side (m). */
@@ -366,7 +372,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     const density = EngineQuality.scale(this.density, 'grassDensity');
     const reach = Math.sqrt(Math.max(0, radius * radius - above * above));
     const size = this.tile, hold = this.holdDuringStrokes && terrain.history.isOpen;
-    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.height}:${this.width}:${this.water}:${this.version}:${this.kindsKey}`;
+    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.height}:${this.width}:${this.water}:${this.autoFill}:${this.version}:${this.kindsKey}`;
     const want = new Set<string>();
     let made = 0;
     if (density > 0 && reach > 0) {
@@ -438,7 +444,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density = this.density): GrassTile {
     const kinds = this.drawnKinds, single = kinds.length === 1;
     const { data, count } = grassTile(terrain.grid, tx, tz, this.tile, (x, z, out) => terrain.layerWeightsAt(x, z, out), {
-      seed: this.seed, density, layers: this.layers, water: this.water,
+      seed: this.seed, density, layers: this.layers, water: this.water, fill: this.autoFill,
       height: single ? kinds[0].height : 1, width: single ? kinds[0].width : 1,
     });
     const groups = single ? [{ data, count }] : splitGrass(data, count, kinds, this.seed, this.patches);

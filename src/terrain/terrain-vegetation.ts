@@ -131,6 +131,8 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   water: number | null = null;
   woods = DEFAULT_SCATTER.woods;
   open = DEFAULT_SCATTER.open;
+  /** Grow wherever the layers suit by themselves (true), or only where trees are painted in (false). */
+  autoFill = true;
   /** Chunks built a frame (each takes some milliseconds). */
   perFrame = 1;
   /** Waits for a stroke to end before building the chunks it changed. */
@@ -193,8 +195,8 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     this.refreshShadows();
     // The host's tree density changes the key: the chunks are scattered again, `limit` a frame.
     const density = Math.min(EngineQuality.scale(this.density, 'treeDensity'), 1);
-    const options: Partial<ScatterOptions> = { seed: this.seed, density, cell: this.cell, water: this.water, woods: this.woods, open: this.open };
-    const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.speciesVersion}`;
+    const options: Partial<ScatterOptions> = { seed: this.seed, density, cell: this.cell, water: this.water, woods: this.woods, open: this.open, fill: this.autoFill };
+    const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.autoFill}:${this.speciesVersion}`;
     const present = new Set<string>();
     let built = 0;
     for (const c of terrain.grid.all()) {

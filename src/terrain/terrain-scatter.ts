@@ -38,9 +38,11 @@ export interface ScatterOptions {
   woods: number;
   /** 0 to 1: how many plants grow out in the open, between the woods. */
   open: number;
+  /** Grow wherever the layers suit (true), or only where trees are painted in (false). */
+  fill: boolean;
 }
 
-export const DEFAULT_SCATTER: ScatterOptions = { seed: 1, density: 0.5, cell: 6, water: null, shore: 0.6, woods: 110, open: 0.12 };
+export const DEFAULT_SCATTER: ScatterOptions = { seed: 1, density: 0.5, cell: 6, water: null, shore: 0.6, woods: 110, open: 0.12, fill: true };
 
 export interface ScatterItem {
   /** Terrain space: where it stands on the ground. */
@@ -100,7 +102,7 @@ export function scatter(grid: TerrainGrid, c: TerrainChunkData, species: Scatter
       const painted = c.plantsAtLocal(x - c.originX, z - c.originZ, 0);
       let best = 0, total = 0;
       species.forEach((s, k) => {
-        const fit = speciesFit(s, weights, h, slope);
+        const fit = o.fill ? speciesFit(s, weights, h, slope) : 0;
         fits[k] = painted < 0 ? fit * (1 + painted) : painted > 0 ? fit + (speciesFit(s, full, h, slope) - fit) * painted : fit;
         best = Math.max(best, fits[k]);
         total += fits[k] * (s.weight ?? 1);
