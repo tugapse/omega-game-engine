@@ -96,11 +96,11 @@ export function defaultTrees(grass = 0): VegetationSpecies[] {
   const pine = treeParts('pine'), broad = treeParts('broadleaf');
   return [
     {
-      name: 'Pinheiro', layers: [grass], heights: [14, 100000], fade: 10, height: 10, radius: 2.3, trunk: 0.3,
+      name: 'Pine', layers: [grass], heights: [14, 100000], fade: 10, height: 10, radius: 2.3, trunk: 0.3,
       parts: [{ mesh: pine.trunk, materials: [bark] }, { mesh: pine.crown, materials: [plainMaterial(0.11, 0.27, 0.15)] }],
     },
     {
-      name: 'Folhosa', layers: [grass], heights: [-100000, 14], fade: 10, variants: 2, height: 7.5, radius: 3, trunk: 0.33,
+      name: 'Broadleaf', layers: [grass], heights: [-100000, 14], fade: 10, variants: 2, height: 7.5, radius: 3, trunk: 0.33,
       parts: [{ mesh: broad.trunk, materials: [bark] }, { mesh: broad.crown, materials: [plainMaterial(0.24, 0.44, 0.15), plainMaterial(0.33, 0.5, 0.17)] }],
     },
   ];
@@ -200,7 +200,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     for (const c of terrain.grid.all()) {
       const id = TerrainGrid.key(c.cx, c.cz);
       present.add(id);
-      const key = `${c.heightVersion}:${c.splatVersion}:${numbers}`;
+      const key = `${c.heightVersion}:${c.splatVersion}:${c.plantsVersion}:${numbers}`;
       const old = this.chunks.get(id);
       if (old?.key === key || built >= limit) continue;
       built++;
