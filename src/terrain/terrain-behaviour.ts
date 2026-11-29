@@ -21,6 +21,7 @@ import { ramp, stamp, StampShape, terrace } from './terrain-shapes';
 import { ruleNoise, terrainAutoWeights } from './terrain-rules';
 import { TerrainMaterial } from './terrain-material';
 import { TerrainShader } from './terrain-shader';
+import { TerrainQuality } from '../core/render/engine-quality';
 
 /** A chunk as saved: its cell and its data in base64 (16-bit heights, RGBA splats). */
 export interface SavedTerrainChunk {
@@ -78,6 +79,8 @@ export class TerrainBehaviour extends EntityBehaviour {
   private readonly chunkEntities = new Map<string, SceneEntity>();
   private readonly colliderVersions = new Map<SceneEntity, number>();
   private readonly caveStates = new Map<TerrainCave, { entity: SceneEntity | null; shape: string; versions: string; ground: number; box: CaveBox }>();
+  /** What refreshCaves last saw (caveSignature), to skip it while nothing changes. */
+  private caveSeen = NaN;
   private readonly cavesValue: HistoryValue<TerrainCave[]> = {
     get: () => cloneCaves(this.caves),
     set: (v) => { this.caves = v; },
@@ -262,6 +265,9 @@ export class TerrainBehaviour extends EntityBehaviour {
   refreshCaves(force = false): void {
     if (this.history.isOpen && !force) return;
     const scene = this.parent?.scene;
+    // Most frames nothing changed: a sum over the caves and the chunks' versions tells.
+    const seen = this.caveSignature(!!scene);
+    if (!force && seen === this.caveSeen) return;
     const regions: CaveBox[] = [];
     const dirty: TerrainCave[] = [];
     for (const [cave, st] of [...this.caveStates]) {
@@ -287,7 +293,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       dirty.push(cave);
       this.caveStates.set(cave, { entity: st?.entity ?? null, shape, versions, ground, box });
     }
-    if (!regions.length) return;
+    if (!regions.length) { this.caveSeen = this.caveSignature(!!scene); return; }
     // The holes first: the meshes fill what the holes leave around the walls.
     for (const c of this.grid.all()) {
       if (!regions.some((r) => boxesMeetXZ(r, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))) continue;
@@ -304,6 +310,24 @@ export class TerrainBehaviour extends EntityBehaviour {
         .filter((c) => boxesMeetXZ(st.box, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))
         .map((c) => `${c.cx},${c.cz}:${c.heightVersion}`).join(' ');
     }
+    // Taken after the holes, which raise the chunks' versions.
+    this.caveSeen = this.caveSignature(!!scene);
+  }
+
+  /**
+   * A number that changes when the caves (in place or replaced), the chunks'
+   * heights or holes, or the scene change. Allocates nothing.
+   */
+  private caveSignature(inScene: boolean): number {
+    let h = this.caves.length * 7919 + (inScene ? 1 : 0) + this.caveStates.size * 31;
+    const mix = (v: number) => { h = (h * 31 + v * 1000.003) % 2147483647; };
+    for (const cave of this.caves) {
+      mix(cave.nodes.length); mix(cave.edges.length); mix(cave.rough ?? 0); mix(cave.seed ?? 0);
+      for (const n of cave.nodes) { mix(n.x); mix(n.y); mix(n.z); mix(n.r); }
+      for (const [i, j] of cave.edges) { mix(i); mix(j); }
+    }
+    for (const c of this.grid.all()) { mix(c.cx); mix(c.cz); mix(c.heightVersion); mix(c.holeVersion); }
+    return h;
   }
 
   /**
@@ -739,6 +763,8 @@ export class TerrainBehaviour extends EntityBehaviour {
       this.chunkEntities.set(key, e);
       if (this.caves.length) this.applyCaveShapes(c);
     }
+    // Every chunk has its entity now: with as many entities, none is left over.
+    if (this.chunkEntities.size === this.grid.count) return;
     for (const [key, e] of [...this.chunkEntities]) {
       const [cx, cz] = key.split(',').map(Number);
       if (this.grid.get(cx, cz)) continue;
@@ -747,6 +773,14 @@ export class TerrainBehaviour extends EntityBehaviour {
       this.chunkEntities.delete(key);
       this.colliderVersions.delete(e);
     }
+  }
+
+  /** Sets this terrain's part of a quality preset (`Scene.applyQuality`): LOD bias and triplanar. */
+  applyTerrainQuality(q: TerrainQuality): void {
+    this.lodBias = q.lodBias;
+    this.applyLod();
+    // The chunks' shaders see the new triplanar and compile the variant once.
+    this.material.triplanar = q.triplanar;
   }
 
   /** Applies lodDistances × lodBias to every chunk. */

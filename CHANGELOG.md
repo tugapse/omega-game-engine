@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `EngineQuality`: the engine's level of detail in one place.
+  - `EngineQuality.host` (`QualityOverrides`) is a host's layer on top of the scene's settings (an editor's preview, a game's options menu), never saved. Multipliers where the scene has a number (render scale, shadow distance, terrain LOD bias, grass radius and density, tree density), replacements where it has a choice (dynamic resolution, shadows on/off, shadow map size and filter, spot and point shadows, terrain detail distance, triplanar, tree shadows). Every change applies on the next frame; grass and trees are rebuilt a tile or a chunk at a time (`perFrame`), and triplanar compiles its variant once.
+  - `QUALITY_PRESETS` holds every preset in full (`pipeline` and `terrain` parts), so an editor can tell which one the settings match. High is the engine's defaults.
+- `RenderQuality.Ultra`: High with shadows to 120 m, the terrain in full detail to 400 m, LOD bias 1.5, and denser grass further out (90 m).
+- `RenderPipelineSettings.terrainDetailDistance` (default 150 m, saved with the scene): beyond it terrains are drawn without normal maps (their smallest mip stands in), triplanar sides and the fine octave of the rules' noise. They fade out over the last 30% of the distance. Scenes saved before load with 150.
+- `Scene.applyQuality(q)` sets a preset on the render pipeline and on every terrain, grass and trees behaviour (`applyTerrainQuality`). `RenderPipelineSettings.applyQuality` now returns the preset's terrain part; `applyPipelineQuality` / `pipelineQuality` set and read the pipeline's part.
+- A terrain's triplanar and its trees' `castShadows` now apply live (before, only to chunks or trees built afterwards).
+
+### Changed
+
+- `RenderPipelineSettings.applyQuality` also sets `shadowsEnabled`, `shadowDistance` (Low 40 m, Medium 50 m) and `terrainDetailDistance` (Low 60 m, Medium 100 m), so games that call it on Low draw less.
+- Terrain: only chunks with caves near them get the cave cut (the `CAVE_CUT` variant of terrain.frag). Its `discard` turned off the GPU's early depth test for every chunk, so ground hidden behind other ground was shaded in full; terrains filling the view are much cheaper on the GPU.
+- terrain.frag samples only the layers that can reach the height blend: a layer more than twice the blend depth under the strongest is skipped (the picture does not change).
+- `TerrainBehaviour.refreshCaves`, which runs every update, returns at once while the caves and the chunks' heights and holes have not changed (a sum over them, with no allocation) instead of writing every cave out as JSON each frame. `sync` skips its search for removed chunks when there are as many chunk entities as chunks.
+
+### Deprecated
+
+- `RenderPipeline.hostScale`, `RenderPipeline.hostDynamicResolution` and `TerrainShader.detailDistance`: aliases of `EngineQuality.host.renderScale`, `.dynamicResolution` and `.terrainDetailDistance`, kept for one release.
+
 ## 6.5.0 (2026-11-28)
 
 ### Added

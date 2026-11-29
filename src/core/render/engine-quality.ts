@@ -1,0 +1,165 @@
+// The engine's level of detail in one place: the presets (Low to Ultra), and
+// the host override layer. A host (an editor's preview, a game's options
+// menu) sets `EngineQuality.host`; it is never saved with a scene. Every
+// reader takes `scene value ⊕ host override` through the helpers below:
+// numbers the scene has are multiplied, choices are replaced.
+import { ShadowFilter } from "./shadows";
+
+/** Side of the shadow atlas, in pixels. */
+export enum ShadowMapSize {
+  Small = 1024,
+  Medium = 2048,
+  Large = 4096,
+}
+
+/** Presets for `RenderPipelineSettings.applyQuality` and `Scene.applyQuality`. */
+export enum RenderQuality {
+  /** Phones and weak integrated GPUs. */
+  Low = 0,
+  Medium = 1,
+  /** Desktop GPUs: everything on. */
+  High = 2,
+  /** High with longer shadows, the terrain in full detail further out, and more grass. */
+  Ultra = 3,
+}
+
+/**
+ * Overrides on top of a scene's own settings. Absent (undefined) means "as
+ * the scene". Multipliers where the scene has a number, replacements where it
+ * has a choice.
+ */
+export interface QualityOverrides {
+  /** Multiplies `renderScale`. */
+  renderScale?: number;
+  dynamicResolution?: boolean;
+  shadows?: boolean;
+  /** Multiplies `shadowDistance`. */
+  shadowDistance?: number;
+  shadowMapSize?: ShadowMapSize;
+  shadowFilter?: ShadowFilter;
+  maxSpotShadows?: number;
+  maxPointShadows?: number;
+  /** Metres: replaces `terrainDetailDistance`. */
+  terrainDetailDistance?: number;
+  /** Multiplies every terrain's `lodBias`. */
+  terrainLodBias?: number;
+  triplanar?: boolean;
+  /** Multiply every grass behaviour's `radius` and `density`. */
+  grassRadius?: number;
+  grassDensity?: number;
+  /** Multiplies every vegetation behaviour's `density`. */
+  treeDensity?: number;
+  treeShadows?: boolean;
+}
+
+/** The part of a preset that lives on the scene's render pipeline. */
+export interface PipelineQuality {
+  renderScale: number;
+  dynamicResolution: boolean;
+  shadowsEnabled: boolean;
+  shadowDistance: number;
+  shadowMapSize: ShadowMapSize;
+  shadowFilter: ShadowFilter;
+  maxSpotShadows: number;
+  maxPointShadows: number;
+  terrainDetailDistance: number;
+}
+
+/**
+ * The part of a preset that lives on each terrain's behaviours (terrain,
+ * grass, trees). Tree density is not here: how wooded a world is belongs to
+ * its design, so presets only take the trees' shadows away.
+ */
+export interface TerrainQuality {
+  lodBias: number;
+  triplanar: boolean;
+  grassRadius: number;
+  grassDensity: number;
+  treeShadows: boolean;
+}
+
+export interface QualityPreset {
+  pipeline: PipelineQuality;
+  terrain: TerrainQuality;
+}
+
+/** Every preset, in full. High is the engine's defaults. */
+export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
+  [RenderQuality.Low]: {
+    pipeline: {
+      renderScale: 0.5, dynamicResolution: true, shadowsEnabled: true, shadowDistance: 40,
+      shadowMapSize: ShadowMapSize.Small, shadowFilter: ShadowFilter.Soft, maxSpotShadows: 1, maxPointShadows: 0,
+      terrainDetailDistance: 60,
+    },
+    terrain: { lodBias: 0.6, triplanar: false, grassRadius: 35, grassDensity: 1.5, treeShadows: false },
+  },
+  [RenderQuality.Medium]: {
+    pipeline: {
+      renderScale: 0.75, dynamicResolution: true, shadowsEnabled: true, shadowDistance: 50,
+      shadowMapSize: ShadowMapSize.Medium, shadowFilter: ShadowFilter.Soft, maxSpotShadows: 2, maxPointShadows: 1,
+      terrainDetailDistance: 100,
+    },
+    terrain: { lodBias: 0.8, triplanar: true, grassRadius: 45, grassDensity: 2, treeShadows: true },
+  },
+  [RenderQuality.High]: {
+    pipeline: {
+      renderScale: 1, dynamicResolution: false, shadowsEnabled: true, shadowDistance: 60,
+      shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 4, maxPointShadows: 2,
+      terrainDetailDistance: 150,
+    },
+    terrain: { lodBias: 1, triplanar: true, grassRadius: 60, grassDensity: 2.5, treeShadows: true },
+  },
+  [RenderQuality.Ultra]: {
+    pipeline: {
+      renderScale: 1, dynamicResolution: false, shadowsEnabled: true, shadowDistance: 120,
+      shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 4, maxPointShadows: 2,
+      terrainDetailDistance: 400,
+    },
+    terrain: { lodBias: 1.5, triplanar: true, grassRadius: 90, grassDensity: 3.5, treeShadows: true },
+  },
+};
+
+/** A preset by its quality (High for an unknown one). */
+export function qualityPreset(quality: RenderQuality): QualityPreset {
+  return QUALITY_PRESETS[quality] ?? QUALITY_PRESETS[RenderQuality.High];
+}
+
+/** Settings that carry the terrain detail distance (the scene's render pipeline settings). */
+interface DetailSource { terrainDetailDistance: { value: number } }
+
+export class EngineQuality {
+  /** Set by the host, never saved. Replace it or change its fields: both take effect on the next frame. */
+  public static host: QualityOverrides = {};
+
+  /** The settings of the scene being drawn, set by the render pipeline each frame. */
+  public static current: DetailSource | null = null;
+
+  /** Default terrain detail distance (m), for scenes saved before it was a setting. */
+  public static readonly DEFAULT_DETAIL_DISTANCE = 150;
+
+  /** `value` times the host's multiplier `key` (1 when unset). */
+  public static scale(value: number, key: MultiplierKey): number {
+    const k = EngineQuality.host[key];
+    return k === undefined ? value : value * k;
+  }
+
+  /** The host's choice `key`, or `value` when it has none. */
+  public static pick<K extends ChoiceKey>(value: NonNullable<QualityOverrides[K]>, key: K): NonNullable<QualityOverrides[K]> {
+    const v = EngineQuality.host[key];
+    return (v === undefined || v === null ? value : v) as NonNullable<QualityOverrides[K]>;
+  }
+
+  /** Metres up to which terrains are drawn in full detail now. */
+  public static get terrainDetailDistance(): number {
+    const own = EngineQuality.current?.terrainDetailDistance.value ?? EngineQuality.DEFAULT_DETAIL_DISTANCE;
+    return EngineQuality.host.terrainDetailDistance ?? own;
+  }
+
+  /** Clears every override. */
+  public static resetHost(): void {
+    EngineQuality.host = {};
+  }
+}
+
+type MultiplierKey = "renderScale" | "shadowDistance" | "terrainLodBias" | "grassRadius" | "grassDensity" | "treeDensity";
+type ChoiceKey = Exclude<keyof QualityOverrides, MultiplierKey | "terrainDetailDistance">;

@@ -7,6 +7,7 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { INSTANCE_FLOATS, packInstance } from '../core/render/instancing';
+import { EngineQuality, TerrainQuality } from '../core/render/engine-quality';
 import { Color } from '../core/color';
 import { Mesh, MeshData } from '../core/mesh';
 import { SceneEntity } from '../entities/entity';
@@ -138,6 +139,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
 
   private readonly chunks = new Map<string, ChunkPlants>();
   private speciesVersion = 0;
+  private drawnShadows = true;
   private readonly cover = new Float32Array(8);
 
   constructor(public gl: WebGL2RenderingContext, species?: VegetationSpecies[]) {
@@ -188,8 +190,11 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     const terrain = this.terrain, scene = this.parent?.scene;
     if (!terrain || !scene) return;
     if (this.holdDuringStrokes && terrain.history.isOpen) return;
-    const options: Partial<ScatterOptions> = { seed: this.seed, density: this.density, cell: this.cell, water: this.water, woods: this.woods, open: this.open };
-    const numbers = `${this.seed}:${this.density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.speciesVersion}`;
+    this.refreshShadows();
+    // The host's tree density changes the key: the chunks are scattered again, `limit` a frame.
+    const density = Math.min(EngineQuality.scale(this.density, 'treeDensity'), 1);
+    const options: Partial<ScatterOptions> = { seed: this.seed, density, cell: this.cell, water: this.water, woods: this.woods, open: this.open };
+    const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.speciesVersion}`;
     const present = new Set<string>();
     let built = 0;
     for (const c of terrain.grid.all()) {
@@ -282,13 +287,36 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
       // One program for every chunk's renderer of a part: compiled once.
       shader.shareProgram = true;
       r.shader = shader;
-      r.castShadows = this.castShadows;
+      r.castShadows = this.drawnShadows = this.shadowsNow;
       r.setInstances(data);
       e.addBehaviour(r);
       scene.addEntity(e);
       entities.push(e);
     }
     return entities;
+  }
+
+  /** Sets the trees' part of a quality preset (`Scene.applyQuality`): their shadows. */
+  applyTerrainQuality(q: TerrainQuality): void {
+    this.castShadows = q.treeShadows;
+  }
+
+  /** castShadows unless the host says otherwise. */
+  private get shadowsNow(): boolean {
+    return this.castShadows && EngineQuality.pick(true, 'treeShadows');
+  }
+
+  /** Turns the built plants' shadows on or off when castShadows or the host's treeShadows changed. */
+  private refreshShadows(): void {
+    const want = this.shadowsNow;
+    if (want === this.drawnShadows) return;
+    this.drawnShadows = want;
+    for (const c of this.chunks.values()) {
+      for (const e of c.entities) {
+        const r = e.getBehaviour(InstancedMeshRendererBehaviour);
+        if (r) r.castShadows = want;
+      }
+    }
   }
 
   private drop(e: SceneEntity): void {
