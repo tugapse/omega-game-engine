@@ -8,8 +8,9 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { PhysicsWorld } from '../physics/physics-world';
 import { Shader } from '../shaders/shader';
-import { decodeHeights, DEFAULT_TERRAIN_SETTINGS, encodeHeights, MAX_TERRAIN_LAYERS, TerrainChunkData, TerrainGrid, TerrainSettings } from './terrain-data';
-import { BrushSettings, clearSplat, cutHoles, fillSplat, HistoryValue, paint, sculpt, SculptTool, StrokeKind, TerrainHistory, touchAround } from './terrain-brush';
+import { decodeHeights, DEFAULT_TERRAIN_SETTINGS, encodeHeights, MAX_TERRAIN_LAYERS, PlantChannel, plantChannelIndex, TerrainChunkData, TerrainGrid, TerrainSettings } from './terrain-data';
+import { BrushSettings, clearSplat, cutHoles, fillSplat, HistoryValue, paint, paintPlants, PlantPaintMode, sculpt, SculptTool, StrokeKind, TerrainHistory, touchAround } from './terrain-brush';
+import { ReliefFieldOptions } from './terrain-noise';
 import { boxesMeetXZ, CaveBox, caveBounds, caveHoles, caveMesh, caveShapes, groundChecksum, pitCave, TerrainCave } from './terrain-cave';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { Mesh, MeshData } from '../core/mesh';
@@ -31,6 +32,8 @@ export interface SavedTerrainChunk {
   splat?: [string, string];
   /** The holes, one bit per cell (row by row along z, low bit first); absent when there are none. */
   holes?: string;
+  /** The painted plants (TerrainChunkData.plants); absent when none are painted. */
+  plants?: string;
 }
 
 export class TerrainBehaviour extends EntityBehaviour {
@@ -75,6 +78,11 @@ export class TerrainBehaviour extends EntityBehaviour {
    * wide cave uses a coarser one, at least a 24th of its widest radius.
    */
   public caveSpacing = 0.5;
+  /**
+   * The relief the ground was last generated with (saved with the scene), or
+   * null: editors show it again, and new chunks can carry it on.
+   */
+  public relief: ReliefFieldOptions | null = null;
 
   private readonly chunkEntities = new Map<string, SceneEntity>();
   private readonly colliderVersions = new Map<SceneEntity, number>();
@@ -91,7 +99,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     super();
     this.grid = new TerrainGrid(settings);
     this.material = new TerrainMaterial();
-    this._serializationIgnoreKeys.push('gl', 'grid', 'material', 'chunkEntities', 'pending', 'history', 'colliderVersions', 'caves', 'caveStates', 'cavesValue', 'scratchNormal', 'scratchWorld', 'scratchWeights');
+    this._serializationIgnoreKeys.push('gl', 'grid', 'material', 'chunkEntities', 'pending', 'history', 'colliderVersions', 'caves', 'caveStates', 'cavesValue', 'scratchNormal', 'scratchWorld', 'scratchWeights', 'relief');
   }
 
   get settings(): TerrainSettings {
@@ -602,6 +610,51 @@ export class TerrainBehaviour extends EntityBehaviour {
     return paint(this.grid, layer, local[0], local[2], b, dt, erase).length > 0;
   }
 
+  /**
+   * One step of painting plants at a world point: `draw` adds trees or grass
+   * whatever the layers say, `erase` takes them away and `restore` leaves it
+   * to the layers again. Inside a stroke begun with 'plants', or its own undo step.
+   */
+  paintPlantsAt(channel: PlantChannel, point: vec3, brush: BrushSettings, dt: number, mode: PlantPaintMode): boolean {
+    const local = this.toLocal(point);
+    const scale = this.transform.worldScale?.[0] || 1;
+    const b = { ...brush, radius: brush.radius / scale };
+    const step = () => {
+      this.history.saveAround(this.grid, local[0], local[2], b.radius);
+      return paintPlants(this.grid, plantChannelIndex(channel), local[0], local[2], b, dt, mode).length > 0;
+    };
+    if (this.history.isOpen) return step();
+    this.history.begin('plants');
+    const done = step();
+    this.history.end();
+    return done;
+  }
+
+  /** Clears the painted plants of a channel (or both), back to the layers (one undo step). */
+  clearPlants(channel?: PlantChannel): void {
+    this.history.begin('plants');
+    for (const c of this.grid.all()) {
+      if (!c.plants) continue;
+      this.history.save(c);
+      if (!channel) { c.setPlants(null); continue; }
+      const mask = c.plants.slice(), k = plantChannelIndex(channel);
+      for (let i = k; i < mask.length; i += 2) mask[i] = 128;
+      c.setPlants(mask);
+    }
+    this.history.end();
+  }
+
+  /** Whether any chunk has painted plants (of a channel, or either). */
+  hasPaintedPlants(channel?: PlantChannel): boolean {
+    const k = channel ? plantChannelIndex(channel) : -1;
+    return this.grid.all().some((c) => {
+      if (!c.plants) return false;
+      if (k < 0) return true;
+      for (let i = k; i < c.plants.length; i += 2) if (c.plants[i] !== 128) return true;
+      return false;
+    });
+  }
+
   /** One step of the terrace brush at a world point: flat steps `step` metres apart (world). */
   terraceAt(point: vec3, brush: BrushSettings, dt: number, step: number): boolean {
     const local = this.toLocal(point);
@@ -815,6 +868,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       // Unpainted chunks (most) keep no splat.
       splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [toBase64(c.splat[0]), toBase64(c.splat[1])] : undefined,
       holes: c.holes?.some((v) => v === 1) ? toBase64(packHoleBits(c.holes)) : undefined,
+      plants: c.plants ? toBase64(c.plants) : undefined,
     }));
   }
 
@@ -840,6 +894,10 @@ export class TerrainBehaviour extends EntityBehaviour {
         c.splat[1].set(fromBase64(s.splat[1]).subarray(0, c.splat[1].length));
       }
       if (s.holes) c.setHoles(unpackHoleBits(fromBase64(s.holes), this.settings.resolution ** 2));
+      if (s.plants) {
+        const mask = fromBase64(s.plants);
+        if (mask.length === this.settings.splatResolution ** 2 * 2) c.setPlants(mask);
+      }
       c.heightVersion++;
       c.splatVersion++;
     }
@@ -852,13 +910,15 @@ export class TerrainBehaviour extends EntityBehaviour {
       material: this.material.toJsonObject(),
       chunks: this.saveChunks(),
       caves: this.caves.length ? this.saveCaves() : undefined,
+      relief: this.relief ? { ...this.relief } : undefined,
     };
   }
 
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    const { settings, material, chunks, caves, ...rest } = jsonObject as any;
+    const { settings, material, chunks, caves, relief, ...rest } = jsonObject as any;
     if (caves) this.loadCaves(caves);
+    this.relief = relief && typeof relief === 'object' ? { ...relief } : null;
     this.deserializeAutomatically(rest);
     if (settings) this.grid = new TerrainGrid({ ...DEFAULT_TERRAIN_SETTINGS, ...settings });
     if (material) void this.material.fromJson(material);

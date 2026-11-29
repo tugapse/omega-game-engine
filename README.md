@@ -437,7 +437,7 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 - **Tiles.** The ground is cut into 16 m tiles. Tiles within `radius` get their tufts (`grassTile`, in random order) and draw fewer of them further out (`grassFalloff`), so the grass thins evenly without being made again.
 - **Streaming.** Tiles come and go as the camera moves, one per frame, and are made again when their chunk changes.
 - **Look.** The blades sway in the `wind` and are darker at the foot (`tipShade`).
-- **Kinds.** Set `kinds` to mix several kinds in patches (`splitGrass`, `patches`). A `GrassKind` has a tuft shape from `GrassTuftOptions` (blades, segments, spread, lean, droop, blade width, height variation), a size, a colour, a darker foot, a tip colour and a share. `GRASS_PRESETS` has a few: Prado, Seca, Musgo, Juncos, Outono.
+- **Kinds.** Set `kinds` to mix several kinds in patches (`splitGrass`, `patches`). A `GrassKind` has a tuft shape from `GrassTuftOptions` (blades, segments, spread, lean, droop, blade width, height variation), a size, a colour, a darker foot, a tip colour and a share. `GRASS_PRESETS` has a few: Meadow, Dry, Moss, Rushes, Autumn.
 
 **Instancing.** An `InstancedMeshRendererBehaviour` draws one mesh many times in a single call.
 - **Instances.** Each instance (`packInstance`) has a place, a turn about y, width and height scales, a tint and a phase. `drawCount` draws only the first ones.

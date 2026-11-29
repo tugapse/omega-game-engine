@@ -2,7 +2,7 @@
 // terrain's own space, across chunk borders. Pure functions on a TerrainGrid
 // (no WebGL), so they are tested in Node, and games can change the ground
 // with them too. TerrainHistory undoes and redoes whole strokes.
-import { MAX_TERRAIN_LAYERS, TerrainChunkData, TerrainGrid } from './terrain-data';
+import { MAX_TERRAIN_LAYERS, PLANT_CHANNELS, PLANTS_NEUTRAL, TerrainChunkData, TerrainGrid } from './terrain-data';
 import { Noise2D } from './terrain-noise';
 
 export type SculptTool = 'raise' | 'lower' | 'smooth' | 'flatten' | 'noise';
@@ -168,6 +168,52 @@ export function fillSplat(grid: TerrainGrid, weightsAt: (x: number, z: number, o
   }
 }
 
+/** What the plant brush does: more plants, fewer, or back to what the layers say. */
+export type PlantPaintMode = 'draw' | 'erase' | 'restore';
+
+/**
+ * One step of painting plants (channel 0 trees, 1 grass) at terrain-space
+ * (x, z): `draw` moves the mask towards plants everywhere, `erase` towards
+ * none and `restore` back to the layers. Returns the chunks changed.
+ */
+export function paintPlants(grid: TerrainGrid, channel: number, x: number, z: number, brush: BrushSettings, dt: number, mode: PlantPaintMode): TerrainChunkData[] {
+  const { size, splatResolution: S } = grid.settings;
+  const r = brush.radius;
+  const target = mode === 'draw' ? 255 : mode === 'erase' ? 0 : PLANTS_NEUTRAL;
+  const changed: TerrainChunkData[] = [];
+  const texel = size / S;
+  for (const c of grid.all()) {
+    const u = x - c.originX, v = z - c.originZ;
+    if (u + r < 0 || u - r > size || v + r < 0 || v - r > size) continue;
+    if (!c.plants && mode === 'restore') continue;
+    const sx0 = Math.max(0, Math.floor((u - r) / texel)), sx1 = Math.min(S - 1, Math.ceil((u + r) / texel));
+    const sy0 = Math.max(0, Math.floor((v - r) / texel)), sy1 = Math.min(S - 1, Math.ceil((v + r) / texel));
+    const mask = c.plants ?? new Uint8Array(S * S * PLANT_CHANNELS).fill(PLANTS_NEUTRAL);
+    let any = false;
+    for (let sy = sy0; sy <= sy1; sy++) {
+      for (let sx = sx0; sx <= sx1; sx++) {
+        const f = brushFalloff(Math.hypot((sx + 0.5) * texel - u, (sy + 0.5) * texel - v) / r, brush.hardness);
+        if (f <= 0) continue;
+        const a = 1 - Math.pow(1 - Math.min(brush.strength, 1), dt * 10 * f);
+        if (a <= 0) continue;
+        const idx = (sy * S + sx) * PLANT_CHANNELS + channel;
+        const w = mask[idx];
+        // Rounded away from where it is, so a weak brush still gets there.
+        const step = (target - w) * a;
+        const next = step > 0 ? Math.min(target, Math.ceil(w + step)) : Math.max(target, Math.floor(w + step));
+        if (next !== w) { mask[idx] = next; any = true; }
+      }
+    }
+    if (!any) continue;
+    if (c.plants) {
+      if (!mask.some((b) => b !== PLANTS_NEUTRAL)) c.plants = null;
+      c.plantsVersion++;
+    } else c.setPlants(mask);
+    changed.push(c);
+  }
+  return changed;
+}
+
 /** Clears all painting (back to the rules). */
 export function clearSplat(grid: TerrainGrid): void {
   for (const c of grid.all()) { c.splat[0].fill(0); c.splat[1].fill(0); c.splatVersion++; }
@@ -195,10 +241,10 @@ export function cutHoles(grid: TerrainGrid, x: number, z: number, radius: number
   return changed;
 }
 
-interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array]; holes?: { mask: Uint8Array | null } }
+interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array]; holes?: { mask: Uint8Array | null }; plants?: { mask: Uint8Array | null } }
 
-/** What a stroke changes: the heights, the painting or the holes. */
-export type StrokeKind = 'heights' | 'splat' | 'holes';
+/** What a stroke changes: the heights, the painting, the holes or the painted plants. */
+export type StrokeKind = 'heights' | 'splat' | 'holes' | 'plants';
 
 /**
  * Something outside the chunks a stroke can change and undo (such as the
@@ -286,7 +332,9 @@ export class TerrainHistory {
         heights: copy.heights ? c.heights.slice() : undefined,
         splat: copy.splat ? [c.splat[0].slice(), c.splat[1].slice()] : undefined,
         holes: copy.holes ? { mask: c.holes?.slice() ?? null } : undefined,
+        plants: copy.plants ? { mask: c.plants?.slice() ?? null } : undefined,
       });
+      if (copy.plants) c.setPlants(copy.plants.mask);
       if (copy.holes) c.setHoles(copy.holes.mask);
       if (copy.heights) {
         c.heights.set(copy.heights);
@@ -307,5 +355,6 @@ export class TerrainHistory {
 
 function copyOf(c: TerrainChunkData, kind: StrokeKind): ChunkCopy {
   if (kind === 'holes') return { holes: { mask: c.holes?.slice() ?? null } };
+  if (kind === 'plants') return { plants: { mask: c.plants?.slice() ?? null } };
   return kind === 'heights' ? { heights: c.heights.slice() } : { splat: [c.splat[0].slice(), c.splat[1].slice()] };
 }

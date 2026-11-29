@@ -18,7 +18,7 @@ import { SceneEntity } from '../entities/entity';
 import { LitMaterial } from '../materials/lit-material';
 import { LitShader } from '../shaders/lit-shader';
 import { TerrainBehaviour } from './terrain-behaviour';
-import { TerrainGrid } from './terrain-data';
+import { paintedFit, TerrainGrid } from './terrain-data';
 import { Noise2D, seededRandom } from './terrain-noise';
 
 /** The shape of a tuft (all in tuft units: 1 is its height and its reach from the middle). */
@@ -118,11 +118,11 @@ export interface GrassKind {
 
 /** Ready-made kinds. */
 export const GRASS_PRESETS: GrassKind[] = [
-  { name: 'Prado', tuft: { ...DEFAULT_TUFT }, height: 0.45, width: 0.3, color: [0.36, 0.56, 0.2], tipShade: 0.55, tipColor: [0.75, 0.85, 0.4], tipAmount: 0.15, weight: 1 },
-  { name: 'Seca', tuft: { ...DEFAULT_TUFT, blades: 7, lean: 0.5, droop: 0.35, bladeWidth: 0.09 }, height: 0.6, width: 0.32, color: [0.55, 0.52, 0.25], tipShade: 0.45, tipColor: [0.92, 0.82, 0.5], tipAmount: 0.6, weight: 1 },
-  { name: 'Musgo', tuft: { ...DEFAULT_TUFT, blades: 9, spread: 1, lean: 0.9, bladeWidth: 0.22, heightVariation: 0.6, segments: 2 }, height: 0.12, width: 0.35, color: [0.2, 0.38, 0.14], tipShade: 0.4, tipColor: [0.45, 0.6, 0.2], tipAmount: 0.3, weight: 1 },
-  { name: 'Juncos', tuft: { ...DEFAULT_TUFT, blades: 4, spread: 0.3, lean: 0.15, bladeWidth: 0.07, heightVariation: 0.2, segments: 4 }, height: 1.1, width: 0.25, color: [0.27, 0.45, 0.2], tipShade: 0.5, tipColor: [0.6, 0.5, 0.3], tipAmount: 0.4, weight: 1 },
-  { name: 'Outono', tuft: { ...DEFAULT_TUFT, blades: 6, droop: 0.5, lean: 0.8 }, height: 0.4, width: 0.32, color: [0.62, 0.4, 0.16], tipShade: 0.5, tipColor: [0.85, 0.3, 0.12], tipAmount: 0.5, weight: 1 },
+  { name: 'Meadow', tuft: { ...DEFAULT_TUFT }, height: 0.45, width: 0.3, color: [0.36, 0.56, 0.2], tipShade: 0.55, tipColor: [0.75, 0.85, 0.4], tipAmount: 0.15, weight: 1 },
+  { name: 'Dry', tuft: { ...DEFAULT_TUFT, blades: 7, lean: 0.5, droop: 0.35, bladeWidth: 0.09 }, height: 0.6, width: 0.32, color: [0.55, 0.52, 0.25], tipShade: 0.45, tipColor: [0.92, 0.82, 0.5], tipAmount: 0.6, weight: 1 },
+  { name: 'Moss', tuft: { ...DEFAULT_TUFT, blades: 9, spread: 1, lean: 0.9, bladeWidth: 0.22, heightVariation: 0.6, segments: 2 }, height: 0.12, width: 0.35, color: [0.2, 0.38, 0.14], tipShade: 0.4, tipColor: [0.45, 0.6, 0.2], tipAmount: 0.3, weight: 1 },
+  { name: 'Rushes', tuft: { ...DEFAULT_TUFT, blades: 4, spread: 0.3, lean: 0.15, bladeWidth: 0.07, heightVariation: 0.2, segments: 4 }, height: 1.1, width: 0.25, color: [0.27, 0.45, 0.2], tipShade: 0.5, tipColor: [0.6, 0.5, 0.3], tipAmount: 0.4, weight: 1 },
+  { name: 'Autumn', tuft: { ...DEFAULT_TUFT, blades: 6, droop: 0.5, lean: 0.8 }, height: 0.4, width: 0.32, color: [0.62, 0.4, 0.16], tipShade: 0.5, tipColor: [0.85, 0.3, 0.12], tipAmount: 0.5, weight: 1 },
 ];
 
 export interface GrassOptions {
@@ -136,9 +136,11 @@ export interface GrassOptions {
   width: number;
   /** The water's level (terrain space) or null: no grass under it. */
   water: number | null;
+  /** Grow on the grass layers (true), or only where grass is painted in (false). */
+  fill: boolean;
 }
 
-export const DEFAULT_GRASS: GrassOptions = { seed: 1, density: 2.5, layers: [0], height: 0.45, width: 0.3, water: null };
+export const DEFAULT_GRASS: GrassOptions = { seed: 1, density: 2.5, layers: [0], height: 0.45, width: 0.3, water: null, fill: true };
 
 /** Each layer's weight (0 to 1) at a terrain-space point. */
 export type GrassCover = (x: number, z: number, out: Float32Array) => Float32Array;
@@ -162,10 +164,13 @@ export function grassTile(grid: TerrainGrid, tx: number, tz: number, size: numbe
   const fits = new Float32Array((n + 1) * (n + 1));
   for (let j = 0; j <= n; j++) {
     for (let i = 0; i <= n; i++) {
-      cover(tx * size + i * gap, tz * size + j * gap, weights);
       let f = 0;
-      for (const l of o.layers) f += weights[l] ?? 0;
-      fits[j * (n + 1) + i] = f;
+      if (o.fill) {
+        cover(tx * size + i * gap, tz * size + j * gap, weights);
+        for (const l of o.layers) f += weights[l] ?? 0;
+      }
+      // Grass painted in or out by hand over what the layers give.
+      fits[j * (n + 1) + i] = paintedFit(Math.min(f, 1), grid.plantsAt(tx * size + i * gap, tz * size + j * gap, 1));
     }
   }
   const fitAt = (lx: number, lz: number) => {
@@ -264,6 +269,8 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   height = DEFAULT_GRASS.height;
   width = DEFAULT_GRASS.width;
   water: number | null = null;
+  /** Grow on the grass layers by themselves (true), or only where grass is painted in (false). */
+  autoFill = true;
   /** Metres from the camera with grass; it thins out towards it. */
   radius = 60;
   /** A tile's side (m). */
@@ -365,7 +372,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     const density = EngineQuality.scale(this.density, 'grassDensity');
     const reach = Math.sqrt(Math.max(0, radius * radius - above * above));
     const size = this.tile, hold = this.holdDuringStrokes && terrain.history.isOpen;
-    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.height}:${this.width}:${this.water}:${this.version}:${this.kindsKey}`;
+    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.height}:${this.width}:${this.water}:${this.autoFill}:${this.version}:${this.kindsKey}`;
     const want = new Set<string>();
     let made = 0;
     if (density > 0 && reach > 0) {
@@ -386,7 +393,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
         const chunk = terrain.grid.get(cx, cz);
         if (!chunk) continue;
         want.add(id);
-        const key = `${chunk.heightVersion}:${chunk.splatVersion}:${numbers}`;
+        const key = `${chunk.heightVersion}:${chunk.splatVersion}:${chunk.plantsVersion}:${numbers}`;
         let tile = this.tiles.get(id);
         if ((!tile || tile.key !== key) && !hold && made < this.perFrame) {
           made++;
@@ -437,7 +444,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density = this.density): GrassTile {
     const kinds = this.drawnKinds, single = kinds.length === 1;
     const { data, count } = grassTile(terrain.grid, tx, tz, this.tile, (x, z, out) => terrain.layerWeightsAt(x, z, out), {
-      seed: this.seed, density, layers: this.layers, water: this.water,
+      seed: this.seed, density, layers: this.layers, water: this.water, fill: this.autoFill,
       height: single ? kinds[0].height : 1, width: single ? kinds[0].width : 1,
     });
     const groups = single ? [{ data, count }] : splitGrass(data, count, kinds, this.seed, this.patches);
