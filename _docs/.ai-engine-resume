@@ -146,3 +146,14 @@
 /home/fabio/Code/omega-engine/src/interfaces/json-serialized-data.ts
 /home/fabio/Code/omega-engine/src/interfaces/class-metadata.ts
 /home/fabio/Code/omega-engine/src/engine.ts
+/home/fabio/Code/omega-engine/src/core/render/instancing.ts
+/home/fabio/Code/omega-engine/src/core/render/engine-quality.ts
+/home/fabio/Code/omega-engine/src/behaviours/renderer/instanced-mesh-renderer-behaviour.ts
+/home/fabio/Code/omega-engine/src/terrain/terrain-grow.ts
+/home/fabio/Code/omega-engine/src/terrain/terrain-vegetation.ts
+/home/fabio/Code/omega-engine/src/terrain/terrain-scatter.ts
+/home/fabio/Code/omega-engine/src/terrain/terrain-erosion.ts
+/home/fabio/Code/omega-engine/src/terrain/terrain-grass.ts
+/home/fabio/Code/omega-engine/src/terrain/terrain-cave-draft.ts
+/home/fabio/Code/omega-engine/src/terrain/terrain-cave.ts
+/home/fabio/Code/omega-engine/src/terrain/terrain-shapes.ts
