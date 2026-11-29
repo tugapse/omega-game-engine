@@ -1,24 +1,321 @@
 # Omega Game Engine
 
-TypeScript WebGL2 game engine used by the Omega editor (`omega-editor`) and by the users' game scripts (compiled by `omega-code-service`). Published to npm as `omega-game-engine`.
+A 3D game engine for the browser, written in TypeScript on WebGL2: scenes of entities and behaviours, a forward renderer with HDR, tone mapping and shadow-mapped lights, Rapier physics, large editable terrains with trees and grass, animated FBX/COLLADA models, and scenes that save to JSON and load back.
 
-## Build and test
+It is the engine behind the Omega editor (`omega-editor`) and the games in `omega-games`, and it is published to npm as [`omega-game-engine`](https://www.npmjs.com/package/omega-game-engine).
+
+[![npm](https://img.shields.io/npm/v/omega-game-engine)](https://www.npmjs.com/package/omega-game-engine)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![WebGL2](https://img.shields.io/badge/WebGL-2.0-990000)
+![license](https://img.shields.io/npm/l/omega-game-engine)
+
+![The playground: the physics scene](media/playground.jpg)
+
+| Lights | Physics | Terrain |
+| :---: | :---: | :---: |
+| ![Lights scene](media/lights.jpg) | ![Physics scene](media/physics.jpg) | ![Terrain scene](media/terrain.jpg) |
+
+## Contents
+
+- [Features](#features)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Concepts](#concepts)
+- [Guides](#guides): [behaviours](#writing-a-behaviour), [input](#input), [lights and rendering](#lights-and-rendering), [physics](#physics), [terrain](#terrain), [models and animation](#models-and-animation), [resources](#resources-and-textures), [saving scenes](#saving-and-loading-scenes)
+- [Playground](#playground)
+- [Development](#development)
+- [How it works](#how-it-works): [render pipeline](#render-pipeline), [terrain internals](#terrain-internals), [shaders](#shaders)
+
+## Features
+
+- **Scenes, entities and behaviours.** A `Scene` holds `SceneEntity` objects with a `Transform` (parents and children) and any number of `EntityBehaviour`s, the unit of game logic.
+- **Rendering.**
+  - A forward pipeline that works in linear light, with HDR targets, exposure, tone mapping (Reinhard, ACES), saturation and contrast, plus post effects.
+  - Up to 4 spot lights and 2 point lights with shadows, all in one shadow atlas.
+  - Camera render textures, instancing, fog, a skybox, and quality presets from Low to Ultra.
+- **Materials.** Blinn-Phong `LitMaterial` with normal, specular, roughness, AO and emissive maps; unlit, colour and skybox materials. Custom shaders plug into the same pipeline.
+- **Physics.** `PhysicsWorld` on a swappable backend (`RapierBackend` over `@dimforge/rapier3d-compat`).
+  - Dynamic, fixed and kinematic bodies, with sphere, box, capsule, cylinder, convex hull, triangle mesh and heightfield colliders.
+  - Raycasts, contact and force events, sensors and CCD.
+- **Terrain.**
+  - Chunked heightfields with four levels of detail, painted by up to 8 layers placed by height and slope rules or by hand.
+  - Sculpting, stamps, ramps, terraces and erosion, with undo.
+  - A relief generator, heightmap import and export, forests, wind-blown grass, caves, and heightfield colliders.
+- **Models and animation.** FBX 7.x and COLLADA meshes with skins and animation clips. `instantiateModel` places one as a tree of entities; `Animator` plays, loops and cross-fades its clips.
+- **Resources.** Per-context caches with shared loads and reference counting, a pluggable loader (for example `asset://` URIs in an editor), and built-in textures.
+- **Serialization.** Every entity, behaviour, material and render setting saves to JSON, and `SceneManager.loadScene` rebuilds the scene, parents included.
+- **Also included:** input (mouse, keyboard, gamepads), an audio engine (Web Audio buses, voices, a sequencer clock), primitives (cube, sphere, plane, quad, lathe) and OBJ/MTL parsing.
+
+## Install
 
 ```bash
-npm install
-npm run build        # embeds the GLSL shaders, tsc to dist/, bundles dist/omega-game-engine.d.ts
-npm test             # vitest (no GPU needed)
-npm run build-js     # rollup browser bundles + api-extractor
-npm run build-docs   # typedoc into docs/
+npm install omega-game-engine
+# only if you use physics:
+npm install @dimforge/rapier3d-compat
 ```
 
-`npm run build` runs three steps:
+Rapier is an optional peer dependency: the engine runs without it, and `RapierBackend.load(RAPIER)` takes the module you import, so it is never bundled unless you use it. The engine depends on `gl-matrix` (vectors and matrices); install it too if you build vectors yourself.
 
-1. `embed-shaders` turns `src/shaders/glsl/**` into `src/shaders/embedded-shaders.ts`, so the engine never fetches shaders from the host app.
-2. `tsc` writes `dist/` (`index.js` + per-file `.d.ts`).
-3. `build:types` writes `dist/omega-game-engine.d.ts`, a single-file typings bundle. The code service wraps it in an ambient module for user scripts and for the code editor.
+## Quick start
 
-While developing with the editor, install the local build there with `npm install --no-save ../omega-engine`, then restart `ng serve` and clear `.angular/cache`.
+A canvas, a camera, a light and a lit cube:
+
+```ts
+import {
+  Camera, Color, CubePrimitive, DefaultResourceLoader, DependencyManager, DirectionalLight, Engine,
+  Light, LitMaterial, LitShader, Mesh, MeshRendererBehaviour, Resources, Scene, SceneEntity,
+} from 'omega-game-engine';
+
+const canvas = document.querySelector('canvas')!;
+const gl = canvas.getContext('webgl2')!;
+
+// Once per page: register the classes scenes are loaded with, and say how files are fetched.
+new DependencyManager().registerDependencies();
+Resources.setLoader(new DefaultResourceLoader(async (uri) => uri));
+
+const camera = new Camera();
+camera.initialize();
+camera.transform.setLocalPosition(0, 2, 6);
+camera.transform.lookAt([0, 0.5, 0]);
+Camera.setMainCamera(camera);
+
+const engine = new Engine();
+engine.initialize(canvas); // input and focus events
+
+const scene = new Scene();
+scene.setGlRenderingContext(gl);
+
+const sun = new DirectionalLight('Sun');
+sun.color = new Color(1, 0.95, 0.85, 1.2); // a light's alpha is its intensity
+sun.transform.setLocalRotation(50, -30, 0); // pitch, yaw, roll in degrees
+sun.castShadows = true;
+scene.addEntity(sun);
+
+const ambient = new Light('Ambient'); // a plain Light is the ambient light
+ambient.color = new Color(0.4, 0.45, 0.55, 1);
+scene.addEntity(ambient);
+
+const material = new LitMaterial();
+material.color = new Color(0.9, 0.35, 0.3, 1);
+material.roughness = 0.4;
+
+const cube = new SceneEntity('Cube');
+cube.transform.setLocalPosition(0, 0.5, 0);
+cube.transform.setLocalScale(0.5, 0.5, 0.5); // the cube primitive is 2 across
+const renderer = new MeshRendererBehaviour(gl);
+renderer.mesh = new Mesh();
+renderer.mesh.meshData = new CubePrimitive();
+renderer.shader = new LitShader(gl, material);
+cube.addBehaviour(renderer);
+scene.addEntity(cube);
+
+engine.loadScene(scene);
+scene.isRunning = true; // behaviours update only while the scene runs
+
+let last = performance.now();
+requestAnimationFrame(function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); // seconds
+  last = now;
+  engine.update(dt);
+  engine.render();
+  requestAnimationFrame(frame);
+});
+```
+
+Size the canvas yourself (`canvas.width`/`height` from its client size × `devicePixelRatio`); the camera follows the canvas aspect.
+
+## Concepts
+
+| Piece | What it is |
+| :--- | :--- |
+| `Engine` | Owns the loop's two calls, `update(dt)` and `render()`, and the current scene. `loadScene` swaps scenes. |
+| `Scene` | The entities, scene-wide behaviours (such as `PhysicsWorld`), the render pipeline and its settings, and the fog. It holds the resources it uses and releases them on `destroy()`. |
+| `SceneEntity` | A named object with a `transform`, a `tag`, children and behaviours. Lights and cameras are entities too. |
+| `EntityBehaviour` | Logic and rendering attached to an entity: `initialize`, `update(elapsed)`, `draw`, `destroy`. Renderers, rigid bodies, colliders, terrains and animators are all behaviours. |
+| `Transform` | Local position, rotation (Euler degrees or quaternion) and scale, a parent, world matrices; `lookAt`, `rotate`, `worldPosition`, `worldRotationQuat`. |
+| `Resources.for(gl)` | The `ResourceManager` of a WebGL context: textures, cubemaps, meshes, models and shaders, cached and shared. |
+| `DependencyManager` / `ObjectInstanciator` | The registry of classes by name, used to rebuild saved scenes (and by the editor to list behaviours). |
+
+Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RGB (the pipeline encodes sRGB at the end, so `gl.clearColor` and the fog colour are linear too).
+
+## Guides
+
+### Writing a behaviour
+
+```ts
+import { EntityBehaviour, JsonSerializedData, Keybord } from 'omega-game-engine';
+
+export class Spin extends EntityBehaviour {
+  static override instanciate(): Spin {
+    return new Spin();
+  }
+  protected override _className = 'Spin';
+
+  /** Degrees per second (public fields are saved with the scene). */
+  speed = 90;
+
+  public override update(elapsed: number): void {
+    const boost = Keybord.isKeyDown('shift') ? 4 : 1;
+    this.transform.rotate(0, this.speed * boost * elapsed, 0);
+  }
+
+  public override toJsonObject(): JsonSerializedData {
+    return this.serializeAutomatically();
+  }
+
+  public override fromJson(json: JsonSerializedData): void {
+    super.fromJson(json);
+    this.deserializeAutomatically(json);
+  }
+}
+
+cube.addBehaviour(new Spin());
+```
+
+To load scenes that contain it, register it once, next to `registerDependencies()`:
+
+```ts
+import { ClassType, ObjectInstanciator } from 'omega-game-engine';
+
+ObjectInstanciator.addDependency('Spin', Spin.instanciate, {
+  name: 'Spin',
+  type: ClassType.EntityBehaviour,
+  path: 'Behaviours/Spin',
+  description: 'Turns the entity about its y axis.',
+});
+```
+
+### Input
+
+`Engine.initialize(canvas)` listens for input; read it anywhere:
+
+- `Keybord.isKeyDown(key)`, `isKeyPressed(key)`, `isKeyReleased(key)`. Keys are `KeyboardEvent.key` in lower case (`'w'`, `'shift'`, `' '`). The class name is spelt `Keybord`.
+- `Mouse.isMouseButtonDown(button)`, `Mouse.getMousePosition()`, `Mouse.getMouseMovement()`, `Mouse.getMouseWheelDelta()`.
+- `GamepadManager.gamepads` (call `GamepadManager.update()` each frame).
+
+### Lights and rendering
+
+```ts
+import { Color, PointLight, RenderQuality, SpotLight, ToneMapping } from 'omega-game-engine';
+
+const lamp = new PointLight('Lamp');
+lamp.color = new Color(1, 0.6, 0.3, 2); // alpha = intensity
+lamp.range = 12; // fades to 0 at the range
+lamp.castShadows = true;
+lamp.transform.setLocalPosition(2, 3, 1);
+scene.addEntity(lamp);
+
+const spot = new SpotLight('Spot');
+spot.color = new Color(1, 1, 1, 4);
+spot.range = 30;
+spot.coneAngles.inner = 15;
+spot.coneAngles.outer = 25;
+spot.transform.setLocalPosition(0, 8, 6);
+spot.transform.lookAt([0, 0, 0]);
+scene.addEntity(spot);
+
+const settings = scene.renderPipeline.settings; // saved with the scene
+settings.toneMapping = ToneMapping.ACES;
+settings.exposure.value = 1.1;
+scene.applyQuality(RenderQuality.High); // pipeline + terrains, grass and trees
+```
+
+Every light has `castShadows`, `shadowStrength` (0–1) and `shadowDepthBias` / `shadowNormalBias` (in shadow-map texels). `RenderPipelineSettings.suggestedQuality(gl)` picks a preset for the GPU, and `EngineQuality.host` lets a game's options menu scale the scene's settings without changing what is saved. Fog is `scene.sceneFog` (`enabled`, `fogType`, `density`, `color`).
+
+### Physics
+
+```ts
+import RAPIER from '@dimforge/rapier3d-compat';
+import { vec3 } from 'gl-matrix';
+import { ColliderBehaviour, PhysicsWorld, RapierBackend, RigidBodyBehaviour, RigidBodyType } from 'omega-game-engine';
+
+const world = new PhysicsWorld(await RapierBackend.load(RAPIER), { fixedTimeStep: 1 / 60 });
+scene.addBehaviour(world);
+
+const body = new RigidBodyBehaviour();
+body.bodyType = RigidBodyType.Dynamic; // or Fixed, Kinematic
+ball.addBehaviour(body);
+
+const collider = new ColliderBehaviour({ type: 'sphere', radius: 1 });
+collider.restitution = 0.6;
+ball.addBehaviour(collider);
+
+body.applyImpulse(vec3.fromValues(0, 5, 0));
+const hit = world.raycast(vec3.fromValues(0, 10, 0), vec3.fromValues(0, -1, 0));
+world.onContact((e) => { /* contact started or ended */ });
+```
+
+- **Shapes and scale.** Colliders scale with their entity: a unit shape on a scaled entity fits the scaled mesh.
+- **Static geometry.** A collider with no body is fixed.
+- **Kinematic bodies** follow their entity's transform, so move them by moving the entity.
+- **Timing.** The body exists after the world's next step. To set a starting velocity, wait for `body.created` or use `world.onBeforeStep`.
+- **Terrain.** A terrain in a scene with a world gets heightfield colliders.
+
+### Terrain
+
+```ts
+import {
+  SceneEntity, TerrainBehaviour, TerrainGrassBehaviour, TerrainVegetationBehaviour,
+  generateFrom, gridArea, heightField,
+} from 'omega-game-engine';
+
+const entity = new SceneEntity('Terrain');
+entity.transform.setLocalPosition(-128, 0, -128);
+
+const terrain = new TerrainBehaviour(gl);
+for (let z = 0; z < 2; z++) for (let x = 0; x < 2; x++) terrain.grid.add(x, z); // 2 × 2 chunks of 128 m
+generateFrom(terrain.grid, heightField({ seed: 7, scale: 160, amplitude: 55, ridges: 0.35, island: 0.5 }, gridArea(terrain.grid)));
+entity.addBehaviour(terrain);
+entity.addBehaviour(new TerrainVegetationBehaviour(gl)); // trees where the layers allow
+entity.addBehaviour(new TerrainGrassBehaviour(gl)); // grass around the camera
+scene.addEntity(entity);
+
+const p = terrain.raycast(origin, direction, 1000);
+if (p) terrain.stampAt('volcano', p, 30, 20); // hill, crater, plateau, volcano
+const y = terrain.heightAt(x, z, true);
+```
+
+The material's layers (`terrain.material.layers`) have height and slope rules. Tools are `sculptAt`, `paintAt`, `rampAt`, `terraceAt` and `erodeAt`, with `beginStroke` / `endStroke`, `undo` and `redo`. Heightmaps come in and go out with `importHeightmap` / `exportHeightmap`. See [terrain internals](#terrain-internals).
+
+### Models and animation
+
+```ts
+import { Animator, instantiateModel } from 'omega-game-engine';
+
+const { root } = await instantiateModel(gl, 'models/robot.fbx', { name: 'Robot', scene });
+const animator = root.behaviours.find((b) => b instanceof Animator) as Animator | undefined;
+await animator?.whenLoaded();
+animator?.crossFade('Run', 0.3);
+```
+
+FBX 7.x (binary and ASCII) and COLLADA are read. The root is scaled to metres; bones are ordinary entities. A scene saves only references to the file (`meshUri`, `clipUris`), never the vertices. Clips exported on their own (for example Mixamo "Without Skin") play on any model with the same bone names. For COLLADA images in separate files, pass `resolveImage`.
+
+### Resources and textures
+
+```ts
+const tex = await Resources.for(gl).getTexture('textures/crate.png');
+material.mainTex = tex;
+```
+
+- **Loading.** `Resources.setLoader(loader)` decides how URIs become files. `DefaultResourceLoader` uses `fetch` and `<img>` behind a URI resolver; an editor can plug in its own loader for `asset://<id>`.
+- **Caching.** Loads are cached and shared per context.
+- **Missing files.** A texture that fails to load becomes the magenta `builtin://missing` and keeps its URI.
+- **Built-in textures:** `builtin://white`, `black`, `normal` and `missing`.
+
+### Saving and loading scenes
+
+```ts
+import { SceneManager } from 'omega-game-engine';
+
+const json = scene.toJsonObject();
+localStorage.setItem('level', JSON.stringify(json));
+
+const restored = await SceneManager.loadScene(gl, JSON.parse(localStorage.getItem('level')!));
+engine.loadScene(restored);
+```
+
+- **Classes.** Every class in the file must be registered: the engine's own come from `registerDependencies()`, and yours from `ObjectInstanciator.addDependency`.
+- **GPU objects** are always rebuilt from the saved settings.
 
 ## Playground
 
@@ -26,28 +323,57 @@ While developing with the editor, install the local build there with `npm instal
 npm run playground   # http://localhost:8800 (PORT=9000 for another port)
 ```
 
-Demo scenes that run straight from `src/`, to try a change without another project. esbuild serves `playground/` and reloads the page on every save (engine or playground). After a GLSL change, run `npm run embed-shaders` too.
+Demo scenes that run straight from `src/`, to try a change to the engine without another project. esbuild serves `playground/` and reloads the page on every save, whether in the engine or the playground. After a GLSL change, also run `npm run embed-shaders`.
 
-- **Luzes**: a sun, three point lights going round, a sweeping spot light, shadows, materials from matte to shiny.
-- **Física**: Rapier with a box pyramid, dominoes, a ramp and a kinematic paddle. Click a body to push it, or click elsewhere to throw a ball.
-- **Terreno**: the relief generator with trees, grass, water and fog, plus balls rolling on the heightfield colliders. Click the ground to stamp a shape.
+- **Lights:** a sun, three point lights going round, a sweeping spot light, shadows, and materials from matte to shiny.
+- **Physics:** Rapier with a box pyramid, dominoes, a ramp and a kinematic paddle. Click a body to push it, or click elsewhere to throw a ball.
+- **Terrain:** the relief generator with trees, grass, water and fog, plus balls rolling on the heightfield colliders. Click the ground to stamp a shape.
 
-Mouse: drag to orbit, Shift or right drag to pan, wheel to zoom. Keys: WASD to move, Q/E to go down/up, F to re-centre, R to reload the scene. The scene in the URL hash (`#fisica`) is kept on reload. A new scene is a `DemoScene` in `playground/src/scenes/`, added to `SCENES` in `main.ts`; `playground/src/kit.ts` has the controls panel and helpers for meshes and bodies. `npx tsc -p playground` type-checks it.
+Controls:
+- **Mouse:** drag to orbit, Shift or right drag to pan, wheel to zoom.
+- **Keys:** WASD to move, Q/E to go down/up, F to re-centre, R to reload the scene.
+- **URL:** the scene in the hash (`#physics`) is kept on reload.
 
-## Main pieces
+To add a scene, write a `DemoScene` in `playground/src/scenes/` and add it to `SCENES` in `main.ts`. `playground/src/kit.ts` has the controls panel and one-line helpers for meshes and bodies. `npx tsc -p playground` type-checks it. The playground is not part of the npm package.
+
+## Development
+
+```bash
+npm install
+npm run build        # embeds the GLSL shaders, tsc to dist/, bundles dist/omega-game-engine.d.ts
+npm test             # vitest (no GPU needed)
+npm run playground   # demo scenes with live reload
+npm run build-js     # rollup browser bundles + api-extractor
+npm run build-docs   # typedoc into docs/
+```
+
+`npm run build` runs three steps:
+
+1. `embed-shaders` turns `src/shaders/glsl/**` into `src/shaders/embedded-shaders.ts`, so the engine never fetches shaders from the host app.
+2. `tsc` writes `dist/` (`index.js` and a `.d.ts` per file).
+3. `build:types` writes `dist/omega-game-engine.d.ts`, a single-file typings bundle. The code service wraps it in an ambient module for user scripts and for the code editor.
+
+To try a local build in the editor, run `npm install --no-save ../omega-engine` there, then restart `ng serve` and clear `.angular/cache`.
+
+### Layout
 
 | Area | Where | What it does |
 | :--- | :--- | :--- |
 | Engine and scenes | `src/engine.ts`, `src/entities`, `src/managers/scene-manager.ts` | `Engine` runs the loop. A `Scene` holds `SceneEntity` objects with behaviours. `SceneManager.loadScene` restores a scene from JSON, parents included. |
-| Resources | `src/core/resources` | `Resources.for(gl)` returns the `ResourceManager` of a WebGL context. It caches textures, cubemaps, OBJ meshes and shader sources, shares in-flight loads and hands out handles (`acquire` / `release`). A `ResourceLoader` decides how files are fetched; the editor plugs one in for `asset://<id>`. A texture that fails to load becomes the magenta `builtin://missing` and keeps its URI. |
-| Built-in textures | `builtin-textures.ts` | `builtin://white`, `black`, `normal`, `missing`, generated in memory. |
-| Render pipeline | `src/core/render` | Forward pipeline, described below. |
-| Lights | `src/entities/lights` | Ambient, directional, point and spot lights. Each light has `castShadows`, `shadowStrength` (0 to 1) and `shadowDepthBias` / `shadowNormalBias` (in shadow-map texels). Point and spot lights also have a `range`, where their light fades to 0. |
-| Materials and shaders | `src/materials`, `src/shaders` | `LitMaterial` + `LitShader` (Blinn-Phong, normal/specular/roughness/AO/emissive maps), unlit, skybox. |
-| Terrain | `src/terrain` | `TerrainBehaviour`: height chunks joined on a grid, levels of detail, a layered material placed by height and slope rules and by painting, a brush with undo, heightmaps in and out, heightfield colliders. Described below. |
+| Behaviours | `src/behaviours` | `EntityBehaviour`, mesh/instanced/skinned/skybox renderers, a fly camera, sun and rotate behaviours. |
+| Resources | `src/core/resources` | `Resources.for(gl)` returns the `ResourceManager` of a WebGL context. It caches textures, cubemaps, meshes, models and shader sources, shares in-flight loads and hands out handles (`acquire` / `release`). |
+| Render pipeline | `src/core/render` | Forward pipeline, shadow atlas, render targets, post effects, quality presets. |
+| Lights | `src/entities/lights` | Ambient, directional, point and spot lights. Point and spot lights also have a `range`, where their light fades to 0. |
+| Materials and shaders | `src/materials`, `src/shaders` | `LitMaterial` + `LitShader` (Blinn-Phong, normal/specular/roughness/AO/emissive maps), unlit, colour, skybox. |
+| Terrain | `src/terrain` | `TerrainBehaviour` and its grid, material, brush, generator, vegetation, grass, heightmaps and caves. |
 | Physics | `src/physics` | `PhysicsWorld`, `RigidBodyBehaviour`, `ColliderBehaviour` over a swappable backend (`RapierBackend`). |
+| Models and animation | `src/parsers`, `src/model`, `src/animation` | FBX and COLLADA parsers, `instantiateModel`, `AnimationClip`, `Animator`. |
+| Audio | `src/audio` | `AudioEngine` (buses, master volume), voices, a sequencer clock. |
+| Tests | `tests/` | Vitest, in Node: anything that does not need a GPU. |
 
-## Render pipeline
+## How it works
+
+### Render pipeline
 
 Each frame, `RenderPipeline.draw()`:
 
@@ -60,34 +386,79 @@ Each frame, `RenderPipeline.draw()`:
 3. Uploads three uniform blocks shared by every shader: `CameraBlock` (binding 0), `LightsBlock` (1, `LightsUBO`) and `ShadowsBlock` (2).
 4. Draws the scene into an off-screen `RenderTarget` (RGBA16F when `EXT_color_buffer_float` exists, otherwise RGBA8, plus a depth texture), then runs any passes added with `addPass`.
 5. Runs the enabled `PostEffect`s, each reading the previous result (ping-pong between two targets). `RetroEffect` is the built-in one.
-6. Copies the result to the canvas with exposure, tone mapping (None, Reinhard or ACES), saturation, the sRGB gamma and contrast. Scene shaders write linear, unclamped colour; only this copy encodes it for the screen. It also writes the scene depth. Whatever the host draws afterwards, like the editor's grid and gizmos, is still hidden by the scene's objects.
+6. Copies the result to the canvas with exposure, tone mapping (None, Reinhard or ACES), saturation, the sRGB gamma and contrast.
+   - Scene shaders write linear, unclamped colour, and only this copy encodes it for the screen.
+   - The copy also writes the scene depth, so whatever the host draws afterwards (like the editor's grid and gizmos) is still hidden behind the scene's objects.
 
-Before the main camera, every other active camera with a `targetTexture` runs the same steps into its render texture (`rendertexture://<name>`, `targetWidth` × `targetHeight`). The copy goes into the texture instead of the canvas. Materials pick it up like any texture: `Resources.for(gl).getTexture('rendertexture://minimap')`. Each render texture keeps two targets and swaps them after each render, so a camera can see an object that shows its own texture (the object shows the previous frame).
+**Render textures.** Before the main camera, every other active camera with a `targetTexture` runs the same steps into its own texture:
+- The texture is named `rendertexture://<name>` and is `targetWidth` × `targetHeight`. The final copy goes into it instead of the canvas.
+- Materials use it like any other texture: `Resources.for(gl).getTexture('rendertexture://minimap')`.
+- Each render texture keeps two targets and swaps them after each render. So a camera can see an object that shows its own texture; the object shows the previous frame.
 
-A scene saves only `RenderPipelineSettings`: shadows on/off and distance, HDR, tone mapping, exposure, saturation, contrast and the retro effect. GPU objects are always rebuilt.
+**What is saved.** A scene saves only its `RenderPipelineSettings`: shadows on/off and distance, HDR, tone mapping, exposure, saturation, contrast, terrain detail distance and the retro effect. GPU objects are always rebuilt.
 
 `RenderTarget` and `FullscreenProgram` are exported for custom passes and effects.
 
-## Terrain
+### Terrain internals
 
-A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) holds square chunks on a sparse grid, each (N+1)² heights in metres (N a power of two, 128 by default, over 128 m). Neighbours share their border row and every write goes to all the copies, so chunks never part; `addChunk(cx, cz)` copies the borders already there. Each chunk is drawn by a child entity (`transient`: not saved, not listed in the editor) with a `TerrainChunkRenderer`, which writes its vertex buffers from the heights and picks one of four levels of detail by the camera's distance; skirts hide the cracks between levels.
+A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) holds square chunks on a sparse grid.
+- **Chunks.** Each chunk is (N+1)² heights in metres, with N a power of two: 128 by default, over 128 m.
+- **Borders.** Neighbours share their border row, and every write goes to all the copies, so chunks never come apart. `addChunk(cx, cz)` copies the borders that are already there.
+- **Drawing.** Each chunk is drawn by a child entity with a `TerrainChunkRenderer`. The child is `transient`: not saved and not listed in the editor. The renderer writes its vertex buffers from the heights and picks one of four levels of detail by the camera's distance. Skirts hide the cracks between levels.
 
-`TerrainMaterial` has up to 8 layers (`TerrainLayer`): a ground texture (made in code: grass, dirt, rock, snow, sand, gravel; or images), tiling, tint, and rules on height and slope with noisy edges. Each layer covers those before it where its rules hold; the painted splat (two RGBA textures per chunk) goes on top, its weights summing to how much it covers. The layers blend by the height of their textures, with triplanar mapping on steep slopes (`triplanar`) and a large-scale variation against tiling. All in `terrain.frag`; `terrain-rules.ts` has the same sums in TypeScript.
+**Material.** `TerrainMaterial` has up to 8 layers (`TerrainLayer`).
+- **Each layer** has a ground texture (made in code, such as grass, dirt, rock, snow, sand or gravel, or from images), a tiling, a tint, and rules on height and slope with noisy edges.
+- **Order.** Each layer covers the ones before it wherever its rules hold. The painted splat (two RGBA textures per chunk) goes on top; its weights add up to how much it covers.
+- **Blending.** Layers blend by the height of their textures, with triplanar mapping on steep slopes (`triplanar`) and a large-scale variation that hides the tiling.
+- **Code.** All of this is in `terrain.frag`; `terrain-rules.ts` does the same sums in TypeScript.
 
-Editing, in world space: `sculptAt` (raise, lower, smooth, flatten, noise), `terraceAt` (flat steps), `erodeAt` (droplet erosion: gullies and filled hollows), `paintAt` (a layer, or erasing back to the rules), `beginStroke` / `endStroke` with `undo` / `redo`; `rampAt` (a straight slope between two points) and `stampAt` (a hill, crater, plateau or volcano) are one undo step each, or join the stroke that is open; `bakeRules` (the rules written into the painting, to touch up by hand). The same tools in terrain space are plain functions (`terrain-shapes.ts`, `terrain-erosion.ts`), testable in Node.
+**Editing**, in world space:
+- `sculptAt` (raise, lower, smooth, flatten, noise), `terraceAt` (flat steps), `erodeAt` (droplet erosion: gullies and filled hollows), and `paintAt` (a layer, or erasing back to the rules).
+- `beginStroke` / `endStroke` group edits, with `undo` / `redo`.
+- `rampAt` (a straight slope between two points) and `stampAt` (a hill, crater, plateau or volcano) are one undo step each, or join the stroke that is open.
+- `bakeRules` writes the rules into the painting, so it can be touched up by hand.
+- The same tools in terrain space are plain functions (`terrain-shapes.ts`, `terrain-erosion.ts`) that can be tested in Node.
 
-Relief: `heightField` makes a height function from the fractal relief (`ReliefFieldOptions`: scale, octaves, roughness, ridges, flat valleys, plus `warp` to twist it and `island` to sink the edges of an area) or from a grey image; `generateFrom` writes any height function into every chunk, `generateRelief` the plain relief; `sampleField` samples one for a preview. `growChunk(cx, cz, height)` adds a chunk filled from a height function and bent to meet the ground it touches. Heightmaps: `exportHeightmap` / `importHeightmap` (16-bit, .r16 or 8-bit PNG, `smoothHeightmap` for the steps of 8-bit images). Reading: `heightAt`, `normalAt`, `raycast`, `layerWeightsAt` (what the ground is at a point: the painting over the rules).
+**Relief:**
+- **Height functions.** `heightField` makes one from a grey image, or from the fractal relief (`ReliefFieldOptions`: scale, octaves, roughness, ridges, flat valleys, plus `warp` to twist it and `island` to sink the edges of an area).
+- **Writing.** `generateFrom` writes any height function into every chunk; `generateRelief` writes the plain relief.
+- **Preview.** `sampleField` samples a height function.
+- **Growing.** `growChunk(cx, cz, height)` adds a chunk filled from a height function, bent to meet the ground it touches.
+- **Heightmaps.** `exportHeightmap` / `importHeightmap` handle 16-bit .r16 and 8-bit PNG; `smoothHeightmap` evens out the steps of 8-bit images.
+- **Reading.** `heightAt`, `normalAt`, `raycast`, and `layerWeightsAt` (what the ground is at a point: the painting over the rules).
 
-Vegetation: a `TerrainVegetationBehaviour` beside the terrain scatters species (`defaultTrees()`: pines and broadleaves) on every chunk where their layers cover the ground, by the rules and the painting, in woods and clearings, off the water. The same seed and numbers always give the same plants. A chunk is built again when its heights or painting change (not during a stroke); each chunk's plants are drawn as instances, one renderer per part and look. `pushOut` keeps a walker out of the trunks.
+**Vegetation.** A `TerrainVegetationBehaviour` beside the terrain scatters species (`defaultTrees()`: pines and broadleaves) on every chunk.
+- **Placement.** Plants grow where their layers cover the ground, by the rules and the painting, in woods and clearings and off the water. The same seed and numbers always give the same plants.
+- **Rebuilds.** A chunk is built again when its heights or painting change (not during a stroke).
+- **Drawing.** Each chunk's plants are drawn as instances, one renderer per part and look.
+- `pushOut` keeps a walker out of the trunks.
 
-Grass: a `TerrainGrassBehaviour` beside the terrain grows tufts of low-poly blades (`grassTuft`) around the camera, where the grass layers cover the ground. The ground is cut into tiles (16 m); the tiles within `radius` get their tufts (`grassTile`, in a random order) and draw fewer of them further out (`grassFalloff`), so the grass thins evenly without being made again. Tiles come and go as the camera moves, one a frame, and are made again when their chunk changes. The blades sway in `wind` and are darker at the foot (`tipShade`). Set `kinds` (`GrassKind`: a tuft's shape from `GrassTuftOptions` — blades, segments, spread, lean, droop, blade width, height variation — its size, its colour, a darker foot and a tip colour, its share) for several kinds mixed in patches (`splitGrass`, `patches`); `GRASS_PRESETS` has a few (Prado, Seca, Musgo, Juncos, Outono).
+**Grass.** A `TerrainGrassBehaviour` beside the terrain grows tufts of low-poly blades (`grassTuft`) around the camera, wherever the grass layers cover the ground.
+- **Tiles.** The ground is cut into 16 m tiles. Tiles within `radius` get their tufts (`grassTile`, in random order) and draw fewer of them further out (`grassFalloff`), so the grass thins evenly without being made again.
+- **Streaming.** Tiles come and go as the camera moves, one per frame, and are made again when their chunk changes.
+- **Look.** The blades sway in the `wind` and are darker at the foot (`tipShade`).
+- **Kinds.** Set `kinds` to mix several kinds in patches (`splitGrass`, `patches`). A `GrassKind` has a tuft shape from `GrassTuftOptions` (blades, segments, spread, lean, droop, blade width, height variation), a size, a colour, a darker foot, a tip colour and a share. `GRASS_PRESETS` has a few: Prado, Seca, Musgo, Juncos, Outono.
 
-Instancing: an `InstancedMeshRendererBehaviour` draws one mesh many times in one call. Each instance (`packInstance`) has a place, a turn about y, width and height scales, a tint and a phase; `drawCount` draws only the first ones. Shaders get them with the `INSTANCED` define (lit and shadow casters), `WIND` sways a mesh by its uv's v, `GRASS` darkens it towards the foot and turns its tips to `tipColor`. `Shader.shareProgram` lets many shaders with the same sources share one compiled program (grass tiles and plants use it). With a `PhysicsWorld`, every chunk gets a heightfield collider, made again when a stroke ends. The scene saves the settings, the material and each chunk's heights (16-bit) and painting (only when painted).
+**Instancing.** An `InstancedMeshRendererBehaviour` draws one mesh many times in a single call.
+- **Instances.** Each instance (`packInstance`) has a place, a turn about y, width and height scales, a tint and a phase. `drawCount` draws only the first ones.
+- **Shader defines.**
+  - `INSTANCED` reads the instances, in lit shaders and shadow casters.
+  - `WIND` sways a mesh by its uv's v.
+  - `GRASS` darkens it towards the foot and turns its tips to `tipColor`.
+- **Shared programs.** `Shader.shareProgram` lets many shaders with the same sources share one compiled program. Grass tiles and plants use it.
 
-## Shaders
+**Physics.** With a `PhysicsWorld`, every chunk gets a heightfield collider, made again when a stroke ends.
+
+**Saving.** The scene saves the settings, the material and each chunk's heights (16-bit), plus its painting if it has been painted.
+
+### Shaders
 
 GLSL sources live in `src/shaders/glsl` and are referenced by `ShaderSources` URIs such as `assets/shaders/frag/default-lit.frag`. Fragment shaders can include `@INCLUDE_LIGHT_FUNC`, `@INCLUDE_FOG_FUNC` and `@INCLUDE_UTIL_FUNC`. After editing a `.glsl`, `.vert` or `.frag` file, run `npm run embed-shaders` (it also runs before `build`).
 
 ## Changes
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT.

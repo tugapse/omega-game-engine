@@ -1,6 +1,6 @@
 // Omega Playground: demo scenes built on the engine's source (../../src), to
 // try a change without opening another project. Pick a scene on the left; its
-// controls are on the right. The scene in the URL hash (#luzes) is kept on reload.
+// controls are on the right. The scene in the URL hash (#physics) is kept on reload.
 import RAPIER from '@dimforge/rapier3d-compat';
 import { mat4, vec3, vec4 } from 'gl-matrix';
 import {
@@ -239,10 +239,10 @@ async function open(s: DemoScene): Promise<void> {
 function commonControls(s: Scene): void {
   const settings = s.renderPipeline.settings;
   panel.group('Render');
-  panel.select('Qualidade', quality as number, [[RenderQuality.Low, 'Baixa'], [RenderQuality.Medium, 'Média'], [RenderQuality.High, 'Alta']], (q) => s.applyQuality(q as RenderQuality));
-  panel.select('Tone mapping', settings.toneMapping as number, [[ToneMapping.None, 'Nenhum'], [ToneMapping.ACES, 'ACES']], (t) => (settings.toneMapping = t as ToneMapping));
-  panel.slider('Exposição', settings.exposure.value, 0.2, 3, 0.05, (v) => (settings.exposure.value = v));
-  panel.check('Sombras', settings.shadowsEnabled, (v) => (settings.shadowsEnabled = v));
+  panel.select('Quality', quality as number, [[RenderQuality.Low, 'Low'], [RenderQuality.Medium, 'Medium'], [RenderQuality.High, 'High']], (q) => s.applyQuality(q as RenderQuality));
+  panel.select('Tone mapping', settings.toneMapping as number, [[ToneMapping.None, 'None'], [ToneMapping.ACES, 'ACES']], (t) => (settings.toneMapping = t as ToneMapping));
+  panel.slider('Exposure', settings.exposure.value, 0.2, 3, 0.05, (v) => (settings.exposure.value = v));
+  panel.check('Shadows', settings.shadowsEnabled, (v) => (settings.shadowsEnabled = v));
 }
 
 // ---- The loop ----
@@ -268,7 +268,7 @@ function frame(now: number): void {
   fpsTime += dt;
   if (fpsTime >= 0.5) {
     const n = scene?.objects.length ?? 0;
-    $('stats').textContent = `${Math.round(fpsFrames / fpsTime)} fps · ${n} entidades`;
+    $('stats').textContent = `${Math.round(fpsFrames / fpsTime)} fps · ${n} entities`;
     fpsFrames = 0;
     fpsTime = 0;
   }

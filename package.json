@@ -1,7 +1,12 @@
 {
   "name": "omega-game-engine",
   "version": "6.7.0",
-  "description": "Omega game engine library.",
+  "description": "A TypeScript WebGL2 game engine: scenes and behaviours, HDR forward rendering with shadows, Rapier physics, terrain, animated models.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tugapse/omega-game-engine.git"
+  },
+  "homepage": "https://github.com/tugapse/omega-game-engine#readme",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -19,7 +24,15 @@
     "build:types": "dts-bundle-generator -o dist/omega-game-engine.d.ts src/index.ts --no-check --export-referenced-types false",
     "playground": "node scripts/playground.mjs"
   },
-  "keywords": [],
+  "keywords": [
+    "webgl2",
+    "game-engine",
+    "3d",
+    "typescript",
+    "terrain",
+    "physics",
+    "rapier"
+  ],
   "author": "",
   "license": "MIT",
   "devDependencies": {

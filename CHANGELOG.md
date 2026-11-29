@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- A new README: features, install, a quick start, concepts, guides with examples (behaviours, input, lights, physics, terrain, models, resources, saving scenes), screenshots, and the internals that were there before.
+- The playground's texts are in English, and its scene ids are `lights`, `physics` and `terrain`.
+- `package.json` has a description, keywords, `repository` and `homepage`, so the npm page links to GitHub and shows the README's images.
+
 ## 6.7.0 (2026-11-29)
 
 ### Added
