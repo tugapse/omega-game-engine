@@ -25,6 +25,7 @@ uniform float u_heightBlend;              // depth of the blend by texture heigh
 uniform float u_terrainBaseY;             // world height of the terrain's origin
 uniform float u_macroVariation;           // large-scale brightness variation (0 to 1)
 uniform vec4 u_brush;                     // the editing brush: world x, z, radius, shown (1/0)
+uniform float u_detailDistance;           // beyond it (m) no normal maps, no triplanar, one noise octave
 #ifndef CAVE
 // The caves near this chunk (terrain/terrain-cave.ts, caveShapes), in the
 // terrain's space: the ground on the edge of a hole is cut where it is in their air, so
@@ -142,23 +143,37 @@ float ruleCover(int i, float height, float slope, float n) {
     return band(hh, h.x, h.y, h.z) * band(ss, s.x, s.y, s.z);
 }
 
-vec4 sampleLayer(highp sampler2DArray tex, int i, vec3 p, vec3 blend, bool tri) {
+// Triplanar fades into the plain top view with `tri` (0 to 1).
+vec4 sampleLayer(highp sampler2DArray tex, int i, vec3 p, vec3 blend, float tri) {
     float scale = 1.0 / max(u_layerTiling[i].x, 0.01);
-    if (!tri) return texture(tex, vec3(p.xz * scale, float(i)));
-    return texture(tex, vec3(p.zy * scale, float(i))) * blend.x
-         + texture(tex, vec3(p.xz * scale, float(i))) * blend.y
-         + texture(tex, vec3(p.xy * scale, float(i))) * blend.z;
+    vec4 top = texture(tex, vec3(p.xz * scale, float(i)));
+    if (tri <= 0.0) return top;
+    vec4 sides = texture(tex, vec3(p.zy * scale, float(i))) * blend.x
+               + top * blend.y
+               + texture(tex, vec3(p.xy * scale, float(i))) * blend.z;
+    return mix(top, sides, tri);
 }
 
 void main() {
-#ifndef CAVE
+#ifdef CAVE_CUT
+    // Only chunks with caves near them have this: a discard anywhere in a
+    // program turns off the GPU's early depth test, so the ground hidden
+    // behind other ground would be shaded in full.
     if (u_caveCount > 0 && inCaveAir((v_position - u_caveFrame.xyz) * u_caveFrame.w)) discard;
 #endif
     vec3 geo = normalize(v_normal);
     float slope = degrees(acos(clamp(geo.y, 0.0, 1.0)));
     float height = v_position.y - u_terrainBaseY;
-    // One noise for every rule, so the borders of the layers wander a little.
-    float n = noise3D(v_position * 0.09) * 0.65 + noise3D(v_position * 0.31) * 0.35 - 0.5;
+    // Near the camera the full detail; it fades out towards u_detailDistance,
+    // and beyond the ground costs much less (too far for the detail to show).
+    float near = 1.0 - smoothstep(u_detailDistance * 0.7, u_detailDistance, distance(v_position, u_cameraPosition));
+#ifdef CAVE
+    near = 1.0;
+#endif
+    // One noise for every rule, so the borders of the layers wander a little
+    // (the fine octave only near; 0.5 is its mean).
+    float fine = near > 0.0 ? mix(0.5, noise3D(v_position * 0.31), near) : 0.5;
+    float n = noise3D(v_position * 0.09) * 0.65 + fine * 0.35 - 0.5;
 
     // 1. The rules: each layer covers those before it.
     float w[MAX_LAYERS];
@@ -185,12 +200,12 @@ void main() {
     float cover = clamp(s0.r + s0.g + s0.b + s0.a + s1.r + s1.g + s1.b + s1.a, 0.0, 1.0);
 
     // 3. Sample the layers that show, blended by their texture heights.
-    bool tri = false;
+    float tri = 0.0;
 #ifdef TRIPLANAR
-    tri = geo.y < 0.7;
+    tri = geo.y < 0.7 ? near : 0.0;
 #endif
 #ifdef CAVE
-    tri = geo.y < 0.7;
+    tri = geo.y < 0.7 ? 1.0 : 0.0;
 #endif
     vec3 tb = pow(abs(geo), vec3(4.0));
     tb /= max(tb.x + tb.y + tb.z, 0.0001);
@@ -202,10 +217,18 @@ void main() {
         score[i] = -1.0;
         albedo[i] = vec4(0.0);
     }
+    float strongest = 0.0;
     for (int i = 0; i < MAX_LAYERS; i++) {
         if (i >= u_layerCount) break;
         w[i] = w[i] * (1.0 - cover) + painted[i];
-        if (w[i] < 0.004) continue;
+        strongest = max(strongest, w[i]);
+    }
+    // A texel adds at most u_heightBlend to its layer's score, so a layer this
+    // far under the strongest can never reach the blend: it is not sampled.
+    float least = u_heightBlend > 0.0 ? strongest - 2.0 * u_heightBlend - 0.12 : 0.0;
+    for (int i = 0; i < MAX_LAYERS; i++) {
+        if (i >= u_layerCount) break;
+        if (w[i] < 0.004 || w[i] <= least) continue;
         albedo[i] = sampleLayer(u_layerAlbedo, i, v_position, tb, tri);
         score[i] = w[i] + albedo[i].a * u_heightBlend;
         best = max(best, score[i]);
@@ -221,7 +244,10 @@ void main() {
         if (score[i] < 0.0) continue;
         float b = u_heightBlend > 0.0 ? max(score[i] - floorScore, 0.0) : w[i];
         if (b <= 0.0) continue;
-        vec4 nm = texture(u_layerNormal, vec3(v_position.xz / max(u_layerTiling[i].x, 0.01), float(i)));
+        // Far away, the normal map's smallest mip (one texel, its average: about
+        // flat, its mean roughness), which every pixel shares in the cache.
+        vec4 nm = textureLod(u_layerNormal, vec3(0.5, 0.5, float(i)), 16.0);
+        if (near > 0.0) nm = mix(nm, texture(u_layerNormal, vec3(v_position.xz / max(u_layerTiling[i].x, 0.01), float(i))), near);
         color += pow(albedo[i].rgb + 0.0001, vec3(2.2)) * u_layerTint[i].rgb * b;
         detail += vec3((nm.rg * 2.0 - 1.0) * u_layerTiling[i].y, nm.b * 2.0 - 1.0) * b;
         rough += nm.a * u_layerTiling[i].z * b;

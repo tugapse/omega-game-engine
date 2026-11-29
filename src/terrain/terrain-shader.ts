@@ -4,6 +4,7 @@
 // the material's texture arrays and the chunk's own splat textures. With
 // `cave`, it draws a cave's walls instead (no chunk, no painting): the
 // CAVE define of terrain.frag.
+import { EngineQuality } from '../core/render/engine-quality';
 import { Camera } from '../entities/camera';
 import { ShaderUniformsEnum } from '../enums/shader-uniforms.enum';
 import { LitShader } from '../shaders/lit-shader';
@@ -15,10 +16,21 @@ import { TerrainMaterial } from './terrain-material';
 /** Texture units: the layers' colours and normals, then the two splats. */
 export const TERRAIN_UNITS = { albedo: 7, normal: 8, splat0: 9, splat1: 10 };
 
+/** The caves near a chunk, as terrain.frag takes them. */
+export interface CaveShapeUniforms { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number }
+
 const programs = new Map<WebGL2RenderingContext, Map<string, Promise<WebGLProgram | null>>>();
 
 export class TerrainShader extends LitShader {
   protected override _className = 'TerrainShader';
+
+  /**
+   * @deprecated The scene's `renderPipeline.settings.terrainDetailDistance`
+   * (saved) or `EngineQuality.host.terrainDetailDistance` (the host's, not
+   * saved). Reads the distance in use; setting it sets the host's.
+   */
+  public static get detailDistance(): number { return EngineQuality.terrainDetailDistance; }
+  public static set detailDistance(metres: number) { EngineQuality.host.terrainDetailDistance = metres; }
 
   /** World height of the terrain's origin (the height rules count from it). */
   public baseY = 0;
@@ -32,10 +44,20 @@ export class TerrainShader extends LitShader {
    * The caves near the chunk, in terrain space (caveShapes): the ground on
    * the edges of holes is cut where it is in their air. None by default.
    */
-  public caveShapes: { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number } | null = null;
+  public get caveShapes(): CaveShapeUniforms | null { return this._caveShapes; }
+  public set caveShapes(shapes: CaveShapeUniforms | null) {
+    const had = !!this._caveShapes?.count, has = !!shapes?.count;
+    this._caveShapes = shapes;
+    // The cut (and its discard) is a variant of the program, compiled only where there are caves.
+    if (had !== has && this._initialized) this.recompile();
+  }
+  private _caveShapes: CaveShapeUniforms | null = null;
 
   /** The terrain's model matrix (for caveShapes, in terrain space). */
   public terrainMatrix: ArrayLike<number> | null = null;
+
+  /** Whether the program in use has the TRIPLANAR define. */
+  private compiledTriplanar = false;
 
   private splatTextures: [WebGLTexture | null, WebGLTexture | null] = [null, null];
   private splatVersion = -1;
@@ -48,7 +70,12 @@ export class TerrainShader extends LitShader {
 
   override async initialize(): Promise<boolean> {
     if (this._initialized) return true;
-    this.defines = [...(this.material.triplanar ? ['TRIPLANAR'] : []), ...(this.cave ? ['CAVE'] : [])];
+    this.compiledTriplanar = this.triplanar;
+    this.defines = [
+      ...(this.compiledTriplanar ? ['TRIPLANAR'] : []),
+      ...(this.cave ? ['CAVE'] : []),
+      ...(!this.cave && this._caveShapes?.count ? ['CAVE_CUT'] : []),
+    ];
     const key = this.defines.join(',');
     let byKey = programs.get(this.gl);
     if (!byKey) { byKey = new Map(); programs.set(this.gl, byKey); }
@@ -65,14 +92,30 @@ export class TerrainShader extends LitShader {
     return true;
   }
 
+  /** The material's triplanar, unless the host overrides it. */
+  get triplanar(): boolean {
+    return EngineQuality.pick(this.material.triplanar, 'triplanar');
+  }
+
   /** Compiles again (after changing `material.triplanar`). */
   override recompile(): void {
     this._initialized = false;
     void this.initialize();
   }
 
+  /**
+   * Uses the program even while a variant is compiling (after a change of
+   * triplanar or caves): the old one is shared and stays valid until the new
+   * one replaces it, so the chunk keeps drawing.
+   */
+  override use(): void {
+    if (this._shaderProgram) this.gl.useProgram(this._shaderProgram);
+  }
+
   override loadDataIntoShader(): void {
     if (!this.material || !this._shaderProgram) return;
+    // The host's triplanar changed: one recompile (programs are shared per defines), this frame drawn as before.
+    if (this._initialized && this.triplanar !== this.compiledTriplanar) this.recompile();
     Shader.prototype.loadDataIntoShader.call(this);
     const gl = this.gl;
     const m = this.material;
@@ -89,6 +132,7 @@ export class TerrainShader extends LitShader {
     gl.uniform1f(loc('u_macroVariation'), m.macroVariation);
     gl.uniform1f(loc('u_terrainBaseY'), this.baseY);
     gl.uniform4fv(loc('u_brush'), m.brush);
+    gl.uniform1f(loc('u_detailDistance'), Math.max(EngineQuality.terrainDetailDistance, 1));
     if (!this.cave) {
       const c = this.caveShapes;
       gl.uniform1i(loc('u_caveCount'), c?.count ?? 0);

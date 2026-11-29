@@ -7,6 +7,7 @@ import { vec3 } from 'gl-matrix';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { MeshData } from '../core/mesh';
 import { Sphere } from '../core/render/culling';
+import { EngineQuality } from '../core/render/engine-quality';
 import { Camera } from '../entities/camera';
 import { TerrainChunkData, TerrainGrid } from './terrain-data';
 import { TerrainShader } from './terrain-shader';
@@ -117,7 +118,9 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
       // The chunk's parent is the terrain: caves are in its space.
       this.shader.terrainMatrix = this.parent.transform.parent?.modelMatrix ?? null;
     }
-    const lod = chooseLod(this.distanceTo(Camera.mainCamera?.transform.worldPosition), this.lodDistances);
+    // The host's LOD bias stretches every distance (dividing the camera's distance does the same, without a list).
+    const bias = Math.max(EngineQuality.scale(1, 'terrainLodBias'), 0.01);
+    const lod = chooseLod(this.distanceTo(Camera.mainCamera?.transform.worldPosition) / bias, this.lodDistances);
     if (lod !== this.lod) {
       this.lod = lod;
       this.version++;
