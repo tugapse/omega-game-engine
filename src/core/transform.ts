@@ -1,9 +1,23 @@
-import { mat4, quat, vec3 } from 'gl-matrix';
+import { mat3, mat4, quat, vec3 } from 'gl-matrix';
 import { v4 as uuidv4 } from 'uuid';
 import { SceneEntity } from '../entities';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { JsonSerializable } from './json-serializable';
 import { Vector3 } from './vector';
+
+/**
+ * The rotation of a transform matrix, right with any scale. gl-matrix 3.4's
+ * `mat4.getRotation` is wrong when the scale is not the same on every axis
+ * (it returns a quaternion that is not even unit length).
+ */
+export function matrixRotation(out: quat, m: mat4): quat {
+  const sx = Math.hypot(m[0], m[1], m[2]) || 1, sy = Math.hypot(m[4], m[5], m[6]) || 1, sz = Math.hypot(m[8], m[9], m[10]) || 1;
+  // A mirrored matrix (negative determinant): take the mirror as a negative x scale.
+  const det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]);
+  const kx = det < 0 ? -1 / sx : 1 / sx;
+  const r = mat3.fromValues(m[0] * kx, m[1] * kx, m[2] * kx, m[4] / sy, m[5] / sy, m[6] / sy, m[8] / sz, m[9] / sz, m[10] / sz);
+  return quat.normalize(out, quat.fromMat3(out, r));
+}
 
 /**
  * A helper function to convert a quaternion to Euler angles in radians.
@@ -104,9 +118,7 @@ export class Transform extends JsonSerializable {
   }
 
   public get worldRotationQuat(): quat {
-    const out = quat.create();
-    mat4.getRotation(out, this.current);
-    return out;
+    return matrixRotation(quat.create(), this.current);
   }
 
   public set worldRotationQuat(newWorldRotation: quat) {
