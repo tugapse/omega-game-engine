@@ -20,6 +20,20 @@ npm run build-docs   # typedoc into docs/
 
 While developing with the editor, install the local build there with `npm install --no-save ../omega-engine`, then restart `ng serve` and clear `.angular/cache`.
 
+## Playground
+
+```bash
+npm run playground   # http://localhost:8800 (PORT=9000 for another port)
+```
+
+Demo scenes that run straight from `src/`, to try a change without another project. esbuild serves `playground/` and reloads the page on every save (engine or playground). After a GLSL change, run `npm run embed-shaders` too.
+
+- **Luzes**: a sun, three point lights going round, a sweeping spot light, shadows, materials from matte to shiny.
+- **Física**: Rapier with a box pyramid, dominoes, a ramp and a kinematic paddle. Click a body to push it, or click elsewhere to throw a ball.
+- **Terreno**: the relief generator with trees, grass, water and fog, plus balls rolling on the heightfield colliders. Click the ground to stamp a shape.
+
+Mouse: drag to orbit, Shift or right drag to pan, wheel to zoom. Keys: WASD to move, Q/E to go down/up, F to re-centre, R to reload the scene. The scene in the URL hash (`#fisica`) is kept on reload. A new scene is a `DemoScene` in `playground/src/scenes/`, added to `SCENES` in `main.ts`; `playground/src/kit.ts` has the controls panel and helpers for meshes and bodies. `npx tsc -p playground` type-checks it.
+
 ## Main pieces
 
 | Area | Where | What it does |
