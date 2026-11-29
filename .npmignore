@@ -9,3 +9,5 @@ d5-*.png
 vitest.config.ts
 rollup.config.ts
 scripts/
+playground/
+media/
