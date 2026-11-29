@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.8.1 (2026-11-29)
+
+### Changed
+
+- Documentation in `_docs/` for `InstancedMeshRendererBehaviour`, `EngineQuality`, the instancing utilities, the cave draft and cave geometry, erosion, grass, chunk growing, scatter, terrain shapes and vegetation.
+
 ## 6.8.0 (2026-11-29)
 
 ### Added

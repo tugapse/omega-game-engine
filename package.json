@@ -1,6 +1,6 @@
 {
   "name": "omega-game-engine",
-  "version": "6.8.0",
+  "version": "6.8.1",
   "description": "A TypeScript WebGL2 game engine: scenes and behaviours, HDR forward rendering with shadows, Rapier physics, terrain, animated models.",
   "repository": {
     "type": "git",
