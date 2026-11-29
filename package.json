@@ -1,6 +1,6 @@
 {
   "name": "omega-game-engine",
-  "version": "6.6.0",
+  "version": "6.7.0",
   "description": "Omega game engine library.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -16,7 +16,8 @@
     "build-all": "npm run build && npm run build-js && npm run build-docs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:types": "dts-bundle-generator -o dist/omega-game-engine.d.ts src/index.ts --no-check --export-referenced-types false"
+    "build:types": "dts-bundle-generator -o dist/omega-game-engine.d.ts src/index.ts --no-check --export-referenced-types false",
+    "playground": "node scripts/playground.mjs"
   },
   "keywords": [],
   "author": "",

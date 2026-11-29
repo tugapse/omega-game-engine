@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.7.0 (2026-11-29)
+
+### Added
+
+- A playground (`npm run playground`) with demo scenes for lights, physics and terrain. It runs the engine from `src/` with live reload, so changes can be tried without another project. It is not part of the npm package.
+- `matrixRotation(out, m)`: the rotation of a transform matrix, correct for any scale.
+
+### Fixed
+
+- `Transform.worldRotationQuat` was wrong for entities scaled differently on each axis, and its quaternion was not even unit length. gl-matrix 3.4's `mat4.getRotation` caused this. Physics took its body rotations from it, so a non-uniformly scaled box that was rotated got the wrong pose, and a kinematic one stopped following its entity.
+- Meshes drawn with a shader other than `LitShader` (`UnlitShader`, custom shaders) were never drawn. Their `u_worldMatrix` was never set, so it stayed zero.
+- `UnlitShader` set its colour and texture after an `await`, so they arrived after the draw. Without a `mainTex`, it sampled whatever was bound to unit 0, often the render target (a GL feedback loop). It now sets everything as it draws, and uses a white texture until `mainTex` is loaded.
+
 ## 6.6.0 (2026-11-29)
 
 ### Added

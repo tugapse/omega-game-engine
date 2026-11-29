@@ -33,48 +33,42 @@ export class UnlitShader extends Shader {
   }
 
   /**
-    Loads the unlit material's properties into the shader's uniforms.
-   * This includes the base color, UV scale and offset, and the main texture.
+    Loads the unlit material's properties into the shader's uniforms: the
+   * colour, the UV scale and offset, and the main texture. It runs while the
+   * renderer draws, so it sets everything before returning: a texture still
+   * loading is drawn white (with the colour) until it is ready.
    * @override
    * @returns {void}
    */
-  public override async loadDataIntoShader(): Promise<void> {
+  public override loadDataIntoShader(): void {
     if (!this.material) return;
     super.loadDataIntoShader();
-
-    await this.checkAndLoadTextures();
     this.setVec4(ShaderUniformsEnum.U_MAT_COLOR, this.material.color.toVec4());
     this.setVec2(ShaderUniformsEnum.U_UV_SCALE, this.material.uvScale.vector);
     this.setVec2(ShaderUniformsEnum.U_UV_OFFSET, this.material.uvOffset.vector);
 
-    if (this.material.mainTex && this.material.mainTex.isImageLoaded) {
-      this.setTexture(ShaderUniformsEnum.U_MAIN_TEX, this.material.mainTex, 0);
-      this.material.mainTex.bind(); // Ensure texture is bound after loading
+    const tex = this.material.mainTex;
+    if (tex && !tex.isImageLoaded && !this.loading) {
+      this.loading = true;
+      tex.setGL(this.gl);
+      void tex.load().finally(() => (this.loading = false));
     }
-  }
-
-  /**
-   * Checks if textures are loaded and retrieves them from the cache.
-   * If not found or if the URL is not provided, it uses a default white texture.
-   * @private
-   * @returns {Promise<void>}
-   */
-   /**
-    Checks if textures are loaded and retrieves them from the cache. If not found or if the URL is not provided, it uses a default white texture.
-   * @private
-   * @returns {void}
-   */
-  protected async checkAndLoadTextures(): Promise<void> {
-    if (this.material.mainTex) {
-      if (!this.material.mainTex.isImageLoaded) {
-        this.material.mainTex.setGL(this.gl);
-        await this.material.mainTex.load();
-      } else {
-        this.setTexture(ShaderUniformsEnum.U_MAIN_TEX, this.material.mainTex, 0);
-        this.material.mainTex.bind();
+    if (tex?.isImageLoaded) {
+      this.setTexture(ShaderUniformsEnum.U_MAIN_TEX, tex, 0);
+    } else {
+      // Without a texture bound, unit 0 holds whatever was bound last, often a
+      // render target being drawn into (a feedback loop: nothing is drawn).
+      const location = this.gl.getUniformLocation(this._shaderProgram, ShaderUniformsEnum.U_MAIN_TEX);
+      if (location) {
+        this.gl.activeTexture(this.gl.TEXTURE0);
+        this.gl.bindTexture(this.gl.TEXTURE_2D, whiteTexture(this.gl));
+        this.gl.uniform1i(location, 0);
       }
     }
   }
+
+  /** The main texture is loading (started once, not every frame). */
+  private loading = false;
 
   override release(): void {
     if(this.material?.mainTex)
@@ -82,4 +76,19 @@ export class UnlitShader extends Shader {
   }
 
 
+}
+
+const whites = new WeakMap<WebGL2RenderingContext, WebGLTexture>();
+/** A 1 × 1 white texture per context, made at once (the shared built-in one loads asynchronously). */
+function whiteTexture(gl: WebGL2RenderingContext): WebGLTexture {
+  let tex = whites.get(gl);
+  if (!tex) {
+    tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    whites.set(gl, tex);
+  }
+  return tex;
 }

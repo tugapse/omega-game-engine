@@ -54,6 +54,10 @@ export class MeshRendererBehaviour extends RendererBehaviour {
       this.shader.setInt('u_receiveShadows', this.receiveShadows ? 1 : 0);
       this.shader.setInt('u_shadowAtlasMap', SHADOW_ATLAS_UNIT);
       this.setShaderVariables();
+    } else {
+      // Other shaders (unlit, custom) still need the model matrix: without it
+      // u_worldMatrix stays zero and the mesh collapses to a point.
+      this.getWorldMatrixLocations();
     }
 
     const viewMatrix = Camera.mainCamera.viewMatrix;
@@ -101,6 +105,13 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     this.setNormalMapsInformation();
   }
 
+  /** Where the shader takes the model matrix and its inverse transpose. */
+  protected getWorldMatrixLocations(): void {
+    if (!this.shader?._shaderProgram) return;
+    this._worldMatrixUniformLocation = this._gl.getUniformLocation(this.shader._shaderProgram, ShaderUniformsEnum.U_WORLD_MATRIX);
+    this._worldInverseTransposeMatrixUniformLocation = this._gl.getUniformLocation(this.shader._shaderProgram, ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX);
+  }
+
   protected getNormalMapLocations(): void {
     if (this.shader?._shaderProgram) {
       this._normalMapUniformLocation = this._gl.getUniformLocation(
@@ -124,15 +135,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
         'u_emissiveMap',
       );
 
-      this._worldMatrixUniformLocation = this._gl.getUniformLocation(
-        this.shader._shaderProgram,
-        ShaderUniformsEnum.U_WORLD_MATRIX,
-      );
-      this._worldInverseTransposeMatrixUniformLocation =
-        this._gl.getUniformLocation(
-          this.shader._shaderProgram,
-          ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX,
-        );
+      this.getWorldMatrixLocations();
       this._tangentAttributeLocation = this._gl.getAttribLocation(
         this.shader._shaderProgram,
         ShaderUniformsEnum.A_TANGENT,
