@@ -35,9 +35,9 @@ function aimSun(): void {
 }
 
 export const lightsScene: DemoScene = {
-  id: 'luzes',
-  title: 'Luzes',
-  subtitle: 'Sol, pontuais, holofote, sombras',
+  id: 'lights',
+  title: 'Lights',
+  subtitle: 'Sun, point lights, spot light, shadows',
   view: { yaw: 0.6, pitch: 0.42, distance: 26, target: [0, 1.5, 0] },
 
   build(ctx) {
@@ -96,26 +96,26 @@ export const lightsScene: DemoScene = {
     spotBulb.transform.setLocalPosition(0, 9, 10);
 
     const ui = ctx.ui;
-    ui.group('Ambiente');
-    ui.slider('Intensidade', ambient.color.a, 0, 2, 0.05, (v) => (ambient.color.a = v));
-    ui.group('Sol');
-    ui.check('Ligado', true, (v) => (sun.color.a = v ? 0.6 : 0));
-    ui.slider('Intensidade', sun.color.a, 0, 3, 0.05, (v) => (sun.color.a = v));
-    ui.slider('Altura (°)', state.sunPitch, 5, 90, 1, (v) => { state.sunPitch = v; aimSun(); });
-    ui.slider('Direção (°)', state.sunYaw, -180, 180, 1, (v) => { state.sunYaw = v; aimSun(); });
-    ui.check('Sombras', sun.castShadows, (v) => (sun.castShadows = v));
-    ui.group('Pontuais');
-    ui.check('A rodar', state.orbit, (v) => (state.orbit = v));
-    ui.slider('Velocidade', state.orbitSpeed, 0, 3, 0.05, (v) => (state.orbitSpeed = v));
-    ui.slider('Raio', state.orbitRadius, 1, 12, 0.5, (v) => (state.orbitRadius = v));
-    ui.slider('Intensidade', state.pointPower, 0, 6, 0.1, (v) => { state.pointPower = v; for (const p of points) p.light.color.a = v; });
-    ui.slider('Alcance', 14, 2, 40, 1, (v) => { for (const p of points) p.light.range = v; });
-    ui.check('Sombra (1ª)', true, (v) => (points[0].light.castShadows = v));
-    ui.group('Holofote');
-    ui.check('A varrer', state.sweep, (v) => (state.sweep = v));
-    ui.slider('Intensidade', spot.color.a, 0, 10, 0.1, (v) => (spot.color.a = v));
+    ui.group('Ambient');
+    ui.slider('Intensity', ambient.color.a, 0, 2, 0.05, (v) => (ambient.color.a = v));
+    ui.group('Sun');
+    ui.check('On', true, (v) => (sun.color.a = v ? 0.6 : 0));
+    ui.slider('Intensity', sun.color.a, 0, 3, 0.05, (v) => (sun.color.a = v));
+    ui.slider('Height (°)', state.sunPitch, 5, 90, 1, (v) => { state.sunPitch = v; aimSun(); });
+    ui.slider('Direction (°)', state.sunYaw, -180, 180, 1, (v) => { state.sunYaw = v; aimSun(); });
+    ui.check('Shadows', sun.castShadows, (v) => (sun.castShadows = v));
+    ui.group('Point lights');
+    ui.check('Orbiting', state.orbit, (v) => (state.orbit = v));
+    ui.slider('Speed', state.orbitSpeed, 0, 3, 0.05, (v) => (state.orbitSpeed = v));
+    ui.slider('Radius', state.orbitRadius, 1, 12, 0.5, (v) => (state.orbitRadius = v));
+    ui.slider('Intensity', state.pointPower, 0, 6, 0.1, (v) => { state.pointPower = v; for (const p of points) p.light.color.a = v; });
+    ui.slider('Range', 14, 2, 40, 1, (v) => { for (const p of points) p.light.range = v; });
+    ui.check('Shadow (1st)', true, (v) => (points[0].light.castShadows = v));
+    ui.group('Spot light');
+    ui.check('Sweeping', state.sweep, (v) => (state.sweep = v));
+    ui.slider('Intensity', spot.color.a, 0, 10, 0.1, (v) => (spot.color.a = v));
     ui.slider('Cone (°)', spot.coneAngles.outer, 4, 60, 1, (v) => { spot.coneAngles.outer = v; spot.coneAngles.inner = v * 0.65; });
-    ui.check('Sombras', spot.castShadows, (v) => (spot.castShadows = v));
+    ui.check('Shadows', spot.castShadows, (v) => (spot.castShadows = v));
   },
 
   update(dt, time) {

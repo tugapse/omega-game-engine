@@ -41,6 +41,22 @@ export const DEFAULT_TERRAIN_SETTINGS: TerrainSettings = {
 /** Most layers a terrain can have: two RGBA splat textures. */
 export const MAX_TERRAIN_LAYERS = 8;
 
+/** Bytes a splat texel has in a chunk's plant mask: trees, then grass. */
+export const PLANT_CHANNELS = 2;
+/** A plant mask byte that leaves the layers to say. */
+export const PLANTS_NEUTRAL = 128;
+/** The plant mask's channels. */
+export type PlantChannel = 'trees' | 'grass';
+export const plantChannelIndex = (c: PlantChannel): number => (c === 'trees' ? 0 : 1);
+
+/**
+ * How much a plant grows where the layers give `fit` (0 to 1) and the hand
+ * painted `paint` (-1 to 1): less towards -1, more towards 1.
+ */
+export function paintedFit(fit: number, paint: number): number {
+  return paint < 0 ? fit * (1 + paint) : fit + (1 - fit) * paint;
+}
+
 export class TerrainChunkData {
   /** (N+1)² heights in metres, row by row along z. */
   readonly heights: Float32Array;
@@ -66,6 +82,14 @@ export class TerrainChunkData {
    * follow without knowing about holes.
    */
   holeVersion = 0;
+  /**
+   * Plants painted by hand over what the layers give: two bytes per splat
+   * texel (PLANT_CHANNELS: trees, then grass), 128 as the layers say, 0 none,
+   * 255 as if the ground suited them fully. Null while nothing is painted.
+   */
+  plants: Uint8Array | null = null;
+  /** Goes up on every change to the plants. */
+  plantsVersion = 0;
 
   constructor(readonly cx: number, readonly cz: number, readonly settings: TerrainSettings) {
     const n = settings.resolution + 1;
@@ -141,6 +165,27 @@ export class TerrainChunkData {
     this.holes = mask && mask.some((v) => v) ? mask.slice() : null;
     this.holeVersion++;
     this.heightVersion++;
+  }
+
+  /**
+   * The painted plants of a channel (0 trees, 1 grass) at (u, v) metres from
+   * the chunk's corner: -1 none, 0 as the layers say, 1 everywhere.
+   */
+  plantsAtLocal(u: number, v: number, channel: number): number {
+    if (!this.plants) return 0;
+    const s = this.settings.splatResolution, texel = this.settings.size / s;
+    const i = Math.min(Math.max(Math.floor(u / texel), 0), s - 1);
+    const j = Math.min(Math.max(Math.floor(v / texel), 0), s - 1);
+    const b = this.plants[(j * s + i) * PLANT_CHANNELS + channel];
+    return b < PLANTS_NEUTRAL ? b / PLANTS_NEUTRAL - 1 : (b - PLANTS_NEUTRAL) / (255 - PLANTS_NEUTRAL);
+  }
+
+  /** Replaces the painted plants (null for none), as one change. */
+  setPlants(mask: Uint8Array | null): void {
+    const s = this.settings.splatResolution;
+    if (mask && mask.length !== s * s * PLANT_CHANNELS) throw new Error(`a plant mask needs ${s * s * PLANT_CHANNELS} bytes, got ${mask.length}`);
+    this.plants = mask && mask.some((v) => v !== PLANTS_NEUTRAL) ? mask.slice() : null;
+    this.plantsVersion++;
   }
 
   /** The lowest and highest heights. */
@@ -255,6 +300,13 @@ export class TerrainGrid {
     const [cx, cz] = this.cellAt(x, z);
     const c = this.get(cx, cz);
     return !!c && c.holeAtLocal(x - c.originX, z - c.originZ);
+  }
+
+  /** The painted plants of a channel (0 trees, 1 grass) at terrain-space (x, z): -1 to 1, 0 off the terrain. */
+  plantsAt(x: number, z: number, channel: number): number {
+    const [cx, cz] = this.cellAt(x, z);
+    const c = this.get(cx, cz);
+    return c ? c.plantsAtLocal(x - c.originX, z - c.originZ, channel) : 0;
   }
 
   /**

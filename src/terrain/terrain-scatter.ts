@@ -5,7 +5,7 @@
 // not, so the same chunk, seed and numbers always give the same plants, and a
 // lower density only takes some away.
 import { vec3 } from 'gl-matrix';
-import { TerrainChunkData, TerrainGrid } from './terrain-data';
+import { paintedFit, TerrainChunkData, TerrainGrid } from './terrain-data';
 import { Noise2D, seededRandom } from './terrain-noise';
 
 export interface ScatterSpecies {
@@ -38,9 +38,11 @@ export interface ScatterOptions {
   woods: number;
   /** 0 to 1: how many plants grow out in the open, between the woods. */
   open: number;
+  /** Grow wherever the layers suit (true), or only where trees are painted in (false). */
+  fill: boolean;
 }
 
-export const DEFAULT_SCATTER: ScatterOptions = { seed: 1, density: 0.5, cell: 6, water: null, shore: 0.6, woods: 110, open: 0.12 };
+export const DEFAULT_SCATTER: ScatterOptions = { seed: 1, density: 0.5, cell: 6, water: null, shore: 0.6, woods: 110, open: 0.12, fill: true };
 
 export interface ScatterItem {
   /** Terrain space: where it stands on the ground. */
@@ -83,6 +85,8 @@ export function scatter(grid: TerrainGrid, c: TerrainChunkData, species: Scatter
   const woods = new Noise2D(o.seed + 501);
   const cells = Math.floor(c.size / o.cell);
   const normal = vec3.create(), weights = new Float32Array(8), fits = new Float32Array(species.length);
+  // Ground that suits every species' layers fully: where trees are painted in.
+  const full = new Float32Array(8).fill(1);
   for (let j = 0; j < cells; j++) {
     for (let i = 0; i < cells; i++) {
       const r0 = random(), r1 = random(), r2 = random(), r3 = random(), r4 = random(), r5 = random(), r6 = random();
@@ -94,14 +98,19 @@ export function scatter(grid: TerrainGrid, c: TerrainChunkData, species: Scatter
       const n = grid.normalAt(x, z, normal);
       const slope = n ? Math.acos(Math.min(Math.max(n[1], 0), 1)) * 180 / Math.PI : 0;
       cover(x, z, weights);
+      // Trees painted in (towards 1) or out (towards -1) over what the layers give.
+      const painted = c.plantsAtLocal(x - c.originX, z - c.originZ, 0);
       let best = 0, total = 0;
       species.forEach((s, k) => {
-        fits[k] = speciesFit(s, weights, h, slope);
+        const fit = o.fill ? speciesFit(s, weights, h, slope) : 0;
+        fits[k] = painted < 0 ? fit * (1 + painted) : painted > 0 ? fit + (speciesFit(s, full, h, slope) - fit) * painted : fit;
         best = Math.max(best, fits[k]);
         total += fits[k] * (s.weight ?? 1);
       });
       if (total <= 0) continue;
-      const wood = o.woods > 0 ? o.open + (1 - o.open) * smoothstep(-0.1, 0.35, woods.get(x / o.woods, z / o.woods)) : 1;
+      const wild = o.woods > 0 ? o.open + (1 - o.open) * smoothstep(-0.1, 0.35, woods.get(x / o.woods, z / o.woods)) : 1;
+      // Painted-in trees are a wood of their own.
+      const wood = painted > 0 ? paintedFit(wild, painted) : wild;
       if (r0 >= best * wood * o.density * 1.6) continue;
       // Which species: by how well each fits, times how common it is.
       let pick = r3 * total, k = 0;

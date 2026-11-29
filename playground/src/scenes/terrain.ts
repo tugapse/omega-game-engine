@@ -49,9 +49,9 @@ function placeWater(): void {
 }
 
 export const terrainScene: DemoScene = {
-  id: 'terreno',
-  title: 'Terreno',
-  subtitle: 'Relevo, regras, árvores, relva, água',
+  id: 'terrain',
+  title: 'Terrain',
+  subtitle: 'Relief, rules, trees, grass, water',
   view: { yaw: 0.8, pitch: 0.45, distance: 220, target: [0, 0, 0] },
 
   async build(c) {
@@ -99,28 +99,28 @@ export const terrainScene: DemoScene = {
     terrain.refreshColliders(true);
 
     const ui = ctx.ui;
-    ui.group('Relevo');
-    ui.slider('Semente', gen.seed, 1, 100, 1, (v) => { gen.seed = v; generate(); }, false);
-    ui.slider('Escala', gen.scale, 40, 400, 5, (v) => { gen.scale = v; generate(); }, false);
-    ui.slider('Altura', gen.amplitude, 0, 150, 1, (v) => { gen.amplitude = v; generate(); }, false);
-    ui.slider('Cristas', gen.ridges, 0, 1, 0.05, (v) => { gen.ridges = v; generate(); }, false);
-    ui.slider('Torção', gen.warp, 0, 1, 0.05, (v) => { gen.warp = v; generate(); }, false);
-    ui.slider('Ilha', gen.island, 0, 1, 0.05, (v) => { gen.island = v; generate(); }, false);
-    ui.buttons([['Aleatório', () => { gen.seed = Math.floor(Math.random() * 1000); generate(); }], ['Desfazer', () => terrain.undo()]]);
-    ui.group('Carimbo (clique no chão)');
-    ui.select<StampShape>('Forma', state.stamp, [['hill', 'Colina'], ['crater', 'Cratera'], ['plateau', 'Planalto'], ['volcano', 'Vulcão']], (v) => (state.stamp = v));
-    ui.slider('Raio', state.stampRadius, 3, 60, 1, (v) => (state.stampRadius = v));
-    ui.slider('Altura', state.stampHeight, -30, 30, 1, (v) => (state.stampHeight = v));
-    ui.group('Plantas');
-    ui.slider('Árvores', state.trees, 0, 3, 0.1, (v) => { trees.density = v; trees.rebuild(); }, false);
-    ui.slider('Relva', state.grass, 0, 6, 0.1, (v) => { grass.density = v; grass.rebuild(); }, false);
-    ui.group('Ambiente');
-    ui.check('Água', state.waterOn, (v) => { state.waterOn = v; placeWater(); });
-    ui.slider('Nível da água', state.water, -30, 30, 0.5, (v) => { state.water = v; placeWater(); }, false);
-    ui.check('Nevoeiro', state.fog, (v) => (fog.enabled = v));
-    ui.slider('Sol (°)', state.sunPitch, 3, 90, 1, (v) => sun.transform.setLocalRotation(v, -35, 0));
-    ui.group('Física');
-    ui.buttons([['Largar bolas', dropBalls], ['Limpar bolas', () => { for (const b of balls) ctx.scene.removeEntity(b); balls.length = 0; }]]);
+    ui.group('Relief');
+    ui.slider('Seed', gen.seed, 1, 100, 1, (v) => { gen.seed = v; generate(); }, false);
+    ui.slider('Scale', gen.scale, 40, 400, 5, (v) => { gen.scale = v; generate(); }, false);
+    ui.slider('Height', gen.amplitude, 0, 150, 1, (v) => { gen.amplitude = v; generate(); }, false);
+    ui.slider('Ridges', gen.ridges, 0, 1, 0.05, (v) => { gen.ridges = v; generate(); }, false);
+    ui.slider('Warp', gen.warp, 0, 1, 0.05, (v) => { gen.warp = v; generate(); }, false);
+    ui.slider('Island', gen.island, 0, 1, 0.05, (v) => { gen.island = v; generate(); }, false);
+    ui.buttons([['Random', () => { gen.seed = Math.floor(Math.random() * 1000); generate(); }], ['Undo', () => terrain.undo()]]);
+    ui.group('Stamp (click the ground)');
+    ui.select<StampShape>('Shape', state.stamp, [['hill', 'Hill'], ['crater', 'Crater'], ['plateau', 'Plateau'], ['volcano', 'Volcano']], (v) => (state.stamp = v));
+    ui.slider('Radius', state.stampRadius, 3, 60, 1, (v) => (state.stampRadius = v));
+    ui.slider('Height', state.stampHeight, -30, 30, 1, (v) => (state.stampHeight = v));
+    ui.group('Plants');
+    ui.slider('Trees', state.trees, 0, 3, 0.1, (v) => { trees.density = v; trees.rebuild(); }, false);
+    ui.slider('Grass', state.grass, 0, 6, 0.1, (v) => { grass.density = v; grass.rebuild(); }, false);
+    ui.group('Environment');
+    ui.check('Water', state.waterOn, (v) => { state.waterOn = v; placeWater(); });
+    ui.slider('Water level', state.water, -30, 30, 0.5, (v) => { state.water = v; placeWater(); }, false);
+    ui.check('Fog', state.fog, (v) => (fog.enabled = v));
+    ui.slider('Sun (°)', state.sunPitch, 3, 90, 1, (v) => sun.transform.setLocalRotation(v, -35, 0));
+    ui.group('Physics');
+    ui.buttons([['Drop balls', dropBalls], ['Clear balls', () => { for (const b of balls) ctx.scene.removeEntity(b); balls.length = 0; }]]);
   },
 
   groundAt(x, z) {

@@ -100,9 +100,9 @@ function reset(): void {
 }
 
 export const physicsScene: DemoScene = {
-  id: 'fisica',
-  title: 'Física',
-  subtitle: 'Rapier: pilhas, dominó, rampa, cinemático',
+  id: 'physics',
+  title: 'Physics',
+  subtitle: 'Rapier: stacks, dominoes, ramp, kinematic',
   view: { yaw: 0.5, pitch: 0.55, distance: 38, target: [0, 0, -2] },
 
   async build(c) {
@@ -124,19 +124,19 @@ export const physicsScene: DemoScene = {
     layout();
 
     const ui = ctx.ui;
-    ui.group('Ações');
-    ui.buttons([['Chuva de objetos', rain], ['Repor', reset]]);
-    ui.group('Mundo');
-    ui.slider('Gravidade', state.gravity, -5, 30, 0.1, (v) => { state.gravity = v; world.gravity = vec3.fromValues(0, -v, 0); wakeAll(); });
-    ui.slider('Pá (vel.)', state.paddleSpeed, -4, 4, 0.1, (v) => (state.paddleSpeed = v));
-    ui.group('Bolas lançadas');
-    ui.slider('Ressalto', state.bounce, 0, 1, 0.05, (v) => (state.bounce = v));
-    ui.slider('Tamanho', state.ballSize, 0.15, 2, 0.05, (v) => (state.ballSize = v));
-    ui.slider('Velocidade', state.throwSpeed, 5, 80, 1, (v) => (state.throwSpeed = v));
-    ui.group('Clique');
+    ui.group('Actions');
+    ui.buttons([['Rain objects', rain], ['Reset', reset]]);
+    ui.group('World');
+    ui.slider('Gravity', state.gravity, -5, 30, 0.1, (v) => { state.gravity = v; world.gravity = vec3.fromValues(0, -v, 0); wakeAll(); });
+    ui.slider('Paddle speed', state.paddleSpeed, -4, 4, 0.1, (v) => (state.paddleSpeed = v));
+    ui.group('Thrown balls');
+    ui.slider('Bounce', state.bounce, 0, 1, 0.05, (v) => (state.bounce = v));
+    ui.slider('Size', state.ballSize, 0.15, 2, 0.05, (v) => (state.ballSize = v));
+    ui.slider('Speed', state.throwSpeed, 5, 80, 1, (v) => (state.throwSpeed = v));
+    ui.group('Click');
     const hint = document.createElement('div');
     hint.style.cssText = 'color:var(--muted);font-size:12px;margin-bottom:8px';
-    hint.textContent = 'Clica num corpo para o empurrar; no vazio ou no chão para lançar uma bola.';
+    hint.textContent = 'Click a body to push it; click the floor or the sky to throw a ball.';
     document.getElementById('controls')!.appendChild(hint);
   },
 
