@@ -13,6 +13,9 @@ import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
 
 import { planShadows, ShadowFilter } from "./shadows";
+import { EngineQuality, PipelineQuality, qualityPreset, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
+
+export { RenderQuality, ShadowMapSize } from "./engine-quality";
 import { PostEffect, RetroEffect } from "./post-effect";
 import { IRenderPass, RenderContext } from "./render-pass.interface";
 import { RenderTarget, RenderTargetColor } from "./render-target";
@@ -35,22 +38,6 @@ export enum ToneMapping {
   Reinhard = 1,
   /** Filmic curve (Narkowicz's ACES fit). */
   ACES = 2,
-}
-
-/** Side of the shadow atlas, in pixels. */
-export enum ShadowMapSize {
-  Small = 1024,
-  Medium = 2048,
-  Large = 4096,
-}
-
-/** Presets for `RenderPipelineSettings.applyQuality`. */
-export enum RenderQuality {
-  /** Phones and weak integrated GPUs. */
-  Low = 0,
-  Medium = 1,
-  /** Desktop GPUs: everything on. */
-  High = 2,
 }
 
 /**
@@ -88,30 +75,54 @@ export class RenderPipelineSettings extends JsonSerializable {
   public maxPointShadows = new NumberRange(2, 0, 2, 1);
   /** Redraw a shadow view only when its light or a caster inside it changed. */
   public cacheShadows = true;
+  /**
+   * Metres up to which terrains are drawn in full detail: beyond it, no normal
+   * maps, triplanar sides or fine rule noise (they fade out over the last 30%).
+   */
+  public terrainDetailDistance = new NumberRange(EngineQuality.DEFAULT_DETAIL_DISTANCE, 20, 1000, 10);
 
   constructor() {
     super("RenderPipelineSettings");
   }
 
   /**
-   * Sets the performance settings to a preset (colour settings untouched):
-   * Low halves the resolution, uses a 1024² atlas with 4-tap shadows and no
-   * point-light shadows; Medium is in between; High is everything on.
+   * Sets the performance settings to a preset (`QUALITY_PRESETS`; colour
+   * settings untouched) and returns the preset's terrain part, which lives on
+   * the terrains' behaviours: `Scene.applyQuality` applies both.
    */
-  public applyQuality(quality: RenderQuality): void {
-    const presets = {
-      [RenderQuality.Low]: { scale: 0.5, dynamic: true, atlas: ShadowMapSize.Small, filter: ShadowFilter.Soft, spot: 1, point: 0 },
-      [RenderQuality.Medium]: { scale: 0.75, dynamic: true, atlas: ShadowMapSize.Medium, filter: ShadowFilter.Soft, spot: 2, point: 1 },
-      [RenderQuality.High]: { scale: 1, dynamic: false, atlas: ShadowMapSize.Large, filter: ShadowFilter.Softer, spot: 4, point: 2 },
-    };
-    const p = presets[quality] ?? presets[RenderQuality.High];
-    this.renderScale.value = p.scale;
-    this.dynamicResolution = p.dynamic;
-    this.shadowMapSize = p.atlas;
-    this.shadowFilter = p.filter;
-    this.maxSpotShadows.value = p.spot;
-    this.maxPointShadows.value = p.point;
+  public applyQuality(quality: RenderQuality): TerrainQuality {
+    const preset = qualityPreset(quality);
+    this.applyPipelineQuality(preset.pipeline);
+    return { ...preset.terrain };
+  }
+
+  /** Sets the pipeline's part of a preset. */
+  public applyPipelineQuality(p: PipelineQuality): void {
+    this.renderScale.value = p.renderScale;
+    this.dynamicResolution = p.dynamicResolution;
+    this.shadowsEnabled = p.shadowsEnabled;
+    this.shadowDistance.value = p.shadowDistance;
+    this.shadowMapSize = p.shadowMapSize;
+    this.shadowFilter = p.shadowFilter;
+    this.maxSpotShadows.value = p.maxSpotShadows;
+    this.maxPointShadows.value = p.maxPointShadows;
+    this.terrainDetailDistance.value = p.terrainDetailDistance;
     this.cacheShadows = true;
+  }
+
+  /** The pipeline's part of a preset as these settings have it now. */
+  public pipelineQuality(): PipelineQuality {
+    return {
+      renderScale: this.renderScale.value,
+      dynamicResolution: this.dynamicResolution,
+      shadowsEnabled: this.shadowsEnabled,
+      shadowDistance: this.shadowDistance.value,
+      shadowMapSize: this.shadowMapSize,
+      shadowFilter: this.shadowFilter,
+      maxSpotShadows: this.maxSpotShadows.value,
+      maxPointShadows: this.maxPointShadows.value,
+      terrainDetailDistance: this.terrainDetailDistance.value,
+    };
   }
 
   /**
@@ -195,10 +206,21 @@ export class RenderPipeline extends JsonSerializable {
     return this._shadowmapPass;
   }
 
-  /** The scale the canvas view is drawn at now (render scale × dynamic resolution). */
+  /** @deprecated Use `EngineQuality.host.renderScale`. */
+  public static get hostScale(): number { return EngineQuality.host.renderScale ?? 1; }
+  public static set hostScale(value: number) { EngineQuality.host.renderScale = value === 1 ? undefined : value; }
+  /** @deprecated Use `EngineQuality.host.dynamicResolution`. */
+  public static get hostDynamicResolution(): boolean | null { return EngineQuality.host.dynamicResolution ?? null; }
+  public static set hostDynamicResolution(value: boolean | null) { EngineQuality.host.dynamicResolution = value ?? undefined; }
+
+  private get dynamicResolution(): boolean {
+    return EngineQuality.pick(this.settings.dynamicResolution, "dynamicResolution");
+  }
+
+  /** The scale the canvas view is drawn at now (render scale ⊕ host × dynamic resolution). */
   public get currentRenderScale(): number {
-    const base = this.settings.renderScale.value;
-    return this.settings.dynamicResolution ? base * this._dynamicFactor : base;
+    const base = EngineQuality.scale(this.settings.renderScale.value, "renderScale");
+    return this.dynamicResolution ? base * this._dynamicFactor : base;
   }
 
   /** The off-screen target the scene is drawn into (colour + depth textures). */
@@ -246,6 +268,7 @@ export class RenderPipeline extends JsonSerializable {
     const clearColor = Float32Array.from(gl.getParameter(gl.COLOR_CLEAR_VALUE) as Float32Array);
     const now = performance.now();
     const time = (now - this._startTime) / 1000;
+    EngineQuality.current = this.settings;
     this.applySettings();
     this.adjustResolution(now);
     this._shadowmapPass.resetStats();
@@ -280,7 +303,7 @@ export class RenderPipeline extends JsonSerializable {
   private adjustResolution(now: number): void {
     const dt = this._lastFrame ? now - this._lastFrame : 0;
     this._lastFrame = now;
-    if (!this.settings.dynamicResolution) {
+    if (!this.dynamicResolution) {
       this._dynamicFactor = 1;
       this._frameTimes.length = 0;
       return;
@@ -328,9 +351,12 @@ export class RenderPipeline extends JsonSerializable {
 
     // The atlas is shared, so each view redraws it around its own camera.
     const shadows = planShadows(frame.lights, camera.transform.worldPosition, {
-      directionalDistance: this.settings.shadowDistance.value,
-      atlasSize: this.settings.shadowMapSize,
-      budget: { spot: this.settings.maxSpotShadows.value, point: this.settings.maxPointShadows.value },
+      directionalDistance: EngineQuality.scale(this.settings.shadowDistance.value, "shadowDistance"),
+      atlasSize: EngineQuality.pick(this.settings.shadowMapSize, "shadowMapSize"),
+      budget: {
+        spot: EngineQuality.pick(this.settings.maxSpotShadows.value, "maxSpotShadows"),
+        point: EngineQuality.pick(this.settings.maxPointShadows.value, "maxPointShadows"),
+      },
     });
     this._shadowmapPass.render(shadows, frame.shadowCasters);
     this._shadowmapPass.bindAtlas();
@@ -476,8 +502,8 @@ export class RenderPipeline extends JsonSerializable {
 
   private applySettings(): void {
     if (!this._shadowmapPass) return;
-    this._shadowmapPass.enabled = this.settings.shadowsEnabled;
-    this._shadowmapPass.filter = this.settings.shadowFilter;
+    this._shadowmapPass.enabled = EngineQuality.pick(this.settings.shadowsEnabled, "shadows");
+    this._shadowmapPass.filter = EngineQuality.pick(this.settings.shadowFilter, "shadowFilter");
     this._shadowmapPass.cacheViews = this.settings.cacheShadows;
     this._retro.enabled = this.settings.retroEffect;
   }

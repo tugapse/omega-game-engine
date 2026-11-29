@@ -207,6 +207,24 @@ describe('a terrain with caves', () => {
     expect(t.caves.length).toBe(4);
   });
 
+  it('skips its refresh while nothing changed, and notices a cave changed in place', () => {
+    const t = terrain();
+    const pit = pitCave(40, 40, 5, 10, 0);
+    t.addCave(pit);
+    t.refreshCaves();
+    const spy = vi.spyOn(JSON, 'stringify');
+    t.refreshCaves();
+    t.refreshCaves();
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+    expect(t.holeAt(40, 40)).toBe(true);
+    // Moved in place (not through applyCave): seen all the same.
+    for (const n of pit.nodes) n.x += 40;
+    t.refreshCaves();
+    expect(t.holeAt(40, 40)).toBe(false);
+    expect(t.holeAt(80, 40)).toBe(true);
+  });
+
   it('undoes and redoes caves', () => {
     const t = terrain();
     t.addCave(pitCave(40, 40, 5, 10, 0));

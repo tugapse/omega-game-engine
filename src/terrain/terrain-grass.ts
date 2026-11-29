@@ -12,6 +12,7 @@ import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced
 import { Color } from '../core/color';
 import { Mesh, MeshData } from '../core/mesh';
 import { INSTANCE_FLOATS, packInstance } from '../core/render/instancing';
+import { EngineQuality, TerrainQuality } from '../core/render/engine-quality';
 import { Camera } from '../entities/camera';
 import { SceneEntity } from '../entities/entity';
 import { LitMaterial } from '../materials/lit-material';
@@ -330,6 +331,12 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     return n;
   }
 
+  /** Sets the grass part of a quality preset (`Scene.applyQuality`): radius and density. */
+  applyTerrainQuality(q: TerrainQuality): void {
+    this.radius = q.grassRadius;
+    this.density = q.grassDensity;
+  }
+
   /** Makes every tile again (after changing the mesh, the material or the wind). */
   rebuild(): void {
     for (const t of this.tiles.values()) this.drop(t);
@@ -353,12 +360,15 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     const ground = terrain.grid.heightAt(local[0], local[2]) ?? local[1];
     // From high above, the grass is out of reach horizontally too.
     const above = Math.max(0, local[1] - ground);
-    const reach = Math.sqrt(Math.max(0, this.radius * this.radius - above * above));
+    // The host's multipliers: a new density changes the tiles' key, so they are made again, `perFrame` a frame.
+    const radius = EngineQuality.scale(this.radius, 'grassRadius');
+    const density = EngineQuality.scale(this.density, 'grassDensity');
+    const reach = Math.sqrt(Math.max(0, radius * radius - above * above));
     const size = this.tile, hold = this.holdDuringStrokes && terrain.history.isOpen;
-    const numbers = `${this.seed}:${this.density}:${this.layers.join(',')}:${this.height}:${this.width}:${this.water}:${this.version}:${this.kindsKey}`;
+    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.height}:${this.width}:${this.water}:${this.version}:${this.kindsKey}`;
     const want = new Set<string>();
     let made = 0;
-    if (this.density > 0 && reach > 0) {
+    if (density > 0 && reach > 0) {
       const t0x = Math.floor((local[0] - reach) / size), t1x = Math.floor((local[0] + reach) / size);
       const t0z = Math.floor((local[2] - reach) / size), t1z = Math.floor((local[2] + reach) / size);
       // Nearest tiles first.
@@ -381,11 +391,11 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
         if ((!tile || tile.key !== key) && !hold && made < this.perFrame) {
           made++;
           if (tile) this.drop(tile);
-          tile = this.make(terrain, tx, tz, key);
+          tile = this.make(terrain, tx, tz, key, density);
           this.tiles.set(id, tile);
         }
         if (tile) {
-          const f = grassFalloff(Math.hypot(d, above), this.radius);
+          const f = grassFalloff(Math.hypot(d, above), radius);
           for (const p of tile.parts) p.renderer.drawCount = Math.round(p.count * f);
         }
       }
@@ -424,10 +434,10 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     });
   }
 
-  private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string): GrassTile {
+  private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density = this.density): GrassTile {
     const kinds = this.drawnKinds, single = kinds.length === 1;
     const { data, count } = grassTile(terrain.grid, tx, tz, this.tile, (x, z, out) => terrain.layerWeightsAt(x, z, out), {
-      seed: this.seed, density: this.density, layers: this.layers, water: this.water,
+      seed: this.seed, density, layers: this.layers, water: this.water,
       height: single ? kinds[0].height : 1, width: single ? kinds[0].width : 1,
     });
     const groups = single ? [{ data, count }] : splitGrass(data, count, kinds, this.seed, this.patches);

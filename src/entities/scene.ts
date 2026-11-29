@@ -2,6 +2,7 @@ import { ResourceHandle } from '../core/resources/resource-cache';
 import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
 import { Color, Colors, ObjectInstanciator, SceneFog } from '../core';
 import { RenderPipeline } from '../core/render';
+import { RenderQuality, TerrainQuality } from '../core/render/engine-quality';
 import { EntityType } from '../enums/entity-type.enum';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { SceneEntityBehaviour } from '../interfaces/scene-behaviour';
@@ -104,6 +105,27 @@ export class Scene extends SceneEntity {
     this.sceneFog = new SceneFog();
     this._renderPipeline = new RenderPipeline();
     this._renderPipeline.initialize(this);
+  }
+
+  /**
+   * Sets a quality preset on the whole scene: the render pipeline's settings,
+   * and the terrain part on every behaviour that takes it (terrains, grass,
+   * trees: those with `applyTerrainQuality`). Saved with the scene.
+   */
+  public applyQuality(quality: RenderQuality): TerrainQuality {
+    const terrain = this._renderPipeline.settings.applyQuality(quality);
+    this.applyTerrainQuality(terrain);
+    return terrain;
+  }
+
+  /** Sets the terrain part of a preset on every behaviour that takes it. */
+  public applyTerrainQuality(terrain: TerrainQuality): void {
+    for (const entity of this.objects) {
+      for (const b of entity.behaviours) {
+        const target = b as unknown as { applyTerrainQuality?: (q: TerrainQuality) => void };
+        if (typeof target.applyTerrainQuality === 'function') target.applyTerrainQuality(terrain);
+      }
+    }
   }
 
   /**
