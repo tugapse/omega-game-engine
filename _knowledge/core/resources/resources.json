@@ -6,20 +6,44 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This class serves as the central, static entry point for managing all engine resources, specifically scoping resources to individual WebGL rendering contexts. It acts as a high-level service layer, orchestrating the use of ResourceManager and ResourceLoader to provide context-aware resource management. It allows for global configuration of loaders and URI resolvers, enabling fine-grained control over asset loading and lifecycle management across multiple rendering environments."
+    "semantic_summary": "The Resources class serves as the central entry point for managing all engine resources, specifically handling WebGL context-specific resource managers. It provides static methods to acquire, release, and trim resources across different rendering contexts. It manages resource loading via customizable ResourceLoader and URIResolver mechanisms, ensuring resources are correctly scoped to their associated WebGL context."
   },
   "graph_nodes": [
     {
       "id": "/core/resources/resources.ts#Resources",
       "label": "Class",
       "name": "Resources",
-      "signature": "abstract class Resources"
+      "signature": ""
+    },
+    {
+      "id": "/core/resources/resources.ts#managers",
+      "label": "Variable",
+      "name": "managers",
+      "signature": "new Map<WebGL2RenderingContext | null, ResourceManager>()"
+    },
+    {
+      "id": "/core/resources/resources.ts#currentGl",
+      "label": "Variable",
+      "name": "currentGl",
+      "signature": "WebGL2RenderingContext | null"
+    },
+    {
+      "id": "/core/resources/resources.ts#uriResolver",
+      "label": "Variable",
+      "name": "uriResolver",
+      "signature": "UriResolver | null"
+    },
+    {
+      "id": "/core/resources/resources.ts#customLoader",
+      "label": "Variable",
+      "name": "customLoader",
+      "signature": "ResourceLoader | null"
     },
     {
       "id": "/core/resources/resources.ts#defaultLoader",
-      "label": "Constant",
+      "label": "Variable",
       "name": "defaultLoader",
-      "signature": "static readonly ResourceLoader"
+      "signature": "new DefaultResourceLoader((uri) => Resources.resolveUri(uri))"
     },
     {
       "id": "/core/resources/resources.ts#for",
@@ -76,46 +100,31 @@
       "signature": "static clear(): void"
     },
     {
-      "id": "/core/resources/resources.ts#get_loader",
+      "id": "/core/resources/resources.ts#getLoader",
       "label": "Method",
-      "name": "get_loader",
+      "name": "getLoader",
       "signature": "private static get loader(): ResourceLoader"
     }
   ],
   "graph_edges": [
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-manager.md",
+      "target": "/core/resources/resource-manager.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-loader.md",
+      "target": "/core/resources/resource-loader.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-loader.md",
+      "target": "/core/resources/builtin-textures.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-loader.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-loader.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-loader.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resources.ts",
-      "target": "/src/textures/texture.md",
+      "target": "/core/textures/texture.ts",
       "relation": "imports"
     }
   ],

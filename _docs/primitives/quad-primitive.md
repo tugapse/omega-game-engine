@@ -1,20 +1,20 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| QuadPrimitive | [src/primitives/quad-primitive.ts](/src/primitives/quad-primitive.ts) |
+| **QuadPrimitive** | [src/primitives/quad-primitive.ts](/src/primitives/quad-primitive.ts) |
 
-This component provides a concrete implementation of a basic geometric primitive: a quad (square plane). Its primary responsibility is to procedurally generate the necessary vertex, normal, UV, and index data required to render a flat, square mesh in a 3D environment. It encapsulates the geometric definition of a quad, allowing it to be instantiated with a specified side length.
+This component is responsible for procedurally generating a standard quad (square) mesh geometry. It encapsulates the necessary vertex data, including positions, surface normals, and texture coordinates (UVs), required for rendering a flat, square plane. The primitive is constructed to be centered at the origin and aligned with the XY-plane by default.
 
-The `QuadPrimitive` class extends `MeshData`, positioning it within the core data model responsible for holding renderable geometry. It serves as a foundational building block for more complex scene geometry, allowing developers to easily create standardized planar surfaces without manual buffer construction.
+This class extends [MeshData](/core/mesh.md) and serves as a concrete implementation of a geometric primitive within the engine's data model. It provides a standardized, reusable building block for rendering planar surfaces, allowing other systems to easily instantiate and utilize a defined quad shape.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| QuadPrimitive | Class | Creates a new instance of QuadPrimitive. This constructor generates a single square plane mesh, centered at the origin, lying on the XY-plane. Accepts an optional `size` parameter to define the side length. |
+| `QuadPrimitive` | Class | Creates a new instance of QuadPrimitive. This constructor generates a single square plane mesh. The quad is centered at the origin (0,0,0) and lies on the XY-plane. Accepts an optional `size` parameter to define the side length. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The constructor initializes arrays for vertices, normals, UVs, and indices. It utilizes a private helper function, `addFace`, which takes the coordinates and attributes of four vertices defining a face. This function populates the geometry arrays, specifically defining the two triangles that constitute the quad. The quad is constructed by explicitly defining the vertices and faces for the front face (+Z direction).
-- **Side Effects:** None. The class constructs and populates internal data structures based on input parameters.
+- **Core Logic:** The constructor initializes arrays for vertices, normals, UVs, and indices. It utilizes an internal helper function, `addFace`, which takes the coordinates and attributes for four vertices of a face. This function populates the geometry arrays, defining the quad using two triangles (two sets of three indices). The geometry is then passed to the parent `MeshData` constructor.
+- **Side Effects:** None.
 - **Error Handling:** None.
 
 ## 4. Dependencies & Configuration
@@ -23,4 +23,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix`
-- **Internal:** [../core/mesh](/../core/mesh.md)
+- **Internal:** [MeshData](/core/mesh.md)

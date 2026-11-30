@@ -6,63 +6,135 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a central barrel export for the entire terrain subsystem, aggregating and exposing all related components under a single entry point. It functions as a high-level facade, simplifying client consumption by unifying access to terrain data, noise generation, rendering, and behavioral rules. It promotes modularity by abstracting away the internal path structure of the terrain domain."
+    "semantic_summary": "This module acts as a central aggregation point for the entire terrain system within the engine. It exports a comprehensive collection of related functionalities, including data structures, noise generation, biome definitions, mesh rendering, and various procedural generation rules. Its primary role is to provide a unified public API namespace for all terrain-related operations and components."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/terrain/index.ts#index",
+      "label": "Module",
+      "name": "index",
+      "signature": "export *"
+    }
+  ],
   "graph_edges": [
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-data.md",
+      "target": "/terrain/terrain-data",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-noise.md",
+      "target": "/terrain/terrain-noise",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-mesh.md",
+      "target": "/terrain/terrain-biomes",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-chunk-renderer.md",
+      "target": "/terrain/terrain-mesh",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-behaviour.md",
+      "target": "/terrain/terrain-chunk-renderer",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-textures.md",
+      "target": "/terrain/terrain-behaviour",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-rules.md",
+      "target": "/terrain/terrain-textures",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-material.md",
+      "target": "/terrain/terrain-rules",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-shader.md",
+      "target": "/terrain/terrain-material",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-brush.md",
+      "target": "/terrain/terrain-shader",
       "relation": "imports"
     },
     {
       "source": "/terrain/index.ts",
-      "target": "/src/terrain/terrain-heightmap.md",
+      "target": "/terrain/terrain-brush",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-shapes",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-erosion",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-grow",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-scatter",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-vegetation",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-grass",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-rock-mesh",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-pebbles",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-outcrops",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-erosion-rules",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-heightmap",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-cave",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/index.ts",
+      "target": "/terrain/terrain-cave-draft",
       "relation": "imports"
     }
   ],

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SkyboxMaterial extends CubemapMaterial to specialize in rendering procedural sky environments. It encapsulates specific sky properties like skyColor, horizonColor, and groundColor, alongside an exponent value. The class overrides serialization methods to ensure these custom color and exponent properties are correctly persisted and reconstructed from JSON data."
+    "semantic_summary": "SkyboxMaterial extends CubemapMaterial to define materials specifically for skybox rendering. It encapsulates procedural sky properties such as skyColor, horizonColor, and groundColor, allowing for customized atmospheric appearance. The class overrides serialization methods to correctly handle the custom Color properties and exponent value during JSON persistence and reconstruction."
   },
   "graph_nodes": [
     {
@@ -55,12 +55,12 @@
   "graph_edges": [
     {
       "source": "/materials/skybox-material.ts",
-      "target": "/core.ts",
+      "target": "/core#Color",
       "relation": "imports"
     },
     {
       "source": "/materials/skybox-material.ts",
-      "target": "/interfaces.ts",
+      "target": "/interfaces#JsonSerializedData",
       "relation": "imports"
     },
     {

@@ -1,36 +1,36 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **AudioCache** | [src/audio/audio-cache.ts](/src/audio/audio-cache.ts) |
+| AudioCache | [src/audio/audio-cache.ts](/src/audio/audio-cache.ts) |
 
-This component provides a framework-agnostic manager for handling audio assets, focusing on caching short, frequently accessed audio clips in RAM. It manages the lifecycle of these assets, including fetching them from URLs, decoding them using the `AudioContext`, and providing mechanisms for retrieval. It supports optional Least Recently Used (LRU) eviction to prevent excessive memory consumption.
+This component provides a framework-agnostic system for managing and caching audio assets. Its primary responsibility is to handle the loading, decoding, and in-memory storage of short audio files, offering mechanisms for both fast retrieval and controlled resource management via Least Recently Used (LRU) eviction policies. It also manages background streaming for longer audio tracks using native HTML5 audio elements.
 
-The `AudioCache` acts as a core service layer responsible for resource management within the audio subsystem. It interfaces with browser APIs like `fetch` and `AudioContext` to handle loading and decoding. It integrates with streaming mechanisms via `createStream` for long-form content, fitting into the application's media playback service architecture.
+This class functions as a core service layer within the audio subsystem. It abstracts the complexities of asynchronous network fetching, Web Audio API decoding (`AudioContext`), and memory management, allowing other parts of the application to interact with audio assets through simple `load` and `get` calls. It is crucial for maintaining low latency in audio playback by keeping frequently accessed assets readily available in RAM.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `CacheConfig` | Interface | Defines configuration options for the cache, including whether LRU eviction is active and the maximum memory ceiling. |
-| `AudioCache` | Class | Manages the caching, loading, and streaming of audio assets. |
-| `load(id: string, relativeUrl: string): Promise<AudioBuffer>` | Method | Fetches an asset by URL, decodes it, and caches it. Returns the decoded `AudioBuffer`. |
-| `get(id: string): AudioBuffer` | Method | Retrieves a cached `AudioBuffer` by ID, updating its access time if LRU is enabled. Throws an error if not found. |
-| `register(id: string, buffer: AudioBuffer): void` | Method | Manually adds a pre-decoded `AudioBuffer` to the cache, triggering eviction if necessary. |
-| `has(id: string): boolean` | Method | Checks if an asset ID is currently present in the cache. |
-| `unload(id: string): void` | Method | Removes a specific asset from the cache and updates internal memory tracking. |
-| `clear(): void` | Method | Empties the entire cache, resetting all tracking variables. |
+| `CacheConfig` | Interface | Defines configuration parameters for the cache, including whether LRU eviction is active and the maximum byte ceiling. |
+| `AudioCache` | Class | Manages the lifecycle, caching, and streaming of audio assets. |
+| `load(id: string, relativeUrl: string): Promise<AudioBuffer>` | Method | Fetches an asset from a URL, decodes it using the `AudioContext`, applies eviction if necessary, and caches the resulting `AudioBuffer`. |
+| `get(id: string): AudioBuffer` | Method | Retrieves a cached `AudioBuffer` by ID, updating its access time if found. Throws an error if the asset is not cached. |
+| `register(id: string, buffer: AudioBuffer): void` | Method | Manually adds a pre-loaded `AudioBuffer` to the cache, triggering eviction if the cache limit is exceeded. |
+| `has(id: string): boolean` | Method | Checks if an audio asset with the given ID is currently present in the cache. |
+| `unload(id: string): void` | Method | Removes a specific asset from the cache, updating the current byte count. |
+| `clear(): void` | Method | Empties the entire cache, resetting the byte count and LRU tracking. |
 | `setLRU(enabled: boolean): void` | Method | Toggles the LRU eviction policy for the cache. |
-| `createStream(id: string, relativeUrl: string, outputNode: AudioNode): HTMLAudioElement` | Method | Creates and registers an HTML5 Audio element for continuous streaming playback, connecting it to a specified `AudioNode`. |
-| `destroyStream(id: string): void` | Method | Stops and cleans up a registered streaming audio element. |
+| `createStream(id: string, relativeUrl: string, outputNode: AudioNode): HTMLAudioElement` | Method | Sets up and returns an HTML5 `Audio` element configured for streaming playback, connecting it to a specified `AudioNode`. |
+| `destroyStream(id: string): void` | Method | Stops and cleans up the resources associated with a previously created streaming audio element. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The cache uses a `Map` for O(1) average-time lookups and an array (`lruQueue`) to maintain access order for LRU eviction. When loading, it performs asynchronous fetching, off-thread decoding via `audioContext.decodeAudioData`, and size estimation. Eviction is managed by iteratively removing the oldest item from the `lruQueue` until the memory limit is satisfied.
-- **Side Effects:** Interacts with the network via `fetch` to retrieve assets. Mutates internal state (`cache`, `currentCacheBytes`, `lruQueue`, `activeStreams`). Interacts with the browser's audio stack via `AudioContext` and `HTMLAudioElement`.
-- **Error Handling:** Catches network errors during `fetch` and decoding, rethrowing them as descriptive errors prefixed with the asset ID. The `get` method throws an error if the requested ID is missing from the cache.
+- **Core Logic:** The cache uses a `Map` for O(1) lookups and an array (`lruQueue`) to maintain access order. When loading or registering, the system checks the current size against `maxCacheBytes`. If the limit is breached and LRU is enabled, the oldest items in the `lruQueue` are iteratively removed until capacity is restored. Accessing an item updates its position to the most recently used end of the queue. Streaming utilizes the Web Audio API's `createMediaElementSource` to pipe the HTML element's output into the processing graph.
+- **Side Effects:** Interacts with the network via `fetch()` to download assets. Mutates internal state (cache maps, byte counters, LRU queue). Interacts with the browser's DOM/Web Audio API (`new Audio()`, `audioContext.decodeAudioData`, `source.connect`).
+- **Error Handling:** Catches network errors during `fetch` and wraps them into descriptive errors. Throws specific errors if `get()` is called for an unloaded asset or if `load()` fails to fetch or decode.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 - No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `fetch`, `AudioContext`, `HTMLAudioElement`, `AudioNode` (Browser APIs).
+- **Standard/External:** `fetch`, `AudioContext`, `AudioBuffer`, `HTMLAudioElement`, `AudioNode` (Browser/Web APIs).
 - **Internal:** None.

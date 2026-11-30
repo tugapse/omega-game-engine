@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "JsonSerializable is an abstract base class enforcing a contract for objects capable of JSON serialization and deserialization. It manages core metadata like className and uuid, providing recursive logic for converting object properties into a standardized JsonSerializedData structure. It handles primitive types, custom objects with toJsonObject methods, and nested plain objects during serialization. Deserialization populates properties, either directly or by invoking a specific fromJson method on target properties."
+    "semantic_summary": "JsonSerializable is an abstract base class designed to enforce serialization and deserialization capabilities for objects within the system. It manages metadata such as className and UUID, providing methods like toJsonObject() and fromJson(). The class implements complex recursive logic to handle primitives, objects with toJsonObject methods, and plain nested objects during serialization. It also features automatic property population during deserialization, respecting defined ignore keys."
   },
   "graph_nodes": [
     {
@@ -14,30 +14,6 @@
       "label": "Class",
       "name": "JsonSerializable",
       "signature": ""
-    },
-    {
-      "id": "/core/json-serializable.ts#className",
-      "label": "Getter",
-      "name": "className",
-      "signature": "get className(): string"
-    },
-    {
-      "id": "/core/json-serializable.ts#uuid",
-      "label": "Getter",
-      "name": "uuid",
-      "signature": "get uuid(): string"
-    },
-    {
-      "id": "/core/json-serializable.ts#toJsonObject",
-      "label": "Method",
-      "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
-    },
-    {
-      "id": "/core/json-serializable.ts#fromJson",
-      "label": "Method",
-      "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
     },
     {
       "id": "/core/json-serializable.ts#loopAndSaveProperties",
@@ -68,12 +44,24 @@
       "label": "Method",
       "name": "deserializeAutomatically",
       "signature": "deserializeAutomatically(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/core/json-serializable.ts#toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/core/json-serializable.ts#fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "fromJson(jsonObject: JsonSerializedData): void"
     }
   ],
   "graph_edges": [
     {
       "source": "/core/json-serializable.ts",
-      "target": "/src/interfaces/json-serialized-data.md",
+      "target": "/interfaces/json-serialized-data.ts",
       "relation": "imports"
     }
   ],

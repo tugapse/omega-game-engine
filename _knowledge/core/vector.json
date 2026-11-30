@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines a hierarchy of fixed-dimension mathematical vector classes (Vector2, Vector3, Vector4) used for spatial and directional data representation. It wraps underlying gl-matrix types (vec2, vec3, vec4) to provide a strongly typed, object-oriented TypeScript interface. Crucially, all classes implement JsonSerializable, enabling reliable state persistence and deserialization from JSON structures."
+    "semantic_summary": "This component defines a hierarchy of vector classes (Vector2, Vector3, Vector4) built upon the gl-matrix library. It provides typed wrappers around underlying gl-matrix vectors (vec2, vec3, vec4) to offer component-wise access (x, y, z, w) and serialization capabilities. The classes implement JsonSerializable, allowing them to be reliably converted to and from JSON structures for persistence. Vector3 extends Vector2, and Vector4 extends Vector3, establishing a clear dimensional inheritance structure."
   },
   "graph_nodes": [
     {
@@ -16,100 +16,10 @@
       "signature": "constructor(x: number = 0, y: number = 0)"
     },
     {
-      "id": "/core/vector.ts#Vector2.className",
-      "label": "Static Property",
-      "name": "className",
-      "signature": "get className(): string"
-    },
-    {
-      "id": "/core/vector.ts#Vector2.vector",
-      "label": "Getter",
-      "name": "vector",
-      "signature": "get vector(): vec2"
-    },
-    {
-      "id": "/core/vector.ts#Vector2.x",
-      "label": "Getter/Setter",
-      "name": "x",
-      "signature": "get x(): number; set x(value: number)"
-    },
-    {
-      "id": "/core/vector.ts#Vector2.y",
-      "label": "Getter/Setter",
-      "name": "y",
-      "signature": "get y(): number; set y(value: number)"
-    },
-    {
-      "id": "/core/vector.ts#Vector2.fromJson",
-      "label": "Method",
-      "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
-    },
-    {
-      "id": "/core/vector.ts#Vector2.toJsonObject",
-      "label": "Method",
-      "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
-    },
-    {
-      "id": "/core/vector.ts#Vector2.set",
-      "label": "Method",
-      "name": "set",
-      "signature": "set(x: number = 0, y: number = 0): void"
-    },
-    {
       "id": "/core/vector.ts#Vector3",
       "label": "Class",
       "name": "Vector3",
       "signature": "constructor(x: number = 0, y: number = 0, z: number = 0)"
-    },
-    {
-      "id": "/core/vector.ts#Vector3.className",
-      "label": "Static Property",
-      "name": "className",
-      "signature": "get className(): string"
-    },
-    {
-      "id": "/core/vector.ts#Vector3.vector",
-      "label": "Getter",
-      "name": "vector",
-      "signature": "get vector(): vec3"
-    },
-    {
-      "id": "/core/vector.ts#Vector3.x",
-      "label": "Getter/Setter",
-      "name": "x",
-      "signature": "get x(): number; set x(value: number)"
-    },
-    {
-      "id": "/core/vector.ts#Vector3.y",
-      "label": "Getter/Setter",
-      "name": "y",
-      "signature": "get y(): number; set y(value: number)"
-    },
-    {
-      "id": "/core/vector.ts#Vector3.z",
-      "label": "Getter/Setter",
-      "name": "z",
-      "signature": "get z(): number; set z(value: number)"
-    },
-    {
-      "id": "/core/vector.ts#Vector3.fromJson",
-      "label": "Method",
-      "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
-    },
-    {
-      "id": "/core/vector.ts#Vector3.toJsonObject",
-      "label": "Method",
-      "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
-    },
-    {
-      "id": "/core/vector.ts#Vector3.set",
-      "label": "Method",
-      "name": "set",
-      "signature": "set(x: number = 0, y: number = 0, z: number = 0): void"
     },
     {
       "id": "/core/vector.ts#Vector4",
@@ -118,74 +28,72 @@
       "signature": "constructor(x: number = 0, y: number = 0, z: number = 0, w: number = 0)"
     },
     {
-      "id": "/core/vector.ts#Vector4.className",
-      "label": "Static Property",
-      "name": "className",
-      "signature": "get className(): string"
+      "id": "/core/vector.ts#Vector2.vector",
+      "label": "Property",
+      "name": "vector",
+      "signature": "get vector(): vec2"
+    },
+    {
+      "id": "/core/vector.ts#Vector2.x",
+      "label": "Property",
+      "name": "x",
+      "signature": "get x(): number"
+    },
+    {
+      "id": "/core/vector.ts#Vector2.y",
+      "label": "Property",
+      "name": "y",
+      "signature": "get y(): number"
+    },
+    {
+      "id": "/core/vector.ts#Vector3.vector",
+      "label": "Property",
+      "name": "vector",
+      "signature": "get vector(): vec3"
+    },
+    {
+      "id": "/core/vector.ts#Vector3.z",
+      "label": "Property",
+      "name": "z",
+      "signature": "get z(): number"
     },
     {
       "id": "/core/vector.ts#Vector4.vector",
-      "label": "Getter",
+      "label": "Property",
       "name": "vector",
       "signature": "get vector(): vec4"
     },
     {
-      "id": "/core/vector.ts#Vector4.x",
-      "label": "Getter/Setter",
-      "name": "x",
-      "signature": "get x(): number; set x(value: number)"
-    },
-    {
-      "id": "/core/vector.ts#Vector4.y",
-      "label": "Getter/Setter",
-      "name": "y",
-      "signature": "get y(): number; set y(value: number)"
-    },
-    {
-      "id": "/core/vector.ts#Vector4.z",
-      "label": "Getter/Setter",
-      "name": "z",
-      "signature": "get z(): number; set z(value: number)"
-    },
-    {
       "id": "/core/vector.ts#Vector4.w",
-      "label": "Getter/Setter",
+      "label": "Property",
       "name": "w",
-      "signature": "get w(): number; set w(value: number)"
-    },
-    {
-      "id": "/core/vector.ts#Vector4.fromJson",
-      "label": "Method",
-      "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
-    },
-    {
-      "id": "/core/vector.ts#Vector4.toJsonObject",
-      "label": "Method",
-      "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
-    },
-    {
-      "id": "/core/vector.ts#Vector4.set",
-      "label": "Method",
-      "name": "set",
-      "signature": "set(x: number = 0, y: number = 0, z: number = 0, w: number = 0): void"
+      "signature": "get w(): number"
     }
   ],
   "graph_edges": [
     {
       "source": "/core/vector.ts",
-      "target": "/src/core/vector.ts",
+      "target": "/interfaces#JsonSerializedData",
       "relation": "imports"
     },
     {
       "source": "/core/vector.ts",
-      "target": "/../interfaces",
+      "target": "/core/json-serializable.ts#JsonSerializable",
       "relation": "imports"
     },
     {
       "source": "/core/vector.ts",
-      "target": "/./json-serializable",
+      "target": "/gl-matrix#vec2",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/vector.ts",
+      "target": "/gl-matrix#vec3",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/vector.ts",
+      "target": "/gl-matrix#vec4",
       "relation": "imports"
     }
   ],

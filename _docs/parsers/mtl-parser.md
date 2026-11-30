@@ -1,22 +1,22 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| MtlParser | [src/parsers/mtl-parser.ts](/src/parsers/mtl-parser.ts) |
+| MtlParser | [parsers/mtl-parser.ts](/parsers/mtl-parser.ts) |
 
-This component is responsible for parsing the contents of a Wavefront .mtl (Material Template Library) file string. Its primary responsibility is to ingest raw text data representing material definitions and convert it into a structured, usable object format, specifically `ParsedMtlData`.
+This component is responsible for parsing the textual content of Wavefront .mtl (Material Template Library) files. Its primary responsibility is to ingest raw string data representing material definitions and transform it into a structured, usable data format, specifically `ParsedMtlData`.
 
-The `MtlParser` acts as a specialized data ingestion service within the application's parsing layer. It consumes raw file content and populates the `ParsedMtlData` structure, which is then used by downstream systems, such as rendering pipelines, to access material properties like color, texture maps, and shininess.
+The `MtlParser` acts as a dedicated data ingestion service within the application's asset pipeline. It consumes raw file content and populates the structured material data, which can then be utilized by rendering or asset management systems, potentially interacting with other components like those defined in [./interfaces.md](/parsers/interfaces.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
 | MtlParser | Class | Provides methods to parse MTL content and manage the parsing state. |
-| parse(mtlContent: string): ParsedMtlData | Method | Parses the entire MTL file content string, returning a map of all defined materials. |
+| parse(mtlContent: string): ParsedMtlData | Method | Parses the entire content string of an MTL file, returning an object containing all defined materials keyed by name. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The parser iterates over lines of the input string. It uses a state machine approach, tracking the `currentMaterial`. Based on the line's prefix (`newmtl`, `Ns`, `Ka`, etc.), it invokes specialized handlers (`handleNewMaterial`, `setNumericProperty`, etc.) to populate the current material object. Numeric and color properties are converted into appropriate data types, utilizing `vec4` from `gl-matrix` for color representation.
-- **Side Effects:** None. The component operates purely on the input string and internal state variables.
-- **Error Handling:** The parser handles malformed lines by skipping them or by checking if `parseFloat` results in `NaN`, preventing invalid data from corrupting the material properties.
+- **Core Logic:** The parser iterates over lines of the input string, skipping comments and empty lines. It uses a switch statement based on the line prefix (`newmtl`, `Ns`, `Ka`, etc.) to dispatch parsing logic. It maintains a `currentMaterial` state, accumulating properties until a new material name is encountered. Numeric and color properties are parsed using `parseFloat`, and texture maps are extracted as strings.
+- **Side Effects:** None. The component operates purely on the input string and mutates its internal state (`parsedMaterials`, `currentMaterial`).
+- **Error Handling:** Fallback mechanisms exist for parsing failures (e.g., `isNaN` checks prevent invalid numeric values from corrupting the material object). If `currentMaterial` is null during property setting, the operation is silently skipped.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -24,4 +24,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix`
-- **Internal:** [./interfaces](/src/parsers/interfaces.md)
+- **Internal:** [./interfaces.md](/parsers/interfaces.md)

@@ -1,5 +1,31 @@
 # Changelog
 
+## 6.9.0 (2026-11-30)
+
+### Added
+
+- Terrain height noise and biomes (`terrain-biomes.ts`): a large noise (`scale` m across) is added to the relief as `offset` + noise × `height` (never clamped), and the biomes only read it, from its lowest (0) to its highest (1) regions, to pick where each one is. Biomes never change the height: each one gives the layers its rules may place (`layers`) and tree and grass density (`trees`, `grass`). Up to 4 (`MAX_BIOMES`). `BiomeOptions` (`scale`, `height`, `offset`, `blend`, `spread`, `biomes`), `defaultBiomes`, `makeBiome`, `biomeWeightsFromBase`, `softNoise`, `baseValue`, `biomeField`, `packBiomeLayers`, `readBiomeOptions`, `cloneBiomeOptions`, `biomeCover`.
+- `ReliefFieldOptions.biomes`, and `reliefField(options, area, image, overrides)`, which returns the height and the biomes' weights (`heightField` is its height). Warp and island still apply; with nothing to add, the height is the relief's exactly.
+- Per-chunk biomes: `TerrainChunkData.biome` (saved as `SavedTerrainChunk.biome`) fills the chunk and fades out `spread` m into its neighbours, in the layers and the plants (not the height). `TerrainGrid.biomeOverrides`, `applyBiomeOverrides`.
+- `TerrainBehaviour.refreshBiomes` (run in `update`), `setChunkBiome`, `biomeWeightsAt`, `plantDensityAt`, `hasBiomes`, `biomesChanged`. Each chunk gets a 17×17 biome map (`biomeMap`, `biomeVersion`, not saved), and the material gets `biomeLayers` (not saved).
+- terrain.frag: `u_biomeMap` (texture unit 11) and `u_layerBiome`; a layer's rule cover is scaled by how much the biomes there allow it. `terrainAutoWeights` takes the same two optional arguments.
+
+- Plant painting for stones and rocks: `PlantChannel` is now `'trees' | 'grass' | 'stones' | 'rocks'` (`PLANT_CHANNELS` 4, `PLANT_CHANNEL_NAMES`), for behaviours that place stones or rock outcrops where they are painted. `plantDensityAt` takes stones by the biomes' grass and rocks by their trees. Two-channel masks from older saves load as before (`OLD_PLANT_CHANNELS`).
+- `TerrainShader` keeps the `INSTANCED` define, so an `InstancedMeshRendererBehaviour` can draw instances with it (in cave mode: rock in the terrain's own layers).
+
+- `TerrainPebblesBehaviour`: small stones near the camera in 16 m tiles, on their layers (`stonyLayers`), gentle ground and where painted ('stones' plant channel; `autoFill`). `pebbleTile`, `DEFAULT_PEBBLES`, `STONES_CHANNEL`. Rock meshes: `icosphere`, `rockMesh`, `rockVariants`, `DEFAULT_ROCK`, `RockShape`.
+- `TerrainOutcropsBehaviour`: big rocky crags near the camera (128 m tiles within `radius`), where painted ('rocks' plant channel), and by slope, height, layers and biomes with `autoFill`. Instances of `outcropMeshes`, drawn with `TerrainShader` in cave mode, with shadows. `outcropRocks`, `outcropInstances`, `DEFAULT_OUTCROPS`, `ROCKS_CHANNEL`.
+- `TerrainErosionBehaviour`: erosion settings saved with the scene, applied on demand, after Generate or on grown chunks. Water drops and thermal sliding (`thermalErosion`), limited by slope, height, layer and biome rules (`ruleWeight`), blended so rule edges and chunk borders stay smooth (`erodeByRules`).
+- The three are registered in `DependencyManager` (Behaviours/Terrain), so scenes save and load them.
+
+### Changed
+
+- Trees and grass grow by `biomeCover` (the layers' weights × the biome's density), and a change to a chunk's biome map scatters them again.
+
+### Fixed
+
+- Terrains vanished after a change of quality (triplanar) or a new cave: the first chunk compiling the new shader variant deleted the program it had been using, which every other chunk of that variant shares (and which stayed cached for the next switch back). `TerrainShader` now marks its programs shared (`Shader.usesSharedProgram` is protected), so compiling or destroying one never deletes them.
+
 ## 6.8.1 (2026-11-29)
 
 ### Changed

@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "shadows.ts",
+    "name": "shadows",
     "source_path": "/core/render/shadows.ts",
     "doc_path": "/core/render/shadows.json",
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module manages the planning phase for shadow mapping, determining which lights cast shadows and how to allocate their depth views within a fixed-size shadow atlas. It calculates necessary light matrices (orthographic/perspective) and defines the geometric layout via ShadowPlan structures. The core logic involves filtering lights by budget and distance, then serializing the resulting plan into a GPU-consumable Float32Array conforming to the ShadowsBlock UBO layout."
+    "semantic_summary": "This module manages the planning and structuring of shadow maps across multiple light sources for a rendering frame. It defines constants for atlas sizing, budgets, and tile layouts, coordinating which lights will cast shadows. Key functions like `planShadows` determine the necessary view matrices and atlas coordinates for each shadowed light, while utility functions handle matrix generation (directional, spot, point) and packing the final data into a standardized `ShadowPlan` structure for GPU consumption via `ShadowsBlock`."
   },
   "graph_nodes": [
     {
@@ -49,7 +49,7 @@
       "id": "/core/render/shadows.ts#ATLAS_TILES",
       "label": "Variable",
       "name": "ATLAS_TILES",
-      "signature": "object"
+      "signature": "{ directional: AtlasRect[], spot: AtlasRect[], point: AtlasRect[] }"
     },
     {
       "id": "/core/render/shadows.ts#ShadowView",
@@ -85,98 +85,98 @@
       "id": "/core/render/shadows.ts#planShadows",
       "label": "Function",
       "name": "planShadows",
-      "signature": "function planShadows(lights: Light[], eye: vec3, options: ShadowPlanOptions): ShadowPlan"
+      "signature": "export function planShadows(lights: Light[], eye: vec3, options: ShadowPlanOptions): ShadowPlan"
     },
     {
       "id": "/core/render/shadows.ts#directionalMatrix",
       "label": "Function",
       "name": "directionalMatrix",
-      "signature": "function directionalMatrix(direction: vec3, eye: vec3, distance: number, tileSize: number): mat4"
+      "signature": "export function directionalMatrix(direction: vec3, eye: vec3, distance: number, tileSize: number): mat4"
     },
     {
       "id": "/core/render/shadows.ts#directionalDepthRange",
       "label": "Function",
       "name": "directionalDepthRange",
-      "signature": "function directionalDepthRange(distance: number): number"
+      "signature": "export function directionalDepthRange(distance: number): number"
     },
     {
       "id": "/core/render/shadows.ts#spotFov",
       "label": "Function",
       "name": "spotFov",
-      "signature": "function spotFov(light: SpotLight): number"
+      "signature": "export function spotFov(light: SpotLight): number"
     },
     {
       "id": "/core/render/shadows.ts#spotMatrix",
       "label": "Function",
       "name": "spotMatrix",
-      "signature": "function spotMatrix(light: SpotLight): mat4"
+      "signature": "export function spotMatrix(light: SpotLight): mat4"
     },
     {
       "id": "/core/render/shadows.ts#CUBE_FACES",
       "label": "Variable",
       "name": "CUBE_FACES",
-      "signature": "array of { dir: vec3; up: vec3 }[]"
+      "signature": "{ dir: vec3; up: vec3 }[]"
     },
     {
       "id": "/core/render/shadows.ts#cubeFaceFor",
       "label": "Function",
       "name": "cubeFaceFor",
-      "signature": "function cubeFaceFor(v: vec3): number"
+      "signature": "export function cubeFaceFor(v: vec3): number"
     },
     {
       "id": "/core/render/shadows.ts#pointMatrices",
       "label": "Function",
       "name": "pointMatrices",
-      "signature": "function pointMatrices(light: PointLight): mat4[]"
+      "signature": "export function pointMatrices(light: PointLight): mat4[]"
     },
     {
       "id": "/core/render/shadows.ts#SHADOWS_LAYOUT",
       "label": "Variable",
       "name": "SHADOWS_LAYOUT",
-      "signature": "object"
+      "signature": "{ matrices: number; rects: number; params: number; extra: number; atlas: number; slots: number }"
     },
     {
       "id": "/core/render/shadows.ts#ShadowFilter",
       "label": "Enum",
       "name": "ShadowFilter",
-      "signature": "enum"
+      "signature": "enum ShadowFilter { Hard = 1, Soft = 4, Softer = 16 }"
     },
     {
       "id": "/core/render/shadows.ts#packShadows",
       "label": "Function",
       "name": "packShadows",
-      "signature": "function packShadows(plan: ShadowPlan, enabled: boolean, out?: Float32Array, filter = ShadowFilter.Softer): Float32Array"
+      "signature": "export function packShadows(plan: ShadowPlan, enabled: boolean, out?: Float32Array, filter = ShadowFilter.Softer): Float32Array"
     }
   ],
   "graph_edges": [
     {
       "source": "/core/render/shadows.ts",
-      "target": "/src/core/render/shadows.ts",
+      "target": "/../../enums/entity-type.enum",
       "relation": "imports"
     },
     {
       "source": "/core/render/shadows.ts",
-      "target": "/src/core/enums/entity-type.enum.md",
+      "target": "/../../entities/lights/directional-light",
       "relation": "imports"
     },
     {
       "source": "/core/render/shadows.ts",
-      "target": "/src/core/entities/lights/directional-light.md",
+      "target": "/../../entities/lights/light",
       "relation": "imports"
     },
     {
       "source": "/core/render/shadows.ts",
-      "target": "/src/core/entities/lights/light.md",
+      "target": "/../../entities/lights/point-light",
       "relation": "imports"
     },
     {
       "source": "/core/render/shadows.ts",
-      "target": "/src/core/entities/lights/point-light.md",
+      "target": "/../../entities/lights/spot-light",
       "relation": "imports"
     },
     {
       "source": "/core/render/shadows.ts",
-      "target": "/src/core/entities/lights/spot-light.md",
+      "target": "/gl-matrix",
       "relation": "imports"
     }
   ],

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "EntityBehaviour is the abstract base class defining the lifecycle for all entity components within the engine. It enforces a standardized structure via methods like initialize, update, and destroy, managing state transitions and activity tracking. It integrates serialization capabilities by extending JsonSerializable, allowing behaviors to be reliably saved and loaded. It provides access to the parent SceneEntity's Transform component for runtime positional logic."
+    "semantic_summary": "EntityBehaviour serves as the abstract base class for all entity components defining behavior within the scene. It implements core lifecycle methods like initialize, update, and destroy, managing state through serialization and deserialization. It provides access to the parent entity's Transform component and manages rendering order via a RenderLayer enum. This class is fundamental for scripting entity logic in the engine."
   },
   "graph_nodes": [
     {
@@ -23,20 +23,26 @@
     },
     {
       "id": "/behaviours/entity-behaviour.ts#active",
-      "label": "Property",
+      "label": "Variable",
       "name": "active",
       "signature": ""
     },
     {
       "id": "/behaviours/entity-behaviour.ts#renderLayer",
-      "label": "Property",
+      "label": "Variable",
       "name": "renderLayer",
       "signature": ""
     },
     {
       "id": "/behaviours/entity-behaviour.ts#parent",
-      "label": "Property",
+      "label": "Variable",
       "name": "parent",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/entity-behaviour.ts#_initialized",
+      "label": "Variable",
+      "name": "_initialized",
       "signature": ""
     },
     {
@@ -44,6 +50,12 @@
       "label": "Method",
       "name": "transform",
       "signature": "get transform(): Transform"
+    },
+    {
+      "id": "/behaviours/entity-behaviour.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor()"
     },
     {
       "id": "/behaviours/entity-behaviour.ts#initialize",
@@ -79,13 +91,13 @@
       "id": "/behaviours/entity-behaviour.ts#toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
+      "signature": "override toJsonObject(): JsonSerializedData"
     },
     {
       "id": "/behaviours/entity-behaviour.ts#fromJson",
       "label": "Method",
       "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
     },
     {
       "id": "/behaviours/entity-behaviour.ts#clone",
@@ -97,27 +109,32 @@
   "graph_edges": [
     {
       "source": "/behaviours/entity-behaviour.ts",
-      "target": "/src/core/transform.ts",
+      "target": "/core/transform.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/entity-behaviour.ts",
-      "target": "/src/entities/entity.ts",
+      "target": "/entities/entity.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/entity-behaviour.ts",
-      "target": "/src/core/json-serializable.ts",
+      "target": "/core/json-serializable.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/entity-behaviour.ts",
-      "target": "/src/interfaces/json-serialized-data.ts",
+      "target": "/interfaces/json-serialized-data.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/entity-behaviour.ts",
-      "target": "/src/enums.ts",
+      "target": "/uuid.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/entity-behaviour.ts",
+      "target": "/enums.ts",
       "relation": "imports"
     }
   ],

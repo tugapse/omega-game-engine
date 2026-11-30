@@ -6,33 +6,40 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a central barrel file for aggregating OpenGL enumeration definitions within the graphics subsystem. Its primary role is to consolidate and re-export various specific GL constants, such as blending modes and face winding definitions. It provides a unified, single entry point for consuming modules across the rendering pipeline to access all necessary GL-related constants consistently."
+    "semantic_summary": "This module serves as a central barrel file for exporting various enumeration types related to OpenGL (GL) graphics programming. It aggregates and re-exports definitions from several specific enum files, including blend modes, clear masks, cull faces, depth functions, and face winding orders. Its primary role is to provide a unified, high-level access point for consuming these graphics constants across the application."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/enums/gl/index.ts#export",
+      "label": "Module",
+      "name": "export",
+      "signature": "export *"
+    }
+  ],
   "graph_edges": [
     {
       "source": "/enums/gl/index.ts",
-      "target": "/enums/gl/blend.enum.md",
+      "target": "/enums/gl/blend.enum",
       "relation": "imports"
     },
     {
       "source": "/enums/gl/index.ts",
-      "target": "/enums/gl/clear-mask.enum.md",
+      "target": "/enums/gl/clear-mask.enum",
       "relation": "imports"
     },
     {
       "source": "/enums/gl/index.ts",
-      "target": "/enums/gl/cull-face.enum.md",
+      "target": "/enums/gl/cull-face.enum",
       "relation": "imports"
     },
     {
       "source": "/enums/gl/index.ts",
-      "target": "/enums/gl/deph-function.enum.md",
+      "target": "/enums/gl/deph-function.enum",
       "relation": "imports"
     },
     {
       "source": "/enums/gl/index.ts",
-      "target": "/enums/gl/face-winding.enum.md",
+      "target": "/enums/gl/face-winding.enum",
       "relation": "imports"
     }
   ],

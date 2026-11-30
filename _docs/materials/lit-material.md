@@ -1,33 +1,33 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| LitMaterial | [src/materials/lit-material.ts](/src/materials/lit-material.ts) |
+| LitMaterial | /materials/lit-material.ts |
 
-This component defines the `LitMaterial` class, which represents a material capable of responding to lighting effects, such as specular highlights and normal mapping. It extends `UnlitMaterial` to inherit base material properties while adding specific parameters necessary for physically-based rendering (PBR) lighting calculations.
+This component defines the `LitMaterial` class, which represents a material capable of responding to lighting effects. Its primary responsibility is to manage properties such as specular strength, surface roughness, and normal mapping intensity, allowing it to render complex, physically plausible surface interactions. It extends `UnlitMaterial` to inherit base material functionality while adding lighting-specific parameters.
 
-It functions as a core data model within the rendering pipeline, specifically within the material definition layer. It manages the state of lighting properties (like `roughness` and `specularStrength`) and holds references to texture assets (`normalTex`, `specularTex`, etc.), allowing it to be serialized and deserialized via the `JsonSerializedData` interface for persistence.
+Architecturally, `LitMaterial` functions as a core data model within the rendering pipeline. It encapsulates the visual characteristics of a surface, interacting with resource management via [Resources](/core/resources/resources.md) to load texture maps (like normal or specular maps). It provides serialization methods to persist its state, allowing it to be loaded and reconstructed later via [JsonSerializedData](/interfaces/json-serialized-data.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
 | `LitMaterial` | Class | Represents a material that responds to lighting, including properties for specular highlights and normal mapping. |
-| `specularStrength` | Property | The strength of specular highlights. |
-| `roughness` | Property | The roughness of the material's surface, affecting the size of specular highlights. |
-| `normalMapStrength` | Property | The intensity of the normal map effect. |
-| `normalTex` | Property | The normal map texture object. |
-| `specularTex` | Property | The specular texture object. |
-| `roughnessTex` | Property | The roughness texture object. |
-| `aoTex` | Property | The ambient occlusion texture object. |
-| `emissiveTex` | Property | The emissive texture object. |
+| `specularStrength` | number | The strength of specular highlights. |
+| `roughness` | number | The roughness of the material's surface, affecting the size of specular highlights. |
+| `normalMapStrength` | number | The intensity of the normal map effect. |
+| `normalTex` | Texture | The normal map texture object. |
+| `specularTex` | Texture | The specular map texture object. |
+| `roughnessTex` | Texture | The roughness map texture object. |
+| `aoTex` | Texture | The ambient occlusion map texture object. |
+| `emissiveTex` | Texture | The emissive map texture object. |
 | `toJsonObject()` | Method | Serializes the material's state to a JSON object. |
 | `fromJson(jsonObject)` | Method | Deserializes the material's state from a JSON object. |
 | `instanciate()` | Static Method | Creates a new instance of LitMaterial. |
-| `destroy()` | Method | Cleans up resources associated with the material, including textures. |
+| `destroy()` | Method | Cleans up associated resources, specifically the normal texture. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class overrides serialization and deserialization methods to incorporate lighting-specific properties (`specularStrength`, `roughness`, `normalMapStrength`) and texture references into the `JsonSerializedData`. Deserialization asynchronously fetches textures from the `Resources` service using texture URLs found in the JSON object.
-- **Side Effects:** The `fromJson` method interacts with the `Resources` service to asynchronously load textures, which constitutes an external resource access side effect. The `destroy` method explicitly calls `destroy()` on associated `Texture` objects.
-- **Error Handling:** The `fromJson` method checks for the existence of `jsonObject["normalTex"]?.url` before attempting to load and process the texture, providing a basic guard against missing texture data.
+- **Core Logic:** The class overrides serialization and deserialization methods. `toJsonObject` merges base serialization with material-specific properties. `fromJson` asynchronously loads textures from resource management based on URL references found in the JSON object before setting scalar properties.
+- **Side Effects:** The code interacts with external state by calling `Resources.for().getTexture()` during deserialization, which implies resource loading (potentially network/filesystem I/O). It also calls `this.normalTex.destroy()` in the `destroy` method, mutating external resource state.
+- **Error Handling:** The `fromJson` method checks for the existence of `jsonObject["normalTex"]?.url` before attempting to load and deserialize the texture, providing a basic check against missing texture data.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -35,4 +35,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** None
-- **Internal:** [../core/resources/resources](/src/core/resources/resources.md), [../interfaces/json-serialized-data](/src/interfaces/json-serialized-data.md), [../textures/texture](/src/textures/texture.md), [./unlit-material](/src/materials/unlit-material.md)
+- **Internal:** [Resources](/core/resources/resources.md), [JsonSerializedData](/interfaces/json-serialized-data.md), [Texture](/textures/texture.md), [UnlitMaterial](/materials/unlit-material.md)

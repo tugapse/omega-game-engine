@@ -91,7 +91,10 @@ export function ruleNoise(x: number, y: number, z: number): number {
  * the terrain's origin (m), `slope` in degrees, `n` from ruleNoise. Each layer
  * covers those before it; the weights sum to 1.
  */
-export function terrainAutoWeights(layers: TerrainLayer[], height: number, slope: number, n: number, out: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS)): Float32Array {
+export function terrainAutoWeights(
+  layers: TerrainLayer[], height: number, slope: number, n: number, out: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS),
+  biomes?: ArrayLike<number>, biomeLayers?: ArrayLike<number>,
+): Float32Array {
   out.fill(0);
   const count = Math.min(layers.length, MAX_TERRAIN_LAYERS);
   for (let i = 0; i < count; i++) {
@@ -100,6 +103,12 @@ export function terrainAutoWeights(layers: TerrainLayer[], height: number, slope
     if (i === 0) c = 1;
     else if (!l.auto) c = 0;
     else c = band(height + n * l.noise, l.height[0], l.height[1], l.heightBlend) * band(slope + n * l.noise * 0.5, l.slope[0], l.slope[1], l.slopeBlend);
+    // The biomes that let the rules place it, by their weights here (as terrain.frag).
+    if (i > 0 && biomes && biomeLayers) {
+      let allowed = 0;
+      for (let k = 0; k < 4; k++) allowed += (biomes[k] ?? 0) * (biomeLayers[i * 4 + k] ?? 1);
+      c *= Math.min(allowed, 1);
+    }
     for (let j = 0; j < i; j++) out[j] *= 1 - c;
     out[i] = c;
   }

@@ -1,26 +1,26 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **ColorMaterial** | [src/materials/color-material.ts](/src/materials/color-material.ts) |
+| ColorMaterial | /materials/color-material.ts |
 
-This component defines the `ColorMaterial` class, which encapsulates a rendering material whose primary visual characteristic is a single `Color`. It extends `JsonSerializable`, ensuring that the material's state can be reliably converted to and from a structured JSON format for persistence or network transfer.
+This component defines the `ColorMaterial` class, which represents a basic material in the rendering system characterized solely by a single `Color` property. Its primary responsibility is to encapsulate this color state and provide mechanisms for serialization and deserialization, ensuring that the material can be persisted and reloaded accurately.
 
-Architecturally, `ColorMaterial` serves as a concrete data model within the rendering pipeline. It utilizes core types like [Color](/core/color.md) and adheres to serialization contracts defined by [JsonSerializable](/core/json-serializable.md) and [JsonSerializedData](/interfaces/json-serialized-data.md), allowing it to be managed alongside other material types within the engine's state management system.
+This class functions as a concrete implementation of the serialization contract defined by [JsonSerializable](/core/json-serializable.md). It integrates into the application's data model layer, allowing runtime objects to be converted into structured data formats (like JSON) for storage or transmission, while maintaining type safety through its use of the [Color](/core/color.md) dependency.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `ColorMaterial` | Class | Represents a simple material defined by a single color. |
-| `ColorMaterial.instanciate()` | Static Method | Creates and returns a new instance of `ColorMaterial`. |
-| `ColorMaterial.type` | Getter | Returns the name of the class as a string. |
-| `ColorMaterial.color` | Property | The `Color` object defining the material's hue. |
-| `ColorMaterial.toJsonObject()` | Method | Serializes the material's state, including its color, into a `JsonSerializedData` object. |
-| `ColorMaterial.fromJson(jsonObject)` | Method | Deserializes the material's state from a provided `JsonSerializedData` object. |
+| ColorMaterial | Class | Represents a material defined by a single color. Inherits from [JsonSerializable](/core/json-serializable.md). |
+| ColorMaterial.instanciate() | Static Method | Creates and returns a new instance of `ColorMaterial`. |
+| ColorMaterial.type | Getter | Returns the name of the class (`"ColorMaterial"`). |
+| ColorMaterial.color | Property | The intrinsic color of the material, initialized to a default `Color` instance. |
+| ColorMaterial.toJsonObject() | Method | Serializes the material's state, including its name and the color's serialized data, into a [JsonSerializedData](/interfaces/json-serialized-data.md) object. |
+| ColorMaterial.fromJson(jsonObject) | Method | Deserializes the material's state from a provided [JsonSerializedData](/interfaces/json-serialized-data.md) object, updating its name and color property. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class implements serialization and deserialization by overriding methods inherited from `JsonSerializable`. `toJsonObject` merges the base serialization data with the material's specific `name` and the serialized form of its `color`. `fromJson` reconstructs the object by setting the `name` and recreating the `color` instance using `Color.createFromJsonData`.
-- **Side Effects:** None.
-- **Error Handling:** None explicitly implemented beyond standard TypeScript/JavaScript runtime error handling.
+- **Core Logic:** The class manages state via its `color` property and implements serialization/deserialization logic. `toJsonObject` merges the base serialization data with the material's specific `name` and the serialized representation of its `color`. `fromJson` reconstructs the state by reading `name` and using `Color.createFromJsonData` to rebuild the `color` object.
+- **Side Effects:** None. The component operates purely on in-memory state manipulation and data transformation.
+- **Error Handling:** None explicitly implemented; relies on the underlying `JsonSerializable` and `Color` implementations for error propagation during deserialization.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -28,4 +28,7 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** None.
-- **Internal:** [Color](/core/color.md), [JsonSerializable](/core/json-serializable.md), [JsonSerializedData](/interfaces/json-serialized-data.md).
+- **Internal:**
+    - [Color](/core/color.md)
+    - [JsonSerializable](/core/json-serializable.md)
+    - [JsonSerializedData](/interfaces/json-serialized-data.md)

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Transform class manages the spatial properties (position, rotation, scale) of entities within a 3D scene graph. It encapsulates local and world-space transformations using model matrices (mat4) and supports hierarchical relationships via parent/children pointers. It implements serialization via JsonSerializable, allowing state persistence, and provides methods for manipulating position, rotation, and scale in both local and world coordinate systems."
+    "semantic_summary": "The Transform class manages the spatial representation of an entity within a 3D scene, handling position, rotation, and scale in both local and world coordinate spaces. It utilizes matrix transformations (mat4) derived from local quaternion rotations and vector components to compute the final model matrix. The class supports hierarchical transformations via parent/child relationships, ensuring correct world space calculations through matrix multiplication and inverse transformations."
   },
   "graph_nodes": [
     {
@@ -16,208 +16,190 @@
       "signature": ""
     },
     {
+      "id": "/core/transform.ts#matrixRotation",
+      "label": "Function",
+      "name": "matrixRotation",
+      "signature": "matrixRotation(out: quat, m: mat4): quat"
+    },
+    {
       "id": "/core/transform.ts#toEuler",
       "label": "Function",
       "name": "toEuler",
       "signature": "toEuler(out: vec3, q: quat): void"
     },
     {
-      "id": "/core/transform.ts#modelMatrix",
-      "label": "Getter",
+      "id": "/core/transform.ts#Transform.modelMatrix",
+      "label": "Property",
       "name": "modelMatrix",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#localPosition",
-      "label": "Getter",
+      "id": "/core/transform.ts#Transform.localPosition",
+      "label": "Property",
       "name": "localPosition",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#localRotation",
-      "label": "Getter",
+      "id": "/core/transform.ts#Transform.localRotation",
+      "label": "Property",
       "name": "localRotation",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#localRotationQuat",
-      "label": "Getter",
+      "id": "/core/transform.ts#Transform.localRotationQuat",
+      "label": "Property",
       "name": "localRotationQuat",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#localScale",
-      "label": "Getter",
+      "id": "/core/transform.ts#Transform.localScale",
+      "label": "Property",
       "name": "localScale",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#worldPosition",
-      "label": "Getter/Setter",
+      "id": "/core/transform.ts#Transform.worldPosition",
+      "label": "Property",
       "name": "worldPosition",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#worldRotationQuat",
-      "label": "Getter/Setter",
+      "id": "/core/transform.ts#Transform.worldRotationQuat",
+      "label": "Property",
       "name": "worldRotationQuat",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#worldRotation",
-      "label": "Getter/Setter",
+      "id": "/core/transform.ts#Transform.worldRotation",
+      "label": "Property",
       "name": "worldRotation",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#worldScale",
-      "label": "Getter/Setter",
+      "id": "/core/transform.ts#Transform.worldScale",
+      "label": "Property",
       "name": "worldScale",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#parent",
-      "label": "Getter",
+      "id": "/core/transform.ts#Transform.parent",
+      "label": "Property",
       "name": "parent",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#children",
-      "label": "Getter",
+      "id": "/core/transform.ts#Transform.children",
+      "label": "Property",
       "name": "children",
       "signature": ""
     },
     {
-      "id": "/core/transform.ts#setLocalPosition",
+      "id": "/core/transform.ts#Transform.setLocalPosition",
       "label": "Method",
       "name": "setLocalPosition",
-      "signature": "setLocalPosition(x: number, y: number, z: number): void"
+      "signature": "setLocalPosition(x = 0, y = 0, z = 0): void"
     },
     {
-      "id": "/core/transform.ts#setLocalRotation",
+      "id": "/core/transform.ts#Transform.setLocalRotation",
       "label": "Method",
       "name": "setLocalRotation",
-      "signature": "setLocalRotation(xDegrees: number, yDegrees: number, zDegrees: number): void"
+      "signature": "setLocalRotation(xDegrees = 0, yDegrees = 0, zDegrees = 0): void"
     },
     {
-      "id": "/core/transform.ts#setLocalScale",
+      "id": "/core/transform.ts#Transform.setLocalScale",
       "label": "Method",
       "name": "setLocalScale",
-      "signature": "setLocalScale(x: number, y: number, z: number): void"
+      "signature": "setLocalScale(x = 1, y = 1, z = 1): void"
     },
     {
-      "id": "/core/transform.ts#setWorldPosition",
+      "id": "/core/transform.ts#Transform.setWorldPosition",
       "label": "Method",
       "name": "setWorldPosition",
-      "signature": "setWorldPosition(x: number, y: number, z: number): void"
+      "signature": "setWorldPosition(x = 0, y = 0, z = 0): void"
     },
     {
-      "id": "/core/transform.ts#setWorldRotation",
+      "id": "/core/transform.ts#Transform.setWorldRotation",
       "label": "Method",
       "name": "setWorldRotation",
-      "signature": "setWorldRotation(xDegrees: number, yDegrees: number, zDegrees: number): void"
+      "signature": "setWorldRotation(xDegrees = 0, yDegrees = 0, zDegrees = 0): void"
     },
     {
-      "id": "/core/transform.ts#setWorldScale",
+      "id": "/core/transform.ts#Transform.setWorldScale",
       "label": "Method",
       "name": "setWorldScale",
-      "signature": "setWorldScale(x: number, y: number, z: number): void"
+      "signature": "setWorldScale(x = 1, y = 1, z = 1): void"
     },
     {
-      "id": "/core/transform.ts#translate",
+      "id": "/core/transform.ts#Transform.translate",
       "label": "Method",
       "name": "translate",
-      "signature": "translate(x: number, y: number, z: number): void"
+      "signature": "translate(x = 0, y = 0, z = 0): void"
     },
     {
-      "id": "/core/transform.ts#rotate",
+      "id": "/core/transform.ts#Transform.rotate",
       "label": "Method",
       "name": "rotate",
-      "signature": "rotate(xDegrees: number, yDegrees: number, zDegrees: number): void"
+      "signature": "rotate(xDegrees = 0, yDegrees = 0, zDegrees = 0): void"
     },
     {
-      "id": "/core/transform.ts#scale",
+      "id": "/core/transform.ts#Transform.scale",
       "label": "Method",
       "name": "scale",
-      "signature": "scale(x: number, y: number, z: number): void"
+      "signature": "scale(x = 1, y = 1, z = 1): void"
     },
     {
-      "id": "/core/transform.ts#setParent",
+      "id": "/core/transform.ts#Transform.updateMatrices",
+      "label": "Method",
+      "name": "updateMatrices",
+      "signature": "updateMatrices(): void"
+    },
+    {
+      "id": "/core/transform.ts#Transform.setParent",
       "label": "Method",
       "name": "setParent",
       "signature": "setParent(parent: Transform | null): void"
     },
     {
-      "id": "/core/transform.ts#right",
-      "label": "Getter",
-      "name": "right",
-      "signature": ""
-    },
-    {
-      "id": "/core/transform.ts#left",
-      "label": "Getter",
-      "name": "left",
-      "signature": ""
-    },
-    {
-      "id": "/core/transform.ts#up",
-      "label": "Getter",
-      "name": "up",
-      "signature": ""
-    },
-    {
-      "id": "/core/transform.ts#down",
-      "label": "Getter",
-      "name": "down",
-      "signature": ""
-    },
-    {
-      "id": "/core/transform.ts#forward",
-      "label": "Getter",
-      "name": "forward",
-      "signature": ""
-    },
-    {
-      "id": "/core/transform.ts#back",
-      "label": "Getter",
-      "name": "back",
-      "signature": ""
-    },
-    {
-      "id": "/core/transform.ts#lookAt",
+      "id": "/core/transform.ts#Transform.lookAt",
       "label": "Method",
       "name": "lookAt",
       "signature": "lookAt(target: vec3 | Vector3, worldUp?: vec3 | Vector3): void"
     },
     {
-      "id": "/core/transform.ts#toJsonObject",
+      "id": "/core/transform.ts#Transform.toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
-      "signature": ""
+      "signature": "toJsonObject(): JsonSerializedData"
     },
     {
-      "id": "/core/transform.ts#fromJson",
+      "id": "/core/transform.ts#Transform.fromJson",
       "label": "Method",
       "name": "fromJson",
       "signature": "fromJson(jsonObject: JsonSerializedData): void"
     },
     {
-      "id": "/core/transform.ts#rotateByQuat",
+      "id": "/core/transform.ts#Transform.rotateByQuat",
       "label": "Method",
       "name": "rotateByQuat",
       "signature": "rotateByQuat(q: quat): void"
     },
     {
-      "id": "/core/transform.ts#setDirty",
+      "id": "/core/transform.ts#Transform.setDirty",
       "label": "Method",
       "name": "setDirty",
       "signature": "setDirty(dirty: boolean): void"
     },
     {
-      "id": "/core/transform.ts#setLocalRotationQuat",
+      "id": "/core/transform.ts#Transform.setLocalRotationQuat",
       "label": "Method",
       "name": "setLocalRotationQuat",
       "signature": "setLocalRotationQuat(newRotation: quat): void"
+    },
+    {
+      "id": "/core/transform.ts#updateEulerFromQuat",
+      "label": "Method",
+      "name": "updateEulerFromQuat",
+      "signature": "updateEulerFromQuat(): void"
     },
     {
       "id": "/core/transform.ts#getEulerFromQuat",
@@ -229,22 +211,47 @@
   "graph_edges": [
     {
       "source": "/core/transform.ts",
-      "target": "/src/core/json-serializable.md",
+      "target": "/../entities#SceneEntity",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/../interfaces/json-serialized-data#JsonSerializedData",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/core/json-serializable#JsonSerializable",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/core/vector#Vector3",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/gl-matrix#mat3",
       "relation": "imports"
     },
     {
       "source": "/core/transform.ts",
-      "target": "/src/core/entities.md",
+      "target": "/gl-matrix#mat4",
       "relation": "imports"
     },
     {
       "source": "/core/transform.ts",
-      "target": "/src/interfaces/json-serialized-data.md",
+      "target": "/gl-matrix#quat",
       "relation": "imports"
     },
     {
       "source": "/core/transform.ts",
-      "target": "/core/vector.md",
+      "target": "/gl-matrix#vec3",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/uuid#uuidv4",
       "relation": "imports"
     }
   ],

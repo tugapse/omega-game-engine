@@ -6,9 +6,40 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a central barrel file for the shader subsystem, aggregating exports from various specialized shader definitions. Its primary architectural role is to provide a unified, single entry point for accessing different shader implementations across the application's rendering pipeline. It consolidates exports from core shaders like unlit, lit, and skybox definitions. The component itself contains no complex logic, serving purely as an aggregation mechanism."
+    "semantic_summary": "This module acts as a central barrel file for shader-related components within the engine. It aggregates and re-exports public interfaces from several specialized shader modules, including general shaders, unlit, lit, skybox, and shader source definitions. Its primary role is to provide a unified entry point for consuming different shader implementations across the codebase."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/shaders/index.ts#*from './shader'",
+      "label": "Module",
+      "name": "*from './shader'",
+      "signature": ""
+    },
+    {
+      "id": "/shaders/index.ts#*from './unlit-shader'",
+      "label": "Module",
+      "name": "*from './unlit-shader'",
+      "signature": ""
+    },
+    {
+      "id": "/shaders/index.ts#*from './lit-shader'",
+      "label": "Module",
+      "name": "*from './lit-shader'",
+      "signature": ""
+    },
+    {
+      "id": "/shaders/index.ts#*from './skybox-shader'",
+      "label": "Module",
+      "name": "*from './skybox-shader'",
+      "signature": ""
+    },
+    {
+      "id": "/shaders/index.ts#*from './shader-sources'",
+      "label": "Module",
+      "name": "*from './shader-sources'",
+      "signature": ""
+    }
+  ],
   "graph_edges": [
     {
       "source": "/shaders/index.ts",

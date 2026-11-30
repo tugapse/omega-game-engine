@@ -1,36 +1,33 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **RigidBodyBehaviour** | [src/physics/rigid-body-behaviour.ts](/src/physics/rigid-body-behaviour.ts) |
+| RigidBodyBehaviour | [physics/rigid-body-behaviour.ts](/physics/rigid-body-behaviour.ts) |
 
-This component implements the logic necessary to treat an entity as a rigid body within a physics simulation managed by a [PhysicsWorld](/src/physics/physics-world.md). It encapsulates physical properties such as mass, damping, gravity scaling, and collision detection settings, allowing the entity to interact dynamically with other objects in the simulation.
+This component implements the behavior necessary to treat an entity as a rigid body within a physics simulation environment. It manages the entity's physical properties such as mass, damping, gravity scaling, and collision detection settings, allowing it to interact dynamically with other objects in the simulated world.
 
-It serves as a core service layer component within the application's physics subsystem. It bridges the high-level entity structure with the low-level physics backend via the [PhysicsWorld](/src/physics/physics-world.md), managing the lifecycle of the physics body (creation, destruction, state updates) associated with the entity.
+It serves as a core physics controller within the application's entity system. It integrates the entity's transform with the state managed by the [PhysicsWorld](/physics/physics-world.md) and delegates the heavy computational lifting to an underlying physics backend, while exposing high-level control methods for manipulation like applying forces or teleporting.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `RigidBodyBehaviour` | Class | Manages the entity's physical representation in the simulation. |
-| `RigidBodyBehaviour.instanciate()` | Static Method | Factory method to create a new instance of `RigidBodyBehaviour`. |
-| `created` | Getter | Returns true if the physics body has been successfully created in the simulation. |
-| `isSleeping` | Getter | Checks if the associated physics body is currently in a sleeping state. |
-| `wakeUp()` | Method | Forces the associated physics body to wake up from a sleeping state. |
-| `getLinearVelocity(out)` | Method | Retrieves the linear velocity of the body, populating the provided output vector. |
-| `setLinearVelocity(velocity)` | Method | Sets the linear velocity of the body to the specified vector. |
-| `getAngularVelocity(out)` | Method | Retrieves the angular velocity of the body, populating the provided output vector. |
-| `setAngularVelocity(velocity)` | Method | Sets the angular velocity of the body to the specified vector. |
-| `applyImpulse(impulse, point)` | Method | Applies an instantaneous linear impulse to the body, optionally at a specific point. |
-| `applyTorqueImpulse(impulse)` | Method | Applies an instantaneous rotational impulse (torque impulse) to the body. |
-| `addForce(force)` | Method | Applies a continuous force to the body that persists until forces are reset. |
-| `resetForces()` | Method | Clears all accumulated forces applied to the body for the current simulation step. |
-| `teleport(position, rotation)` | Method | Instantly moves and rotates the body and its associated entity, preserving current velocities. |
-| `toJsonObject()` | Method | Serializes the current state of the rigid body into a `JsonSerializedData` structure. |
-| `fromJson(jsonObject)` | Method | Deserializes the rigid body state from a `JsonSerializedData` structure. |
+| `RigidBodyBehaviour` | Class | Manages an entity as a rigid body within a physics simulation. |
+| `created` | Getter | Returns true if the body has been successfully created in the simulation backend. |
+| `isSleeping` | Getter | Checks if the physics body is currently in a sleeping state. |
+| `wakeUp` | Method | Explicitly wakes up the physics body from a sleeping state. |
+| `getLinearVelocity` | Method | Retrieves the linear velocity of the body. |
+| `setLinearVelocity` | Method | Sets the linear velocity of the body. |
+| `getAngularVelocity` | Method | Retrieves the angular velocity of the body. |
+| `setAngularVelocity` | Method | Sets the angular velocity of the body. |
+| `applyImpulse` | Method | Applies an instantaneous impulse (change in momentum) to the body. |
+| `applyTorqueImpulse` | Method | Applies an instantaneous torque impulse to the body. |
+| `addForce` | Method | Applies a continuous force to the body that persists until forces are reset. |
+| `resetForces` | Method | Clears all accumulated forces acting on the body for the current simulation step. |
+| `teleport` | Method | Instantly moves and rotates the body and its entity, preserving current velocities. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class manages the lifecycle of a physics body by interacting with a `PhysicsWorld`. Initialization involves registering the body with the world, while destruction removes it. State retrieval and modification methods (like `setLinearVelocity` or `applyImpulse`) delegate operations to the underlying physics backend via the `backend()` accessor. The `teleport` method ensures both the entity's transform and the physics body's pose are updated synchronously.
-- **Side Effects:** Mutates external state by registering and deregistering bodies within the [PhysicsWorld](/src/physics/physics-world.md). It directly interacts with the physics backend to modify physical properties and state.
-- **Error Handling:** If `this.world` is null during initialization, a warning is logged via `console.warn`. The `backend()` method returns `null` if the world is not set or if the body handle (`_handle`) is invalid, preventing crashes during state access.
+- **Core Logic:** The class initializes by linking itself to a [PhysicsWorld](/physics/physics-world.md), registering itself with the world's body management system. It maintains internal state variables (`_position`, `_rotation`, etc.) that mirror the physics backend's state. Methods like `getLinearVelocity` act as wrappers, querying the backend via the `backend()` helper method, which ensures the body handle (`_handle`) is valid before querying. The `teleport` method bypasses standard physics integration to enforce an immediate pose change on both the entity and the physics body.
+- **Side Effects:** Mutates the state of the external [PhysicsWorld](/physics/physics-world.md) by calling `_addBody` during initialization and `_removeBody` during destruction. It directly interacts with the physics backend to apply forces, set velocities, and manage body state.
+- **Error Handling:** If `this.world` is null during initialization, it attempts to default to `PhysicsWorld.main`. If the backend is unavailable (e.g., before the world is fully set up), methods return default values (like `vec3.zero()`) or `null` gracefully.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -38,4 +35,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix`
-- **Internal:** [EntityBehaviour](/src/behaviours/entity-behaviour.md), [JsonSerializedData](/src/interfaces/json-serialized-data.md), [RigidBodyType](/src/physics/physics-backend.md), [PhysicsWorld](/src/physics/physics-world.md)
+- **Internal:** [EntityBehaviour](/physics/behaviours/entity-behaviour.md), [JsonSerializedData](/physics/interfaces/json-serialized-data.md), [RigidBodyType](/physics/physics-backend.md), [PhysicsWorld](/physics/physics-world.md)

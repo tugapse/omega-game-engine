@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "TerrainNoise",
+    "name": "terrain-noise",
     "source_path": "/terrain/terrain-noise.ts",
     "doc_path": "/terrain/terrain-noise.json",
-    "type": "service"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component provides the mathematical infrastructure for procedural terrain generation using 2D gradient noise and fractal summation. It implements core utilities like `seededRandom` and the `Noise2D` class to generate repeatable, seeded noise patterns. The `relief` function combines multiple noise octaves to create complex heightmaps, which are then applied across a `TerrainGrid` via `generateRelief` to populate terrain data."
+    "semantic_summary": "This module provides utilities for generating procedural terrain relief using seeded 2D gradient noise and fractal summation (octaves). It implements a seeded random generator and a Noise2D class for Perlin-style noise. Core functions include `relief` for calculating height based on noise parameters and `reliefField` for generating height functions, optionally incorporating image data, warping, island effects, and biome weight calculations."
   },
   "graph_nodes": [
     {
@@ -19,10 +19,10 @@
       "id": "/terrain/terrain-noise.ts#Noise2D",
       "label": "Class",
       "name": "Noise2D",
-      "signature": "Noise2D(seed = 1)"
+      "signature": "constructor(seed = 1)"
     },
     {
-      "id": "/terrain/terrain-noise.ts#get",
+      "id": "/terrain/terrain-noise.ts#Noise2D.get",
       "label": "Method",
       "name": "get",
       "signature": "get(x: number, z: number, period = 256): number"
@@ -31,7 +31,7 @@
       "id": "/terrain/terrain-noise.ts#ReliefOptions",
       "label": "Interface",
       "name": "ReliefOptions",
-      "signature": "ReliefOptions"
+      "signature": ""
     },
     {
       "id": "/terrain/terrain-noise.ts#relief",
@@ -43,27 +43,83 @@
       "id": "/terrain/terrain-noise.ts#DEFAULT_RELIEF",
       "label": "Variable",
       "name": "DEFAULT_RELIEF",
-      "signature": "DEFAULT_RELIEF: Required<ReliefOptions>"
+      "signature": ""
+    },
+    {
+      "id": "/terrain/terrain-noise.ts#ReliefArea",
+      "label": "Interface",
+      "name": "ReliefArea",
+      "signature": ""
+    },
+    {
+      "id": "/terrain/terrain-noise.ts#ReliefFieldOptions",
+      "label": "Interface",
+      "name": "ReliefFieldOptions",
+      "signature": ""
+    },
+    {
+      "id": "/terrain/terrain-noise.ts#DEFAULT_RELIEF_FIELD",
+      "label": "Variable",
+      "name": "DEFAULT_RELIEF_FIELD",
+      "signature": ""
+    },
+    {
+      "id": "/terrain/terrain-noise.ts#ReliefFunctions",
+      "label": "Interface",
+      "name": "ReliefFunctions",
+      "signature": ""
+    },
+    {
+      "id": "/terrain/terrain-noise.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "signature": "smoothstep(a: number, b: number, x: number): number"
+    },
+    {
+      "id": "/terrain/terrain-noise.ts#heightField",
+      "label": "Function",
+      "name": "heightField",
+      "signature": "heightField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): (x: number, z: number) => number"
+    },
+    {
+      "id": "/terrain/terrain-noise.ts#reliefField",
+      "label": "Function",
+      "name": "reliefField",
+      "signature": "reliefField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): ReliefFunctions"
+    },
+    {
+      "id": "/terrain/terrain-noise.ts#generateFrom",
+      "label": "Function",
+      "name": "generateFrom",
+      "signature": "generateFrom(grid: TerrainGrid, height: (x: number, z: number) => number): void"
     },
     {
       "id": "/terrain/terrain-noise.ts#generateRelief",
       "label": "Function",
       "name": "generateRelief",
-      "signature": "generateRelief(grid: TerrainGrid, options: ReliefOptions = {}): void"
+      "signature": "generateRelief(grid: TerrainGrid, options: ReliefFieldOptions = {}): void"
     }
   ],
   "graph_edges": [
     {
       "source": "/terrain/terrain-noise.ts",
-      "target": "/src/terrain/terrain-data.md",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-noise.ts",
+      "target": "/terrain/terrain-heightmap.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-noise.ts",
+      "target": "/terrain/terrain-biomes.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "Math"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

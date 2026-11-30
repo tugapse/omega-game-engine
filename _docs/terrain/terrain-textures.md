@@ -1,29 +1,29 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **terrain-textures.ts** | [src/terrain/terrain-textures.ts](/src/terrain/terrain-textures.ts) |
+| **terrain-textures** | [src/terrain/terrain-textures.ts](/src/terrain/terrain-textures.ts) |
 
-This component is responsible for generating procedural, tileable ground textures based on defined material types. It translates abstract terrain properties—such as height variation and color—into concrete texture data structures (`GroundTexture`). It achieves this by utilizing noise functions to drive the height field and color mixing logic for various ground materials like grass, dirt, and rock.
+This component is responsible for procedurally generating the visual and physical properties of various ground surfaces for terrain rendering. It defines a set of predefined "recipes" for different ground types—such as grass, dirt, rock, and snow—which dictate how height, color, roughness, and bumpiness are calculated based on noise functions.
 
-This module serves as a core data generation utility within the terrain system. It relies on the `Noise2D` implementation found in [src/terrain/terrain-noise.ts](/src/terrain/terrain-noise.ts) to provide the underlying randomness necessary for procedural generation. The resulting `GroundTexture` objects are then consumed by rendering pipelines to define surface appearance.
+It serves as a core data generation service within the terrain system. It consumes noise functions from [./terrain-noise](/src/terrain/terrain-noise.ts) to synthesize the necessary texture data structures, specifically `GroundTexture`, which encapsulates the albedo (color/height) and normal maps required by the rendering pipeline.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `GroundKind` | Type | Enumerates the available ground materials: 'grass', 'dirt', 'rock', 'snow', 'sand', 'gravel'. |
-| `GROUND_KINDS` | Array | A constant array listing all valid `GroundKind` values. |
-| `GroundTexture` | Interface | Defines the structure for a generated texture, containing its `size`, `albedo` (color/height), and `normal` (tangent-space normal/roughness). |
-| `groundTexture` | Function | Generates a `GroundTexture` for a specified `kind` and `size`, using a provided `seed` for reproducible results. |
+| `GroundKind` | Type | Union type defining valid ground surface identifiers: 'grass', 'dirt', 'rock', 'snow', 'sand', 'gravel'. |
+| `GROUND_KINDS` | Array | A constant array listing all possible `GroundKind` values. |
+| `GroundTexture` | Interface | Defines the structure for a generated texture, containing its `size`, `albedo` (RGBA color/height), and `normal` (RGBA tangent-space normal/roughness). |
+| `groundTexture` | Function | Generates a `GroundTexture` object for a specified `kind`, using a given `size` and `seed`. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `groundTexture` function iterates over a grid defined by `size`. For each texel, it calls the specific `height` and `color` functions defined within the `RECIPES` map corresponding to the requested `GroundKind`. Height values are calculated using noise functions (`f`), and the color is determined by mixing base colors based on height and noise patterns. Normal maps are derived by calculating the difference in height values between adjacent texels and normalizing the resulting vector.
-- **Side Effects:** None. The function is purely computational, generating new arrays based on input parameters.
-- **Error Handling:** The code relies on the input `kind` being valid within `RECIPES`. If an invalid kind were passed, `RECIPES[kind]` would result in `undefined`, leading to a runtime error during property access.
+- **Core Logic:** The `groundTexture` function iterates over a grid defined by `size`. For each texel, it applies the specific `Recipe` associated with the `kind`. The recipe functions use a noise function (`f`) to calculate height, color, and roughness. Normal map vectors are derived by calculating the finite difference (gradient) of the height field across neighboring texels, scaled by a factor derived from the `bump` property.
+- **Side Effects:** None. The function is purely computational, generating and returning data structures.
+- **Error Handling:** The code relies on the input `kind` existing within `RECIPES`. If an invalid `GroundKind` were passed, accessing `RECIPES[kind]` would result in `undefined`, leading to a runtime error during property access.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `Math` (built-in JavaScript functions).
-- **Internal:** [src/terrain/terrain-noise.ts](/src/terrain/terrain-noise.ts)
+- **Standard/External:** `Math` object (built-in).
+- **Internal:** [./terrain-noise](/src/terrain/terrain-noise.ts)

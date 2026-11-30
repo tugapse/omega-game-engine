@@ -1,0 +1,197 @@
+{
+  "component": {
+    "name": "terrain-pebbles",
+    "source_path": "/terrain/terrain-pebbles.ts",
+    "doc_path": "/terrain/terrain-pebbles.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the logic for rendering small, instanced rock pebbles scattered across terrain tiles. It calculates pebble placement based on terrain properties like layer coverage, slope, and painted channels, using noise and random distributions for density and variation. The core functionality is encapsulated in `pebbleTile`, which generates instance data for various rock mesh variants, managed by the `TerrainPebblesBehaviour` class for dynamic rendering near the camera."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-pebbles.ts#PebbleOptions",
+      "label": "Interface",
+      "name": "PebbleOptions",
+      "signature": "interface PebbleOptions {"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#STONES_CHANNEL",
+      "label": "Variable",
+      "name": "STONES_CHANNEL",
+      "signature": "export const STONES_CHANNEL = plantChannelIndex('stones');"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#DEFAULT_PEBBLES",
+      "label": "Variable",
+      "name": "DEFAULT_PEBBLES",
+      "signature": "export const DEFAULT_PEBBLES: PebbleOptions = { ... };"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#PebbleGround",
+      "label": "Interface",
+      "name": "PebbleGround",
+      "signature": "export interface PebbleGround { grid: TerrainGrid; cover(x: number, z: number, out: Float32Array): Float32Array; }"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "signature": "const smoothstep = (a: number, b: number, x: number) => { ... };"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#pebbleTile",
+      "label": "Function",
+      "name": "pebbleTile",
+      "signature": "export function pebbleTile(ground: PebbleGround, tx: number, tz: number, size: number, options: Partial<PebbleOptions> = {}): { data: Float32Array; count: number }[]"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#stonyLayers",
+      "label": "Function",
+      "name": "stonyLayers",
+      "signature": "export function stonyLayers(terrain: TerrainBehaviour): number[]"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#PebbleTile",
+      "label": "Interface",
+      "name": "PebbleTile",
+      "signature": "interface PebbleTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number }[] }"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour",
+      "label": "Class",
+      "name": "TerrainPebblesBehaviour",
+      "signature": "export class TerrainPebblesBehaviour extends EntityBehaviour {"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "override toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.update",
+      "label": "Method",
+      "name": "update",
+      "signature": "override update(elapsed: number): void"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.refresh",
+      "label": "Method",
+      "name": "refresh",
+      "signature": "refresh(): void"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "override destroy(): void"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.resolveLooks",
+      "label": "Method",
+      "name": "resolveLooks",
+      "signature": "private resolveLooks(): void"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.make",
+      "label": "Method",
+      "name": "make",
+      "signature": "private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number): PebbleTile"
+    },
+    {
+      "id": "/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.drop",
+      "label": "Method",
+      "name": "drop",
+      "signature": "private drop(t: PebbleTile): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/terrain/terrain-biomes.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/../entities/camera.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/../core/color.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/../core/render/engine-quality.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/../behaviours/entity-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/terrain/terrain-grass.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/../core/render/instancing.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/../behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/../interfaces/json-serialized-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/../materials/lit-material.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/terrain/terrain-noise.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/../entities/entity.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/terrain/terrain-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/terrain/terrain-rock-mesh.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

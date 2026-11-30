@@ -1,31 +1,39 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **TerrainNoise** | [src/terrain/terrain-noise.ts](/src/terrain/terrain-noise.ts) |
+| **Terrain Noise Generation** | [src/terrain/terrain-noise.ts](/src/terrain/terrain-noise.ts) |
 
-This component is responsible for generating procedural terrain heightmaps using seeded 2D gradient noise and fractal summation (often referred to as Perlin or Simplex noise variations). It provides the mathematical infrastructure necessary to create natural-looking, repeatable terrain features like hills and ridges based on a provided seed.
+This component is responsible for generating procedural terrain relief using seeded 2D gradient noise and fractal summation (Octaves). It provides mechanisms to create height maps that are deterministic based on a provided seed, ensuring that terrain chunks generated independently will align correctly when placed together. It supports advanced features like warping and island effects to modify the base noise output.
 
-It functions as a core utility service within the terrain generation pipeline. It takes configuration parameters, such as scale, octaves, and persistence, to control the complexity and appearance of the noise, and then applies this noise function to populate the height data within a [TerrainGrid](/src/terrain/terrain-data.md).
+Architecturally, this code functions as a core utility service within the terrain generation pipeline. It consumes configuration from [BiomeOptions](/src/terrain/terrain-biomes.md) and utilizes data structures like [TerrainGrid](/src/terrain/terrain-data.md) to apply the generated height functions across the map structure. It is a foundational component relied upon by functions like [generateRelief](/src/terrain/terrain-noise.ts).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `seededRandom(seed: number): () => number` | Function | Creates and returns a seeded pseudo-random number generator function. The returned function yields a float between 0 and 1. |
-| `Noise2D` | Class | Implements 2D gradient noise generation. The constructor initializes permutation tables based on a seed. The `get(x, z, period)` method returns the noise value at coordinates (x, z). |
-| `ReliefOptions` | Interface | Defines the configuration structure for terrain relief generation, including parameters like `scale`, `octaves`, `amplitude`, and `ridges`. |
-| `relief(noise: Noise2D, x: number, z: number, o: Required<ReliefOptions>): number` | Function | Calculates the final height value at a specific point (x, z) by summing multiple octaves of noise, applying persistence, and scaling the result according to `ReliefOptions`. |
-| `DEFAULT_RELIEF` | Constant | A predefined, required configuration object containing default values for `ReliefOptions`. |
-| `generateRelief(grid: TerrainGrid, options: ReliefOptions = {}): void` | Function | Iterates over every chunk in the provided [TerrainGrid](/src/terrain/terrain-data.md) and calculates the height for every point within that chunk using the `relief` function, updating the grid's height data. |
+| `seededRandom(seed: number): () => number` | Function | Creates a seeded pseudo-random number generator function based on the input seed. |
+| `Noise2D` | Class | Implements 2D gradient noise generation using a permutation table derived from a seed. The `get` method samples the noise at specific coordinates. |
+| `ReliefOptions` | Interface | Defines configuration parameters for generating terrain relief, including scale, octaves, persistence, and amplitude. |
+| `relief(noise: Noise2D, x: number, z: number, o: Required<ReliefOptions>): number` | Function | Calculates the final height value at a given (x, z) coordinate by summing multiple octaves of noise according to the provided options. |
+| `DEFAULT_RELIEF` | Constant | A predefined set of default values conforming to the `Required<ReliefOptions>` structure. |
+| `ReliefArea` | Interface | Defines a rectangular bounding box in terrain space used to constrain relief calculations. |
+| `ReliefFieldOptions` | Interface | Extends `ReliefOptions` to include advanced modifiers like `warp` and `island` effects, and optionally integrates biome data via `BiomeOptions`. |
+| `DEFAULT_RELIEF_FIELD` | Constant | A predefined set of default values conforming to `Required<Omit<ReliefFieldOptions, 'biomes'>>`. |
+| `ReliefFunctions` | Interface | Defines the output structure containing the height function and an optional biome weight function for a generated relief field. |
+| `smoothstep(a: number, b: number, x: number): number` | Function | Calculates a smooth interpolation factor between 0 and 1 based on the input value `x` relative to bounds `a` and `b`. |
+| `heightField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): (x: number, z: number) => number` | Function | Generates a height function that can either sample from noise or an external `Heightmap`, applying warping and island effects based on `ReliefFieldOptions`. |
+| `reliefField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): ReliefFunctions` | Function | Generates the complete relief field, returning both the height function and the biome weight function (if biomes are present). |
+| `generateFrom(grid: TerrainGrid, height: (x: number, z: number) => number): void` | Function | Iterates over all chunks in a [TerrainGrid](/src/terrain/terrain-data.md) and populates their height arrays using the provided height function. |
+| `generateRelief(grid: TerrainGrid, options: ReliefFieldOptions = {}): void` | Function | A convenience wrapper that generates the full relief field (including biome weights if applicable) and writes the resulting heights into the provided [TerrainGrid](/src/terrain/terrain-data.md). |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The noise generation relies on a seeded random number generator (`seededRandom`) to initialize permutation tables within `Noise2D`. The `get` method calculates noise by interpolating between gradient vectors at surrounding grid points using a smooth cubic function. The `relief` function implements fractal noise summation: it iteratively calls `noise.get` with increasing frequency and decreasing amplitude (controlled by `persistence`) across a set number of `octaves`, summing the results to create complex detail.
-- **Side Effects:** The `generateRelief` function mutates the state of the input `TerrainGrid` by writing calculated height values into its internal data structures and incrementing the `heightVersion` of each chunk.
-- **Error Handling:** No explicit error handling (try/catch blocks) is present in the provided code. The functions rely on the input parameters conforming to the expected types defined by the interfaces.
+- **Core Logic:** The system relies on `Noise2D` to generate base fractal noise. The `relief` function iteratively sums these noise values, scaling and modifying them based on persistence and octaves. `reliefField` wraps this by applying coordinate warping (using secondary noise generators) and an optional island falloff effect. If an `image` is provided, the height calculation switches from noise sampling to bilinear interpolation on the provided `Heightmap` data. Biome integration involves calling `biomeField` to generate weights that are added to the height calculation.
+- **Side Effects:** The `generateFrom` and `generateRelief` functions mutate the state of the provided `TerrainGrid` by writing height values into its internal arrays.
+- **Error Handling:** The `smoothstep` function clamps its input to the range [0, 1] to prevent extrapolation outside the intended interpolation bounds. The `relief` function uses `Math.min/Math.max` to clamp the normalized height `t` between 0 and 1 before applying sharpness.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `Math` object (used for trigonometric and power functions).
-- **Internal:** [TerrainGrid](/src/terrain/terrain-data.md)
+- **Standard/External:** `Math` object methods (`Math.cos`, `Math.sin`, `Math.pow`, `Math.min`, `Math.max`, `Math.hypot`).
+- **Internal:** [TerrainGrid](/src/terrain/terrain-data.md), [gridArea](/src/terrain/terrain-heightmap.md), [Heightmap](/src/terrain/terrain-heightmap.md), [biomeField](/src/terrain/terrain-biomes.md), [BiomeOptions](/src/terrain/terrain-biomes.md), [BiomeOverride](/src/terrain/terrain-biomes.md).

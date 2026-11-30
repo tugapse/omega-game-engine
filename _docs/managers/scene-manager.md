@@ -1,22 +1,22 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| SceneManager | /src/managers/scene-manager.ts |
+| **SceneManager** | [src/managers/scene-manager.ts](/src/managers/scene-manager.ts) |
 
-The `SceneManager` is a static utility class designed to handle the entire lifecycle of a scene within the application. Its primary responsibility is to load scene data, which is provided in a serialized JSON format, and reconstruct the entire scene graph, including entities, their components, and associated resources. It manages the complex process of translating raw data structures into active, functional objects within the runtime environment.
+The `SceneManager` class is a static utility responsible for the entire lifecycle management of scenes within the application. Its primary responsibility is to handle the loading of scene data from serialized JSON structures, instantiating all necessary components—such as entities, meshes, and textures—and correctly wiring them together into a functional `Scene` object.
 
-This component acts as a high-level service layer responsible for scene persistence and instantiation. It coordinates the loading of various sub-systems, such as [ResourceManager](/src/core/resources/resource-manager.md) for assets and [ObjectInstanciator](/src/core/object-instanciator.md) for creating individual objects. It integrates the resulting scene into the application state, allowing it to be managed by the [Scene](/src/entities/scene.md) entity.
+This component acts as a high-level service layer within the application architecture. It orchestrates interactions between several core systems: it utilizes [ResourceManager](/src/core/resources/resource-manager.md) for asset acquisition, relies on [ObjectInstanciator](/src/core/object-instanciator.md) to create concrete instances from data, and manages the structural integrity of the scene by coordinating the creation of [SceneEntity](/src/entities/entity.md) and [Scene](/src/entities/scene.md) instances.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| SceneManager.loadScene | Static Method | Loads a scene from a JSON data object. Takes the rendering context, scene data, and an optional existing scene. Returns the resulting [Scene](/src/entities/scene.md) instance. |
-| SceneManager.creatSceneSnapshot | Static Method | Creates a snapshot of the current state of a given [Scene](/src/entities/scene.md) instance, returning it as a [JsonSerializedData](/src/interfaces/json-serialized-data.md) object. |
+| `SceneManager.loadScene` | Method | Loads a scene from a JSON data object, optionally loading into an existing scene instance. Returns the resulting [Scene](/src/entities/scene.md). |
+| `SceneManager.creatSceneSnapshot` | Method | Creates a snapshot of the current state of a given [Scene](/src/entities/scene.md) into a serializable JSON format. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** Scene loading involves several sequential steps: initializing the scene, instantiating all necessary [MeshData](/src/core/mesh.md) objects from mesh maps, asynchronously loading and acquiring textures/cubemaps via [Resources](/src/core/resources/resources.md), instantiating all [SceneEntity](/src/entities/entity.md) objects and their associated [EntityBehaviour](/src/behaviours.md), and finally linking parent-child relationships between transforms. Snapshot creation involves calling `scene.toJsonObject()`.
-- **Side Effects:** The `loadScene` method interacts with the WebGL2 rendering context (`gl`) to acquire GPU resources (textures/cubemaps) via [ResourceManager](/src/core/resources/resource-manager.md). It mutates the state of the provided or newly created [Scene](/src/entities/scene.md) instance by adding entities and holding resources.
-- **Error Handling:** The `loadScene` method handles the creation of a new `Scene` if none is provided. The `instanciateBehaviours` method includes a conditional check (`if (!jsonObject['behaviours'])`) which logs a debug message but does not throw an error if behaviours are missing.
+- **Core Logic:** Scene loading involves several sequential steps: initializing the `Scene`, instantiating all required `MeshData` objects from mesh maps, asynchronously loading and acquiring textures (including cubemaps) via the [Resources](/src/core/resources/resources.md) system, instantiating all [SceneEntity](/src/entities/entity.md) objects and their associated [EntityBehaviour](/src/behaviours.md), and finally linking parent-child relationships between transforms before finalizing the scene state.
+- **Side Effects:** Interacts with the WebGL2 rendering context (`gl`) to acquire GPU resources (textures/cubemaps) and mutates the state of the provided `Scene` instance by adding resources and entities.
+- **Error Handling:** The `loadScene` method handles optional scene initialization. The `instaciateSceneObjects` method relies on `ObjectInstanciator.instanciateObjectFromJsonData` which returns `null` if instantiation fails, allowing the process to continue.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

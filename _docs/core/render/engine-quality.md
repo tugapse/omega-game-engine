@@ -1,35 +1,35 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **EngineQuality** | [core/render/engine-quality.ts](/core/render/engine-quality.ts) |
+| **EngineQuality** | [src/core/render/engine-quality.ts](/src/core/render/engine-quality.ts) |
 
-This component centralizes and manages the rendering quality settings for the engine, providing a mechanism to define fixed quality presets (Low through Ultra) and allowing for dynamic, host-level overrides. Its primary responsibility is to resolve the final rendering parameters by combining a scene's inherent quality settings with any external overrides provided by a host application (like an editor or game options menu).
+This component centralizes the definition and management of rendering quality levels within the engine. It defines various presets (`QualityPreset`) that dictate rendering parameters across different aspects of the scene, such as pipeline settings and terrain behaviour. It provides mechanisms to apply these presets, allowing for both fixed quality settings and dynamic overrides from external sources like editor previews or game options menus.
 
-It functions as a core configuration service within the rendering pipeline architecture. It dictates how various rendering aspects—such as shadow resolution, detail distances, and vegetation density—are calculated. Readers of this configuration, such as the rendering system itself, consume the final resolved quality settings, which are derived by applying the logic within the [EngineQuality](/core/render/engine-quality.ts) class against the defined [QualityPreset](/core/render/engine-quality.ts) structures.
+Architecturally, `EngineQuality` acts as a global state manager and configuration service for rendering fidelity. It holds static properties (`host`, `current`) that allow readers to combine scene-specific settings with host overrides before applying them. It interacts with other rendering components by providing the necessary parameters derived from the defined presets, such as those found in [ShadowFilter](/src/core/render/shadows.ts).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `ShadowMapSize` | Enum | Defines discrete pixel sizes for shadow atlases (Small, Medium, Large). |
-| `RenderQuality` | Enum | Defines the predefined quality levels for the engine (Low, Medium, High, Ultra). |
-| `QualityOverrides` | Interface | Defines optional parameters that can override scene settings, used by the host. |
-| `PipelineQuality` | Interface | Defines the rendering pipeline-specific settings for a quality preset. |
-| `TerrainQuality` | Interface | Defines the terrain-specific settings for a quality preset. |
-| `QualityPreset` | Interface | Aggregates both pipeline and terrain quality settings for a complete preset. |
-| `QUALITY_PRESETS` | Constant | A read-only map containing all defined `QualityPreset` instances keyed by `RenderQuality`. |
-| `qualityPreset` | Function | Retrieves a complete `QualityPreset` for a given `RenderQuality`, defaulting to `High` if the quality is unknown. |
-| `EngineQuality.host` | Static Property | Stores the host-provided overrides; this state is never saved with a scene. |
-| `EngineQuality.current` | Static Property | Stores the scene's current rendering details, typically updated per frame. |
-| `EngineQuality.DEFAULT_DETAIL_DISTANCE` | Static Property | The default terrain detail distance in meters used when no scene or host value is present. |
-| `EngineQuality.scale` | Static Method | Calculates a final scaled value by multiplying the input `value` by the host's multiplier for the specified `key`. |
-| `EngineQuality.pick` | Static Method | Selects a final value, preferring the host's override if present, otherwise using the provided default `value`. |
-| `EngineQuality.terrainDetailDistance` | Static Getter | Returns the effective terrain detail distance, prioritizing host overrides, then scene values, then the default. |
-| `EngineQuality.resetHost` | Static Method | Clears all values stored in `EngineQuality.host`, effectively removing all host overrides. |
+| `ShadowMapSize` | Enum | Defines discrete sizes for shadow atlases (Small, Medium, Large). |
+| `RenderQuality` | Enum | Defines predefined quality presets (Low, Medium, High, Ultra). |
+| `QualityOverrides` | Interface | Defines optional parameters that can override a scene's default settings, used by the host. |
+| `PipelineQuality` | Interface | Defines the rendering pipeline specific settings for a quality preset. |
+| `TerrainQuality` | Interface | Defines the terrain-specific behaviour settings for a quality preset. |
+| `QualityPreset` | Interface | Aggregates `PipelineQuality` and `TerrainQuality` into a complete quality configuration. |
+| `QUALITY_PRESETS` | Constant | A read-only record mapping every `RenderQuality` to its full `QualityPreset`. |
+| `qualityPreset` | Function | Retrieves a specific `QualityPreset` based on the provided `RenderQuality`, defaulting to `High` if the input is unknown. |
+| `EngineQuality.host` | Static Property | Stores host-applied quality overrides, which are never saved with a scene. |
+| `EngineQuality.current` | Static Property | Stores the current scene's rendering details, typically set per frame. |
+| `EngineQuality.DEFAULT_DETAIL_DISTANCE` | Static Readonly | The default terrain detail distance in meters used when no scene or host value is present. |
+| `EngineQuality.scale` | Static Method | Calculates a final value by multiplying the input `value` by the host's multiplier for the given `key`, or returning the `value` if no override exists. |
+| `EngineQuality.pick` | Static Method | Selects a value from the host override (`v`) or falls back to the provided `value` if the host override is undefined or null. |
+| `EngineQuality.terrainDetailDistance` | Static Getter | Returns the effective terrain detail distance, prioritizing the host override, then the scene's current value, and finally the default. |
+| `EngineQuality.resetHost` | Static Method | Clears all values from the `EngineQuality.host` override object. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component manages state through static properties (`host`, `current`). Quality resolution involves a hierarchy: host overrides take precedence over scene values (`EngineQuality.current`), which in turn fall back to hardcoded defaults (`EngineQuality.DEFAULT_DETAIL_DISTANCE`). Specific helper methods like `scale` and `pick` implement the logic for applying multiplicative or replacement overrides defined in `QualityOverrides`.
-- **Side Effects:** Mutates global static state (`EngineQuality.host` and `EngineQuality.current`) when `EngineQuality.host` is set or `EngineQuality.resetHost()` is called.
-- **Error Handling:** The `qualityPreset` function uses the nullish coalescing operator (`??`) to ensure that if an invalid `RenderQuality` is passed, it safely falls back to `QUALITY_PRESETS[RenderQuality.High]`.
+- **Core Logic:** The component relies on combining static configuration data (`QUALITY_PRESETS`) with dynamic state management (`EngineQuality.host` and `EngineQuality.current`). The core logic involves applying arithmetic (multiplication via `scale`) or selection (via `pick`) rules when merging scene values with host overrides. The `terrainDetailDistance` getter implements a specific precedence logic: Host Override $\rightarrow$ Scene Current $\rightarrow$ Default Constant.
+- **Side Effects:** Mutates global static state via `EngineQuality.host` (set/reset) and reads from global static state via `EngineQuality.current`.
+- **Error Handling:** The `qualityPreset` function uses the nullish coalescing operator (`??`) to ensure that if an invalid `RenderQuality` is passed, it safely defaults to `QUALITY_PRESETS[RenderQuality.High]`.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -37,4 +37,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** None.
-- **Internal:** [./shadows](/core/render/shadows.md)
+- **Internal:** [ShadowFilter](/src/core/render/shadows.ts)

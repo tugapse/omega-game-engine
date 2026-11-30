@@ -3,18 +3,18 @@
 | :--- | :--- |
 | ShaderSources | [src/shaders/shader-sources.ts](/src/shaders/shader-sources.ts) |
 
-This component serves as a centralized repository for string constants defining the file paths to various shader programs used throughout the application. It organizes these paths into two distinct static maps: `frag` for fragment shaders and `vertex` for vertex shaders. By centralizing these references, it ensures consistency across the rendering pipeline when loading shader assets.
+This component serves as a centralized registry for all shader source file paths used within the rendering pipeline. It encapsulates predefined static maps, `frag` and `vertex`, which map descriptive shader names (like `entity_picker` or `default_lit`) to their corresponding file paths within the asset structure. This abstraction prevents hardcoding paths throughout the rendering logic.
 
-This utility class functions as a configuration or resource mapping layer within the rendering subsystem. It decouples the application logic that requests a specific shader effect (e.g., 'entity_picker') from the physical location of the shader source files, allowing for easier asset management and modification without altering core rendering logic components like [Renderer](/path/to/renderer.md) or [Material](/path/to/material.md).
+It functions as a configuration utility within the rendering subsystem. By centralizing these paths, it allows the engine to easily load the correct shader program based on a high-level rendering state or material type, ensuring consistency across all rendering passes that rely on specific shader implementations.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `ShaderSources.frag` | Object | A read-only map containing string paths to various fragment shader files. |
-| `ShaderSources.vertex` | Object | A read-only map containing string paths to various vertex shader files. |
+| `ShaderSources.frag` | Object | A static read-only object containing key-value pairs mapping fragment shader names to their asset paths. |
+| `ShaderSources.vertex` | Object | A static read-only object containing key-value pairs mapping vertex shader names to their asset paths. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class provides static, read-only properties (`frag` and `vertex`) which are simple object literals mapping descriptive keys (e.g., 'color', 'handle') to their corresponding asset file paths (e.g., 'assets/shaders/frag/color.frag').
+- **Core Logic:** The component defines two public static read-only objects, `frag` and `vertex`. These objects act as dictionaries, storing string literals representing the relative paths to various shader files.
 - **Side Effects:** None.
 - **Error Handling:** None.
 

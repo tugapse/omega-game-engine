@@ -1,30 +1,30 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| Pointer | /core/pointer.ts |
+| **Pointer** | [src/core/pointer.ts](/src/core/pointer.ts) |
 
-This component manages the state and tracking of input devices (mouse, touch, pen) interacting with a canvas surface. Its primary responsibility is to maintain a record of where each active pointer is located, along with a short history of its positions, allowing for gesture detection and velocity calculation.
+This component defines the data structures and logic necessary to track and process input from various pointing devices, such as mice, pens, and touchscreens. Its primary responsibility is to maintain the state of every active pointer held on the canvas, including its current position, starting point, and a short history of recent movements.
 
-It serves as a centralized input service within the application architecture. It acts as a facade, receiving raw input events from an external `InputManager` and broadcasting these events to registered listeners via `onDown`, `onMove`, and `onUp` methods.
+The `Pointer` class acts as a centralized, static service layer for input handling. It manages listeners for pointer down, move, and up events, allowing other parts of the application to subscribe to input changes. It integrates with the engine's `InputManager` to provide gesture-ready data by calculating velocity based on historical samples.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
 | `PointerSample` | Interface | Defines a single recorded position of a pointer, including its X, Y coordinates, and the time of the sample in milliseconds. |
-| `PointerState` | Interface | Represents the complete state of a single active pointer, including its ID, type, current coordinates, start coordinates, start time, and a history of `PointerSample`s. |
-| `PointerListener` | Type | A function signature used as a callback for pointer events, accepting a `PointerState` object. |
-| `Pointer.historyMs` | Static Property | A constant defining the duration (in ms) that the history buffer for each pointer will retain samples. |
+| `PointerState` | Interface | Represents the complete state of a single active pointer, including its ID, type, current coordinates, start coordinates, start time, and an array of recent `PointerSample` history. |
+| `PointerListener` | Type | A function signature defining a callback that accepts a `PointerState` object when an event occurs. |
+| `Pointer.historyMs` | Static Property | Constant defining the duration (in ms) for which pointer history samples are retained. |
 | `Pointer.active` | Static Property | A read-only Map storing all currently active pointers, keyed by their unique ID. |
-| `Pointer.primary` | Static Getter | Returns the `PointerState` of the first active pointer found, or `undefined` if none are active. |
-| `Pointer.onDown(listener)` | Static Method | Registers a callback function to be executed when any pointer begins tracking on the canvas. Returns an unsubscribe function. |
-| `Pointer.onMove(listener)` | Static Method | Registers a callback function to be executed when any tracked pointer moves. Returns an unsubscribe function. |
-| `Pointer.onUp(listener)` | Static Method | Registers a callback function to be executed when a pointer is lifted or cancelled. Returns an unsubscribe function. |
-| `Pointer.velocity(pointer, windowMs)` | Static Method | Calculates the velocity (in pixels per second) of a given pointer over a specified time window. Returns an object `{ x: number; y: number }`. |
+| `Pointer.primary` | Static Getter | Returns the `PointerState` of the first active pointer, if any. |
+| `Pointer.onDown(listener)` | Static Method | Registers a listener for when a pointer begins interaction. Returns an unsubscribe function. |
+| `Pointer.onMove(listener)` | Static Method | Registers a listener for when an active pointer moves. Returns an unsubscribe function. |
+| `Pointer.onUp(listener)` | Static Method | Registers a listener for when a pointer is lifted or cancelled. Returns an unsubscribe function. |
+| `Pointer.velocity(pointer, windowMs)` | Static Method | Calculates the velocity (in CSS pixels per second) of a given pointer over a specified time window. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class maintains state using a static `Map` (`active`) to track pointers by ID. Event listeners are managed using static `Set`s. When an event occurs (`_down`, `_move`, `_up`), the corresponding state is updated, and all registered listeners are synchronously invoked with the current `PointerState`. The `velocity` method iterates over the pointer's history to calculate the average rate of change between two points over a defined time interval.
-- **Side Effects:** Mutates the static state (`active`, `downListeners`, `moveListeners`, `upListeners`). It invokes external callback functions (`PointerListener`) registered by consumers.
-- **Error Handling:** The `velocity` method includes checks to return `{ x: 0, y: 0 }` if fewer than two samples exist or if the time difference (`dt`) is zero or negative, preventing division-by-zero errors.
+- **Core Logic:** The class maintains state via `active` map and sets of listeners. Input events (`_down`, `_move`, `_up`) update the state, pushing new samples into the `history` array while pruning old samples based on `historyMs`. The `velocity` function calculates the rate of change between the oldest and newest samples within the specified window.
+- **Side Effects:** Mutates the static state (`active`, `downListeners`, `moveListeners`, `upListeners`). It triggers callbacks (`PointerListener`) when state changes occur, effectively notifying subscribers.
+- **Error Handling:** The `velocity` method explicitly checks if fewer than two samples exist or if the time difference (`dt`) is zero or negative, returning `{ x: 0, y: 0 }` in these cases to prevent division by zero or invalid calculations.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

@@ -1,0 +1,68 @@
+{
+  "component": {
+    "name": "instancing",
+    "source_path": "/core/render/instancing.ts",
+    "doc_path": "/core/render/instancing.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides utilities for rendering multiple copies of a single mesh using hardware instancing techniques in WebGL2. It defines constants for instance data size and provides functions to pack instance attributes (position, scale, tint, phase) into a Float32Array. Key functions include calculating the bounding sphere for a set of instances and binding/unbinding the instance attributes to a rendering program."
+  },
+  "graph_nodes": [
+    {
+      "id": "/core/render/instancing.ts#INSTANCE_FLOATS",
+      "label": "Variable",
+      "name": "INSTANCE_FLOATS",
+      "signature": "8"
+    },
+    {
+      "id": "/core/render/instancing.ts#INSTANCE_ATTRIBUTES",
+      "label": "Variable",
+      "name": "INSTANCE_ATTRIBUTES",
+      "signature": "['a_instanceA', 'a_instanceB'] as const"
+    },
+    {
+      "id": "/core/render/instancing.ts#packInstance",
+      "label": "Function",
+      "name": "packInstance",
+      "signature": "packInstance(out: Float32Array, i: number, x: number, y: number, z: number, turn = 0, width = 1, height = 1, tint = 0.5, phase = 0): void"
+    },
+    {
+      "id": "/core/render/instancing.ts#instanceBounds",
+      "label": "Function",
+      "name": "instanceBounds",
+      "signature": "instanceBounds(out: Sphere, data: Float32Array, count: number, mesh: Sphere): boolean"
+    },
+    {
+      "id": "/core/render/instancing.ts#bindInstances",
+      "label": "Function",
+      "name": "bindInstances",
+      "signature": "bindInstances(gl: WebGL2RenderingContext, program: WebGLProgram, buffer: WebGLBuffer): number[]"
+    },
+    {
+      "id": "/core/render/instancing.ts#unbindInstances",
+      "label": "Function",
+      "name": "unbindInstances",
+      "signature": "unbindInstances(gl: WebGL2RenderingContext, locations: number[]): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/core/render/instancing.ts",
+      "target": "/core/render/culling.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/instancing.ts",
+      "target": "/core/render/culling.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

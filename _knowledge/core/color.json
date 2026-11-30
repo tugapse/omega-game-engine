@@ -6,62 +6,92 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Color class models RGBA color data using an internal gl-matrix vec4. It serves as a core data model within a graphics pipeline, providing type-safe accessors for R, G, B, and A components. Key functionalities include serialization/deserialization via JsonSerializable, conversion to vec3/vec4, and linear interpolation (lerp) between color instances."
+    "semantic_summary": "The Color class encapsulates RGBA color values using a gl-matrix vec4 internally. It implements JsonSerializable to allow serialization and deserialization of color state to and from JSON data structures. Key functionality includes component accessors (r, g, b, a), cloning, setting values, and mathematical operations like linear interpolation (lerp). It provides utility methods to convert the internal vec4 representation to both vec3 and vec4 formats."
   },
   "graph_nodes": [
     {
       "id": "/core/color.ts#Color",
       "label": "Class",
       "name": "Color",
-      "signature": "constructor(r: number = 1, g: number = 1, b: number = 1, a: number = 1)"
+      "signature": ""
     },
     {
-      "id": "/core/color.ts#Color.className",
-      "label": "Static Property",
-      "name": "className",
-      "signature": "get className(): string"
-    },
-    {
-      "id": "/core/color.ts#Color.createFromJsonData",
-      "label": "Static Method",
+      "id": "/core/color.ts#createFromJsonData",
+      "label": "Method",
       "name": "createFromJsonData",
       "signature": "static createFromJsonData(jsonData: JsonSerializedData): Color"
     },
     {
+      "id": "/core/color.ts#vector",
+      "label": "Variable",
+      "name": "vector",
+      "signature": ""
+    },
+    {
       "id": "/core/color.ts#r",
-      "label": "Getter/Setter",
+      "label": "Property",
       "name": "r",
-      "signature": "get r(): number; set r(value: number): void"
+      "signature": "get r(): number"
+    },
+    {
+      "id": "/core/color.ts#set r",
+      "label": "Method",
+      "name": "set r",
+      "signature": "set r(value: number)"
     },
     {
       "id": "/core/color.ts#g",
-      "label": "Getter/Setter",
+      "label": "Property",
       "name": "g",
-      "signature": "get g(): number; set g(value: number): void"
+      "signature": "get g(): number"
+    },
+    {
+      "id": "/core/color.ts#set g",
+      "label": "Method",
+      "name": "set g",
+      "signature": "set g(value: number)"
     },
     {
       "id": "/core/color.ts#b",
-      "label": "Getter/Setter",
+      "label": "Property",
       "name": "b",
-      "signature": "get b(): number; set b(value: number): void"
+      "signature": "get b(): number"
+    },
+    {
+      "id": "/core/color.ts#set b",
+      "label": "Method",
+      "name": "set b",
+      "signature": "set b(value: number)"
     },
     {
       "id": "/core/color.ts#a",
-      "label": "Getter/Setter",
+      "label": "Property",
       "name": "a",
-      "signature": "get a(): number; set a(value: number): void"
+      "signature": "get a(): number"
+    },
+    {
+      "id": "/core/color.ts#set a",
+      "label": "Method",
+      "name": "set a",
+      "signature": "set a(value: number)"
+    },
+    {
+      "id": "/core/color.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(r: number = 1, g: number = 1, b: number = 1, a: number = 1)"
     },
     {
       "id": "/core/color.ts#toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
+      "signature": "override toJsonObject(): JsonSerializedData"
     },
     {
       "id": "/core/color.ts#fromJson",
       "label": "Method",
       "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
     },
     {
       "id": "/core/color.ts#toVec3",
@@ -89,7 +119,7 @@
     },
     {
       "id": "/core/color.ts#lerp",
-      "label": "Static Method",
+      "label": "Method",
       "name": "lerp",
       "signature": "static lerp(a: Color, b: Color, t: number): Color"
     }
@@ -98,12 +128,12 @@
     {
       "source": "/core/color.ts",
       "target": "/core/json-serializable.ts",
-      "relation": "extends"
+      "relation": "imports"
     },
     {
       "source": "/core/color.ts",
-      "target": "/core/json-serialized-data.ts",
-      "relation": "uses"
+      "target": "/interfaces/json-serialized-data.ts",
+      "relation": "imports"
     },
     {
       "source": "/core/color.ts",

@@ -3,54 +3,48 @@
 | :--- | :--- |
 | **Transform** | [src/core/transform.ts](/src/core/transform.ts) |
 
-This component defines the `Transform` class, which is responsible for managing the spatial properties (position, rotation, and scale) of any entity within the 3D scene. It encapsulates the necessary mathematical operations to calculate the entity's local and world-space transformations, primarily through the use of model matrices (`mat4`).
+This component defines the `Transform` class, which manages the spatial properties (position, rotation, and scale) of an entity within a 3D scene. It is responsible for calculating the entity's local and world-space transformations, primarily through the `modelMatrix`. The class encapsulates the complex mathematics required to correctly propagate these transformations down a scene hierarchy, ensuring that changes in a parent affect all its children.
 
-The `Transform` acts as a core data model component within the scene graph architecture. It inherits from [JsonSerializable](/src/core/json-serializable.md) to allow for serialization and deserialization, enabling persistence of scene state. It manages hierarchical relationships via `parent` and `children`, ensuring that transformations are correctly propagated down the scene graph hierarchy.
+The `Transform` class serves as a core data model element within the application's scene graph architecture. It integrates with other domain objects like [SceneEntity](/src/entities.md) and utilizes serialization interfaces like [JsonSerializable](/src/interfaces/json-serialized-data.md) to allow for persistence. It provides both local (relative to the parent) and world-space accessors for manipulation.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `Transform` | Class | Manages the position, rotation, and scale of an entity in 3D space, supporting hierarchical transformations. |
-| `toEuler(out: vec3, q: quat): void` | Function | Converts a quaternion rotation (`q`) into Euler angles (radians) and stores them in `out`. |
-| `modelMatrix` | Getter | Returns the computed world transformation matrix (`mat4`) for the entity. |
-| `localPosition` | Getter | Returns the entity's position relative to its parent in local space (`vec3`). |
-| `localRotation` | Getter | Returns the entity's rotation in degrees relative to its parent (`vec3`). |
-| `localRotationQuat` | Getter | Returns the entity's rotation as a quaternion relative to its parent (`quat`). |
-| `localScale` | Getter | Returns the entity's scale relative to its parent (`vec3`). |
-| `worldPosition` | Getter/Setter | Retrieves or sets the entity's position in world space. Setting this automatically calculates the local position based on the parent's transform. |
-| `worldRotationQuat` | Getter/Setter | Retrieves or sets the entity's rotation as a quaternion in world space. |
-| `worldRotation` | Getter/Setter | Retrieves or sets the entity's rotation as Euler angles in degrees in world space. |
-| `worldScale` | Getter/Setter | Retrieves or sets the entity's scale in world space. |
-| `parent` | Getter | Returns the parent `Transform` object, or `null` if none exists. |
-| `children` | Getter | Returns a read-only array of child `Transform` objects. |
-| `setLocalPosition(x, y, z)` | Method | Sets the local position of the transform and marks the transform as dirty. |
-| `setLocalRotation(xDegrees, yDegrees, zDegrees)` | Method | Sets the local rotation using Euler angles (degrees) and marks the transform as dirty. |
-| `setLocalScale(x, y, z)` | Method | Sets the local scale of the transform and marks the transform as dirty. |
-| `setWorldPosition(x, y, z)` | Method | Sets the world position by calling the `worldPosition` setter. |
-| `setWorldRotation(xDegrees, yDegrees, zDegrees)` | Method | Sets the world rotation by calling the `worldRotation` setter. |
-| `setWorldScale(x, y, z)` | Method | Sets the world scale by calling the `worldScale` setter. |
-| `translate(x, y, z)` | Method | Translates the entity in its local space and marks the transform as dirty. |
-| `rotate(xDegrees, yDegrees, zDegrees)` | Method | Rotates the entity in its local space by the given Euler angles (degrees) and marks the transform as dirty. |
-| `scale(x, y, z)` | Method | Scales the entity in its local space and marks the transform as dirty. |
-| `setParent(parent)` | Method | Changes the parent of this transform, updating the scene graph structure and marking the transform as dirty. |
-| `right` | Getter | Returns the right vector of the entity in world space, derived from the model matrix. |
-| `left` | Getter | Returns the left vector of the entity in world space. |
-| `up` | Getter | Returns the up vector of the entity in world space, derived from the model matrix. |
-| `down` | Getter | Returns the down vector of the entity in world space. |
-| `forward` | Getter | Returns the forward vector of the entity in world space, derived from the model matrix. |
-| `back` | Getter | Returns the back vector of the entity in world space. |
-| `lookAt(target, worldUp)` | Method | Orientates the transform to look at a specified target point, updating the world rotation. |
-| `toJsonObject()` | Method | Serializes the transform's local state (position, rotation, scale) into a `JsonSerializedData` object. |
-| `fromJson(jsonObject)` | Method | Deserializes the transform's local state from a `JsonSerializedData` object. |
-| `rotateByQuat(q: quat)` | Method | Rotates the entity by an external quaternion `q` in local space. |
-| `setDirty(dirty: boolean)` | Method | Manually sets the internal dirty flag, forcing matrix recalculation on the next access. |
-| `setLocalRotationQuat(newRotation: quat)` | Method | Sets the local rotation directly using a quaternion and updates the internal Euler representation. |
-| `getEulerFromQuat(q: quat)` | Method | Converts an arbitrary quaternion into Euler angles (degrees). |
+| `matrixRotation` | Function | Calculates the rotation quaternion from a full $4 \times 4$ matrix, handling non-uniform scaling correctly. |
+| `toEuler` | Function | Converts a quaternion to Euler angles (in radians) using the ZYX rotation order convention. |
+| `Transform` | Class | Manages the position, rotation, and scale of an entity in 3D space, handling hierarchical updates. |
+| `Transform.modelMatrix` | Getter | Returns the current world transformation matrix of the entity. |
+| `Transform.localPosition` | Getter | Returns the entity's position relative to its parent. |
+| `Transform.localRotation` | Getter | Returns the entity's rotation in degrees relative to its parent. |
+| `Transform.localRotationQuat` | Getter | Returns the entity's rotation as a quaternion relative to its parent. |
+| `Transform.localScale` | Getter | Returns the entity's scale relative to its parent. |
+| `Transform.worldPosition` | Getter/Setter | Returns or sets the entity's position in world space. |
+| `Transform.worldRotationQuat` | Getter/Setter | Returns or sets the entity's rotation as a quaternion in world space. |
+| `Transform.worldRotation` | Getter/Setter | Returns or sets the entity's rotation as Euler angles (in degrees) in world space. |
+| `Transform.worldScale` | Getter/Setter | Returns or sets the entity's scale in world space. |
+| `Transform.parent` | Getter | Returns the parent `Transform` object, or `null`. |
+| `Transform.children` | Getter | Returns a read-only array of child `Transform` objects. |
+| `Transform.setLocalPosition` | Method | Sets the entity's position in local space. |
+| `Transform.setLocalRotation` | Method | Sets the entity's rotation in local space using Euler angles (degrees). |
+| `Transform.setLocalScale` | Method | Sets the entity's scale in local space. |
+| `Transform.setWorldPosition` | Method | Sets the entity's position in world space. |
+| `Transform.setWorldRotation` | Method | Sets the entity's rotation in world space using Euler angles (degrees). |
+| `Transform.setWorldScale` | Method | Sets the entity's scale in world space. |
+| `Transform.translate` | Method | Translates the entity's local position by the given vector. |
+| `Transform.rotate` | Method | Rotates the entity in local space by the given Euler angles (degrees). |
+| `Transform.scale` | Method | Scales the entity's local scale by the given vector. |
+| `Transform.setParent` | Method | Changes the parent of the entity, updating the hierarchy. |
+| `Transform.lookAt` | Method | Orientates the entity to face a target point, using an optional world up vector. |
+| `Transform.toJsonObject` | Method | Serializes the transform state into a `JsonSerializedData` object. |
+| `Transform.fromJson` | Method | Deserializes the transform state from a `JsonSerializedData` object. |
+| `Transform.rotateByQuat` | Method | Rotates the entity by an additional quaternion in local space. |
+| `Transform.setDirty` | Method | Manually sets the dirty flag, forcing matrix recalculation on next access. |
+| `Transform.setLocalRotationQuat` | Method | Sets the entity's rotation directly using a quaternion. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component relies on a dirty-checking mechanism (`_dirty`). When any local property is mutated, `_dirty` is set to true. The `current` getter triggers `updateMatrices()` if dirty. `updateMatrices()` calculates the local transformation matrix (`_localMatrix`) from the local properties and then computes the final world matrix (`_modelMatrix`) by multiplying the parent's world matrix by the local matrix. World space setters (like `worldPosition`) calculate the necessary local changes by inverting the parent's world matrix.
-- **Side Effects:** Mutates internal state (`_position`, `_rotation`, `_scale`, `_modelMatrix`, `_dirty`). It also mutates the structure of the scene graph by modifying the `_children` array when `setParent` is called.
-- **Error Handling:** The `toEuler` helper function uses `Math.max(-1, Math.min(1, ...))` to clamp the input to `Math.asin`, preventing potential domain errors due to floating-point inaccuracies during quaternion-to-Euler conversion.
+- **Core Logic:** The class maintains a dirty flag (`_dirty`). When accessed, the `current` getter triggers `updateMatrices()` if dirty. This method calculates the local transformation matrix from local position, rotation, and scale. If a parent exists, the final `_modelMatrix` is computed by multiplying the parent's current matrix by the local matrix. World space properties (like `worldPosition`) are derived by transforming the local state using the parent's world matrix. The `lookAt` method constructs a view matrix from the target and world up, extracts the rotation, and sets the `worldRotationQuat`.
+- **Side Effects:** Mutates internal state (`_position`, `_rotation`, `_scale`, `_modelMatrix`, `_dirty`) and modifies the structure of the scene graph by calling `setParent` which manipulates the `_children` array of the parent.
+- **Error Handling:** The `matrixRotation` function includes fallback logic (`|| 1`) when calculating axis magnitudes to prevent division by zero if matrix components are zero.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -58,4 +52,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix`, `uuid`
-- **Internal:** [../entities](/src/core/entities.md), [../interfaces/json-serialized-data](/src/interfaces/json-serialized-data.md), [./json-serializable](/src/core/json-serializable.md), [./vector](/src/core/vector.md)
+- **Internal:** [../entities.md](/src/entities.md), [../interfaces/json-serialized-data.md](/src/interfaces/json-serialized-data.md), [./json-serializable.md](/src/core/json-serializable.md), [./vector.md](/src/core/vector.md)

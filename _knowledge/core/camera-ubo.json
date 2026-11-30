@@ -6,13 +6,19 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "CameraUBO manages the WebGL Uniform Buffer Object (UBO) responsible for transmitting camera transformation data (view and projection matrices) from the CPU to the GPU. It encapsulates the necessary WebGL buffer and a Float32Array, initializing the buffer to bind to global binding point 0. The primary function, update(), efficiently pushes the latest view and projection matrices to the GPU buffer every frame for rendering consistency."
+    "semantic_summary": "CameraUBO manages the Uniform Buffer Object (UBO) used to pass camera transformation data (view and projection matrices) from the CPU to the GPU. It initializes a WebGLBuffer to hold two mat4s (32 floats) and binds it to a global binding point (0). The primary responsibility is to provide an update method that efficiently uploads the latest view and projection matrices to the GPU buffer every frame using bufferSubData."
   },
   "graph_nodes": [
     {
       "id": "/core/camera-ubo.ts#CameraUBO",
       "label": "Class",
       "name": "CameraUBO",
+      "signature": ""
+    },
+    {
+      "id": "/core/camera-ubo.ts#BINDING_POINT",
+      "label": "Variable",
+      "name": "BINDING_POINT",
       "signature": ""
     },
     {
@@ -34,12 +40,6 @@
       "signature": ""
     },
     {
-      "id": "/core/camera-ubo.ts#BINDING_POINT",
-      "label": "Variable",
-      "name": "BINDING_POINT",
-      "signature": ""
-    },
-    {
       "id": "/core/camera-ubo.ts#constructor",
       "label": "Method",
       "name": "constructor",
@@ -55,7 +55,7 @@
   "graph_edges": [
     {
       "source": "/core/camera-ubo.ts",
-      "target": "/core/camera-ubo.ts",
+      "target": "/gl-matrix#mat4",
       "relation": "imports"
     }
   ],

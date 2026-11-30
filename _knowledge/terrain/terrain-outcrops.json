@@ -1,0 +1,254 @@
+{
+  "component": {
+    "name": "terrain-outcrops",
+    "source_path": "/terrain/terrain-outcrops.ts",
+    "doc_path": "/terrain/terrain-outcrops.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the logic for generating rock outcrops on terrain, simulating large rocky hills and crags. It uses noise functions and terrain data (height, slope, layers) to determine candidate rock placements within defined areas. The core functionality involves calculating rock positions, sizes, and orientations based on terrain features, and then packaging these into instanced mesh data for efficient rendering via TerrainOutcropsBehaviour. It manages the lifecycle of these rock instances near the camera."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropOptions",
+      "label": "Interface",
+      "name": "OutcropOptions",
+      "signature": "interface OutcropOptions {"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#DEFAULT_OUTCROPS",
+      "label": "Variable",
+      "name": "DEFAULT_OUTCROPS",
+      "signature": "const DEFAULT_OUTCROPS: OutcropOptions = {...}"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#ROCKS_CHANNEL",
+      "label": "Variable",
+      "name": "ROCKS_CHANNEL",
+      "signature": "export const ROCKS_CHANNEL = plantChannelIndex('rocks');"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropRock",
+      "label": "Interface",
+      "name": "OutcropRock",
+      "signature": "interface OutcropRock { variant: number; x: number; y: number; z: number; turn: number; width: number; height: number }"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropGround",
+      "label": "Interface",
+      "name": "OutcropGround",
+      "signature": "interface OutcropGround { grid: TerrainGrid; cover(x: number, z: number, out: Float32Array): Float32Array; }"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "signature": "const smoothstep = (a: number, b: number, x: number) => {...}"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#band",
+      "label": "Function",
+      "name": "band",
+      "signature": "const band = (v: number, lo: number, hi: number, fade: number) => {...}"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropArea",
+      "label": "Interface",
+      "name": "OutcropArea",
+      "signature": "interface OutcropArea { x: number; z: number; size: number }"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#outcropRocks",
+      "label": "Function",
+      "name": "outcropRocks",
+      "signature": "export function outcropRocks(ground: OutcropGround, area: OutcropArea | TerrainChunkData, variants: number, options: Partial<OutcropOptions> = {}): OutcropRock[]"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#outcropMeshes",
+      "label": "Function",
+      "name": "outcropMeshes",
+      "signature": "export function outcropMeshes(count: number, uvX = 3): MeshData[]"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#outcropInstances",
+      "label": "Function",
+      "name": "outcropInstances",
+      "signature": "export function outcropInstances(rocks: OutcropRock[], variants: number): Float32Array[]"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropTile",
+      "label": "Interface",
+      "name": "OutcropTile",
+      "signature": "interface OutcropTile { key: string; parts: Float32Array[]; rocks: number }"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour",
+      "label": "Class",
+      "name": "TerrainOutcropsBehaviour",
+      "signature": "export class TerrainOutcropsBehaviour extends EntityBehaviour"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "override toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.count",
+      "label": "Method",
+      "name": "count",
+      "signature": "get count(): number"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.rebuild",
+      "label": "Method",
+      "name": "rebuild",
+      "signature": "rebuild(): void"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.update",
+      "label": "Method",
+      "name": "update",
+      "signature": "override update(elapsed: number): void"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.refresh",
+      "label": "Method",
+      "name": "refresh",
+      "signature": "refresh(): void"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "override destroy(): void"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.versions",
+      "label": "Method",
+      "name": "versions",
+      "signature": "private versions(grid: TerrainGrid, x: number, z: number, size: number): string | null"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.make",
+      "label": "Method",
+      "name": "make",
+      "signature": "private make(terrain: TerrainBehaviour, area: OutcropArea, key: string): OutcropTile"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.upload",
+      "label": "Method",
+      "name": "upload",
+      "signature": "private upload(): void"
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.resolveLooks",
+      "label": "Method",
+      "name": "resolveLooks",
+      "signature": "private resolveLooks(terrain: TerrainBehaviour): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/terrain-biomes.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../entities/camera.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../core/color.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../core/render/engine-quality.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../behaviours/entity-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../core/render/instancing.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../interfaces/json-serialized-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../materials/lit-material.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../shaders/lit-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../core/mesh.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/terrain-noise.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/../entities/entity.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/terrain-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/terrain-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/terrain-rock-mesh.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,26 +1,26 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **Instancing Utilities** | [src/core/render/instancing.ts](/src/core/render/instancing.ts) |
+| **Instancing Utility** | [src/core/render/instancing.ts](/src/core/render/instancing.ts) |
 
-This component provides utility functions necessary for implementing hardware instancing in a rendering pipeline. It manages the packing of per-instance data (such as position, scale, tint, and phase) into contiguous buffers and provides mechanisms to bind these buffers to the GPU program correctly. Instancing allows rendering multiple copies of the same mesh geometry with minimal draw calls, significantly improving rendering efficiency.
+This component provides the necessary utilities and data structures to implement hardware instancing in a rendering pipeline. It manages the packing of per-instance data (such as position, scale, tint, and phase) into contiguous `Float32Array` buffers and provides functions to bind these buffers to WebGL programs. This allows the rendering of many copies of a single mesh geometry with minimal draw calls.
 
-This module functions as a low-level rendering utility layer, sitting between the scene graph/culling system and the WebGL context. It relies on data structures like [Sphere](/src/core/render/culling.ts) to calculate bounding volumes for sets of instances and interfaces directly with the `WebGL2RenderingContext` to configure vertex attributes for instanced drawing.
+It functions as a low-level rendering utility layer, bridging the gap between application-level instance data and the GPU state management within the rendering context. It relies on geometric data structures like [Sphere](/src/core/render/culling.ts.md) to calculate bounding volumes for instanced objects.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `INSTANCE_FLOATS` | Constant | Defines the total number of floats required to store one instance's data (8). |
+| `INSTANCE_FLOATS` | Constant | Defines the fixed number of floats used to store data for a single instance (8). |
 | `INSTANCE_ATTRIBUTES` | Constant | An array listing the names of the vertex attributes used for instancing (`a_instanceA`, `a_instanceB`). |
-| `packInstance` | Function | Writes the necessary instance data (position, turn, scale, tint, phase) for a specific instance index into a provided `Float32Array`. |
-| `instanceBounds` | Function | Calculates the bounding sphere that encompasses a set of instances. It iterates over the instance data, finds min/max extents, and incorporates the mesh's own bounding sphere. Returns `true` if instances were processed. |
-| `bindInstances` | Function | Configures a `WebGLProgram` to read instance attributes from a specified `WebGLBuffer`. It enables the attributes and sets the divisor to 1, signaling the GPU to advance the attribute per instance. Returns an array of attribute locations. |
-| `unbindInstances` | Function | Reverts the attribute divisor settings for previously bound instance attributes, returning them to per-vertex mode (divisor 0) for subsequent standard rendering passes. |
+| `packInstance` | Function | Writes the positional, scaling, tint, and phase data for a specific instance `i` into the provided `out` buffer. |
+| `instanceBounds` | Function | Calculates the bounding sphere that encompasses a set of instances, using the instance data and the mesh's base sphere. Returns `true` if instances were processed. |
+| `bindInstances` | Function | Configures the specified WebGL program to read instance attributes from the provided buffer, returning the attribute locations. |
+| `unbindInstances` | Function | Reverts the vertex attribute divisor settings for the given locations, ensuring subsequent draws read data per vertex again. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** `packInstance` performs direct index arithmetic to map input parameters to specific offsets within the output `Float32Array`. `instanceBounds` uses iterative min/max tracking across the instance data to derive the encompassing bounding box, which is then used to calculate the final sphere radius. `bindInstances` uses `gl.getAttribLocation` and `gl.vertexAttribPointer` to establish the data layout, critically setting `gl.vertexAttribDivisor(loc, 1)` to enable instancing.
-- **Side Effects:** Interacts directly with the `WebGL2RenderingContext` (`gl`) to modify the state of the rendering pipeline (binding buffers, enabling/disabling attributes, setting divisors).
-- **Error Handling:** `instanceBounds` returns `false` immediately if `count` is zero or less. `bindInstances` checks if `gl.getAttribLocation` returns a negative value (indicating the attribute is not available) and continues execution if so.
+- **Core Logic:** `packInstance` performs direct memory offset calculations to serialize instance properties into a flat array. `instanceBounds` iterates over the instance data to find the minimum and maximum extents of positions and calculates the maximum scale factor to derive the final bounding sphere radius. `bindInstances` uses `gl.getAttribLocation` and configures `gl.vertexAttribDivisor(loc, 1)` to instruct the GPU to advance the attribute data once per instance rather than once per vertex.
+- **Side Effects:** Interacts directly with the WebGL rendering context (`gl`), modifying its state (binding buffers, enabling/disabling attributes, setting divisors).
+- **Error Handling:** `instanceBounds` returns `false` immediately if `count` is zero or less. `bindInstances` checks if `gl.getAttribLocation` returns a negative value (indicating the attribute is not available) and continues processing other attributes if so.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -28,4 +28,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix` (for `vec3`).
-- **Internal:** [Sphere](/src/core/render/culling.ts).
+- **Internal:** [Sphere](/src/core/render/culling.ts.md).

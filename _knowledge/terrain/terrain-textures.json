@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is a core utility for procedural terrain generation, responsible for creating tileable ground textures based on defined material types like grass, dirt, and rock. It utilizes noise functions from terrain-noise.ts to drive height fields and color mixing logic. The primary function, groundTexture, generates structured GroundTexture objects containing albedo (color/height) and normal maps (roughness) for rendering pipelines."
+    "semantic_summary": "This module defines the core structures and logic for generating procedural ground textures used in terrain rendering. It utilizes noise functions to calculate height maps and derives corresponding albedo and normal maps based on predefined 'Recipe' configurations for various ground types like grass, dirt, and rock. The primary function, groundTexture, synthesizes these texture maps by iterating over texels and applying complex mathematical blending derived from the noise input."
   },
   "graph_nodes": [
     {
@@ -25,7 +25,7 @@
       "id": "/terrain/terrain-textures.ts#GroundTexture",
       "label": "Interface",
       "name": "GroundTexture",
-      "signature": "size: number; albedo: Uint8Array; normal: Uint8Array"
+      "signature": "interface GroundTexture { size: number; albedo: Uint8Array; normal: Uint8Array; }"
     },
     {
       "id": "/terrain/terrain-textures.ts#mix",
@@ -43,7 +43,7 @@
       "id": "/terrain/terrain-textures.ts#Recipe",
       "label": "Interface",
       "name": "Recipe",
-      "signature": "height(f: (x: number, z: number, cells: number) => number, u: number, v: number): number; color(h: number, f: (x: number, z: number, cells: number) => number, u: number, v: number): Rgb; roughness: number; bump: number"
+      "signature": "interface Recipe { height(f: (x: number, z: number, cells: number) => number, u: number, v: number): number; color(h: number, f: (x: number, z: number, cells: number) => number, u: number, v: number): Rgb; roughness: number; bump: number; }"
     },
     {
       "id": "/terrain/terrain-textures.ts#RECIPES",
@@ -61,13 +61,15 @@
   "graph_edges": [
     {
       "source": "/terrain/terrain-textures.ts",
-      "target": "/src/terrain/terrain-noise.ts",
+      "target": "/terrain/terrain-noise.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "Noise2D"
+    ],
     "has_side_effects": false
   }
 }

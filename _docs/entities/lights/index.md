@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **index** | [entities/lights/index.ts](/entities/lights/index.ts) |
 
-This component serves as a central barrel file for the lighting system within the engine. Its primary responsibility is to aggregate and export all related light entity definitions, providing a single, unified entry point for consumers needing access to various light types.
+This component serves as a barrel file, aggregating and exporting all related light entity definitions from the `entities/lights` module. Its primary responsibility is to provide a unified, single entry point for consumers wishing to access various light types and related light utilities within the application.
 
-It acts as a high-level aggregation point within the application's data model layer. By exporting specific light implementations like [light](/entities/lights/light.md), [point-light](/entities/lights/point-light.md), and [spot-light](/entities/lights/spot-light.md), it simplifies dependency management for other parts of the engine that interact with lighting geometry or properties.
+It functions as a central aggregation point within the application's data model layer. By exporting specific implementations like [directional-light](/entities/lights/directional-light.md), [point-light](/entities/lights/point-light.md), and [spot-light](/entities/lights/spot-light.md), it simplifies dependency management for other parts of the engine that interact with lighting systems.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.

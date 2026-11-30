@@ -1,48 +1,51 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **Shadows Module** | [src/core/render/shadows.ts](/src/core/render/shadows.ts) |
+| **Shadows** | [src/core/render/shadows.ts](/src/core/render/shadows.ts) |
 
-This module is responsible for the planning phase of shadow mapping. Its primary responsibility is to determine which lights in the scene should cast shadows, how many views (depth maps) each light requires, and where these views should be spatially allocated within a fixed-size shadow atlas texture. It calculates the necessary light matrices and defines the geometric layout for rendering the depth passes, without performing any actual rendering operations itself.
+This component is responsible for planning the rendering of shadow maps across multiple light sources for a single frame. It determines which lights will cast shadows, calculates the necessary view matrices and atlas coordinates for each light's depth pass, and organizes this information into a structured `ShadowPlan`. It operates entirely on data structures and matrices, deferring the actual rendering to a separate `ShadowAtlasPass`.
 
-This component acts as a critical service within the rendering pipeline, sitting between the scene graph traversal and the actual ShadowAtlasPass. It consumes a list of active lights and camera position data to generate a `ShadowPlan`, which is then passed to the GPU for batch processing via the `ShadowsBlock` structure defined in this file.
+Architecturally, this module acts as a critical preparation service within the rendering pipeline. It consumes a list of active lights and camera position (`eye`) to generate the `ShadowPlan`, which is then passed to the GPU via a `ShadowsBlock` structure, allowing the main rendering shaders to sample the prepared shadow maps. It interfaces with light definitions found in [../../entities/lights/directional-light.ts](/src/core/entities/lights/directional-light.ts), [../../entities/lights/light.ts](/src/core/entities/lights/light.ts), [../../entities/lights/point-light.ts](/src/core/entities/lights/point-light.ts), and [../../entities/lights/spot-light.ts](/src/core/entities/lights/spot-light.ts).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `SHADOW_ATLAS_SIZE` | Constant | The fixed pixel size of the shadow atlas texture (4096). |
+| `SHADOW_ATLAS_SIZE` | Constant | The fixed size (in pixels) of the shadow atlas texture. |
 | `SHADOW_BUDGET` | Constant | Defines the default maximum number of shadowed lights per type (directional, spot, point). |
-| `MAX_SHADOW_SLOTS` | Constant | Total maximum number of shadow slots based on `SHADOW_BUDGET`. |
-| `MAX_SHADOW_VIEWS` | Constant | Total maximum number of shadow views based on `SHADOW_BUDGET`. |
-| `POINT_FACE_FOV_DEGREES` | Constant | The field of view margin used for point light face rendering (95 degrees). |
-| `AtlasRect` | Interface | Defines a rectangular region within the atlas using x, y, and size coordinates. |
-| `ATLAS_TILES` | Constant | A predefined layout mapping light types to their initial tile coordinates and sizes. |
-| `ShadowView` | Interface | Represents a single depth view, containing the light, its projection matrix, and its atlas rectangle. |
-| `ShadowSlot` | Interface | Represents a single light's allocation, tracking its light, the start index of its views, view count, and projection parameters. |
-| `ShadowPlan` | Interface | The complete output structure containing the atlas size, all allocated slots, and all individual views. |
-| `ShadowPlanOptions` | Interface | Configuration options for the shadow planning process, including custom atlas size and budget overrides. |
-| `scaledTile` | Function | Scales a base `AtlasRect` based on a target `atlasSize`. |
-| `planShadows` | Function | Orchestrates the selection of shadowed lights and allocates their views into a `ShadowPlan` based on scene order and budget. |
-| `directionalMatrix` | Function | Calculates the orthographic projection matrix for a directional light, including camera-snapping logic. |
-| `directionalDepthRange` | Function | Calculates the far plane depth range for a directional light's projection. |
-| `spotFov` | Function | Calculates the effective field of view in radians for a `SpotLight`, including a margin. |
-| `spotMatrix` | Function | Generates the combined projection and view matrix for a `SpotLight`. |
-| `CUBE_FACES` | Constant | An array defining the six faces of a cube, used for point light rendering order. |
-| `cubeFaceFor` | Function | Determines which face index (0-5) corresponds to a given normalized direction vector. |
-| `pointMatrices` | Function | Generates the six perspective matrices required for a `PointLight`, one for each cube face. |
-| `SHADOWS_LAYOUT` | Constant | Defines the memory layout offsets (in vec4 slots) for the `ShadowsBlock` UBO. |
-| `ShadowFilter` | Enum | Defines the filtering modes for Percentage Closer Filtering (PCF): Hard, Soft, Softer. |
-| `packShadows` | Function | Serializes a completed `ShadowPlan` into a flat `Float32Array` conforming to the `std140` layout of the `ShadowsBlock`. |
+| `MAX_SHADOW_SLOTS` | Constant | The total maximum number of shadow slots available across all light types. |
+| `MAX_SHADOW_VIEWS` | Constant | The total maximum number of individual shadow map views that can be stored. |
+| `POINT_FACE_FOV_DEGREES` | Constant | The field of view margin used for point light faces to ensure PCF sampling has edge margin. |
+| `AtlasRect` | Interface | Defines a rectangle within the atlas, specifying its x, y origin, and size. |
+| `ATLAS_TILES` | Constant | A fixed layout defining the initial pixel coordinates and sizes for directional, spot, and point light tiles. |
+| `ShadowView` | Interface | Represents a single depth view, containing the light, its projection matrix, and its position/size within the atlas. |
+| `ShadowSlot` | Interface | Represents a single light's shadow configuration, including its first view index, total view count, and texel size. |
+| `ShadowPlan` | Interface | The complete output structure containing all slots, views, and the mapping from light to slot index. |
+| `ShadowPlanOptions` | Interface | Configuration options for `planShadows`, allowing overrides for atlas size or light budgets. |
+| `planShadows` | Function | Calculates the `ShadowPlan` by filtering lights based on budget and distance, and laying out their views in the atlas. |
+| `directionalMatrix` | Function | Generates the orthographic projection matrix for a directional light, incorporating camera-snapping logic. |
+| `directionalDepthRange` | Function | Calculates the far plane distance for a directional light's shadow map based on its distance from the camera. |
+| `spotFov` | Function | Calculates the effective field of view (in radians) for a spot light's shadow view, including a margin. |
+| `spotMatrix` | Function | Generates the combined projection and view matrix for a spot light based on its position and direction. |
+| `CUBE_FACES` | Constant | An array defining the six faces of a cube, specifying direction and up vectors for point light rendering. |
+| `cubeFaceFor` | Function | Determines which of the six cube faces a given normalized vector corresponds to. |
+| `pointMatrices` | Function | Generates the six perspective matrices required for a point light, one for each cube face. |
+| `SHADOWS_LAYOUT` | Constant | Defines the `std140` layout offsets for the `ShadowsBlock` Uniform Buffer Object. |
+| `ShadowFilter` | Enum | Defines the filtering quality for Percentage Closer Filtering (PCF) used in the lit shader. |
+| `packShadows` | Function | Serializes the calculated `ShadowPlan` data into a `Float32Array` conforming to the `std140` layout of the `ShadowsBlock`. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `planShadows` function first filters lights based on `castShadows` and then selects the nearest lights for each type, respecting the defined `SHADOW_BUDGET`. It uses the `nearest` helper to sort lights by distance to the camera (`eye`) and then by their original index in the input `lights` array to maintain scene order. For each selected light, it calculates the appropriate projection matrix (orthographic for directional, perspective for spot/point) and determines the required atlas rectangle using `scaledTile`. The `packShadows` function then maps these geometric and light properties into a contiguous `Float32Array` matching the `ShadowsBlock` memory layout.
-- **Side Effects:** None. The functions are purely computational, generating data structures and matrices based on input parameters.
-- **Error Handling:** The `planShadows` function uses `Math.min` and `Math.max` when applying budget overrides (`options.budget`) to ensure that the requested budget never exceeds the hard-coded `SHADOW_BUDGET` limits.
+- **Core Logic:** The `planShadows` function iterates through lights, selects the nearest ones up to the defined budget, and calls specialized matrix generation functions (`directionalMatrix`, `spotMatrix`, `pointMatrices`) for each light type. It uses `scaledTile` to adjust tile coordinates based on the requested `atlasSize`. The `packShadows` function then maps the structured `ShadowPlan` data (matrices, rects, texel sizes) into a flat `Float32Array` according to the rigid `SHADOWS_LAYOUT` structure required by the shader.
+- **Side Effects:** None. The component is purely computational, generating data structures and arrays based on input parameters.
+- **Error Handling:** The `planShadows` function uses `Math.min` and `Math.max` to clamp budget requests (`options.budget`) against the hardcoded `SHADOW_BUDGET`, ensuring no out-of-bounds access occurs when selecting lights.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `gl-matrix` (for `mat4`, `vec3`).
-- **Internal:** [../../enums/entity-type.enum](/src/core/enums/entity-type.enum.md) (via `EntityType`), [../../entities/lights/directional-light](/src/core/entities/lights/directional-light.md) (via `DirectionalLight`), [../../entities/lights/light](/src/core/entities/lights/light.md) (via `Light`), [../../entities/lights/point-light](/src/core/entities/lights/point-light.md) (via `PointLight`), [../../entities/lights/spot-light](/src/core/entities/lights/spot-light.md) (via `SpotLight`).
+- **Standard/External:** `gl-matrix` (mat4, vec3)
+- **Internal:** [../../enums/entity-type.enum.ts](/src/core/enums/entity-type.enum.ts)
+- **Internal:** [../../entities/lights/directional-light.ts](/src/core/entities/lights/directional-light.ts)
+- **Internal:** [../../entities/lights/light.ts](/src/core/entities/lights/light.ts)
+- **Internal:** [../../entities/lights/point-light.ts](/src/core/entities/lights/point-light.ts)
+- **Internal:** [../../entities/lights/spot-light.ts](/src/core/entities/lights/spot-light.ts)

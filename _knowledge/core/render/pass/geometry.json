@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "GeometryPass implements IRenderPass, managing the primary rendering sequence by drawing scene geometry. It orchestrates rendering in a specific order: opaque entities (nearest first), followed by the skybox, and finally transparent entities (farthest first). The class utilizes CameraUBO to manage view and projection matrices and interacts with the WebGL2RenderingContext to execute drawing operations based on the provided RenderContext frame data."
+    "semantic_summary": "GeometryPass implements IRenderPass, responsible for rendering the scene entities in a specific order: opaque geometry (nearest first), followed by the skybox, and finally transparent objects (farthest first). It manages rendering context dependencies, including a WebGL2RenderingContext and a CameraUBO for view and projection matrix updates. The class provides methods for initialization, execution, cleanup, and resizing, ensuring proper state management during the rendering pipeline."
   },
   "graph_nodes": [
     {
@@ -16,55 +16,55 @@
       "signature": "constructor(gl: WebGL2RenderingContext)"
     },
     {
-      "id": "/core/render/pass/geometry.ts#initialize",
+      "id": "/core/render/pass/geometry.ts#GeometryPass.initialize",
       "label": "Method",
       "name": "initialize",
       "signature": "initialize(): void"
     },
     {
-      "id": "/core/render/pass/geometry.ts#execute",
+      "id": "/core/render/pass/geometry.ts#GeometryPass.execute",
       "label": "Method",
       "name": "execute",
       "signature": "execute(_scene: Scene, ctx?: RenderContext): void"
     },
     {
-      "id": "/core/render/pass/geometry.ts#cleanup",
+      "id": "/core/render/pass/geometry.ts#GeometryPass.cleanup",
       "label": "Method",
       "name": "cleanup",
       "signature": "cleanup(): void"
     },
     {
-      "id": "/core/render/pass/geometry.ts#resize",
+      "id": "/core/render/pass/geometry.ts#GeometryPass.resize",
       "label": "Method",
       "name": "resize",
       "signature": "resize(_width: number, _height: number): void"
     },
     {
-      "id": "/core/render/pass/geometry.ts#setGl",
+      "id": "/core/render/pass/geometry.ts#GeometryPass.setGl",
       "label": "Method",
       "name": "setGl",
       "signature": "setGl(gl: WebGL2RenderingContext): void"
     },
     {
-      "id": "/core/render/pass/geometry.ts#toJsonObject",
+      "id": "/core/render/pass/geometry.ts#GeometryPass.toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
       "signature": "toJsonObject(): JsonSerializedData"
     },
     {
-      "id": "/core/render/pass/geometry.ts#fromJson",
+      "id": "/core/render/pass/geometry.ts#GeometryPass.fromJson",
       "label": "Method",
       "name": "fromJson",
       "signature": "fromJson(jsonObject: JsonSerializedData): void"
     },
     {
-      "id": "/core/render/pass/geometry.ts#gl",
+      "id": "/core/render/pass/geometry.ts#GeometryPass.gl",
       "label": "Variable",
       "name": "gl",
       "signature": "private gl: WebGL2RenderingContext"
     },
     {
-      "id": "/core/render/pass/geometry.ts#ubo",
+      "id": "/core/render/pass/geometry.ts#GeometryPass.ubo",
       "label": "Variable",
       "name": "ubo",
       "signature": "private ubo: CameraUBO"
@@ -83,28 +83,30 @@
     },
     {
       "source": "/core/render/pass/geometry.ts",
-      "target": "/core/render/pass/camera-ubo.ts",
-      "relation": "imports"
+      "target": "/core/render/pass/geometry.ts",
+      "relation": "uses"
     },
     {
       "source": "/core/render/pass/geometry.ts",
-      "target": "/core/entities/scene.ts",
-      "relation": "imports"
+      "target": "/core/render/pass/geometry.ts",
+      "relation": "uses"
     },
     {
       "source": "/core/render/pass/geometry.ts",
-      "target": "/core/interfaces/json-serialized-data.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/render/pass/geometry.ts",
-      "target": "/core/render/pass/render-pass.interface.ts",
-      "relation": "imports"
+      "target": "/core/render/pass/geometry.ts",
+      "relation": "uses"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "JsonSerializable",
+      "CameraUBO",
+      "Scene",
+      "JsonSerializedData",
+      "IRenderPass",
+      "RenderContext"
+    ],
     "has_side_effects": true
   }
 }

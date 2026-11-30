@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **Colors** | [src/core/colors.ts](/src/core/colors.ts) |
 
-This component serves as a centralized, static registry for predefined color constants within the application. Its primary responsibility is to provide easy, direct access to a comprehensive set of named colors (e.g., `red`, `blue`, `darkGray`) without requiring consumers to instantiate a `Color` object manually for each use case.
+This component serves as a centralized, static registry for a comprehensive set of predefined color constants. Its primary responsibility is to provide easy, direct access to common and named color values across the application without requiring consumers to manually instantiate a `Color` object for every usage.
 
-It functions as a utility class within the application's core utility layer. By exposing these colors statically, it standardizes color usage across different parts of the system, ensuring consistency when interacting with other components like the `Color` class found in [src/core/color.ts](/src/core/color.ts).
+It functions as a utility class within the application's core utility layer. By exposing these colors statically, it promotes consistency in color usage throughout the system, ensuring that all parts of the application reference the exact same color definitions, which are based on the `Color` class found in [src/core/color.ts](/src/core/color.ts).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
@@ -154,7 +154,7 @@ It functions as a utility class within the application's core utility layer. By 
 | `Colors.yellowGreen` | Getter | Returns the color yellow green. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class utilizes static getter properties to encapsulate the creation of specific `Color` instances. Each getter calls `new Color(...)` with predefined RGB or RGBA values, effectively caching or providing immediate access to a specific color definition.
+- **Core Logic:** The component defines numerous static getter properties. Each getter method constructs and returns a new instance of the `Color` class, passing specific RGB (and sometimes RGBA) values derived from standard color definitions.
 - **Side Effects:** None. The class only performs object instantiation based on hardcoded values.
 - **Error Handling:** None.
 
@@ -163,5 +163,5 @@ It functions as a utility class within the application's core utility layer. By 
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
+- **Standard/External:** None.
 - **Internal:** [src/core/color.ts](/src/core/color.ts)

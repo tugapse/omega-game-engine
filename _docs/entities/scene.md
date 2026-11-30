@@ -3,63 +3,53 @@
 | :--- | :--- |
 | **Scene** | [src/entities/scene.ts](/src/entities/scene.ts) |
 
-The `Scene` class serves as the primary container and manager for all elements within a 3D environment. Its core responsibility is to aggregate `SceneEntity` instances, manage the rendering pipeline via `RenderPipeline`, and orchestrate the lifecycle (initialization, updating, drawing) of all contained objects. It encapsulates the state of the entire world instance, including scene-specific properties like `clearColor` and `sceneFog`.
+The `Scene` class serves as the primary container and orchestrator for all elements within a 3D environment. Its core responsibility is to manage the lifecycle of all contained entities, handle scene-level state management (such as fog and rendering quality), and drive the main game loop operations, including initialization, updating, and drawing.
 
-Architecturally, the `Scene` acts as a high-level controller or root service within the application's entity-component system. It utilizes `SceneEntity` as its base, managing collections of entities (`_objects`) and scene-specific behaviors (`behaviours`). It interfaces heavily with rendering systems, specifically holding and managing the `RenderPipeline` and providing access to the `WebGL2RenderingContext` via `setGlRenderingContext`.
+Architecturally, `Scene` functions as a high-level service or controller within the application's data model. It aggregates and controls collections of [SceneEntity](/src/entities/scene.ts), manages scene-specific behaviors via [SceneEntityBehaviour](/src/interfaces/scene-behaviour.md), and interfaces with the [RenderPipeline](/src/core/render.md) to handle all visual output.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
 | `shadowmap` | Getter | Returns the shadow map associated with the scene's render pipeline. |
 | `renderPipeline` | Getter | Returns the active `RenderPipeline` instance for the scene. |
-| `sceneFog` | Property | Holds the `SceneFog` configuration for the scene. |
-| `isRunning` | Property | Boolean flag indicating if the scene's update loop is currently active. |
+| `sceneFog` | Property | The scene's fog configuration, an instance of `SceneFog`. |
+| `isRunning` | Property | Boolean flag indicating if the scene's update loop is active. |
 | `inEditMode` | Property | Boolean flag indicating if the scene is currently being edited within the editor. |
 | `clearColor` | Property | The background color used when clearing the scene buffer. |
 | `tag` | Property | The string tag identifying the scene entity. |
-| `behaviours` | Property | An array containing all `SceneEntityBehaviour` instances attached to the scene. |
-| `entityType` | Property | The numerical type identifier for the scene entity (`EntityType.SCENE`). |
-| `objects` | Getter | Provides read-only access to the array of all `SceneEntity` objects in the scene. |
+| `behaviours` | Property | An array containing all scene-specific behaviors attached to this scene. |
+| `entityType` | Property | The numerical type identifier, fixed to `EntityType.SCENE`. |
+| `objects` | Getter | Provides read-only access to the array of all `SceneEntity` instances in the scene. |
 | `lights` | Getter | Filters and returns an array containing only `Light` entities present in the scene. |
-| `addEntity(entity: SceneEntity)` | Method | Adds a new `SceneEntity` to the scene, initializing it and linking it to the scene context. |
-| `removeEntity(entity: SceneEntity)` | Method | Removes a specified `SceneEntity` from the scene, ensuring it is destroyed first. |
-| `addBehaviour(behaviour: SceneEntityBehaviour)` | Method | Attaches a new `SceneEntityBehaviour` to the scene, initializing it and setting its parent. |
-| `setGlRenderingContext(gl: WebGL2RenderingContext)` | Method | Sets the WebGL2 rendering context for the scene and notifies associated behaviours and the render pipeline. |
-| `holdResource(handle: ResourceHandle<unknown>)` | Method | Registers a resource handle to prevent its release while the scene is active. |
-| `destroy()` | Method | Cleans up the scene, destroying all contained entities and releasing held resources. |
-| `fromJson(jsonObject: JsonSerializedData)` | Method | Reconstructs the scene state from a serialized JSON object, including entities and the render pipeline. |
-| `toJsonObject()` | Method | Serializes the current state of the scene, including all entities and associated mesh/texture data, into a `JsonSerializedData` object. |
-| `getEntitieByName(name: string)` | Method | Searches the scene for an entity matching the provided name. |
-| `getEntitieClassByName(className: string)` | Method | Searches the scene for an entity matching the provided class name. |
-| `getEntitiesClassByName(className: string)` | Method | Filters and returns all entities matching the specified class name. |
-| `getEntitieByUuid(uuid: string)` | Method | Searches the scene for an entity matching the provided UUID. |
-| `getEntitiesByTag(tag: string)` | Method | Filters and returns all entities possessing a specific tag. |
-| `getEntities<T extends SceneEntity>(constructor: new (...args: any[]) => T)` | Method | Filters and returns all entities matching a given constructor type. |
+| `applyQuality` | Method | Applies a `RenderQuality` preset to the entire scene, updating the render pipeline and all terrain-aware behaviors. |
+| `applyTerrainQuality` | Method | Iterates through all entities and applies a specific `TerrainQuality` to any behavior that supports it. |
+| `initialize` | Method | Overridden method to initialize all contained entities. |
+| `update` | Method | Overridden method to advance the state of the scene and its active entities based on elapsed time. |
+| `draw` | Method | Overridden method responsible for rendering the scene using the configured render pipeline. |
+| `addEntity` | Method | Adds a new `SceneEntity` to the scene, initializing it and linking it to the scene context. |
+| `removeEntity` | Method | Removes an existing `SceneEntity` from the scene, ensuring it is destroyed first. |
+| `addBehaviour` | Method | Adds a new `SceneEntityBehaviour` to the scene, initializing it and setting the scene as its parent. |
+| `setGlRenderingContext` | Method | Sets the underlying `WebGL2RenderingContext` for the scene and notifies dependent behaviors and the render pipeline. |
+| `holdResource` | Method | Registers a `ResourceHandle` to ensure it remains alive as long as the scene exists. |
+| `destroy` | Method | Cleans up all resources, entities, and the render pipeline associated with the scene. |
+| `fromJson` | Method | Deserializes the scene's state from a `JsonSerializedData` object, reconstructing entities and pipeline state. |
+| `toJsonObject` | Method | Serializes the current state of the scene, including entities, render pipeline data, and resource mappings, into a `JsonSerializedData` object. |
+| `getEntitieByName` | Method | Searches the scene for a `SceneEntity` matching a given name. |
+| `getEntitieClassByName` | Method | Searches the scene for a `SceneEntity` matching a given class name. |
+| `getEntitiesClassByName` | Method | Filters and returns all `SceneEntity` instances matching a specified class name. |
+| `getEntitieByUuid` | Method | Searches the scene for a `SceneEntity` matching a specific UUID. |
+| `getEntitiesByTag` | Method | Filters and returns all `SceneEntity` instances possessing a specific tag. |
+| `getEntities` | Method | Filters and returns all entities matching a provided constructor type. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `update` method implements conditional logic based on `isRunning` and `inEditMode` to determine whether to run the full simulation loop or a specialized editor update loop. The `draw` method delegates rendering entirely to the `_renderPipeline`. Serialization (`toJsonObject`) involves iterating over renderers to extract and map complex assets like textures and meshes into separate maps for external storage.
-- **Side Effects:** Mutates the internal state of the scene by adding/removing entities and behaviours. It calls `destroy()` on children during cleanup. It interacts with external systems by calling `Camera.mainCamera.update()` and rendering via `_renderPipeline.draw()`.
-- **Error Handling:** The `destroy` method ensures that all child entities and the render pipeline are explicitly destroyed before the scene itself is destroyed. Fallbacks are present during JSON deserialization to instantiate a default `RenderPipeline` if the serialized data is missing.
+- **Core Logic:** The scene manages state transitions through its `update` method, which conditionally executes entity updates based on `isRunning` and `inEditMode`. It handles resource lifecycle management by tracking `ResourceHandle`s via `holdResource` and releasing them upon `destroy`. Serialization (`toJsonObject`) involves complex traversal to map textures and meshes into transferable JSON structures, while deserialization (`fromJson`) reconstructs these complex objects using `ObjectInstanciator`.
+- **Side Effects:** Mutates the internal state (`_objects`, `behaviours`, `ellapsedTime`). Interacts with external systems by calling `Camera.mainCamera.update()` and executing rendering logic via `_renderPipeline.draw()`. It manages resource lifetimes via `ResourceHandle.release()`.
+- **Error Handling:** The `update` method includes a guard clause (`if (this.destroyed) return;`) to prevent operations on a destroyed scene. Serialization includes a `console.debug` fallback if a renderer lacks a mesh.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
-- **Internal:**
-- [ResourceHandle](/src/core/resources/resource-cache.ts)
-- [RendererBehaviour](/src/behaviours/renderer/renderer-behaviour.ts)
-- [Color](/src/core/color.ts)
-- [Colors](/src/core/colors.ts)
-- [ObjectInstanciator](/src/core/object-instanciator.ts)
-- [SceneFog](/src/core/scene-fog.ts)
-- [RenderPipeline](/src/core/render.ts)
-- [EntityType](/src/enums/entity-type.enum.ts)
-- [JsonSerializedData](/src/interfaces/json-serialized-data.ts)
-- [SceneEntityBehaviour](/src/interfaces/scene-behaviour.ts)
-- [CubemapTexture](/src/textures/cubemap-texture.ts)
-- [Texture](/src/textures/texture.ts)
-- [Camera](/src/entities/scene/camera.ts)
-- [SceneEntity](/src/entities/scene/entity.ts)
-- [Light](/src/entities/scene/lights/light.ts)
+- **Standard/External:** None.
+- **Internal:** [ResourceHandle](/src/core/resources/resource-cache.md), [RendererBehaviour](/src/behaviours/renderer/renderer-behaviour.md), [Color](/src/core/color.md), [Colors](/src/core/colors.md), [ObjectInstanciator](/src/core/object-instanciator.md), [SceneFog](/src/core/scene-fog.md), [RenderPipeline](/src/core/render.md), [RenderQuality](/src/core/render/engine-quality.md), [TerrainQuality](/src/core/render/engine-quality.md), [EntityType](/src/enums/entity-type.enum.md), [JsonSerializedData](/src/interfaces/json-serialized-data.md), [SceneEntityBehaviour](/src/interfaces/scene-behaviour.md), [CubemapTexture](/src/textures/cubemap-texture.md), [Texture](/src/textures/texture.md), [Camera](/src/entities/scene/camera.ts), [SceneEntity](/src/entities/scene/entity.md), [Light](/src/entities/scene/lights/light.md).

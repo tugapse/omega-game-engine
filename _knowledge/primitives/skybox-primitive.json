@@ -6,7 +6,8 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SkyboxPrimitive is a specialized class extending CubePrimitive, designed specifically to represent geometry for rendering skyboxes. Its primary role is to enforce skybox-specific rendering constraints, such as potentially disabling backface culling. It manages the underlying cube geometry, defaulting to a size of 2.0, and provides a static factory method for instantiation."
+    "semantic_summary": "SkyboxPrimitive extends CubePrimitive to specifically represent a cube used for rendering skyboxes. Its primary role is to enforce rendering states suitable for skyboxes, such as disabling backface culling. It provides a constructor that accepts an optional size parameter to define the cube's dimensions. The class overrides the instantiation method to ensure proper initialization.",
+    "domain_responsibilities": "Geometry representation, Skybox rendering configuration."
   },
   "graph_nodes": [
     {
@@ -16,10 +17,10 @@
       "signature": "class SkyboxPrimitive extends CubePrimitive"
     },
     {
-      "id": "/primitives/skybox-primitive.ts#SkyboxPrimitive.instanciate",
+      "id": "/primitives/skybox-primitive.ts#instanciate",
       "label": "Method",
       "name": "instanciate",
-      "signature": "static override instanciate(vertices?: vec3[], normals?: vec3[], uvs?: vec2[], indices?: number[]): CubePrimitive"
+      "signature": "public static override instanciate(vertices?: vec3[], normals?: vec3[], uvs?: vec2[], indices?: number[]): CubePrimitive"
     },
     {
       "id": "/primitives/skybox-primitive.ts#constructor",

@@ -3,32 +3,32 @@
 | :--- | :--- |
 | RenderTarget | /core/render/render-target.ts |
 
-This component defines the `RenderTarget` class, which manages an off-screen framebuffer along with its attached color and depth buffers. Its primary responsibility is to provide a complete rendering surface that can be bound for drawing operations, allowing rendering to occur without affecting the main screen output. It handles the creation, configuration, and destruction of the underlying WebGL resources necessary for off-screen rendering.
+This component defines the `RenderTarget` class, which manages an off-screen framebuffer capable of rendering graphics to textures or renderbuffers. It abstracts the complex WebGL setup required to create and manage color and depth attachments, allowing rendering operations to occur without affecting the primary screen output.
 
-The `RenderTarget` serves as a core rendering utility within the graphics pipeline. It abstracts the complexity of WebGL framebuffer setup, allowing other parts of the engine to render scenes or effects into a specific buffer. It interacts with the `WebGL2RenderingContext` provided during construction to manage GPU resources, fitting into the low-level graphics service layer of the application.
+The `RenderTarget` serves as a core rendering utility within the engine's graphics pipeline. It is responsible for providing isolated rendering surfaces that can be used for post-processing effects, shadow mapping, or intermediate scene passes, fitting into the service layer responsible for graphics state management.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `RenderTargetColor` | Type | Defines the supported color attachment formats: `'rgba8'` or `'rgba16f'`. |
-| `RenderTargetOptions` | Interface | Configuration object specifying the color and depth attachment types for the render target. |
-| `RenderTarget` | Class | Manages the framebuffer and its attachments. Provides methods to bind, clear, and resize the target. |
-| `RenderTarget.supportsFloatColor` | Static Method | Checks if the provided `WebGL2RenderingContext` supports float color buffers via the `EXT_color_buffer_float` extension. |
+| `RenderTargetColor` | Type | Defines the supported color formats for the render target: `'rgba8'` or `'rgba16f'`. |
+| `RenderTargetOptions` | Interface | Configuration object specifying the color and depth attachment types for a `RenderTarget`. |
+| `RenderTarget` | Class | Manages the WebGL framebuffer and its associated attachments. Provides methods to bind, clear, and resize the target. |
+| `RenderTarget.supportsFloatColor` | Static Method | Checks if the underlying WebGL context supports float color buffers via `EXT_color_buffer_float`. |
 | `width` | Getter | Returns the current width of the render target. |
 | `height` | Getter | Returns the current height of the render target. |
 | `framebuffer` | Getter | Returns the underlying `WebGLFramebuffer` object. |
-| `colorTexture` | Getter | Returns the color attachment `WebGLTexture`, if one is configured. |
-| `depthTexture` | Getter | Returns the depth attachment `WebGLTexture`, if configured as a texture. |
+| `colorTexture` | Getter | Returns the color attachment `WebGLTexture`, if configured. |
+| `depthTexture` | Getter | Returns the depth attachment `WebGLTexture`, if configured. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `resize` method is central, handling the recreation of all attachments when the dimensions change. It checks for support for `rgba16f` before proceeding. The constructor initializes the target based on provided options, defaulting to `'rgba8'` color and `'texture'` depth. The `createTexture` private method encapsulates the boilerplate for setting up texture parameters (filtering, wrapping) for the GPU.
-- **Side Effects:** The code heavily interacts with the GPU state via the `WebGL2RenderingContext` (`gl`). It creates, binds, attaches, and deletes `WebGLFramebuffer`, `WebGLTexture`, and `WebGLRenderbuffer` objects, which constitutes significant state mutation on the graphics context.
-- **Error Handling:** The constructor throws an error if `rgba16f` is requested but `EXT_color_buffer_float` is unavailable. The `resize` method throws an error if the resulting framebuffer status is not `gl.FRAMEBUFFER_COMPLETE`.
+- **Core Logic:** The constructor initializes the target based on provided options, throwing an error if `rgba16f` is requested without the necessary WebGL extension. The `resize` method handles the creation or recreation of all attachments (`WebGLFramebuffer`, `WebGLTexture`, `WebGLRenderbuffer`) based on the new dimensions and configuration. The `createTexture` private method handles the boilerplate WebGL calls for texture creation and parameter setting.
+- **Side Effects:** The code directly interacts with the WebGL context (`this.gl`) to create, bind, delete, and configure GPU resources (framebuffers, textures, renderbuffers).
+- **Error Handling:** Throws an `Error` if the required `EXT_color_buffer_float` extension is missing when `rgba16f` is selected. It also throws an `Error` if `gl.checkFramebufferStatus` indicates the framebuffer is incomplete after resizing.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
+- **Standard/External:** WebGL2RenderingContext, WebGLFramebuffer, WebGLTexture, WebGLRenderbuffer (Implicitly used via `WebGL2RenderingContext`).
 - **Internal:** None.

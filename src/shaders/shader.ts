@@ -96,7 +96,12 @@ export class Shader extends JsonSerializable {
    */
   public shareProgram = false;
   private static readonly sharedPrograms = new WeakMap<WebGL2RenderingContext, Map<string, WebGLProgram>>();
-  private usesSharedProgram = false;
+  /**
+   * The program in use is shared with other shaders: compiling a new one or
+   * destroying this shader leaves it alone. Subclasses that share programs
+   * their own way (TerrainShader) set it.
+   */
+  protected usesSharedProgram = false;
 
   /** Type of the index buffer: UNSIGNED_INT for meshes over 65 535 vertices. */
   public indexType: number = 0x1403; // UNSIGNED_SHORT

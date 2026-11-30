@@ -1,33 +1,43 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| Animator | [src/animation/animator.ts](/src/animation/animator.ts) |
+| **Animator** | [src/animation/animator.ts](/src/animation/animator.ts) |
 
-The `Animator` class is responsible for managing and playing back skeletal animation clips associated with a model entity. It handles the loading of animation data from model URIs, manages the state of playback (including time, speed, and looping), and calculates the resulting bone transformations based on the active animation clips.
+The `Animator` class is responsible for managing and playing back skeletal animation clips associated with a model entity. It handles the complex process of loading animation data from URIs, tracking the playback state (time, weight, looping), and applying the resulting bone transformations to the entity's hierarchy. It supports features like crossfading between clips and keeping the character in place during movement.
 
-This component acts as a core service within the entity system, inheriting from [EntityBehaviour](/src/behaviours/entity-behaviour.md). It interfaces with [Resources](/src/core/resources/resources.md) to fetch model data and uses [Transform](/src/core/transform.md) objects to apply the calculated pose changes to the entity's descendants.
+This component acts as a specialized `EntityBehaviour`, integrating animation logic into the entity lifecycle. It relies on [Resources](/core/resources/resources.md) to load model data, [Transform](/core/transform.md) to manipulate bone poses, and utilizes [AnimationClip](/animation/animation-clip.md) for the actual animation data. It exposes events via [AnimationEvent](/animation/animator.ts.md) for external synchronization.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `AnimationEvent<T>` | Class | A minimal typed event emitter allowing external systems to subscribe to animation lifecycle events (e.g., `onFinished`, `onLoop`). |
-| `PlayState` | Interface | Defines the runtime state required for a single playing animation clip, including targets, time, and blending hints. |
-| `Animator` | Class | Manages animation playback. Provides methods like `play()` and `crossFade()` to control animation state and exposes properties like `clipUris` and `speed`. |
-| `Animator.clipList` | Getter | Returns a read-only array containing all loaded `AnimationClip` instances available to the animator. |
-| `Animator.currentClip` | Getter | Returns the `AnimationClip` currently being played or faded into. |
-| `Animator.time` | Getter/Setter | Retrieves or sets the current playback time in seconds of the active animation clip. |
-| `Animator.whenLoaded()` | Method | Returns a `Promise` that resolves when all animation clips have been successfully loaded. |
-| `Animator.addClip(clip: AnimationClip)` | Method | Adds an `AnimationClip` to the animator's internal list for runtime use. |
-| `Animator.getClip(nameOrIndex: string \| number)` | Method | Retrieves a loaded `AnimationClip` either by its name or its index in the clip list. |
-| `Animator.play(nameOrIndex: string \| number, options?: { loop?: boolean })` | Method | Starts playing a specified clip from the beginning, overriding any current playback. |
-| `Animator.crossFade(nameOrIndex: string \| number, duration?: number, options?: { loop?: boolean })` | Method | Initiates a smooth transition from the current clip to a new specified clip over a given duration. |
-| `Animator.stop()` | Method | Halts all animation playback, leaving bones in their current pose. |
-| `Animator.isPlaying(name?: string)` | Method | Checks if any animation is currently playing, optionally filtering by clip name. |
+| `AnimationEvent<T>` | Class | A minimal typed event system allowing subscribers to listen for emitted values. |
+| `PlayState` | Interface | Defines the runtime state required for a single playing animation clip, including targets and timing information. |
+| `Animator` | Class | Manages the loading, playback, and application of animation clips for an entity. |
+| `Animator.clipUris` | Property | An array of URIs pointing to animation clips available for playback. |
+| `Animator.defaultClip` | Property | The name or index of the clip to play automatically upon initialization. |
+| `Animator.playOnStart` | Property | Boolean flag determining if the default clip should start automatically. |
+| `Animator.speed` | Property | Controls the playback rate (1.0 is normal, negative reverses playback). |
+| `Animator.loop` | Property | Determines if the animation should repeat indefinitely. |
+| `Animator.playInEditor` | Property | Enables animation updates even when the main simulation loop is paused. |
+| `Animator.inPlace` | Property | If true, the root bone's horizontal position is fixed to the first frame's value. |
+| `Animator.onFinished` | Property | An `AnimationEvent` fired when a non-looping clip reaches its end. |
+| `Animator.onLoop` | Property | An `AnimationEvent` fired every time a looping clip completes a cycle. |
+| `Animator.clipList` | Getter | Returns a read-only array of all loaded `AnimationClip`s. |
+| `Animator.currentClip` | Getter | Returns the currently active `AnimationClip` being played. |
+| `Animator.time` | Getter/Setter | Gets or sets the current playback time in seconds of the active clip. |
+| `Animator.whenLoaded` | Method | Returns a Promise that resolves when all animation clips have finished loading. |
+| `Animator.initialize` | Method | Overrides the base initialization to load clips and set up editor state. |
+| `Animator.addClip` | Method | Adds a new `AnimationClip` to the animator's runtime collection. |
+| `Animator.getClip` | Method | Retrieves an `AnimationClip` either by name or by index. |
+| `Animator.play` | Method | Starts playing a specified clip, immediately cutting any previous animation. |
+| `Animator.crossFade` | Method | Initiates a transition between the current clip and a new clip over a specified duration. |
+| `Animator.stop` | Method | Halts all animation playback, leaving bones in their current pose. |
+| `Animator.isPlaying` | Method | Checks if any animation is currently playing, optionally filtering by clip name. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `Animator` maintains two primary states: `current` and `previous` for crossfading. The `advance` method steps time forward for both states, calculating the blend weight (`w`) based on `fadeTime` versus `fadeDuration`. The `apply` method samples channels from both clips using `sampleChannel`, mixes the resulting transforms (using `mix` for interpolation), and writes the final local transforms to the target `Transform` objects via `write`. Bone identification is performed by traversing the entity hierarchy starting from the parent using `collectBones`.
-- **Side Effects:** Mutates the local transforms of `Transform` objects belonging to the entity's descendants. It interacts with the external state via `Resources.for().getModel()` during clip loading. It emits events via `AnimationEvent` instances (`onFinished`, `onLoop`).
-- **Error Handling:** Catches errors during clip loading in `loadClips()` and logs them to the console. It includes checks to prevent division by zero or invalid states during time advancement and blending.
+- **Core Logic:** The `Animator` manages two primary states: `current` and `previous` for crossfading. Time advancement (`advance`) iterates over both states, stepping them forward based on elapsed time and speed. The `apply` method samples channels from both clips, blending the results using `mix` (linear interpolation for translation/scale, SLERP for rotation) based on the crossfade weight. Bone targets are resolved by first collecting all entity transforms (`collectBones`) and then mapping channel names to these transforms.
+- **Side Effects:** Mutates the local transforms of `Transform` objects associated with bones in the entity hierarchy by calling `bone.setLocalPosition`, `bone.setLocalScale`, or `bone.setLocalRotationQuat`. It also emits events via `AnimationEvent` instances.
+- **Error Handling:** Catches errors during clip loading in `loadClips` by logging them to the console and setting the `loading` promise to reject/catch. It uses `console.warn` for missing clips or invalid URI formats.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -35,4 +45,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix`
-- **Internal:** [EntityBehaviour](/src/behaviours/entity-behaviour.md), [Resources](/src/core/resources/resources.md), [Transform](/src/core/transform.md), [model-data](/src/core/model/model-data.ts), [json-serialized-data](/src/interfaces/json-serialized-data.ts), [animation-clip](/src/animation/animation-clip.ts)
+- **Internal:** [EntityBehaviour](/core/entity-behaviour.md), [Resources](/core/resources/resources.md), [Transform](/core/transform.md), [model-data](/core/model/model-data.md), [JsonSerializedData](/interfaces/json-serialized-data.md), [animation-clip](/animation/animation-clip.md)

@@ -6,24 +6,24 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "ResourceManager is the central service managing the lifecycle, loading, and caching of all application assets, including textures, meshes, shaders, and models. It abstracts asset loading via a replaceable ResourceLoader, ensuring efficient reuse across the rendering engine. It maintains specialized caches for different asset types and handles context-specific resources like RenderTextures. The class provides methods for acquiring, loading, and disposing of resources based on their URI or configuration."
+    "semantic_summary": "ResourceManager acts as the central repository for all game engine assets within a single WebGL context, managing distinct caches for textures, cubemaps, meshes, shaders, and models. It abstracts resource loading through a replaceable ResourceLoader, handling complex loading logic for formats like OBJ, FBX, and Collada. It provides high-level accessors like getTexture and getModel, ensuring resources are loaded once and reused across the application via its internal caching mechanisms."
   },
   "graph_nodes": [
     {
       "id": "/core/resources/resource-manager.ts#ResourceManagerStats",
       "label": "Interface",
       "name": "ResourceManagerStats",
-      "signature": "textures: ResourceCacheStats; cubemaps: ResourceCacheStats; meshes: ResourceCacheStats; shaders: ResourceCacheStats; models: ResourceCacheStats;"
+      "signature": "{"
     },
     {
       "id": "/core/resources/resource-manager.ts#ResourceManager",
       "label": "Class",
       "name": "ResourceManager",
-      "signature": "constructor(gl: WebGL2RenderingContext | null, loader: ResourceLoader)"
+      "signature": "constructor(readonly gl: WebGL2RenderingContext | null, private loader: ResourceLoader)"
     },
     {
       "id": "/core/resources/resource-manager.ts#cubemapKey",
-      "label": "Static Method",
+      "label": "Method",
       "name": "cubemapKey",
       "signature": "static cubemapKey(sides: ICubemapSides): string"
     },
@@ -70,6 +70,12 @@
       "signature": "async loadBinary(uri: string): Promise<ArrayBuffer>"
     },
     {
+      "id": "/core/resources/resource-manager.ts#modelImageLoader",
+      "label": "Variable",
+      "name": "modelImageLoader",
+      "signature": "ResourceLoader"
+    },
+    {
       "id": "/core/resources/resource-manager.ts#getShader",
       "label": "Method",
       "name": "getShader",
@@ -77,9 +83,9 @@
     },
     {
       "id": "/core/resources/resource-manager.ts#peekValue",
-      "label": "Static Method",
+      "label": "Method",
       "name": "peekValue",
-      "signature": "static peekValue<V>(handle: { value: V; release(): void }): V"
+      "signature": "private static peekValue<V>(handle: { value: V; release(): void }): V"
     },
     {
       "id": "/core/resources/resource-manager.ts#setLoader",
@@ -120,12 +126,7 @@
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-loader.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/interfaces/cubemap.ts",
+      "target": "/core/interfaces/cubemap.ts",
       "relation": "imports"
     },
     {
@@ -155,6 +156,16 @@
     },
     {
       "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-cache.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-loader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
       "target": "/core/resources/builtin-textures.ts",
       "relation": "imports"
     },
@@ -165,7 +176,7 @@
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/model/model-data.ts",
+      "target": "/core/mesh/model-data.ts",
       "relation": "imports"
     },
     {
@@ -185,28 +196,13 @@
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/parsers/collada/collada-parser.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-loader.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-loader.ts",
+      "target": "/core/resource-loader.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "fetch",
-      "TextDecoder",
-      "Blob",
-      "ImageBitmap"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

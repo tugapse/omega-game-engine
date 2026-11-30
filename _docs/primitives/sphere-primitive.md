@@ -1,11 +1,11 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| SpherePrimitive | [src/primitives/sphere-primitive.ts](/src/primitives/sphere-primitive.ts) |
+| SpherePrimitive | [primitives/sphere-primitive.ts](/primitives/sphere-primitive.ts) |
 
-This component is responsible for procedurally generating the geometric data required to represent a sphere primitive. It calculates and stores the necessary vertex positions, surface normals, and texture coordinates (UVs) based on spherical coordinates, along with the triangle indices needed to render the mesh.
+This component is responsible for procedurally generating the geometric data required to represent a sphere mesh. It calculates the vertices, surface normals, and UV coordinates based on spherical coordinates, allowing for a customizable sphere shape defined by its radius, slices (longitude divisions), and stacks (latitude divisions).
 
-It serves as a concrete implementation of a mesh data structure, inheriting from [MeshData](/core/mesh.md). This places it within the geometry definition layer of the engine, providing a standardized, reusable primitive for rendering complex 3D shapes.
+It serves as a concrete implementation of a geometric primitive within the engine's data model. By extending [MeshData](/core/mesh.md), it provides a structured, ready-to-render representation of a sphere, fitting into the rendering pipeline's asset generation layer.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
@@ -13,7 +13,7 @@ It serves as a concrete implementation of a mesh data structure, inheriting from
 | SpherePrimitive | Class | Creates a sphere mesh by generating vertices, normals, and UVs using spherical coordinates. Accepts optional radius, slices, and stacks parameters. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The constructor iterates through latitude (stacks) and longitude (slices) to calculate the Cartesian coordinates (x, y, z) for each point on the sphere. It then normalizes these points to derive surface normals and maps the grid coordinates to UVs. Finally, it constructs triangle indices by grouping adjacent vertices into quads, ensuring a consistent counter-clockwise winding order for rendering.
+- **Core Logic:** The constructor iterates through latitude (stacks) and longitude (slices) divisions to calculate the Cartesian coordinates (x, y, z) for each point on the sphere. It then calculates the corresponding normal vector by normalizing the position vector. Finally, it generates triangle indices by forming two triangles for every quad defined by adjacent vertices, ensuring correct counter-clockwise winding order.
 - **Side Effects:** None.
 - **Error Handling:** None.
 

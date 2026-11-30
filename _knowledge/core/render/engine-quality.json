@@ -1,0 +1,97 @@
+{
+  "component": {
+    "name": "engine-quality",
+    "source_path": "/core/render/engine-quality.ts",
+    "doc_path": "/core/render/engine-quality.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module centralizes the engine's rendering quality settings, defining presets (Low to Ultra) and handling host overrides. It manages how scene-defined quality interacts with external editor or game options via the `QualityOverrides` interface. It provides static methods to apply scaling and selection logic based on these quality configurations, ensuring consistent rendering behavior across different quality tiers."
+  },
+  "graph_nodes": [
+    {
+      "id": "/core/render/engine-quality.ts#ShadowMapSize",
+      "label": "Enum",
+      "name": "ShadowMapSize",
+      "signature": "Small = 1024, Medium = 2048, Large = 4096"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#RenderQuality",
+      "label": "Enum",
+      "name": "RenderQuality",
+      "signature": "Low = 0, Medium = 1, High = 2, Ultra = 3"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#QualityOverrides",
+      "label": "Interface",
+      "name": "QualityOverrides",
+      "signature": "renderScale?: number; dynamicResolution?: boolean; shadows?: boolean; shadowDistance?: number; shadowMapSize?: ShadowMapSize; shadowFilter?: ShadowFilter; maxSpotShadows?: number; maxPointShadows?: number; terrainDetailDistance?: number; terrainLodBias?: number; triplanar?: boolean; grassRadius?: number; grassDensity?: number; treeDensity?: number; treeShadows?: boolean;"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#PipelineQuality",
+      "label": "Interface",
+      "name": "PipelineQuality",
+      "signature": "renderScale: number; dynamicResolution: boolean; shadowsEnabled: boolean; shadowDistance: number; shadowMapSize: ShadowMapSize; shadowFilter: ShadowFilter; maxSpotShadows: number; maxPointShadows: number; terrainDetailDistance: number;"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#TerrainQuality",
+      "label": "Interface",
+      "name": "TerrainQuality",
+      "signature": "lodBias: number; triplanar: boolean; grassRadius: number; grassDensity: number; treeShadows: boolean;"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#QualityPreset",
+      "label": "Interface",
+      "name": "QualityPreset",
+      "signature": "pipeline: PipelineQuality; terrain: TerrainQuality"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#QUALITY_PRESETS",
+      "label": "Variable",
+      "name": "QUALITY_PRESETS",
+      "signature": "Readonly<Record<RenderQuality, QualityPreset>>"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#qualityPreset",
+      "label": "Function",
+      "name": "qualityPreset",
+      "signature": "qualityPreset(quality: RenderQuality): QualityPreset"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#DetailSource",
+      "label": "Interface",
+      "name": "DetailSource",
+      "signature": "terrainDetailDistance: { value: number }"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#EngineQuality",
+      "label": "Class",
+      "name": "EngineQuality",
+      "signature": "public static host: QualityOverrides = {}; public static current: DetailSource | null = null; public static readonly DEFAULT_DETAIL_DISTANCE = 150; public static scale(value: number, key: MultiplierKey): number; public static pick<K extends ChoiceKey>(value: NonNullable<QualityOverrides[K]>, key: K): NonNullable<QualityOverrides[K]>; public static get terrainDetailDistance(): number; public static resetHost(): void;"
+    },
+    {
+      "id": "/core/render/engine-quality.ts#MultiplierKey",
+      "label": "Type",
+      "name": "MultiplierKey",
+      "signature": "\"renderScale\" | \"shadowDistance\" | \"terrainLodBias\" | \"grassRadius\" | \"grassDensity\" | \"treeDensity\""
+    },
+    {
+      "id": "/core/render/engine-quality.ts#ChoiceKey",
+      "label": "Type",
+      "name": "ChoiceKey",
+      "signature": "Exclude<keyof QualityOverrides, MultiplierKey | \"terrainDetailDistance\">"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/core/render/engine-quality.ts",
+      "target": "/core/render/shadows.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}
