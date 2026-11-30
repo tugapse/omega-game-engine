@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "deph-function.enum.ts",
+    "name": "DephFunction",
     "source_path": "/enums/gl/deph-function.enum.ts",
     "doc_path": "/enums/gl/deph-function.enum.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the DephFunction enumeration, which centralizes standard depth testing functions required for WebGL rendering pipelines. It maps named constants like 'Less' and 'Greater' to specific numerical constants provided by the WebGL2RenderingContext. Its primary role is to provide a strongly typed, consistent configuration mechanism for managing depth buffer comparisons during rasterization in graphics contexts."
+    "semantic_summary": "This module defines the DephFunction enumeration, which encapsulates various depth testing functions used in WebGL rendering pipelines. It maps standard depth comparison operations like Less, Greater, Equal, and Always to corresponding constants from WebGL2RenderingContext. This structure is crucial for controlling fragment visibility based on depth buffer comparisons during 3D scene rendering. It provides a type-safe abstraction over low-level OpenGL/WebGL depth testing modes."
   },
   "graph_nodes": [
     {
@@ -14,6 +14,48 @@
       "label": "Type",
       "name": "DephFunction",
       "signature": "enum"
+    },
+    {
+      "id": "/enums/gl/deph-function.enum.ts#Less",
+      "label": "Type",
+      "name": "Less",
+      "signature": "WebGL2RenderingContext.LESS"
+    },
+    {
+      "id": "/enums/gl/deph-function.enum.ts#LessOrEqual",
+      "label": "Type",
+      "name": "LessOrEqual",
+      "signature": "WebGL2RenderingContext.LEQUAL"
+    },
+    {
+      "id": "/enums/gl/deph-function.enum.ts#Greater",
+      "label": "Type",
+      "name": "Greater",
+      "signature": "WebGL2RenderingContext.GREATER"
+    },
+    {
+      "id": "/enums/gl/deph-function.enum.ts#GreaterOrEqual",
+      "label": "Type",
+      "name": "GreaterOrEqual",
+      "signature": "WebGL2RenderingContext.GEQUAL"
+    },
+    {
+      "id": "/enums/gl/deph-function.enum.ts#Equal",
+      "label": "Type",
+      "name": "Equal",
+      "signature": "WebGL2RenderingContext.EQUAL"
+    },
+    {
+      "id": "/enums/gl/deph-function.enum.ts#Always",
+      "label": "Type",
+      "name": "Always",
+      "signature": "WebGL2RenderingContext.ALWAYS"
+    },
+    {
+      "id": "/enums/gl/deph-function.enum.ts#Never",
+      "label": "Type",
+      "name": "Never",
+      "signature": "WebGL2RenderingContext.NEVER"
     }
   ],
   "graph_edges": [

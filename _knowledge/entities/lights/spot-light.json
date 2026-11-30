@@ -6,42 +6,18 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SpotLight models a conical light source, extending the base Light class to incorporate specific directional and intensity constraints. It manages light shape via coneAngles and intensity decay through attenuation properties. The class provides serialization methods (toJsonObject/fromJson) for state persistence and includes a static factory method, instanciate, for controlled instantiation."
+    "semantic_summary": "SpotLight extends the base Light class to represent a directional light source that emits light in a conical shape. It encapsulates specific properties like coneAngles and attenuation, defining the light's spread and falloff. The class manages its state through serialization methods (toJsonObject, fromJson) and provides access to its direction vector via the toLightDirection getter. It is designed to be instantiated with a name and optional transform."
   },
   "graph_nodes": [
     {
       "id": "/entities/lights/spot-light.ts#SpotLight",
       "label": "Class",
       "name": "SpotLight",
-      "signature": "class SpotLight extends Light"
-    },
-    {
-      "id": "/entities/lights/spot-light.ts#entityType",
-      "label": "Property",
-      "name": "entityType",
-      "signature": "public override entityType: EntityType = EntityType.LIGHT_SPOT"
-    },
-    {
-      "id": "/entities/lights/spot-light.ts#coneAngles",
-      "label": "Property",
-      "name": "coneAngles",
-      "signature": "public coneAngles: LightConeAngles = new LightConeAngles()"
-    },
-    {
-      "id": "/entities/lights/spot-light.ts#attenuation",
-      "label": "Property",
-      "name": "attenuation",
-      "signature": "public attenuation: LightAttenuation = new LightAttenuation()"
-    },
-    {
-      "id": "/entities/lights/spot-light.ts#range",
-      "label": "Property",
-      "name": "range",
-      "signature": "public range = 25"
+      "signature": ""
     },
     {
       "id": "/entities/lights/spot-light.ts#toLightDirection",
-      "label": "Getter",
+      "label": "Method",
       "name": "toLightDirection",
       "signature": "get toLightDirection(): vec3"
     },
@@ -55,13 +31,13 @@
       "id": "/entities/lights/spot-light.ts#toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
-      "signature": "public override toJsonObject(): JsonSerializedData"
+      "signature": "override toJsonObject(): JsonSerializedData"
     },
     {
       "id": "/entities/lights/spot-light.ts#fromJson",
       "label": "Method",
       "name": "fromJson",
-      "signature": "public override fromJson(jsonObject: JsonSerializedData): void"
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
     },
     {
       "id": "/entities/lights/spot-light.ts#instanciate",
@@ -73,37 +49,37 @@
   "graph_edges": [
     {
       "source": "/entities/lights/spot-light.ts",
-      "target": "/src/core.md",
+      "target": "/core/Color",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/spot-light.ts",
-      "target": "/src/core.md",
+      "target": "/core/Transform",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/spot-light.ts",
-      "target": "/src/enums.md",
+      "target": "/enums/EntityType",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/spot-light.ts",
-      "target": "/src/interfaces.md",
+      "target": "/interfaces/JsonSerializedData",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/spot-light.ts",
-      "target": "/entities/lights/light.md",
+      "target": "/entities/lights/light",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/spot-light.ts",
-      "target": "/entities/lights/light-attenuation.md",
+      "target": "/entities/lights/light-attenuation",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/spot-light.ts",
-      "target": "/entities/lights/light-cone.md",
+      "target": "/entities/lights/light-cone",
       "relation": "imports"
     }
   ],

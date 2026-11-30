@@ -6,26 +6,26 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "ShadowAtlasPass is a core rendering service responsible for generating a depth texture atlas containing the depth information of all scene casters for shadow mapping. It implements sophisticated caching logic, only re-rendering a view if the light source, camera matrix, or any caster's state has changed. It manages WebGL resources like the depth atlas, Uniform Buffer Objects (UBOs), and utilizes specialized caster programs for depth rendering."
+    "semantic_summary": "ShadowAtlasPass is responsible for rendering the depth information of scene casters into a single texture atlas for shadow mapping. It manages caching of shadow views to avoid redundant rendering if light matrices or caster positions haven't changed. The class utilizes WebGL2 context to set up depth testing, viewports, and uploads shadow data into a Uniform Buffer Object (UBO) for use by lit shaders. It supports plain, skinned, and instanced mesh rendering paths for depth generation."
   },
   "graph_nodes": [
     {
       "id": "/core/render/pass/shadow-atlas-pass.ts#SHADOWS_BINDING_POINT",
-      "label": "Constant",
+      "label": "Variable",
       "name": "SHADOWS_BINDING_POINT",
-      "signature": ""
+      "signature": "2"
     },
     {
       "id": "/core/render/pass/shadow-atlas-pass.ts#SHADOW_ATLAS_UNIT",
-      "label": "Constant",
+      "label": "Variable",
       "name": "SHADOW_ATLAS_UNIT",
-      "signature": ""
+      "signature": "2"
     },
     {
       "id": "/core/render/pass/shadow-atlas-pass.ts#JOINT_TEXTURE_UNIT",
-      "label": "Constant",
+      "label": "Variable",
       "name": "JOINT_TEXTURE_UNIT",
-      "signature": ""
+      "signature": "7"
     },
     {
       "id": "/core/render/pass/shadow-atlas-pass.ts#CasterState",
@@ -55,79 +55,73 @@
       "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass",
       "label": "Class",
       "name": "ShadowAtlasPass",
-      "signature": "export class ShadowAtlasPass { constructor(private gl: WebGL2RenderingContext) {} }"
+      "signature": "class ShadowAtlasPass { ... }"
     },
     {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casterProgram",
-      "label": "Static Method",
-      "name": "ShadowAtlasPass.casterProgram",
-      "signature": "static casterProgram(gl: WebGL2RenderingContext, defines: string[]): CasterProgram"
-    },
-    {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.disableSkinAttributes",
-      "label": "Static Method",
-      "name": "ShadowAtlasPass.disableSkinAttributes",
-      "signature": "static disableSkinAttributes(gl: WebGL2RenderingContext, program: WebGLProgram): void"
-    },
-    {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.link",
-      "label": "Static Method",
-      "name": "ShadowAtlasPass.link",
-      "signature": "static link(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram"
-    },
-    {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#resetStats",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.resetStats",
       "label": "Method",
-      "name": "ShadowAtlasPass.resetStats",
+      "name": "resetStats",
       "signature": "resetStats(): void"
     },
     {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#invalidate",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.invalidate",
       "label": "Method",
-      "name": "ShadowAtlasPass.invalidate",
+      "name": "invalidate",
       "signature": "invalidate(): void"
     },
     {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#render",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.render",
       "label": "Method",
-      "name": "ShadowAtlasPass.render",
+      "name": "render",
       "signature": "render(plan: ShadowPlan, casters: SceneEntity[]): void"
     },
     {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#bindAtlas",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.bindAtlas",
       "label": "Method",
-      "name": "ShadowAtlasPass.bindAtlas",
+      "name": "bindAtlas",
       "signature": "bindAtlas(): void"
     },
     {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#casterChanges",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casterChanges",
       "label": "Method",
-      "name": "ShadowAtlasPass.casterChanges",
+      "name": "casterChanges",
       "signature": "casterChanges(casters: SceneEntity[]): (Sphere | null)[]"
     },
     {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#isDirty",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.isDirty",
       "label": "Method",
-      "name": "ShadowAtlasPass.isDirty",
+      "name": "isDirty",
       "signature": "isDirty(index: number, light: Light, matrix: mat4, changes: (Sphere | null)[]): boolean"
     },
     {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#createAtlas",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.createAtlas",
       "label": "Method",
-      "name": "ShadowAtlasPass.createAtlas",
+      "name": "createAtlas",
       "signature": "createAtlas(size: number): RenderTarget"
     },
     {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#dispose",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.dispose",
       "label": "Method",
-      "name": "ShadowAtlasPass.dispose",
+      "name": "dispose",
       "signature": "dispose(): void"
     },
     {
-      "id": "/core/render/pass/shadow-atlas-pass.ts#drawDepth",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.drawDepth",
       "label": "Method",
-      "name": "ShadowAtlasPass.drawDepth",
+      "name": "drawDepth",
       "signature": "drawDepth(entity: SceneEntity, lightMatrix: mat4): void"
+    },
+    {
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casterProgram",
+      "label": "Method",
+      "name": "casterProgram",
+      "signature": "casterProgram(gl: WebGL2RenderingContext, defines: string[]): CasterProgram"
+    },
+    {
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.disableSkinAttributes",
+      "label": "Method",
+      "name": "disableSkinAttributes",
+      "signature": "disableSkinAttributes(gl: WebGL2RenderingContext, program: WebGLProgram): void"
     },
     {
       "id": "/core/render/pass/shadow-atlas-pass.ts#equal",
@@ -139,62 +133,57 @@
   "graph_edges": [
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/instancing.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/behaviours.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/entities.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/enums.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/embedded-shaders.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/shader.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/shader-sources.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/render-target.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/shadows.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/culling.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/core/render/pass/entities/lights/light.ts",
       "relation": "imports"
     }
   ],

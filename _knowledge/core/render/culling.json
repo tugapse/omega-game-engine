@@ -3,10 +3,11 @@
     "name": "culling",
     "source_path": "/core/render/culling.ts",
     "doc_path": "/core/render/culling.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module provides core mathematical functions for visibility determination within a rendering pipeline. It implements frustum culling by deriving clipping planes from a projection matrix and testing sphere containment. It also handles bounding volume calculations, specifically generating local bounding spheres for mesh data using a caching mechanism, and transforming these spheres into world space using matrix scaling factors."
+    "semantic_summary": "This module provides geometric utilities for frustum culling and bounding volume calculations essential for rendering pipelines. It defines the Sphere interface and functions to generate frustum planes from a view-projection matrix. Key functions include calculating the local bounding sphere for mesh data and transforming these spheres into world space using matrix scaling.",
+    "domain_responsibilities": "Geometric Culling, Bounding Volume Hierarchy (BVH) support, Matrix Transformation"
   },
   "graph_nodes": [
     {
@@ -25,7 +26,7 @@
       "id": "/core/render/culling.ts#frustumPlanes",
       "label": "Function",
       "name": "frustumPlanes",
-      "signature": "frustumPlanes(m: mat4, out: Float32Array): Float32Array"
+      "signature": "frustumPlanes(m: mat4, out = new Float32Array(24)): Float32Array"
     },
     {
       "id": "/core/render/culling.ts#sphereInFrustum",
@@ -55,8 +56,18 @@
   "graph_edges": [
     {
       "source": "/core/render/culling.ts",
-      "target": "/core/mesh.md",
-      "relation": "depends_on"
+      "target": "/../mesh#MeshData",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/culling.ts",
+      "target": "/gl-matrix#mat4",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/culling.ts",
+      "target": "/gl-matrix#vec3",
+      "relation": "imports"
     }
   ],
   "metadata": {

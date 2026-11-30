@@ -1,49 +1,54 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| Shader | [src/shaders/shader.ts](/src/shaders/shader.ts) |
+| **Shader** | [src/shaders/shader.ts](/src/shaders/shader.ts) |
 
-This component is responsible for managing the lifecycle of WebGL shader programs, handling the compilation, linking, and configuration of vertex and fragment shaders. It abstracts the complex process of shader creation, allowing developers to define rendering pipelines using URI-based loading and preprocessor directives.
+This component is responsible for managing the lifecycle of WebGL shader programs. It handles the loading, compilation, linking, and configuration of vertex and fragment shaders, allowing for the definition and application of rendering logic within a WebGL context. It abstracts the complexities of GLSL preprocessing, including injecting custom defines and including reusable shader functions via a static map.
 
-The `Shader` class acts as a core rendering resource manager within the engine's graphics subsystem. It integrates with [ColorMaterial](/src/materials/color-material.md) to set material properties and uses [MeshData](/src/core/mesh.md) to manage and upload vertex buffer data to the GPU. It relies on [Resources](/src/core/resources/resources.md) for asset loading and [ShaderSources](/src/shaders/shader-sources.ts) for shader source definitions.
+Architecturally, the `Shader` class acts as a core rendering resource manager. It integrates with `ColorMaterial` to set material-specific uniforms, utilizes `MeshData` to manage the transfer of vertex attributes (position, normal, UV, etc.) into GPU buffers, and interacts with `Resources` for asynchronous shader source loading. It fits into the rendering pipeline as a stateful object that dictates how geometry is drawn.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `WebGLBuffers` | Interface | Defines the structure holding references to various WebGLBuffer objects (position, normal, uv, indices, etc.) associated with a mesh. |
-| `Shader` | Class | Manages the creation, compilation, and usage of WebGL shader programs. Implements [JsonSerializable](/src/core/json-serializable.md). |
-| `Shader.SHADER_FUNCTIONS` | Static Property | A map linking symbolic keys (e.g., `@INCLUDE_FOG_FUNC`) to specific GLSL function source URLs. |
-| `Shader.preFetchFunctionsGlsl()` | Static Method | Iterates over all defined shader functions and requests them from the [Resources](/src/core/resources/resources.md) manager for pre-loading. |
-| `Shader.instanciate()` | Static Method | Factory method to create a new `Shader` instance, requiring a `WebGL2RenderingContext` and a [ColorMaterial](/src/materials/color-material.md). |
-| `shaderProgram` | Getter | Returns the compiled and linked `WebGLProgram` object for the shader. |
-| `initialized` | Getter | Returns a boolean indicating whether the shader program has been successfully compiled and initialized. |
-| `buffers` | Getter | Returns the `WebGLBuffers` object containing all associated GPU buffer handles. |
-| `initialize()` | Method | Asynchronously compiles the vertex and fragment shaders, substitutes preprocessor directives, and creates the final `WebGLProgram`. |
-| `withDefines()` | Static Method | Prepends `#define` directives to a GLSL source string immediately following the `#version` line. |
-| `initBuffers()` | Method | Uploads vertex, normal, UV, tangent, bitangent, and index data from a [MeshData](/src/core/mesh.md) object into the appropriate WebGL buffers. |
-| `bindBuffers()` | Method | Configures the vertex attribute pointers for all associated buffers (position, normal, UV, etc.) against the active shader program. |
-| `bindSkinAttributes()` | Method | Configures the vertex attribute pointers specifically for skinning data (joints and weights) if the mesh is a [SkinnedMeshData](/src/core/model/model-data.md). |
-| `use()` | Method | Activates the shader program on the current WebGL context. |
-| `loadDataIntoShader()` | Method | Binds material data (specifically color) from the associated [ColorMaterial](/src/materials/color-material.md) to the shader uniforms. |
-| `setMat4()` | Method | Sets a uniform matrix4fv in the shader program. |
-| `setMat3()` | Method | Sets a uniform matrix3fv in the shader program. |
-| `setVec4()` | Method | Sets a uniform vec4fv in the shader program. |
-| `setVec3()` | Method | Sets a uniform vec3fv in the shader program. |
-| `setVec2()` | Method | Sets a uniform vec2fv in the shader program. |
-| `setFloat()` | Method | Sets a uniform float1f in the shader program. |
-| `setInt()` | Method | Sets a uniform integer1i in the shader program. |
-| `setTexture()` | Method | Binds a specific [Texture](/src/textures/texture.md) to a texture unit and sets the corresponding uniform sampler. |
-| `setBuffer()` | Method | Uploads raw vertex data (vec3 array) to a specified `WebGLBuffer` bound to `ARRAY_BUFFER`. |
-| `setIndices()` | Method | Uploads index data to the element array buffer. |
-| `recompile()` | Method | Resets the initialized state and calls `initialize()` to recompile the shaders. |
-| `destroy()` | Method | Releases all associated WebGL resources (buffers and program). |
+| `WebGLBuffers` | Interface | Defines the structure for WebGL buffers associated with a mesh, including slots for position, normal, UV, and skinning data. |
+| `Shader` | Class | Manages the creation, compilation, and usage of WebGL shader programs. Inherits from [JsonSerializable](/src/core/json-serializable.md). |
+| `Shader.SHADER_FUNCTIONS` | Static Property | A map providing string keys to URLs for reusable shader function files used during preprocessing. |
+| `Shader.preFetchFunctionsGlsl()` | Static Method | Iterates through `SHADER_FUNCTIONS` and pre-fetches the associated GLSL source files using [Resources](/src/core/resources/resources.md). |
+| `Shader.instanciate()` | Static Method | Creates and returns a new `Shader` instance, requiring a `WebGL2RenderingContext` and a `ColorMaterial`. |
+| `shaderProgram` | Getter | Returns the compiled and linked `WebGLProgram` instance. |
+| `initialized` | Getter | Returns a boolean indicating if the shader has successfully completed initialization. |
+| `buffers` | Getter | Returns the `WebGLBuffers` structure containing the created GPU buffers. |
+| `defines` | Property | An array of strings used as preprocessor defines injected into the GLSL sources before compilation. |
+| `shareProgram` | Property | If true, attempts to reuse an existing shader program based on source and defines, preventing redundant compilation. |
+| `indexType` | Property | Specifies the type of index buffer (`UNSIGNED_SHORT` or `UNSIGNED_INT`) based on mesh vertex count. |
+| `constructor(gl, material, fragUri, vertexUri)` | Constructor | Initializes the shader instance with the rendering context, material, and source file URIs. |
+| `initialize()` | Method | Asynchronously loads, preprocesses, compiles, and links the vertex and fragment shaders. Returns true on success. |
+| `withDefines(source, defines)` | Static Method | Prepends `#define` directives immediately after the `#version` line in a GLSL source string. |
+| `initBuffers(gl, mesh)` | Method | Creates and populates all necessary WebGL buffers (position, normal, UV, indices, etc.) from a given [MeshData](/src/core/mesh.md) object. |
+| `bindBuffers()` | Method | Binds the stored WebGL buffers to the active shader program's vertex attribute locations. |
+| `bindSkinAttributes(program)` | Method | Specifically binds the joint and weight buffers for skinned meshes to the correct attribute locations. |
+| `use()` | Method | Activates the shader program on the WebGL context. |
+| `release()` | Method | Placeholder for resource cleanup. |
+| `loadDataIntoShader()` | Method | Sets uniforms on the shader based on the associated `ColorMaterial`, assuming the material is a `ColorMaterial`. |
+| `setMat4(name, value)` | Method | Sets a 4x4 matrix uniform. |
+| `setMat3(name, value)` | Method | Sets a 3x3 matrix uniform. |
+| `setVec4(name, vec)` | Method | Sets a 4-component vector uniform. |
+| `setVec3(name, vec)` | Method | Sets a 3-component vector uniform. |
+| `setVec2(name, vec)` | Method | Sets a 2-component vector uniform. |
+| `setFloat(name, num)` | Method | Sets a single float uniform. |
+| `setInt(name, num)` | Method | Sets an integer uniform. |
+| `setTexture(name, texture, textureIndex)` | Method | Binds a specific [Texture](/src/textures/texture.md) to a uniform sampler slot. |
+| `setBuffer(buffer, values)` | Method | Updates the data in an existing `ARRAY_BUFFER` with new vertex data. |
+| `setIndices(values)` | Method | Updates the data in the element array buffer (`ELEMENT_ARRAY_BUFFER`). |
+| `recompile()` | Method | Resets the initialized state and calls `initialize()` to rebuild the shader program. |
+| `destroy()` | Method | Deletes all associated WebGL buffers and the shader program from the GPU. |
 | `toJsonObject()` | Method | Serializes the shader instance state into a `JsonSerializedData` object. |
-| `fromJson()` | Method | Deserializes the shader instance state from a `JsonSerializedData` object. |
+| `fromJson(jsonObject)` | Method | Deserializes the shader instance state from a `JsonSerializedData` object. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The initialization process involves fetching source code strings via [Resources](/src/core/resources/resources.md), performing string replacements based on defined function keys, injecting preprocessor definitions (`#define`), and then compiling and linking the resulting GLSL strings into a `WebGLProgram`. Buffer setup involves iterating over mesh data and using `gl.bufferData` to transfer geometry data (positions, normals, indices, etc.) to the GPU. Uniform setting methods abstract the `gl.getUniformLocation` and subsequent `gl.uniform*` calls.
-- **Side Effects:** Mutates external state by interacting directly with the `WebGL2RenderingContext` (`gl`), creating and deleting GPU resources (`WebGLBuffer`, `WebGLProgram`), and potentially logging warnings/errors to the console.
-- **Error Handling:** Compilation errors are caught by checking `gl.getShaderParameter(shader, gl.COMPILE_STATUS)` and logging detailed information, returning `null` for the shader. Program linking errors are caught by checking `gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)` and logging a trace.
+- **Core Logic:** The initialization process involves fetching GLSL sources asynchronously, performing string replacements based on static function definitions (`SHADER_FUNCTIONS`), injecting preprocessor directives (`defines`), and then compiling and linking the shaders. Program sharing logic checks for identical source strings before compilation. Buffer initialization involves iterating over mesh data and using `gl.bufferData` to upload geometry data to GPU memory. Uniform setting methods abstract the `gl.getUniformLocation` and subsequent `gl.uniform*` calls.
+- **Side Effects:** Interacts heavily with the WebGL context (`gl`) by creating, binding, compiling, linking, and deleting shaders and buffers. It reads external resources asynchronously via [Resources](/src/core/resources/resources.md).
+- **Error Handling:** Compilation errors are caught by checking `gl.getShaderParameter(shader, gl.COMPILE_STATUS)`, logging detailed error information, and returning `null` if compilation fails. Program linking errors are caught by checking `gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)`, logging the info log, and returning `null` if linking fails.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

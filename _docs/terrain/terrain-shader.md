@@ -1,34 +1,43 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **TerrainShader** | [src/terrain/terrain-shader.ts](/src/terrain/terrain-shader.ts) |
+| TerrainShader | [src/terrain/terrain-shader.ts](/src/terrain/terrain-shader.ts) |
 
-This component implements the fragment shader logic for rendering a single terrain chunk. Its primary responsibility is to manage the rendering pipeline state, including binding material textures, chunk-specific splat textures, and configuring various shader uniforms based on the terrain's material properties and chunk data. It inherits from [LitShader](/src/shaders/lit-shader.md) to leverage base rendering functionality.
+This component implements the rendering logic for a single terrain chunk using a custom shader program. Its primary responsibility is to manage the complex rendering pipeline for terrain surfaces, incorporating features like material textures, splat maps, biome data, and optional cave geometry. It extends `LitShader` to handle the specific setup required for terrain rendering, including dynamic shader recompilation based on feature flags.
 
-This class acts as a specialized rendering component within the terrain system. It integrates the [TerrainMaterial](/src/terrain/terrain-material.md) to define visual properties and uses [TerrainChunkData](/src/terrain/terrain-data.md) to load chunk-specific data like splat maps. It manages the compilation and caching of WebGL programs based on material defines, ensuring efficient resource reuse across multiple chunks sharing the same material configuration.
+The `TerrainShader` acts as a specialized rendering unit within the engine's rendering system. It consumes data from `TerrainMaterial` and `TerrainChunkData` to configure its WebGL state, binding texture arrays and setting uniforms. It integrates with global quality settings via [EngineQuality](/src/core/render/engine-quality.ts) and manages its shader variants based on parameters like `triplanar` or the presence of caves.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `TerrainShader` | Class | Manages the terrain rendering pipeline, handling shader initialization, data loading, and resource cleanup for a terrain chunk. |
-| `TERRAIN_UNITS` | Object | Defines the texture unit indices used for terrain layers and splat maps. |
+| `TERRAIN_UNITS` | Object | Defines the texture unit indices for terrain layers: albedo, normal, splat0, splat1, and biome. |
+| `CaveShapeUniforms` | Interface | Defines the structure for uniform data related to cave shapes, including arrays for shape data, noise, and count. |
+| `TerrainShader` | Class | Manages the rendering state and shader program for a terrain chunk. It handles initialization, data loading, and destruction. |
+| `TerrainShader.detailDistance` | Static Property | Provides read/write access to the terrain detail distance, affecting rendering LOD. |
+| `TerrainShader.baseY` | Property | World height offset for the terrain's origin. |
+| `TerrainShader.caveDarkDepth` | Property | Defines the depth below ground where cave darkness begins. |
+| `TerrainShader.caveDarkness` | Property | Defines the darkness level within a cave. |
+| `TerrainShader.caveShapes` | Getter/Setter | Retrieves or sets the cave shape uniform data for the chunk. Triggers recompilation if the count changes. |
+| `TerrainShader.terrainMatrix` | Property | Holds the terrain's model matrix, used when rendering cave shapes. |
+| `caveLayers` | Function | Calculates the appropriate rock layer (wall) and dirt/gravel layer (floor) indices from a `TerrainMaterial` for cave rendering. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `initialize` method handles shader program compilation and caching, keyed by the material's `triplanar` setting. The `loadDataIntoShader` method uploads material uniforms (like tiling, height, and blend factors) and binds texture arrays (albedo, normal) and chunk-specific splat textures to the active shader program. The `updateSplat` method ensures that the chunk's splat data is uploaded to the associated WebGL textures only if the chunk's `splatVersion` has changed.
-- **Side Effects:** Mutates global state by interacting with the WebGL context (`this.gl`) to create, bind, and delete textures. It also manages a global `programs` Map to cache compiled `WebGLProgram` objects across different instances.
-- **Error Handling:** The `initialize` method returns a `Promise<boolean>`, resolving to `false` if the underlying `super.initialize()` fails to compile the shader program.
+- **Core Logic:** The `initialize` method is responsible for determining the correct shader variant based on configuration flags (`INSTANCED`, `TRIPLANAR`, `CAVE`, `CAVE_CUT`) and asynchronously compiling or retrieving the shared `WebGLProgram`. The `loadDataIntoShader` method systematically uploads material properties, texture bindings (albedo, normal, splats, biome), and chunk-specific data (cave shapes, biome maps) to the active shader program. Texture updates (`updateBiome`, `updateSplat`) are performed only when the underlying chunk data versions change.
+- **Side Effects:** The code heavily interacts with the WebGL context (`this.gl`), performing texture creation, binding, uniform setting, and program usage (`gl.useProgram`). It mutates the global `programs` Map, which stores compiled shader programs keyed by the context and define string.
+- **Error Handling:** The `initialize` method uses Promises to handle asynchronous compilation. If a program is not available, it returns `false` upon failure. The `recompile` method sets `_initialized` to false and calls `initialize` to trigger a state refresh.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
+- **Standard/External:** None.
 - **Internal:**
-    - [Camera](/src/entities/camera.md)
-    - [ShaderUniformsEnum](/src/enums/shader-uniforms.enum.md)
-    - [LitShader](/src/shaders/lit-shader.md)
-    - [Shader](/src/shaders/shader.md)
-    - [ShaderSources](/src/shaders/shader-sources.md)
-    - [TerrainChunkData](/src/terrain/terrain-data.md)
-    - [TerrainMaterial](/src/terrain/terrain-material.md)
+    - [../core/render/engine-quality](/src/core/render/engine-quality.ts)
+    - [../entities/camera](/src/entities/camera.ts)
+    - [../enums/shader-uniforms.enum](/src/enums/shader-uniforms.enum.ts)
+    - [../shaders/lit-shader](/src/shaders/lit-shader.ts)
+    - [../shaders/shader](/src/shaders/shader.ts)
+    - [../shaders/shader-sources](/src/shaders/shader-sources.ts)
+    - [./terrain-data](/src/terrain/terrain-data.ts)
+    - [./terrain-material](/src/terrain/terrain-material.ts)

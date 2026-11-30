@@ -1,16 +1,16 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| EntityType | [enums/entity-type.enum.ts](/enums/entity-type.enum.ts) |
+| **EntityType** | [enums/entity-type.enum.ts](/enums/entity-type.enum.ts) |
 
-This component defines the `EntityType` enumeration, which serves as a standardized, immutable set of identifiers for classifying different types of entities within the engine's simulation or scene graph. The use of numerical values is critical for efficient serialization, allowing the engine to persist and reconstruct entity types reliably across sessions.
+This component defines a strongly-typed enumeration, `EntityType`, which serves as a canonical registry for classifying all distinct types of entities within the engine's runtime environment. Its primary responsibility is to provide a fixed, predictable set of identifiers used throughout the system for serialization, deserialization, and runtime identification of objects.
 
-This enumeration functions as a core data model component, providing a canonical vocabulary for entity classification. It is referenced by other systems, such as entity managers or rendering pipelines, to determine how an entity should be processed, rendered, or interacted with, linking directly to the overall scene structure managed by components like [SCENE](/enums/entity-type.enum.ts).
+This enumeration functions as a core data model component, central to the engine's entity management system. It dictates the fundamental nature of objects, such as distinguishing between a static geometry element, a directional light source, or the primary camera view. Its values are referenced by other systems, such as the [Scene](/enums/entity-type.enum.ts) manager, to correctly interpret and process entity data.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| EntityType | Enum | Defines distinct types for entities such as `STATIC`, `LIGHT_AMBIENT`, `CAMERA`, and `SCENE`. |
+| `EntityType` | Enum | Defines discrete, named constants representing various entity types within the engine. |
 
 ## 3. Implementation Details & Side Effects
 Structural definitions only; no complex logic or side effects.

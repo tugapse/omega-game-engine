@@ -1,37 +1,37 @@
 {
   "component": {
-    "name": "ResourceLoader",
+    "name": "resource-loader",
     "source_path": "/core/resources/resource-loader.ts",
     "doc_path": "/core/resources/resource-loader.json",
-    "type": "interface"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the contract and implementation for loading various external assets like text, images, and binary data within the application. The ResourceLoader interface abstracts resource retrieval, allowing the core engine to remain decoupled from specific fetching mechanisms. DefaultResourceLoader implements this contract using browser APIs like fetch and Image, relying on an injected UriResolver to resolve resource URIs into concrete URLs."
+    "semantic_summary": "This module defines the interfaces and default implementation for loading various types of engine resources, such as text files (shaders, meshes) and images (textures). It abstracts the fetching mechanism via the ResourceLoader interface, allowing hosts to customize network behavior. The DefaultResourceLoader uses the standard fetch API and an optional URI resolver to handle loading operations asynchronously."
   },
   "graph_nodes": [
     {
       "id": "/core/resources/resource-loader.ts#LoadedImage",
       "label": "Type",
       "name": "LoadedImage",
-      "signature": "type LoadedImage = (HTMLImageElement | ImageBitmap) & { width: number; height: number }"
+      "signature": "({ width: number; height: number })"
     },
     {
       "id": "/core/resources/resource-loader.ts#ResourceLoader",
       "label": "Interface",
       "name": "ResourceLoader",
-      "signature": "interface ResourceLoader { loadText(uri: string): Promise<string>; loadImage(uri: string): Promise<LoadedImage>; loadBinary?(uri: string): Promise<ArrayBuffer>; }"
+      "signature": "loadText(uri: string): Promise<string>; loadImage(uri: string): Promise<LoadedImage>; loadBinary?(uri: string): Promise<ArrayBuffer>;"
     },
     {
       "id": "/core/resources/resource-loader.ts#UriResolver",
       "label": "Type",
       "name": "UriResolver",
-      "signature": "type UriResolver = (uri: string) => string | Promise<string>"
+      "signature": "(uri: string) => string | Promise<string>"
     },
     {
       "id": "/core/resources/resource-loader.ts#DefaultResourceLoader",
       "label": "Class",
       "name": "DefaultResourceLoader",
-      "signature": "class DefaultResourceLoader implements ResourceLoader"
+      "signature": "constructor(private readonly resolve: (uri: string) => Promise<string>)"
     },
     {
       "id": "/core/resources/resource-loader.ts#DefaultResourceLoader.loadText",
@@ -55,20 +55,36 @@
   "graph_edges": [
     {
       "source": "/core/resources/resource-loader.ts",
-      "target": "/core/resources/resource-loader.ts",
-      "relation": "implements"
+      "target": "/core/resources/resource-loader.ts#LoadedImage",
+      "relation": "defines"
     },
     {
       "source": "/core/resources/resource-loader.ts",
-      "target": "/core/resources/resource-loader.ts",
-      "relation": "uses"
+      "target": "/core/resources/resource-loader.ts#ResourceLoader",
+      "relation": "defines"
+    },
+    {
+      "source": "/core/resources/resource-loader.ts",
+      "target": "/core/resources/resource-loader.ts#UriResolver",
+      "relation": "defines"
+    },
+    {
+      "source": "/core/resources/resource-loader.ts",
+      "target": "/core/resources/resource-loader.ts#DefaultResourceLoader",
+      "relation": "implements"
+    },
+    {
+      "source": "/core/resources/resource-loader.ts#DefaultResourceLoader",
+      "target": "/core/resources/resource-loader.ts#ResourceLoader",
+      "relation": "implements"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
       "fetch",
-      "Image"
+      "Image",
+      "Error"
     ],
     "has_side_effects": true
   }

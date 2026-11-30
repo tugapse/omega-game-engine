@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **index** | [parsers/fbx/index.ts](/parsers/fbx/index.ts) |
 
-This component serves as the primary entry point and aggregation layer for FBX file parsing functionality within the system. Its main responsibility is to expose the core FBX reading and parsing capabilities by re-exporting specific modules from its subdirectories.
+This component serves as the primary entry point and aggregation layer for all FBX parsing functionalities within the system. Its main responsibility is to consolidate and expose the necessary interfaces for reading and parsing FBX data structures by re-exporting specific modules.
 
-Architecturally, this file acts as a facade or barrel file within the parsers subsystem. It aggregates functionality from specific implementation modules, namely [fbx-reader](/parsers/fbx/fbx-reader.md) and [fbx-parser](/parsers/fbx/fbx-parser.md), allowing consumers to import the entire FBX parsing suite from a single, unified location.
+It functions as a facade within the data ingestion and parsing service layer. By exporting from [fbx-reader](/parsers/fbx/fbx-reader.md) and [fbx-parser](/parsers/fbx/fbx-parser.md), it allows consumers to access the complete suite of FBX handling capabilities without needing to know the internal structure of the sub-modules.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.

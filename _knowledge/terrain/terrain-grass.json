@@ -1,0 +1,235 @@
+{
+  "component": {
+    "name": "terrain-grass",
+    "source_path": "/terrain/terrain-grass.ts",
+    "doc_path": "/terrain/terrain-grass.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages the procedural generation and rendering of grass tufts across terrain tiles. It defines structures for grass tuft options, presets, and overall grass configuration. Key functions like grassTuft generate mesh data for individual tufts, while grassTile handles the placement and packing of these tufts within a tile based on terrain coverage and density. The TerrainGrassBehaviour class orchestrates the dynamic loading, rendering, and culling of these grass tiles around the camera, adapting to terrain quality settings."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-grass.ts#GrassTuftOptions",
+      "label": "Interface",
+      "name": "GrassTuftOptions",
+      "signature": "interface GrassTuftOptions"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#DEFAULT_TUFT",
+      "label": "Variable",
+      "name": "DEFAULT_TUFT",
+      "signature": "const DEFAULT_TUFT: Required<GrassTuftOptions>"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#grassTuft",
+      "label": "Function",
+      "name": "grassTuft",
+      "signature": "grassTuft(options: GrassTuftOptions | number = {}, segmentsArg?: number, seedArg?: number): MeshData"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#GrassKind",
+      "label": "Interface",
+      "name": "GrassKind",
+      "signature": "interface GrassKind"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#GRASS_PRESETS",
+      "label": "Variable",
+      "name": "GRASS_PRESETS",
+      "signature": "export const GRASS_PRESETS: GrassKind[]"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#GrassOptions",
+      "label": "Interface",
+      "name": "GrassOptions",
+      "signature": "interface GrassOptions"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#DEFAULT_GRASS",
+      "label": "Variable",
+      "name": "DEFAULT_GRASS",
+      "signature": "export const DEFAULT_GRASS: GrassOptions"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#GrassCover",
+      "label": "Type",
+      "name": "GrassCover",
+      "signature": "type GrassCover = (x: number, z: number, out: Float32Array) => Float32Array"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#grassTile",
+      "label": "Function",
+      "name": "grassTile",
+      "signature": "grassTile(grid: TerrainGrid, tx: number, tz: number, size: number, cover: GrassCover, options: Partial<GrassOptions> = {}): { data: Float32Array; count: number }"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#grassFalloff",
+      "label": "Function",
+      "name": "grassFalloff",
+      "signature": "grassFalloff(distance: number, radius: number, far = 0.15): number"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#splitGrass",
+      "label": "Function",
+      "name": "splitGrass",
+      "signature": "splitGrass(data: Float32Array, count: number, kinds: { weight: number; height: number; width: number }[], seed = 1, patches = 0.7): { data: Float32Array; count: number }[]"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#GrassTile",
+      "label": "Interface",
+      "name": "GrassTile",
+      "signature": "interface GrassTile"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#DrawnKind",
+      "label": "Interface",
+      "name": "DrawnKind",
+      "signature": "interface DrawnKind"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour",
+      "label": "Class",
+      "name": "TerrainGrassBehaviour",
+      "signature": "class TerrainGrassBehaviour extends EntityBehaviour"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.instanciate",
+      "label": "Method",
+      "name": "instanciate",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): TerrainGrassBehaviour"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "override toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.update",
+      "label": "Method",
+      "name": "update",
+      "signature": "override update(elapsed: number): void"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.refresh",
+      "label": "Method",
+      "name": "refresh",
+      "signature": "refresh(): void"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "override destroy(): void"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.resolveKinds",
+      "label": "Method",
+      "name": "resolveKinds",
+      "signature": "private resolveKinds(): void"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.make",
+      "label": "Method",
+      "name": "make",
+      "signature": "private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density = this.density): GrassTile"
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.drop",
+      "label": "Method",
+      "name": "drop",
+      "signature": "private drop(t: GrassTile): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../interfaces/json-serialized-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../behaviours/entity-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../core/color.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../core/mesh.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../core/render/instancing.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../core/render/engine-quality.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../entities/camera.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../entities/entity.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../materials/lit-material.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/../shaders/lit-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/terrain/terrain-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/terrain/terrain-biomes.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/terrain/terrain-noise.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

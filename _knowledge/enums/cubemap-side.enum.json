@@ -3,53 +3,53 @@
     "name": "CubeMapSide",
     "source_path": "/enums/cubemap-side.enum.ts",
     "doc_path": "/enums/cubemap-side.enum.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the `CubeMapSide` enumeration, which serves as a strongly-typed constant set for referencing the six distinct faces of a cube map texture. It maps specific integer values (0 through 5) to directional identifiers such as RIGHT, LEFT, TOP, BOTTOM, FRONT, and BACK. Its primary role is to standardize face indexing when interacting with rendering APIs like WebGL, ensuring consistent texture sampling and generation across the pipeline."
+    "semantic_summary": "This component defines the CubeMapSide enumeration, which maps symbolic names to integer values representing the six faces of a cube map texture. It strictly adheres to the ordering conventions used by WebGL for texture face constants. The enum provides constants for RIGHT, LEFT, TOP, BOTTOM, FRONT, and BACK faces, facilitating texture sampling and rendering operations related to cubemaps."
   },
   "graph_nodes": [
     {
       "id": "/enums/cubemap-side.enum.ts#CubeMapSide",
-      "label": "Enum",
+      "label": "Type",
       "name": "CubeMapSide",
-      "signature": ""
+      "signature": "enum"
     },
     {
       "id": "/enums/cubemap-side.enum.ts#RIGHT",
-      "label": "Variable",
+      "label": "Type",
       "name": "RIGHT",
-      "signature": ""
+      "signature": "0"
     },
     {
       "id": "/enums/cubemap-side.enum.ts#LEFT",
-      "label": "Variable",
+      "label": "Type",
       "name": "LEFT",
-      "signature": ""
+      "signature": "1"
     },
     {
       "id": "/enums/cubemap-side.enum.ts#TOP",
-      "label": "Variable",
+      "label": "Type",
       "name": "TOP",
-      "signature": ""
+      "signature": "2"
     },
     {
       "id": "/enums/cubemap-side.enum.ts#BOTTOM",
-      "label": "Variable",
+      "label": "Type",
       "name": "BOTTOM",
-      "signature": ""
+      "signature": "3"
     },
     {
       "id": "/enums/cubemap-side.enum.ts#FRONT",
-      "label": "Variable",
+      "label": "Type",
       "name": "FRONT",
-      "signature": ""
+      "signature": "4"
     },
     {
       "id": "/enums/cubemap-side.enum.ts#BACK",
-      "label": "Variable",
+      "label": "Type",
       "name": "BACK",
-      "signature": ""
+      "signature": "5"
     }
   ],
   "graph_edges": [],

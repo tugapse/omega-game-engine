@@ -3,19 +3,19 @@
 | :--- | :--- |
 | **SkyboxPrimitive** | [primitives/skybox-primitive.ts](/primitives/skybox-primitive.ts) |
 
-This component defines `SkyboxPrimitive`, a specialized class that inherits from `CubePrimitive`. Its primary responsibility is to represent a cube geometry specifically configured for rendering a skybox. This specialization often implies specific rendering pipeline adjustments, such as disabling backface culling to ensure the skybox is visible from all angles.
+This component provides a specialized implementation of a cube primitive designed specifically for rendering skyboxes. It inherits from the base `CubePrimitive` but is intended for use cases where specific rendering states, such as culling the interior faces, are required for a skybox representation.
 
-Architecturally, `SkyboxPrimitive` functions as a concrete implementation of a geometric primitive within the rendering subsystem. It extends the base geometry definition provided by [CubePrimitive](/primitives/cube-primitive.md), allowing the engine to treat it as a standard cube while enforcing skybox-specific rendering constraints.
+Architecturally, `SkyboxPrimitive` functions as a specialized geometric primitive within the rendering pipeline. It extends the core geometry definition provided by [CubePrimitive](/primitives/cube-primitive.md), allowing the application to utilize a dedicated, context-aware representation for environment mapping or skybox geometry.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `SkyboxPrimitive` | Class | Represents a cube primitive optimized for skybox rendering. |
-| `SkyboxPrimitive.instanciate` | Static Method | Creates a new `SkyboxPrimitive` instance, optionally accepting initial geometry data. |
+| `SkyboxPrimitive` | Class | Represents a cube primitive specifically used for a skybox. |
+| `SkyboxPrimitive.instanciate()` | Static Method | Creates a new `SkyboxPrimitive` instance, optionally accepting initial vertex, normal, UV, and index data. |
 | `SkyboxPrimitive` | Constructor | Creates an instance of `SkyboxPrimitive`, defaulting the cube size to 2.0. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class extends `CubePrimitive` and overrides the static `instanciate` method. The constructor accepts an optional `size` parameter, which is passed up to the parent `super(size)` constructor, setting the dimensions of the underlying cube geometry.
+- **Core Logic:** The class extends `CubePrimitive` and overrides the static `instanciate` method to return a new instance of `SkyboxPrimitive`. The constructor accepts an optional `size` parameter, which is passed up to the parent `CubePrimitive` constructor.
 - **Side Effects:** None.
 - **Error Handling:** None.
 

@@ -1,18 +1,17 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **RenderContext** | [core/render/render-pass.interface.ts](/core/render/render-pass.interface.ts) |
-| **IRenderPass** | [core/render/render-pass.interface.ts](/core/render/render-pass.interface.ts) |
+| **IRenderPass & RenderContext** | [core/render/render-pass.interface.ts](/core/render/render-pass.interface.ts) |
 
-This component defines the contracts necessary for implementing rendering stages within the application. The `IRenderPass` interface establishes a standardized lifecycle for any rendering operation, requiring methods for initialization, execution, cleanup, and viewport resizing. The `RenderContext` interface provides the necessary runtime data—including the WebGL context, frame data, and target/source render targets—that a specific pass needs to perform its drawing operations.
+This component defines the essential contracts for rendering operations within the engine. It establishes the `IRenderPass` interface, which dictates the lifecycle methods (`initialize`, `execute`, `cleanup`, `resize`, `setGl`) that any rendering stage must implement. It also defines `RenderContext`, a structure that packages all necessary resources—such as the `WebGL2RenderingContext`, current `FrameData`, and rendering targets—that a specific pass needs during execution.
 
-This file serves as a core architectural contract within the rendering subsystem. It dictates how individual rendering passes interact with the engine's state, ensuring that scene traversal, drawing, and post-processing steps can be managed uniformly, whether they are part of the main rendering loop or specialized effects.
+This interface serves as a core architectural blueprint for the rendering pipeline. It decouples the logic of individual rendering passes from the pipeline management system, allowing different rendering stages (e.g., shadow mapping, G-buffer generation, post-processing) to interact with the engine state via standardized methods. It is fundamental to the rendering service layer.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `RenderContext` | Interface | Holds the necessary resources for a rendering pass during execution, including the WebGL context, frame data, and render targets. |
-| `IRenderPass` | Interface | Defines the contract for a rendering pass, requiring methods for setup, execution against a scene, cleanup, and handling of viewport changes. |
+| `RenderContext` | Interface | Provides the necessary environment data for a rendering pass to execute, including the WebGL context, frame data, and rendering targets. |
+| `IRenderPass` | Interface | Defines the contract for any rendering pass, requiring methods for setup, execution, cleanup, and handling viewport changes. |
 
 ## 3. Implementation Details & Side Effects
 Structural definitions only; no complex logic or side effects.

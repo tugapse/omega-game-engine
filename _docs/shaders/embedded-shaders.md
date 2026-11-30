@@ -1,20 +1,20 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **EMBEDDED_SHADERS** | [src/shaders/embedded-shaders.ts](/src/shaders/embedded-shaders.ts) |
+| EMBEDDED_SHADERS | [src/shaders/embedded-shaders.ts](/src/shaders/embedded-shaders.ts) |
 
-This component serves as a static registry for GLSL source code strings, keyed by their corresponding ShaderSources URI. Its primary responsibility is to bundle essential, pre-compiled shader programs directly into the application bundle, making them immediately available for rendering pipelines without requiring runtime file loading.
+This component serves as a static registry containing pre-compiled GLSL shader source code strings. It maps specific ShaderSources URIs to their corresponding shader code blocks, allowing the engine to load and use these shaders directly without needing to read external files at runtime.
 
-It functions as a data provider within the rendering subsystem. Instead of relying on the file system to load shaders at runtime, this map provides a deterministic, embedded source of truth for various rendering effects, such as terrain rendering, post-processing, and skybox generation, which are referenced by other shader logic like [assets/shaders/frag/default-lit.frag](/assets/shaders/frag/default-lit.frag).
+It functions as a critical asset bundle for the rendering pipeline, providing the raw shader programs necessary for various rendering passes, such as entity picking, terrain rendering, skybox generation, and post-processing effects. It integrates these shaders into the core engine logic, which relies on these embedded definitions to execute rendering commands.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `EMBEDDED_SHADERS` | Object | A constant map where keys are ShaderSources URIs (strings) and values are the corresponding GLSL source code (strings). |
+| EMBEDDED_SHADERS | Object | A read-only map where keys are ShaderSources URIs (strings) and values are the corresponding GLSL source code (strings). |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component is a simple constant data structure initialized with hardcoded string literals containing GLSL source code. The structure maps a URI string to its shader content string.
-- **Side Effects:** None.
+- **Core Logic:** The component is a simple exported constant object (`EMBEDDED_SHADERS`) that holds key-value pairs mapping shader URIs to their GLSL source code. The content of these strings defines the actual shader logic (e.g., lighting, fog, distortion).
+- **Side Effects:** None. It is a static data structure.
 - **Error Handling:** None.
 
 ## 4. Dependencies & Configuration

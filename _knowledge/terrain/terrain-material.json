@@ -6,20 +6,21 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "TerrainMaterial is the core rendering configuration service for terrain chunks, extending LitMaterial to manage visual properties. It centralizes terrain appearance by handling the blending of multiple terrain layers and managing texture arrays for WebGL rendering. It controls state via 'version' and 'textureVersion', ensuring efficient caching of packed shader uniforms and GPU resources. It integrates texture loading from URIs asynchronously and manages resource lifecycle for texture arrays."
+    "semantic_summary": "TerrainMaterial extends LitMaterial to define the visual properties and rendering logic for terrain chunks. It manages terrain layers, blending parameters like heightBlend and macroVariation, and handles texture generation via TextureArray for WebGL contexts. It caches ground textures to prevent redundant creation and manages shader uniforms by packing layer rules based on the terrain's current state and versioning.",
+    "domain_responsibilities": "Terrain rendering, material definition, texture caching, shader uniform preparation."
   },
   "graph_nodes": [
-    {
-      "id": "/terrain/terrain-material.ts#cachedGroundTexture",
-      "label": "Function",
-      "name": "cachedGroundTexture",
-      "signature": "cachedGroundTexture(kind: TerrainLayer['ground'], size: number): GroundTexture"
-    },
     {
       "id": "/terrain/terrain-material.ts#TerrainMaterial",
       "label": "Class",
       "name": "TerrainMaterial",
       "signature": "class TerrainMaterial extends LitMaterial"
+    },
+    {
+      "id": "/terrain/terrain-material.ts#cachedGroundTexture",
+      "label": "Function",
+      "name": "cachedGroundTexture",
+      "signature": "cachedGroundTexture(kind: TerrainLayer['ground'], size: number): GroundTexture"
     },
     {
       "id": "/terrain/terrain-material.ts#changed",
@@ -40,6 +41,18 @@
       "signature": "textures(gl: WebGL2RenderingContext): { albedo: TextureArray; normal: TextureArray }"
     },
     {
+      "id": "/terrain/terrain-material.ts#toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/terrain/terrain-material.ts#fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "fromJson(jsonObject: JsonSerializedData): Promise<void>"
+    },
+    {
       "id": "/terrain/terrain-material.ts#loadInto",
       "label": "Function",
       "name": "loadInto",
@@ -49,22 +62,27 @@
   "graph_edges": [
     {
       "source": "/terrain/terrain-material.ts",
-      "target": "/src/interfaces/json-serialized-data.ts",
+      "target": "/terrain/interfaces/json-serialized-data.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-material.ts",
-      "target": "/src/materials/lit-material.md",
+      "target": "/terrain/materials/lit-material.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-material.ts",
-      "target": "/src/textures/texture-array.md",
+      "target": "/terrain/textures/texture-array.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-material.ts",
-      "target": "/terrain/terrain-rules.md",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-material.ts",
+      "target": "/terrain/terrain-rules.ts",
       "relation": "imports"
     },
     {
@@ -76,9 +94,9 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "WebGL2RenderingContext",
       "Image",
-      "canvas",
-      "WebGL2RenderingContext"
+      "document"
     ],
     "has_side_effects": true
   }

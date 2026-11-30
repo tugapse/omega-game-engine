@@ -6,26 +6,26 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "UnlitMaterial is a specialized class inheriting from ColorMaterial, designed for rendering surfaces without complex lighting calculations. It manages visual properties using a base color and an optional main texture, controlling texture mapping via uvScale and uvOffset. The component provides serialization methods to persist its state to JsonSerializedData and includes a destroy method to clean up associated GPU resources."
+    "semantic_summary": "UnlitMaterial extends ColorMaterial to represent a simple rendering material that relies on a base color and an optional main texture. It manages texture properties like UV scaling and offsetting, providing methods for serialization and deserialization of its state. The class ensures proper resource cleanup by calling destroy on its associated texture upon disposal."
   },
   "graph_nodes": [
     {
       "id": "/materials/unlit-material.ts#UnlitMaterial",
       "label": "Class",
       "name": "UnlitMaterial",
-      "signature": "class UnlitMaterial extends ColorMaterial"
+      "signature": ""
     },
     {
       "id": "/materials/unlit-material.ts#uvScale",
       "label": "Variable",
       "name": "uvScale",
-      "signature": "public uvScale: Vector2 = new Vector2(1, 1)"
+      "signature": "public uvScale: Vector2"
     },
     {
       "id": "/materials/unlit-material.ts#uvOffset",
       "label": "Variable",
       "name": "uvOffset",
-      "signature": "public uvOffset: Vector2 = new Vector2(0,0)"
+      "signature": "public uvOffset: Vector2"
     },
     {
       "id": "/materials/unlit-material.ts#mainTex",
@@ -61,17 +61,17 @@
   "graph_edges": [
     {
       "source": "/materials/unlit-material.ts",
-      "target": "/materials/color-material.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/materials/unlit-material.ts",
       "target": "/core/resources/resources.ts",
       "relation": "imports"
     },
     {
       "source": "/materials/unlit-material.ts",
-      "target": "/core/vector2.ts",
+      "target": "/gl-matrix",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/unlit-material.ts",
+      "target": "/core/index.ts",
       "relation": "imports"
     },
     {
@@ -87,7 +87,7 @@
     {
       "source": "/materials/unlit-material.ts",
       "target": "/materials/color-material.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     }
   ],
   "metadata": {

@@ -1,28 +1,28 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| TerrainVegetationBehaviour | [src/terrain/terrain-vegetation.ts](/src/terrain/terrain-vegetation.ts) |
+| **TerrainVegetation** | [src/terrain/terrain-vegetation.ts](/src/terrain/terrain-vegetation.ts) |
 
-This component is responsible for managing the scattering, rendering, and spatial interaction of vegetation (trees, plants) across the terrain chunks. It utilizes a scattering algorithm to place various `VegetationSpecies` instances based on terrain properties like height and density, and then aggregates these placements into optimized, instanced meshes for rendering.
+This component is responsible for managing the procedural scattering and rendering of vegetation (trees, plants) across the terrain chunks. It determines where different species should grow based on terrain properties, manages the placement data for each instance, and handles the rendering setup using instanced meshes for performance.
 
-It functions as a specialized `EntityBehaviour` attached to the terrain entity, acting as a service layer that translates abstract terrain data (heights, painting) into concrete, visible 3D objects. It integrates closely with [TerrainBehaviour](/src/terrain/terrain-behaviour.ts) to access grid data and manages the lifecycle of the rendered plant entities, including shadow updates and spatial collision checks via `pushOut`.
+It functions as a specialized service layer within the terrain system, extending [EntityBehaviour](/src/behaviours/entity-behaviour.ts). It relies heavily on [TerrainBehaviour](/src/terrain/terrain-behaviour.ts) to access terrain data, and it utilizes scattering logic defined in [terrain-scatter.ts](/src/terrain/terrain-scatter.ts) to populate its chunk data structures.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `VegetationPart` | Interface | Defines the mesh data and associated materials for a single part of a plant (e.g., trunk, crown). |
-| `VegetationSpecies` | Interface | Extends `ScatterSpecies` and defines a specific type of plant, including its physical dimensions and constituent `VegetationPart`s. |
-| `MeshPlacement` | Interface | Describes the transformation (position, scale, rotation) applied to a single instance of a mesh. |
-| `mergePlaced` | Function | Combines multiple `MeshPlacement` instances of a single `MeshData` into one consolidated `MeshData`, correctly calculating normals based on scaling and rotation. |
-| `treeParts` | Function | Generates the specific `MeshData` for the trunk and crown of a tree, supporting 'pine' or 'broadleaf' variants. |
-| `plainMaterial` | Function | Creates a basic `LitMaterial` with specified color, specular strength, and roughness. |
-| `defaultTrees` | Function | Returns a default array of `VegetationSpecies` instances, defining common plant types like 'Pinheiro' and 'Folhosa'. |
-| `TerrainVegetationBehaviour` | Class | Manages the scattering and rendering of vegetation across the terrain. It handles chunk updates, shadow toggling, and spatial collision checks. |
+| `VegetationPart` | Interface | Defines the mesh data and associated materials for a single part of a plant (e.g., trunk or crown). |
+| `VegetationSpecies` | Interface | Extends [ScatterSpecies](/src/terrain/terrain-scatter.ts), defining a specific plant type including its height, radius, and constituent parts. |
+| `MeshPlacement` | Interface | Describes the transformation (position, scale, rotation) of a single mesh instance. |
+| `mergePlaced` | Function | Takes a base mesh part and an array of placements, merging them into a single, scaled, and transformed `MeshData`. |
+| `treeParts` | Function | Constructs the mesh data for a tree trunk and crown, supporting 'pine' or 'broadleaf' variants. |
+| `plainMaterial` | Function | Creates a basic [LitMaterial](/src/materials/lit-material.ts) with specified color properties. |
+| `defaultTrees` | Function | Generates a default array of [VegetationSpecies](/src/terrain/terrain-vegetation.ts) representing pine and broadleaf types for a given terrain layer. |
+| `TerrainVegetationBehaviour` | Class | The main entity behaviour responsible for scattering, updating, and rendering vegetation across the terrain chunks. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `refresh` method iterates over all terrain chunks, generating a unique key based on terrain state (`heightVersion`, `splatVersion`) and configuration (`speciesVersion`). If the key changes or the chunk hasn't been processed within the `perFrame` limit, the chunk is rebuilt. This involves calling `scatter` to generate `ScatterItem`s, grouping these items by mesh/material combination, and then using `InstancedMeshRendererBehaviour` to create and manage the actual `SceneEntity` instances for that chunk. The `pushOut` method implements local collision detection against plant trunks within a specified radius.
-- **Side Effects:** Mutates the global state by adding and removing `SceneEntity` instances from the parent scene via `this.parent?.scene?.addEntity(e)` and `this.drop(e)`. It also mutates the internal state of `this.chunks` map.
-- **Error Handling:** The `refresh` method includes checks (`if (!terrain || !scene) return;`) to gracefully handle cases where the necessary parent entities are not available.
+- **Core Logic:** The `TerrainVegetationBehaviour` maintains a map of chunks (`chunks`) storing the scattered items and resulting entities. The `refresh` method iterates over all terrain chunks, checks if the chunk's state (height, splat, etc.) or the vegetation configuration (`speciesVersion`) has changed, and if so, calls the `scatter` function from [terrain-scatter.ts](/src/terrain/terrain-scatter.ts). It then builds optimized, instanced meshes for all found plant parts using `buildMeshes`. The `pushOut` method implements collision detection against plant trunks within a specified radius.
+- **Side Effects:** Mutates the scene by adding and removing `SceneEntity` instances (specifically, instanced renderers) to the parent's scene. It modifies the state of the `TerrainVegetationBehaviour` instance (e.g., `chunks`, `speciesVersion`).
+- **Error Handling:** The `refresh` method includes checks to prevent building during strokes if `holdDuringStrokes` is true and the terrain history is open. The `pushOut` method handles division by zero when calculating distance (`Math.hypot(ox, oz) || 1`).
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -31,18 +31,23 @@ No environment variables or external configurations required.
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix` (for `vec2`, `vec3`).
 - **Internal:**
-    - [../interfaces/json-serialized-data](/src/terrain/interfaces/json-serialized-data.ts)
-    - [../behaviours/entity-behaviour](/src/terrain/behaviours/entity-behaviour.ts)
-    - [../behaviours/renderer/instanced-mesh-renderer-behaviour](/src/terrain/behaviours/renderer/instanced-mesh-renderer-behaviour.ts)
-    - [../core/render/instancing](/src/terrain/core/render/instancing.ts)
-    - [../core/render/engine-quality](/src/terrain/core/render/engine-quality.ts)
-    - [../core/color](/src/terrain/core/color.ts)
-    - [../core/mesh](/src/terrain/core/mesh.ts)
-    - [../entities/entity](/src/terrain/entities/entity.ts)
-    - [../materials/lit-material](/src/terrain/materials/lit-material.ts)
-    - [../primitives/lathe-primitive](/src/terrain/primitives/lathe-primitive.ts)
-    - [../primitives/sphere-primitive](/src/terrain/primitives/sphere-primitive.ts)
-    - [../shaders/lit-shader](/src/terrain/shaders/lit-shader.ts)
-    - [./terrain-behaviour](/src/terrain/terrain-behaviour.ts)
-    - [./terrain-data](/src/terrain/terrain-data.ts)
-    - [./terrain-scatter](/src/terrain/terrain-scatter.ts)
+    - [JsonSerializedData](/src/interfaces/json-serialized-data.ts)
+    - [EntityBehaviour](/src/behaviours/entity-behaviour.ts)
+    - [InstancedMeshRendererBehaviour](/src/behaviours/renderer/instanced-mesh-renderer-behaviour.ts)
+    - [packInstance](/src/core/render/instancing.ts)
+    - [EngineQuality](/src/core/render/engine-quality.ts)
+    - [Color](/src/core/color.ts)
+    - [Mesh](/src/core/mesh.ts)
+    - [SceneEntity](/src/entities/entity.ts)
+    - [LitMaterial](/src/materials/lit-material.ts)
+    - [LathePrimitive](/src/primitives/lathe-primitive.ts)
+    - [SpherePrimitive](/src/primitives/sphere-primitive.ts)
+    - [LitShader](/src/shaders/lit-shader.ts)
+    - [TerrainBehaviour](/src/terrain/terrain-behaviour.ts)
+    - [biomeCover](/src/terrain/terrain-biomes.ts)
+    - [TerrainGrid](/src/terrain/terrain-data.ts)
+    - [DEFAULT_SCATTER](/src/terrain/terrain-scatter.ts)
+    - [scatter](/src/terrain/terrain-scatter.ts)
+    - [ScatterItem](/src/terrain/terrain-scatter.ts)
+    - [ScatterOptions](/src/terrain/terrain-scatter.ts)
+    - [ScatterSpecies](/src/terrain/terrain-scatter.ts)

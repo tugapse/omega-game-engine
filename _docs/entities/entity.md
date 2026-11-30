@@ -3,28 +3,29 @@
 | :--- | :--- |
 | **SceneEntity** | [src/entities/entity.ts](/src/entities/entity.ts) |
 
-This component defines `SceneEntity`, the fundamental base class for all objects existing within the engine's scene graph. Its primary responsibility is to encapsulate an entity's core properties—such as its name, transform, active state, and rendering visibility—and to manage the lifecycle of attached behaviors. It provides mechanisms for initialization, updating, drawing, and destruction, ensuring entities behave predictably within the simulation loop.
+This component defines `SceneEntity`, the fundamental base class for all objects existing within the engine's scene graph. Its primary responsibility is to encapsulate an entity's core properties—such as its name, unique identifier, and spatial representation via a `Transform`—and to manage a collection of attached behaviors that dictate its runtime logic. It serves as the central container for entity state and behavior execution.
 
-Architecturally, `SceneEntity` serves as a core data model component within the engine's scene management system. It inherits from [JsonSerializable](/core/json-serializable.md) to facilitate persistence, allowing entities to be serialized to and deserialized from JSON data. It integrates with [Transform](/core/transform.md) for spatial representation and manages collections of [EntityBehaviour](/behaviours/entity-behaviour.md) instances, effectively acting as the container for entity logic.
+Architecturally, `SceneEntity` acts as a core data model element within the engine's scene management system. It inherits from [JsonSerializable](/src/core/json-serializable.md), ensuring it can be persisted and loaded. It integrates with [EntityBehaviour](/src/behaviours/entity-behaviour.md) to delegate specific functionalities (like movement or rendering) and relies on the [Transform](/src/core/transform.md) for positional data within the scene context.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `SceneEntity.instanciate` | Static Method | Creates a new `SceneEntity` instance, optionally providing a `Transform`. Defaults to creating a new `Transform` if none is supplied. |
-| `SceneEntity.className` | Static Property | Returns the string identifier 'SceneEntity' for the class. |
-| `SceneEntity.type` | Getter | Returns the name of the class as a string, identifying the entity type. |
-| `SceneEntity.addBehaviour` | Method | Attaches a new `EntityBehaviour` to the entity, initializing it and adding it to the internal collection. |
-| `SceneEntity.removeBehaviour` | Method | Removes a specified `EntityBehaviour` from the entity, ensuring the behaviour is destroyed upon removal. |
-| `SceneEntity.getBehaviours` | Method | Filters the entity's behaviours to return an array of behaviours matching the provided constructor type. |
-| `SceneEntity.getBehaviour` | Method | Finds and returns the first behaviour matching the provided constructor type, or `undefined` if none is found. |
-| `SceneEntity.fromJson` | Method | Deserializes the entity's state from a `JsonSerializedData` object, overriding the base class method. |
-| `SceneEntity.toJsonObject` | Method | Serializes the entity's current state into a `JsonSerializedData` object, including serialized behaviours. |
-| `SceneEntity.clone` | Method | Creates a deep copy of the current `SceneEntity` instance by serializing and deserializing its state. |
+| `SceneEntity` | Class | The base class for all entities, managing state, transform, and behaviors. |
+| `SceneEntity.instanciate` | Static Method | Creates a new `SceneEntity` instance, optionally providing a `Transform`. |
+| `SceneEntity.className` | Static Property | Returns the string identifier for the class name ('SceneEntity'). |
+| `SceneEntity.type` | Getter | Returns the string name of the entity's class. |
+| `SceneEntity.addBehaviour` | Method | Attaches a new `EntityBehaviour` to the entity and initializes it. |
+| `SceneEntity.removeBehaviour` | Method | Removes a specific `EntityBehaviour` from the entity and destroys it. |
+| `SceneEntity.getBehaviours` | Method | Filters and returns an array of behaviors matching a specified constructor type. |
+| `SceneEntity.getBehaviour` | Method | Finds and returns the first behavior matching a specified constructor type. |
+| `SceneEntity.fromJson` | Method | Deserializes the entity's state from a `JsonSerializedData` object. |
+| `SceneEntity.toJsonObject` | Method | Serializes the entity's current state into a `JsonSerializedData` object. |
+| `SceneEntity.clone` | Method | Creates a deep copy of the current entity instance. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The entity lifecycle is managed through `initialize()`, which triggers initialization on all attached behaviours. The `update(ellapsed)` method iterates over active behaviours, calling their respective `update` methods after updating the entity's `Transform` matrices. Serialization (`toJsonObject`) recursively maps behaviours to their serializable forms.
-- **Side Effects:** The `toJsonObject` method calls `console.debug` when serializing behaviours.
-- **Error Handling:** The `removeBehaviour` method safely handles removal by checking if the index is valid before splicing and calling `destroy()` on the removed behaviour.
+- **Core Logic:** The entity manages its lifecycle through `initialize()`, which triggers initialization on all attached behaviors. The `update(ellapsed)` method iterates over active behaviors, calling their respective `update` methods, while also ensuring the entity's `Transform` updates its matrices. Serialization involves recursively mapping behaviors to their `toJsonObject` representation.
+- **Side Effects:** The `toJsonObject` method calls `console.debug` when serializing behaviors.
+- **Error Handling:** The `removeBehaviour` method safely handles removal by checking if the index is valid before splicing and calling `destroy()` on the removed behavior.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -32,4 +33,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** None
-- **Internal:** [EntityBehaviour](/behaviours/entity-behaviour.md), [JsonSerializable](/core/json-serializable.md), [Transform](/core/transform.md), [EntityType](/enums/entity-type.enum.md), [JsonSerializedData](/interfaces/json-serialized-data.md)
+- **Internal:** [EntityBehaviour](/src/behaviours/entity-behaviour.md), [JsonSerializable](/src/core/json-serializable.md), [Transform](/src/core/transform.md), [EntityType](/src/enums/entity-type.enum.md), [JsonSerializedData](/src/interfaces/json-serialized-data.md)

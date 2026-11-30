@@ -1,0 +1,78 @@
+{
+  "component": {
+    "name": "terrain-erosion",
+    "source_path": "/terrain/terrain-erosion.ts",
+    "doc_path": "/terrain/terrain-erosion.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module implements hydraulic erosion simulation, modeling how water droplets move downhill to carve gullies and fill hollows on a terrain grid. It utilizes a fixed set of erosion parameters (EROSION) and a kernel function (KERNEL) to manage material transfer. The core function, erode, simulates individual drops interacting with the terrain heightmap, modifying heights based on flow dynamics, capacity, and sediment transport."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-erosion.ts#EROSION",
+      "label": "Variable",
+      "name": "EROSION",
+      "signature": "const EROSION: { inertia: number, capacity: number, minCapacity: number, deposit: number, erode: number, evaporate: number, gravity: number, steps: number, maxChange: number, radius: number, rate: number, maxDrops: number }"
+    },
+    {
+      "id": "/terrain/terrain-erosion.ts#KERNEL",
+      "label": "Variable",
+      "name": "KERNEL",
+      "signature": "const KERNEL: [number, number, number][]"
+    },
+    {
+      "id": "/terrain/terrain-erosion.ts#erode",
+      "label": "Function",
+      "name": "erode",
+      "signature": "erode(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, drops: number, random: () => number = Math.random): VertexRect | null"
+    },
+    {
+      "id": "/terrain/terrain-erosion.ts#get",
+      "label": "Function",
+      "name": "get",
+      "signature": "get(i: number, j: number): number | undefined"
+    },
+    {
+      "id": "/terrain/terrain-erosion.ts#at",
+      "label": "Function",
+      "name": "at",
+      "signature": "at(px: number, pz: number): { ix: number, iz: number, fx: number, fz: number, h: number, gx: number, gz: number } | undefined"
+    },
+    {
+      "id": "/terrain/terrain-erosion.ts#add",
+      "label": "Function",
+      "name": "add",
+      "signature": "add(i: number, j: number, amount: number): void"
+    },
+    {
+      "id": "/terrain/terrain-erosion.ts#deposit",
+      "label": "Function",
+      "name": "deposit",
+      "signature": "deposit(ix: number, iz: number, fx: number, fz: number, amount: number): void"
+    },
+    {
+      "id": "/terrain/terrain-erosion.ts#take",
+      "label": "Function",
+      "name": "take",
+      "signature": "take(ix: number, iz: number, amount: number): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-erosion.ts",
+      "target": "/terrain/terrain-brush.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

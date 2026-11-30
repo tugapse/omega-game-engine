@@ -1,0 +1,250 @@
+{
+  "component": {
+    "name": "terrain-vegetation",
+    "source_path": "/terrain/terrain-vegetation.ts",
+    "doc_path": "/terrain/terrain-vegetation.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages the scattering and rendering of vegetation (trees, plants) across terrain chunks. It implements the TerrainVegetationBehaviour, which uses scattering algorithms based on terrain properties to populate chunks. It handles mesh merging for instancing, manages rendering via InstancedMeshRendererBehaviour, and provides collision detection (pushOut) against plant trunks for player interaction."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-vegetation.ts#VegetationPart",
+      "label": "Interface",
+      "name": "VegetationPart",
+      "signature": ""
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#VegetationSpecies",
+      "label": "Interface",
+      "name": "VegetationSpecies",
+      "signature": ""
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#MeshPlacement",
+      "label": "Interface",
+      "name": "MeshPlacement",
+      "signature": ""
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#mergePlaced",
+      "label": "Function",
+      "name": "mergePlaced",
+      "signature": "mergePlaced(part: MeshData, places: MeshPlacement[]): MeshData"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#treeParts",
+      "label": "Function",
+      "name": "treeParts",
+      "signature": "treeParts(kind: 'pine' | 'broadleaf'): { trunk: MeshData; crown: MeshData }"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#plainMaterial",
+      "label": "Function",
+      "name": "plainMaterial",
+      "signature": "plainMaterial(r: number, g: number, b: number): LitMaterial"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#defaultTrees",
+      "label": "Function",
+      "name": "defaultTrees",
+      "signature": "defaultTrees(grass = 0): VegetationSpecies[]"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#ChunkPlants",
+      "label": "Interface",
+      "name": "ChunkPlants",
+      "signature": ""
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour",
+      "label": "Class",
+      "name": "TerrainVegetationBehaviour",
+      "signature": "class TerrainVegetationBehaviour extends EntityBehaviour"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.instanciate",
+      "label": "Method",
+      "name": "instanciate",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): TerrainVegetationBehaviour"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "override toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.get terrain",
+      "label": "Method",
+      "name": "get terrain",
+      "signature": "get terrain(): TerrainBehaviour | undefined"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.get count",
+      "label": "Method",
+      "name": "get count",
+      "signature": "get count(): number"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.itemsOf",
+      "label": "Method",
+      "name": "itemsOf",
+      "signature": "itemsOf(cx: number, cz: number): readonly ScatterItem[]"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.rebuild",
+      "label": "Method",
+      "name": "rebuild",
+      "signature": "rebuild(): void"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.update",
+      "label": "Method",
+      "name": "update",
+      "signature": "override update(elapsed: number): void"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.refresh",
+      "label": "Method",
+      "name": "refresh",
+      "signature": "refresh(limit = this.perFrame): void"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.pushOut",
+      "label": "Method",
+      "name": "pushOut",
+      "signature": "pushOut(point: vec3, radius: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "override destroy(): void"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.buildMeshes",
+      "label": "Method",
+      "name": "buildMeshes",
+      "signature": "private buildMeshes(items: ScatterItem[], id: string): SceneEntity[]"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.applyTerrainQuality",
+      "label": "Method",
+      "name": "applyTerrainQuality",
+      "signature": "applyTerrainQuality(q: TerrainQuality): void"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.shadowsNow",
+      "label": "Method",
+      "name": "shadowsNow",
+      "signature": "private get shadowsNow(): boolean"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.refreshShadows",
+      "label": "Method",
+      "name": "refreshShadows",
+      "signature": "private refreshShadows(): void"
+    },
+    {
+      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.drop",
+      "label": "Method",
+      "name": "drop",
+      "signature": "private drop(e: SceneEntity): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../interfaces/json-serialized-data",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../behaviours/entity-behaviour",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../behaviours/renderer/instanced-mesh-renderer-behaviour",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../core/render/instancing",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../core/render/engine-quality",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../core/color",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../core/mesh",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../entities/entity",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../materials/lit-material",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../primitives/lathe-primitive",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../primitives/sphere-primitive",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/../shaders/lit-shader",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-behaviour",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-biomes",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-data",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-scatter",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

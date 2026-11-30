@@ -3,10 +3,10 @@
     "name": "GLPrimitiveType",
     "source_path": "/enums/gl-primitive-type.enum.ts",
     "doc_path": "/enums/gl-primitive-type.enum.json",
-    "type": "interface"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the GLPrimitiveType enumeration, which serves as a core data definition layer for the rendering subsystem. It encapsulates standard WebGL constants that dictate how vertex data is interpreted by the graphics pipeline. The enum provides symbolic constants for various geometric primitives, such as POINTS, TRIANGLES, and LINE_STRIP. It is fundamental for configuring the drawing state in rendering calls."
+    "semantic_summary": "This module defines the GLPrimitiveType enumeration, which serves as a constant map for WebGL rendering modes. It specifies the numerical constants corresponding to various primitive types used to interpret vertex data. These types dictate how vertices are assembled, ranging from disconnected points to complex, connected triangle structures. It is fundamental for configuring graphics pipeline input in WebGL contexts."
   },
   "graph_nodes": [
     {

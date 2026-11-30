@@ -1,35 +1,32 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| InstancedMeshRendererBehaviour | [behaviours/renderer/instanced-mesh-renderer-behaviour.ts](/behaviours/renderer/instanced-mesh-renderer-behaviour.ts) |
+| InstancedMeshRendererBehaviour | [src/behaviours/renderer/instanced-mesh-renderer-behaviour.ts](/src/behaviours/renderer/instanced-mesh-renderer-behaviour.ts) |
 
-This component is responsible for rendering a single mesh multiple times in a single draw call, known as instancing. It manages the necessary per-instance data (such as position, rotation, scale, tint, and phase) and uploads this data to the GPU buffer efficiently. It supports advanced visual effects like wind deformation and directional shading based on instance properties.
+This component is responsible for rendering a single mesh geometry multiple times in a single draw call, known as instancing. It manages the per-instance data—such as position, rotation, scale, tint, and phase—which is uploaded to the GPU buffer. This technique is crucial for performance optimization when rendering large quantities of identical or near-identical objects (like grass clumps or trees) without incurring the CPU overhead of issuing separate draw calls for every single instance.
 
-This behaviour extends [MeshRendererBehaviour](/behaviours/renderer/mesh-renderer-behaviour.md) and acts as a specialized rendering controller within the engine's rendering pipeline. It interfaces with core rendering utilities like [instancing](/core/render/instancing.md) and [culling](/core/render/culling.md) to manage data submission and visibility checks before issuing the final instanced draw command.
+It functions as a specialized renderer behavior, inheriting from [MeshRendererBehaviour](/src/behaviours/renderer/mesh-renderer-behaviour.ts). It integrates into the rendering pipeline by providing the necessary instanced buffer and count to the rendering system, allowing the GPU to handle the iteration over the instances efficiently.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
 | InstancedMeshRendererBehaviour | Class | Manages the rendering of multiple instances of a mesh. |
-| setInstances | Method | Sets the instance data (`Float32Array`) and calculates the total number of instances to render. |
+| setInstances | Method | Sets the instance data array and calculates the total number of instances to draw. |
 | instanceTotal | Getter | Returns the total number of instances loaded for rendering. |
-| instancesDrawn | Getter | Returns the actual number of instances to be drawn, respecting `drawCount` limits. |
-| deformationVersion | Getter | Returns the current version number of the instance data, used for change detection. |
-| instancing | Getter | Returns an object containing the GPU buffer and the count of instances to draw, necessary for other rendering passes (e.g., shadows). |
-| worldBounds | Method | Calculates the world-space bounding sphere of the instanced mesh, leveraging the parent's transformation. |
+| instancesDrawn | Getter | Returns the actual number of instances that will be drawn, respecting `drawCount`. |
+| deformationVersion | Getter | Returns the internal version number used to track changes in instance data. |
+| instancing | Getter | Returns an object containing the WebGLBuffer and the count of instances to draw, used for passes like shadows. |
+| worldBounds | Method | Calculates the world-space bounding sphere for all instances based on the parent's transformation. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component maintains an internal `Float32Array` (`data`) holding instance attributes. When `setInstances` is called, it updates the data and increments a `version`. The `upload` method checks if the `version` has changed; if so, it uploads the relevant slice of `data` to a persistent `WebGLBuffer` (`buffer`) using `gl.DYNAMIC_DRAW`. The `issueDraw` method uses `bindInstances` and `drawElementsInstanced` to execute the rendering command, passing specific uniforms (`u_wind`, `u_tipShade`, etc.) if the associated properties are set.
-- **Side Effects:** Mutates external state by creating and managing a `WebGLBuffer` via the underlying `WebGL2RenderingContext` (`this._gl`). It calls `gl.deleteBuffer` in `destroy` to clean up GPU resources.
-- **Error Handling:** The `issueDraw` method includes checks (`if (!shader || !count || !buffer || !program) return;`) to prevent drawing if necessary resources (shader, count, buffer, program) are unavailable.
+- **Core Logic:** The component maintains an instance data buffer (`data`) and manages its upload to a `WebGLBuffer` (`buffer`) on the GPU. When `setInstances` is called, it updates the version and checks if the bounds calculation is necessary. The `upload` method ensures data is only sent to the GPU if the instance version has changed. The `issueDraw` method uses `bindInstances` and `unbindInstances` to configure the shader and execute `gl.drawElementsInstanced` using the calculated `instancesDrawn` count.
+- **Side Effects:** Mutates the internal state (`data`, `buffer`, `uploaded`, `version`). Interacts directly with the WebGL context (`this._gl`) to create, bind, and delete buffers.
+- **Error Handling:** The `instancing` getter returns `null` if the instance data is not set (`!this.total`). The `issueDraw` method includes checks to ensure the shader, count, and buffer are available before attempting to draw.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None
-- **Internal:**
-    - [../../core/render/instancing](/core/render/instancing.md)
-    - [../../core/render/culling](/core/render/culling.md)
-    - [./mesh-renderer-behaviour](/behaviours/renderer/mesh-renderer-behaviour.md)
+- **Standard/External:** `Float32Array`, `WebGLBuffer`, `WebGL2RenderingContext` (via context injection).
+- **Internal:** [../../core/render/instancing](/src/core/render/instancing.ts), [../../core/render/culling](/src/core/render/culling.ts), [./mesh-renderer-behaviour](/src/behaviours/renderer/mesh-renderer-behaviour.ts).

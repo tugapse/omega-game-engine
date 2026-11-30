@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The RenderTarget class manages an off-screen framebuffer, abstracting complex WebGL resource management for rendering pipelines. It handles the creation, configuration, and destruction of color and depth attachments, supporting both standard RGBA8 and high-precision RGBA16F formats. Its core function is to provide a bound, isolated rendering surface for off-screen operations, with resizing triggering a full recreation of GPU resources."
+    "semantic_summary": "RenderTarget manages an off-screen framebuffer, encapsulating color and depth attachments for rendering passes. It supports configurable color formats, including 'rgba8' and 'rgba16f', and allows depth attachments to be either a texture or a renderbuffer. The class handles the creation, binding, resizing, and disposal of all WebGL attachments, ensuring framebuffer completeness upon initialization."
   },
   "graph_nodes": [
     {
@@ -19,7 +19,7 @@
       "id": "/core/render/render-target.ts#RenderTargetOptions",
       "label": "Interface",
       "name": "RenderTargetOptions",
-      "signature": " { color?: RenderTargetColor | null; depth?: 'texture' | 'renderbuffer' | null; } "
+      "signature": " { color?: RenderTargetColor | null; depth?: 'texture' | 'renderbuffer' | null; }"
     },
     {
       "id": "/core/render/render-target.ts#RenderTarget",
@@ -28,38 +28,38 @@
       "signature": " constructor(gl: WebGL2RenderingContext, width: number, height: number, options: RenderTargetOptions = {}) "
     },
     {
-      "id": "/core/render/render-target.ts#RenderTarget.supportsFloatColor",
-      "label": "Method",
+      "id": "/core/render/render-target.ts#supportsFloatColor",
+      "label": "Function",
       "name": "supportsFloatColor",
       "signature": " static supportsFloatColor(gl: WebGL2RenderingContext): boolean"
     },
     {
       "id": "/core/render/render-target.ts#width",
-      "label": "Getter",
+      "label": "Property",
       "name": "width",
       "signature": " get width(): number"
     },
     {
       "id": "/core/render/render-target.ts#height",
-      "label": "Getter",
+      "label": "Property",
       "name": "height",
       "signature": " get height(): number"
     },
     {
       "id": "/core/render/render-target.ts#framebuffer",
-      "label": "Getter",
+      "label": "Property",
       "name": "framebuffer",
       "signature": " get framebuffer(): WebGLFramebuffer | null"
     },
     {
       "id": "/core/render/render-target.ts#colorTexture",
-      "label": "Getter",
+      "label": "Property",
       "name": "colorTexture",
       "signature": " get colorTexture(): WebGLTexture | null"
     },
     {
       "id": "/core/render/render-target.ts#depthTexture",
-      "label": "Getter",
+      "label": "Property",
       "name": "depthTexture",
       "signature": " get depthTexture(): WebGLTexture | null"
     },
@@ -98,12 +98,17 @@
     {
       "source": "/core/render/render-target.ts",
       "target": "/core/render/render-target.ts",
-      "relation": "depends_on"
+      "relation": "uses"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLFramebuffer",
+      "WebGLTexture",
+      "WebGLRenderbuffer"
+    ],
     "has_side_effects": true
   }
 }

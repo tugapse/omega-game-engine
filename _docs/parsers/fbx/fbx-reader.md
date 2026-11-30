@@ -1,34 +1,33 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| FbxReader | [src/parsers/fbx/fbx-reader.ts](/src/parsers/fbx/fbx-reader.ts) |
+| **fbx-reader** | [src/parsers/fbx/fbx-reader.ts](/src/parsers/fbx/fbx-reader.ts) |
 
-This component is responsible for parsing and deserializing data from FBX files, supporting both binary and ASCII formats. Its primary responsibility is to transform the raw binary or text stream of an FBX file into a structured, in-memory tree representation defined by the `FbxNode` interface. It handles version checking, format detection, and the complex process of inflating compressed binary arrays.
+This component is responsible for parsing FBX file formats, supporting both binary and ASCII representations. Its primary responsibility is to convert the raw byte or text data of an FBX file into a structured, navigable tree representation defined by the `FbxNode` interface. It handles the complexities of binary data structures, including reading various primitive types and managing compressed arrays via decompression streams.
 
-This module acts as a core data ingestion service within the application's parsing layer. It interfaces with the data model defined by `FbxNode` and `FbxProp`, providing high-level asynchronous functions like `readFbx` to consumers. It relies on internal logic within the `Reader` class to manage the parsing state, distinguishing between binary and ASCII parsing paths.
+This module acts as a core data ingestion service within the application's parsing layer. It takes an `ArrayBuffer` and returns a structured object containing the file's version and an array of root `FbxNode`s. It relies on internal logic like `readAsciiFbx` for text-based parsing and utilizes asynchronous operations for handling zlib decompression in binary mode.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `FbxNode` | Interface | Defines the structure of a node in the FBX hierarchy, containing a name, properties, and child nodes. |
-| `FbxProp` | Type | A union type representing the various data types a property can hold (number, boolean, string, typed arrays, etc.). |
-| `fbxVersion` | Function | Checks the header of an `ArrayBuffer` to determine the FBX version, returning the version number or `null` if it's not a recognized binary FBX file. |
-| `isFbx` | Function | Determines if a given `ArrayBuffer` is an FBX file by checking for binary or ASCII markers. |
-| `isAsciiFbx` | Function | Checks if an `ArrayBuffer` contains markers indicative of an ASCII FBX file. |
-| `readFbx` | Function | Asynchronously reads an FBX file from an `ArrayBuffer`, returning the version and the root node array. Handles both binary (with decompression) and ASCII parsing. |
-| `fbxChild` | Function | Searches a given `FbxNode` to find the first child node matching a specific name. |
-| `fbxValue` | Function | Retrieves the first property value from a specific child node identified by name. |
-| `readAsciiFbx` | Function | Synchronously parses an ASCII FBX file provided as a string into the node tree structure. |
+| `FbxNode` | Interface | Represents a node within the FBX hierarchy, containing a name, properties, and child nodes. |
+| `FbxProp` | Type | A union type representing the various data types a property can hold (number, boolean, string, typed arrays). |
+| `fbxVersion` | Function | Checks the initial bytes of an `ArrayBuffer` to determine the FBX version, returning the version number or `null` if it's not a recognized binary FBX file. |
+| `isFbx` | Function | Determines if the provided `ArrayBuffer` is a valid FBX file by checking for binary or ASCII markers. |
+| `readFbx` | Function | Asynchronously reads an FBX file from an `ArrayBuffer`, returning a promise that resolves to the file's version and node tree. |
+| `readAsciiFbx` | Function | Synchronously reads an ASCII FBX file provided as a string and returns the version and node tree. |
+| `fbxChild` | Function | Searches a given `FbxNode` for a child node matching the specified name. |
+| `fbxValue` | Function | Retrieves the first property value associated with a specific child node name. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The binary parsing relies on the `Reader` class, which iteratively reads node headers to build the tree. Property reading involves a type-switch based on a single-byte type identifier. Compressed arrays ('f', 'd', 'l', 'i', 'b') are queued in `PendingArray` structures and inflated asynchronously using `DecompressionStream` via `inflateInto`. The ASCII parser uses a custom `AsciiTokens` class to tokenize the input string, recursively building the tree structure based on braces `{}`.
-- **Side Effects:** The `readFbx` function involves asynchronous operations (`Promise.all` and `DecompressionStream`) which can interact with browser/Node environment features for decompression. The ASCII parser uses `atob` for base64 decoding, which is an environment operation.
-- **Error Handling:** Throws an `Error` if the file is not recognized as FBX, if the version is unsupported (pre-7.x), or if an unknown FBX property type is encountered during binary parsing.
+- **Core Logic:** The binary parsing uses a `Reader` class which iteratively reads node headers, determines the scope of the node (including children), and delegates property parsing to `readProps`. Property parsing involves type-switching based on a single-byte type identifier. Compressed arrays trigger the `pending` queue, which is resolved asynchronously via `inflateInto` using `DecompressionStream`. The ASCII parser uses a custom `AsciiTokens` class to tokenize the input string, followed by recursive parsing functions (`parseAsciiNodes`, `parseAsciiNode`) to build the tree.
+- **Side Effects:** The `readFbx` function involves asynchronous operations (`Promise.all` and `DecompressionStream`) which can interact with browser/Node APIs for decompression. The ASCII parsing involves string manipulation and base64 decoding (`atob`).
+- **Error Handling:** `fbxVersion` and `readFbx` throw errors if the buffer does not match the expected FBX signature or if the version is unsupported (less than 7000). `readProps` throws an error upon encountering an unknown FBX property type.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `TextDecoder`, `DataView`, `Uint8Array`, `ArrayBuffer`, `Blob`, `DecompressionStream`, `Response` (Browser/Node APIs).
+- **Standard/External:** `TextDecoder`, `Uint8Array`, `DataView`, `Blob`, `DecompressionStream`, `Response` (Browser/Node APIs).
 - **Internal:** None.

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "TrianglePrimitive is a concrete implementation of a geometric primitive, inheriting from MeshData. It encapsulates the necessary vertex data (positions, normals, texture coordinates) and connectivity indices for a standardized 2D triangle. The constructor initializes the geometry with three vertices, defining normals pointing along the Z-axis, and sets up the index buffer [0, 1, 2]. This class serves as a fundamental, self-contained data model for rendering basic triangle shapes within the engine's pipeline."
+    "semantic_summary": "TrianglePrimitive is a concrete implementation of MeshData representing a simple 2D triangle centered at the origin. It procedurally defines the geometry using three vertices, corresponding normals, and texture coordinates (UVs). The class initializes itself by constructing the base MeshData with predefined vertex data, normals pointing along the Z-axis, and a single triangular index set."
   },
   "graph_nodes": [
     {
@@ -16,49 +16,35 @@
       "signature": "constructor()"
     },
     {
-      "id": "/primitives/triangle-primitive.ts#vec2",
-      "label": "Type",
-      "name": "vec2",
-      "signature": "import { vec2, vec3 } from \"gl-matrix\";"
+      "id": "/primitives/triangle-primitive.ts#vertices",
+      "label": "Variable",
+      "name": "vertices",
+      "signature": "vec3[]"
     },
     {
-      "id": "/primitives/triangle-primitive.ts#vec3",
-      "label": "Type",
-      "name": "vec3",
-      "signature": "import { vec2, vec3 } from \"gl-matrix\";"
+      "id": "/primitives/triangle-primitive.ts#normals",
+      "label": "Variable",
+      "name": "normals",
+      "signature": "vec3[]"
     },
     {
-      "id": "/primitives/triangle-primitive.ts#MeshData",
-      "label": "Class",
-      "name": "MeshData",
-      "signature": "import { MeshData } from \"../core/mesh\";"
+      "id": "/primitives/triangle-primitive.ts#uvs",
+      "label": "Variable",
+      "name": "uvs",
+      "signature": "vec2[]"
+    },
+    {
+      "id": "/primitives/triangle-primitive.ts#indices",
+      "label": "Variable",
+      "name": "indices",
+      "signature": "number[]"
     }
   ],
   "graph_edges": [
     {
       "source": "/primitives/triangle-primitive.ts",
-      "target": "/primitives/triangle-primitive.ts#TrianglePrimitive",
-      "relation": "defines"
-    },
-    {
-      "source": "/primitives/triangle-primitive.ts",
-      "target": "/primitives/triangle-primitive.ts#MeshData",
-      "relation": "extends"
-    },
-    {
-      "source": "/primitives/triangle-primitive.ts",
-      "target": "/primitives/triangle-primitive.ts#vec2",
-      "relation": "uses"
-    },
-    {
-      "source": "/primitives/triangle-primitive.ts",
-      "target": "/primitives/triangle-primitive.ts#vec3",
-      "relation": "uses"
-    },
-    {
-      "source": "/primitives/triangle-primitive.ts",
-      "target": "/core/mesh.ts",
-      "relation": "imports"
+      "target": "/../core/mesh#MeshData",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

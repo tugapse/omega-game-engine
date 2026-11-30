@@ -6,14 +6,14 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "LitMaterial is a core rendering model extending UnlitMaterial, designed to handle physically-based rendering (PBR) lighting effects. It manages material properties like roughness, specular strength, and normal map intensity. It provides serialization methods to persist its state, including texture references, and handles resource cleanup via its destroy method."
+    "semantic_summary": "LitMaterial extends UnlitMaterial to represent a physically based material that reacts to lighting, supporting specular highlights and normal mapping. It manages material properties such as specularStrength, roughness, and normalMapStrength. The class provides serialization and deserialization methods to persist its state, including associated texture resources like normalTex and specularTex, ensuring proper resource lifecycle management upon destruction."
   },
   "graph_nodes": [
     {
       "id": "/materials/lit-material.ts#LitMaterial",
       "label": "Class",
       "name": "LitMaterial",
-      "signature": "class LitMaterial extends UnlitMaterial"
+      "signature": ""
     },
     {
       "id": "/materials/lit-material.ts#specularStrength",
@@ -64,6 +64,12 @@
       "signature": "public emissiveTex?: Texture"
     },
     {
+      "id": "/materials/lit-material.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor()"
+    },
+    {
       "id": "/materials/lit-material.ts#toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
@@ -91,11 +97,6 @@
   "graph_edges": [
     {
       "source": "/materials/lit-material.ts",
-      "target": "/materials/unlit-material.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/materials/lit-material.ts",
       "target": "/core/resources/resources.ts",
       "relation": "imports"
     },
@@ -107,6 +108,11 @@
     {
       "source": "/materials/lit-material.ts",
       "target": "/textures/texture.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/lit-material.ts",
+      "target": "/materials/unlit-material.ts",
       "relation": "imports"
     }
   ],

@@ -3,27 +3,27 @@
 | :--- | :--- |
 | **Engine** | [src/engine.ts](/src/engine.ts) |
 
-This component serves as the primary orchestrator and entry point for the entire application engine. Its core responsibility is to manage the lifecycle of the application, from initial setup and dependency resolution to the continuous loop of updating and rendering the active scene. It encapsulates the state necessary for the engine's operation, including focus states and the currently active scene.
+This component serves as the primary orchestrator and entry point for the entire application engine. Its main responsibility is to manage the lifecycle of the core systems, including initializing dependencies, managing the active scene, and providing the primary interface for game loop operations like updating and rendering.
 
-Architecturally, the `Engine` acts as the central controller or service layer. It initializes and coordinates critical sub-systems such as the [DependencyManager](/src/managers/dependency-manager.md) and the [EngineEventManager](/src/managers/engine-event-manager.md). It delegates scene-specific logic to the active [Scene](/src/entities/scene.md) instance, ensuring that all core components are properly initialized and integrated before the main loop begins.
+It functions as a high-level service controller within the application architecture. It coordinates interactions between the [DependencyManager](/src/managers/dependency-manager.md), the [EngineEventManager](/src/managers/engine-event-manager.md), and the currently loaded [Scene](/src/entities/scene.md), ensuring all subsystems are correctly initialized and communicating.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `Engine` | Class | The main engine class responsible for initialization, scene management, and lifecycle control. |
-| `currentScene` | Getter | Returns the currently loaded [Scene](/src/entities/scene.md) instance. |
-| `initialize(canvas: HTMLCanvasElement): void` | Method | Sets up the core engine infrastructure, including the [EngineEventManager](/src/managers/engine-event-manager.md), using the provided HTML canvas context. |
-| `registerDependencies(): void` | Method | Triggers the registration of all necessary core dependencies via the [DependencyManager](/src/managers/dependency-manager.md). |
-| `loadScene(scene: Scene): void` | Method | Sets the active scene, initializes it, and makes it available for updates and rendering. |
-| `update(deltaTime: number): void` | Method | Calls the update method on the current scene, passing the time elapsed since the last frame. |
-| `render(): void` | Method | Calls the draw method on the current scene to render the current state to the canvas. |
-| `destroy(): void` | Method | Initiates the cleanup process for the currently active scene. |
-| `handleFocusChange(isFocused: boolean): void` | Method | Updates the engine's focus state based on external events, adjusting internal flags like `isFocused` and `isTabActive`. |
+| `Engine` | Class | The main engine controller. Manages state, dependencies, and the active scene. |
+| `currentScene` | Getter | Returns the currently active [Scene](/src/entities/scene.md). |
+| `initialize(canvas: HTMLCanvasElement)` | Method | Sets up the engine by instantiating and initializing the [EngineEventManager](/src/managers/engine-event-manager.md) using the provided canvas context. |
+| `registerDependencies()` | Method | Triggers the [DependencyManager](/src/managers/dependency-manager.md) to register all necessary core dependencies. |
+| `loadScene(scene: Scene)` | Method | Sets the active scene to the provided [Scene](/src/entities/scene.md) instance and calls its initialization method. |
+| `update(deltaTime: number)` | Method | Executes the update logic on the current scene, passing the time elapsed since the last frame. |
+| `render()` | Method | Executes the drawing logic on the current scene. |
+| `destroy()` | Method | Calls the destruction lifecycle method on the current scene. |
+| `handleFocusChange(isFocused: boolean)` | Method | Updates the engine's internal focus states based on whether the application window or tab gains/loses focus. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The engine maintains state flags (`isFocused`, `isTabActive`, `isWindowFocused`) which are updated synchronously when `handleFocusChange` is called. Initialization involves instantiating the `DependencyManager` and `EngineEventManager`. The main loop methods (`update`, `render`, `destroy`) rely on optional chaining (`?.`) to safely execute methods on the currently assigned `scene` instance.
-- **Side Effects:** The `initialize` method interacts with the external DOM environment by accepting and utilizing an `HTMLCanvasElement`. The `handleFocusChange` method reads the global `document.visibilityState`.
-- **Error Handling:** The use of optional chaining (`?.`) in `update`, `render`, and `destroy` provides a fallback mechanism, ensuring that if `this.scene` is null or undefined, the engine methods execute without throwing runtime errors.
+- **Core Logic:** The engine maintains internal state flags (`isFocused`, `isTabActive`, `isWindowFocused`) which are updated upon calling `handleFocusChange`. Initialization involves creating instances of `DependencyManager` and `EngineEventManager`. The core loop methods (`update`, `render`, `destroy`) delegate execution to the currently held `scene` instance.
+- **Side Effects:** Interacts with global browser state via `document.visibilityState` within `handleFocusChange`. It also requires an `HTMLCanvasElement` during initialization, implying interaction with the DOM.
+- **Error Handling:** No explicit exception handling is implemented within the methods shown; operations on the scene use optional chaining (`?.`) to prevent runtime errors if `this.scene` is null or undefined.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

@@ -6,32 +6,32 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "CubemapMaterial extends ColorMaterial to specialize in rendering using cube map textures, typically for environment mapping or skyboxes. It manages the primary texture via the 'mainTex' property, which is of type CubemapTexture. The component provides serialization methods, 'fromJson' and 'toJsonObject', allowing state persistence by asynchronously loading cube map faces from resource URIs during deserialization."
+    "semantic_summary": "CubemapMaterial extends ColorMaterial to specifically handle materials utilizing cube map textures, typically for skyboxes or reflections. It manages the primary texture via the 'mainTex' property, which is of type CubemapTexture. The class overrides serialization methods to correctly load and save the cube map references using the Resources system during JSON deserialization and serialization."
   },
   "graph_nodes": [
     {
       "id": "/materials/cubemap-material.ts#CubemapMaterial",
       "label": "Class",
       "name": "CubemapMaterial",
-      "signature": "class CubemapMaterial extends ColorMaterial"
+      "signature": ""
     },
     {
       "id": "/materials/cubemap-material.ts#mainTex",
       "label": "Variable",
       "name": "mainTex",
-      "signature": "public mainTex!: CubemapTexture;"
+      "signature": "CubemapTexture"
     },
     {
       "id": "/materials/cubemap-material.ts#fromJson",
       "label": "Method",
       "name": "fromJson",
-      "signature": "override async fromJson(jsonObject: JsonSerializedData): Promise<void>"
+      "signature": "async fromJson(jsonObject: JsonSerializedData): Promise<void>"
     },
     {
       "id": "/materials/cubemap-material.ts#toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
-      "signature": "override toJsonObject(): JsonSerializedData"
+      "signature": "toJsonObject(): JsonSerializedData"
     },
     {
       "id": "/materials/cubemap-material.ts#instanciate",
@@ -41,11 +41,6 @@
     }
   ],
   "graph_edges": [
-    {
-      "source": "/materials/cubemap-material.ts",
-      "target": "/materials/color-material.ts",
-      "relation": "depends_on"
-    },
     {
       "source": "/materials/cubemap-material.ts",
       "target": "/core/resources/resources.ts",
@@ -60,11 +55,16 @@
       "source": "/materials/cubemap-material.ts",
       "target": "/textures/cubemap-texture.ts",
       "relation": "imports"
+    },
+    {
+      "source": "/materials/cubemap-material.ts",
+      "target": "/materials/color-material.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

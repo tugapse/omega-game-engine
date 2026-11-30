@@ -1,0 +1,78 @@
+{
+  "component": {
+    "name": "terrain-rock-mesh",
+    "source_path": "/terrain/terrain-rock-mesh.ts",
+    "doc_path": "/terrain/terrain-rock-mesh.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the geometry generation for procedural rock meshes, utilizing an icosphere as a base shape. It allows customization via a RockShape interface, which controls noise-driven deformation (lumps/chips), flattening at the base, and surface faceting. The core logic involves generating the icosphere, applying noise functions from terrain-rules, and then transforming the resulting points and faces into a MeshData structure suitable for rendering."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-rock-mesh.ts#RockShape",
+      "label": "Interface",
+      "name": "RockShape",
+      "signature": "interface RockShape { seed: number; detail: number; lumps: number; chips: number; flatBottom: number; faceted: boolean; }"
+    },
+    {
+      "id": "/terrain/terrain-rock-mesh.ts#DEFAULT_ROCK",
+      "label": "Variable",
+      "name": "DEFAULT_ROCK",
+      "signature": "const DEFAULT_ROCK: RockShape = { seed: 1, detail: 1, lumps: 0.28, chips: 0.1, flatBottom: 0.45, faceted: false };"
+    },
+    {
+      "id": "/terrain/terrain-rock-mesh.ts#icosphere",
+      "label": "Function",
+      "name": "icosphere",
+      "signature": "function icosphere(detail: number): { points: vec3[]; faces: [number, number, number][] }"
+    },
+    {
+      "id": "/terrain/terrain-rock-mesh.ts#rockMesh",
+      "label": "Function",
+      "name": "rockMesh",
+      "signature": "function rockMesh(shape: Partial<RockShape> = {}): MeshData"
+    },
+    {
+      "id": "/terrain/terrain-rock-mesh.ts#rockVariants",
+      "label": "Function",
+      "name": "rockVariants",
+      "signature": "function rockVariants(count: number, shape: Partial<RockShape> = {}): MeshData[]"
+    },
+    {
+      "id": "/terrain/terrain-rock-mesh.ts#faceNormal",
+      "label": "Function",
+      "name": "faceNormal",
+      "signature": "function faceNormal(a: vec3, b: vec3, c: vec3): vec3"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-rock-mesh.ts",
+      "target": "/../core/mesh#MeshData",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-rock-mesh.ts",
+      "target": "/./terrain-rules#noise3D",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-rock-mesh.ts",
+      "target": "/gl-matrix#vec2",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-rock-mesh.ts",
+      "target": "/gl-matrix#vec3",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

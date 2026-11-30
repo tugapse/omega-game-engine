@@ -6,14 +6,14 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "LightConeAngles is a core data model defining the angular properties for a spotlight's light cone, encapsulating both inner and outer cone angles. It extends JsonSerializable, ensuring its state can be reliably persisted and transmitted across system boundaries. The class initializes with default angles (inner=20.0, outer=30.0) and provides methods to serialize and deserialize its state using automatic serialization mechanisms."
+    "semantic_summary": "LightConeAngles defines the geometric properties for a spotlight's beam shape, specifically managing the inner and outer cone angles in degrees. It extends JsonSerializable, ensuring that its configuration can be seamlessly serialized to and deserialized from JSON structures. The class encapsulates default values for these angles, representing typical physical flashlight beam characteristics."
   },
   "graph_nodes": [
     {
       "id": "/entities/lights/light-cone.ts#LightConeAngles",
       "label": "Class",
       "name": "LightConeAngles",
-      "signature": "class LightConeAngles extends JsonSerializable"
+      "signature": ""
     },
     {
       "id": "/entities/lights/light-cone.ts#inner",
@@ -49,12 +49,12 @@
   "graph_edges": [
     {
       "source": "/entities/lights/light-cone.ts",
-      "target": "/core/json-serializable.ts",
+      "target": "/core#JsonSerializable",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/light-cone.ts",
-      "target": "/interfaces/json-serialized-data.ts",
+      "target": "/interfaces#JsonSerializedData",
       "relation": "imports"
     }
   ],

@@ -3,26 +3,26 @@
 | :--- | :--- |
 | CubemapTexture | [src/textures/cubemap-texture.ts](/src/textures/cubemap-texture.ts) |
 
-This component is responsible for managing the lifecycle of a cubemap texture within a WebGL environment. Its primary function is to handle the loading of six individual image assets—one for each face of a cube—and subsequently compiling them into a single, usable WebGL texture object. It supports both loading from external URIs and generating a procedural white fallback cubemap.
+This component is responsible for managing the lifecycle of a cubemap texture within a WebGL environment. It abstracts the complexity of loading six individual face images (or generating a fallback) and compiling them into a single, usable WebGL texture object. Its primary responsibility is to ensure that the texture is correctly loaded, configured, and available for rendering operations.
 
-Architecturally, `CubemapTexture` extends the base [Texture](/src/textures/texture.ts.md) class, positioning it as a specialized resource manager within the engine's asset pipeline. It interfaces directly with the WebGL rendering context (`WebGL2RenderingContext`) to perform texture creation and binding, integrating asset loading logic with low-level graphics API calls.
+Architecturally, `CubemapTexture` inherits from [Texture](/src/textures/texture.ts) and acts as a specialized asset resource manager for environment mapping. It integrates loading logic, utilizing `Resources` from [../core/resources/resources](/src/core/resources/resources.ts) to resolve asset URIs, and interacts directly with the `WebGL2RenderingContext` to perform texture creation and binding.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
 | `CubemapTexture` | Class | Manages the loading, creation, and binding of a cubemap texture. |
-| `CubemapTexture.createWhiteCubemap` | Static Method | Creates and returns a new `CubemapTexture` instance pre-filled with white pixels for all faces. |
+| `CubemapTexture.createWhiteCubemap` | Static Method | Creates and returns a new `CubemapTexture` instance initialized as a 1x1 white pixel fallback cubemap. |
 | `CubemapTexture.setTextureUris` | Method | Sets the array of six URIs required for the cubemap faces. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class manages two primary loading paths: asynchronous loading via `load()` which fetches six images using `Image` objects and resolves upon successful retrieval, or synchronous generation via `createWhiteCubemap()`. If loading, `setLoadedImage` coordinates the final texture creation (`createGLTexture`) once all images are ready. `createGLTexture` uses `gl.texImage2D` six times, once for each cube map face target, to populate the texture.
-- **Side Effects:** Interacts heavily with the WebGL context (`gl`) by calling `gl.createTexture()`, `gl.bindTexture()`, and `gl.texImage2D()`. It also interacts with the network/asset system via `Resources.resolveUri()` during the `load()` process.
-- **Error Handling:** Rejects the loading Promise if `textureUris` is missing or does not contain six elements. It handles image loading errors by rejecting the Promise upon failure of any single image fetch. It logs errors if WebGL texture creation fails.
+- **Core Logic:** The class supports two primary loading paths: procedural generation via `createWhiteCubemap` or asynchronous loading via `load()`. If loading from URIs, it iterates through the six provided URIs, uses `Resources.resolveUri` to obtain the final URL, and spawns an `Image` element for each face. Once all images are loaded, `setLoadedImage` triggers `createGLTexture`, which uses `gl.texImage2D` six times to populate the cube map faces before generating mipmaps.
+- **Side Effects:** Interacts heavily with the external WebGL context (`gl`), creating and binding textures (`gl.createTexture`, `gl.bindTexture`, `gl.texImage2D`, etc.). It also interacts with the network via the `Image` object when loading from URIs.
+- **Error Handling:** Rejects the loading promise if the GL context is missing for a white cubemap, if the URIs array is not exactly six elements long, or if any individual image fails to load or resolve its URI.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `Image` (Browser API), `Uint8Array` (JavaScript standard).
-- **Internal:** [Resources](/src/core/resources/resources.md), [JsonSerializedData](/src/interfaces.md), [Texture](/src/textures/texture.ts.md).
+- **Standard/External:** `Image` (Browser API), `Uint8Array` (Standard JS).
+- **Internal:** [Resources](/src/core/resources/resources.ts), [JsonSerializedData](/src/interfaces.ts), [Texture](/src/textures/texture.ts).

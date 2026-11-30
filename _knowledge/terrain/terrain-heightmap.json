@@ -3,10 +3,10 @@
     "name": "terrain-heightmap",
     "source_path": "/terrain/terrain-heightmap.ts",
     "doc_path": "/terrain/terrain-heightmap.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module manages the serialization and deserialization of terrain data between various formats. It provides functions to convert the internal TerrainGrid structure into standardized 16-bit heightmaps (.r16) or 8-bit RGBA image representations. Key operations include calculating grid bounds, exporting the full terrain heightmap, and importing external heightmap data using bilinear interpolation for smooth integration."
+    "semantic_summary": "This module provides utilities for handling terrain heightmaps, allowing for the conversion between raw 16-bit height data, 8-bit grayscale representations, and terrain-space coordinates. It includes functions to sample height fields over a defined area, smooth heightmaps using a box blur, and export/import heightmap data from a TerrainGrid structure. Core responsibilities involve spatial data transformation and visualization preparation for terrain features."
   },
   "graph_nodes": [
     {
@@ -20,6 +20,24 @@
       "label": "Function",
       "name": "gridBounds",
       "signature": "gridBounds(grid: TerrainGrid): { cx0: number; cz0: number; cx1: number; cz1: number } | null"
+    },
+    {
+      "id": "/terrain/terrain-heightmap.ts#gridArea",
+      "label": "Function",
+      "name": "gridArea",
+      "signature": "gridArea(grid: TerrainGrid): { x0: number; z0: number; x1: number; z1: number }"
+    },
+    {
+      "id": "/terrain/terrain-heightmap.ts#sampleField",
+      "label": "Function",
+      "name": "sampleField",
+      "signature": "sampleField(height: (x: number, z: number) => number, area: { x0: number; z0: number; x1: number; z1: number }, size: number): { heights: Float32Array; size: number; min: number; max: number }"
+    },
+    {
+      "id": "/terrain/terrain-heightmap.ts#smoothHeightmap",
+      "label": "Function",
+      "name": "smoothHeightmap",
+      "signature": "smoothHeightmap(map: Heightmap, r = 2): Heightmap"
     },
     {
       "id": "/terrain/terrain-heightmap.ts#exportHeightmap",
@@ -61,7 +79,7 @@
   "graph_edges": [
     {
       "source": "/terrain/terrain-heightmap.ts",
-      "target": "/src/terrain/terrain-data.ts",
+      "target": "/terrain/terrain-data.ts",
       "relation": "imports"
     }
   ],

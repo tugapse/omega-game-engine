@@ -1,30 +1,22 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **SunBehaviour** | [behaviours/sun-behaviour.ts](/behaviours/sun-behaviour.ts) |
+| **SunBehaviour** | [src/behaviours/sun-behaviour.ts](/src/behaviours/sun-behaviour.ts) |
 
-This component is responsible for simulating the celestial mechanics of a sun and managing the dynamic day/night cycle within the rendering environment. Its primary responsibility is to control the position, color, and visual properties of the primary directional light (the sun) and optionally, a secondary moon light, based on an internal time-of-day progression. It also manages the visual state of environmental elements like clouds and stars.
+This component is responsible for simulating the celestial mechanics of the sun and moon within a 3D scene. Its primary responsibility is to manage the day/night cycle by dynamically updating the position, color, and intensity of the primary directional light (the sun) and an optional secondary light (the moon). It also controls atmospheric visual elements like sky color, clouds, and stars based on the current time of day.
 
-This behaviour acts as a central controller within the scene's entity system. It extends [EntityBehaviour](/behaviours/entity-behaviour.md) and interacts heavily with rendering components like [SkyboxRenderer](/behaviours/renderer/skybox-renderer.md) and light entities like [DirectionalLight](/entities/lights/directional-light.md). It dictates the state of the scene's ambient properties by updating the scene's clear color and fog based on the current time.
+This behaviour acts as a central controller within the scene's behaviour system, extending [EntityBehaviour](/src/behaviours/entity-behaviour.ts). It interacts heavily with rendering components like [SkyboxRenderer](/src/behaviours/renderer/skybox-renderer.ts) and modifies the state of scene entities, specifically [DirectionalLight](/src/entities/lights/directional-light.ts) instances, to drive visual changes across the entire scene.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
 | `SunBehaviour` | Class | Controls the sun's position, color, and the day/night cycle in the scene. |
-| `SunBehaviour.dayCycleSettings` | Object | Settings related to the passage of time in the day/night cycle, containing `speed` and `timeOfDay`. |
-| `SunBehaviour.hours` | Object | Key time points in the 24-hour day cycle (sunrise, noon, sunset, night). |
-| `SunBehaviour.lighColor` | Object | Color palette for the day/night cycle, defining colors for sun and night. |
-| `SunBehaviour.dayPhaseColors` | Object | Color palette defining sky and horizon colors for different phases of the day. |
-| `SunBehaviour.sun` | Object | Settings for the sun's appearance and path, including `show`, `sunHeight`, `sunSize`, and `sunFalloff`. |
-| `SunBehaviour.moon` | Object | Settings for the moon's appearance and cycle, including `show`, `phaseSpeed`, and `phase`. |
-| `SunBehaviour.shadows` | Object | Settings for shadow appearance during the day/night cycle, including `nightStrength` and `dayStrength`. |
-| `SunBehaviour.clouds` | Object | Settings for cloud visibility and movement, including `speed` and `tiling`. |
-| `SunBehaviour.stars` | Object | Settings for starfield visibility and intensity, including `intensity` and `scale`. |
+| `smoothstep` | Function | Helper for smooth (ease-in, ease-out) interpolation between 0 and 1. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component advances time using `elapsed` time, which drives the `timeOfDay` and `moon.phase`. The `updateSunPosition` method calculates the sun's 3D position based on the time of day and a configured tilt angle. The `getInterpolationData` method determines the correct color and delta factor by mapping the current time to specific segments (sunrise-to-noon, noon-to-sunset, etc.). The `updateLightColor` method uses linear interpolation (`Color.lerp`) based on the delta to smoothly transition light colors and alpha values for both the sun and moon. Finally, `updateSkybox` passes these interpolated values to the [SkyboxShader](/shaders/skybox-shader.md) uniforms.
-- **Side Effects:** Mutates external state by modifying the `transform` of the scene's directional light entities. It also mutates the state of the scene itself by setting `scene.clearColor` and `scene.sceneFog.color` via `updateSceneColors`. It creates and adds a `DirectionalLight` entity (`MoonLight`) to the scene if `moon.useDirectionalLight` is true.
-- **Error Handling:** The `initialize` method checks for the existence of the scene and the `SkyboxRenderer` before proceeding. The `update` loop includes checks (`if (!this.parent?.scene) return;`) to prevent runtime errors if the parent scene context is unavailable.
+- **Core Logic:** The component calculates the time of day using `dayCycleSettings.timeOfDay` and updates it based on elapsed time. It uses `getInterpolationData` to determine the correct color and visual parameters (light color, sky color, horizon color) based on the current time relative to predefined hours (sunrise, noon, sunset, night). The sun's 3D position is calculated by mapping the 24-hour cycle onto a tilted circular arc. The `updateLightColor` method manages complex transitions, including fading the sun's alpha and controlling the moon's light intensity based on whether the sun is above or below the horizon.
+- **Side Effects:** Mutates external state by modifying the `transform` and `color` properties of attached or found `DirectionalLight` entities. It also mutates the state of the parent scene by setting `scene.clearColor` and `scene.sceneFog.color` via `updateSceneColors`, and it updates the uniforms of the [SkyboxRenderer](/src/behaviours/renderer/skybox-renderer.ts) shader via `_updateSkyboxShaderVariables`.
+- **Error Handling:** The `initialize` method checks for the existence of the parent scene and attempts to find the necessary [SkyboxRenderer](/src/behaviours/renderer/skybox-renderer.ts) behaviour, falling back to searching through scene objects if the direct parent link fails. The `update` method includes checks (`if (!this.parent?.scene) return;`) to prevent runtime errors if the scene context is lost.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -32,4 +24,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix`
-- **Internal:** [EntityBehaviour](/behaviours/entity-behaviour.md), [SkyboxRenderer](/behaviours/renderer/skybox-renderer.md), [DirectionalLight](/entities/lights/directional-light.md), [NumberRange](/core/range.md), [Color](/core/color.md), [SceneEntity](/entities/entity.md), [EntityType](/enums/entity-type.enum.md), [Vector3](/core/vector.md), [SkyboxShader](/shaders/skybox-shader.md), [Light](/entities/lights/light.md), [JsonSerializedData](/interfaces/json-serialized-data.md).
+- **Internal:** [EntityBehaviour](/src/behaviours/entity-behaviour.ts), [SkyboxRenderer](/src/behaviours/renderer/skybox-renderer.ts), [DirectionalLight](/src/entities/lights/directional-light.ts), [NumberRange](/src/core/range.ts), [Color](/src/core/color.ts), [SceneEntity](/src/entities/entity.ts), [EntityType](/src/enums/entity-type.enum.ts), [Vector3](/src/core/vector.ts), [SkyboxShader](/src/shaders/skybox-shader.ts), [Light](/src/entities/lights/light.ts), [JsonSerializedData](/src/interfaces/json-serialized-data.ts)

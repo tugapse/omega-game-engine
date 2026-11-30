@@ -6,38 +6,20 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "RenderPipeline is the core rendering engine orchestrator, managing the entire frame generation lifecycle. It sequences rendering passes, including shadow map generation, scene rendering into off-screen targets, and applying post-processing effects. It dynamically adjusts resolution based on frame time against a target budget, relying heavily on RenderPipelineSettings for configuration like tone mapping and quality presets."
+    "semantic_summary": "RenderPipeline manages the entire rendering process, orchestrating shadow map generation, scene rendering into off-screen targets, and applying post-processing effects. It utilizes configurable settings via RenderPipelineSettings to control quality aspects like tone mapping, dynamic resolution, and shadow distances. The pipeline handles view management, ensuring correct target resizing and state transitions across multiple rendering passes for different cameras."
   },
   "graph_nodes": [
-    {
-      "id": "/core/render/render-pipeline.ts#ViewTargets",
-      "label": "Interface",
-      "name": "ViewTargets",
-      "signature": "interface ViewTargets { scene: RenderTarget; post: RenderTarget[]; }"
-    },
-    {
-      "id": "/core/render/render-pipeline.ts#ToneMapping",
-      "label": "Enum",
-      "name": "ToneMapping",
-      "signature": "enum ToneMapping { None = 0, Reinhard = 1, ACES = 2 }"
-    },
-    {
-      "id": "/core/render/render-pipeline.ts#ShadowMapSize",
-      "label": "Enum",
-      "name": "ShadowMapSize",
-      "signature": "enum ShadowMapSize { Small = 1024, Medium = 2048, Large = 4096 }"
-    },
-    {
-      "id": "/core/render/render-pipeline.ts#RenderQuality",
-      "label": "Enum",
-      "name": "RenderQuality",
-      "signature": "enum RenderQuality { Low = 0, Medium = 1, High = 2 }"
-    },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipelineSettings",
       "label": "Class",
       "name": "RenderPipelineSettings",
       "signature": "class RenderPipelineSettings extends JsonSerializable"
+    },
+    {
+      "id": "/core/render/render-pipeline.ts#ToneMapping",
+      "label": "Enum",
+      "name": "ToneMapping",
+      "signature": "enum ToneMapping"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline",
@@ -46,199 +28,283 @@
       "signature": "class RenderPipeline extends JsonSerializable"
     },
     {
+      "id": "/core/render/render-pipeline.ts#ViewTargets",
+      "label": "Interface",
+      "name": "ViewTargets",
+      "signature": "interface ViewTargets"
+    },
+    {
+      "id": "/core/render/render-pipeline.ts#CANVAS_VIEW",
+      "label": "Variable",
+      "name": "CANVAS_VIEW",
+      "signature": "const CANVAS_VIEW = \"\""
+    },
+    {
       "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.applyQuality",
       "label": "Method",
       "name": "applyQuality",
-      "signature": "applyQuality(quality: RenderQuality): void"
+      "signature": "public applyQuality(quality: RenderQuality): TerrainQuality"
+    },
+    {
+      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.applyPipelineQuality",
+      "label": "Method",
+      "name": "applyPipelineQuality",
+      "signature": "public applyPipelineQuality(p: PipelineQuality): void"
+    },
+    {
+      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.pipelineQuality",
+      "label": "Method",
+      "name": "pipelineQuality",
+      "signature": "public pipelineQuality(): PipelineQuality"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.suggestedQuality",
       "label": "Method",
       "name": "suggestedQuality",
-      "signature": "static suggestedQuality(gl?: WebGL2RenderingContext): RenderQuality"
+      "signature": "public static suggestedQuality(gl?: WebGL2RenderingContext): RenderQuality"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.isMobileGpu",
       "label": "Method",
       "name": "isMobileGpu",
-      "signature": "static isMobileGpu(gl?: WebGL2RenderingContext): boolean"
+      "signature": "public static isMobileGpu(gl?: WebGL2RenderingContext): boolean"
+    },
+    {
+      "id": "/core/render/render-pipeline.ts#RenderPipeline.instanciate",
+      "label": "Method",
+      "name": "instanciate",
+      "signature": "static instanciate(): RenderPipeline"
+    },
+    {
+      "id": "/core/render/render-pipeline.ts#RenderPipeline.get shadowMap",
+      "label": "Method",
+      "name": "shadowMap",
+      "signature": "public get shadowMap(): ShadowAtlasPass"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.draw",
       "label": "Method",
       "name": "draw",
-      "signature": "draw(): void"
+      "signature": "public draw(): void"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.adjustResolution",
       "label": "Method",
       "name": "adjustResolution",
-      "signature": "adjustResolution(now: number): void"
+      "signature": "private adjustResolution(now: number): void"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.textureCameras",
       "label": "Method",
       "name": "textureCameras",
-      "signature": "textureCameras(main: Camera): Camera[]"
+      "signature": "private textureCameras(main: Camera): Camera[]"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.renderView",
       "label": "Method",
       "name": "renderView",
-      "signature": "renderView(camera: Camera, key: string, width: number, height: number, clearColor: Float32Array, time: number, output: RenderTarget | null): void"
+      "signature": "private renderView(camera: Camera, key: string, width: number, height: number, clearColor: Float32Array, time: number, output: RenderTarget | null): void"
+    },
+    {
+      "id": "/core/render/render-pipeline.ts#RenderPipeline.resize",
+      "label": "Method",
+      "name": "resize",
+      "signature": "public resize(width: number, height: number): void"
+    },
+    {
+      "id": "/core/render/render-pipeline.ts#RenderPipeline.destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "public destroy(): void"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.copyTo",
       "label": "Method",
       "name": "copyTo",
-      "signature": "copyTo(output: RenderTarget | null, color: RenderTarget, depth: RenderTarget): void"
+      "signature": "private copyTo(output: RenderTarget | null, color: RenderTarget, depth: RenderTarget): void"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.withFullscreenState",
       "label": "Method",
       "name": "withFullscreenState",
-      "signature": "withFullscreenState(draw: () => void): void"
+      "signature": "private withFullscreenState(draw: () => void): void"
+    },
+    {
+      "id": "/core/render/render-pipeline.ts#RenderPipeline.colorFormat",
+      "label": "Method",
+      "name": "colorFormat",
+      "signature": "private colorFormat(): RenderTargetColor"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.ensureView",
       "label": "Method",
       "name": "ensureView",
-      "signature": "ensureView(key: string, width: number, height: number): ViewTargets"
+      "signature": "private ensureView(key: string, width: number, height: number): ViewTargets"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.postTarget",
       "label": "Method",
       "name": "postTarget",
-      "signature": "postTarget(view: ViewTargets, i: number): RenderTarget"
+      "signature": "private postTarget(view: ViewTargets, i: number): RenderTarget"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.disposeView",
       "label": "Method",
       "name": "disposeView",
-      "signature": "disposeView(view: ViewTargets): void"
+      "signature": "private disposeView(view: ViewTargets): void"
     },
     {
       "id": "/core/render/render-pipeline.ts#RenderPipeline.disposeTargets",
       "label": "Method",
       "name": "disposeTargets",
-      "signature": "disposeTargets(): void"
+      "signature": "private disposeTargets(): void"
     }
   ],
   "graph_edges": [
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/render-pipeline.ts",
+      "target": "/core/entities#Scene",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/entities.md",
+      "target": "/core/entities#Camera",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/enums/class-type.enum.md",
+      "target": "/core/enums/class-type.enum#ClassType",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/interfaces.md",
+      "target": "/core/interfaces#JsonSerializedData",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/shaders/shader-sources.md",
+      "target": "/core/shaders/shader-sources#ShaderSources",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/camera-ubo.md",
+      "target": "/core/render/camera-ubo#CameraUBO",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/json-serializable.md",
+      "target": "/core/render/json-serializable#JsonSerializable",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/object-instanciator.md",
+      "target": "/core/render/object-instanciator#ObjectInstanciator",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/range.md",
+      "target": "/core/render/range#NumberRange",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/frame-data.ts",
+      "target": "/core/render/frame-data#buildFrameData",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/behaviours/renderer/renderer-behaviour.md",
+      "target": "/core/behaviours/renderer/renderer-behaviour#RendererBehaviour",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/lights-ubo.md",
+      "target": "/core/render/lights-ubo#LightsUBO",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/fullscreen-program.md",
+      "target": "/core/render/fullscreen-program#FullscreenProgram",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/pass/geometry-pass.md",
+      "target": "/core/render/pass#GeometryPass",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass.md",
+      "target": "/core/render/pass#ShadowAtlasPass",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/shadows.ts",
+      "target": "/core/render/shadows#planShadows",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/post-effect.md",
+      "target": "/core/render/shadows#ShadowFilter",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/render-pass.interface.md",
+      "target": "/core/render/engine-quality#EngineQuality",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/render-target.md",
+      "target": "/core/render/engine-quality#PipelineQuality",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/resources/resources.md",
+      "target": "/core/render/engine-quality#RenderQuality",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/render-target.md",
+      "target": "/core/render/engine-quality#ShadowMapSize",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/render-target.md",
+      "target": "/core/render/post-effect#PostEffect",
       "relation": "imports"
     },
     {
       "source": "/core/render/render-pipeline.ts",
-      "target": "/src/core/render/render-target.md",
+      "target": "/core/render/post-effect#RetroEffect",
       "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/core/render/render-pass.interface#IRenderPass",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/core/render/render-pass.interface#RenderContext",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/core/render/render-target#RenderTarget",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/core/render/render-target#RenderTargetColor",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/core/resources/resources#Resources",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/core/render/render-pipeline.ts",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **index** | [interfaces/index.ts](/interfaces/index.ts) |
 
-This component acts as a central barrel file, aggregating and re-exporting a collection of core interface definitions and behavioral contracts used throughout the application. Its primary responsibility is to provide a unified entry point for consumers to access various domain-specific types and behaviors without needing to know the exact subdirectory structure of the underlying modules.
+This file serves as a central aggregation point for various interface definitions and behavioral contracts within the engine. Its primary responsibility is to export a unified namespace, allowing consumers to import all related types and behaviors from a single entry point.
 
-It serves as a high-level aggregation layer within the application's architecture, specifically within the interface definition space. By exporting modules like [blend-mode](/interfaces/blend-mode.md), [class-metadata](/interfaces/class-metadata.md), and [scene-behaviour](/interfaces/scene-behaviour.md), it centralizes access to critical data structures and operational contracts used by rendering and scene management systems.
+Architecturally, this component acts as a facade or barrel file for the `interfaces` module. It consolidates access to core concepts such as rendering behavior, scene structure, mesh data, and serialization mechanisms, providing a clean, high-level API surface to the rest of the application.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.

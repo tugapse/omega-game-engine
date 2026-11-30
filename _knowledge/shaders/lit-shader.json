@@ -6,14 +6,38 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "LitShader implements the core logic for a Physically-Based Rendering (PBR) lighting shader, extending the base Shader class. It manages the shader program lifecycle, loading material properties like color, UV scaling, and specular strength into WebGL uniforms. The component asynchronously handles texture binding, utilizing fallback mechanisms from Resources when material textures are missing, bridging high-level material definitions to low-level WebGL operations."
+    "semantic_summary": "LitShader extends Shader to implement lighting calculations for materials. It manages the loading and binding of various texture maps (main, normal, specular, roughness, AO, emissive) to specific WebGL texture units. The class handles setting material properties like color, UV scale, and camera position as uniforms into the shader program. It provides serialization methods to persist and reconstruct the shader state, including its associated textures."
   },
   "graph_nodes": [
     {
       "id": "/shaders/lit-shader.ts#LitShader",
       "label": "Class",
       "name": "LitShader",
-      "signature": "class LitShader extends Shader"
+      "signature": ""
+    },
+    {
+      "id": "/shaders/lit-shader.ts#_emissiveMapUniformLocation",
+      "label": "Variable",
+      "name": "_emissiveMapUniformLocation",
+      "signature": ""
+    },
+    {
+      "id": "/shaders/lit-shader.ts#_tangentAttributeLocation",
+      "label": "Variable",
+      "name": "_tangentAttributeLocation",
+      "signature": ""
+    },
+    {
+      "id": "/shaders/lit-shader.ts#_bitangentAttributeLocation",
+      "label": "Variable",
+      "name": "_bitangentAttributeLocation",
+      "signature": ""
+    },
+    {
+      "id": "/shaders/lit-shader.ts#_defaultTextures",
+      "label": "Variable",
+      "name": "_defaultTextures",
+      "signature": ""
     },
     {
       "id": "/shaders/lit-shader.ts#instanciate",
@@ -38,6 +62,12 @@
       "label": "Method",
       "name": "checkAndLoadTextures",
       "signature": "protected async checkAndLoadTextures(): Promise<void>"
+    },
+    {
+      "id": "/shaders/lit-shader.ts#bindMap",
+      "label": "Function",
+      "name": "bindMap",
+      "signature": "async (tex: Texture | undefined | null, uniformName: string | ShaderUniformsEnum, unit: number, defaultGetter: (gl: WebGL2RenderingContext) => Promise<Texture> | Texture): Texture"
     },
     {
       "id": "/shaders/lit-shader.ts#release",
@@ -67,37 +97,37 @@
   "graph_edges": [
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/src/core/resources/resources.ts",
+      "target": "/core/resources/resources.ts",
       "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/src/core/resources/builtin-textures.ts",
+      "target": "/core/resources/builtin-textures.ts",
       "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/src/entities/camera.ts",
+      "target": "/entities/camera.ts",
       "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/src/enums/shader-uniforms.enum.ts",
+      "target": "/enums/shader-uniforms.enum.ts",
       "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/src/interfaces.ts",
+      "target": "/interfaces.ts",
       "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/src/materials/lit-material.ts",
+      "target": "/materials/lit-material.ts",
       "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/src/textures/texture.ts",
+      "target": "/textures/texture.ts",
       "relation": "imports"
     },
     {

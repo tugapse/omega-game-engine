@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "mesh.ts",
+    "name": "MeshData",
     "source_path": "/core/mesh.ts",
     "doc_path": "/core/mesh.json",
-    "type": "model"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines MeshData and Mesh, core classes for geometric data representation in the engine. MeshData encapsulates raw mesh attributes like vertices, normals, UVs, and indices, providing methods for calculating derived data such as smooth normals, tangents, and bounding volumes. The Mesh class acts as a reference wrapper around MeshData, managing its serialization and providing a high-level interface for asset handling."
+    "semantic_summary": "MeshData is the core class representing geometric mesh data, encapsulating vertex positions (vec3), normals (vec3), UV coordinates (vec2), and indices (number). It implements JsonSerializable and IMeshData, providing methods to calculate smooth normals, bounding boxes, and bounding spheres from raw vertex data. It also supports advanced calculations for tangents and bitangents, crucial for normal mapping, and handles serialization/deserialization via JSON."
   },
   "graph_nodes": [
     {
@@ -16,16 +16,52 @@
       "signature": "constructor(vertices: vec3[], normals: vec3[] = [], uvs: vec2[] = [], indices: number[] = [])"
     },
     {
-      "id": "/core/mesh.ts#Mesh",
-      "label": "Class",
-      "name": "Mesh",
-      "signature": "constructor()"
-    },
-    {
       "id": "/core/mesh.ts#MeshData.instanciate",
       "label": "Method",
       "name": "instanciate",
       "signature": "static instanciate(vertices?: vec3[], normals: vec3[] = [], uvs: vec2[] = [], indices: number[] = []): MeshData"
+    },
+    {
+      "id": "/core/mesh.ts#MeshData.vertices",
+      "label": "Variable",
+      "name": "vertices",
+      "signature": "vec3[]"
+    },
+    {
+      "id": "/core/mesh.ts#MeshData.normals",
+      "label": "Variable",
+      "name": "normals",
+      "signature": "vec3[]"
+    },
+    {
+      "id": "/core/mesh.ts#MeshData.uvs",
+      "label": "Variable",
+      "name": "uvs",
+      "signature": "vec2[]"
+    },
+    {
+      "id": "/core/mesh.ts#MeshData.indices",
+      "label": "Variable",
+      "name": "indices",
+      "signature": "number[]"
+    },
+    {
+      "id": "/core/mesh.ts#MeshData.tangents",
+      "label": "Variable",
+      "name": "tangents",
+      "signature": "vec3[] | undefined"
+    },
+    {
+      "id": "/core/mesh.ts#MeshData.bitangents",
+      "label": "Variable",
+      "name": "bitangents",
+      "signature": "vec3[] | undefined"
+    },
+    {
+      "id": "/core/mesh.ts#MeshData.providedNormals",
+      "label": "Variable",
+      "name": "providedNormals",
+      "signature": "boolean"
     },
     {
       "id": "/core/mesh.ts#MeshData.calculateNormals",
@@ -61,52 +97,69 @@
       "id": "/core/mesh.ts#MeshData.toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
+      "signature": "override toJsonObject(): JsonSerializedData"
     },
     {
       "id": "/core/mesh.ts#MeshData.fromJson",
       "label": "Method",
       "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/core/mesh.ts#Mesh",
+      "label": "Class",
+      "name": "Mesh",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/core/mesh.ts#Mesh.meshData",
+      "label": "Variable",
+      "name": "meshData",
+      "signature": "MeshData"
     },
     {
       "id": "/core/mesh.ts#Mesh.toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
+      "signature": "override toJsonObject(): JsonSerializedData"
     },
     {
       "id": "/core/mesh.ts#Mesh.fromJson",
       "label": "Method",
       "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
     }
   ],
   "graph_edges": [
     {
       "source": "/core/mesh.ts",
-      "target": "/src/core/json-serializable.md",
+      "target": "/core/json-serializable.ts",
       "relation": "imports"
     },
     {
       "source": "/core/mesh.ts",
-      "target": "/src/interfaces/json-serialized-data.md",
+      "target": "/core/json-serialized-data.ts",
       "relation": "imports"
     },
     {
       "source": "/core/mesh.ts",
-      "target": "/src/interfaces/meshData.md",
+      "target": "/core/meshData.ts",
       "relation": "imports"
     },
     {
       "source": "/core/mesh.ts",
-      "target": "/src/core/bounding-box.md",
+      "target": "/core/bounding-box.ts",
       "relation": "imports"
     },
     {
       "source": "/core/mesh.ts",
-      "target": "/src/core/mesh.ts",
-      "relation": "depends_on"
+      "target": "/gl-matrix.js",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/mesh.ts",
+      "target": "/uuid.js",
+      "relation": "imports"
     }
   ],
   "metadata": {

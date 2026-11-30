@@ -1,0 +1,175 @@
+{
+  "component": {
+    "name": "terrain-cave",
+    "source_path": "/terrain/terrain-cave.ts",
+    "doc_path": "/terrain/terrain-cave.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the data structures and algorithms for representing and manipulating caves within a terrain system. It handles cave geometry using nodes (points with radii) and edges (tunnels/capsules), calculating complex signed distance fields (caveDistance) to determine rock vs. air. Key functions generate cave meshes (caveMesh) and determine the intersection of caves with terrain chunks (caveHoles, caveShapes), essential for rendering and collision detection."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-cave.ts#CaveNode",
+      "label": "Interface",
+      "name": "CaveNode",
+      "signature": "interface CaveNode { x: number; y: number; z: number; r: number; kind?: CaveNodeKind | 'path'; }"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CaveNodeKind",
+      "label": "Type",
+      "name": "CaveNodeKind",
+      "signature": "type CaveNodeKind = 'entrance' | 'tunnel' | 'chamber';"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#TerrainCave",
+      "label": "Interface",
+      "name": "TerrainCave",
+      "signature": "interface TerrainCave { nodes: CaveNode[]; edges: [number, number][]; rough?: number; seed?: number; }"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CaveBox",
+      "label": "Type",
+      "name": "CaveBox",
+      "signature": "type CaveBox = [number, number, number, number, number, number];"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CAVE_BLEND",
+      "label": "Variable",
+      "name": "CAVE_BLEND",
+      "signature": "export const CAVE_BLEND = 0.35;"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CAVE_FLOOR",
+      "label": "Variable",
+      "name": "CAVE_FLOOR",
+      "signature": "export const CAVE_FLOOR = 0.6;"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CAVE_SQUASH",
+      "label": "Variable",
+      "name": "CAVE_SQUASH",
+      "signature": "export const CAVE_SQUASH = 1.35;"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#ROUGH_FADE",
+      "label": "Variable",
+      "name": "ROUGH_FADE",
+      "signature": "const ROUGH_FADE: [number, number] = [0.5, 3];"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CAVE_SURFACE_SINK",
+      "label": "Variable",
+      "name": "CAVE_SURFACE_SINK",
+      "signature": "export const CAVE_SURFACE_SINK = 0.04;"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#pitCave",
+      "label": "Function",
+      "name": "pitCave",
+      "signature": "export function pitCave(x: number, z: number, radius: number, depth: number, ground: number, top = ground): TerrainCave"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#caveBounds",
+      "label": "Function",
+      "name": "caveBounds",
+      "signature": "export function caveBounds(cave: TerrainCave): CaveBox"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#boxesMeetXZ",
+      "label": "Function",
+      "name": "boxesMeetXZ",
+      "signature": "export function boxesMeetXZ(a: CaveBox, b: CaveBox): boolean"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#capsule",
+      "label": "Function",
+      "name": "capsule",
+      "signature": "function capsule(a: CaveNode, b: CaveNode, x: number, y: number, z: number): number"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#noise3",
+      "label": "Function",
+      "name": "noise3",
+      "signature": "function noise3(x: number, y: number, z: number, seed: number): number"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#smoothMin",
+      "label": "Function",
+      "name": "smoothMin",
+      "signature": "function smoothMin(a: number, b: number, k: number): number"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#caveDistance",
+      "label": "Function",
+      "name": "caveDistance",
+      "signature": "export function caveDistance(cave: TerrainCave, x: number, y: number, z: number, depth = 0): number"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#mouthNoise",
+      "label": "Function",
+      "name": "mouthNoise",
+      "signature": "function mouthNoise(x: number, y: number, z: number, seed: number): number"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#mouthRoughness",
+      "label": "Function",
+      "name": "mouthRoughness",
+      "signature": "export function mouthRoughness(cave: TerrainCave): number"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#roughness",
+      "label": "Function",
+      "name": "roughness",
+      "signature": "function roughness(cave: TerrainCave): number"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CaveMesh",
+      "label": "Interface",
+      "name": "CaveMesh",
+      "signature": "interface CaveMesh { positions: Float32Array; normals: Float32Array; uvs: Float32Array; indices: Uint32Array; }"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#caveMesh",
+      "label": "Function",
+      "name": "caveMesh",
+      "signature": "export function caveMesh(grid: TerrainGrid, cave: TerrainCave, spacing = 0.5): CaveMesh"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#caveHoles",
+      "label": "Function",
+      "name": "caveHoles",
+      "signature": "export function caveHoles(grid: TerrainGrid, cx: number, cz: number, caves: TerrainCave[]): Uint8Array | null"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#MAX_CAVE_SHAPES",
+      "label": "Variable",
+      "name": "MAX_CAVE_SHAPES",
+      "signature": "export const MAX_CAVE_SHAPES = 16;"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#caveShapes",
+      "label": "Function",
+      "name": "caveShapes",
+      "signature": "export function caveShapes(caves: TerrainCave[], box: CaveBox, max = MAX_CAVE_SHAPES): { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number }"
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#groundChecksum",
+      "label": "Function",
+      "name": "groundChecksum",
+      "signature": "export function groundChecksum(grid: TerrainGrid, box: CaveBox): number"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-cave.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

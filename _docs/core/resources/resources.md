@@ -1,35 +1,34 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **Resources** | [src/core/resources/resources.ts](/src/core/resources/resources.ts) |
+| Resources | /core/resources/resources.ts |
 
-This component serves as the central, static entry point for managing all engine resources, particularly those tied to specific WebGL rendering contexts. Its primary responsibility is to provide context-aware resource management, ensuring that resources (like textures) are correctly scoped to the WebGL context that created them, allowing for proper memory cleanup and sharing across different rendering environments.
+This component serves as the central, static entry point for managing all engine resources, particularly those tied to WebGL contexts. Its primary responsibility is to provide context-aware resource management, ensuring that resources (like textures) are correctly scoped to the specific `WebGL2RenderingContext` that created them. It abstracts the loading mechanism, allowing for pluggable loaders and URI resolution strategies.
 
-It functions as a high-level service layer within the application architecture. It orchestrates the use of lower-level components like [ResourceManager](/src/core/resources/resource-manager.md) and [ResourceLoader](/src/core/resources/resource-loader.md), providing global configuration points such as setting custom loaders or URI resolvers that affect how assets are located and fetched.
+Architecturally, `Resources` acts as a global service layer within the engine's resource management subsystem. It coordinates between individual `ResourceManager` instances (one per GL context), the `ResourceLoader`, and the `UriResolver`. Developers interact with it to acquire, release, and inspect the state of loaded assets, fitting into the core service layer responsible for asset lifecycle management.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `Resources.defaultLoader` | Constant | The engine's default resource loader, configured to use `Resources.resolveUri` for URI resolution. |
-| `Resources.for(gl?: WebGL2RenderingContext | null)` | Static Method | Retrieves or creates the `ResourceManager` associated with a given WebGL context (`gl`), or the most recently used context if `gl` is null. |
-| `Resources.setLoader(loader: ResourceLoader | null)` | Static Method | Replaces the global resource loading mechanism. Setting it to `null` restores the default loader. |
-| `Resources.setUriResolver(resolver: UriResolver | null)` | Static Method | Sets or clears the URI resolver function used to transform asset URIs before fetching. |
-| `Resources.resolveUri(uri: string)` | Static Method | Determines the final URL for a given URI, checking for built-in assets first, then applying the custom URI resolver if available. |
-| `Resources.releaseContext(gl: WebGL2RenderingContext)` | Static Method | Frees all resources managed by a specific WebGL context and removes its manager from tracking. |
-| `Resources.forgetTexture(texture: Texture)` | Static Method | Removes a specific texture from the cache of all managers without freeing the underlying resource. |
-| `Resources.trim()` | Static Method | Iterates over all active resource managers and frees any resources that are not currently held by any active handle, returning the count of freed resources. |
-| `Resources.stats()` | Static Method | Returns an array containing the statistics for every active `ResourceManager` instance across all contexts. |
-| `Resources.clear()` | Static Method | Completely disposes of all resources across all contexts and resets the internal manager tracking state. |
+| `Resources.for(gl?: WebGL2RenderingContext \| null): ResourceManager` | Static Method | Retrieves or creates the `ResourceManager` associated with a specific `WebGL2RenderingContext` (`gl`), or the most recently used context if `gl` is null. |
+| `Resources.setLoader(loader: ResourceLoader \| null): void` | Static Method | Replaces the global resource loading mechanism. Passing `null` restores the default loader. |
+| `Resources.setUriResolver(resolver: UriResolver \| null): void` | Static Method | Sets or clears the function responsible for rewriting resource URIs before loading. |
+| `Resources.resolveUri(uri: string): Promise<string>` | Static Method | Determines the final URL to fetch for a given URI, checking built-in assets first, then applying the configured `UriResolver`. |
+| `Resources.releaseContext(gl: WebGL2RenderingContext): void` | Static Method | Frees all resources managed by a specific `WebGL2RenderingContext` and removes its manager from tracking. |
+| `Resources.forgetTexture(texture: Texture): void` | Static Method | Removes a specific `Texture` from the cache of all managers without freeing the underlying resource. |
+| `Resources.trim(): number` | Static Method | Iterates over all active resource managers and frees any resources that are no longer held by any active handle across all contexts, returning the count of freed resources. |
+| `Resources.stats(): ResourceManagerStats[]` | Static Method | Returns an array containing the current statistics for every active resource manager. |
+| `Resources.clear(): void` | Static Method | Disposes of all resources across all contexts and clears the internal tracking of all resource managers. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class maintains static maps to track `ResourceManager` instances keyed by their associated `WebGL2RenderingContext`. It delegates loading logic to a configurable `ResourceLoader` and URI transformation to a configurable `UriResolver`. The `for()` method handles context-specific instantiation and retrieval of managers.
-- **Side Effects:** Mutates static state (`managers`, `currentGl`, `uriResolver`, `customLoader`). It interacts with the network implicitly when the underlying `ResourceLoader` executes a fetch operation.
-- **Error Handling:** Fallback mechanisms are implemented by checking for `null` values in configuration setters (e.g., `setLoader(null)` restores default behavior) and by checking for the existence of managers before attempting disposal or access.
+- **Core Logic:** The system maintains a map of `ResourceManager` instances keyed by their associated `WebGL2RenderingContext`. When `for(gl)` is called, it checks the map; if the manager doesn't exist for that context, it instantiates one, linking it to the current global loader configuration. URI resolution prioritizes built-in assets before consulting the configured `UriResolver`.
+- **Side Effects:** Mutates static state (`managers`, `currentGl`, `uriResolver`, `customLoader`). The `ResourceManager` instances themselves perform side effects related to asset loading (network/filesystem interaction via `ResourceLoader`) and GPU resource management (via `dispose()`).
+- **Error Handling:** The `resolveUri` method handles the absence of a `UriResolver` by falling back to using the original URI. `releaseContext` gracefully handles cases where no manager exists for the provided context.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** [ResourceManager](/src/core/resources/resource-manager.md), [ResourceManagerStats](/src/core/resources/resource-manager.md), [DefaultResourceLoader](/src/core/resources/resource-loader.md), [ResourceLoader](/src/core/resources/resource-loader.md), [UriResolver](/src/core/resources/resource-loader.md), [Texture](/src/textures/texture.md).
+- **Standard/External:** `Map`, `Promise` (Standard JavaScript/TypeScript constructs).
+- **Internal:** [ResourceManager](/core/resources/resource-manager.md), [ResourceManagerStats](/core/resources/resource-manager.md), [DefaultResourceLoader](/core/resources/resource-loader.md), [ResourceLoader](/core/resources/resource-loader.md), [UriResolver](/core/resources/resource-loader.md), [Texture](/../../textures/texture.md).

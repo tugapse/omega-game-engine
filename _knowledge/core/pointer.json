@@ -3,10 +3,10 @@
     "name": "Pointer",
     "source_path": "/core/pointer.ts",
     "doc_path": "/core/pointer.json",
-    "type": "class"
+    "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "The Pointer class serves as a centralized input service managing the state of all active input devices (mouse, touch, pen). It tracks individual pointer states, including position history, to facilitate gesture detection and velocity calculation. It acts as a facade, registering listeners for down, move, and up events, and maintains a static map of active pointers. The implementation relies on static state management and synchronous invocation of registered callbacks."
+    "semantic_summary": "This module defines structures and a singleton class, Pointer, responsible for managing raw input events (touch, pen, mouse) on a canvas. It tracks multiple active pointers, maintaining a history of their positions to enable gesture detection. The class provides static methods for subscribing to pointer down, move, and up events, and calculates velocity based on historical samples."
   },
   "graph_nodes": [
     {
@@ -31,23 +31,11 @@
       "id": "/core/pointer.ts#Pointer",
       "label": "Class",
       "name": "Pointer",
-      "signature": "class Pointer"
-    },
-    {
-      "id": "/core/pointer.ts#Pointer.historyMs",
-      "label": "Variable",
-      "name": "historyMs",
-      "signature": "static historyMs = 250;"
-    },
-    {
-      "id": "/core/pointer.ts#Pointer.active",
-      "label": "Variable",
-      "name": "active",
-      "signature": "static readonly active = new Map<number, PointerState>();"
+      "signature": "class Pointer { static historyMs = 250; static readonly active = new Map<number, PointerState>(); }"
     },
     {
       "id": "/core/pointer.ts#Pointer.primary",
-      "label": "Method",
+      "label": "Getter",
       "name": "primary",
       "signature": "static get primary(): PointerState | undefined"
     },

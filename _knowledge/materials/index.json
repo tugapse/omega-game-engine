@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a central barrel file for the engine's material system, aggregating and re-exporting all specific material implementations. It provides a unified entry point for consumers to access various material types, such as ColorMaterial, LitMaterial, and SkyboxMaterial. Its primary architectural role is to simplify dependency management within the rendering pipeline by consolidating material definitions."
+    "semantic_summary": "This module serves as a central barrel file for the materials system within the engine. It aggregates and re-exports several specific material implementations, including color, lit, unlit, cubemap, and skybox materials. Its primary role is to provide a unified public API entry point for consuming different types of rendering materials across the application."
   },
   "graph_nodes": [
     {
@@ -19,27 +19,27 @@
   "graph_edges": [
     {
       "source": "/materials/index.ts",
-      "target": "/materials/color-material.md",
+      "target": "/materials/color-material.ts",
       "relation": "imports"
     },
     {
       "source": "/materials/index.ts",
-      "target": "/materials/lit-material.md",
+      "target": "/materials/lit-material.ts",
       "relation": "imports"
     },
     {
       "source": "/materials/index.ts",
-      "target": "/materials/unlit-material.md",
+      "target": "/materials/unlit-material.ts",
       "relation": "imports"
     },
     {
       "source": "/materials/index.ts",
-      "target": "/materials/cubemap-material.md",
+      "target": "/materials/cubemap-material.ts",
       "relation": "imports"
     },
     {
       "source": "/materials/index.ts",
-      "target": "/materials/skybox-material.md",
+      "target": "/materials/skybox-material.ts",
       "relation": "imports"
     }
   ],

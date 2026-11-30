@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "TerrainBehaviour is the core service managing the state, rendering, and interaction logic for a terrain surface. It orchestrates the TerrainGrid, handling procedural generation, heightmap/splat map modification, and rendering via TerrainChunkRenderer. It provides world-space query methods like raycast and heightAt, and manages editing history using TerrainHistory for sculpting and painting operations."
+    "semantic_summary": "TerrainBehaviour manages the entire terrain system, handling chunk rendering, physics collision, and complex terrain editing operations like sculpting, painting, and cave generation. It integrates heightmaps, splat maps, and biome data to define the terrain's physical and visual properties. The class manages state persistence, LOD, and synchronization between the grid data and scene entities."
   },
   "graph_nodes": [
     {
@@ -19,67 +19,301 @@
       "id": "/terrain/terrain-behaviour.ts#SavedTerrainChunk",
       "label": "Interface",
       "name": "SavedTerrainChunk",
-      "signature": "interface SavedTerrainChunk { cx: number; cz: number; heights: string; splat?: [string, string]; }"
-    },
-    {
-      "id": "/terrain/terrain-behaviour.ts#settings",
-      "label": "Getter",
-      "name": "settings",
-      "signature": "get settings(): TerrainSettings"
+      "signature": "interface SavedTerrainChunk { cx: number; cz: number; heights: string; splat?: [string, string]; holes?: string; plants?: string; biome?: number; }"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#grid",
-      "label": "Property",
+      "label": "Variable",
       "name": "grid",
-      "signature": "public grid: TerrainGrid"
+      "signature": "TerrainGrid"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#material",
-      "label": "Property",
+      "label": "Variable",
       "name": "material",
-      "signature": "public material: TerrainMaterial"
+      "signature": "TerrainMaterial"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#lodDistances",
-      "label": "Property",
+      "label": "Variable",
       "name": "lodDistances",
-      "signature": "public lodDistances: number[] = [1, 2, 4]"
+      "signature": "number[]"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#lodBias",
-      "label": "Property",
+      "label": "Variable",
       "name": "lodBias",
-      "signature": "public lodBias = 1"
+      "signature": "number"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#castShadows",
-      "label": "Property",
+      "label": "Variable",
       "name": "castShadows",
-      "signature": "public castShadows = true"
+      "signature": "boolean"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#colliders",
-      "label": "Property",
+      "label": "Variable",
       "name": "colliders",
-      "signature": "public colliders = true"
+      "signature": "boolean"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#friction",
-      "label": "Property",
+      "label": "Variable",
       "name": "friction",
-      "signature": "public friction = 0.8"
+      "signature": "number"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#history",
-      "label": "Property",
+      "label": "Variable",
       "name": "history",
-      "signature": "public readonly history = new TerrainHistory()"
+      "signature": "TerrainHistory"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#caves",
+      "label": "Variable",
+      "name": "caves",
+      "signature": "TerrainCave[]"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#caveSpacing",
+      "label": "Variable",
+      "name": "caveSpacing",
+      "signature": "number"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#relief",
+      "label": "Variable",
+      "name": "relief",
+      "signature": "ReliefFieldOptions | null"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#chunkEntities",
+      "label": "Variable",
+      "name": "chunkEntities",
+      "signature": "Map<string, SceneEntity>"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#colliderVersions",
+      "label": "Variable",
+      "name": "colliderVersions",
+      "signature": "Map<SceneEntity, number>"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#caveStates",
+      "label": "Variable",
+      "name": "caveStates",
+      "signature": "Map<TerrainCave, { entity: SceneEntity | null; shape: string; versions: string; ground: number; box: CaveBox }>"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#caveSeen",
+      "label": "Variable",
+      "name": "caveSeen",
+      "signature": "NaN"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#cavesValue",
+      "label": "Variable",
+      "name": "cavesValue",
+      "signature": "HistoryValue<TerrainCave[]>"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#pending",
+      "label": "Variable",
+      "name": "pending",
+      "signature": "SavedTerrainChunk[] | null"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#biomeSeen",
+      "label": "Variable",
+      "name": "biomeSeen",
+      "signature": "string"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#biomeRelief",
+      "label": "Variable",
+      "name": "biomeRelief",
+      "signature": "ReliefFieldOptions | null | undefined"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#biomeStamp",
+      "label": "Variable",
+      "name": "biomeStamp",
+      "signature": "number"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#initialize",
+      "label": "Method",
+      "name": "initialize",
+      "signature": "initialize(): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#update",
+      "label": "Method",
+      "name": "update",
+      "signature": "update(elapsed: number): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#biomesChanged",
+      "label": "Method",
+      "name": "biomesChanged",
+      "signature": "biomesChanged(): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#refreshBiomes",
+      "label": "Method",
+      "name": "refreshBiomes",
+      "signature": "refreshBiomes(force = false): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#hasBiomes",
+      "label": "Method",
+      "name": "hasBiomes",
+      "signature": "get hasBiomes(): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#setChunkBiome",
+      "label": "Method",
+      "name": "setChunkBiome",
+      "signature": "setChunkBiome(cx: number, cz: number, biome: number): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#biomeWeightsAt",
+      "label": "Method",
+      "name": "biomeWeightsAt",
+      "signature": "biomeWeightsAt(x: number, z: number, out: Float32Array = new Float32Array(MAX_BIOMES)): Float32Array | null"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#plantDensityAt",
+      "label": "Method",
+      "name": "plantDensityAt",
+      "signature": "plantDensityAt(x: number, z: number, channel: PlantChannel): number"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#addCave",
+      "label": "Method",
+      "name": "addCave",
+      "signature": "addCave(cave: TerrainCave): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#addPit",
+      "label": "Method",
+      "name": "addPit",
+      "signature": "addPit(point: vec3, radius: number, depth: number, rough = 0.5, seed = 1): TerrainCave"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#addTunnel",
+      "label": "Method",
+      "name": "addTunnel",
+      "signature": "addTunnel(from: vec3, to: vec3, radius: number, rough = 0.5, seed = 1): TerrainCave"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#extendCave",
+      "label": "Method",
+      "name": "extendCave",
+      "signature": "extendCave(cave: TerrainCave, node: number, to: vec3, radius: number): TerrainCave"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#caveEndAt",
+      "label": "Method",
+      "name": "caveEndAt",
+      "signature": "caveEndAt(x: number, z: number): { cave: TerrainCave; node: number; point: vec3 } | undefined"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#applyCave",
+      "label": "Method",
+      "name": "applyCave",
+      "signature": "applyCave(next: TerrainCave, replaces: TerrainCave[] = []): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#removeCave",
+      "label": "Method",
+      "name": "removeCave",
+      "signature": "removeCave(cave: TerrainCave): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#caveAt",
+      "label": "Method",
+      "name": "caveAt",
+      "signature": "caveAt(x: number, z: number): TerrainCave | undefined"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#changeCaves",
+      "label": "Method",
+      "name": "changeCaves",
+      "signature": "changeCaves(change: (list: TerrainCave[]) => TerrainCave[]): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#refreshCaves",
+      "label": "Method",
+      "name": "refreshCaves",
+      "signature": "refreshCaves(force = false): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#caveSignature",
+      "label": "Method",
+      "name": "caveSignature",
+      "signature": "caveSignature(inScene: boolean): number"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#applyCaveShapes",
+      "label": "Method",
+      "name": "applyCaveShapes",
+      "signature": "applyCaveShapes(only?: TerrainChunkData): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#makeCaveEntity",
+      "label": "Method",
+      "name": "makeCaveEntity",
+      "signature": "makeCaveEntity(cave: TerrainCave): SceneEntity | null"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#dropCaveEntity",
+      "label": "Method",
+      "name": "dropCaveEntity",
+      "signature": "dropCaveEntity(e: SceneEntity | null): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#saveCaves",
+      "label": "Method",
+      "name": "saveCaves",
+      "signature": "saveCaves(): TerrainCave[]"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#loadCaves",
+      "label": "Method",
+      "name": "loadCaves",
+      "signature": "loadCaves(caves: TerrainCave[] | undefined): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#refreshColliders",
+      "label": "Method",
+      "name": "refreshColliders",
+      "signature": "refreshColliders(force = false): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#createShader",
+      "label": "Method",
+      "name": "createShader",
+      "signature": "createShader(chunk: TerrainChunkData): Shader"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#recompile",
+      "label": "Method",
+      "name": "recompile",
+      "signature": "recompile(): void"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#addChunk",
       "label": "Method",
       "name": "addChunk",
       "signature": "addChunk(cx: number, cz: number, height = 0): TerrainChunkData"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#growChunk",
+      "label": "Method",
+      "name": "growChunk",
+      "signature": "growChunk(cx: number, cz: number, height: (x: number, z: number) => number, blend = 32): TerrainChunkData"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#removeChunk",
@@ -109,7 +343,7 @@
       "id": "/terrain/terrain-behaviour.ts#heightAt",
       "label": "Method",
       "name": "heightAt",
-      "signature": "heightAt(x: number, z: number): number | undefined"
+      "signature": "heightAt(x: number, z: number, throughHoles = false): number | undefined"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#normalAt",
@@ -121,13 +355,19 @@
       "id": "/terrain/terrain-behaviour.ts#raycast",
       "label": "Method",
       "name": "raycast",
-      "signature": "raycast(origin: vec3, direction: vec3, maxDistance = 2000): vec3 | undefined"
+      "signature": "raycast(origin: vec3, direction: vec3, maxDistance = 2000, overHoles = false): vec3 | undefined"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#holeAt",
+      "label": "Method",
+      "name": "holeAt",
+      "signature": "holeAt(x: number, z: number): boolean"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#beginStroke",
       "label": "Method",
       "name": "beginStroke",
-      "signature": "beginStroke(kind: 'heights' | 'splat'): void"
+      "signature": "beginStroke(kind: StrokeKind): void"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#endStroke",
@@ -142,10 +382,70 @@
       "signature": "sculptAt(tool: SculptTool, point: vec3, brush: BrushSettings, dt: number, target?: number): boolean"
     },
     {
+      "id": "/terrain/terrain-behaviour.ts#holesAt",
+      "label": "Method",
+      "name": "holesAt",
+      "signature": "holesAt(point: vec3, radius: number, fill = false): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#clearHoles",
+      "label": "Method",
+      "name": "clearHoles",
+      "signature": "clearHoles(): void"
+    },
+    {
       "id": "/terrain/terrain-behaviour.ts#paintAt",
       "label": "Method",
       "name": "paintAt",
       "signature": "paintAt(layer: number, point: vec3, brush: BrushSettings, dt: number, erase = false): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#paintPlantsAt",
+      "label": "Method",
+      "name": "paintPlantsAt",
+      "signature": "paintPlantsAt(channel: PlantChannel, point: vec3, brush: BrushSettings, dt: number, mode: PlantPaintMode): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#clearPlants",
+      "label": "Method",
+      "name": "clearPlants",
+      "signature": "clearPlants(channel?: PlantChannel): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#hasPaintedPlants",
+      "label": "Method",
+      "name": "hasPaintedPlants",
+      "signature": "hasPaintedPlants(channel?: PlantChannel): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#terraceAt",
+      "label": "Method",
+      "name": "terraceAt",
+      "signature": "terraceAt(point: vec3, brush: BrushSettings, dt: number, step: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#erodeAt",
+      "label": "Method",
+      "name": "erodeAt",
+      "signature": "erodeAt(point: vec3, brush: BrushSettings, dt: number, random: () => number = Math.random): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#stampAt",
+      "label": "Method",
+      "name": "stampAt",
+      "signature": "stampAt(shape: StampShape, point: vec3, radius: number, height: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#rampAt",
+      "label": "Method",
+      "name": "rampAt",
+      "signature": "rampAt(from: vec3, to: vec3, width: number, hardness: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#oneStep",
+      "label": "Method",
+      "name": "oneStep",
+      "signature": "oneStep(edit: () => boolean): boolean"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#undo",
@@ -158,6 +458,12 @@
       "label": "Method",
       "name": "redo",
       "signature": "redo(): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#layerWeightsAt",
+      "label": "Method",
+      "name": "layerWeightsAt",
+      "signature": "layerWeightsAt(x: number, z: number, out: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS)): Float32Array"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#bakeRules",
@@ -182,6 +488,12 @@
       "label": "Method",
       "name": "sync",
       "signature": "sync(): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#applyTerrainQuality",
+      "label": "Method",
+      "name": "applyTerrainQuality",
+      "signature": "applyTerrainQuality(q: TerrainQuality): void"
     },
     {
       "id": "/terrain/terrain-behaviour.ts#applyLod",
@@ -218,72 +530,158 @@
       "label": "Method",
       "name": "fromJson",
       "signature": "fromJson(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#cloneCaves",
+      "label": "Function",
+      "name": "cloneCaves",
+      "signature": "cloneCaves(caves: TerrainCave[]): TerrainCave[]"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#sameMask",
+      "label": "Function",
+      "name": "sameMask",
+      "signature": "sameMask(a: Uint8Array | null, b: Uint8Array | null): boolean"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#packHoleBits",
+      "label": "Function",
+      "name": "packHoleBits",
+      "signature": "packHoleBits(cells: Uint8Array): Uint8Array"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#unpackHoleBits",
+      "label": "Function",
+      "name": "unpackHoleBits",
+      "signature": "unpackHoleBits(bits: Uint8Array, count: number): Uint8Array"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#toBase64",
+      "label": "Function",
+      "name": "toBase64",
+      "signature": "toBase64(bytes: Uint8Array): string"
+    },
+    {
+      "id": "/terrain/terrain-behaviour.ts#fromBase64",
+      "label": "Function",
+      "name": "fromBase64",
+      "signature": "fromBase64(text: string): Uint8Array"
     }
   ],
   "graph_edges": [
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/terrain/terrain-behaviour.ts",
+      "target": "/../behaviours/entity-behaviour.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/behaviours/entity-behaviour.ts",
+      "target": "/../entities/entity.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/entities/entity.ts",
+      "target": "/../interfaces/json-serialized-data.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/interfaces/json-serialized-data.ts",
+      "target": "/../physics/collider-behaviour.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/physics/collider-behaviour.ts",
+      "target": "/../physics/physics-world.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/physics/physics-world.ts",
+      "target": "/../shaders/shader.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/shaders/shader.ts",
+      "target": "/terrain/terrain-data.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/terrain/terrain-data.ts",
+      "target": "/terrain/terrain-brush.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/terrain/terrain-brush.ts",
+      "target": "/terrain/terrain-noise.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/terrain/terrain-chunk-renderer.ts",
+      "target": "/terrain/terrain-biomes.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/terrain/terrain-rules.ts",
+      "target": "/terrain/terrain-heightmap.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/terrain/terrain-material.ts",
+      "target": "/terrain/terrain-cave.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
-      "target": "/src/terrain/terrain-shader.ts",
+      "target": "/../behaviours/renderer/mesh-renderer-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/../core/mesh.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/terrain/terrain-mesh.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/terrain/terrain-chunk-renderer.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/terrain/terrain-erosion.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/terrain/terrain-grow.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/terrain/terrain-shapes.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/terrain/terrain-rules.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/terrain/terrain-material.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/terrain/terrain-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-behaviour.ts",
+      "target": "/../core/render/engine-quality.ts",
       "relation": "imports"
     }
   ],

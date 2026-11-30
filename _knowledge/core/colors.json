@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the static `Colors` class, which acts as a centralized registry for predefined color constants. It exposes numerous static getter properties, each returning a specific `Color` instance initialized with hardcoded RGB or RGBA values. Its primary role is to standardize color usage across the application by providing direct, immutable access to named color definitions without requiring manual instantiation of the Color object."
+    "semantic_summary": "This component defines a static utility class, Colors, which aggregates a comprehensive collection of predefined color constants. It provides read-only static getters for numerous named colors, such as 'white', 'red', 'blue', and specific named colors like 'cornflowerBlue' and 'darkSlateBlue'. The class relies on an external Color type to instantiate and represent these fixed color values."
   },
   "graph_nodes": [
     {
@@ -17,853 +17,853 @@
     },
     {
       "id": "/core/colors.ts#white",
-      "label": "Getter",
+      "label": "Property",
       "name": "white",
       "signature": "public static get white(): Color"
     },
     {
       "id": "/core/colors.ts#black",
-      "label": "Getter",
+      "label": "Property",
       "name": "black",
       "signature": "public static get black(): Color"
     },
     {
       "id": "/core/colors.ts#red",
-      "label": "Getter",
+      "label": "Property",
       "name": "red",
       "signature": "public static get red(): Color"
     },
     {
       "id": "/core/colors.ts#green",
-      "label": "Getter",
+      "label": "Property",
       "name": "green",
       "signature": "public static get green(): Color"
     },
     {
       "id": "/core/colors.ts#blue",
-      "label": "Getter",
+      "label": "Property",
       "name": "blue",
       "signature": "public static get blue(): Color"
     },
     {
       "id": "/core/colors.ts#yellow",
-      "label": "Getter",
+      "label": "Property",
       "name": "yellow",
       "signature": "public static get yellow(): Color"
     },
     {
       "id": "/core/colors.ts#cyan",
-      "label": "Getter",
+      "label": "Property",
       "name": "cyan",
       "signature": "public static get cyan(): Color"
     },
     {
       "id": "/core/colors.ts#magenta",
-      "label": "Getter",
+      "label": "Property",
       "name": "magenta",
       "signature": "public static get magenta(): Color"
     },
     {
       "id": "/core/colors.ts#gray",
-      "label": "Getter",
+      "label": "Property",
       "name": "gray",
       "signature": "public static get gray(): Color"
     },
     {
       "id": "/core/colors.ts#grey",
-      "label": "Getter",
+      "label": "Property",
       "name": "grey",
       "signature": "public static get grey(): Color"
     },
     {
       "id": "/core/colors.ts#clear",
-      "label": "Getter",
+      "label": "Property",
       "name": "clear",
       "signature": "public static get clear(): Color"
     },
     {
       "id": "/core/colors.ts#transparent",
-      "label": "Getter",
+      "label": "Property",
       "name": "transparent",
       "signature": "public static get transparent(): Color"
     },
     {
       "id": "/core/colors.ts#cornflowerBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "cornflowerBlue",
       "signature": "public static get cornflowerBlue(): Color"
     },
     {
       "id": "/core/colors.ts#aliceBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "aliceBlue",
       "signature": "public static get aliceBlue(): Color"
     },
     {
       "id": "/core/colors.ts#antiqueWhite",
-      "label": "Getter",
+      "label": "Property",
       "name": "antiqueWhite",
       "signature": "public static get antiqueWhite(): Color"
     },
     {
       "id": "/core/colors.ts#aqua",
-      "label": "Getter",
+      "label": "Property",
       "name": "aqua",
       "signature": "public static get aqua(): Color"
     },
     {
       "id": "/core/colors.ts#aquamarine",
-      "label": "Getter",
+      "label": "Property",
       "name": "aquamarine",
       "signature": "public static get aquamarine(): Color"
     },
     {
       "id": "/core/colors.ts#azure",
-      "label": "Getter",
+      "label": "Property",
       "name": "azure",
       "signature": "public static get azure(): Color"
     },
     {
       "id": "/core/colors.ts#beige",
-      "label": "Getter",
+      "label": "Property",
       "name": "beige",
       "signature": "public static get beige(): Color"
     },
     {
       "id": "/core/colors.ts#bisque",
-      "label": "Getter",
+      "label": "Property",
       "name": "bisque",
       "signature": "public static get bisque(): Color"
     },
     {
       "id": "/core/colors.ts#blanchedAlmond",
-      "label": "Getter",
+      "label": "Property",
       "name": "blanchedAlmond",
       "signature": "public static get blanchedAlmond(): Color"
     },
     {
       "id": "/core/colors.ts#blueViolet",
-      "label": "Getter",
+      "label": "Property",
       "name": "blueViolet",
       "signature": "public static get blueViolet(): Color"
     },
     {
       "id": "/core/colors.ts#brown",
-      "label": "Getter",
+      "label": "Property",
       "name": "brown",
       "signature": "public static get brown(): Color"
     },
     {
       "id": "/core/colors.ts#burlyWood",
-      "label": "Getter",
+      "label": "Property",
       "name": "burlyWood",
       "signature": "public static get burlyWood(): Color"
     },
     {
       "id": "/core/colors.ts#cadetBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "cadetBlue",
       "signature": "public static get cadetBlue(): Color"
     },
     {
       "id": "/core/colors.ts#chartreuse",
-      "label": "Getter",
+      "label": "Property",
       "name": "chartreuse",
       "signature": "public static get chartreuse(): Color"
     },
     {
       "id": "/core/colors.ts#chocolate",
-      "label": "Getter",
+      "label": "Property",
       "name": "chocolate",
       "signature": "public static get chocolate(): Color"
     },
     {
       "id": "/core/colors.ts#coral",
-      "label": "Getter",
+      "label": "Property",
       "name": "coral",
       "signature": "public static get coral(): Color"
     },
     {
       "id": "/core/colors.ts#crimson",
-      "label": "Getter",
+      "label": "Property",
       "name": "crimson",
       "signature": "public static get crimson(): Color"
     },
     {
       "id": "/core/colors.ts#darkBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkBlue",
       "signature": "public static get darkBlue(): Color"
     },
     {
       "id": "/core/colors.ts#darkCyan",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkCyan",
       "signature": "public static get darkCyan(): Color"
     },
     {
       "id": "/core/colors.ts#darkGoldenrod",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkGoldenrod",
       "signature": "public static get darkGoldenrod(): Color"
     },
     {
       "id": "/core/colors.ts#darkGray",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkGray",
       "signature": "public static get darkGray(): Color"
     },
     {
       "id": "/core/colors.ts#darkGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkGreen",
       "signature": "public static get darkGreen(): Color"
     },
     {
       "id": "/core/colors.ts#darkKhaki",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkKhaki",
       "signature": "public static get darkKhaki(): Color"
     },
     {
       "id": "/core/colors.ts#darkMagenta",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkMagenta",
       "signature": "public static get darkMagenta(): Color"
     },
     {
       "id": "/core/colors.ts#darkOliveGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkOliveGreen",
       "signature": "public static get darkOliveGreen(): Color"
     },
     {
       "id": "/core/colors.ts#darkOrange",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkOrange",
       "signature": "public static get darkOrange(): Color"
     },
     {
       "id": "/core/colors.ts#darkOrchid",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkOrchid",
       "signature": "public static get darkOrchid(): Color"
     },
     {
       "id": "/core/colors.ts#darkRed",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkRed",
       "signature": "public static get darkRed(): Color"
     },
     {
       "id": "/core/colors.ts#darkSalmon",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkSalmon",
       "signature": "public static get darkSalmon(): Color"
     },
     {
       "id": "/core/colors.ts#darkSeaGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkSeaGreen",
       "signature": "public static get darkSeaGreen(): Color"
     },
     {
       "id": "/core/colors.ts#darkSlateBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkSlateBlue",
       "signature": "public static get darkSlateBlue(): Color"
     },
     {
       "id": "/core/colors.ts#darkSlateGray",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkSlateGray",
       "signature": "public static get darkSlateGray(): Color"
     },
     {
       "id": "/core/colors.ts#darkTurquoise",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkTurquoise",
       "signature": "public static get darkTurquoise(): Color"
     },
     {
       "id": "/core/colors.ts#darkViolet",
-      "label": "Getter",
+      "label": "Property",
       "name": "darkViolet",
       "signature": "public static get darkViolet(): Color"
     },
     {
       "id": "/core/colors.ts#deepPink",
-      "label": "Getter",
+      "label": "Property",
       "name": "deepPink",
       "signature": "public static get deepPink(): Color"
     },
     {
       "id": "/core/colors.ts#deepSkyBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "deepSkyBlue",
       "signature": "public static get deepSkyBlue(): Color"
     },
     {
       "id": "/core/colors.ts#dimGray",
-      "label": "Getter",
+      "label": "Property",
       "name": "dimGray",
       "signature": "public static get dimGray(): Color"
     },
     {
       "id": "/core/colors.ts#dodgerBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "dodgerBlue",
       "signature": "public static get dodgerBlue(): Color"
     },
     {
       "id": "/core/colors.ts#firebrick",
-      "label": "Getter",
+      "label": "Property",
       "name": "firebrick",
       "signature": "public static get firebrick(): Color"
     },
     {
       "id": "/core/colors.ts#floralWhite",
-      "label": "Getter",
+      "label": "Property",
       "name": "floralWhite",
       "signature": "public static get floralWhite(): Color"
     },
     {
       "id": "/core/colors.ts#forestGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "forestGreen",
       "signature": "public static get forestGreen(): Color"
     },
     {
       "id": "/core/colors.ts#fuchsia",
-      "label": "Getter",
+      "label": "Property",
       "name": "fuchsia",
       "signature": "public static get fuchsia(): Color"
     },
     {
       "id": "/core/colors.ts#gainsboro",
-      "label": "Getter",
+      "label": "Property",
       "name": "gainsboro",
       "signature": "public static get gainsboro(): Color"
     },
     {
       "id": "/core/colors.ts#ghostWhite",
-      "label": "Getter",
+      "label": "Property",
       "name": "ghostWhite",
       "signature": "public static get ghostWhite(): Color"
     },
     {
       "id": "/core/colors.ts#gold",
-      "label": "Getter",
+      "label": "Property",
       "name": "gold",
       "signature": "public static get gold(): Color"
     },
     {
       "id": "/core/colors.ts#goldenrod",
-      "label": "Getter",
+      "label": "Property",
       "name": "goldenrod",
       "signature": "public static get goldenrod(): Color"
     },
     {
       "id": "/core/colors.ts#greenYellow",
-      "label": "Getter",
+      "label": "Property",
       "name": "greenYellow",
       "signature": "public static get greenYellow(): Color"
     },
     {
       "id": "/core/colors.ts#honeydew",
-      "label": "Getter",
+      "label": "Property",
       "name": "honeydew",
       "signature": "public static get honeydew(): Color"
     },
     {
       "id": "/core/colors.ts#hotPink",
-      "label": "Getter",
+      "label": "Property",
       "name": "hotPink",
       "signature": "public static get hotPink(): Color"
     },
     {
       "id": "/core/colors.ts#indianRed",
-      "label": "Getter",
+      "label": "Property",
       "name": "indianRed",
       "signature": "public static get indianRed(): Color"
     },
     {
       "id": "/core/colors.ts#indigo",
-      "label": "Getter",
+      "label": "Property",
       "name": "indigo",
       "signature": "public static get indigo(): Color"
     },
     {
       "id": "/core/colors.ts#ivory",
-      "label": "Getter",
+      "label": "Property",
       "name": "ivory",
       "signature": "public static get ivory(): Color"
     },
     {
       "id": "/core/colors.ts#khaki",
-      "label": "Getter",
+      "label": "Property",
       "name": "khaki",
       "signature": "public static get khaki(): Color"
     },
     {
       "id": "/core/colors.ts#lavender",
-      "label": "Getter",
+      "label": "Property",
       "name": "lavender",
       "signature": "public static get lavender(): Color"
     },
     {
       "id": "/core/colors.ts#lavenderBlush",
-      "label": "Getter",
+      "label": "Property",
       "name": "lavenderBlush",
       "signature": "public static get lavenderBlush(): Color"
     },
     {
       "id": "/core/colors.ts#lawnGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "lawnGreen",
       "signature": "public static get lawnGreen(): Color"
     },
     {
       "id": "/core/colors.ts#lemonChiffon",
-      "label": "Getter",
+      "label": "Property",
       "name": "lemonChiffon",
       "signature": "public static get lemonChiffon(): Color"
     },
     {
       "id": "/core/colors.ts#lightBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightBlue",
       "signature": "public static get lightBlue(): Color"
     },
     {
       "id": "/core/colors.ts#lightCoral",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightCoral",
       "signature": "public static get lightCoral(): Color"
     },
     {
       "id": "/core/colors.ts#lightCyan",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightCyan",
       "signature": "public static get lightCyan(): Color"
     },
     {
       "id": "/core/colors.ts#lightGoldenrodYellow",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightGoldenrodYellow",
       "signature": "public static get lightGoldenrodYellow(): Color"
     },
     {
       "id": "/core/colors.ts#lightGray",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightGray",
       "signature": "public static get lightGray(): Color"
     },
     {
       "id": "/core/colors.ts#lightGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightGreen",
       "signature": "public static get lightGreen(): Color"
     },
     {
       "id": "/core/colors.ts#lightPink",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightPink",
       "signature": "public static get lightPink(): Color"
     },
     {
       "id": "/core/colors.ts#lightSalmon",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightSalmon",
       "signature": "public static get lightSalmon(): Color"
     },
     {
       "id": "/core/colors.ts#lightSeaGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightSeaGreen",
       "signature": "public static get lightSeaGreen(): Color"
     },
     {
       "id": "/core/colors.ts#lightSkyBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightSkyBlue",
       "signature": "public static get lightSkyBlue(): Color"
     },
     {
       "id": "/core/colors.ts#lightSlateGray",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightSlateGray",
       "signature": "public static get lightSlateGray(): Color"
     },
     {
       "id": "/core/colors.ts#lightSteelBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightSteelBlue",
       "signature": "public static get lightSteelBlue(): Color"
     },
     {
       "id": "/core/colors.ts#lightYellow",
-      "label": "Getter",
+      "label": "Property",
       "name": "lightYellow",
       "signature": "public static get lightYellow(): Color"
     },
     {
       "id": "/core/colors.ts#lime",
-      "label": "Getter",
+      "label": "Property",
       "name": "lime",
       "signature": "public static get lime(): Color"
     },
     {
       "id": "/core/colors.ts#limeGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "limeGreen",
       "signature": "public static get limeGreen(): Color"
     },
     {
       "id": "/core/colors.ts#linen",
-      "label": "Getter",
+      "label": "Property",
       "name": "linen",
       "signature": "public static get linen(): Color"
     },
     {
       "id": "/core/colors.ts#maroon",
-      "label": "Getter",
+      "label": "Property",
       "name": "maroon",
       "signature": "public static get maroon(): Color"
     },
     {
       "id": "/core/colors.ts#mediumAquamarine",
-      "label": "Getter",
+      "label": "Property",
       "name": "mediumAquamarine",
       "signature": "public static get mediumAquamarine(): Color"
     },
     {
       "id": "/core/colors.ts#mediumBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "mediumBlue",
       "signature": "public static get mediumBlue(): Color"
     },
     {
       "id": "/core/colors.ts#mediumOrchid",
-      "label": "Getter",
+      "label": "Property",
       "name": "mediumOrchid",
       "signature": "public static get mediumOrchid(): Color"
     },
     {
       "id": "/core/colors.ts#mediumPurple",
-      "label": "Getter",
+      "label": "Property",
       "name": "mediumPurple",
       "signature": "public static get mediumPurple(): Color"
     },
     {
       "id": "/core/colors.ts#mediumSeaGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "mediumSeaGreen",
       "signature": "public static get mediumSeaGreen(): Color"
     },
     {
       "id": "/core/colors.ts#mediumSlateBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "mediumSlateBlue",
       "signature": "public static get mediumSlateBlue(): Color"
     },
     {
       "id": "/core/colors.ts#mediumSpringGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "mediumSpringGreen",
       "signature": "public static get mediumSpringGreen(): Color"
     },
     {
       "id": "/core/colors.ts#mediumTurquoise",
-      "label": "Getter",
+      "label": "Property",
       "name": "mediumTurquoise",
       "signature": "public static get mediumTurquoise(): Color"
     },
     {
       "id": "/core/colors.ts#mediumVioletRed",
-      "label": "Getter",
+      "label": "Property",
       "name": "mediumVioletRed",
       "signature": "public static get mediumVioletRed(): Color"
     },
     {
       "id": "/core/colors.ts#midnightBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "midnightBlue",
       "signature": "public static get midnightBlue(): Color"
     },
     {
       "id": "/core/colors.ts#mintCream",
-      "label": "Getter",
+      "label": "Property",
       "name": "mintCream",
       "signature": "public static get mintCream(): Color"
     },
     {
       "id": "/core/colors.ts#mistyRose",
-      "label": "Getter",
+      "label": "Property",
       "name": "mistyRose",
       "signature": "public static get mistyRose(): Color"
     },
     {
       "id": "/core/colors.ts#moccasin",
-      "label": "Getter",
+      "label": "Property",
       "name": "moccasin",
       "signature": "public static get moccasin(): Color"
     },
     {
       "id": "/core/colors.ts#navajoWhite",
-      "label": "Getter",
+      "label": "Property",
       "name": "navajoWhite",
       "signature": "public static get navajoWhite(): Color"
     },
     {
       "id": "/core/colors.ts#navy",
-      "label": "Getter",
+      "label": "Property",
       "name": "navy",
       "signature": "public static get navy(): Color"
     },
     {
       "id": "/core/colors.ts#oldLace",
-      "label": "Getter",
+      "label": "Property",
       "name": "oldLace",
       "signature": "public static get oldLace(): Color"
     },
     {
       "id": "/core/colors.ts#olive",
-      "label": "Getter",
+      "label": "Property",
       "name": "olive",
       "signature": "public static get olive(): Color"
     },
     {
       "id": "/core/colors.ts#oliveDrab",
-      "label": "Getter",
+      "label": "Property",
       "name": "oliveDrab",
       "signature": "public static get oliveDrab(): Color"
     },
     {
       "id": "/core/colors.ts#orange",
-      "label": "Getter",
+      "label": "Property",
       "name": "orange",
       "signature": "public static get orange(): Color"
     },
     {
       "id": "/core/colors.ts#orangeRed",
-      "label": "Getter",
+      "label": "Property",
       "name": "orangeRed",
       "signature": "public static get orangeRed(): Color"
     },
     {
       "id": "/core/colors.ts#orchid",
-      "label": "Getter",
+      "label": "Property",
       "name": "orchid",
       "signature": "public static get orchid(): Color"
     },
     {
       "id": "/core/colors.ts#paleGoldenrod",
-      "label": "Getter",
+      "label": "Property",
       "name": "paleGoldenrod",
       "signature": "public static get paleGoldenrod(): Color"
     },
     {
       "id": "/core/colors.ts#paleGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "paleGreen",
       "signature": "public static get paleGreen(): Color"
     },
     {
       "id": "/core/colors.ts#paleTurquoise",
-      "label": "Getter",
+      "label": "Property",
       "name": "paleTurquoise",
       "signature": "public static get paleTurquoise(): Color"
     },
     {
       "id": "/core/colors.ts#paleVioletRed",
-      "label": "Getter",
+      "label": "Property",
       "name": "paleVioletRed",
       "signature": "public static get paleVioletRed(): Color"
     },
     {
       "id": "/core/colors.ts#papayaWhip",
-      "label": "Getter",
+      "label": "Property",
       "name": "papayaWhip",
       "signature": "public static get papayaWhip(): Color"
     },
     {
       "id": "/core/colors.ts#peachPuff",
-      "label": "Getter",
+      "label": "Property",
       "name": "peachPuff",
       "signature": "public static get peachPuff(): Color"
     },
     {
       "id": "/core/colors.ts#peru",
-      "label": "Getter",
+      "label": "Property",
       "name": "peru",
       "signature": "public static get peru(): Color"
     },
     {
       "id": "/core/colors.ts#pink",
-      "label": "Getter",
+      "label": "Property",
       "name": "pink",
       "signature": "public static get pink(): Color"
     },
     {
       "id": "/core/colors.ts#plum",
-      "label": "Getter",
+      "label": "Property",
       "name": "plum",
       "signature": "public static get plum(): Color"
     },
     {
       "id": "/core/colors.ts#powderBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "powderBlue",
       "signature": "public static get powderBlue(): Color"
     },
     {
       "id": "/core/colors.ts#purple",
-      "label": "Getter",
+      "label": "Property",
       "name": "purple",
       "signature": "public static get purple(): Color"
     },
     {
       "id": "/core/colors.ts#rosyBrown",
-      "label": "Getter",
+      "label": "Property",
       "name": "rosyBrown",
       "signature": "public static get rosyBrown(): Color"
     },
     {
       "id": "/core/colors.ts#royalBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "royalBlue",
       "signature": "public static get royalBlue(): Color"
     },
     {
       "id": "/core/colors.ts#saddleBrown",
-      "label": "Getter",
+      "label": "Property",
       "name": "saddleBrown",
       "signature": "public static get saddleBrown(): Color"
     },
     {
       "id": "/core/colors.ts#salmon",
-      "label": "Getter",
+      "label": "Property",
       "name": "salmon",
       "signature": "public static get salmon(): Color"
     },
     {
       "id": "/core/colors.ts#sandyBrown",
-      "label": "Getter",
+      "label": "Property",
       "name": "sandyBrown",
       "signature": "public static get sandyBrown(): Color"
     },
     {
       "id": "/core/colors.ts#seaGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "seaGreen",
       "signature": "public static get seaGreen(): Color"
     },
     {
       "id": "/core/colors.ts#seaShell",
-      "label": "Getter",
+      "label": "Property",
       "name": "seaShell",
       "signature": "public static get seaShell(): Color"
     },
     {
       "id": "/core/colors.ts#sienna",
-      "label": "Getter",
+      "label": "Property",
       "name": "sienna",
       "signature": "public static get sienna(): Color"
     },
     {
       "id": "/core/colors.ts#silver",
-      "label": "Getter",
+      "label": "Property",
       "name": "silver",
       "signature": "public static get silver(): Color"
     },
     {
       "id": "/core/colors.ts#skyBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "skyBlue",
       "signature": "public static get skyBlue(): Color"
     },
     {
       "id": "/core/colors.ts#slateBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "slateBlue",
       "signature": "public static get slateBlue(): Color"
     },
     {
       "id": "/core/colors.ts#slateGray",
-      "label": "Getter",
+      "label": "Property",
       "name": "slateGray",
       "signature": "public static get slateGray(): Color"
     },
     {
       "id": "/core/colors.ts#snow",
-      "label": "Getter",
+      "label": "Property",
       "name": "snow",
       "signature": "public static get snow(): Color"
     },
     {
       "id": "/core/colors.ts#springGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "springGreen",
       "signature": "public static get springGreen(): Color"
     },
     {
       "id": "/core/colors.ts#steelBlue",
-      "label": "Getter",
+      "label": "Property",
       "name": "steelBlue",
       "signature": "public static get steelBlue(): Color"
     },
     {
       "id": "/core/colors.ts#tan",
-      "label": "Getter",
+      "label": "Property",
       "name": "tan",
       "signature": "public static get tan(): Color"
     },
     {
       "id": "/core/colors.ts#teal",
-      "label": "Getter",
+      "label": "Property",
       "name": "teal",
       "signature": "public static get teal(): Color"
     },
     {
       "id": "/core/colors.ts#thistle",
-      "label": "Getter",
+      "label": "Property",
       "name": "thistle",
       "signature": "public static get thistle(): Color"
     },
     {
       "id": "/core/colors.ts#tomato",
-      "label": "Getter",
+      "label": "Property",
       "name": "tomato",
       "signature": "public static get tomato(): Color"
     },
     {
       "id": "/core/colors.ts#turquoise",
-      "label": "Getter",
+      "label": "Property",
       "name": "turquoise",
       "signature": "public static get turquoise(): Color"
     },
     {
       "id": "/core/colors.ts#violet",
-      "label": "Getter",
+      "label": "Property",
       "name": "violet",
       "signature": "public static get violet(): Color"
     },
     {
       "id": "/core/colors.ts#wheat",
-      "label": "Getter",
+      "label": "Property",
       "name": "wheat",
       "signature": "public static get wheat(): Color"
     },
     {
       "id": "/core/colors.ts#whiteSmoke",
-      "label": "Getter",
+      "label": "Property",
       "name": "whiteSmoke",
       "signature": "public static get whiteSmoke(): Color"
     },
     {
       "id": "/core/colors.ts#yellowGreen",
-      "label": "Getter",
+      "label": "Property",
       "name": "yellowGreen",
       "signature": "public static get yellowGreen(): Color"
     }
@@ -871,7 +871,7 @@
   "graph_edges": [
     {
       "source": "/core/colors.ts",
-      "target": "/src/core/color.ts",
+      "target": "/core/color.ts",
       "relation": "imports"
     }
   ],

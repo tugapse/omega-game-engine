@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Camera class manages the core rendering view by calculating the projection and view matrices. It encapsulates camera parameters like field of view, aspect ratio, and clipping planes, supporting both perspective and orthographic projections. It provides essential geometric utilities such as converting world coordinates to screen space and vice versa, crucial for raycasting and picking operations within the 3D scene graph."
+    "semantic_summary": "The Camera class manages the view and projection matrices essential for 3D rendering within the scene. It supports both PERSPECTIVE and ORTHOGRAPHIC projection types, configurable via properties like fieldOfView and orthoSize. Key functionalities include updating matrices based on transform, converting world coordinates to screen space, and generating rays from screen coordinates for picking. It also provides serialization methods to persist its state."
   },
   "graph_nodes": [
     {
@@ -22,170 +22,206 @@
       "signature": "constructor()"
     },
     {
+      "id": "/entities/camera.ts#Camera._mainCamera",
+      "label": "Variable",
+      "name": "_mainCamera",
+      "signature": "private static _mainCamera: Camera;"
+    },
+    {
       "id": "/entities/camera.ts#Camera.mainCamera",
-      "label": "Getter",
+      "label": "Property",
       "name": "mainCamera",
-      "signature": "get mainCamera(): Camera"
-    },
-    {
-      "id": "/entities/camera.ts#Camera.setMainCamera",
-      "label": "Method",
-      "name": "setMainCamera",
-      "signature": "setMainCamera(camera: Camera): void"
-    },
-    {
-      "id": "/entities/camera.ts#Camera.instanciate",
-      "label": "Static Method",
-      "name": "instanciate",
-      "signature": "instanciate(name?: string, transform?: Transform): Camera"
+      "signature": "public static get mainCamera(): Camera"
     },
     {
       "id": "/entities/camera.ts#Camera.cameraType",
       "label": "Property",
       "name": "cameraType",
-      "signature": "cameraType: CameraType"
+      "signature": "public cameraType: CameraType = CameraType.PERSPECTIVE"
     },
     {
       "id": "/entities/camera.ts#Camera.orthoSize",
       "label": "Property",
       "name": "orthoSize",
-      "signature": "orthoSize: number"
+      "signature": "public orthoSize: number = 10.0"
     },
     {
       "id": "/entities/camera.ts#Camera.fieldOfView",
       "label": "Property",
       "name": "fieldOfView",
-      "signature": "fieldOfView: number"
+      "signature": "public fieldOfView: number = 45"
     },
     {
       "id": "/entities/camera.ts#Camera.nearPlane",
       "label": "Property",
       "name": "nearPlane",
-      "signature": "nearPlane: number"
+      "signature": "public nearPlane: number = 0.01"
     },
     {
       "id": "/entities/camera.ts#Camera.farPlane",
       "label": "Property",
       "name": "farPlane",
-      "signature": "farPlane: number"
+      "signature": "public farPlane: number = 2000.0"
     },
     {
       "id": "/entities/camera.ts#Camera.aspectRatio",
       "label": "Property",
       "name": "aspectRatio",
-      "signature": "aspectRatio: number"
+      "signature": "public aspectRatio: number = 1"
     },
     {
       "id": "/entities/camera.ts#Camera.targetTexture",
       "label": "Property",
       "name": "targetTexture",
-      "signature": "targetTexture: string"
+      "signature": "public targetTexture: string = ''"
     },
     {
       "id": "/entities/camera.ts#Camera.targetWidth",
       "label": "Property",
       "name": "targetWidth",
-      "signature": "targetWidth: number"
+      "signature": "public targetWidth: number = 512"
     },
     {
       "id": "/entities/camera.ts#Camera.targetHeight",
       "label": "Property",
       "name": "targetHeight",
-      "signature": "targetHeight: number"
+      "signature": "public targetHeight: number = 512"
+    },
+    {
+      "id": "/entities/camera.ts#Camera._projectionMatrix",
+      "label": "Variable",
+      "name": "_projectionMatrix",
+      "signature": "private _projectionMatrix!: mat4;"
+    },
+    {
+      "id": "/entities/camera.ts#Camera._viewMatrix",
+      "label": "Variable",
+      "name": "_viewMatrix",
+      "signature": "private _viewMatrix!: mat4;"
+    },
+    {
+      "id": "/entities/camera.ts#Camera.tag",
+      "label": "Property",
+      "name": "tag",
+      "signature": "public override tag: string = 'Camera'"
     },
     {
       "id": "/entities/camera.ts#Camera.projectionMatrix",
-      "label": "Getter",
+      "label": "Property",
       "name": "projectionMatrix",
-      "signature": "get projectionMatrix(): mat4"
+      "signature": "public get projectionMatrix(): mat4"
     },
     {
       "id": "/entities/camera.ts#Camera.viewMatrix",
-      "label": "Getter",
+      "label": "Property",
       "name": "viewMatrix",
-      "signature": "get viewMatrix(): mat4"
+      "signature": "public get viewMatrix(): mat4"
+    },
+    {
+      "id": "/entities/camera.ts#Camera.constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor()"
+    },
+    {
+      "id": "/entities/camera.ts#Camera.setMainCamera",
+      "label": "Method",
+      "name": "setMainCamera",
+      "signature": "public static setMainCamera(camera: Camera): void"
     },
     {
       "id": "/entities/camera.ts#Camera.initialize",
       "label": "Method",
       "name": "initialize",
-      "signature": "initialize(): void"
+      "signature": "override initialize(): void"
     },
     {
       "id": "/entities/camera.ts#Camera.updateProjectionMatrix",
       "label": "Method",
       "name": "updateProjectionMatrix",
-      "signature": "updateProjectionMatrix(): void"
+      "signature": "public updateProjectionMatrix(): void"
     },
     {
       "id": "/entities/camera.ts#Camera.refreshMatrices",
       "label": "Method",
       "name": "refreshMatrices",
-      "signature": "refreshMatrices(): void"
+      "signature": "public refreshMatrices(): void"
+    },
+    {
+      "id": "/entities/camera.ts#Camera.updateViewMatrix",
+      "label": "Method",
+      "name": "updateViewMatrix",
+      "signature": "private updateViewMatrix(): void"
     },
     {
       "id": "/entities/camera.ts#Camera.update",
       "label": "Method",
       "name": "update",
-      "signature": "update(ellapsed: number): void"
+      "signature": "override update(ellapsed: number): void"
     },
     {
       "id": "/entities/camera.ts#Camera.worldToScreenPosition",
       "label": "Method",
       "name": "worldToScreenPosition",
-      "signature": "worldToScreenPosition(worldPosition: vec3, viewportWidth: number, viewportHeight: number): vec2"
+      "signature": "public worldToScreenPosition(worldPosition: vec3, viewportWidth: number, viewportHeight: number): vec2"
     },
     {
       "id": "/entities/camera.ts#Camera.screenToWorldRay",
       "label": "Method",
       "name": "screenToWorldRay",
-      "signature": "screenToWorldRay(screenPosition: vec2, viewportWidth: number, viewportHeight: number): { origin: vec3; direction: vec3 }"
+      "signature": "public screenToWorldRay(screenPosition: vec2, viewportWidth: number, viewportHeight: number): { origin: vec3; direction: vec3 }"
     },
     {
       "id": "/entities/camera.ts#Camera.screenToWorldPosition",
       "label": "Method",
       "name": "screenToWorldPosition",
-      "signature": "screenToWorldPosition(screenPosition: vec2, distance: number, viewportWidth: number, viewportHeight: number): vec3"
+      "signature": "public screenToWorldPosition(screenPosition: vec2, distance: number, viewportWidth: number, viewportHeight: number): vec3"
     },
     {
       "id": "/entities/camera.ts#Camera.worldToClipPosition",
       "label": "Method",
       "name": "worldToClipPosition",
-      "signature": "worldToClipPosition(worldPosition: vec3): vec4"
+      "signature": "public worldToClipPosition(worldPosition: vec3): vec4"
     },
     {
       "id": "/entities/camera.ts#Camera.toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
+      "signature": "override toJsonObject(): JsonSerializedData"
     },
     {
       "id": "/entities/camera.ts#Camera.fromJson",
       "label": "Method",
       "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/entities/camera.ts#Camera.instanciate",
+      "label": "Method",
+      "name": "instanciate",
+      "signature": "static override instanciate(name?: string, transform?: Transform): Camera"
     }
   ],
   "graph_edges": [
     {
       "source": "/entities/camera.ts",
-      "target": "/src/entities/entity.md",
-      "relation": "depends_on"
+      "target": "/../core/transform.ts",
+      "relation": "imports"
     },
     {
       "source": "/entities/camera.ts",
-      "target": "/src/core/transform.md",
-      "relation": "depends_on"
+      "target": "/../enums/entity-type.enum.ts",
+      "relation": "imports"
     },
     {
       "source": "/entities/camera.ts",
-      "target": "/src/enums/entity-type.enum.md",
-      "relation": "depends_on"
+      "target": "/../interfaces/json-serialized-data.ts",
+      "relation": "imports"
     },
     {
       "source": "/entities/camera.ts",
-      "target": "/src/interfaces/json-serialized-data.md",
-      "relation": "depends_on"
+      "target": "/./entity.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {

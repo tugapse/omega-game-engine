@@ -6,9 +6,16 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a central aggregation point for various enumeration types across the application. Its primary function is to re-export definitions from several specialized enum files, creating a unified namespace for consumers. It acts as a high-level index within the application's data model layer, simplifying dependency management for engine components. It consolidates constants from GL, entity types, render layers, and shader uniforms."
+    "semantic_summary": "This module serves as a central barrel file for exporting various enumeration definitions within the engine's enum directory. It aggregates exports from several specific enum files, including those related to GL primitives, rendering layers, entity types, and shader uniforms. Its primary architectural role is to provide a unified public interface for accessing all defined enumeration types across the codebase."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/enums/index.ts#export",
+      "label": "Module",
+      "name": "export",
+      "signature": "export *"
+    }
+  ],
   "graph_edges": [
     {
       "source": "/enums/index.ts",

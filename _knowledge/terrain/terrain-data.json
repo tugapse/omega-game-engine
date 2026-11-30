@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "terrain-data.ts",
+    "name": "terrain-data",
     "source_path": "/terrain/terrain-data.ts",
     "doc_path": "/terrain/terrain-data.json",
-    "type": "model"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the core data structures for a chunked terrain system, managing height and splat data. TerrainChunkData holds localized geometry information, while TerrainGrid orchestrates these chunks across a sparse 2D grid, ensuring border consistency. It provides methods for querying heights and normals in both local chunk space and global terrain space, acting as the fundamental data model layer for terrain representation."
+    "semantic_summary": "This module defines the core data structures for terrain chunks, managing heightmaps, splat textures, and geological features like holes and hand-painted plants. It implements logic for spatial querying (heightAtLocal, holeAtLocal) and coordinate transformations between local chunk space and global terrain space. Key classes like TerrainChunkData and TerrainGrid handle the persistence and interaction of these chunked terrain segments, including border synchronization for seamless rendering and physics collision."
   },
   "graph_nodes": [
     {
@@ -19,49 +19,264 @@
       "id": "/terrain/terrain-data.ts#DEFAULT_TERRAIN_SETTINGS",
       "label": "Variable",
       "name": "DEFAULT_TERRAIN_SETTINGS",
-      "signature": "const DEFAULT_TERRAIN_SETTINGS: TerrainSettings = { ... }"
+      "signature": "const DEFAULT_TERRAIN_SETTINGS: TerrainSettings"
     },
     {
       "id": "/terrain/terrain-data.ts#MAX_TERRAIN_LAYERS",
       "label": "Variable",
       "name": "MAX_TERRAIN_LAYERS",
-      "signature": "const MAX_TERRAIN_LAYERS = 8"
+      "signature": "const MAX_TERRAIN_LAYERS: number"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#PLANT_CHANNELS",
+      "label": "Variable",
+      "name": "PLANT_CHANNELS",
+      "signature": "const PLANT_CHANNELS: number"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#OLD_PLANT_CHANNELS",
+      "label": "Variable",
+      "name": "OLD_PLANT_CHANNELS",
+      "signature": "const OLD_PLANT_CHANNELS: number"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#PLANTS_NEUTRAL",
+      "label": "Variable",
+      "name": "PLANTS_NEUTRAL",
+      "signature": "const PLANTS_NEUTRAL: number"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#PlantChannel",
+      "label": "Type",
+      "name": "PlantChannel",
+      "signature": "type PlantChannel = 'trees' | 'grass' | 'stones' | 'rocks'"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#PLANT_CHANNEL_NAMES",
+      "label": "Variable",
+      "name": "PLANT_CHANNEL_NAMES",
+      "signature": "const PLANT_CHANNEL_NAMES: readonly PlantChannel[]"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#plantChannelIndex",
+      "label": "Function",
+      "name": "plantChannelIndex",
+      "signature": "export const plantChannelIndex = (c: PlantChannel): number => Math.max(0, PLANT_CHANNEL_NAMES.indexOf(c))"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#paintedFit",
+      "label": "Function",
+      "name": "paintedFit",
+      "signature": "export function paintedFit(fit: number, paint: number): number"
     },
     {
       "id": "/terrain/terrain-data.ts#TerrainChunkData",
       "label": "Class",
       "name": "TerrainChunkData",
-      "signature": "class TerrainChunkData(cx: number, cz: number, settings: TerrainSettings)"
+      "signature": "export class TerrainChunkData { ... }"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.vertex",
+      "label": "Method",
+      "name": "vertex",
+      "signature": "vertex(i: number, j: number): number"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.isOpen",
+      "label": "Method",
+      "name": "isOpen",
+      "signature": "isOpen(i: number, j: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.isHole",
+      "label": "Method",
+      "name": "isHole",
+      "signature": "isHole(i: number, j: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.holeAtLocal",
+      "label": "Method",
+      "name": "holeAtLocal",
+      "signature": "holeAtLocal(u: number, v: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.setHole",
+      "label": "Method",
+      "name": "setHole",
+      "signature": "setHole(i: number, j: number, hole: boolean): boolean"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.setHoles",
+      "label": "Method",
+      "name": "setHoles",
+      "signature": "setHoles(mask: Uint8Array | null): void"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.plantsAtLocal",
+      "label": "Method",
+      "name": "plantsAtLocal",
+      "signature": "plantsAtLocal(u: number, v: number, channel: number): number"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.setPlants",
+      "label": "Method",
+      "name": "setPlants",
+      "signature": "setPlants(mask: Uint8Array | null): void"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.heightBounds",
+      "label": "Method",
+      "name": "heightBounds",
+      "signature": "heightBounds(): [number, number]"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainChunkData.heightAtLocal",
+      "label": "Method",
+      "name": "heightAtLocal",
+      "signature": "heightAtLocal(u: number, v: number): number"
     },
     {
       "id": "/terrain/terrain-data.ts#cellHeight",
       "label": "Function",
       "name": "cellHeight",
-      "signature": "function cellHeight(h00: number, h10: number, h01: number, h11: number, fx: number, fz: number): number"
+      "signature": "export function cellHeight(h00: number, h10: number, h01: number, h11: number, fx: number, fz: number): number"
     },
     {
       "id": "/terrain/terrain-data.ts#encodeHeights",
       "label": "Function",
       "name": "encodeHeights",
-      "signature": "function encodeHeights(heights: Float32Array, range: [number, number]): Uint16Array"
+      "signature": "export function encodeHeights(heights: Float32Array, range: [number, number]): Uint16Array"
     },
     {
       "id": "/terrain/terrain-data.ts#decodeHeights",
       "label": "Function",
       "name": "decodeHeights",
-      "signature": "function decodeHeights(data: Uint16Array, range: [number, number], out: Float32Array = new Float32Array(data.length)): Float32Array"
+      "signature": "export function decodeHeights(data: Uint16Array, range: [number, number], out: Float32Array = new Float32Array(data.length)): Float32Array"
     },
     {
       "id": "/terrain/terrain-data.ts#TerrainGrid",
       "label": "Class",
       "name": "TerrainGrid",
-      "signature": "class TerrainGrid(settings: TerrainSettings = { ... })"
+      "signature": "export class TerrainGrid { ... }"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.key",
+      "label": "Static Method",
+      "name": "key",
+      "signature": "static key(cx: number, cz: number): string"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.get",
+      "label": "Method",
+      "name": "get",
+      "signature": "get(cx: number, cz: number): TerrainChunkData | undefined"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.all",
+      "label": "Method",
+      "name": "all",
+      "signature": "all(): TerrainChunkData[]"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.count",
+      "label": "Property",
+      "name": "count",
+      "signature": "get count(): number"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.add",
+      "label": "Method",
+      "name": "add",
+      "signature": "add(cx: number, cz: number, height = 0): TerrainChunkData"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.remove",
+      "label": "Method",
+      "name": "remove",
+      "signature": "remove(cx: number, cz: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.freeNeighbours",
+      "label": "Method",
+      "name": "freeNeighbours",
+      "signature": "freeNeighbours(): [number, number][]"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.biomeOverrides",
+      "label": "Method",
+      "name": "biomeOverrides",
+      "signature": "biomeOverrides(): BiomeOverride[]"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.cellAt",
+      "label": "Method",
+      "name": "cellAt",
+      "signature": "cellAt(x: number, z: number): [number, number]"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.holeAt",
+      "label": "Method",
+      "name": "holeAt",
+      "signature": "holeAt(x: number, z: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.plantsAt",
+      "label": "Method",
+      "name": "plantsAt",
+      "signature": "plantsAt(x: number, z: number, channel: number): number"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.heightAt",
+      "label": "Method",
+      "name": "heightAt",
+      "signature": "heightAt(x: number, z: number): number | undefined"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.normalAt",
+      "label": "Method",
+      "name": "normalAt",
+      "signature": "normalAt(x: number, z: number, out = vec3.create()): vec3 | undefined"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.holders",
+      "label": "Method",
+      "name": "holders",
+      "signature": "holders(gi: number, gj: number): [TerrainChunkData, number, number][]"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.vertexHeight",
+      "label": "Method",
+      "name": "vertexHeight",
+      "signature": "vertexHeight(gi: number, gj: number): number | undefined"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.setVertexHeight",
+      "label": "Method",
+      "name": "setVertexHeight",
+      "signature": "setVertexHeight(gi: number, gj: number, height: number): void"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.vertexNormal",
+      "label": "Method",
+      "name": "vertexNormal",
+      "signature": "vertexNormal(gi: number, gj: number, out = vec3.create()): vec3"
+    },
+    {
+      "id": "/terrain/terrain-data.ts#TerrainGrid.sharedHeight",
+      "label": "Method",
+      "name": "sharedHeight",
+      "signature": "private sharedHeight(c: TerrainChunkData, i: number, j: number): number | undefined"
     }
   ],
   "graph_edges": [
     {
       "source": "/terrain/terrain-data.ts",
-      "target": "/terrain/terrain-data.ts",
+      "target": "/terrain/terrain-biomes.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-data.ts",
+      "target": "/gl-matrix",
       "relation": "imports"
     }
   ],
@@ -70,6 +285,6 @@
     "external_dependencies": [
       "gl-matrix"
     ],
-    "has_side_effects": false
+    "has_side_effects": true
   }
 }

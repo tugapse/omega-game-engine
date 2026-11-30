@@ -3,15 +3,15 @@
 | :--- | :--- |
 | IRendererBehaviour | [interfaces/renderer-behaviour.ts](/interfaces/renderer-behaviour.ts) |
 
-This interface defines the contract for any object intended to manage or interact with a WebGL rendering context. Its primary responsibility is to encapsulate the necessary methods and properties required for a renderer implementation to operate correctly within the application's rendering pipeline.
+This interface defines the contract for any object intended to manage rendering behavior within the application. Its primary responsibility is to encapsulate the necessary methods and properties required to interact with a WebGL2 rendering context, ensuring a standardized way to handle graphics operations across different rendering implementations.
 
-This component serves as a structural definition within the application's service layer, specifically governing how rendering logic interacts with the underlying graphics API. It acts as a dependency contract that concrete renderer implementations must adhere to when being injected or utilized by higher-level components.
+It serves as a foundational abstraction layer within the rendering subsystem. By enforcing this interface, the application can treat various concrete renderer implementations uniformly, allowing components like a high-level scene manager to depend only on the `IRendererBehaviour` contract rather than specific rendering backend details.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| IRendererBehaviour | Interface | Defines the structure for a renderer implementation, requiring access to the WebGL2RenderingContext and a method to set that context. |
-| setGl | Method | Accepts a `WebGL2RenderingContext` object and stores it within the implementing object. |
+| IRendererBehaviour | Interface | Defines the structure for a renderer implementation, requiring access to the WebGL2 context and a method to set that context. |
+| setGl | Method | Sets the internal WebGL2RenderingContext for the renderer instance. |
 
 ## 3. Implementation Details & Side Effects
 Structural definitions only; no complex logic or side effects.

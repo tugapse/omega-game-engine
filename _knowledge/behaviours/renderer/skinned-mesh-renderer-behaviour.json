@@ -6,179 +6,267 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SkinnedMeshRendererBehaviour is a specialized renderer responsible for drawing 3D meshes deformed by skeletal animation using GPU-based linear blend skinning. It manages asynchronous loading of mesh geometry and associated skin/bone data from external URIs. Its core function involves calculating and updating joint transformation matrices every frame, which are uploaded to a dedicated WebGLTexture for shader consumption."
+    "semantic_summary": "SkinnedMeshRendererBehaviour is responsible for rendering meshes deformed by a skeleton using linear blend skinning on the GPU. It manages loading mesh and skin data via URIs, calculating joint reach, and preparing a joint texture containing bone transformation matrices. This behaviour integrates with scene hierarchy to update bone transforms before rendering the skinned geometry.",
+    "domain_responsibilities": [
+      "GPU Skinning Implementation",
+      "Model/Skin Data Loading",
+      "World Bounding Volume Calculation",
+      "Joint Matrix Texture Generation"
+    ]
   },
   "graph_nodes": [
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour",
       "label": "Class",
       "name": "SkinnedMeshRendererBehaviour",
-      "signature": "extends MeshRendererBehaviour"
-    },
-    {
-      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#meshUri",
-      "label": "Property",
-      "name": "meshUri",
-      "signature": "string"
-    },
-    {
-      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#skinUri",
-      "label": "Property",
-      "name": "skinUri",
-      "signature": "string"
-    },
-    {
-      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#boneIds",
-      "label": "Property",
-      "name": "boneIds",
-      "signature": "string[]"
-    },
-    {
-      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#jointTexture",
-      "label": "Getter",
-      "name": "jointTexture",
-      "signature": "WebGLTexture | null"
-    },
-    {
-      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#serializesMesh",
-      "label": "Getter",
-      "name": "serializesMesh",
-      "signature": "boolean"
-    },
-    {
-      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#whenLoaded",
-      "label": "Method",
-      "name": "whenLoaded",
-      "signature": "(): Promise<void>"
-    },
-    {
-      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#deformationVersion",
-      "label": "Getter",
-      "name": "deformationVersion",
-      "signature": "number"
-    },
-    {
-      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#toJsonObject",
-      "label": "Method",
-      "name": "toJsonObject",
-      "signature": "(): JsonSerializedData"
-    },
-    {
-      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#fromJson",
-      "label": "Method",
-      "name": "fromJson",
-      "signature": "(jsonObject: JsonSerializedData): void"
+      "signature": "class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour"
     },
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#instanciate",
       "label": "Static Method",
       "name": "instanciate",
-      "signature": "static(gl: WebGL2RenderingContext): SkinnedMeshRendererBehaviour"
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): SkinnedMeshRendererBehaviour"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#_className",
+      "label": "Property",
+      "name": "_className",
+      "signature": "protected override _className = 'SkinnedMeshRendererBehaviour'"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#meshUri",
+      "label": "Property",
+      "name": "meshUri",
+      "signature": "public meshUri = ''"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#skinUri",
+      "label": "Property",
+      "name": "skinUri",
+      "signature": "public skinUri = ''"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#boneIds",
+      "label": "Property",
+      "name": "boneIds",
+      "signature": "public boneIds: string[] = []"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#bones",
+      "label": "Property",
+      "name": "bones",
+      "signature": "private bones: (Transform | null)[] = []"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#inverseBindMatrices",
+      "label": "Property",
+      "name": "inverseBindMatrices",
+      "signature": "private inverseBindMatrices: mat4[] = []"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#_jointTexture",
+      "label": "Property",
+      "name": "_jointTexture",
+      "signature": "private _jointTexture: WebGLTexture | null = null"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#jointData",
+      "label": "Property",
+      "name": "jointData",
+      "signature": "private jointData = new Float32Array(0)"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#loaded",
+      "label": "Property",
+      "name": "loaded",
+      "signature": "private loaded = false"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#loading",
+      "label": "Property",
+      "name": "loading",
+      "signature": "private loading: Promise<void> | null = null"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#scratch",
+      "label": "Property",
+      "name": "scratch",
+      "signature": "private readonly scratch = mat4.create()"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#meshInverse",
+      "label": "Property",
+      "name": "meshInverse",
+      "signature": "private readonly meshInverse = mat4.create()"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#jointReach",
+      "label": "Property",
+      "name": "jointReach",
+      "signature": "private jointReach: Float32Array = new Float32Array(0)"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#_deformationVersion",
+      "label": "Property",
+      "name": "_deformationVersion",
+      "signature": "private _deformationVersion = 0"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#jointTexture",
+      "label": "Getter",
+      "name": "jointTexture",
+      "signature": "override get jointTexture(): WebGLTexture | null"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#serializesMesh",
+      "label": "Getter",
+      "name": "serializesMesh",
+      "signature": "override get serializesMesh(): boolean"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#whenLoaded",
+      "label": "Method",
+      "name": "whenLoaded",
+      "signature": "whenLoaded(): Promise<void>"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#initializeShader",
+      "label": "Method",
+      "name": "initializeShader",
+      "signature": "protected override initializeShader(): void"
     },
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#load",
       "label": "Method",
       "name": "load",
-      "signature": "(): Promise<void>"
+      "signature": "private async load(): Promise<void>"
     },
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#jointReach",
       "label": "Static Method",
       "name": "jointReach",
-      "signature": "static(meshData: SkinnedMeshData, inverseBinds: mat4[]): Float32Array"
+      "signature": "private static jointReach(meshData: SkinnedMeshData, inverseBinds: mat4[]): Float32Array"
     },
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#worldBounds",
       "label": "Method",
       "name": "worldBounds",
-      "signature": "override(out: Sphere): boolean"
+      "signature": "override worldBounds(out: Sphere): boolean"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#deformationVersion",
+      "label": "Getter",
+      "name": "deformationVersion",
+      "signature": "override get deformationVersion(): number"
     },
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#createJointTexture",
       "label": "Method",
       "name": "createJointTexture",
-      "signature": "private(joints: number): void"
+      "signature": "private createJointTexture(joints: number): void"
     },
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#resolveBones",
       "label": "Method",
       "name": "resolveBones",
-      "signature": "private(): void"
+      "signature": "private resolveBones(): void"
     },
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#beforeRender",
       "label": "Method",
       "name": "beforeRender",
-      "signature": "override(): void"
+      "signature": "override beforeRender(): void"
     },
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#draw",
       "label": "Method",
       "name": "draw",
-      "signature": "override(): void"
+      "signature": "override draw(): void"
     },
     {
       "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#destroy",
       "label": "Method",
       "name": "destroy",
-      "signature": "override(): void"
+      "signature": "override destroy(): void"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "override toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
     }
   ],
   "graph_edges": [
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/behaviours/renderer/mesh-renderer-behaviour.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/src/core/model/model-data/ModelData",
+      "target": "/../../core/render/culling#maxScale",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/src/core/model/model-data/SkinnedMeshData",
+      "target": "/../../core/render/culling#Sphere",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/src/core/render/culling/maxScale.ts",
+      "target": "/../../core/transform#Transform",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/src/core/render/culling/Sphere.ts",
+      "target": "/../../core/resources/resources#Resources",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/src/core/transform/Transform.ts",
+      "target": "/../../core/model/model-data#ModelData",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/src/core/resources/resources.ts",
+      "target": "/../../core/model/model-data#parseModelPartUri",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/src/enums/shader-uniforms.enum.ts",
+      "target": "/../../core/model/model-data#SkinnedMeshData",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/src/interfaces/json-serialized-data/JsonSerializedData",
+      "target": "/../../enums/shader-uniforms.enum#ShaderUniformsEnum",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/src/core/render/pass/shadow-atlas-pass/ShadowAtlasPass.ts",
+      "target": "/../../interfaces/json-serialized-data#JsonSerializedData",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
-      "target": "/behaviours/renderer/mesh-renderer-behaviour.ts",
-      "relation": "depends_on"
+      "target": "/../../core/render/pass/shadow-atlas-pass#JOINT_TEXTURE_UNIT",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
+      "target": "/gl-matrix#mat4",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
+      "target": "/gl-matrix#vec3",
+      "relation": "imports"
     }
   ],
   "metadata": {

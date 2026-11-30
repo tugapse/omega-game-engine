@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, ShaderSources, acts as a centralized configuration repository for shader asset paths within the rendering subsystem. It exposes two static, read-only maps: 'frag' for fragment shaders and 'vertex' for vertex shaders. Its primary role is to decouple application logic from the physical file locations of shader programs, ensuring consistent asset referencing across the rendering pipeline. It serves as a static resource mapping layer."
+    "semantic_summary": "This component, ShaderSources, acts as a centralized registry for file paths pointing to various shader programs used within the rendering pipeline. It organizes these paths into two primary static maps: 'frag' for fragment shaders and 'vertex' for vertex shaders. The structure provides direct, constant access to specific shader assets, such as entity pickers, lighting models, and post-processing effects, facilitating easy loading by the rendering engine."
   },
   "graph_nodes": [
     {
@@ -16,19 +16,150 @@
       "signature": ""
     },
     {
-      "id": "/shaders/shader-sources.ts#ShaderSources.frag",
+      "id": "/shaders/shader-sources.ts#frag",
       "label": "Variable",
       "name": "frag",
       "signature": ""
     },
     {
-      "id": "/shaders/shader-sources.ts#ShaderSources.vertex",
+      "id": "/shaders/shader-sources.ts#vertex",
       "label": "Variable",
       "name": "vertex",
       "signature": ""
     }
   ],
-  "graph_edges": [],
+  "graph_edges": [
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/editor/entity-picker.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/editor/handle/handle.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/editor/picker/entity.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/frag/color.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/frag/default-lit.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/frag/default-unlit.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/frag/depth-only.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/frag/screen-blit.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/frag/skybox.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/frag/terrain.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/functions/fog.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/functions/functions.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/functions/light.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/post-processing/copy-with-depth.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/post-processing/retro.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/tools/bitangent.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/tools/normal.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/tools/tangent.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/tools/uv.frag",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/editor/handle/handle.vert",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/editor/picker/entity.vert",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/vertex/default.vert",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/vertex/fullscreen.vert",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/vertex/screen-quad.vert",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/vertex/shadow-caster.vert",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/assets/shaders/vertex/skybox.vert",
+      "relation": "depends_on"
+    }
+  ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],

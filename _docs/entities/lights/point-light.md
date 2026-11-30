@@ -3,32 +3,32 @@
 | :--- | :--- |
 | **PointLight** | [src/entities/lights/point-light.ts](/src/entities/lights/point-light.ts) |
 
-This component defines the `PointLight` class, which models a light source that emits light uniformly in all directions from a single point in the 3D scene. It extends the base `Light` class, inheriting core lighting properties while specializing its behavior and data structure to represent a point source.
+This component defines the `PointLight` class, which models a light source that emits light uniformly in all directions from a specific point in the 3D world. It inherits from the base [Light](/src/entities/lights/light.md) and encapsulates the specific properties required for a point light, such as its fixed `entityType` and its light attenuation characteristics.
 
-Architecturally, `PointLight` serves as a concrete implementation within the application's entity system. It manages its specific light properties, such as `range` and `attenuation`, and provides serialization/deserialization methods to interact with data persistence layers, fitting within the broader data model managed by entities like [Light](/src/entities/lights/light.md).
+The `PointLight` serves as a concrete implementation within the engine's entity system, specifically managing light sources. It integrates with the core data serialization/deserialization framework by implementing `toJsonObject` and `fromJson`, allowing instances to be persisted and loaded correctly within the application's state management, alongside its dependency on [LightAttenuation](/src/entities/lights/light-attenuation.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `PointLight` | Class | Represents a point light source. It inherits from [Light](/src/entities/lights/light.md) and defines specific light properties. |
-| `PointLight.className` | Static Property | Returns the string identifier 'PointLight' for serialization and type identification. |
-| `PointLight.entityType` | Property | Defines the entity type as `EntityType.LIGHT_POINT`. |
-| `PointLight.attenuation` | Property | Holds the `LightAttenuation` properties governing how light intensity diminishes over distance. |
-| `PointLight.range` | Property | Defines the maximum distance the light reaches in world units. |
-| `PointLight.constructor(name: string)` | Constructor | Creates a new `PointLight` instance, initializing default color and attenuation settings. |
-| `PointLight.toJsonObject(): JsonSerializedData` | Method | Serializes the current state of the `PointLight` instance into a `JsonSerializedData` object. |
-| `PointLight.fromJson(jsonObject: JsonSerializedData)` | Method | Deserializes the `PointLight` instance state from a provided `JsonSerializedData` object. |
-| `PointLight.instanciate(name?: string, transform?: Transform): PointLight` | Static Method | Factory method to create and return a new `PointLight` instance, optionally accepting a name and transform. |
+| `PointLight` | Class | Represents a point light source. |
+| `PointLight.className` | Static Getter | Returns the string identifier 'PointLight'. |
+| `PointLight.entityType` | Property | The type identifier for this entity, set to `EntityType.LIGHT_POINT`. |
+| `PointLight.attenuation` | Property | The attenuation properties governing how light intensity diminishes over distance. |
+| `PointLight.range` | Property | The maximum distance the light reaches in world units. |
+| `PointLight(name: string)` | Constructor | Creates a new PointLight instance, initializing default color and attenuation. |
+| `PointLight.toJsonObject()` | Method | Serializes the current state of the PointLight into a `JsonSerializedData` object. |
+| `PointLight.fromJson(jsonObject: JsonSerializedData)` | Method | Deserializes the PointLight state from a provided `JsonSerializedData` object. |
+| `PointLight.instanciate(name?: string, transform?: Transform)` | Static Method | Factory method to create a new PointLight instance, optionally setting a name and transform. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The class overrides base methods to enforce its specific type (`EntityType.LIGHT_POINT`) and initializes default physical properties (e.g., incandescent color, default attenuation). It utilizes `serializeAutomatically()` and `deserializeAutomatically()` from its base class for data handling.
-- **Side Effects:** None.
-- **Error Handling:** None explicitly documented; relies on base class error handling during serialization/deserialization.
+- **Core Logic:** The class initializes with a default incandescent color and a new `LightAttenuation` instance. It overrides serialization methods to ensure that the object's state is correctly captured and restored using internal automatic serialization/deserialization helpers.
+- **Side Effects:** None. The class primarily manages internal state and data transformation.
+- **Error Handling:** None explicitly documented; relies on base class handling for deserialization errors.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** None.
-- **Internal:** [Color](/src/core/color.ts), [Transform](/src/core/transform.ts), [EntityType](/src/enums/entity-type.ts), [JsonSerializedData](/src/interfaces/json-serialized-data.ts), [Light](/src/entities/lights/light.ts), [LightAttenuation](/src/entities/lights/light-attenuation.ts).
+- **Standard/External:** None
+- **Internal:** [Color](/src/core.ts), [Transform](/src/core.ts), [EntityType](/src/enums.ts), [JsonSerializedData](/src/interfaces.ts), [Light](/src/entities/lights/light.md), [LightAttenuation](/src/entities/lights/light-attenuation.md)

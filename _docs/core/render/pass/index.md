@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **index** | [core/render/pass/index.ts](/core/render/pass/index.ts) |
 
-This component serves as a barrel file for the rendering pass module, aggregating and exporting specific rendering pass implementations. Its primary responsibility is to provide a unified entry point for consumers needing access to different types of rendering passes within the engine.
+This component serves as a central aggregation point for various rendering passes within the engine. Its primary responsibility is to expose the functionalities of specific, specialized rendering stages—namely, the shadow atlas pass and the general geometry pass—to consumers elsewhere in the application.
 
-Architecturally, this file acts as a facade within the rendering subsystem. By exporting components from sibling modules like [shadow-atlas-pass](/core/render/pass/shadow-atlas-pass.md) and [geometry](/core/render/pass/geometry.md), it simplifies dependency resolution for higher-level rendering controllers or scene graph traversals that require specific pass logic.
+Architecturally, this file acts as a public interface or facade for the rendering pipeline module. By re-exporting components from [shadow-atlas-pass](/core/render/pass/shadow-atlas-pass.md) and [geometry](/core/render/pass/geometry.md), it allows higher-level systems to interact with these specific rendering capabilities without needing to know the internal structure of each individual pass module.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.

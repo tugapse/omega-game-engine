@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **index** | [enums/index.ts](/enums/index.ts) |
 
-This component serves as a central aggregation point for various enumeration types used throughout the application. Its primary responsibility is to re-export definitions from several specialized enum files, providing a unified namespace for consumers.
+This file acts as a central barrel export for all enumeration definitions within the engine's `enums` directory. Its primary responsibility is to aggregate and expose various specialized enum types—such as those defining rendering layers, entity types, or GL primitive types—under a single, unified entry point. This simplifies client code by allowing consumers to import all necessary enumeration types from one location.
 
-It functions as a high-level index within the application's data model layer. By consolidating exports from files like [gl](/enums/gl.md), [entity-type.enum](/enums/entity-type.enum.md), and [render-layer.enum](/enums/render-layer.enum.md), it simplifies dependency management for other parts of the engine that need access to these predefined constants.
+Architecturally, this component serves as a high-level aggregation layer within the data model section of the application. By consolidating exports from specific files like [gl](/enums/gl.md) or [entity-type.enum](/enums/entity-type.enum.md), it provides a clean, stable interface for other parts of the engine that rely on these predefined constants, preventing dependency sprawl.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.

@@ -6,48 +6,108 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a central barrel file, aggregating and exposing various behavioral logic units across the application. It serves as a public interface layer, standardizing access to subsystems like rendering pipelines and entity logic. It consolidates exports from specific subdirectories such as './renderer/' and './entity-behaviour'. The component's role is purely architectural, providing a unified entry point for behavior management."
+    "semantic_summary": "This module serves as a central barrel file, aggregating and re-exporting various behavior definitions from subdirectories. It consolidates exports related to rendering, entity manipulation, camera control, and environmental effects. Its primary role is to provide a unified public API for accessing different behavioral components within the engine architecture."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/behaviours/index.ts#*RendererBehaviour",
+      "label": "Type",
+      "name": "*RendererBehaviour",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/index.ts#*MeshRendererBehaviour",
+      "label": "Type",
+      "name": "*MeshRendererBehaviour",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/index.ts#*InstancedMeshRendererBehaviour",
+      "label": "Type",
+      "name": "*InstancedMeshRendererBehaviour",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/index.ts#*SkinnedMeshRendererBehaviour",
+      "label": "Type",
+      "name": "*SkinnedMeshRendererBehaviour",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/index.ts#*SkyboxRenderer",
+      "label": "Type",
+      "name": "*SkyboxRenderer",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/index.ts#*EntityBehaviour",
+      "label": "Type",
+      "name": "*EntityBehaviour",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/index.ts#*CameraFlyBehaviour",
+      "label": "Type",
+      "name": "*CameraFlyBehaviour",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/index.ts#*SunBehaviour",
+      "label": "Type",
+      "name": "*SunBehaviour",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/index.ts#*RotateBehaviour",
+      "label": "Type",
+      "name": "*RotateBehaviour",
+      "signature": ""
+    }
+  ],
   "graph_edges": [
     {
       "source": "/behaviours/index.ts",
-      "target": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/behaviours/renderer/renderer-behaviour",
       "relation": "imports"
     },
     {
       "source": "/behaviours/index.ts",
-      "target": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour",
       "relation": "imports"
     },
     {
       "source": "/behaviours/index.ts",
-      "target": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour",
       "relation": "imports"
     },
     {
       "source": "/behaviours/index.ts",
-      "target": "/behaviours/renderer/skybox-renderer.ts",
+      "target": "/behaviours/renderer/skinned-mesh-renderer-behaviour",
       "relation": "imports"
     },
     {
       "source": "/behaviours/index.ts",
-      "target": "/behaviours/entity-behaviour.ts",
+      "target": "/behaviours/renderer/skybox-renderer",
       "relation": "imports"
     },
     {
       "source": "/behaviours/index.ts",
-      "target": "/behaviours/camera-fly-behaviour.ts",
+      "target": "/behaviours/entity-behaviour",
       "relation": "imports"
     },
     {
       "source": "/behaviours/index.ts",
-      "target": "/behaviours/sun-behaviour.ts",
+      "target": "/behaviours/camera-fly-behaviour",
       "relation": "imports"
     },
     {
       "source": "/behaviours/index.ts",
-      "target": "/behaviours/rotate-behaviour.ts",
+      "target": "/behaviours/sun-behaviour",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/rotate-behaviour",
       "relation": "imports"
     }
   ],

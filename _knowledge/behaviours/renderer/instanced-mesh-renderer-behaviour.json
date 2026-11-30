@@ -1,0 +1,197 @@
+{
+  "component": {
+    "name": "InstancedMeshRendererBehaviour",
+    "source_path": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+    "doc_path": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "InstancedMeshRendererBehaviour extends MeshRendererBehaviour to handle rendering a single mesh across multiple instances in one draw call. It manages instance data (position, scale, tint) stored in a Float32Array, which is uploaded to a WebGLBuffer. The class supports per-instance customization like wind deformation and tip shading, controlling the number of instances drawn via `drawCount` or `instancesDrawn`."
+  },
+  "graph_nodes": [
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#InstancedMeshRendererBehaviour",
+      "label": "Class",
+      "name": "InstancedMeshRendererBehaviour",
+      "signature": ""
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#wind",
+      "label": "Variable",
+      "name": "wind",
+      "signature": "[number, number, number, number] | null"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#tipShade",
+      "label": "Variable",
+      "name": "tipShade",
+      "signature": "0 to 1: how much darker the foot is than the top; 0 for none."
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#tipColor",
+      "label": "Variable",
+      "name": "tipColor",
+      "signature": "[number, number, number, number] | null"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#drawCount",
+      "label": "Variable",
+      "name": "drawCount",
+      "signature": "number | null"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#data",
+      "label": "Variable",
+      "name": "data",
+      "signature": "Float32Array"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#total",
+      "label": "Variable",
+      "name": "total",
+      "signature": "number"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#buffer",
+      "label": "Variable",
+      "name": "buffer",
+      "signature": "WebGLBuffer | null"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#uploaded",
+      "label": "Variable",
+      "name": "uploaded",
+      "signature": "number"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#version",
+      "label": "Variable",
+      "name": "version",
+      "signature": "number"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#localBounds",
+      "label": "Variable",
+      "name": "localBounds",
+      "signature": "Sphere"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#hasBounds",
+      "label": "Variable",
+      "name": "hasBounds",
+      "signature": "boolean"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#setInstances",
+      "label": "Method",
+      "name": "setInstances",
+      "signature": "setInstances(data: Float32Array, count = Math.floor(data.length / INSTANCE_FLOATS)): void"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#instanceTotal",
+      "label": "Method",
+      "name": "instanceTotal",
+      "signature": "get instanceTotal(): number"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#instancesDrawn",
+      "label": "Method",
+      "name": "instancesDrawn",
+      "signature": "get instancesDrawn(): number"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#deformationVersion",
+      "label": "Method",
+      "name": "deformationVersion",
+      "signature": "override get deformationVersion(): number"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#instancing",
+      "label": "Method",
+      "name": "instancing",
+      "signature": "override get instancing(): { buffer: WebGLBuffer; count: number } | null"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#worldBounds",
+      "label": "Method",
+      "name": "worldBounds",
+      "signature": "override worldBounds(out: Sphere): boolean"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#initializeShader",
+      "label": "Method",
+      "name": "initializeShader",
+      "signature": "protected override initializeShader(): void"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#issueDraw",
+      "label": "Method",
+      "name": "issueDraw",
+      "signature": "protected override issueDraw(): void"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "override destroy(): void"
+    },
+    {
+      "id": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts#upload",
+      "label": "Method",
+      "name": "upload",
+      "signature": "private upload(): WebGLBuffer | null"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/../../core/render/instancing#bindInstances",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/../../core/render/instancing#INSTANCE_FLOATS",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/../../core/render/instancing#instanceBounds",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/../../core/render/instancing#unbindInstances",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/../../core/render/culling#localBoundingSphere",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/../../core/render/culling#Sphere",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/../../core/render/culling#transformSphere",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/../../core/render/culling#createSphere",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/./mesh-renderer-behaviour.ts#MeshRendererBehaviour",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -6,93 +6,100 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as the root facade and primary barrel export for the entire engine system. Its sole architectural role is to aggregate and expose all major subsystems, components, and utilities defined across various internal directories. It provides a unified, high-level entry point, allowing consumers to access specialized functionality like audio, physics, and core services through a single namespace."
+    "semantic_summary": "This module acts as a central aggregation point for the entire engine architecture. It exports all major functional and structural components of the system by re-exporting from various sub-modules. Its role is purely organizational, consolidating access to core systems like 'core', 'engine', 'physics', and 'audio'. It defines the public API surface of the entire codebase."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/index.ts#index",
+      "label": "Module",
+      "name": "index",
+      "signature": "export *"
+    }
+  ],
   "graph_edges": [
     {
       "source": "/index.ts",
-      "target": "/src/audio.md",
+      "target": "/audio",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/behaviours.md",
+      "target": "/behaviours",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/core.md",
+      "target": "/core",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/entities.md",
+      "target": "/entities",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/enums.md",
+      "target": "/enums",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/interfaces.md",
+      "target": "/interfaces",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/managers.md",
+      "target": "/managers",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/materials.md",
+      "target": "/materials",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/parsers.md",
+      "target": "/parsers",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/primitives.md",
+      "target": "/primitives",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/shaders.md",
+      "target": "/shaders",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/textures.md",
+      "target": "/textures",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/engine.md",
+      "target": "/engine",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/animation.md",
+      "target": "/animation",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/model.md",
+      "target": "/model",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/physics.md",
+      "target": "/physics",
       "relation": "imports"
     },
     {
       "source": "/index.ts",
-      "target": "/src/terrain.md",
+      "target": "/terrain",
       "relation": "imports"
     }
   ],

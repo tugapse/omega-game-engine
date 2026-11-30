@@ -1,57 +1,71 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **TerrainBehaviour** | [src/terrain/terrain-behaviour.ts](/src/terrain/terrain-behaviour.ts) |
+| TerrainBehaviour | [src/terrain/terrain-behaviour.ts](/src/terrain/terrain-behaviour.ts) |
 
-This component manages the entire state, rendering, and interaction logic for a terrain surface within the application. Its primary responsibility is to maintain a grid of terrain chunks, handle the procedural generation and modification of heightmaps and splat maps, and manage the associated rendering entities in the scene. It acts as the central authority for terrain geometry and material properties.
+This component manages the entire state and behavior of a terrain system within the application. Its primary responsibility is to maintain the grid of terrain chunks, handle terrain modification operations (sculpting, painting, cutting holes), and manage complex features like caves and biomes. It acts as the central controller for all terrain data manipulation, ensuring consistency between the underlying data structures and the visual representation.
 
-It functions as a core service within the application's data model, inheriting from [EntityBehaviour](/src/behaviours/entity-behaviour.ts). It coordinates between the terrain data structure ([TerrainGrid](/src/terrain/terrain-data.ts)), the rendering pipeline ([TerrainChunkRenderer](/src/terrain/terrain-chunk-renderer.ts)), physics simulation ([PhysicsWorld](/src/physics/physics-world.ts)), and user interaction tools ([SculptTool](/src/terrain/terrain-brush.ts) and [BrushSettings](/src/terrain/terrain-brush.ts)).
+Architecturally, `TerrainBehaviour` functions as a high-level service layer, inheriting from [EntityBehaviour](/src/behaviours/entity-behaviour.ts). It orchestrates interactions between various specialized sub-systems, including [TerrainGrid](/src/terrain/terrain-data.ts), [TerrainMaterial](/src/terrain/terrain-material.ts), [PhysicsWorld](/src/physics/physics-world.ts), and rendering components like [TerrainChunkRenderer](/src/terrain/terrain-chunk-renderer.ts). It is responsible for serialization/deserialization of the entire terrain state.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `SavedTerrainChunk` | Interface | Defines the structure for saving a single terrain chunk, including its coordinates, height data (base64), and optional splat maps. |
-| `TerrainBehaviour` | Class | Manages terrain state, rendering, and editing operations. |
+| `SavedTerrainChunk` | Interface | Defines the structure for saving a single terrain chunk, including height data, splats, holes, plants, and biome ID. |
+| `TerrainBehaviour` | Class | Manages terrain state, handles updates, editing operations, and serialization. |
 | `TerrainBehaviour.settings` | Getter | Returns the current `TerrainSettings` object used by the terrain grid. |
-| `TerrainBehaviour.grid` | Property | The active `TerrainGrid` instance holding all chunk data. |
-| `TerrainBehaviour.material` | Property | The `TerrainMaterial` instance defining rendering layers and blending. |
-| `TerrainBehaviour.lodDistances` | Property | An array defining the distances at which Level of Detail transitions occur. |
-| `TerrainBehaviour.lodBias` | Property | A multiplier applied to the LOD distances. |
-| `TerrainBehaviour.castShadows` | Property | Boolean indicating if chunks should cast shadows. |
-| `TerrainBehaviour.colliders` | Property | Boolean indicating if heightfield colliders should be generated for chunks. |
-| `TerrainBehaviour.friction` | Property | The friction value applied to ground colliders. |
-| `TerrainBehaviour.history` | Property | The `TerrainHistory` instance managing undo/redo operations for terrain edits. |
-| `TerrainBehaviour.addChunk` | Method | Adds a new chunk to the grid at specified coordinates, updating internal state. |
-| `TerrainBehaviour.removeChunk` | Method | Removes a chunk from the grid at specified coordinates. |
-| `TerrainBehaviour.rendererOf` | Method | Retrieves the `TerrainChunkRenderer` instance associated with a specific chunk coordinate. |
-| `TerrainBehaviour.refreshAll` | Method | Forces all existing chunk renderers to refresh their geometry. |
-| `TerrainBehaviour.toLocal` | Method | Transforms a world-space point into the terrain's local coordinate system using the model matrix. |
-| `TerrainBehaviour.heightAt` | Method | Calculates the world height of the ground at a given world (x, z) coordinate. |
-| `TerrainBehaviour.normalAt` | Method | Calculates the world normal vector of the ground at a given world (x, z) coordinate. |
-| `TerrainBehaviour.raycast` | Method | Performs a raycast against the terrain surface to find the first intersection point. |
-| `TerrainBehaviour.beginStroke` | Method | Initiates a new brush stroke, recording the intent ('heights' or 'splat') in the history. |
-| `TerrainBehaviour.endStroke` | Method | Finalizes the current brush stroke, committing changes to the history. |
-| `TerrainBehaviour.sculptAt` | Method | Applies a sculpting operation at a world point, modifying heights based on the tool and brush settings. |
-| `TerrainBehaviour.paintAt` | Method | Applies a painting operation (layer modification) at a world point. |
-| `TerrainBehaviour.undo` | Method | Reverts the terrain state to the previous recorded state. |
-| `TerrainBehaviour.redo` | Method | Reapplies the last undone terrain state. |
-| `TerrainBehaviour.bakeRules` | Method | Applies procedural rules (like slope-based weighting) to the splat maps, recording the operation. |
-| `TerrainBehaviour.clearPainting` | Method | Clears all splat map data, reverting to the state defined by terrain rules. |
-| `TerrainBehaviour.showBrush` | Method | Updates the material to display a visual brush indicator at a specific world point. |
-| `TerrainBehaviour.saveChunks` | Method | Serializes the current state of all terrain chunks into an array of `SavedTerrainChunk`. |
-| `TerrainBehaviour.loadChunks` | Method | Deserializes terrain chunks from a list of `SavedTerrainChunk` data, replacing the current grid state. |
-| `TerrainBehaviour.toJsonObject` | Method | Serializes the entire terrain behaviour state into a JSON structure. |
-| `TerrainBehaviour.fromJson` | Method | Loads the terrain behaviour state from a provided JSON structure. |
+| `TerrainBehaviour.hasBiomes` | Getter | Checks if the terrain configuration includes biome data. |
+| `TerrainBehaviour.setChunkBiome` | Method | Sets a specific biome ID for a chunk at given grid coordinates. |
+| `TerrainBehaviour.biomeWeightsAt` | Method | Calculates the biome weights at a specific world point using the terrain's biome maps. |
+| `TerrainBehaviour.plantDensityAt` | Method | Calculates the density of plant growth at a world point based on biome weights for a given channel. |
+| `TerrainBehaviour.addCave` | Method | Adds a new `TerrainCave` to the terrain's list, registering it for updates. |
+| `TerrainBehaviour.addPit` | Method | Creates a new `TerrainCave` representing a pit at a world point and adds it to the terrain. |
+| `TerrainBehaviour.addTunnel` | Method | Creates a new `TerrainCave` representing a tunnel between two world points and adds it to the terrain. |
+| `TerrainBehaviour.extendCave` | Method | Extends an existing `TerrainCave` by adding a new node and tunnel segment. |
+| `TerrainBehaviour.caveEndAt` | Method | Finds the nearest suitable point on an existing cave structure to extend a tunnel from. |
+| `TerrainBehaviour.applyCave` | Method | Replaces a set of existing caves with a new cave structure, managing undo state. |
+| `TerrainBehaviour.removeCave` | Method | Removes a specified `TerrainCave` from the terrain. |
+| `TerrainBehaviour.caveAt` | Method | Finds the nearest cave structure intersecting a given world point. |
+| `TerrainBehaviour.beginStroke` | Method | Initiates a new undoable stroke, setting the context for subsequent edits. |
+| `TerrainBehaviour.endStroke` | Method | Finalizes the current stroke, committing changes to the history. |
+| `TerrainBehaviour.sculptAt` | Method | Performs one step of sculpting at a world point using a specified tool and brush. |
+| `TerrainBehaviour.holesAt` | Method | Cuts holes around a world point within a given radius, managing stroke context. |
+| `TerrainBehaviour.clearHoles` | Method | Fills all existing holes in the terrain grid as a single undo step. |
+| `TerrainBehaviour.paintAt` | Method | Performs one step of painting a specific terrain layer at a world point. |
+| `TerrainBehaviour.paintPlantsAt` | Method | Performs one step of painting plants (trees/grass) at a world point based on the paint mode. |
+| `TerrainBehaviour.clearPlants` | Method | Clears painted plants from the grid, optionally targeting a specific channel. |
+| `TerrainBehaviour.terraceAt` | Method | Performs one step of terracing at a world point, creating stepped terrain. |
+| `TerrainBehaviour.erodeAt` | Method | Performs one step of erosion at a world point, simulating natural erosion processes. |
+| `TerrainBehaviour.stampAt` | Method | Applies a specific shape stamp (dig or fill) at a world point as an undo step. |
+| `TerrainBehaviour.rampAt` | Method | Creates a ramp (slope) between two world points, applying height changes across the path. |
+| `TerrainBehaviour.undo` | Method | Reverts the terrain grid state by one step in the history. |
+| `TerrainBehaviour.redo` | Method | Reapplies the last undone terrain grid state. |
+| `TerrainBehaviour.layerWeightsAt` | Method | Calculates the combined weight of all terrain layers at a specific terrain-space point, including painting effects. |
+| `TerrainBehaviour.bakeRules` | Method | Applies the procedural rules (noise, etc.) to the terrain, writing the results into the splat map for manual painting. |
+| `TerrainBehaviour.clearPainting` | Method | Resets the splat map, reverting changes made by manual painting back to the procedural rules. |
+| `TerrainBehaviour.showBrush` | Method | Updates the terrain material to display a brush indicator at a world point. |
+| `TerrainBehaviour.sync` | Method | Synchronizes the terrain's entity representation in the scene with the current state of the `TerrainGrid`. |
+| `TerrainBehaviour.applyTerrainQuality` | Method | Applies rendering quality presets (like LOD bias and triplanar mapping) to the terrain. |
+| `TerrainBehaviour.applyLod` | Method | Updates the Level of Detail distances for all rendered chunks based on current settings. |
+| `TerrainBehaviour.saveChunks` | Method | Serializes the current state of all terrain chunks into a list of `SavedTerrainChunk`. |
+| `TerrainBehaviour.loadChunks` | Method | Reconstructs the terrain grid from a list of `SavedTerrainChunk` data. |
+| `TerrainBehaviour.toJsonObject` | Method | Serializes the entire `TerrainBehaviour` instance into a `JsonSerializedData` object for saving. |
+| `TerrainBehaviour.fromJson` | Method | Loads the `TerrainBehaviour` instance from a `JsonSerializedData` object. |
+| `cloneCaves` | Function | Deep clones an array of `TerrainCave` objects, preserving structural integrity for history management. |
+| `sameMask` | Function | Compares two hole masks (`Uint8Array` or `null`) for equality. |
+| `packHoleBits` | Function | Serializes a `Uint8Array` of hole cells into a compact bitmask format (`Uint8Array`). |
+| `unpackHoleBits` | Function | Deserializes a compact bitmask (`Uint8Array`) back into a cell-based hole mask (`Uint8Array`). |
+| `toBase64` | Function | Encodes a `Uint8Array` into a Base64 string representation. |
+| `fromBase64` | Function | Decodes a Base64 string back into a `Uint8Array`. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component manages state synchronization between the internal `TerrainGrid` and the visible `SceneEntity`s. Updates involve iterating over the grid to create/destroy `SceneEntity`s and their associated `TerrainChunkRenderer`s during `sync()`. Editing operations (`sculptAt`, `paintAt`) modify the underlying `TerrainGrid` and are tracked by `TerrainHistory`. World-space queries (`heightAt`, `normalAt`, `raycast`) involve transforming world coordinates into the terrain's local space using the entity's transformation matrix. Saving/Loading uses Base64 encoding/decoding for height and splat data.
-- **Side Effects:** Mutates the scene graph by adding or removing `SceneEntity`s in `sync()`. It interacts with the `PhysicsWorld` to create/update `ColliderBehaviour`s in `refreshColliders()`. It modifies the state of `TerrainMaterial` and `TerrainGrid`.
-- **Error Handling:** The `raycast` method implements iterative refinement (binary search) to find the exact intersection point, handling cases where the ray misses or intersects outside the defined `maxDistance`. `refreshColliders` checks for the existence of `PhysicsWorld.main` before attempting collider generation.
+- **Core Logic:** The component manages terrain state through a combination of an immutable grid structure (`TerrainGrid`) and mutable history tracking (`TerrainHistory`). Updates are driven by calls to `sync()`, which ensures that the scene entities match the grid state. Terrain modification methods (`sculptAt`, `paintAt`, etc.) utilize the `TerrainHistory` to record changes, allowing for undo/redo functionality. Biome calculation involves complex spatial sampling using `reliefField` and `biomeWeightsAt` to determine how different biomes influence terrain properties at any point. Cave generation involves complex geometric operations using `caveBounds` and mesh generation (`caveMesh`) to create collision and rendering entities.
+- **Side Effects:** The code heavily interacts with the external scene graph via `this.parent?.scene` to create, remove, and update `SceneEntity` instances (for chunks and caves). It mutates the state of `TerrainGrid` and `TerrainMaterial`. It also interacts with the physics system by creating and updating `ColliderBehaviour` instances in the [PhysicsWorld](/src/physics/physics-world.ts).
+- **Error Handling:** The `growChunk` method explicitly throws an error if an attempt is made to grow a chunk onto an already existing cell. The `raycast` method handles missing ground by returning `undefined`. The history system provides robust rollback mechanisms for most editing operations.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
-- No environment variables or external configurations required.
+No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix`
-- **Internal:** [EntityBehaviour](/src/behaviours/entity-behaviour.ts), [SceneEntity](/src/entities/entity.ts), [JsonSerializedData](/src/interfaces/json-serialized-data.ts), [ColliderBehaviour](/src/physics/collider-behaviour.ts), [PhysicsWorld](/src/physics/physics-world.ts), [Shader](/src/shaders/shader.ts), [TerrainGrid](/src/terrain/terrain-data.ts), [TerrainSettings](/src/terrain/terrain-data.ts), [BrushSettings](/src/terrain/terrain-brush.ts), [clearSplat](/src/terrain/terrain-brush.ts), [fillSplat](/src/terrain/terrain-brush.ts), [paint](/src/terrain/terrain-brush.ts), [sculpt](/src/terrain/terrain-brush.ts), [SculptTool](/src/terrain/terrain-brush.ts), [TerrainHistory](/src/terrain/terrain-brush.ts), [TerrainChunkRenderer](/src/terrain/terrain-chunk-renderer.ts), [ruleNoise](/src/terrain/terrain-rules.ts), [terrainAutoWeights](/src/terrain/terrain-rules.ts), [TerrainMaterial](/src/terrain/terrain-material.ts), [TerrainShader](/src/terrain/terrain-shader.ts).
+- **Internal:** [EntityBehaviour](/src/behaviours/entity-behaviour.ts), [SceneEntity](/src/entities/entity.ts), [JsonSerializedData](/src/interfaces/json-serialized-data.ts), [ColliderBehaviour](/src/physics/collider-behaviour.ts), [PhysicsWorld](/src/physics/physics-world.ts), [Shader](/src/shaders/shader.ts), [TerrainGrid](/src/terrain/terrain-data.ts), [TerrainMaterial](/src/terrain/terrain-material.ts), [TerrainChunkRenderer](/src/terrain/terrain-chunk-renderer.ts), [TerrainQuality](/src/core/render/engine-quality.ts)
