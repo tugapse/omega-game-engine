@@ -24,6 +24,8 @@
 
 ### Fixed
 
+- A lit material's specular, roughness, AO and emissive maps were saved but never read back: after saving and opening a scene (models' embedded textures included) they were lost. `LitShader` now restores them, and no longer saves the built-in white/black that fills empty slots.
+- Overrides of linked instances leave out bones an Animator poses (their transforms change by themselves).
 - Saving a scene (or a prefab) while a skinned mesh, or a mesh from a model file, was still loading threw an error: renderers save their mesh only when they have one and it is theirs to save.
 
 ## 6.9.0 (2026-11-30)

@@ -76,6 +76,7 @@ export function computeOverrides(
   instanceObjects: JsonSerializedData[],
   toPrefabId: (instanceId: string) => string | undefined,
   rootInstanceId: string,
+  options: { ignoreTransformOf?: Set<string> } = {},
 ): PrefabOverrideSet {
   const result = emptyOverrides();
   const instById = new Map(instanceObjects.map((o) => [idOf(o)!, o]));
@@ -95,6 +96,11 @@ export function computeOverrides(
     if (id === rootInstanceId && isPlainObject(b.transform) && isPlainObject(i.transform)) {
       b.transform = { ...b.transform, parent: undefined };
       i.transform = { ...i.transform, parent: undefined };
+    }
+    // Bones an Animator poses: their transforms change by themselves, they are not edits.
+    if (options.ignoreTransformOf?.has(id)) {
+      delete b.transform;
+      delete i.transform;
     }
     diffObject(b, i, [], ENTITY_SKIP, changes);
 

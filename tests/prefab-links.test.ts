@@ -10,6 +10,7 @@ vi.hoisted(() => {
 
 import {
   Animator,
+  computeOverrides,
   DependencyManager,
   instanceOverrides,
   instantiatePrefab,
@@ -214,5 +215,19 @@ describe('linked instances', () => {
     expect(scene.objects).toContain(unlinked.root);
     // A missing prefab leaves the instance alone.
     expect(await refreshPrefabInstances(gl, scene, async () => null)).toEqual([]);
+  });
+
+  it('does not count bones an Animator poses as changes', () => {
+    const prefab = [
+      { uuid: 'r', name: 'Robot', transform: { uuid: 'rt', position: [0, 0, 0] }, behaviours: [] },
+      { uuid: 'b', name: 'Bone', transform: { uuid: 'bt', parent: 'rt', rotation: [0, 0, 0] }, behaviours: [] },
+    ];
+    const instance = JSON.parse(JSON.stringify(prefab));
+    instance[1].transform.rotation = [30, 0, 0];
+    instance[1].name = 'Arm';
+    const same = (id: string) => id;
+    expect(computeOverrides(prefab, instance, same, 'r').changes.map((c) => c.path.join('.'))).toEqual(['name', 'transform.rotation']);
+    const ignored = computeOverrides(prefab, instance, same, 'r', { ignoreTransformOf: new Set(['b']) });
+    expect(ignored.changes.map((c) => c.path.join('.'))).toEqual(['name']);
   });
 });
