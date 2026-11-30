@@ -8,9 +8,11 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { PhysicsWorld } from '../physics/physics-world';
 import { Shader } from '../shaders/shader';
-import { decodeHeights, DEFAULT_TERRAIN_SETTINGS, encodeHeights, MAX_TERRAIN_LAYERS, PlantChannel, plantChannelIndex, TerrainChunkData, TerrainGrid, TerrainSettings } from './terrain-data';
+import { decodeHeights, DEFAULT_TERRAIN_SETTINGS, encodeHeights, MAX_TERRAIN_LAYERS, OLD_PLANT_CHANNELS, PLANT_CHANNELS, PLANTS_NEUTRAL, PlantChannel, plantChannelIndex, TerrainChunkData, TerrainGrid, TerrainSettings } from './terrain-data';
 import { BrushSettings, clearSplat, cutHoles, fillSplat, HistoryValue, paint, paintPlants, PlantPaintMode, sculpt, SculptTool, StrokeKind, TerrainHistory, touchAround } from './terrain-brush';
-import { ReliefFieldOptions } from './terrain-noise';
+import { ReliefFieldOptions, reliefField } from './terrain-noise';
+import { BIOME_MAP_SIZE, cloneBiomeOptions, MAX_BIOMES, packBiomeLayers, readBiomeOptions } from './terrain-biomes';
+import { gridArea } from './terrain-heightmap';
 import { boxesMeetXZ, CaveBox, caveBounds, caveHoles, caveMesh, caveShapes, groundChecksum, pitCave, TerrainCave } from './terrain-cave';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { Mesh, MeshData } from '../core/mesh';
@@ -34,6 +36,8 @@ export interface SavedTerrainChunk {
   holes?: string;
   /** The painted plants (TerrainChunkData.plants); absent when none are painted. */
   plants?: string;
+  /** The chunk's own biome (TerrainChunkData.biome); absent for none. */
+  biome?: number;
 }
 
 export class TerrainBehaviour extends EntityBehaviour {
@@ -94,12 +98,16 @@ export class TerrainBehaviour extends EntityBehaviour {
     set: (v) => { this.caves = v; },
   };
   private pending: SavedTerrainChunk[] | null = null;
+  /** What refreshBiomes last saw, to skip it while nothing changes. */
+  private biomeSeen = '';
+  private biomeRelief: ReliefFieldOptions | null | undefined = undefined;
+  private biomeStamp = 0;
 
   constructor(public gl: WebGL2RenderingContext, settings: TerrainSettings = { ...DEFAULT_TERRAIN_SETTINGS }) {
     super();
     this.grid = new TerrainGrid(settings);
     this.material = new TerrainMaterial();
-    this._serializationIgnoreKeys.push('gl', 'grid', 'material', 'chunkEntities', 'pending', 'history', 'colliderVersions', 'caves', 'caveStates', 'cavesValue', 'scratchNormal', 'scratchWorld', 'scratchWeights', 'relief');
+    this._serializationIgnoreKeys.push('gl', 'grid', 'material', 'chunkEntities', 'pending', 'history', 'colliderVersions', 'caves', 'caveStates', 'cavesValue', 'scratchNormal', 'scratchWorld', 'scratchWeights', 'relief', 'biomeSeen', 'biomeRelief', 'biomeStamp', 'scratchBiomes');
   }
 
   get settings(): TerrainSettings {
@@ -117,9 +125,101 @@ export class TerrainBehaviour extends EntityBehaviour {
   override update(elapsed: number): void {
     super.update(elapsed);
     this.sync();
+    this.refreshBiomes();
     this.refreshCaves();
     this.refreshColliders();
   }
+
+  // ---- Biomes ----
+
+  /** Call after changing `relief.biomes` in place (a new `relief` object is seen by itself). */
+  biomesChanged(): void {
+    this.biomeStamp++;
+  }
+
+  /**
+   * Makes the chunks' biome maps again from `relief.biomes` and the chunks'
+   * own biomes, and the layers' biome masks, when any of them changed.
+   */
+  refreshBiomes(force = false): void {
+    let sig = `${this.biomeStamp}|${this.material.layers.length}|${this.material.version}`;
+    let missing = false;
+    for (const c of this.grid.all()) { sig += `;${c.cx},${c.cz},${c.biome}`; missing ||= !c.biomeMap; }
+    // Chunks loaded again (new objects, same cells) have no map yet.
+    const stale = missing && this.hasBiomes;
+    if (!force && !stale && this.relief === this.biomeRelief && sig === this.biomeSeen) return;
+    this.biomeSeen = sig;
+    this.biomeRelief = this.relief;
+    const options = this.relief?.biomes && this.relief.biomes.biomes.length ? this.relief.biomes : null;
+    this.material.biomeLayers = packBiomeLayers(options, this.material.layers.length, this.material.biomeLayers);
+    const weights = options ? reliefField(this.relief!, gridArea(this.grid), null, this.grid.biomeOverrides()).biomes : null;
+    const n = BIOME_MAP_SIZE, w = new Float32Array(MAX_BIOMES);
+    for (const c of this.grid.all()) {
+      if (!weights) {
+        if (c.biomeMap) { c.biomeMap = null; c.biomeVersion++; }
+        continue;
+      }
+      const map = c.biomeMap ?? new Uint8Array(n * n * 4);
+      const step = c.size / (n - 1);
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          weights(c.originX + i * step, c.originZ + j * step, w);
+          const k = (j * n + i) * 4;
+          for (let b = 0; b < 4; b++) map[k + b] = Math.round(w[b] * 255);
+        }
+      }
+      c.biomeMap = map;
+      c.biomeVersion++;
+    }
+  }
+
+  /** Whether the terrain has biomes. */
+  get hasBiomes(): boolean {
+    return !!this.relief?.biomes?.biomes.length;
+  }
+
+  /** Gives a chunk a biome of its own (-1 for what the base gives); its neighbours blend into it. */
+  setChunkBiome(cx: number, cz: number, biome: number): void {
+    const c = this.grid.get(cx, cz);
+    if (!c) return;
+    c.biome = biome >= 0 && biome < MAX_BIOMES ? Math.floor(biome) : -1;
+  }
+
+  /**
+   * The biomes' weights at a terrain-space point (MAX_BIOMES, summing to 1),
+   * read from the chunk's map as the shader does; null off the terrain or
+   * without biomes.
+   */
+  biomeWeightsAt(x: number, z: number, out: Float32Array = new Float32Array(MAX_BIOMES)): Float32Array | null {
+    const [cx, cz] = this.grid.cellAt(x, z);
+    const c = this.grid.get(cx, cz);
+    if (!c?.biomeMap) return null;
+    const n = BIOME_MAP_SIZE;
+    const u = Math.min(Math.max((x - c.originX) / c.size, 0), 1) * (n - 1);
+    const v = Math.min(Math.max((z - c.originZ) / c.size, 0), 1) * (n - 1);
+    const i0 = Math.min(Math.floor(u), n - 2), j0 = Math.min(Math.floor(v), n - 2);
+    const fu = u - i0, fv = v - j0, m = c.biomeMap;
+    for (let b = 0; b < MAX_BIOMES; b++) {
+      const at = (i: number, j: number) => m[(j * n + i) * 4 + b];
+      const top = at(i0, j0) + (at(i0 + 1, j0) - at(i0, j0)) * fu;
+      const bottom = at(i0, j0 + 1) + (at(i0 + 1, j0 + 1) - at(i0, j0 + 1)) * fu;
+      out[b] = (top + (bottom - top) * fv) / 255;
+    }
+    return out;
+  }
+
+  /** How thick trees or grass grow at a point by its biomes (0 to 1; 1 without biomes). Stones go by the grass, rocks by the trees. */
+  plantDensityAt(x: number, z: number, channel: PlantChannel): number {
+    const biomes = this.relief?.biomes?.biomes;
+    if (!biomes?.length) return 1;
+    const w = this.biomeWeightsAt(x, z, this.scratchBiomes);
+    if (!w) return 1;
+    let d = 0;
+    for (let k = 0; k < Math.min(biomes.length, MAX_BIOMES); k++) d += w[k] * Math.min(Math.max(channel === 'trees' || channel === 'rocks' ? biomes[k].trees : biomes[k].grass, 0), 1);
+    return d;
+  }
+
+  private readonly scratchBiomes = new Float32Array(MAX_BIOMES);
 
   // ---- Caves ----
 
@@ -638,7 +738,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       this.history.save(c);
       if (!channel) { c.setPlants(null); continue; }
       const mask = c.plants.slice(), k = plantChannelIndex(channel);
-      for (let i = k; i < mask.length; i += 2) mask[i] = 128;
+      for (let i = k; i < mask.length; i += PLANT_CHANNELS) mask[i] = PLANTS_NEUTRAL;
       c.setPlants(mask);
     }
     this.history.end();
@@ -650,7 +750,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     return this.grid.all().some((c) => {
       if (!c.plants) return false;
       if (k < 0) return true;
-      for (let i = k; i < c.plants.length; i += 2) if (c.plants[i] !== 128) return true;
+      for (let i = k; i < c.plants.length; i += PLANT_CHANNELS) if (c.plants[i] !== PLANTS_NEUTRAL) return true;
       return false;
     });
   }
@@ -738,7 +838,8 @@ export class TerrainBehaviour extends EntityBehaviour {
     const slope = Math.acos(Math.min(Math.max(nrm[1], 0), 1)) * 180 / Math.PI;
     const m = this.transform.modelMatrix;
     const world = vec3.transformMat4(this.scratchWorld, vec3.set(this.scratchWorld, x, h, z), m);
-    terrainAutoWeights(this.material.layers, world[1] - m[13], slope, ruleNoise(world[0], world[1], world[2]), this.scratchWeights);
+    const biomes = this.biomeWeightsAt(x, z, this.scratchBiomes);
+    terrainAutoWeights(this.material.layers, world[1] - m[13], slope, ruleNoise(world[0], world[1], world[2]), this.scratchWeights, biomes ?? undefined, biomes ? this.material.biomeLayers : undefined);
     // The nearest splat texel: the painting covers the rules by how much it sums to.
     const s = this.settings.splatResolution;
     const u = Math.min(Math.max(Math.round(((x - c.originX) / c.size) * (s - 1)), 0), s - 1);
@@ -869,6 +970,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [toBase64(c.splat[0]), toBase64(c.splat[1])] : undefined,
       holes: c.holes?.some((v) => v === 1) ? toBase64(packHoleBits(c.holes)) : undefined,
       plants: c.plants ? toBase64(c.plants) : undefined,
+      biome: c.biome >= 0 ? c.biome : undefined,
     }));
   }
 
@@ -893,10 +995,18 @@ export class TerrainBehaviour extends EntityBehaviour {
         c.splat[0].set(fromBase64(s.splat[0]).subarray(0, c.splat[0].length));
         c.splat[1].set(fromBase64(s.splat[1]).subarray(0, c.splat[1].length));
       }
+      if (typeof s.biome === 'number' && s.biome >= 0) c.biome = s.biome;
       if (s.holes) c.setHoles(unpackHoleBits(fromBase64(s.holes), this.settings.resolution ** 2));
       if (s.plants) {
         const mask = fromBase64(s.plants);
-        if (mask.length === this.settings.splatResolution ** 2 * 2) c.setPlants(mask);
+        const texels = this.settings.splatResolution ** 2;
+        if (mask.length === texels * PLANT_CHANNELS) c.setPlants(mask);
+        else if (mask.length === texels * OLD_PLANT_CHANNELS) {
+          // Saved before stones and rocks: trees and grass, the new channels as the layers say.
+          const wide = new Uint8Array(texels * PLANT_CHANNELS).fill(PLANTS_NEUTRAL);
+          for (let i = 0; i < texels; i++) for (let k = 0; k < OLD_PLANT_CHANNELS; k++) wide[i * PLANT_CHANNELS + k] = mask[i * OLD_PLANT_CHANNELS + k];
+          c.setPlants(wide);
+        }
       }
       c.heightVersion++;
       c.splatVersion++;
@@ -910,7 +1020,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       material: this.material.toJsonObject(),
       chunks: this.saveChunks(),
       caves: this.caves.length ? this.saveCaves() : undefined,
-      relief: this.relief ? { ...this.relief } : undefined,
+      relief: this.relief ? { ...this.relief, ...(this.relief.biomes ? { biomes: cloneBiomeOptions(this.relief.biomes) } : {}) } : undefined,
     };
   }
 
@@ -919,6 +1029,10 @@ export class TerrainBehaviour extends EntityBehaviour {
     const { settings, material, chunks, caves, relief, ...rest } = jsonObject as any;
     if (caves) this.loadCaves(caves);
     this.relief = relief && typeof relief === 'object' ? { ...relief } : null;
+    if (this.relief && 'biomes' in this.relief) {
+      const biomes = readBiomeOptions(this.relief.biomes);
+      if (biomes) this.relief.biomes = biomes; else delete this.relief.biomes;
+    }
     this.deserializeAutomatically(rest);
     if (settings) this.grid = new TerrainGrid({ ...DEFAULT_TERRAIN_SETTINGS, ...settings });
     if (material) void this.material.fromJson(material);

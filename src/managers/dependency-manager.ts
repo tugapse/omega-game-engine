@@ -3,6 +3,9 @@ import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { RigidBodyBehaviour } from '../physics/rigid-body-behaviour';
 import { TerrainVegetationBehaviour } from '../terrain/terrain-vegetation';
 import { TerrainGrassBehaviour } from '../terrain/terrain-grass';
+import { TerrainPebblesBehaviour } from '../terrain/terrain-pebbles';
+import { TerrainOutcropsBehaviour } from '../terrain/terrain-outcrops';
+import { TerrainErosionBehaviour } from '../terrain/terrain-erosion-rules';
 import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mesh-renderer-behaviour';
 import { Animator } from '../animation/animator';
 import {
@@ -286,6 +289,24 @@ export class DependencyManager {
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Terrain',
       description: 'Grass swaying in the wind near the camera, where the grass layers cover the terrain beside it.',
+    });
+    ObjectInstanciator.addDependency('TerrainPebblesBehaviour', TerrainPebblesBehaviour.instanciate, {
+      name: 'TerrainPebblesBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Terrain',
+      description: 'Small stones on the terrain beside it, near the camera, on the layers they suit and where they are painted.',
+    });
+    ObjectInstanciator.addDependency('TerrainOutcropsBehaviour', TerrainOutcropsBehaviour.instanciate, {
+      name: 'TerrainOutcropsBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Terrain',
+      description: 'Big rocky hills and crags on the terrain beside it, near the camera, where they are painted, in its own rock and earth layers.',
+    });
+    ObjectInstanciator.addDependency('TerrainErosionBehaviour', TerrainErosionBehaviour.instanciate, {
+      name: 'TerrainErosionBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Terrain',
+      description: 'Erosion with rules (slopes, heights, layers, biomes) for the terrain beside it: on demand, after Generate, on new chunks.',
     });
     ObjectInstanciator.addDependency('RigidBodyBehaviour', RigidBodyBehaviour.instanciate, {
       name: 'RigidBodyBehaviour',

@@ -18,6 +18,7 @@
 // partly air; drawn, and the shader cuts the caves' air out of it). Each cell
 // belongs to one chunk only, so holes need no copies across borders.
 import { vec3 } from 'gl-matrix';
+import type { BiomeOverride } from './terrain-biomes';
 
 /** Settings shared by every chunk of a terrain. */
 export interface TerrainSettings {
@@ -41,13 +42,16 @@ export const DEFAULT_TERRAIN_SETTINGS: TerrainSettings = {
 /** Most layers a terrain can have: two RGBA splat textures. */
 export const MAX_TERRAIN_LAYERS = 8;
 
-/** Bytes a splat texel has in a chunk's plant mask: trees, then grass. */
-export const PLANT_CHANNELS = 2;
+/** Bytes a splat texel has in a chunk's plant mask: trees, grass, stones, then rocks. */
+export const PLANT_CHANNELS = 4;
+/** Channels the plant mask had before stones and rocks (6.8 and older saves). */
+export const OLD_PLANT_CHANNELS = 2;
 /** A plant mask byte that leaves the layers to say. */
 export const PLANTS_NEUTRAL = 128;
 /** The plant mask's channels. */
-export type PlantChannel = 'trees' | 'grass';
-export const plantChannelIndex = (c: PlantChannel): number => (c === 'trees' ? 0 : 1);
+export type PlantChannel = 'trees' | 'grass' | 'stones' | 'rocks';
+export const PLANT_CHANNEL_NAMES: readonly PlantChannel[] = ['trees', 'grass', 'stones', 'rocks'];
+export const plantChannelIndex = (c: PlantChannel): number => Math.max(0, PLANT_CHANNEL_NAMES.indexOf(c));
 
 /**
  * How much a plant grows where the layers give `fit` (0 to 1) and the hand
@@ -84,12 +88,26 @@ export class TerrainChunkData {
   holeVersion = 0;
   /**
    * Plants painted by hand over what the layers give: two bytes per splat
-   * texel (PLANT_CHANNELS: trees, then grass), 128 as the layers say, 0 none,
+   * texel (PLANT_CHANNELS: trees, grass, stones, rocks), 128 as the layers say, 0 none,
    * 255 as if the ground suited them fully. Null while nothing is painted.
    */
   plants: Uint8Array | null = null;
   /** Goes up on every change to the plants. */
   plantsVersion = 0;
+  /**
+   * The chunk's own biome (an index into the terrain's biomes), which fills
+   * it and fades out into its neighbours; -1 (most chunks) for what the base
+   * noise gives. Saved.
+   */
+  biome = -1;
+  /**
+   * The biomes' weights over the chunk, BIOME_MAP_SIZE² RGBA8 texels (its
+   * corners on the chunk's corners), made by the terrain from its biomes;
+   * null without biomes. Not saved.
+   */
+  biomeMap: Uint8Array | null = null;
+  /** Goes up on every change to the biome map. */
+  biomeVersion = 0;
 
   constructor(readonly cx: number, readonly cz: number, readonly settings: TerrainSettings) {
     const n = settings.resolution + 1;
@@ -168,7 +186,7 @@ export class TerrainChunkData {
   }
 
   /**
-   * The painted plants of a channel (0 trees, 1 grass) at (u, v) metres from
+   * The painted plants of a channel (0 trees, 1 grass, 2 stones, 3 rocks) at (u, v) metres from
    * the chunk's corner: -1 none, 0 as the layers say, 1 everywhere.
    */
   plantsAtLocal(u: number, v: number, channel: number): number {
@@ -290,6 +308,13 @@ export class TerrainGrid {
     return [...out.values()];
   }
 
+  /** The chunks with a biome of their own, as boxes for the relief (terrain-biomes). */
+  biomeOverrides(): BiomeOverride[] {
+    const size = this.settings.size;
+    return this.all().filter((c) => c.biome >= 0)
+      .map((c) => ({ x0: c.cx * size, z0: c.cz * size, x1: (c.cx + 1) * size, z1: (c.cz + 1) * size, biome: c.biome }));
+  }
+
   /** The chunk cell holding a terrain-space point. */
   cellAt(x: number, z: number): [number, number] {
     return [Math.floor(x / this.settings.size), Math.floor(z / this.settings.size)];
@@ -302,7 +327,7 @@ export class TerrainGrid {
     return !!c && c.holeAtLocal(x - c.originX, z - c.originZ);
   }
 
-  /** The painted plants of a channel (0 trees, 1 grass) at terrain-space (x, z): -1 to 1, 0 off the terrain. */
+  /** The painted plants of a channel (0 trees, 1 grass, 2 stones, 3 rocks) at terrain-space (x, z): -1 to 1, 0 off the terrain. */
   plantsAt(x: number, z: number, channel: number): number {
     const [cx, cz] = this.cellAt(x, z);
     const c = this.get(cx, cz);

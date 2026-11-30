@@ -439,6 +439,18 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 - **Look.** The blades sway in the `wind` and are darker at the foot (`tipShade`).
 - **Kinds.** Set `kinds` to mix several kinds in patches (`splitGrass`, `patches`). A `GrassKind` has a tuft shape from `GrassTuftOptions` (blades, segments, spread, lean, droop, blade width, height variation), a size, a colour, a darker foot, a tip colour and a share. `GRASS_PRESETS` has a few: Meadow, Dry, Moss, Rushes, Autumn.
 
+**Stones.** A `TerrainPebblesBehaviour` beside the terrain lays small stones near the camera, like the grass: 16 m tiles within `radius`, thinning with distance.
+- **Where.** On its `layers` (the terrain's dirt, gravel and rock by default, `stonyLayers`), on ground gentler than `maxSlope`, in `clusters`, off the water, and where they are painted on the terrain's 'stones' plant channel. With `autoFill` off, only where painted.
+- **Look.** A few rock meshes (`rockMesh`, `rockVariants`: icospheres pushed out by noise, flat at the bottom) as instances, each turned, sized and shaded. No shadows, no collision.
+
+**Rock outcrops.** A `TerrainOutcropsBehaviour` beside the terrain sets big rocky crags into it: clusters of 3 to 7 faceted rocks, stretched along the hillside and sunk into it.
+- **Where.** Near the camera only (128 m tiles within `radius`), where painted on the terrain's 'rocks' plant channel. With `autoFill` on, also by the rules: a slope band, heights, layers and the biomes (`outcropRocks`).
+- **Look.** Instances of six long rock meshes (`outcropMeshes`), drawn by the terrain's own `TerrainShader` in cave mode: its rock layer on the walls and its earth on flat tops. They cast shadows.
+
+**Erosion rules.** A `TerrainErosionBehaviour` beside the terrain keeps erosion settings with the scene and applies them on demand (`apply`), after a Generate (`afterGenerate`) or on grown chunks (`onGrow`).
+- **Kinds.** Water drops (`drops`, `strength`, the engine's `erode`) and earth sliding where the ground is steeper than `talus` (`thermal` rounds, `thermalErosion`).
+- **Rules.** A slope band, a height band, layers and biomes, with a soft edge (`ruleWeight`). The result is blended into the old heights by their weight, so no rule leaves a step. On some chunks only, the neighbours stay as they were and the borders still meet (`erodeByRules`).
+
 **Instancing.** An `InstancedMeshRendererBehaviour` draws one mesh many times in a single call.
 - **Instances.** Each instance (`packInstance`) has a place, a turn about y, width and height scales, a tint and a phase. `drawCount` draws only the first ones.
 - **Shader defines.**

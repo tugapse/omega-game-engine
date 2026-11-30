@@ -4,6 +4,7 @@
 // world coordinates.
 import { TerrainGrid } from './terrain-data';
 import { gridArea, Heightmap } from './terrain-heightmap';
+import { biomeField, BiomeOptions, BiomeOverride, MAX_BIOMES } from './terrain-biomes';
 
 /** A small seeded random generator (mulberry32). */
 export function seededRandom(seed: number): () => number {
@@ -109,9 +110,22 @@ export interface ReliefFieldOptions extends ReliefOptions {
   warp?: number;
   /** 0 to 1: sinks the ground towards the edges of the area (to the bottom of the relief), with a wobbly coast. */
   island?: number;
+  /**
+   * A height noise added to the relief (its offset plus the noise times its
+   * height), and the biomes that read it (terrain-biomes). Biomes never
+   * change the height.
+   */
+  biomes?: BiomeOptions | null;
 }
 
-export const DEFAULT_RELIEF_FIELD: Required<ReliefFieldOptions> = { ...DEFAULT_RELIEF, warp: 0, island: 0 };
+export const DEFAULT_RELIEF_FIELD: Required<Omit<ReliefFieldOptions, 'biomes'>> = { ...DEFAULT_RELIEF, warp: 0, island: 0 };
+
+/** A relief as functions of terrain-space (x, z): its height and, with biomes, each biome's weight there. */
+export interface ReliefFunctions {
+  height: (x: number, z: number) => number;
+  /** The biomes' weights (MAX_BIOMES, summing to 1), or null without biomes. */
+  biomes: ((x: number, z: number, out?: Float32Array) => Float32Array) | null;
+}
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
@@ -125,14 +139,24 @@ const smoothstep = (a: number, b: number, x: number) => {
  * island is the middle of `area` (without one there is no island). With warp
  * and island 0 it is exactly `relief`.
  */
-export function heightField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null): (x: number, z: number) => number {
+export function heightField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): (x: number, z: number) => number {
+  return reliefField(options, area, image, overrides).height;
+}
+
+/**
+ * heightField and the biomes' weights, which follow the same warp. With
+ * `overrides` (chunks with a biome of their own) those fill their chunks and
+ * fade out into the neighbours, in the weights (biomes never change the height).
+ */
+export function reliefField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): ReliefFunctions {
   const s = { ...DEFAULT_RELIEF_FIELD, ...options };
+  const biomes = options.biomes && options.biomes.biomes.length ? biomeField(options.biomes, s.seed, overrides) : null;
   const noise = new Noise2D(s.seed);
   const warpX = new Noise2D(s.seed + 1013), warpZ = new Noise2D(s.seed + 2027);
   const a = area ?? { x0: 0, z0: 0, x1: s.scale, z1: s.scale };
   const w = a.x1 - a.x0, d = a.z1 - a.z0;
   const cx = a.x0 + w / 2, cz = a.z0 + d / 2, r = Math.min(w, d) / 2;
-  const floor = s.base - s.amplitude / 2 - 6;
+  const floor = s.base - s.amplitude / 2 - 6 + (biomes ? Math.min(options.biomes!.offset - options.biomes!.height / 2, 0) : 0);
   const reach = s.warp * s.scale * 0.45, f = 1 / s.scale;
   const island = area ? s.island : 0;
   const fractal = (n: Noise2D, x: number, z: number) => n.get(x * f, z * f) + 0.5 * n.get(x * f * 2 + 5.2, z * f * 2 + 1.3);
@@ -148,15 +172,21 @@ export function heightField(options: ReliefFieldOptions = {}, area?: ReliefArea,
         const bottom = at(i0, j1) + (at(i1, j1) - at(i0, j1)) * tu;
         return s.base + ((top + (bottom - top) * tv) / 65535 - 0.5) * s.amplitude;
       }
-    : (x: number, z: number) => relief(noise, x, z, s);
-
-  return (x, z) => {
-    let px = x, pz = z;
+    : null;
+  const warped = (x: number, z: number, out: [number, number]) => {
+    out[0] = x; out[1] = z;
     if (reach > 0) {
-      px += fractal(warpX, x, z) * reach;
-      pz += fractal(warpZ, x, z) * reach;
+      out[0] += fractal(warpX, x, z) * reach;
+      out[1] += fractal(warpZ, x, z) * reach;
     }
-    let h = sample(px, pz);
+    return out;
+  };
+  const p: [number, number] = [0, 0], q: [number, number] = [0, 0];
+  const height = (x: number, z: number) => {
+    warped(x, z, p);
+    let h = sample ? sample(p[0], p[1]) : relief(noise, p[0], p[1], s);
+    // The height noise adds to the relief (the biomes only read it).
+    if (biomes) h += biomes.add(p[0], p[1]);
     if (island > 0) {
       const t = Math.hypot(x - cx, z - cz) / r;
       const edge = smoothstep(0.45, 1.02, t + noise.get(x * 0.012 + 40, z * 0.012 - 40) * 0.18);
@@ -164,6 +194,13 @@ export function heightField(options: ReliefFieldOptions = {}, area?: ReliefArea,
     }
     return h;
   };
+  const weights = biomes
+    ? (x: number, z: number, out: Float32Array = new Float32Array(MAX_BIOMES)) => {
+        warped(x, z, q);
+        return biomes.weights(q[0], q[1], x, z, out);
+      }
+    : null;
+  return { height, biomes: weights };
 }
 
 /** Writes a height function of terrain-space (x, z) into every chunk (shared borders get the same value). */
@@ -184,5 +221,5 @@ export function generateFrom(grid: TerrainGrid, height: (x: number, z: number) =
  * it is the plain fractal relief.
  */
 export function generateRelief(grid: TerrainGrid, options: ReliefFieldOptions = {}): void {
-  generateFrom(grid, heightField(options, gridArea(grid)));
+  generateFrom(grid, heightField(options, gridArea(grid), null, grid.biomeOverrides()));
 }
