@@ -6,6 +6,7 @@ import { Scene, textureMapsOf } from '../entities/scene';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { SceneManager } from '../managers/scene-manager';
 import { InstantiateModelOptions, instantiateModel, ModelColliderKind } from '../model/model-instantiator';
+import { applyOverrides, computeOverrides, idOf, PrefabOverrideSet, prefabContentHash } from './prefab-overrides';
 
 export const PREFAB_VERSION = 1;
 
@@ -48,11 +49,11 @@ export function isPrefabData(value: unknown): value is PrefabData {
   return !!v && v.type === 'Prefab' && Array.isArray(v.objects) && typeof v.root === 'string';
 }
 
-/** The entity and everything under it, parents before children; transient entities are left out. */
+/** The entity and everything under it, parents before children; transient and destroyed (deleted) entities are left out. */
 export function entitySubtree(root: SceneEntity): SceneEntity[] {
   const out: SceneEntity[] = [];
   const walk = (entity: SceneEntity) => {
-    if (entity.transient) return;
+    if (entity.transient || (entity as unknown as { destroyed: boolean }).destroyed) return;
     out.push(entity);
     for (const child of entity.transform.children) if (child.parentEntity) walk(child.parentEntity);
   };
@@ -71,6 +72,9 @@ export function prefabFromEntity(root: SceneEntity, options: { name?: string; so
   const rootJson = objects[0];
   if (rootJson['transform']) rootJson['transform'] = { ...rootJson['transform'], parent: undefined };
   rootJson['prefabUri'] = '';
+  rootJson['prefabHash'] = '';
+  delete rootJson['prefabIds'];
+  delete rootJson['prefabOverrides'];
   const renderers = entities.flatMap((e) => e.getBehaviours(RendererBehaviour) as RendererBehaviour[]);
   return {
     type: 'Prefab',
@@ -105,8 +109,11 @@ function ownIds(objects: JsonSerializedData[]): string[] {
  * skinned mesh's boneIds, any field holding such an id) follows. Two
  * instances of a prefab therefore share no ids and never point at each other.
  */
-export function remapPrefabIds(objects: JsonSerializedData[], newId: () => string = uuidv4): { objects: JsonSerializedData[]; ids: Map<string, string> } {
-  const ids = new Map(ownIds(objects).map((id) => [id, newId()]));
+export function remapPrefabIds(
+  objects: JsonSerializedData[],
+  newId: (oldId: string) => string = () => uuidv4(),
+): { objects: JsonSerializedData[]; ids: Map<string, string> } {
+  const ids = new Map(ownIds(objects).map((id) => [id, newId(id)]));
   const copy = (value: any): any => {
     if (typeof value === 'string') return ids.get(value) ?? value;
     if (Array.isArray(value)) return value.map(copy);
@@ -125,8 +132,19 @@ export interface InstantiatePrefabOptions {
   parent?: Transform | null;
   /** Name of the new root (default: the prefab's root name). */
   name?: string;
-  /** Saved on the new root as `prefabUri`, e.g. `asset://<prefab id>`. */
+  /**
+   * Saved on the new root as `prefabUri`, e.g. `asset://<prefab id>`. With
+   * it the copy is a **linked instance**: the root also keeps the id map
+   * (`prefabIds`) and the prefab's hash, so it can be rebuilt when the
+   * prefab changes (`refreshPrefabInstance`).
+   */
   prefabUri?: string;
+  /** Keep the prefab's own ids (editing the prefab itself; never for copies in a scene). */
+  keepIds?: boolean;
+  /** Ids to reuse: prefab id → instance id (rebuilding an instance). New prefab ids get fresh ones. */
+  ids?: { [prefabId: string]: string };
+  /** Changes to apply on top of the prefab (rebuilding an instance). */
+  overrides?: PrefabOverrideSet | null;
 }
 
 /**
@@ -141,7 +159,12 @@ export async function instantiatePrefab(
   options: InstantiatePrefabOptions = {},
 ): Promise<{ root: SceneEntity; entities: SceneEntity[] }> {
   if (!isPrefabData(data)) throw new Error('Not a prefab.');
-  const { objects, ids } = remapPrefabIds(data.objects);
+  const reuse = options.ids ?? {};
+  const remapped = options.keepIds
+    ? { objects: JSON.parse(JSON.stringify(data.objects)) as JsonSerializedData[], ids: new Map(ownIds(data.objects).map((id) => [id, id])) }
+    : remapPrefabIds(data.objects, (id) => reuse[id] ?? uuidv4());
+  const ids = remapped.ids;
+  const objects = applyOverrides(remapped.objects, options.overrides, (id) => ids.get(id) ?? id);
   const rootId = ids.get(data.root) ?? data.root;
 
   await SceneManager.instaciateAndLoadSceneTextures(data.textureMaps, gl, scene);
@@ -151,12 +174,154 @@ export async function instantiatePrefab(
   if (!root) throw new Error('The prefab has no entities.');
   if (options.name) root.name = options.name;
   root.prefabUri = options.prefabUri ?? '';
+  if (root.prefabUri) {
+    root.prefabIds = Object.fromEntries(ids);
+    root.prefabOverrides = options.overrides ?? null;
+    root.prefabHash = prefabContentHash(data.objects);
+  }
   root.transform.setParent(options.parent ?? null);
 
   // Root first, then the rest in the prefab's order.
   const ordered = [root, ...entities.filter((e) => e !== root)];
   for (const entity of ordered) scene.addEntity(entity);
   return { root, entities: ordered };
+}
+
+/** True for the root of a linked prefab instance. */
+export function isPrefabInstance(entity: SceneEntity | null | undefined): boolean {
+  return !!entity?.prefabUri && Object.keys(entity.prefabIds ?? {}).length > 0;
+}
+
+/** The linked prefab instance an entity belongs to (itself or the nearest ancestor that is one), or null. */
+export function prefabInstanceRoot(entity: SceneEntity | null | undefined): SceneEntity | null {
+  for (let e: SceneEntity | null | undefined = entity; e; e = e.transform.parent?.parentEntity) {
+    if (isPrefabInstance(e)) return e;
+  }
+  return null;
+}
+
+/** The prefab's objects in the instance's id space. */
+function prefabInInstanceIds(data: PrefabData, root: SceneEntity): JsonSerializedData[] {
+  return remapPrefabIds(data.objects, (id) => root.prefabIds[id] ?? id).objects;
+}
+
+/** What an instance changes from `data` (the prefab it was built from). */
+export function instanceOverrides(root: SceneEntity, data: PrefabData): PrefabOverrideSet {
+  const back = new Map(Object.entries(root.prefabIds).map(([p, i]) => [i, p]));
+  const instance = entitySubtree(root).map((e) => e.toJsonObject());
+  return computeOverrides(prefabInInstanceIds(data, root), JSON.parse(JSON.stringify(instance)), (id) => back.get(id), root.uuid);
+}
+
+/**
+ * Stores on the root what the instance changes from `data`, before the
+ * scene is saved: when the prefab changes later, those changes are kept.
+ */
+export function updateInstanceOverrides(root: SceneEntity, data: PrefabData): PrefabOverrideSet {
+  const overrides = instanceOverrides(root, data);
+  root.prefabOverrides = overrides;
+  return overrides;
+}
+
+export interface RefreshPrefabOptions {
+  /**
+   * The prefab the instance was built from: its overrides are worked out
+   * against it (the instance may have been edited since it was saved).
+   * Without it, the overrides stored on the root are used.
+   */
+  previous?: PrefabData;
+  /** 'all' (default) keeps every override; 'rootTransform' keeps only where the instance is (revert). */
+  keep?: 'all' | 'rootTransform';
+}
+
+/**
+ * Rebuilds a linked instance from `data` (a newer prefab), keeping its ids,
+ * its place in the scene and its overrides. The old entities are removed;
+ * returns the new root (and every entity, root first).
+ */
+export async function refreshPrefabInstance(
+  gl: WebGL2RenderingContext,
+  scene: Scene,
+  root: SceneEntity,
+  data: PrefabData,
+  options: RefreshPrefabOptions = {},
+): Promise<{ root: SceneEntity; entities: SceneEntity[] }> {
+  let overrides = options.previous ? instanceOverrides(root, options.previous) : root.prefabOverrides;
+  if (options.keep === 'rootTransform') {
+    overrides = {
+      changes: (overrides?.changes ?? []).filter((c) => c.target === data.root && c.path[0] === 'transform'),
+      added: [],
+      addedBehaviours: [],
+      removed: [],
+      removedBehaviours: [],
+    };
+  }
+  const parent = root.transform.parent;
+  const old = entitySubtree(root);
+  const index = scene.objects.indexOf(root);
+  const result = await instantiatePrefab(gl, scene, data, {
+    prefabUri: root.prefabUri,
+    ids: root.prefabIds,
+    overrides,
+    parent,
+  });
+  // The new entities reuse the old ids: take the old ones out of the scene.
+  for (const entity of old) scene.removeEntity(entity);
+  // Keep the instance where it was in the scene's order.
+  if (index >= 0) {
+    const objects = scene.objects as SceneEntity[];
+    objects.splice(objects.indexOf(result.root), 1);
+    objects.splice(Math.min(index, objects.length), 0, result.root);
+  }
+  // Only ids that still exist are kept in the map.
+  const live = new Set(result.entities.flatMap((e) => [e.uuid, e.transform.uuid, ...e.behaviours.map((b) => b.uuid)]));
+  result.root.prefabIds = Object.fromEntries(Object.entries(result.root.prefabIds).filter(([, v]) => live.has(v)));
+  return result;
+}
+
+/**
+ * Brings every linked instance of a scene up to date: those whose prefab
+ * changed since they were built are rebuilt (keeping their overrides).
+ * Instances inside another instance follow their outer one. `loadPrefab`
+ * returns a prefab by URI (null when it is gone: the instance stays as it
+ * is). Returns the roots that were rebuilt.
+ */
+export async function refreshPrefabInstances(
+  gl: WebGL2RenderingContext,
+  scene: Scene,
+  loadPrefab: (uri: string) => Promise<PrefabData | null>,
+): Promise<SceneEntity[]> {
+  const outer = scene.objects.filter((e) => isPrefabInstance(e) && !prefabInstanceRoot(e.transform.parent?.parentEntity ?? null));
+  const cache = new Map<string, Promise<PrefabData | null>>();
+  const rebuilt: SceneEntity[] = [];
+  for (const root of outer) {
+    if (!cache.has(root.prefabUri)) cache.set(root.prefabUri, loadPrefab(root.prefabUri).catch(() => null));
+    const data = await cache.get(root.prefabUri)!;
+    if (!data || !isPrefabData(data) || prefabContentHash(data.objects) === root.prefabHash) continue;
+    rebuilt.push((await refreshPrefabInstance(gl, scene, root, data)).root);
+  }
+  return rebuilt;
+}
+
+/**
+ * The prefab with an instance's changes applied ("Apply to prefab"): the
+ * instance's entities saved with the prefab's ids (new entities keep
+ * theirs), the prefab root's own transform and the prefab's source kept.
+ */
+export function prefabFromInstance(root: SceneEntity, data: PrefabData): PrefabData {
+  const saved = prefabFromEntity(root, { name: data.name, source: data.source });
+  const back = new Map(Object.entries(root.prefabIds).map(([p, i]) => [i, p]));
+  const { objects } = remapPrefabIds(saved.objects, (id) => back.get(id) ?? id);
+  const prefabRoot = data.objects.find((o) => idOf(o) === data.root);
+  if (objects[0] && prefabRoot?.['transform']) {
+    objects[0]['transform'] = { ...objects[0]['transform'], ...pick(prefabRoot['transform'], ['position', 'rotation', 'scale']), parent: undefined };
+  }
+  return { ...saved, root: back.get(root.uuid) ?? data.root, objects };
+}
+
+function pick(obj: any, keys: string[]): any {
+  const out: any = {};
+  for (const k of keys) if (obj?.[k] !== undefined) out[k] = obj[k];
+  return out;
 }
 
 export interface ModelPrefabResult {
