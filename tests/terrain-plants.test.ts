@@ -139,4 +139,27 @@ describe('TerrainBehaviour plants and relief', () => {
     expect(back.grid.plantsAt(20, 20, 0)).toBeCloseTo(1, 2);
     expect(back.grid.get(0, 0)!.plants![1]).toBe(PLANTS_NEUTRAL);
   });
+
+  it('paints stones and rocks on channels of their own, and loads the older two-channel masks', () => {
+    const t = terrain();
+    t.paintPlantsAt('rocks', vec3.fromValues(20, 5, 20), brush, 1, 'draw');
+    expect(t.hasPaintedPlants('rocks')).toBe(true);
+    expect(t.hasPaintedPlants('stones')).toBe(false);
+    expect(t.grid.plantsAt(20, 20, 3)).toBeCloseTo(1, 2);
+    expect(t.grid.plantsAt(20, 20, 0)).toBe(0);
+    t.clearPlants('rocks');
+    expect(t.hasPaintedPlants()).toBe(false);
+
+    t.paintPlantsAt('trees', vec3.fromValues(20, 5, 20), brush, 1, 'draw');
+    const saved = t.saveChunks();
+    // As 6.8 saved it: trees and grass only.
+    const wide = Uint8Array.from(atob(saved[0].plants!), (ch) => ch.charCodeAt(0));
+    const old = new Uint8Array(wide.length / 2);
+    for (let i = 0; i < wide.length / 4; i++) { old[i * 2] = wide[i * 4]; old[i * 2 + 1] = wide[i * 4 + 1]; }
+    saved[0].plants = btoa(String.fromCharCode(...old));
+    const back = terrain();
+    back.loadChunks(saved);
+    expect(back.grid.plantsAt(20, 20, 0)).toBeCloseTo(1, 2);
+    expect(back.grid.plantsAt(20, 20, 3)).toBe(0);
+  });
 });

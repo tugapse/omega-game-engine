@@ -34,6 +34,11 @@ export class TerrainMaterial extends LitMaterial {
   public triplanar = true;
   /** The editing brush drawn on the ground: world x, z, radius, shown (1/0). Not saved. */
   public brush: [number, number, number, number] = [0, 0, 0, 0];
+  /**
+   * Per layer a vec4: 1 where each of the terrain's biomes lets the rules
+   * place it (packBiomeLayers). Set by the terrain from its biomes; not saved.
+   */
+  public biomeLayers: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS * 4).fill(1);
   /** Texels a side of each layer's textures. */
   public textureSize = 512;
 
@@ -47,7 +52,7 @@ export class TerrainMaterial extends LitMaterial {
 
   constructor() {
     super();
-    this._serializationIgnoreKeys.push('arrays', 'packed', 'textureVersion', 'version', 'brush');
+    this._serializationIgnoreKeys.push('arrays', 'packed', 'textureVersion', 'version', 'brush', 'biomeLayers');
   }
 
   /** Call after changing the layers: `textures` true when their textures changed too. */

@@ -15,6 +15,9 @@ uniform highp sampler2DArray u_layerAlbedo;   // rgb colour, a height
 uniform highp sampler2DArray u_layerNormal;   // rgb normal, a roughness
 uniform sampler2D u_splat0;                   // painted weights of layers 0-3
 uniform sampler2D u_splat1;                   // layers 4-7
+uniform sampler2D u_biomeMap;                 // the biomes' weights over the chunk (corners on its corners)
+uniform float u_biomeMapSize;                 // its texels a side
+uniform vec4 u_layerBiome[MAX_LAYERS];        // per layer, 1 where each biome lets the rules place it
 
 uniform int u_layerCount;
 uniform vec4 u_layerTiling[MAX_LAYERS];   // metres per repeat, normal strength, roughness, auto (1/0)
@@ -133,14 +136,15 @@ float band(float x, float lo, float hi, float blend) {
 }
 
 // How much layer i covers by its rules (layer 0 is the base: everywhere).
-float ruleCover(int i, float height, float slope, float n) {
+// The biomes there let it in by their weights (terrainAutoWeights does the same).
+float ruleCover(int i, float height, float slope, float n, vec4 biome) {
     if (i == 0) return 1.0;
     if (u_layerTiling[i].w < 0.5) return 0.0;
     vec4 h = u_layerHeight[i];
     vec4 s = u_layerSlope[i];
     float hh = height + n * h.w;
     float ss = slope + n * h.w * 0.5;
-    return band(hh, h.x, h.y, h.z) * band(ss, s.x, s.y, s.z);
+    return band(hh, h.x, h.y, h.z) * band(ss, s.x, s.y, s.z) * min(dot(biome, u_layerBiome[i]), 1.0);
 }
 
 // Triplanar fades into the plain top view with `tri` (0 to 1).
@@ -175,12 +179,13 @@ void main() {
     float fine = near > 0.0 ? mix(0.5, noise3D(v_position * 0.31), near) : 0.5;
     float n = noise3D(v_position * 0.09) * 0.65 + fine * 0.35 - 0.5;
 
-    // 1. The rules: each layer covers those before it.
+    // 1. The rules: each layer covers those before it, where the biomes let it.
+    vec4 biome = texture(u_biomeMap, (v_uv * (u_biomeMapSize - 1.0) + 0.5) / u_biomeMapSize);
     float w[MAX_LAYERS];
     for (int i = 0; i < MAX_LAYERS; i++) w[i] = 0.0;
     for (int i = 0; i < MAX_LAYERS; i++) {
         if (i >= u_layerCount) break;
-        float c = ruleCover(i, height, slope, n);
+        float c = ruleCover(i, height, slope, n, biome);
         for (int j = 0; j < i; j++) w[j] *= 1.0 - c;
         w[i] = c;
     }

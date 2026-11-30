@@ -16,6 +16,7 @@ import { LathePrimitive } from '../primitives/lathe-primitive';
 import { SpherePrimitive } from '../primitives/sphere-primitive';
 import { LitShader } from '../shaders/lit-shader';
 import { TerrainBehaviour } from './terrain-behaviour';
+import { biomeCover } from './terrain-biomes';
 import { TerrainGrid } from './terrain-data';
 import { DEFAULT_SCATTER, scatter, ScatterItem, ScatterOptions, ScatterSpecies } from './terrain-scatter';
 
@@ -202,12 +203,12 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     for (const c of terrain.grid.all()) {
       const id = TerrainGrid.key(c.cx, c.cz);
       present.add(id);
-      const key = `${c.heightVersion}:${c.splatVersion}:${c.plantsVersion}:${numbers}`;
+      const key = `${c.heightVersion}:${c.splatVersion}:${c.plantsVersion}:${c.biomeVersion}:${numbers}`;
       const old = this.chunks.get(id);
       if (old?.key === key || built >= limit) continue;
       built++;
       old?.entities.forEach((e) => this.drop(e));
-      const items = scatter(terrain.grid, c, this.species, (x, z, out) => terrain.layerWeightsAt(x, z, out), options);
+      const items = scatter(terrain.grid, c, this.species, (x, z, out) => biomeCover(terrain, x, z, out, 'trees'), options);
       this.chunks.set(id, { key, items, entities: this.buildMeshes(items, id) });
     }
     for (const [id, c] of this.chunks) {

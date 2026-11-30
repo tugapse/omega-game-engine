@@ -13,8 +13,10 @@ import { ShaderSources } from '../shaders/shader-sources';
 import { TerrainChunkData } from './terrain-data';
 import { TerrainMaterial } from './terrain-material';
 
-/** Texture units: the layers' colours and normals, then the two splats. */
-export const TERRAIN_UNITS = { albedo: 7, normal: 8, splat0: 9, splat1: 10 };
+/** Texture units: the layers' colours and normals, the two splats, then the biome map. */
+export const TERRAIN_UNITS = { albedo: 7, normal: 8, splat0: 9, splat1: 10, biome: 11 };
+
+const NO_BIOME_MASKS = new Float32Array(8 * 4).fill(1);
 
 /** The caves near a chunk, as terrain.frag takes them. */
 export interface CaveShapeUniforms { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number }
@@ -61,6 +63,9 @@ export class TerrainShader extends LitShader {
 
   private splatTextures: [WebGLTexture | null, WebGLTexture | null] = [null, null];
   private splatVersion = -1;
+  private biomeTexture: WebGLTexture | null = null;
+  private biomeVersion = -1;
+  private biomeSize = 1;
 
   constructor(gl: WebGL2RenderingContext, public override material: TerrainMaterial, public chunk?: TerrainChunkData, public readonly cave = false) {
     super(gl, material);
@@ -71,7 +76,10 @@ export class TerrainShader extends LitShader {
   override async initialize(): Promise<boolean> {
     if (this._initialized) return true;
     this.compiledTriplanar = this.triplanar;
+    // Drawn instanced (InstancedMeshRendererBehaviour adds it before initialising): kept.
+    const instanced = this.defines.includes('INSTANCED');
     this.defines = [
+      ...(instanced ? ['INSTANCED'] : []),
       ...(this.compiledTriplanar ? ['TRIPLANAR'] : []),
       ...(this.cave ? ['CAVE'] : []),
       ...(!this.cave && this._caveShapes?.count ? ['CAVE_CUT'] : []),
@@ -81,7 +89,12 @@ export class TerrainShader extends LitShader {
     if (!byKey) { byKey = new Map(); programs.set(this.gl, byKey); }
     let pending = byKey.get(key);
     if (!pending) {
-      pending = super.initialize().then((ok) => (ok ? this._shaderProgram : null));
+      // The program in use (on a recompile) is shared by every chunk of its variant: compiling the new one must not delete it.
+      this.usesSharedProgram = true;
+      pending = super.initialize().then((ok) => {
+        this.usesSharedProgram = true;
+        return ok ? this._shaderProgram : null;
+      });
       byKey.set(key, pending);
       return !!(await pending);
     }
@@ -166,6 +179,38 @@ export class TerrainShader extends LitShader {
     gl.activeTexture(gl.TEXTURE0 + TERRAIN_UNITS.splat1);
     gl.bindTexture(gl.TEXTURE_2D, this.splatTextures[1]);
     gl.uniform1i(loc('u_splat1'), TERRAIN_UNITS.splat1);
+
+    this.updateBiome();
+    gl.activeTexture(gl.TEXTURE0 + TERRAIN_UNITS.biome);
+    gl.bindTexture(gl.TEXTURE_2D, this.biomeTexture);
+    gl.uniform1i(loc('u_biomeMap'), TERRAIN_UNITS.biome);
+    gl.uniform1f(loc('u_biomeMapSize'), this.biomeSize);
+    // Caves and chunks without a map: every layer allowed.
+    gl.uniform4fv(loc('u_layerBiome'), !this.cave && this.chunk?.biomeMap ? m.biomeLayers : NO_BIOME_MASKS);
+  }
+
+  /** Uploads the chunk's biome map if it changed (one texel, all the first biome, without one). */
+  private updateBiome(): void {
+    const gl = this.gl;
+    if (!this.biomeTexture) {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.biomeTexture = t;
+      this.biomeVersion = -1;
+    }
+    const map = this.cave ? null : this.chunk?.biomeMap ?? null;
+    const version = map ? this.chunk!.biomeVersion : -2;
+    if (version === this.biomeVersion) return;
+    const size = map ? Math.round(Math.sqrt(map.length / 4)) : 1;
+    gl.bindTexture(gl.TEXTURE_2D, this.biomeTexture);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, map ?? new Uint8Array([255, 0, 0, 0]));
+    this.biomeSize = size;
+    this.biomeVersion = version;
   }
 
   /** Uploads the chunk's splat if it changed (a blank one without a chunk). */
@@ -201,6 +246,8 @@ export class TerrainShader extends LitShader {
   override destroy(): void {
     for (const t of this.splatTextures) if (t) this.gl.deleteTexture(t);
     this.splatTextures = [null, null];
+    if (this.biomeTexture) this.gl.deleteTexture(this.biomeTexture);
+    this.biomeTexture = null;
     // The program is shared: only the buffers go.
     this._shaderProgram = undefined as unknown as WebGLProgram;
     super.destroy();

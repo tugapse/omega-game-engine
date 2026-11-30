@@ -18,6 +18,7 @@ import { SceneEntity } from '../entities/entity';
 import { LitMaterial } from '../materials/lit-material';
 import { LitShader } from '../shaders/lit-shader';
 import { TerrainBehaviour } from './terrain-behaviour';
+import { biomeCover } from './terrain-biomes';
 import { paintedFit, TerrainGrid } from './terrain-data';
 import { Noise2D, seededRandom } from './terrain-noise';
 
@@ -393,7 +394,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
         const chunk = terrain.grid.get(cx, cz);
         if (!chunk) continue;
         want.add(id);
-        const key = `${chunk.heightVersion}:${chunk.splatVersion}:${chunk.plantsVersion}:${numbers}`;
+        const key = `${chunk.heightVersion}:${chunk.splatVersion}:${chunk.plantsVersion}:${chunk.biomeVersion}:${numbers}`;
         let tile = this.tiles.get(id);
         if ((!tile || tile.key !== key) && !hold && made < this.perFrame) {
           made++;
@@ -443,7 +444,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
 
   private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density = this.density): GrassTile {
     const kinds = this.drawnKinds, single = kinds.length === 1;
-    const { data, count } = grassTile(terrain.grid, tx, tz, this.tile, (x, z, out) => terrain.layerWeightsAt(x, z, out), {
+    const { data, count } = grassTile(terrain.grid, tx, tz, this.tile, (x, z, out) => biomeCover(terrain, x, z, out, 'grass'), {
       seed: this.seed, density, layers: this.layers, water: this.water, fill: this.autoFill,
       height: single ? kinds[0].height : 1, width: single ? kinds[0].width : 1,
     });
