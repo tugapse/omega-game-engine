@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SceneFog is a configuration model class responsible for defining and managing atmospheric fog parameters within a rendering pipeline. It encapsulates properties such as fog type (LINEAR, EXPONENTIAL), density, distance falloff, and color. By implementing JsonSerializable, it ensures that the entire fog configuration state can be reliably persisted to and loaded from serialized data structures."
+    "semantic_summary": "SceneFog models the atmospheric fog properties within a rendering scene, inheriting from JsonSerializable to support serialization. It defines various fog types (LINEAR, EXPONENTIAL, EXPONEMTIAL_SQUARED) and holds parameters like density, distance, and color. The class manages state through properties and implements methods to convert itself to and from a JSON serialized data structure."
   },
   "graph_nodes": [
     {
@@ -19,12 +19,54 @@
       "id": "/core/scene-fog.ts#SceneFog",
       "label": "Class",
       "name": "SceneFog",
-      "signature": "constructor(name: string)"
+      "signature": "constructor(name: string = 'Scene Fog')"
     },
     {
-      "id": "/core/scene-fog.ts#SceneFog.toJsonObject",
+      "id": "/core/scene-fog.ts#SceneFog.enabled",
+      "label": "Variable",
+      "name": "enabled",
+      "signature": "boolean = true"
+    },
+    {
+      "id": "/core/scene-fog.ts#SceneFog.fogType",
+      "label": "Variable",
+      "name": "fogType",
+      "signature": "number = FogType.LINEAR"
+    },
+    {
+      "id": "/core/scene-fog.ts#SceneFog.distance",
+      "label": "Variable",
+      "name": "distance",
+      "signature": "number = 0.01"
+    },
+    {
+      "id": "/core/scene-fog.ts#SceneFog.density",
+      "label": "Variable",
+      "name": "density",
+      "signature": "number = 0.001"
+    },
+    {
+      "id": "/core/scene-fog.ts#SceneFog.heightFalloff",
+      "label": "Variable",
+      "name": "heightFalloff",
+      "signature": "number = 0.0"
+    },
+    {
+      "id": "/core/scene-fog.ts#SceneFog.baseHeight",
+      "label": "Variable",
+      "name": "baseHeight",
+      "signature": "number = 0.0"
+    },
+    {
+      "id": "/core/scene-fog.ts#SceneFog.color",
+      "label": "Variable",
+      "name": "color",
+      "signature": "Color = Colors.grey"
+    },
+    {
+      "id": "/core/scene-fog.ts#SceneFog.toJSONObject",
       "label": "Method",
-      "name": "toJsonObject",
+      "name": "toJSONObject",
       "signature": "public override toJsonObject(): JsonSerializedData"
     },
     {
@@ -32,69 +74,27 @@
       "label": "Method",
       "name": "fromJson",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void"
-    },
-    {
-      "id": "/core/scene-fog.ts#SceneFog.enabled",
-      "label": "Variable",
-      "name": "enabled",
-      "signature": "boolean"
-    },
-    {
-      "id": "/core/scene-fog.ts#SceneFog.fogType",
-      "label": "Variable",
-      "name": "fogType",
-      "signature": "number"
-    },
-    {
-      "id": "/core/scene-fog.ts#SceneFog.distance",
-      "label": "Variable",
-      "name": "distance",
-      "signature": "number"
-    },
-    {
-      "id": "/core/scene-fog.ts#SceneFog.density",
-      "label": "Variable",
-      "name": "density",
-      "signature": "number"
-    },
-    {
-      "id": "/core/scene-fog.ts#SceneFog.heightFalloff",
-      "label": "Variable",
-      "name": "heightFalloff",
-      "signature": "number"
-    },
-    {
-      "id": "/core/scene-fog.ts#SceneFog.baseHeight",
-      "label": "Variable",
-      "name": "baseHeight",
-      "signature": "number"
-    },
-    {
-      "id": "/core/scene-fog.ts#SceneFog.color",
-      "label": "Variable",
-      "name": "color",
-      "signature": "Color"
     }
   ],
   "graph_edges": [
     {
       "source": "/core/scene-fog.ts",
-      "target": "/core/interfaces.ts",
+      "target": "/interfaces#JsonSerializedData",
       "relation": "imports"
     },
     {
       "source": "/core/scene-fog.ts",
-      "target": "/core/color.ts",
+      "target": "/core/color.ts#Color",
       "relation": "imports"
     },
     {
       "source": "/core/scene-fog.ts",
-      "target": "/core/colors.ts",
+      "target": "/core/colors.ts#Colors",
       "relation": "imports"
     },
     {
       "source": "/core/scene-fog.ts",
-      "target": "/core/json-serializable.ts",
+      "target": "/core/json-serializable.ts#JsonSerializable",
       "relation": "imports"
     }
   ],

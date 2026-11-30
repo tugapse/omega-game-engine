@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "terrain-grow",
+    "source_path": "/terrain/terrain-grow.ts",
+    "doc_path": "/terrain/terrain-grow.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module contains the `fillChunk` function, responsible for generating terrain height data for a specific chunk within a larger grid structure. It calculates height values by blending a provided relief function with existing border heights from neighboring chunks. The blending process uses inverse distance weighting based on proximity to shared borders, ensuring smooth transitions where the new terrain meets sculpted existing terrain."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-grow.ts#fillChunk",
+      "label": "Function",
+      "name": "fillChunk",
+      "signature": "fillChunk(grid: TerrainGrid, cx: number, cz: number, relief: (x: number, z: number) => number, blend = 32): TerrainChunkData"
+    },
+    {
+      "id": "/terrain/terrain-grow.ts#anchors",
+      "label": "Variable",
+      "name": "anchors",
+      "signature": "anchors: { i: number; j: number; off: number }[]"
+    },
+    {
+      "id": "/terrain/terrain-grow.ts#shared",
+      "label": "Variable",
+      "name": "shared",
+      "signature": "shared: Uint8Array"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-grow.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

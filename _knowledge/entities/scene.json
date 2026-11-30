@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Scene class acts as the root controller for a 3D environment, managing all SceneEntity instances, the rendering pipeline, and the lifecycle (update/draw). It encapsulates world state, including clearColor and sceneFog, and provides extensive querying methods for entities based on tags, types, or names. It handles serialization/deserialization to persist the entire scene state, managing resource handles to prevent premature release."
+    "semantic_summary": "The Scene class acts as the primary container for a 3D world, managing all contained SceneEntity objects and associated behaviors. It orchestrates the main game loop operations, including initialization, updating state based on elapsed time, and rendering via the RenderPipeline. It handles scene-level concerns such as fog, quality presets, and resource management for its contained entities."
   },
   "graph_nodes": [
     {
@@ -17,13 +17,13 @@
     },
     {
       "id": "/entities/scene.ts#shadowmap",
-      "label": "Getter",
+      "label": "Property",
       "name": "shadowmap",
-      "signature": "get shadowmap(): RenderPipeline.shadowMap"
+      "signature": "get shadowmap(): RenderPipeline['shadowMap']"
     },
     {
       "id": "/entities/scene.ts#renderPipeline",
-      "label": "Getter",
+      "label": "Property",
       "name": "renderPipeline",
       "signature": "get renderPipeline(): RenderPipeline"
     },
@@ -70,16 +70,64 @@
       "signature": "entityType: number"
     },
     {
+      "id": "/entities/scene.ts#_objects",
+      "label": "Property",
+      "name": "_objects",
+      "signature": "_objects: SceneEntity[]"
+    },
+    {
+      "id": "/entities/scene.ts#gl",
+      "label": "Property",
+      "name": "gl",
+      "signature": "gl!: WebGL2RenderingContext"
+    },
+    {
+      "id": "/entities/scene.ts#ellapsedTime",
+      "label": "Property",
+      "name": "ellapsedTime",
+      "signature": "ellapsedTime: number"
+    },
+    {
       "id": "/entities/scene.ts#objects",
-      "label": "Getter",
+      "label": "Method",
       "name": "objects",
       "signature": "get objects(): SceneEntity[]"
     },
     {
       "id": "/entities/scene.ts#lights",
-      "label": "Getter",
+      "label": "Method",
       "name": "lights",
       "signature": "get lights(): Light[]"
+    },
+    {
+      "id": "/entities/scene.ts#applyQuality",
+      "label": "Method",
+      "name": "applyQuality",
+      "signature": "applyQuality(quality: RenderQuality): TerrainQuality"
+    },
+    {
+      "id": "/entities/scene.ts#applyTerrainQuality",
+      "label": "Method",
+      "name": "applyTerrainQuality",
+      "signature": "applyTerrainQuality(terrain: TerrainQuality): void"
+    },
+    {
+      "id": "/entities/scene.ts#initialize",
+      "label": "Method",
+      "name": "initialize",
+      "signature": "initialize(): void"
+    },
+    {
+      "id": "/entities/scene.ts#update",
+      "label": "Method",
+      "name": "update",
+      "signature": "update(ellapsed: number): void"
+    },
+    {
+      "id": "/entities/scene.ts#draw",
+      "label": "Method",
+      "name": "draw",
+      "signature": "draw(): void"
     },
     {
       "id": "/entities/scene.ts#addEntity",
@@ -104,12 +152,6 @@
       "label": "Method",
       "name": "setGlRenderingContext",
       "signature": "setGlRenderingContext(gl: WebGL2RenderingContext): void"
-    },
-    {
-      "id": "/entities/scene.ts#holdResource",
-      "label": "Method",
-      "name": "holdResource",
-      "signature": "holdResource(handle: ResourceHandle<unknown>): void"
     },
     {
       "id": "/entities/scene.ts#destroy",
@@ -169,83 +211,63 @@
   "graph_edges": [
     {
       "source": "/entities/scene.ts",
-      "target": "/src/entities/scene.ts",
+      "target": "/../core/resources/resource-cache.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/core/resources/resource-cache.ts",
+      "target": "/../behaviours/renderer/renderer-behaviour.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/../core.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/core/color.ts",
+      "target": "/../core/render.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/core/colors.ts",
+      "target": "/../core/render/engine-quality.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/core/object-instanciator.ts",
+      "target": "/../enums/entity-type.enum.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/core/scene-fog.ts",
+      "target": "/../interfaces/json-serialized-data.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/core/render.ts",
+      "target": "/../interfaces/scene-behaviour.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/enums/entity-type.enum.ts",
+      "target": "/../textures/cubemap-texture.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/interfaces/json-serialized-data.ts",
+      "target": "/entities/scene/camera.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/interfaces/scene-behaviour.ts",
+      "target": "/entities/scene/entity.ts",
       "relation": "imports"
     },
     {
       "source": "/entities/scene.ts",
-      "target": "/src/textures/cubemap-texture.ts",
+      "target": "/entities/scene/lights/light.ts",
       "relation": "imports"
-    },
-    {
-      "source": "/entities/scene.ts",
-      "target": "/src/entities/scene/camera.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/entities/scene.ts",
-      "target": "/src/entities/scene/entity.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/entities/scene.ts",
-      "target": "/src/entities/scene/lights/light.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/entities/scene.ts",
-      "target": "/src/core/render.ts",
-      "relation": "depends_on"
     }
   ],
   "metadata": {

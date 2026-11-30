@@ -1,19 +1,19 @@
 {
   "component": {
-    "name": "terrain-mesh.ts",
+    "name": "terrain-mesh",
     "source_path": "/terrain/terrain-mesh.ts",
     "doc_path": "/terrain/terrain-mesh.json",
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is the core geometry generation service for terrain chunks, responsible for creating vertex and index buffers for rendering. It calculates the mesh structure, including the main height grid and necessary skirts to hide LOD cracks between adjacent chunks. It relies on TerrainGrid data to calculate vertex normals and populates provided Float32Array buffers with positional, normal, and UV data."
+    "semantic_summary": "This module manages the geometric representation of a terrain chunk, handling both its visible mesh and its collision geometry. It provides functions to calculate vertex counts, generate triangle indices for Level of Detail (LOD) rendering, and construct collision meshes based on height data. It specifically implements logic to handle terrain holes and skirt geometry to prevent visual cracks between adjacent chunks."
   },
   "graph_nodes": [
     {
       "id": "/terrain/terrain-mesh.ts#TERRAIN_LODS",
       "label": "Variable",
       "name": "TERRAIN_LODS",
-      "signature": "4"
+      "signature": ""
     },
     {
       "id": "/terrain/terrain-mesh.ts#chunkVertexCount",
@@ -31,7 +31,13 @@
       "id": "/terrain/terrain-mesh.ts#chunkIndices",
       "label": "Function",
       "name": "chunkIndices",
-      "signature": "chunkIndices(n: number, lod: number): Uint32Array"
+      "signature": "chunkIndices(n: number, lod: number, holes: Uint8Array | null = null): Uint32Array"
+    },
+    {
+      "id": "/terrain/terrain-mesh.ts#chunkCollisionMesh",
+      "label": "Function",
+      "name": "chunkCollisionMesh",
+      "signature": "chunkCollisionMesh(c: TerrainChunkData): { vertices: number[]; indices: number[] }"
     },
     {
       "id": "/terrain/terrain-mesh.ts#fillChunkVertices",
@@ -49,13 +55,13 @@
   "graph_edges": [
     {
       "source": "/terrain/terrain-mesh.ts",
-      "target": "/terrain/terrain-data.md",
+      "target": "/terrain/terrain-data.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

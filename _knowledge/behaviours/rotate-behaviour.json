@@ -6,50 +6,44 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "RotateBehaviour implements rotational logic for an entity by extending EntityBehaviour. It modifies the entity's transformation component by applying incremental rotations based on a configured speed and elapsed time. The class manages its state through methods that serialize and deserialize its configuration using JsonSerializedData. It is responsible for updating the entity's orientation dynamically within the simulation loop."
+    "semantic_summary": "RotateBehaviour extends EntityBehaviour to manage rotational dynamics for an entity. It encapsulates the logic for applying continuous rotation based on a predefined rotation angle and a constant speed factor. The update method calculates the rotational velocity derived from elapsed time and applies it to the entity's transform using the stored rotation vector. It supports serialization and deserialization via toJsonObject and fromJson methods, ensuring state persistence."
   },
   "graph_nodes": [
     {
       "id": "/behaviours/rotate-behaviour.ts#RotateBehaviour",
       "label": "Class",
       "name": "RotateBehaviour",
-      "signature": "class RotateBehaviour extends EntityBehaviour"
-    },
-    {
-      "id": "/behaviours/rotate-behaviour.ts#instanciate",
-      "label": "Method",
-      "name": "instanciate",
-      "signature": "static override instanciate(): RotateBehaviour"
-    },
-    {
-      "id": "/behaviours/rotate-behaviour.ts#update",
-      "label": "Method",
-      "name": "update",
-      "signature": "public override update(ellapsed: number): void"
-    },
-    {
-      "id": "/behaviours/rotate-behaviour.ts#toJsonObject",
-      "label": "Method",
-      "name": "toJsonObject",
-      "signature": "public override toJsonObject(): JsonSerializedData"
-    },
-    {
-      "id": "/behaviours/rotate-behaviour.ts#fromJson",
-      "label": "Method",
-      "name": "fromJson",
-      "signature": "public override fromJson(jsonObject: JsonSerializedData): void"
+      "signature": ""
     },
     {
       "id": "/behaviours/rotate-behaviour.ts#rotationAngle",
       "label": "Variable",
       "name": "rotationAngle",
-      "signature": "rotationAngle: Vector3 = new Vector3(0, 1, 0)"
+      "signature": "Vector3"
     },
     {
       "id": "/behaviours/rotate-behaviour.ts#speed",
       "label": "Variable",
       "name": "speed",
-      "signature": "speed = 0.005"
+      "signature": "number"
+    },
+    {
+      "id": "/behaviours/rotate-behaviour.ts#update",
+      "label": "Method",
+      "name": "update",
+      "signature": "update(ellapsed: number): void"
+    },
+    {
+      "id": "/behaviours/rotate-behaviour.ts#toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/behaviours/rotate-behaviour.ts#fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "fromJson(jsonObject: JsonSerializedData): void"
     }
   ],
   "graph_edges": [

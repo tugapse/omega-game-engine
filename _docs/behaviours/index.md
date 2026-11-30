@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **Index** | [behaviours/index.ts](/behaviours/index.ts) |
 
-This component serves as a central barrel file for exporting various behavior modules within the application. Its primary responsibility is to aggregate and expose a comprehensive set of behavioral logic units, allowing other parts of the system to import specific behaviors without needing to know their exact subdirectory structure.
+This component acts as a central aggregation point for various behavior modules within the engine. Its primary responsibility is to export a unified interface to all specialized behavior types, allowing consumers to import a single entry point for accessing different behavioral logic sets.
 
-It functions as a public interface layer within the application's architecture. By aggregating exports from specific directories like `./renderer/` and `./entity-behaviour`, it standardizes how different subsystems—such as rendering pipelines and entity logic—are accessed across the codebase, providing a unified entry point for behavior management.
+It serves as a high-level facade within the application architecture. By exporting collections of behaviors—such as rendering behaviors ([/renderer/renderer-behaviour.md](/renderer/renderer-behaviour.md)), entity behaviors ([/entity-behaviour.md](/entity-behaviour.md)), and camera controls ([/camera-fly-behaviour.md](/camera-fly-behaviour.md))—it structures the system, enabling modular and decoupled access to different functional domains of the engine.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
@@ -18,4 +18,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** None
-- **Internal:** [renderer-behaviour](/behaviours/renderer/renderer-behaviour.md), [mesh-renderer-behaviour](/behaviours/renderer/mesh-renderer-behaviour.md), [skinned-mesh-renderer-behaviour](/behaviours/renderer/skinned-mesh-renderer-behaviour.md), [skybox-renderer](/behaviours/renderer/skybox-renderer.md), [entity-behaviour](/behaviours/entity-behaviour.md), [camera-fly-behaviour](/behaviours/camera-fly-behaviour.md), [sun-behaviour](/behaviours/sun-behaviour.md), [rotate-behaviour](/behaviours/rotate-behaviour.md)
+- **Internal:** [renderer-behaviour](/renderer/renderer-behaviour.md), [mesh-renderer-behaviour](/renderer/mesh-renderer-behaviour.md), [instanced-mesh-renderer-behaviour](/renderer/instanced-mesh-renderer-behaviour.md), [skinned-mesh-renderer-behaviour](/renderer/skinned-mesh-renderer-behaviour.md), [skybox-renderer](/renderer/skybox-renderer.md), [entity-behaviour](/entity-behaviour.md), [camera-fly-behaviour](/camera-fly-behaviour.md), [sun-behaviour](/sun-behaviour.md), [rotate-behaviour](/rotate-behaviour.md)

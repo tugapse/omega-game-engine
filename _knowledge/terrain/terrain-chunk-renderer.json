@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "TerrainChunkRenderer is a specialized class inheriting from MeshRendererBehaviour, responsible for rendering a single terrain chunk by directly writing vertex buffers from height data rather than using standard MeshData. It manages multiple LOD levels, calculating the appropriate index buffer based on camera distance via the `chooseLod` function. The component ensures geometry buffers are updated only when the chunk's height version changes, triggering a buffer rewrite via the `refresh` method before rendering."
+    "semantic_summary": "TerrainChunkRenderer extends MeshRendererBehaviour to manage and render a single terrain chunk. It is responsible for generating vertex and index buffers based on terrain height data and LOD settings. The class handles LOD selection based on camera distance, refreshing buffers when height or hole data changes, and managing rendering state via its associated TerrainShader. It provides methods to calculate world bounds and distance to the chunk's volume."
   },
   "graph_nodes": [
     {
@@ -17,69 +17,75 @@
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#lodDistances",
-      "label": "Property",
+      "label": "Variable",
       "name": "lodDistances",
-      "signature": "lodDistances: number[]"
+      "signature": "public lodDistances: number[]"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#skirtDepth",
-      "label": "Property",
+      "label": "Variable",
       "name": "skirtDepth",
-      "signature": "skirtDepth: number"
+      "signature": "public skirtDepth = 4"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#lod",
-      "label": "Property",
+      "label": "Variable",
       "name": "lod",
-      "signature": "lod: number"
+      "signature": "public lod = 0"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#positions",
       "label": "Variable",
       "name": "positions",
-      "signature": "positions: Float32Array"
+      "signature": "private positions: Float32Array"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#normals",
       "label": "Variable",
       "name": "normals",
-      "signature": "normals: Float32Array"
+      "signature": "private normals: Float32Array"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#uvs",
       "label": "Variable",
       "name": "uvs",
-      "signature": "uvs: Float32Array"
+      "signature": "private uvs: Float32Array"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#lodBuffers",
       "label": "Variable",
       "name": "lodBuffers",
-      "signature": "lodBuffers: (WebGLBuffer | null)[]"
+      "signature": "private lodBuffers: (WebGLBuffer | null)[]"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#lodCounts",
       "label": "Variable",
       "name": "lodCounts",
-      "signature": "lodCounts: number[]"
+      "signature": "private lodCounts: number[]"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#builtVersion",
       "label": "Variable",
       "name": "builtVersion",
-      "signature": "builtVersion: number"
+      "signature": "private builtVersion = -1"
+    },
+    {
+      "id": "/terrain/terrain-chunk-renderer.ts#builtHoles",
+      "label": "Variable",
+      "name": "builtHoles",
+      "signature": "private builtHoles = -1"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#version",
       "label": "Variable",
       "name": "version",
-      "signature": "version: number"
+      "signature": "private version = 0"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#bounds",
       "label": "Variable",
       "name": "bounds",
-      "signature": "bounds: [number, number]"
+      "signature": "private bounds: [number, number] = [0, 0]"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#constructor",
@@ -91,81 +97,87 @@
       "id": "/terrain/terrain-chunk-renderer.ts#serializesMesh",
       "label": "Method",
       "name": "serializesMesh",
-      "signature": "serializesMesh(): boolean"
+      "signature": "override get serializesMesh(): boolean"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#indexCount",
       "label": "Method",
       "name": "indexCount",
-      "signature": "indexCount(): number"
+      "signature": "override get indexCount(): number"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#deformationVersion",
       "label": "Method",
       "name": "deformationVersion",
-      "signature": "deformationVersion(): number"
+      "signature": "override get deformationVersion(): number"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#initializeShader",
       "label": "Method",
       "name": "initializeShader",
-      "signature": "initializeShader(): void"
+      "signature": "protected override initializeShader(): void"
+    },
+    {
+      "id": "/terrain/terrain-chunk-renderer.ts#writeIndices",
+      "label": "Method",
+      "name": "writeIndices",
+      "signature": "private writeIndices(): void"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#refresh",
       "label": "Method",
       "name": "refresh",
-      "signature": "refresh(force = false): void"
+      "signature": "public refresh(force = false): void"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#beforeRender",
       "label": "Method",
       "name": "beforeRender",
-      "signature": "beforeRender(): void"
+      "signature": "override beforeRender(): void"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#distanceTo",
       "label": "Method",
       "name": "distanceTo",
-      "signature": "distanceTo(point: vec3 | undefined): number"
+      "signature": "public distanceTo(point: vec3 | undefined): number"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#worldBounds",
       "label": "Method",
       "name": "worldBounds",
-      "signature": "worldBounds(out: Sphere): boolean"
+      "signature": "override worldBounds(out: Sphere): boolean"
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#destroy",
       "label": "Method",
       "name": "destroy",
-      "signature": "destroy(): void"
+      "signature": "override destroy(): void"
     }
   ],
   "graph_edges": [
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/terrain/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/../behaviours/renderer/mesh-renderer-behaviour.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/terrain/core/mesh.ts",
+      "target": "/../core/mesh.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/terrain/core/render/culling.ts",
+      "target": "/../core/render/culling.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/terrain/entities/camera.ts",
+      "target": "/../core/render/engine-quality.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/terrain/terrain-data.ts",
+      "target": "/../entities/camera.ts",
       "relation": "imports"
     },
     {
@@ -181,6 +193,11 @@
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
       "target": "/terrain/terrain-mesh.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-chunk-renderer.ts",
+      "target": "/gl-matrix.ts",
       "relation": "imports"
     }
   ],

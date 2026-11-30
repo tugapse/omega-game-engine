@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **physics/index.ts** | [physics/index.ts](/physics/index.ts) |
 
-This component serves as a central aggregation point for the physics subsystem, consolidating various related modules into a single exportable interface. Its primary responsibility is to expose the entire physics domain—including backend implementations, world simulation logic, and specific behavioral components—to other parts of the application.
+This component serves as a central aggregation point for the physics subsystem of the application. Its primary responsibility is to expose a unified, high-level interface by re-exporting core functionalities from several specialized modules within the physics domain. It abstracts the underlying complexity of various physics components into a single entry point for consumers.
 
-Architecturally, this file acts as a facade or barrel file within the physics service layer. It aggregates functionality from specialized modules such as [physics-backend](/physics/physics-backend.md), [physics-world](/physics/physics-world.md), and behavior definitions like [rigid-body-behaviour](/physics/rigid-body-behaviour.md) and [collider-behaviour](/physics/collider-behaviour.md), providing a unified entry point for consumers.
+Architecturally, this file functions as a facade or barrel file for the entire physics service. It allows consumers to import all necessary physics primitives—such as behaviors, backends, and world definitions—from a single location, ensuring that the application's dependency graph remains clean and modularly organized around the core physics concepts defined in [physics-backend](/physics/physics-backend.md), [physics-world](/physics/physics-world.md), [rigid-body-behaviour](/physics/rigid-body-behaviour.md), [collider-behaviour](/physics/collider-behaviour.md), and [rapier-backend](/physics/rapier-backend.md).
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
@@ -14,6 +14,7 @@ This file contains no public exports.
 Structural definitions only; no complex logic or side effects.
 
 ## 4. Dependencies & Configuration
+**Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**

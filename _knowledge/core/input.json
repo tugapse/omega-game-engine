@@ -1,76 +1,76 @@
 {
   "component": {
-    "name": "InputManager",
+    "name": "input",
     "source_path": "/core/input.ts",
     "doc_path": "/core/input.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component provides static managers for tracking and querying the state of user inputs: mouse, keyboard, and gamepad. It centralizes raw input data into global state repositories, allowing other application systems to query current states without direct event listener access. It manages state changes across frames, utilizing browser APIs like navigator.getGamepads() and providing functions to reset transient frame deltas."
+    "semantic_summary": "This component provides static utility classes for managing low-level user input states, specifically mouse and keyboard events. The Mouse class tracks button states, cursor position, movement deltas, and wheel scrolling. The Keybord class manages key press, down, and up states for input tracking. GamepadManager handles polling for connected gamepads, and cleanLastFrame resets frame-specific input deltas."
   },
   "graph_nodes": [
     {
       "id": "/core/input.ts#Mouse",
       "label": "Class",
       "name": "Mouse",
-      "signature": "export class Mouse"
+      "signature": ""
     },
     {
-      "id": "/core/input.ts#Mouse.mouseButtonDown",
+      "id": "/core/input.ts#mouseButtonDown",
       "label": "Variable",
       "name": "mouseButtonDown",
       "signature": "{ [key: string]: boolean }"
     },
     {
-      "id": "/core/input.ts#Mouse.mouseClickPosition",
+      "id": "/core/input.ts#mouseClickPosition",
       "label": "Variable",
       "name": "mouseClickPosition",
       "signature": "{ x: number; y: number }"
     },
     {
-      "id": "/core/input.ts#Mouse.mousePosition",
+      "id": "/core/input.ts#mousePosition",
       "label": "Variable",
       "name": "mousePosition",
       "signature": "{ x: number; y: number }"
     },
     {
-      "id": "/core/input.ts#Mouse.mouseMovement",
+      "id": "/core/input.ts#mouseMovement",
       "label": "Variable",
       "name": "mouseMovement",
       "signature": "{ x: number; y: number }"
     },
     {
-      "id": "/core/input.ts#Mouse.wheelX",
+      "id": "/core/input.ts#wheelX",
       "label": "Variable",
       "name": "wheelX",
-      "signature": "0"
+      "signature": "number"
     },
     {
-      "id": "/core/input.ts#Mouse.wheelY",
+      "id": "/core/input.ts#wheelY",
       "label": "Variable",
       "name": "wheelY",
-      "signature": "0"
+      "signature": "number"
     },
     {
-      "id": "/core/input.ts#Mouse.getMousePosition",
+      "id": "/core/input.ts#getMousePosition",
       "label": "Method",
       "name": "getMousePosition",
       "signature": "getMousePosition(): { x: number; y: number }"
     },
     {
-      "id": "/core/input.ts#Mouse.getMouseMovement",
+      "id": "/core/input.ts#getMouseMovement",
       "label": "Method",
       "name": "getMouseMovement",
       "signature": "getMouseMovement(): { x: number; y: number }"
     },
     {
-      "id": "/core/input.ts#Mouse.isMouseButtonDown",
+      "id": "/core/input.ts#isMouseButtonDown",
       "label": "Method",
       "name": "isMouseButtonDown",
       "signature": "isMouseButtonDown(button: number): boolean"
     },
     {
-      "id": "/core/input.ts#Mouse.getMouseWheelDelta",
+      "id": "/core/input.ts#getMouseWheelDelta",
       "label": "Method",
       "name": "getMouseWheelDelta",
       "signature": "getMouseWheelDelta(): { x: number; y: number }"
@@ -79,40 +79,40 @@
       "id": "/core/input.ts#Keybord",
       "label": "Class",
       "name": "Keybord",
-      "signature": "export class Keybord"
+      "signature": ""
     },
     {
-      "id": "/core/input.ts#Keybord.keyDown",
+      "id": "/core/input.ts#keyDown",
       "label": "Variable",
       "name": "keyDown",
       "signature": "{ [key: string]: boolean }"
     },
     {
-      "id": "/core/input.ts#Keybord.keyUp",
+      "id": "/core/input.ts#keyUp",
       "label": "Variable",
       "name": "keyUp",
       "signature": "{ [key: string]: boolean }"
     },
     {
-      "id": "/core/input.ts#Keybord.keyPress",
+      "id": "/core/input.ts#keyPress",
       "label": "Variable",
       "name": "keyPress",
       "signature": "{ [key: string]: boolean }"
     },
     {
-      "id": "/core/input.ts#Keybord.isKeyDown",
+      "id": "/core/input.ts#isKeyDown",
       "label": "Method",
       "name": "isKeyDown",
       "signature": "isKeyDown(key: string): boolean"
     },
     {
-      "id": "/core/input.ts#Keybord.isKeyPressed",
+      "id": "/core/input.ts#isKeyPressed",
       "label": "Method",
       "name": "isKeyPressed",
       "signature": "isKeyPressed(key: string): boolean"
     },
     {
-      "id": "/core/input.ts#Keybord.isKeyReleased",
+      "id": "/core/input.ts#isKeyReleased",
       "label": "Method",
       "name": "isKeyReleased",
       "signature": "isKeyReleased(key: string): boolean"
@@ -121,16 +121,22 @@
       "id": "/core/input.ts#GamepadManager",
       "label": "Class",
       "name": "GamepadManager",
-      "signature": "export class GamepadManager"
+      "signature": ""
     },
     {
-      "id": "/core/input.ts#GamepadManager.gamepads",
+      "id": "/core/input.ts#_gamepads",
       "label": "Variable",
-      "name": "gamepads",
+      "name": "_gamepads",
       "signature": "(Gamepad | null)[]"
     },
     {
-      "id": "/core/input.ts#GamepadManager.update",
+      "id": "/core/input.ts#gamepads",
+      "label": "Method",
+      "name": "gamepads",
+      "signature": "get gamepads(): (Gamepad | null)[]"
+    },
+    {
+      "id": "/core/input.ts#update",
       "label": "Method",
       "name": "update",
       "signature": "update(): void"
@@ -152,6 +158,7 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "Gamepad",
       "navigator"
     ],
     "has_side_effects": true

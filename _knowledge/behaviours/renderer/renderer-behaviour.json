@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "RendererBehaviour is the core rendering engine implementation, inheriting from EntityBehaviour and implementing IRendererBehaviour. It manages the entire WebGL rendering pipeline, handling state setup (culling, depth, blending), shader management, and executing draw calls for meshes. It provides specialized methods for rendering primitives like points and lines, and supports complex state serialization/deserialization for scene persistence. It heavily interacts with WebGL context and CanvasViewport for rendering operations."
+    "semantic_summary": "RendererBehaviour is the core class responsible for managing and executing rendering operations within the engine. It implements IRendererBehaviour, handling WebGL state management, shader initialization, and the drawing of meshes. It supports complex rendering features like depth testing, face culling, and blending, while also providing methods for off-screen rendering via Framebuffer Objects (FBOs). It manages rendering parameters such as time, camera matrices, and world transformations necessary for accurate scene projection."
   },
   "graph_nodes": [
     {
@@ -16,88 +16,166 @@
       "signature": "class RendererBehaviour extends EntityBehaviour implements IRendererBehaviour"
     },
     {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#_framebuffer",
+      "label": "Variable",
+      "name": "_framebuffer",
+      "signature": "protected _framebuffer: WebGLFramebuffer | null"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#_depthRenderbuffer",
+      "label": "Variable",
+      "name": "_depthRenderbuffer",
+      "signature": "protected _depthRenderbuffer: WebGLRenderbuffer | null"
+    },
+    {
       "id": "/behaviours/renderer/renderer-behaviour.ts#instanciate",
       "label": "Method",
       "name": "instanciate",
       "signature": "static override instanciate(gl: WebGL2RenderingContext): RendererBehaviour"
     },
     {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#_className",
+      "label": "Variable",
+      "name": "_className",
+      "signature": "protected override _className = \"RendererBehaviour\""
+    },
+    {
       "id": "/behaviours/renderer/renderer-behaviour.ts#drawPrimitiveType",
-      "label": "Property",
+      "label": "Variable",
       "name": "drawPrimitiveType",
       "signature": "public drawPrimitiveType: GLPrimitiveType = GLPrimitiveType.LINES"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#mesh",
-      "label": "Property",
+      "label": "Variable",
       "name": "mesh",
       "signature": "public mesh!: Mesh"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#shader",
-      "label": "Property",
+      "label": "Variable",
       "name": "shader",
       "signature": "public shader?: Shader"
     },
     {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#_time",
+      "label": "Variable",
+      "name": "_time",
+      "signature": "protected _time = 0"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#_worldMatrixUniformLocation",
+      "label": "Variable",
+      "name": "_worldMatrixUniformLocation",
+      "signature": "protected _worldMatrixUniformLocation: WebGLUniformLocation | null"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#_worldInverseTransposeMatrixUniformLocation",
+      "label": "Variable",
+      "name": "_worldInverseTransposeMatrixUniformLocation",
+      "signature": "protected _worldInverseTransposeMatrixUniformLocation: WebGLUniformLocation | null"
+    },
+    {
       "id": "/behaviours/renderer/renderer-behaviour.ts#enableCullFace",
-      "label": "Property",
+      "label": "Variable",
       "name": "enableCullFace",
       "signature": "public enableCullFace = true"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#enableDephTest",
-      "label": "Property",
+      "label": "Variable",
       "name": "enableDephTest",
       "signature": "public enableDephTest = true"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#enableBlend",
-      "label": "Property",
+      "label": "Variable",
       "name": "enableBlend",
       "signature": "public enableBlend = true"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#writeToDephBuffer",
-      "label": "Property",
+      "label": "Variable",
       "name": "writeToDephBuffer",
       "signature": "public writeToDephBuffer = true"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#cullFace",
-      "label": "Property",
+      "label": "Variable",
       "name": "cullFace",
       "signature": "public cullFace: CullFace = CullFace.BACK"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#dephMode",
-      "label": "Property",
+      "label": "Variable",
       "name": "dephMode",
       "signature": "public dephMode: DephFunction = DephFunction.Less"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#faceWinding",
-      "label": "Property",
+      "label": "Variable",
       "name": "faceWinding",
       "signature": "public faceWinding: FaceWinding = FaceWinding.CounterClockwise"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#blendMode",
-      "label": "Property",
+      "label": "Variable",
       "name": "blendMode",
-      "signature": "public blendMode: BlendingMode = {sourcefactor: BlendingSourceFactor.SRC_ALPHA, destfactor: BlendingDestinationFactor.ONE_MINUS_SRC_ALPHA}"
+      "signature": "public blendMode: BlendingMode"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#renderLayer",
-      "label": "Property",
+      "label": "Variable",
       "name": "renderLayer",
       "signature": "public override renderLayer: RenderLayer = RenderLayer.OPAQUE"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#castShadows",
-      "label": "Property",
+      "label": "Variable",
       "name": "castShadows",
       "signature": "public castShadows = true"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(public _gl: WebGL2RenderingContext)"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#initialize",
+      "label": "Method",
+      "name": "initialize",
+      "signature": "override initialize(): boolean"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#setGlSettings",
+      "label": "Method",
+      "name": "setGlSettings",
+      "signature": "protected setGlSettings(): void"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#initializeShader",
+      "label": "Method",
+      "name": "initializeShader",
+      "signature": "protected initializeShader(): void"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#setCameraMatrices",
+      "label": "Method",
+      "name": "setCameraMatrices",
+      "signature": "protected setCameraMatrices(): void"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#setModelWorldMatrices",
+      "label": "Method",
+      "name": "setModelWorldMatrices",
+      "signature": "protected setModelWorldMatrices(): void"
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#setShaderVariables",
+      "label": "Method",
+      "name": "setShaderVariables",
+      "signature": "protected setShaderVariables(): void"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#setRenderTarget",
@@ -154,8 +232,14 @@
       "signature": "override draw(): void"
     },
     {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#issueDraw",
+      "label": "Method",
+      "name": "issueDraw",
+      "signature": "protected issueDraw(): void"
+    },
+    {
       "id": "/behaviours/renderer/renderer-behaviour.ts#indexCount",
-      "label": "Getter",
+      "label": "Property",
       "name": "indexCount",
       "signature": "public get indexCount(): number"
     },
@@ -173,19 +257,25 @@
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#deformationVersion",
-      "label": "Getter",
+      "label": "Property",
       "name": "deformationVersion",
       "signature": "public get deformationVersion(): number"
     },
     {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#instancing",
+      "label": "Property",
+      "name": "instancing",
+      "signature": "public get instancing(): { buffer: WebGLBuffer; count: number } | null"
+    },
+    {
       "id": "/behaviours/renderer/renderer-behaviour.ts#serializesMesh",
-      "label": "Getter",
+      "label": "Property",
       "name": "serializesMesh",
       "signature": "public get serializesMesh(): boolean"
     },
     {
       "id": "/behaviours/renderer/renderer-behaviour.ts#jointTexture",
-      "label": "Getter",
+      "label": "Property",
       "name": "jointTexture",
       "signature": "public get jointTexture(): WebGLTexture | null"
     },
@@ -205,113 +295,108 @@
   "graph_edges": [
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/behaviours/entity-behaviour.ts",
-      "relation": "depends_on"
+      "target": "/../../core#Vector3",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/interfaces/renderer-behaviour.ts",
-      "relation": "depends_on"
+      "target": "/../../core/canvas-viewport#CanvasViewport",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/core/mesh.ts",
-      "relation": "depends_on"
+      "target": "/../../core/mesh#Mesh",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/shaders/shader.ts",
-      "relation": "depends_on"
+      "target": "/../../core/object-instanciator#ObjectInstanciator",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/core/vector3.ts",
-      "relation": "depends_on"
+      "target": "/../../entities#Camera",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/core/canvas-viewport.ts",
-      "relation": "depends_on"
+      "target": "/../../enums#FaceWinding",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/core/object-instanciator.ts",
-      "relation": "depends_on"
+      "target": "/../../enums#RenderLayer",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/entities/camera.ts",
-      "relation": "depends_on"
+      "target": "/../../enums/gl-primitive-type.enum#GLPrimitiveType",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/enums/face-winding.enum.ts",
-      "relation": "depends_on"
+      "target": "/../../enums/gl/blend.enum#BlendingDestinationFactor",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/enums/renderer-layer.enum.ts",
-      "relation": "depends_on"
+      "target": "/../../enums/gl/cull-face.enum#CullFace",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/enums/gl-primitive-type.enum.ts",
-      "relation": "depends_on"
+      "target": "/../../enums/gl/deph-function.enum#DephFunction",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/enums/gl/blend.enum.ts",
-      "relation": "depends_on"
+      "target": "/../../enums/shader-uniforms.enum#ShaderUniformsEnum",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/enums/gl/cull-face.enum.ts",
-      "relation": "depends_on"
+      "target": "/../../interfaces/blend-mode#BlendingMode",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/enums/gl/deph-function.enum.ts",
-      "relation": "depends_on"
+      "target": "/../../interfaces/json-serialized-data#JsonSerializedData",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/enums/shader-uniforms.enum.ts",
-      "relation": "depends_on"
+      "target": "/../../interfaces/renderer-behaviour#IRendererBehaviour",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/interfaces/blend-mode.ts",
-      "relation": "depends_on"
+      "target": "/../../materials/ColorMaterial#Material",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/interfaces/json-serialized-data.ts",
-      "relation": "depends_on"
+      "target": "/../../shaders/shader#Shader",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/interfaces/renderer-behaviour.ts",
-      "relation": "depends_on"
+      "target": "/../../core/render/culling#localBoundingSphere",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/materials/color-material.ts",
-      "relation": "depends_on"
+      "target": "/../../core/render/culling#Sphere",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/core/render/culling/culling.ts",
-      "relation": "depends_on"
+      "target": "/../../core/render/culling#transformSphere",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/core/render/culling/culling.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/src/core/render/culling/culling.ts",
-      "relation": "depends_on"
+      "target": "/../entity-behaviour#EntityBehaviour",
+      "relation": "imports"
     }
   ],
   "metadata": {

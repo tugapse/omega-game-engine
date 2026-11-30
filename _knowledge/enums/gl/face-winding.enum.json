@@ -3,29 +3,29 @@
     "name": "FaceWinding",
     "source_path": "/enums/gl/face-winding.enum.ts",
     "doc_path": "/enums/gl/face-winding.enum.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the FaceWinding enumeration, standardizing the winding order conventions for 3D geometry rendering within a WebGL context. It serves as a fundamental configuration constant, mapping symbolic names like CounterClockwise and Clockwise to specific integer constants. Its primary role is ensuring consistent interpretation of vertex order during geometry processing and shader binding operations in the rendering pipeline."
+    "semantic_summary": "This module defines the FaceWinding enumeration, which dictates the winding order used for rendering geometry. It encapsulates two specific states: CounterClockwise and Clockwise. These states map directly to constants provided by the WebGL2RenderingContext, establishing the rendering convention for 3D graphics operations within the application. It serves as a type-safe mechanism for controlling polygon orientation."
   },
   "graph_nodes": [
     {
       "id": "/enums/gl/face-winding.enum.ts#FaceWinding",
       "label": "Type",
       "name": "FaceWinding",
-      "signature": "export enum FaceWinding"
+      "signature": "enum"
     },
     {
       "id": "/enums/gl/face-winding.enum.ts#CounterClockwise",
-      "label": "Variable",
+      "label": "Type",
       "name": "CounterClockwise",
-      "signature": "CounterClockwise = WebGL2RenderingContext.CCW"
+      "signature": "WebGL2RenderingContext.CCW"
     },
     {
       "id": "/enums/gl/face-winding.enum.ts#Clockwise",
-      "label": "Variable",
+      "label": "Type",
       "name": "Clockwise",
-      "signature": "Clockwise = WebGL2RenderingContext.CW"
+      "signature": "WebGL2RenderingContext.CW"
     }
   ],
   "graph_edges": [

@@ -3,20 +3,20 @@
 | :--- | :--- |
 | UnlitShader | [src/shaders/unlit-shader.ts](/src/shaders/unlit-shader.ts) |
 
-This component is responsible for encapsulating the rendering logic for objects that utilize an unlit material. Its primary responsibility is to manage the shader program, ensuring that necessary material properties—such as base color, UV transformation parameters, and the main texture—are correctly loaded and passed to the GPU via uniforms. It extends the base [Shader](/src/shaders/shader.md) class to provide specialized functionality for this rendering type.
+This component provides a specialized shader implementation designed exclusively for rendering objects using an unlit material. Its primary responsibility is to manage and apply the necessary rendering parameters—such as color, UV scaling/offset, and the main texture—to the underlying WebGL context during the drawing phase.
 
-Architecturally, `UnlitShader` acts as a specialized rendering pipeline component. It consumes an instance of [UnlitMaterial](/src/materials/unlit-material.md) and utilizes shader source definitions from [ShaderSources](/src/shaders/shader-sources.md) to define its rendering behavior. It integrates with the rendering context (`WebGL2RenderingContext`) to execute drawing commands after loading all necessary data.
+Architecturally, `UnlitShader` inherits from [Shader](/src/shaders/shader.md) and acts as a concrete implementation within the rendering pipeline. It utilizes data from the associated [UnlitMaterial](/src/materials/unlit-material.md) to configure the shader uniforms, ensuring that rendering logic is decoupled from material properties.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `UnlitShader.instanciate` | Static Method | Creates a new instance of UnlitShader, requiring the WebGL2 rendering context and the associated UnlitMaterial. |
-| `UnlitShader` | Class | Represents the shader implementation for unlit materials, inheriting from Shader. |
+| `UnlitShader.instanciate` | Static Method | Creates a new instance of `UnlitShader` using the provided WebGL2 rendering context and unlit material. |
+| `UnlitShader` | Class | Represents the unlit shader, inheriting from `Shader`. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `loadDataIntoShader` method orchestrates the data transfer. It first calls the parent's loading mechanism, then asynchronously checks and loads the texture via `checkAndLoadTextures`. It then sets uniforms for color (`U_MAT_COLOR`), UV scale (`U_UV_SCALE`), and UV offset (`U_UV_OFFSET`) using values from the associated `UnlitMaterial`. If the main texture is loaded, it is bound and set as a uniform. The `release` method handles cleanup by unbinding the main texture.
-- **Side Effects:** Interacts with the rendering context (`gl`) to set uniforms and bind textures. It performs asynchronous loading operations on the texture object (`this.material.mainTex.load()`).
-- **Error Handling:** The `loadDataIntoShader` method includes a guard clause (`if (!this.material) return;`) to prevent execution if the material is null. Texture loading relies on the texture object's internal loading mechanism.
+- **Core Logic:** The `loadDataIntoShader` method is responsible for synchronizing the material's state with the shader uniforms. It sets color, UV scale, and UV offset. It also manages the loading state of the main texture: if the texture is not loaded, it initiates asynchronous loading and draws a white texture placeholder until it is ready; otherwise, it binds the loaded texture to texture unit 0. The `release` method ensures the main texture is unbound from the material upon destruction.
+- **Side Effects:** Mutates external state by interacting directly with the `WebGL2RenderingContext` (`gl`), creating and binding textures, and managing the `loading` flag.
+- **Error Handling:** Fallback logic exists in `loadDataIntoShader` to bind a white texture to texture unit 0 if the material's main texture is not yet loaded, preventing rendering artifacts from missing texture bindings.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**

@@ -6,9 +6,16 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a central barrel file for the entity subsystem, aggregating and re-exporting all core entity-related modules. It provides a unified entry point for consumers to access types and functions related to various application entities. Its role is purely structural, simplifying dependency management across the codebase by consolidating exports from submodules like lights, camera, entity, and scene."
+    "semantic_summary": "This module serves as a central barrel file for the entities subsystem within the application. Its primary architectural role is aggregation, re-exporting public interfaces from several specific entity definition files. It consolidates access points for core domain concepts such as Lights, Cameras, general Entities, and Scene structures. It facilitates a clean, unified entry point for consumers utilizing the entity layer."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/entities/index.ts#*",
+      "label": "Module",
+      "name": "index",
+      "signature": "export *"
+    }
+  ],
   "graph_edges": [
     {
       "source": "/entities/index.ts",

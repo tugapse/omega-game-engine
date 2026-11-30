@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SceneEntity is the fundamental base class for all objects within the engine's scene graph, acting as a core data model component. It encapsulates properties like name, transform, and active state, managing the lifecycle of attached EntityBehaviour instances. It integrates JsonSerializable for persistence and uses Transform for spatial representation, providing methods for serialization, cloning, and lifecycle management (initialize, update, destroy)."
+    "semantic_summary": "SceneEntity is the foundational base class for all objects within the engine's scene graph. It encapsulates core entity properties such as name, transform, active state, and rendering visibility. It manages a collection of EntityBehaviour instances, allowing for modular, component-based logic execution during updates and drawing cycles. The class supports serialization and deserialization via JsonSerializable, ensuring state persistence."
   },
   "graph_nodes": [
     {
@@ -17,87 +17,159 @@
     },
     {
       "id": "/entities/entity.ts#SceneEntity.type",
-      "label": "Getter",
+      "label": "Property",
       "name": "type",
-      "signature": ""
+      "signature": "get type(): string"
     },
     {
       "id": "/entities/entity.ts#SceneEntity.className",
       "label": "Static Property",
       "name": "className",
-      "signature": ""
+      "signature": "static get className(): string"
     },
     {
       "id": "/entities/entity.ts#SceneEntity.instanciate",
-      "label": "Static Method",
+      "label": "Method",
       "name": "instanciate",
-      "signature": "instanciate(name: string = 'Entity', transform?: Transform): SceneEntity"
+      "signature": "static instanciate(name: string = 'Entity', transform?: Transform): SceneEntity"
     },
     {
-      "id": "/entities/entity.ts#SceneEntity.addBehaviour",
-      "label": "Method",
-      "name": "addBehaviour",
-      "signature": "addBehaviour(behaviour: EntityBehaviour): void"
+      "id": "/entities/entity.ts#SceneEntity.destroyed",
+      "label": "Property",
+      "name": "destroyed",
+      "signature": "protected destroyed: boolean"
     },
     {
-      "id": "/entities/entity.ts#SceneEntity.removeBehaviour",
-      "label": "Method",
-      "name": "removeBehaviour",
-      "signature": "removeBehaviour(behaviour: EntityBehaviour): void"
+      "id": "/entities/entity.ts#SceneEntity.scene",
+      "label": "Property",
+      "name": "scene",
+      "signature": "public scene!: import('./scene').Scene"
     },
     {
-      "id": "/entities/entity.ts#SceneEntity.getBehaviours",
-      "label": "Method",
-      "name": "getBehaviours",
-      "signature": "getBehaviours<T extends EntityBehaviour>(constructor: new (...args: any[]) => T): T[]"
+      "id": "/entities/entity.ts#SceneEntity.active",
+      "label": "Property",
+      "name": "active",
+      "signature": "public active: boolean"
     },
     {
-      "id": "/entities/entity.ts#SceneEntity.getBehaviour",
-      "label": "Method",
-      "name": "getBehaviour",
-      "signature": "getBehaviour<T extends EntityBehaviour>(constructor: new (...args: any[]) => T): T | undefined"
+      "id": "/entities/entity.ts#SceneEntity.show",
+      "label": "Property",
+      "name": "show",
+      "signature": "public show: boolean"
     },
     {
-      "id": "/entities/entity.ts#SceneEntity.fromJson",
-      "label": "Method",
-      "name": "fromJson",
-      "signature": "fromJson(jsonObject: JsonSerializedData): void"
+      "id": "/entities/entity.ts#SceneEntity.tag",
+      "label": "Property",
+      "name": "tag",
+      "signature": "public tag: string"
     },
     {
-      "id": "/entities/entity.ts#SceneEntity.toJsonObject",
-      "label": "Method",
-      "name": "toJsonObject",
-      "signature": "toJsonObject(): JsonSerializedData"
+      "id": "/entities/entity.ts#SceneEntity.updateInEditor",
+      "label": "Property",
+      "name": "updateInEditor",
+      "signature": "public updateInEditor: boolean"
     },
     {
-      "id": "/entities/entity.ts#SceneEntity.clone",
-      "label": "Method",
-      "name": "clone",
-      "signature": "clone(): SceneEntity"
+      "id": "/entities/entity.ts#SceneEntity.transient",
+      "label": "Property",
+      "name": "transient",
+      "signature": "public transient: boolean"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.behaviours",
+      "label": "Property",
+      "name": "behaviours",
+      "signature": "public behaviours: EntityBehaviour[]"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.entityType",
+      "label": "Property",
+      "name": "entityType",
+      "signature": "public entityType: EntityType | number"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.transform",
+      "label": "Property",
+      "name": "transform",
+      "signature": "public transform: Transform"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.constructor",
+      "label": "Constructor",
+      "name": "constructor",
+      "signature": "constructor(name: string, transform: Transform = new Transform())"
     },
     {
       "id": "/entities/entity.ts#SceneEntity.initialize",
       "label": "Method",
       "name": "initialize",
-      "signature": "initialize(): void"
+      "signature": "public initialize(): void"
     },
     {
       "id": "/entities/entity.ts#SceneEntity.update",
       "label": "Method",
       "name": "update",
-      "signature": "update(ellapsed: number): void"
+      "signature": "public update(ellapsed: number): void"
     },
     {
       "id": "/entities/entity.ts#SceneEntity.draw",
       "label": "Method",
       "name": "draw",
-      "signature": "draw(): void"
+      "signature": "public draw(): void"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.destroy",
+      "label": "Method",
+      "name": "destroy",
+      "signature": "public destroy(): void"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.addBehaviour",
+      "label": "Method",
+      "name": "addBehaviour",
+      "signature": "public addBehaviour(behaviour: EntityBehaviour): void"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.removeBehaviour",
+      "label": "Method",
+      "name": "removeBehaviour",
+      "signature": "public removeBehaviour(behaviour: EntityBehaviour): void"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.getBehaviours",
+      "label": "Method",
+      "name": "getBehaviours",
+      "signature": "public getBehaviours<T extends EntityBehaviour>(constructor: new (...args: any[]) => T): T[]"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.getBehaviour",
+      "label": "Method",
+      "name": "getBehaviour",
+      "signature": "public getBehaviour<T extends EntityBehaviour>(constructor: new (...args: any[]) => T): T | undefined"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "public override fromJson(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "public override toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/entities/entity.ts#SceneEntity.clone",
+      "label": "Method",
+      "name": "clone",
+      "signature": "public clone(): SceneEntity"
     }
   ],
   "graph_edges": [
     {
       "source": "/entities/entity.ts",
-      "target": "/behaviours/entity-behaviour.ts",
+      "target": "/entities/entity-behaviour.ts",
       "relation": "imports"
     },
     {

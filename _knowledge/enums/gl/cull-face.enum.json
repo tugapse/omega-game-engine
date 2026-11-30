@@ -3,24 +3,42 @@
     "name": "CullFace",
     "source_path": "/enums/gl/cull-face.enum.ts",
     "doc_path": "/enums/gl/cull-face.enum.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the CullFace enumeration, which provides a type-safe mapping for face culling modes used within WebGL rendering contexts. It encapsulates constants like FRONT, BACK, and NONE, directly referencing values from WebGL2RenderingContext. Its primary role is to configure the geometry processing state during rasterization, ensuring correct visibility determination in the rendering pipeline."
+    "semantic_summary": "This module defines the CullFace enumeration, which is crucial for configuring rendering pipeline behavior in WebGL contexts. It maps symbolic constants to specific rendering context values for front, back, and no face culling. Its primary role is to provide a strongly typed interface for controlling which faces of a rendered primitive are discarded during rasterization."
   },
   "graph_nodes": [
     {
       "id": "/enums/gl/cull-face.enum.ts#CullFace",
-      "label": "Enum",
+      "label": "Type",
       "name": "CullFace",
-      "signature": "export enum CullFace"
+      "signature": "enum"
+    },
+    {
+      "id": "/enums/gl/cull-face.enum.ts#FRONT",
+      "label": "Variable",
+      "name": "FRONT",
+      "signature": "WebGL2RenderingContext.FRONT"
+    },
+    {
+      "id": "/enums/gl/cull-face.enum.ts#BACK",
+      "label": "Variable",
+      "name": "BACK",
+      "signature": "WebGL2RenderingContext.BACK"
+    },
+    {
+      "id": "/enums/gl/cull-face.enum.ts#NONE",
+      "label": "Variable",
+      "name": "NONE",
+      "signature": "WebGL2RenderingContext.NONE"
     }
   ],
   "graph_edges": [
     {
       "source": "/enums/gl/cull-face.enum.ts",
       "target": "/enums/gl/cull-face.enum.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     }
   ],
   "metadata": {

@@ -1,0 +1,135 @@
+{
+  "component": {
+    "name": "terrain-erosion-rules",
+    "source_path": "/terrain/terrain-erosion-rules.ts",
+    "doc_path": "/terrain/terrain-erosion-rules.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the rules and logic for terrain erosion, separating hydraulic and thermal processes. It provides interfaces like ErosionRules and ErosionGround to configure how erosion acts based on slope, height, layers, and biomes. Core functions like ruleWeight, thermalErosion, and erodeByRules calculate and apply height modifications to terrain chunks, ensuring deterministic results based on a seed. The TerrainErosionBehaviour class encapsulates these rules for use as an entity behavior within the terrain system."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#ErosionRules",
+      "label": "Interface",
+      "name": "ErosionRules",
+      "signature": "interface ErosionRules"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#DEFAULT_EROSION_RULES",
+      "label": "Variable",
+      "name": "DEFAULT_EROSION_RULES",
+      "signature": "const DEFAULT_EROSION_RULES: ErosionRules"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#ErosionGround",
+      "label": "Interface",
+      "name": "ErosionGround",
+      "signature": "interface ErosionGround"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "signature": "const smoothstep = (a: number, b: number, x: number) => number"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#band",
+      "label": "Function",
+      "name": "band",
+      "signature": "const band = (v: number, lo: number, hi: number, fade: number) => number"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#ruleWeight",
+      "label": "Function",
+      "name": "ruleWeight",
+      "signature": "export function ruleWeight(ground: ErosionGround, rules: ErosionRules, x: number, z: number, scratch: { normal: vec3.create(), layers: Float32Array, biomes: Float32Array }): number"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#thermalErosion",
+      "label": "Function",
+      "name": "thermalErosion",
+      "signature": "export function thermalErosion(grid: TerrainGrid, chunks: TerrainChunkData[], rounds: number, talus: number): void"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#erodeByRules",
+      "label": "Function",
+      "name": "erodeByRules",
+      "signature": "export function erodeByRules(ground: ErosionGround, rules: Partial<ErosionRules> = {}, only?: TerrainChunkData[]): boolean"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour",
+      "label": "Class",
+      "name": "TerrainErosionBehaviour",
+      "signature": "export class TerrainErosionBehaviour extends EntityBehaviour"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.instanciate",
+      "label": "Method",
+      "name": "instanciate",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): TerrainErosionBehaviour"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "signature": "override toJsonObject(): JsonSerializedData"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void"
+    },
+    {
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.apply",
+      "label": "Method",
+      "name": "apply",
+      "signature": "apply(chunks?: TerrainChunkData[], inStroke = false): boolean"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/terrain-erosion.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/terrain-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/terrain-noise.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/terrain-brush.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/../behaviours/entity-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/../interfaces/json-serialized-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

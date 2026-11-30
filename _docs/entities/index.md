@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **index** | [entities/index.ts](/entities/index.ts) |
 
-This component serves as a central barrel file for the entity subsystem within the application. Its primary responsibility is to aggregate and re-export all core entity-related modules, providing a single, unified entry point for consumers to access related types and functions.
+This component serves as a central barrel file for the `entities` module, aggregating exports from several related sub-modules. Its primary responsibility is to provide a unified entry point for consumers who wish to access core entity definitions without needing to know the specific internal file structure.
 
-It functions as a high-level aggregation layer within the application's data model and object structure. By exporting from specific submodules like [lights](/entities/lights.md), [camera](/entities/camera.md), [entity](/entities/entity.md), and [scene](/entities/scene.md), it simplifies dependency management for other parts of the codebase.
+It acts as a high-level aggregation layer within the application's data model structure. By exporting everything from sub-modules like [lights](/entities/lights.md), [camera](/entities/camera.md), [entity](/entities/entity.md), and [scene](/entities/scene.md), it simplifies dependency management and promotes a cleaner public interface for the entity system.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.

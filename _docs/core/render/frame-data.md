@@ -1,20 +1,20 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| FrameData Builder | [src/core/render/frame-data.ts](/src/core/render/frame-data.ts) |
+| **FrameData** | [core/render/frame-data.ts](/core/render/frame-data.ts) |
 
-This component is responsible for aggregating all necessary rendering information required for a single frame draw call. It takes the current state of the `Scene`, the active `Camera`, and the elapsed `time` to compile a comprehensive `FrameData` structure. This structure encapsulates which entities are visible, how they should be ordered (opaque vs. transparent), and which lights are active for the current rendering pass.
+This component defines the `FrameData` interface and the `buildFrameData` function, which are responsible for aggregating all necessary rendering information for a single frame. Its primary responsibility is to process the entire scene graph, perform visibility culling against the camera's frustum, and organize entities into specific lists (opaque, transparent, skybox, shadow casters) according to rendering requirements.
 
-It serves as a critical data preparation service within the rendering pipeline. It sits between the scene graph traversal and the actual rendering passes, ensuring that all subsequent rendering logic—such as depth sorting, culling, and lighting calculations—operates on a pre-filtered and organized dataset derived from the [Scene](/src/core/entities/scene.md) and [Camera](/src/core/entities/camera.md).
+This data structure serves as the central input package for the rendering pipeline. It acts as a data model that decouples the scene traversal and culling logic from the actual rendering passes. It relies heavily on data from [Camera](/entities/camera.md), [Scene](/entities/scene.md), and [Light](/entities/lights/light.md) to construct the final, optimized frame state.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `FrameData` | Interface | Defines the structure holding all necessary data for one frame, including camera, sorted entities by layer, active lights, and time. |
-| `buildFrameData` | Function | Constructs and returns a `FrameData` object by filtering and sorting all entities in the scene based on visibility, rendering layer, and distance from the camera. |
+| `FrameData` | Interface | Defines the structure holding all necessary data for a single frame, including camera, sorted entity lists, lights, and time. |
+| `buildFrameData` | Function | Takes a Scene, Camera, and time, and returns a fully populated `FrameData` object after performing frustum culling and sorting entities. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `buildFrameData` function first calculates the view-projection matrix and derives the camera's frustum planes. It then filters scene objects to find active and visible entities. Entities are processed to determine their distance and renderer. Visibility is checked against the frustum (if `cull` is true). Entities are then separated into opaque (sorted nearest first), transparent (sorted farthest first), and shadow casters, based on their assigned `RenderLayer`.
+- **Core Logic:** The `buildFrameData` function calculates the view-projection matrix and derives the frustum planes from it. It filters scene objects based on activity and visibility. Entities are then grouped by their `RenderLayer`. Opaque entities are sorted by increasing distance (nearest first), while transparent entities are sorted by decreasing distance (farthest first) to ensure correct blending order.
 - **Side Effects:** None.
 - **Error Handling:** None.
 
@@ -24,4 +24,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix`
-- **Internal:** [RendererBehaviour](/src/core/render/behaviours.md), [Camera](/src/core/entities/camera.md), [Scene](/src/core/entities/scene.md), [SceneEntity](/src/core/entities/scene-entity.md), [Light](/src/core/entities/lights/light.md), [RenderLayer](/src/core/enums/render-layer.md), [culling/culling.ts](/src/core/render/culling.ts)
+- **Internal:** [RendererBehaviour](/core/render/behaviours.md), [Camera](/entities/camera.md), [Scene](/entities/scene.md), [SceneEntity](/entities/scene_entity.md), [Light](/entities/lights/light.md), [RenderLayer](/enums/render_layer.md), [culling/culling.md]

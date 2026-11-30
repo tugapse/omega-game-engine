@@ -6,43 +6,50 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a facade for the entire geometry primitive subsystem, consolidating exports from various fundamental shape definitions. It provides a unified entry point for consumers to access primitives like cubes, spheres, and triangles through a single interface. Architecturally, it cleans up the underlying structure of the geometry library by aggregating specific primitive implementations. It serves purely as a structural aggregator with no complex logic or side effects."
+    "semantic_summary": "This module serves as a central barrel file for the primitives library, aggregating exports from various geometric and rendering components. It re-exports specific primitive types such as Cube, Quad, Sphere, and Plane. Its primary role is to provide a unified, high-level entry point for consumers needing access to fundamental 3D geometric building blocks within the engine architecture."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/primitives/index.ts#export",
+      "label": "Module",
+      "name": "export",
+      "signature": "export *"
+    }
+  ],
   "graph_edges": [
     {
       "source": "/primitives/index.ts",
-      "target": "/primitives/cube-primitive.ts",
+      "target": "/primitives/cube-primitive",
       "relation": "imports"
     },
     {
       "source": "/primitives/index.ts",
-      "target": "/primitives/quad-primitive.ts",
+      "target": "/primitives/quad-primitive",
       "relation": "imports"
     },
     {
       "source": "/primitives/index.ts",
-      "target": "/primitives/skybox-primitive.ts",
+      "target": "/primitives/skybox-primitive",
       "relation": "imports"
     },
     {
       "source": "/primitives/index.ts",
-      "target": "/primitives/sphere-primitive.ts",
+      "target": "/primitives/sphere-primitive",
       "relation": "imports"
     },
     {
       "source": "/primitives/index.ts",
-      "target": "/primitives/triangle-primitive.ts",
+      "target": "/primitives/triangle-primitive",
       "relation": "imports"
     },
     {
       "source": "/primitives/index.ts",
-      "target": "/primitives/plane-primitive.ts",
+      "target": "/primitives/plane-primitive",
       "relation": "imports"
     },
     {
       "source": "/primitives/index.ts",
-      "target": "/primitives/lathe-primitive.ts",
+      "target": "/primitives/lathe-primitive",
       "relation": "imports"
     }
   ],

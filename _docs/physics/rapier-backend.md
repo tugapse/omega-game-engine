@@ -1,11 +1,11 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| RapierBackend | [src/physics/rapier-backend.ts](/src/physics/rapier-backend.ts) |
+| **RapierBackend** | [physics/rapier-backend.ts](/physics/rapier-backend.ts) |
 
-This component provides a concrete implementation of the `PhysicsBackend` interface using the `@dimforge/rapier3d-compat` library. Its primary responsibility is to abstract the complex physics simulation logic of Rapier 3D into a standardized interface that the rest of the engine can consume, allowing the game to utilize physics without directly depending on the underlying physics engine implementation.
+This component implements the `PhysicsBackend` interface, serving as a bridge between the application's physics abstraction layer and the external `@dimforge/rapier3d-compat` physics engine. Its primary responsibility is to manage the lifecycle and interaction with the Rapier physics simulation, allowing the game engine to utilize its rigid body dynamics, collision detection, and force application capabilities.
 
-This class acts as a service provider within the physics subsystem. It manages the lifecycle of the physics world, including initialization via the static `load` method, and exposes methods to create, manipulate, and query rigid bodies and colliders. It integrates with the broader architecture by providing the `PhysicsBackendWorld` implementation, which is used by higher-level systems to simulate time steps and handle physics interactions.
+It functions as a specialized service within the engine's physics subsystem. It encapsulates the complexities of the Rapier module, providing a standardized API (`PhysicsBackendWorld`) that other parts of the engine, such as the scene manager or game logic, can consume without needing direct knowledge of the underlying WebAssembly bindings.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
@@ -13,34 +13,34 @@ This class acts as a service provider within the physics subsystem. It manages t
 | `RapierBackend` | Class | Implements `PhysicsBackend`. Manages the Rapier module instance and provides factory methods for creating physics worlds. |
 | `RapierBackend.load` | Static Method | Asynchronously initializes the Rapier module (loading WebAssembly) and returns a configured `RapierBackend` instance. |
 | `RapierBackend.createWorld` | Method | Creates and returns a new `PhysicsBackendWorld` instance, initialized with the provided gravity vector. |
-| `RapierWorld` | Class | Implements `PhysicsBackendWorld`. Encapsulates the Rapier `World` and `EventQueue`, handling the simulation loop and object management. |
-| `RapierWorld.setGravity` | Method | Updates the gravitational acceleration applied to the physics world. |
-| `RapierWorld.step` | Method | Advances the physics simulation by the given time delta (`dt`). |
+| `RapierWorld` | Class | Implements `PhysicsBackendWorld`. Manages the state of a single physics simulation world, including bodies, colliders, and event queues. |
+| `RapierWorld.setGravity` | Method | Updates the gravitational acceleration applied to all bodies within the world. |
+| `RapierWorld.step` | Method | Advances the physics simulation by the specified time delta (`dt`), processing all internal physics updates. |
 | `RapierWorld.createBody` | Method | Creates a new rigid body in the world based on the provided `BackendBodyDesc`, returning its unique handle. |
 | `RapierWorld.removeBody` | Method | Removes a rigid body from the simulation using its handle. |
-| `RapierWorld.createCollider` | Method | Creates a new collider attached to an optional rigid body, based on `BackendColliderDesc`, returning its unique handle. |
+| `RapierWorld.createCollider` | Method | Creates a collider associated with an optional body, based on `BackendColliderDesc`, returning its unique handle. |
 | `RapierWorld.removeCollider` | Method | Removes a collider from the simulation using its handle. |
-| `RapierWorld.getBodyPose` | Method | Retrieves the current position and rotation (pose) of a specified rigid body. |
-| `RapierWorld.setBodyPose` | Method | Forces a rigid body to adopt a specific position and rotation. |
-| `RapierWorld.setKinematicTarget` | Method | Sets the target position and rotation for a kinematic rigid body for the next step. |
+| `RapierWorld.getBodyPose` | Method | Retrieves the current world pose (position and rotation) of a specified rigid body. |
+| `RapierWorld.setBodyPose` | Method | Sets the position and rotation of a rigid body, typically used for external control or kinematic updates. |
+| `RapierWorld.setKinematicTarget` | Method | Sets the target position and rotation for a body configured as kinematic. |
 | `RapierWorld.getLinearVelocity` | Method | Retrieves the linear velocity vector of a specified rigid body. |
 | `RapierWorld.setLinearVelocity` | Method | Sets the linear velocity vector of a specified rigid body. |
 | `RapierWorld.getAngularVelocity` | Method | Retrieves the angular velocity vector of a specified rigid body. |
 | `RapierWorld.setAngularVelocity` | Method | Sets the angular velocity vector of a specified rigid body. |
-| `RapierWorld.applyImpulse` | Method | Applies an impulse (force applied over a short time) to a body, optionally at a specific point. |
-| `RapierWorld.applyTorqueImpulse` | Method | Applies a torque impulse to a body. |
-| `RapierWorld.addForce` | Method | Applies a continuous force to a body. |
-| `RapierWorld.resetForces` | Method | Clears accumulated forces on a specified body. |
-| `RapierWorld.isSleeping` | Method | Checks if a rigid body is currently inactive (sleeping). |
-| `RapierWorld.wakeUp` | Method | Forces a sleeping rigid body to become active. |
+| `RapierWorld.applyImpulse` | Method | Applies an instantaneous impulse force to a body, optionally at a specific point. |
+| `RapierWorld.applyTorqueImpulse` | Method | Applies an instantaneous torque impulse to a body. |
+| `RapierWorld.addForce` | Method | Applies a continuous force to a body over the simulation step. |
+| `RapierWorld.resetForces` | Method | Clears accumulated forces and torques on a specified body. |
+| `RapierWorld.isSleeping` | Method | Checks if a body is currently in a sleeping state (inactive). |
+| `RapierWorld.wakeUp` | Method | Forces a sleeping body to become active in the simulation. |
 | `RapierWorld.raycast` | Method | Performs a raycast query against the physics world, returning hit information or null. |
-| `RapierWorld.drainEvents` | Method | Processes and consumes all pending collision and contact force events from the physics world. |
-| `RapierWorld.destroy` | Method | Cleans up all resources associated with the physics world and event queue. |
+| `RapierWorld.drainEvents` | Method | Processes and consumes all pending collision and contact force events from the simulation. |
+| `RapierWorld.destroy` | Method | Cleans up all internal Rapier resources associated with the world and event queue. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `RapierBackend` acts as a wrapper, delegating all heavy lifting to the imported `RapierModule`. `RapierWorld` manages the simulation state by calling `world.step(events)` to advance time. Body creation translates engine-specific `BackendBodyDesc` into Rapier's `RigidBodyDesc` using helper functions (`v`, `q`) to map coordinate systems. Collider creation involves a complex `switch` statement in `shapeDesc` to translate various geometric shapes (sphere, box, trimesh, heightfield) into the appropriate Rapier `ColliderDesc`.
-- **Side Effects:** The code interacts with external state by initializing and running the WebAssembly module provided by `@dimforge/rapier3d-compat`. It mutates the internal state of the `RapierModule.World` and `RapierModule.EventQueue` during simulation steps and event draining.
-- **Error Handling:** The `shapeDesc` method explicitly throws an `Error` if a `convexHull` shape is determined to be degenerate.
+- **Core Logic:** The `RapierBackend` acts as a factory, delegating world creation to `RapierWorld`. `RapierWorld` translates high-level `BackendBodyDesc` and `BackendColliderDesc` structures into the specific API calls required by the underlying `RapierModule`. It handles complex geometric shape conversions (e.g., converting `ColliderShape` types like 'sphere' or 'heightfield' into `RapierModule.ColliderDesc`). Physics simulation steps involve setting time steps and calling `world.step(events)`.
+- **Side Effects:** The component interacts heavily with external state managed by the imported `RapierModule`, which involves loading WebAssembly modules and performing state mutations on the simulated physics world (e.g., applying forces, changing poses).
+- **Error Handling:** The `shapeDesc` method explicitly throws an `Error` if a `convexHull` shape is deemed degenerate.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
@@ -48,4 +48,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** `gl-matrix`
-- **Internal:** [./physics-backend](/src/physics/physics-backend.ts)
+- **Internal:** [./physics-backend](/physics/physics-backend.md)

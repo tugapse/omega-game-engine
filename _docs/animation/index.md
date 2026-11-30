@@ -1,11 +1,11 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **index** | [animation/index.ts](/animation/index.ts) |
+| **animation/index.ts** | [animation/index.ts](/animation/index.ts) |
 
-This component serves as the primary public entry point for the animation subsystem within the application. Its core responsibility is to aggregate and re-export key functionalities related to animation, specifically exposing the `animation-clip` and `animator` modules to consumers.
+This component serves as the primary public entry point for the animation subsystem within the application. Its main responsibility is to aggregate and expose the core functionalities related to animation, specifically by re-exporting definitions from related modules.
 
-It functions as a facade or barrel file within the application architecture. By exporting from its constituent parts, it allows consumers to import the entire animation feature set from a single, unified location, simplifying dependency management across the codebase.
+It functions as a facade or barrel file, centralizing access to animation logic. By exporting from [animation-clip](/animation/animation-clip.md) and [animator](/animation/animator.md), it allows consumers to import the entire animation feature set from a single, cohesive point in the codebase.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.

@@ -1,0 +1,84 @@
+{
+  "component": {
+    "name": "terrain-shapes",
+    "source_path": "/terrain/terrain-shapes.ts",
+    "doc_path": "/terrain/terrain-shapes.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides specialized geometric shaping tools for terrain manipulation, extending beyond basic brushes. It implements functions for creating smooth terraces, applying predefined stamps (hill, crater, plateau, volcano), and laying down straight ramps between two points. These tools operate within the terrain grid space, modifying vertex heights based on defined profiles and brush characteristics."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-shapes.ts#around",
+      "label": "Function",
+      "name": "around",
+      "signature": "function around(grid: TerrainGrid, x: number, z: number, r: number): VertexRect & { s: number }"
+    },
+    {
+      "id": "/terrain/terrain-shapes.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "signature": "const smoothstep = (a: number, b: number, t: number) => { ... }"
+    },
+    {
+      "id": "/terrain/terrain-shapes.ts#terraceHeight",
+      "label": "Function",
+      "name": "terraceHeight",
+      "signature": "export function terraceHeight(h: number, step: number): number"
+    },
+    {
+      "id": "/terrain/terrain-shapes.ts#terrace",
+      "label": "Function",
+      "name": "terrace",
+      "signature": "export function terrace(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, dt: number, step: number): VertexRect | null"
+    },
+    {
+      "id": "/terrain/terrain-shapes.ts#StampShape",
+      "label": "Type",
+      "name": "StampShape",
+      "signature": "export type StampShape = 'hill' | 'crater' | 'plateau' | 'volcano'"
+    },
+    {
+      "id": "/terrain/terrain-shapes.ts#stampProfile",
+      "label": "Function",
+      "name": "stampProfile",
+      "signature": "export function stampProfile(shape: StampShape, t: number): number"
+    },
+    {
+      "id": "/terrain/terrain-shapes.ts#stamp",
+      "label": "Function",
+      "name": "stamp",
+      "signature": "export function stamp(grid: TerrainGrid, shape: StampShape, x: number, z: number, radius: number, height: number): VertexRect | null"
+    },
+    {
+      "id": "/terrain/terrain-shapes.ts#RampEnd",
+      "label": "Interface",
+      "name": "RampEnd",
+      "signature": "export interface RampEnd { x: number; z: number; h: number }"
+    },
+    {
+      "id": "/terrain/terrain-shapes.ts#ramp",
+      "label": "Function",
+      "name": "ramp",
+      "signature": "export function ramp(grid: TerrainGrid, a: RampEnd, b: RampEnd, width: number, hardness: number): VertexRect | null"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-shapes.ts",
+      "target": "/terrain/terrain-brush.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-shapes.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

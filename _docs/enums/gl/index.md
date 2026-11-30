@@ -1,11 +1,11 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **index** | [enums/gl/index.ts](/enums/gl/index.ts) |
+| **Index** | [enums/gl/index.ts](/enums/gl/index.ts) |
 
-This component serves as a central barrel file for the OpenGL enumeration definitions within the engine. Its primary responsibility is to aggregate and re-export various specific enumeration types related to graphics rendering, such as blending modes, face winding, and depth functions. By consolidating these exports, it provides a single, unified entry point for consuming modules to access all necessary GL-related constants.
+This component acts as a central barrel file for grouping and exporting various enumeration types related to OpenGL (GL) functionality within the engine. Its primary responsibility is to consolidate exports from several specific enum definition files, providing a single, convenient entry point for consumers.
 
-Architecturally, this file functions as a namespace aggregator within the engine's graphics subsystem. It exposes the definitions found in sibling files like [blend.enum](/enums/gl/blend.enum.md), [clear-mask.enum](/enums/gl/clear-mask.enum.md), and [cull-face.enum](/enums/gl/cull-face.enum.md) to the rest of the application, ensuring consistent access patterns across the rendering pipeline.
+It serves as a high-level aggregation point within the engine's core data model layer. By exporting all related GL enums from one location, it simplifies client code dependencies, allowing users to import all necessary GL constants from a single namespace, such as [Blend Enum](/enums/gl/blend.enum.md) or [Cull Face Enum](/enums/gl/cull-face.enum.md).
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
@@ -18,4 +18,4 @@ No environment variables or external configurations required.
 
 **Module Dependencies:**
 - **Standard/External:** None
-- **Internal:** [blend.enum](/enums/gl/blend.enum.md), [clear-mask.enum](/enums/gl/clear-mask.enum.md), [cull-face.enum](/enums/gl/cull-face.enum.md), [deph-function.enum](/enums/gl/deph-function.enum.md), [face-winding.enum](/enums/gl/face-winding.enum.md)
+- **Internal:** [Blend Enum](/enums/gl/blend.enum.md), [Clear Mask Enum](/enums/gl/clear-mask.enum.md), [Cull Face Enum](/enums/gl/cull-face.enum.md), [Deph Function Enum](/enums/gl/deph-function.enum.md), [Face Winding Enum](/enums/gl/face-winding.enum.md)

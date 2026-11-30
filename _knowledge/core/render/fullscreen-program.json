@@ -6,67 +6,111 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "FullscreenProgram is a rendering utility class designed to manage a specialized WebGL program for full-screen rendering passes. It encapsulates the setup for drawing a full-screen triangle, which is essential for post-processing effects like tone mapping or texture copying. The class handles the lifecycle of GPU resources, including compiling shaders and managing the Vertex Array Object (VAO) for efficient screen-space operations."
+    "semantic_summary": "FullscreenProgram manages the lifecycle and execution of a full-screen rendering pipeline, typically used for post-processing effects like tone mapping or copying. It encapsulates a WebGLProgram constructed from embedded vertex and fragment shaders. The class provides methods to activate the program, retrieve uniform locations, bind textures to specific texture units, and execute the draw call using a full-screen triangle geometry.",
+    "domain_responsibilities": "Graphics Rendering, Shader Management, WebGL Context Interaction"
   },
   "graph_nodes": [
     {
       "id": "/core/render/fullscreen-program.ts#FullscreenProgram",
       "label": "Class",
       "name": "FullscreenProgram",
-      "signature": ""
+      "signature": "constructor(gl: WebGL2RenderingContext, fragUri: string)"
     },
     {
-      "id": "/core/render/fullscreen-program.ts#FullscreenProgram.use",
+      "id": "/core/render/fullscreen-program.ts#FullscreenProgram.link",
+      "label": "Method",
+      "name": "link",
+      "signature": "static link(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram"
+    },
+    {
+      "id": "/core/render/fullscreen-program.ts#use",
       "label": "Method",
       "name": "use",
       "signature": "use(): void"
     },
     {
-      "id": "/core/render/fullscreen-program.ts#FullscreenProgram.uniform",
+      "id": "/core/render/fullscreen-program.ts#uniform",
       "label": "Method",
       "name": "uniform",
       "signature": "uniform(name: string): WebGLUniformLocation | null"
     },
     {
-      "id": "/core/render/fullscreen-program.ts#FullscreenProgram.bindTexture",
+      "id": "/core/render/fullscreen-program.ts#bindTexture",
       "label": "Method",
       "name": "bindTexture",
       "signature": "bindTexture(name: string, texture: WebGLTexture | null, unit: number): void"
     },
     {
-      "id": "/core/render/fullscreen-program.ts#FullscreenProgram.draw",
+      "id": "/core/render/fullscreen-program.ts#draw",
       "label": "Method",
       "name": "draw",
       "signature": "draw(): void"
     },
     {
-      "id": "/core/render/fullscreen-program.ts#FullscreenProgram.dispose",
+      "id": "/core/render/fullscreen-program.ts#dispose",
       "label": "Method",
       "name": "dispose",
       "signature": "dispose(): void"
     },
     {
-      "id": "/core/render/fullscreen-program.ts#FullscreenProgram.link",
-      "label": "Function",
-      "name": "link",
-      "signature": "private static link(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram"
+      "id": "/core/render/fullscreen-program.ts#program",
+      "label": "Variable",
+      "name": "program",
+      "signature": "readonly program: WebGLProgram"
+    },
+    {
+      "id": "/core/render/fullscreen-program.ts#vao",
+      "label": "Variable",
+      "name": "vao",
+      "signature": "private readonly vao: WebGLVertexArrayObject"
+    },
+    {
+      "id": "/core/render/fullscreen-program.ts#locations",
+      "label": "Variable",
+      "name": "locations",
+      "signature": "private readonly locations = new Map<string, WebGLUniformLocation | null>()"
+    },
+    {
+      "id": "/core/render/fullscreen-program.ts#gl",
+      "label": "Variable",
+      "name": "gl",
+      "signature": "private readonly gl: WebGL2RenderingContext"
+    },
+    {
+      "id": "/core/render/fullscreen-program.ts#vertexSource",
+      "label": "Variable",
+      "name": "vertexSource",
+      "signature": "const vertexSource = EMBEDDED_SHADERS[ShaderSources.vertex.fullscreen]"
+    },
+    {
+      "id": "/core/render/fullscreen-program.ts#fragmentSource",
+      "label": "Variable",
+      "name": "fragmentSource",
+      "signature": "const fragmentSource = EMBEDDED_SHADERS[fragUri]"
     }
   ],
   "graph_edges": [
     {
       "source": "/core/render/fullscreen-program.ts",
-      "target": "/core/shaders/embedded-shaders.md",
+      "target": "/core/render/fullscreen-program.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/fullscreen-program.ts",
-      "target": "/core/shaders/shader-sources.md",
+      "target": "/core/render/fullscreen-program.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLProgram",
+      "WebGLVertexArrayObject",
+      "WebGLTexture",
+      "Map",
+      "Error"
+    ],
     "has_side_effects": true
   }
 }

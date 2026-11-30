@@ -6,49 +6,48 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Light class serves as the foundational model for light sources within the rendering engine, inheriting from SceneEntity. It encapsulates physical properties such as color, intensity, and shadow casting behavior. It utilizes Color and Transform types to define spatial and visual characteristics. The class provides a static factory method, instanciate, for controlled object creation, initializing defaults like ambient color.",
-    "semantic_summary_2": "This component defines the Light entity, which is a core data model for the scene graph. It manages properties like castShadows, shadowDepthBias, and shadowStrength. It relies on internal engine types like Color and Transform to maintain state."
+    "semantic_summary": "Light is the base class for all light entities within the engine, inheriting from SceneEntity. It defines core light properties such as color, intensity, and shadow casting behavior. Key attributes include shadowDepthBias and shadowNormalBias, which control rendering accuracy for shadows. It provides static factory methods for instantiation, ensuring consistent entity creation."
   },
   "graph_nodes": [
     {
       "id": "/entities/lights/light.ts#Light",
       "label": "Class",
       "name": "Light",
-      "signature": "class Light extends SceneEntity"
+      "signature": ""
     },
     {
       "id": "/entities/lights/light.ts#entityType",
-      "label": "Property",
+      "label": "Variable",
       "name": "entityType",
       "signature": "public override entityType: EntityType = EntityType.LIGHT_AMBIENT;"
     },
     {
       "id": "/entities/lights/light.ts#color",
-      "label": "Property",
+      "label": "Variable",
       "name": "color",
       "signature": "public color: Color;"
     },
     {
       "id": "/entities/lights/light.ts#castShadows",
-      "label": "Property",
+      "label": "Variable",
       "name": "castShadows",
       "signature": "public castShadows = false;"
     },
     {
       "id": "/entities/lights/light.ts#shadowDepthBias",
-      "label": "Property",
+      "label": "Variable",
       "name": "shadowDepthBias",
       "signature": "public shadowDepthBias = 0.5;"
     },
     {
       "id": "/entities/lights/light.ts#shadowNormalBias",
-      "label": "Property",
+      "label": "Variable",
       "name": "shadowNormalBias",
       "signature": "public shadowNormalBias = 1;"
     },
     {
       "id": "/entities/lights/light.ts#shadowStrength",
-      "label": "Property",
+      "label": "Variable",
       "name": "shadowStrength",
       "signature": "public shadowStrength = 0.75;"
     },
@@ -83,8 +82,8 @@
     },
     {
       "source": "/entities/lights/light.ts",
-      "target": "/entities/entity.ts",
-      "relation": "imports"
+      "target": "/entities/light.ts#SceneEntity",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

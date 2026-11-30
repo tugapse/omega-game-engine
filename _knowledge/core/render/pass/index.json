@@ -6,18 +6,25 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a barrel file for the rendering pass subsystem, providing a unified facade for accessing various rendering pass implementations. It aggregates and exports specific pass logic from sibling modules, simplifying dependency resolution for higher-level rendering controllers. Its primary role is to serve as a centralized entry point within the rendering pipeline architecture."
+    "semantic_summary": "This module serves as the primary entry point and aggregation point for rendering pass definitions within the core rendering system. It acts as an index file, exporting functionality from specific, specialized rendering pass implementations. Its role is to consolidate and expose the necessary rendering pass components, such as geometry and shadow atlas passes, to other parts of the application architecture."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/core/render/pass/index.ts#index",
+      "label": "Module",
+      "name": "index",
+      "signature": "export *"
+    }
+  ],
   "graph_edges": [
     {
       "source": "/core/render/pass/index.ts",
-      "target": "/core/render/pass/shadow-atlas-pass.md",
+      "target": "/core/render/pass/shadow-atlas-pass.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/index.ts",
-      "target": "/core/render/pass/geometry.md",
+      "target": "/core/render/pass/geometry.ts",
       "relation": "imports"
     }
   ],

@@ -6,60 +6,130 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as the primary barrel export for the entire rendering subsystem. It aggregates and exposes all necessary components, interfaces, and definitions related to the rendering pipeline in a single, centralized entry point. It acts as a high-level facade, allowing client code to uniformly access core rendering features like render pipelines, passes, and frame data structures."
+    "semantic_summary": "This module acts as a central export hub for the rendering subsystem of the engine. It aggregates and exposes core components related to the rendering pipeline, such as the render pipeline definition, individual render passes, render targets, and specialized rendering features like instancing and shadow handling. Its primary role is to provide a unified entry point for accessing all rendering-related functionalities within the codebase."
   },
   "graph_nodes": [
     {
-      "id": "/core/render/index.ts#index",
+      "id": "/core/render/index.ts#render-pipeline",
       "label": "Module",
-      "name": "index",
+      "name": "render-pipeline",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#render-pass.interface",
+      "label": "Module",
+      "name": "render-pass.interface",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#pass",
+      "label": "Module",
+      "name": "pass",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#render-target",
+      "label": "Module",
+      "name": "render-target",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#fullscreen-program",
+      "label": "Module",
+      "name": "fullscreen-program",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#frame-data",
+      "label": "Module",
+      "name": "frame-data",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#post-effect",
+      "label": "Module",
+      "name": "post-effect",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#lights-ubo",
+      "label": "Module",
+      "name": "lights-ubo",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#shadows",
+      "label": "Module",
+      "name": "shadows",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#instancing",
+      "label": "Module",
+      "name": "instancing",
+      "signature": ""
+    },
+    {
+      "id": "/core/render/index.ts#engine-quality",
+      "label": "Module",
+      "name": "engine-quality",
       "signature": ""
     }
   ],
   "graph_edges": [
     {
       "source": "/core/render/index.ts",
-      "target": "/core/render/render-pipeline.ts",
+      "target": "/core/render/engine-quality",
       "relation": "imports"
     },
     {
       "source": "/core/render/index.ts",
-      "target": "/core/render/render-pass.interface.ts",
+      "target": "/core/render/render-pipeline",
       "relation": "imports"
     },
     {
       "source": "/core/render/index.ts",
-      "target": "/core/render/pass.ts",
+      "target": "/core/render/render-pass.interface",
       "relation": "imports"
     },
     {
       "source": "/core/render/index.ts",
-      "target": "/core/render/render-target.ts",
+      "target": "/core/render/pass",
       "relation": "imports"
     },
     {
       "source": "/core/render/index.ts",
-      "target": "/core/render/fullscreen-program.ts",
+      "target": "/core/render/render-target",
       "relation": "imports"
     },
     {
       "source": "/core/render/index.ts",
-      "target": "/core/render/frame-data.ts",
+      "target": "/core/render/fullscreen-program",
       "relation": "imports"
     },
     {
       "source": "/core/render/index.ts",
-      "target": "/core/render/post-effect.ts",
+      "target": "/core/render/frame-data",
       "relation": "imports"
     },
     {
       "source": "/core/render/index.ts",
-      "target": "/core/render/lights-ubo.ts",
+    "target": "/core/render/post-effect",
       "relation": "imports"
     },
     {
       "source": "/core/render/index.ts",
-      "target": "/core/render/shadows.ts",
+      "target": "/core/render/lights-ubo",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/index.ts",
+      "target": "/core/render/shadows",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/index.ts",
+      "target": "/core/render/instancing",
       "relation": "imports"
     }
   ],

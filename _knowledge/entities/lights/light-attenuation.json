@@ -6,14 +6,14 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "LightAttenuation models the physical decay of light intensity based on distance from a source. It encapsulates three distinct attenuation factors: constant, linear, and quadratic. This class implements JsonSerializable, allowing its state to be reliably persisted and retrieved from structured data formats. Its primary role is to serve as a core, serializable data model within the entity system."
+    "semantic_summary": "LightAttenuation defines the mathematical properties governing how light intensity decreases as distance increases. It encapsulates three attenuation factors: constant, linear, and quadratic. This class inherits from JsonSerializable, enabling automatic serialization and deserialization of its physical parameters for persistence and network transfer."
   },
   "graph_nodes": [
     {
       "id": "/entities/lights/light-attenuation.ts#LightAttenuation",
       "label": "Class",
       "name": "LightAttenuation",
-      "signature": "class LightAttenuation extends JsonSerializable"
+      "signature": ""
     },
     {
       "id": "/entities/lights/light-attenuation.ts#constant",
@@ -49,12 +49,12 @@
   "graph_edges": [
     {
       "source": "/entities/lights/light-attenuation.ts",
-      "target": "/core/core.md",
+      "target": "/core#JsonSerializable",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/light-attenuation.ts",
-      "target": "/interfaces/interfaces.md",
+      "target": "/interfaces#JsonSerializedData",
       "relation": "imports"
     }
   ],

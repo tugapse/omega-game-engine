@@ -3,17 +3,17 @@
     "name": "SunBehaviour",
     "source_path": "/behaviours/sun-behaviour.ts",
     "doc_path": "/behaviours/sun-behaviour.json",
-    "type": "controller"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SunBehaviour is a core controller responsible for simulating celestial mechanics, managing the dynamic day/night cycle within the scene. It controls the position and color of the primary directional light (sun) and optionally a secondary moon light based on internal time progression. It interfaces heavily with SkyboxRenderer to update ambient properties like clear color and fog, ensuring visual consistency across the scene's lighting and skybox elements."
+    "semantic_summary": "SunBehaviour controls the dynamic simulation of the sun's position, color, and the overall day/night cycle within a 3D scene. It manages time progression, interpolates light and sky colors across various phases (sunrise, noon, sunset), and controls the appearance of celestial bodies like the moon and stars. The component interacts heavily with scene lighting, skybox rendering, and shadow calculations to create a realistic temporal environment."
   },
   "graph_nodes": [
     {
       "id": "/behaviours/sun-behaviour.ts#SunBehaviour",
       "label": "Class",
       "name": "SunBehaviour",
-      "signature": "export class SunBehaviour extends EntityBehaviour"
+      "signature": "class SunBehaviour extends EntityBehaviour"
     },
     {
       "id": "/behaviours/sun-behaviour.ts#smoothstep",
@@ -163,58 +163,58 @@
   "graph_edges": [
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/behaviours/entity-behaviour.md",
-      "relation": "depends_on"
+      "target": "/behaviours/entity-behaviour.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/behaviours/renderer/skybox-renderer.md",
-      "relation": "depends_on"
+      "target": "/behaviours/renderer/skybox-renderer.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/entities/lights/directional-light.md",
-      "relation": "depends_on"
+      "target": "/entities/lights/directional-light.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/core/range.md",
-      "relation": "depends_on"
+      "target": "/core/range.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/core/color.md",
-      "relation": "depends_on"
+      "target": "/core/color.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/entities/entity.md",
-      "relation": "depends_on"
+      "target": "/entities/entity.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/enums/entity-type.enum.md",
-      "relation": "depends_on"
+      "target": "/enums/entity-type.enum.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/core/vector.md",
-      "relation": "depends_on"
+      "target": "/core/vector.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/shaders/skybox-shader.md",
-      "relation": "depends_on"
+      "target": "/shaders/skybox-shader.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/entities/lights/light.md",
-      "relation": "depends_on"
+      "target": "/entities/lights/light.ts",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/interfaces/json-serialized-data.md",
-      "relation": "depends_on"
+      "target": "/interfaces/json-serialized-data.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {

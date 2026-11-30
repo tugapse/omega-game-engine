@@ -3,10 +3,10 @@
     "name": "model-instantiator",
     "source_path": "/model/model-instantiator.ts",
     "doc_path": "/model/model-instantiator.json",
-    "type": "service"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This service component, instantiateModel, is the core asset pipeline bridge responsible for transforming raw model data (ModelData) from a URI into a dynamic, runnable scene graph. It constructs the hierarchy of SceneEntity objects, correctly setting transforms and attaching appropriate rendering or animation behaviors based on the model's structure. It manages the complex process of material creation, texture resolution, and entity population into a target Scene object."
+    "semantic_summary": "This module is responsible for instantiating a 3D model from a URI into a scene graph structure. It processes model data, creating a root entity and a hierarchy of nodes representing the model's structure. It handles the creation of appropriate renderers, distinguishing between standard and skinned mesh rendering, and manages the setup of materials, including texture resolution via custom callbacks. It also integrates animation capabilities if clips are present in the model data."
   },
   "graph_nodes": [
     {
@@ -29,11 +29,6 @@
     }
   ],
   "graph_edges": [
-    {
-      "source": "/model/model-instantiator.ts",
-      "target": "/src/model/model-instantiator.ts",
-      "relation": "imports"
-    },
     {
       "source": "/model/model-instantiator.ts",
       "target": "/src/animation/animator.ts",

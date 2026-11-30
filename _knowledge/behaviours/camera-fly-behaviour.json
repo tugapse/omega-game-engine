@@ -3,10 +3,10 @@
     "name": "CameraFlyBehaviour",
     "source_path": "/behaviours/camera-fly-behaviour.ts",
     "doc_path": "/behaviours/camera-fly-behaviour.json",
-    "type": "controller"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "CameraFlyBehaviour implements a free-look camera controller, managing continuous 3D navigation via keyboard translation and mouse rotation. It extends EntityBehaviour, translating raw input signals from Keybord and Mouse into changes in the entity's Transform. The logic incorporates physics-like movement with acceleration, dampening, and boost mechanics, while rotation is smoothed using spherical linear interpolation (slerp). It handles both standard and orthographic camera modes, modifying projection parameters accordingly."
+    "semantic_summary": "CameraFlyBehaviour implements a free-look camera controller, enabling FPS-style movement and rotation within a 3D scene. It manages movement velocities (forward, strafe, up/down) based on keyboard input, incorporating acceleration and dampening for smooth control. Rotation is handled via mouse input, utilizing quaternion interpolation for smooth dampening, and the behaviour supports both perspective and orthographic camera modes."
   },
   "graph_nodes": [
     {
@@ -109,32 +109,27 @@
   "graph_edges": [
     {
       "source": "/behaviours/camera-fly-behaviour.ts",
-      "target": "/src/behaviours/entity-behaviour.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/behaviours/camera-fly-behaviour.ts",
-      "target": "/src/core/input.ts",
+      "target": "/core/input.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/camera-fly-behaviour.ts",
-      "target": "/src/interfaces/json-serialized-data.ts",
+      "target": "/behaviours/entity-behaviour.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/camera-fly-behaviour.ts",
-      "target": "/src/core/transform.ts",
+      "target": "/interfaces/json-serialized-data.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/camera-fly-behaviour.ts",
-      "target": "/src/entities/camera.ts",
+      "target": "/core/transform.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/camera-fly-behaviour.ts",
-      "target": "/src/entities/camera.ts",
+      "target": "/entities/camera.ts",
       "relation": "imports"
     }
   ],

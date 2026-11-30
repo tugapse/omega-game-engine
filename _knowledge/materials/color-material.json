@@ -6,24 +6,24 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "ColorMaterial is a concrete model representing a rendering material defined solely by a Color object. It inherits from JsonSerializable, enforcing serialization capabilities for persistence. The class provides static instantiation and implements methods to convert its state, including the color's serialized form, to and from JsonSerializedData objects."
+    "semantic_summary": "ColorMaterial is a concrete implementation of JsonSerializable designed to represent a simple material defined solely by a single Color property. It manages the serialization and deserialization of its state, ensuring that the internal Color object is correctly converted to and from a JSON representation. The class provides static factory methods and overrides standard serialization methods to maintain data integrity across persistence boundaries."
   },
   "graph_nodes": [
     {
       "id": "/materials/color-material.ts#ColorMaterial",
       "label": "Class",
       "name": "ColorMaterial",
-      "signature": "class ColorMaterial extends JsonSerializable"
+      "signature": ""
     },
     {
       "id": "/materials/color-material.ts#type",
-      "label": "Getter",
+      "label": "Property",
       "name": "type",
       "signature": "get type(): string"
     },
     {
       "id": "/materials/color-material.ts#instanciate",
-      "label": "Function",
+      "label": "Method",
       "name": "instanciate",
       "signature": "static instanciate(): ColorMaterial"
     },
@@ -37,7 +37,7 @@
       "id": "/materials/color-material.ts#toJsonObject",
       "label": "Method",
       "name": "toJsonObject",
-      "signature": "public override toJsonObject(): JsonSerializedData"
+      "signature": "override toJsonObject(): JsonSerializedData"
     },
     {
       "id": "/materials/color-material.ts#fromJson",
@@ -49,17 +49,17 @@
   "graph_edges": [
     {
       "source": "/materials/color-material.ts",
-      "target": "/core/color.md",
+      "target": "/core/color.ts",
       "relation": "imports"
     },
     {
       "source": "/materials/color-material.ts",
-      "target": "/core/json-serializable.md",
+      "target": "/core/json-serializable.ts",
       "relation": "imports"
     },
     {
       "source": "/materials/color-material.ts",
-      "target": "/interfaces/json-serialized-data.md",
+      "target": "/interfaces/json-serialized-data.ts",
       "relation": "imports"
     }
   ],

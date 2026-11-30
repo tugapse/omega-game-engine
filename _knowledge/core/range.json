@@ -6,38 +6,20 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The NumberRange class encapsulates a numeric value constrained by defined minimum and maximum bounds. It enforces boundary integrity by automatically clamping any assigned value between its min and max limits. It inherits from JsonSerializable, enabling reliable serialization and deserialization to/from JSON structures. The setters for min and max implement interdependent checks to maintain consistent range definitions."
+    "semantic_summary": "NumberRange is a class that encapsulates a numeric value constrained by defined minimum and maximum bounds. It inherits from JsonSerializable, providing serialization and deserialization capabilities for state persistence. The class enforces boundary integrity through setter logic, automatically clamping the value when min or max bounds are adjusted. It manages the value, min, max, and step properties, ensuring that modifications respect the defined range constraints."
   },
   "graph_nodes": [
     {
       "id": "/core/range.ts#NumberRange",
       "label": "Class",
       "name": "NumberRange",
-      "signature": "constructor(protected _value: number, protected _min = 0, protected _max = 0, protected _step = 0)"
+      "signature": ""
     },
     {
-      "id": "/core/range.ts#value",
-      "label": "Getter/Setter",
-      "name": "value",
-      "signature": "get value(): number; set value(value: number)"
-    },
-    {
-      "id": "/core/range.ts#min",
-      "label": "Getter/Setter",
-      "name": "min",
-      "signature": "get min(): number; set min(min: number)"
-    },
-    {
-      "id": "/core/range.ts#max",
-      "label": "Getter/Setter",
-      "name": "max",
-      "signature": "get max(): number; set max(max: number)"
-    },
-    {
-      "id": "/core/range.ts#step",
-      "label": "Getter/Setter",
-      "name": "step",
-      "signature": "get step(): number; set step(step: number)"
+      "id": "/core/range.ts#constructor",
+      "label": "Method",
+      "name": "constructor",
+      "signature": "constructor(_value: number, _min: number = 0, _max: number = 0, _step: number = 0)"
     },
     {
       "id": "/core/range.ts#toJsonObject",
@@ -50,12 +32,60 @@
       "label": "Method",
       "name": "fromJson",
       "signature": "override fromJson(jsonObject: any): void"
+    },
+    {
+      "id": "/core/range.ts#value",
+      "label": "Property",
+      "name": "value",
+      "signature": "get value(): number"
+    },
+    {
+      "id": "/core/range.ts#value",
+      "label": "Property",
+      "name": "value",
+      "signature": "set value(value: number)"
+    },
+    {
+      "id": "/core/range.ts#min",
+      "label": "Property",
+      "name": "min",
+      "signature": "get min(): number"
+    },
+    {
+      "id": "/core/range.ts#min",
+      "label": "Property",
+      "name": "min",
+      "signature": "set min(min: number)"
+    },
+    {
+      "id": "/core/range.ts#max",
+      "label": "Property",
+      "name": "max",
+      "signature": "get max(): number"
+    },
+    {
+      "id": "/core/range.ts#max",
+      "label": "Property",
+      "name": "max",
+      "signature": "set max(max: number)"
+    },
+    {
+      "id": "/core/range.ts#step",
+      "label": "Property",
+      "name": "step",
+      "signature": "get step(): number"
+    },
+    {
+      "id": "/core/range.ts#step",
+      "label": "Property",
+      "name": "step",
+      "signature": "set step(step: number)"
     }
   ],
   "graph_edges": [
     {
       "source": "/core/range.ts",
-      "target": "/core/json-serializable.md",
+      "target": "/core/json-serializable.ts",
       "relation": "imports"
     }
   ],

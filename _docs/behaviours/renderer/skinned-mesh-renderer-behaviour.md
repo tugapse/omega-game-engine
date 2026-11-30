@@ -1,45 +1,30 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| SkinnedMeshRendererBehaviour | [src/behaviours/renderer/skinned-mesh-renderer-behaviour.ts](/src/behaviours/renderer/skinned-mesh-renderer-behaviour.ts) |
+| SkinnedMeshRendererBehaviour | [behaviours/renderer/skinned-mesh-renderer-behaviour.ts](/behaviours/renderer/skinned-mesh-renderer-behaviour.ts) |
 
-This component is responsible for rendering 3D meshes that are deformed by a skeletal structure, utilizing linear blend skinning performed on the GPU. It manages the loading of mesh data from a model URI and associated skin data (which contains bone information and bind poses) from a separate URI. Its primary function is to prepare and render the mesh geometry while dynamically updating the joint transformation data necessary for the skinning shader.
+This component is responsible for rendering 3D meshes that are deformed by a skeletal structure, utilizing linear blend skinning performed on the GPU. It manages the loading of mesh data and associated skinning information (bones and bind poses) from model files, ensuring the geometry is correctly prepared for deformation.
 
-Architecturally, `SkinnedMeshRendererBehaviour` extends [MeshRendererBehaviour](/src/behaviours/renderer/mesh-renderer-behaviour.ts) and acts as a specialized renderer. It integrates model data via [ModelData](/src/core/model/model-data.ts) and utilizes bone entities from the scene hierarchy to calculate the necessary joint matrices, which are then uploaded to a GPU texture for consumption by the rendering pipeline.
+It functions as a specialized renderer behaviour, inheriting from [MeshRendererBehaviour](/behaviours/renderer/mesh-renderer-behaviour.ts). It integrates deeply into the rendering pipeline by managing the joint transformation data—which is written to a texture—before the geometry pass, allowing the shaders to apply the necessary bone transformations during rendering.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| SkinnedMeshRendererBehaviour | Class | Draws a mesh deformed by a skeleton. Manages loading mesh and skin data, and updating joint matrices for GPU rendering. |
-| meshUri | Property | The model part URI identifying the mesh geometry. |
-| skinUri | Property | The model part URI identifying the skin data (bones and bind pose). |
-| boneIds | Property | An array of UUIDs referencing the bone entities in joint order. |
-| jointTexture | Getter | Returns the WebGLTexture containing the current frame's joint matrices, or null if not loaded. |
-| serializesMesh | Getter | Returns `false`, indicating the mesh data is loaded from the model file, not serialized within the scene. |
+| SkinnedMeshRendererBehaviour | Class | Draws a mesh deformed by a skeleton. Manages loading mesh and skin data, and updates the joint texture each frame. |
+| jointTexture | Getter | Returns the WebGLTexture containing the current joint matrices, or null if not loaded. |
+| serializesMesh | Getter | Returns `false`, indicating that the mesh data is sourced from the model file and not stored directly in the scene. |
 | whenLoaded | Method | Returns a Promise that resolves when the mesh and skin data have been successfully loaded. |
-| deformationVersion | Getter | Returns the current version number of the deformation data, used for rendering synchronization. |
-| toJsonObject | Method | Serializes the behaviour's state, including URIs and bone IDs, into a `JsonSerializedData` object. |
-| fromJson | Method | Deserializes the behaviour's state from a `JsonSerializedData` object. |
+| deformationVersion | Getter | Returns the current version number of the deformation state, used for rendering synchronization. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component loads mesh and skin data asynchronously. It calculates the `jointReach` based on vertex weights and bind poses. In `beforeRender`, it resolves the actual bone transforms from the scene hierarchy, calculates the required joint matrices ($\text{inverse}(\text{meshWorld}) \times \text{boneWorld} \times \text{inverseBind}$), and updates the `jointData` buffer, which is then uploaded to the `_jointTexture` using `texSubImage2D` if the pose has changed. The `worldBounds` method calculates the bounding sphere by considering the translation of each bone plus its calculated reach, scaled by the parent's model matrix.
-- **Side Effects:** Interacts heavily with the WebGL context (`_gl`) to create, bind, and update `WebGLTexture`s. It reads data from the `Resources` system to load model assets. It mutates the internal state (`loaded`, `_deformationVersion`, `jointData`).
-- **Error Handling:** Catches errors during the loading process (`load()`) and logs them to the console via `console.error`. It throws errors if `meshUri` or `skinUri` do not conform to the expected model part URI structure.
+- **Core Logic:** The component loads mesh and skin data asynchronously. It calculates `jointReach` based on vertex weights and bone positions. In `beforeRender`, it resolves the current bone transforms, computes the required joint matrices ($\text{inverse}(\text{meshWorld}) \times \text{boneWorld} \times \text{inverseBind}$), and updates the `jointData` buffer, which is then uploaded to the `_jointTexture` via `texSubImage2D`. The `worldBounds` method calculates the bounding sphere based on the maximum reach of the bones scaled by the parent's model matrix.
+- **Side Effects:** Mutates external state by interacting directly with the WebGL2RenderingContext (`this._gl`) to create, bind, and update textures (`_jointTexture`). It also reads data from the global `Resources` system.
+- **Error Handling:** Catches loading errors during initialization, logging them to the console via `console.error`. It throws errors if `meshUri` or `skinUri` do not conform to the expected model part URI structure.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `gl-matrix` (for `mat4`, `vec3`).
-- **Internal:**
-    - [../../core/render/culling/maxScale](/src/core/render/culling/maxScale.ts)
-    - [../../core/render/culling/Sphere](/src/core/render/culling/Sphere.ts)
-    - [../../core/transform/Transform](/src/core/transform/Transform.ts)
-    - [../../core/resources/resources/Resources](/src/core/resources/resources.ts)
-    - [../../core/model/model-data/ModelData](/src/core/model/model-data.ts)
-    - [../../core/model/model-data/SkinnedMeshData](/src/core/model/model-data.ts)
-    - [../../enums/shader-uniforms.enum/ShaderUniformsEnum](/src/enums/shader-uniforms.enum.ts)
-    - [../../interfaces/json-serialized-data/JsonSerializedData](/src/interfaces/json-serialized-data.ts)
-    - [../../core/render/pass/shadow-atlas-pass/ShadowAtlasPass](/src/core/render/pass/shadow-atlas-pass/ShadowAtlasPass.ts)
-    - [./mesh-renderer-behaviour/MeshRendererBehaviour](/src/behaviours/renderer/mesh-renderer-behaviour.ts)
+- **Standard/External:** `gl-matrix` (mat4, vec3)
+- **Internal:** [culling/maxScale](/core/render/culling.md), [culling/Sphere](/core/render/culling.md), [transform/Transform](/core/transform.md), [resources/Resources](/core/resources/resources.md), [model/ModelData](/core/model/model-data.md), [model/SkinnedMeshData](/core/model/model-data.md), [enums/ShaderUniformsEnum](/enums/shader-uniforms.enum.md), [interfaces/JsonSerializedData](/interfaces/json-serialized-data.md), [core/render/pass/shadow-atlas-pass/ShadowAtlasPass](/core/render/pass/shadow-atlas-pass.md), [behaviours/renderer/mesh-renderer-behaviour/MeshRendererBehaviour](/behaviours/renderer/mesh-renderer-behaviour.ts)

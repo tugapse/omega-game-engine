@@ -1,0 +1,141 @@
+{
+  "component": {
+    "name": "terrain-biomes",
+    "source_path": "/terrain/terrain-biomes.ts",
+    "doc_path": "/terrain/terrain-biomes.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the structure and logic for terrain biomes, managing how different environmental zones are determined based on height noise. It provides interfaces for biome definitions (TerrainBiome, BiomeOptions) and functions to calculate biome weights from base height values, incorporating both noise-derived and chunk-specific overrides. It is central to terrain generation, translating height data into ecological rules for placement and density."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-biomes.ts#MAX_BIOMES",
+      "label": "Variable",
+      "name": "MAX_BIOMES",
+      "signature": "4"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#BIOME_MAP_SIZE",
+      "label": "Variable",
+      "name": "BIOME_MAP_SIZE",
+      "signature": "17"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#TerrainBiome",
+      "label": "Interface",
+      "name": "TerrainBiome",
+      "signature": "name: string; upTo: number; layers?: number[]; trees: number; grass: number; color?: [number, number, number];"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#BiomeOptions",
+      "label": "Interface",
+      "name": "BiomeOptions",
+      "signature": "scale: number; height: number; offset: number; blend: number; spread: number; biomes: TerrainBiome[];"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#makeBiome",
+      "label": "Function",
+      "name": "makeBiome",
+      "signature": "makeBiome(name: string, upTo: number, rules: Partial<TerrainBiome> = {}): TerrainBiome"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#defaultBiomes",
+      "label": "Function",
+      "name": "defaultBiomes",
+      "signature": "defaultBiomes(): BiomeOptions"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "signature": "smoothstep(a: number, b: number, x: number): number"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#softNoise",
+      "label": "Function",
+      "name": "softNoise",
+      "signature": "softNoise(noise: Noise2D, x: number, z: number, size: number, shift = 0): number"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#baseValue",
+      "label": "Function",
+      "name": "baseValue",
+      "signature": "baseValue(noise: Noise2D, x: number, z: number, scale: number): number"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#biomeWeightsFromBase",
+      "label": "Function",
+      "name": "biomeWeightsFromBase",
+      "signature": "biomeWeightsFromBase(o: BiomeOptions, base: number, out: Float32Array = new Float32Array(MAX_BIOMES)): Float32Array"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#BiomeOverride",
+      "label": "Interface",
+      "name": "BiomeOverride",
+      "signature": "x0: number; z0: number; x1: number; z1: number; biome: number"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#applyBiomeOverrides",
+      "label": "Function",
+      "name": "applyBiomeOverrides",
+      "signature": "applyBiomeOverrides(weights: Float32Array, x: number, z: number, overrides: BiomeOverride[], spread: number): Float32Array"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#BiomeField",
+      "label": "Interface",
+      "name": "BiomeField",
+      "signature": "add(px: number, pz: number): number; weights(px: number, pz: number, x: number, z: number, out: Float32Array): Float32Array"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#biomeField",
+      "label": "Function",
+      "name": "biomeField",
+      "signature": "biomeField(o: BiomeOptions, seed: number, overrides: BiomeOverride[] = []): BiomeField"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#readBiomeOptions",
+      "label": "Function",
+      "name": "readBiomeOptions",
+      "signature": "readBiomeOptions(j: unknown): BiomeOptions | null"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#cloneBiomeOptions",
+      "label": "Function",
+      "name": "cloneBiomeOptions",
+      "signature": "cloneBiomeOptions(o: BiomeOptions): BiomeOptions"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#packBiomeLayers",
+      "label": "Function",
+      "name": "packBiomeLayers",
+      "signature": "packBiomeLayers(o: BiomeOptions | null | undefined, layerCount: number, out: Float32Array = new Float32Array(8 * 4)): Float32Array"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#BiomeCoverSource",
+      "label": "Interface",
+      "name": "BiomeCoverSource",
+      "signature": "layerWeightsAt(x: number, z: number, out: Float32Array): Float32Array; plantDensityAt(x: number, z: number, channel: 'trees' | 'grass'): number;"
+    },
+    {
+      "id": "/terrain/terrain-biomes.ts#biomeCover",
+      "label": "Function",
+      "name": "biomeCover",
+      "signature": "biomeCover(terrain: BiomeCoverSource, x: number, z: number, out: Float32Array, channel: 'trees' | 'grass'): Float32Array"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-biomes.ts",
+      "target": "/terrain/terrain-noise.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Noise2D"
+    ],
+    "has_side_effects": false
+  }
+}

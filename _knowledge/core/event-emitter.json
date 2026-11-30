@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The EventEmitter class implements the Observer pattern, serving as a core asynchronous communication utility. It manages event subscriptions using an internal Map, allowing disparate parts of the application to communicate without direct coupling. The primary methods, 'on' and 'emit', facilitate subscribing to named events and triggering associated callbacks when an event is broadcast. This component promotes a reactive, decoupled architecture across services."
+    "semantic_summary": "EventEmitter is a core utility class designed to implement the Observer pattern, allowing decoupled communication between different parts of the application. It manages subscriptions to named events using an internal Map structure. The class provides methods to register callback functions ('on') for specific events and to trigger those callbacks ('emit') when an event occurs, optionally passing arbitrary data."
   },
   "graph_nodes": [
     {
@@ -19,19 +19,19 @@
       "id": "/core/event-emitter.ts#listeners",
       "label": "Variable",
       "name": "listeners",
-      "signature": "private listeners: Map<string, Function[]> = new Map();"
+      "signature": "Map<string, Function[]>"
     },
     {
       "id": "/core/event-emitter.ts#on",
       "label": "Method",
       "name": "on",
-      "signature": "public on(event: string, callback: Function): void"
+      "signature": "on(event: string, callback: Function): void"
     },
     {
       "id": "/core/event-emitter.ts#emit",
       "label": "Method",
       "name": "emit",
-      "signature": "public emit(event: string, data?: any): void"
+      "signature": "emit(event: string, data?: any): void"
     }
   ],
   "graph_edges": [],

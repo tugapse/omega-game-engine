@@ -6,18 +6,25 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a facade, aggregating and re-exporting core functionalities related to data modeling and object instantiation within the application's data layer. It provides a unified entry point by consolidating exports from model-data and model-instantiator. Its primary architectural role is to simplify consumption of data structures and object creation logic across the codebase."
+    "semantic_summary": "This module acts as a central aggregation point for model-related functionalities within the application. It re-exports public interfaces from two distinct internal modules: 'model-data' and 'model-instantiator'. Its primary architectural role is to provide a unified, high-level entry point for consumers needing access to model data structures or instantiation logic."
   },
-  "graph_nodes": [],
+  "graph_nodes": [
+    {
+      "id": "/model/index.ts#* (module)",
+      "label": "Module",
+      "name": "index",
+      "signature": "export *"
+    }
+  ],
   "graph_edges": [
     {
       "source": "/model/index.ts",
-      "target": "/core/model/model-data.md",
+      "target": "/model/core/model-data",
       "relation": "imports"
     },
     {
       "source": "/model/index.ts",
-      "target": "/model-instantiator",
+      "target": "/model/model-instantiator",
       "relation": "imports"
     }
   ],

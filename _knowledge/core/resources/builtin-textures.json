@@ -3,53 +3,53 @@
     "name": "builtin-textures",
     "source_path": "/core/resources/builtin-textures.ts",
     "doc_path": "/core/resources/builtin-textures.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module provides a set of hardcoded, immutable texture assets (white, black, normal, missing) embedded as Base64 Data URLs directly within the code. It acts as a foundational resource provider, mapping symbolic URI keys (e.g., 'builtin://white') to their raw data representations. The primary function, builtinTextureUrl, allows other engine systems to reliably fetch these default graphics without external I/O or network dependencies."
+    "semantic_summary": "This module defines and exports a set of hardcoded, default texture resources using PNG data URLs. It provides constants for 'white', 'black', 'normal', and 'missing' textures, ensuring these assets are available without external fetching. The module exposes a lookup function, `builtinTextureUrl`, which maps specific built-in URI identifiers to their corresponding base64 data URL strings, serving as a centralized texture registry for the engine."
   },
   "graph_nodes": [
-    {
-      "id": "/core/resources/builtin-textures.ts#BuiltinTextures",
-      "label": "Type",
-      "name": "BuiltinTextures",
-      "signature": "Object"
-    },
     {
       "id": "/core/resources/builtin-textures.ts#WHITE",
       "label": "Variable",
       "name": "WHITE",
-      "signature": "string"
+      "signature": "const WHITE: string"
     },
     {
       "id": "/core/resources/builtin-textures.ts#BLACK",
       "label": "Variable",
       "name": "BLACK",
-      "signature": "string"
+      "signature": "const BLACK: string"
     },
     {
       "id": "/core/resources/builtin-textures.ts#NORMAL",
       "label": "Variable",
       "name": "NORMAL",
-      "signature": "string"
+      "signature": "const NORMAL: string"
     },
     {
       "id": "/core/resources/builtin-textures.ts#MISSING",
       "label": "Variable",
       "name": "MISSING",
-      "signature": "string"
+      "signature": "const MISSING: string"
+    },
+    {
+      "id": "/core/resources/builtin-textures.ts#BuiltinTextures",
+      "label": "Variable",
+      "name": "BuiltinTextures",
+      "signature": "export const BuiltinTextures: { white: string; black: string; normal: string; missing: string; } as const"
     },
     {
       "id": "/core/resources/builtin-textures.ts#BUILTIN_URLS",
       "label": "Variable",
       "name": "BUILTIN_URLS",
-      "signature": "{ readonly [uri: string]: string }"
+      "signature": "const BUILTIN_URLS: { readonly [uri: string]: string }"
     },
     {
       "id": "/core/resources/builtin-textures.ts#builtinTextureUrl",
       "label": "Function",
       "name": "builtinTextureUrl",
-      "signature": "builtinTextureUrl(uri: string): string | undefined"
+      "signature": "export function builtinTextureUrl(uri: string): string | undefined"
     }
   ],
   "graph_edges": [

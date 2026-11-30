@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "CanvasViewport is a static utility class designed to centralize and maintain the current dimensions (width and height) of the rendering surface or viewport within the engine. It acts as a global state holder, allowing various subsystems to query the viewport size without complex parameter passing. Its primary function is to expose static properties, rendererWidth and rendererHeight, which are intended to be mutated externally upon canvas resizing events."
+    "semantic_summary": "CanvasViewport is a static class designed to centralize and provide global access to the current dimensions of the rendering canvas or viewport. It maintains two public static properties, rendererWidth and rendererHeight, which store the width and height, respectively. Its primary architectural role is to serve as a single source of truth for rendering surface dimensions across the engine. This class is updated whenever the underlying canvas size changes."
   },
   "graph_nodes": [
     {
@@ -32,6 +32,6 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

@@ -3,9 +3,9 @@
 | :--- | :--- |
 | **Index** | [managers/index.ts](/managers/index.ts) |
 
-This component serves as a central aggregation point for the core management services within the application. Its primary responsibility is to re-export the public interfaces of several critical manager modules, providing a unified entry point for consumers of the engine.
+This component serves as a centralized barrel file for the `managers` directory, aggregating and exporting the primary manager classes and interfaces used throughout the application. Its primary responsibility is to provide a single, unified entry point for consumers to access various system management functionalities without needing to know the specific internal path of each manager.
 
-It functions as a high-level service facade within the application architecture. By exporting components like [EngineEventManager](/managers/engine-event-manager.md), [DependencyManager](/managers/dependency-manager.md), [InputManager](/managers/input-manager.md), and [SceneManager](/managers/scene-manager.md), it allows external code to interact with the entire management subsystem through a single, predictable namespace.
+It acts as a high-level service aggregator within the application's architecture. By exporting components like [EngineEventManager](/managers/engine-event-manager.md), [DependencyManager](/managers/dependency-manager.md), [InputManager](/managers/input-manager.md), and [SceneManager](/managers/scene-manager.md), it defines the core service layer abstraction that other parts of the application interact with.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.

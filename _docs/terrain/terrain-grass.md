@@ -3,35 +3,35 @@
 | :--- | :--- |
 | **TerrainGrassBehaviour** | [src/terrain/terrain-grass.ts](/src/terrain/terrain-grass.ts) |
 
-This component is responsible for procedurally generating and rendering grass tufts across a terrain surface. It manages the lifecycle of grass instances, determining which tiles to render based on camera proximity, terrain height, and configured density. It handles the complex logic of generating individual grass tufts using geometric primitives and packing them into instanced mesh buffers for efficient rendering.
+This component is responsible for procedurally generating and rendering grass tufts across a terrain surface based on defined parameters. It manages the lifecycle of grass tiles, determining which tiles need to be created, updated, or removed based on the camera's proximity and terrain changes. The grass is rendered using instanced meshes, allowing for efficient drawing of numerous individual tufts.
 
-It functions as a specialized `EntityBehaviour` that integrates tightly with the terrain system, specifically requiring access to the [TerrainBehaviour](/src/terrain/terrain-behaviour.md) to query terrain data like height and layer coverage. It manages the state of rendered tiles, ensuring that tiles are created, updated, and dropped dynamically as the camera moves within the scene.
+It acts as a specialized `EntityBehaviour` that integrates tightly with the [TerrainBehaviour](/src/terrain/terrain-behaviour.md). It reads terrain data, calculates grass coverage using functions like [biomeCover](/src/terrain/terrain-biomes.md), and then uses [grassTile](/src/terrain/terrain-grass.ts) to generate the necessary rendering data, which is then managed by the [InstancedMeshRendererBehaviour](/src/behaviours/renderer/instanced-mesh-renderer-behaviour.md).
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `GrassTuftOptions` | Interface | Defines parameters for generating a single grass tuft, including blade count, spread, and lean. |
-| `DEFAULT_TUFT` | Constant | A required implementation of `GrassTuftOptions` providing default values for grass tuft generation. |
+| `GrassTuftOptions` | Interface | Defines the geometric and aesthetic properties for a single grass tuft instance. |
+| `DEFAULT_TUFT` | Constant | A required, default configuration object for `GrassTuftOptions`. |
 | `grassTuft` | Function | Generates a `MeshData` object representing a single grass tuft based on provided options. |
 | `GrassKind` | Interface | Describes a specific type of grass, including its tuft options, physical dimensions, and color properties. |
-| `GRASS_PRESETS` | Constant | An array containing predefined `GrassKind` configurations for common grass types. |
-| `GrassOptions` | Interface | Defines global parameters for grass rendering, such as density, layers to cover, and water level. |
-| `DEFAULT_GRASS` | Constant | A default implementation of `GrassOptions`. |
-| `GrassCover` | Type | A function signature used to sample the coverage weight of grass layers at a specific world coordinate. |
-| `grassTile` | Function | Generates the instance data (`Float32Array`) and count for all grass tufts within a single terrain tile, applying coverage sampling. |
-| `grassFalloff` | Function | Calculates a falloff factor based on the distance from the camera relative to the tile's radius. |
-| `splitGrass` | Function | Distributes the instances from a single tile's data across multiple `GrassKind` groups based on weighted probabilities and noise patterns. |
-| `TerrainGrassBehaviour` | Class | The main behaviour class that manages the rendering, updating, and state of all grass tiles in the scene. |
+| `GRASS_PRESETS` | Constant | An array containing predefined, ready-to-use `GrassKind` configurations. |
+| `GrassOptions` | Interface | Defines the overall parameters for grass generation across a tile area, such as density, layers, and water level. |
+| `DEFAULT_GRASS` | Constant | A required, default configuration object for `GrassOptions`. |
+| `GrassCover` | Type | A function signature used to calculate the coverage weight of grass layers at a specific point. |
+| `grassTile` | Function | Calculates the instance data (`Float32Array`) and count for all grass tufts within a specific terrain tile, incorporating coverage data. |
+| `grassFalloff` | Function | Calculates a falloff factor based on the distance from the center of a tile, determining how much grass should be visible at that distance. |
+| `splitGrass` | Function | Distributes the total count of grass tufts from a tile across multiple `GrassKind` types based on weighted probability and patch noise. |
+| `TerrainGrassBehaviour` | Class | Manages the entire grass rendering system for the terrain, handling tile creation, updating, and destruction based on camera position. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The `TerrainGrassBehaviour` uses a tile-based culling and generation system (`refresh`). It calculates the required tiles based on camera distance and terrain height, using `grassTile` to generate instance data for each tile. If multiple grass kinds are active, `splitGrass` is used to partition the instances according to defined weights and noise patterns. The rendering is managed by instanced mesh renderers attached to transient `SceneEntity` objects.
-- **Side Effects:** Mutates the scene graph by adding and removing `SceneEntity` instances (`this.parent!.scene!.addEntity(e)` and `this.parent?.scene?.removeEntity(p.entity)`). It also mutates the internal state of the `TerrainGrassBehaviour` by updating the `this.tiles` map and `this.version`.
-- **Error Handling:** The `grassTile` function includes checks for null terrain chunks (`if (!c || c.holeAtLocal(...)) continue;`) and checks against water levels (`if (o.water !== null && h < o.water + 0.1) continue;`) to prevent rendering errors in invalid terrain areas.
+- **Core Logic:** The `TerrainGrassBehaviour` operates by maintaining a map of active grass tiles (`this.tiles`). In its `refresh` method, it determines the required tile area based on the camera's reach and terrain height. It then checks if existing tiles match the current configuration key (`this.kindsKey`). If a tile is missing or outdated, it calls `make`, which uses `grassTile` to generate instance data. If multiple grass kinds are present, `splitGrass` is used to partition the instances among the different kinds, which are then rendered by specialized `InstancedMeshRendererBehaviour` instances.
+- **Side Effects:** The component mutates the scene graph by adding and removing `SceneEntity` instances (which hold the grass renderers) to the parent scene. It also mutates the internal state of `this.tiles` and `this.version`.
+- **Error Handling:** The code includes checks to ensure necessary components like `terrain` and `scene` are available before attempting to refresh. Fallbacks are used when calculating grass coverage or when no grass kinds are defined.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `gl-matrix` (for `vec2`, `vec3`).
-- **Internal:** [../interfaces/json-serialized-data.md](/src/terrain/interfaces/json-serialized-data.md) (for `JsonSerializedData`), [../behaviours/entity-behaviour.md](/src/terrain/behaviours/entity-behaviour.md) (for `EntityBehaviour`), [../behaviours/renderer/instanced-mesh-renderer-behaviour.md](/src/terrain/behaviours/renderer/instanced-mesh-renderer-behaviour.md) (for `InstancedMeshRendererBehaviour`), [../core/color.md](/src/core/color.md) (for `Color`), [../core/mesh.md](/src/core/mesh.md) (for `Mesh`, `MeshData`), [../core/render/instancing.md](/src/core/render/instancing.md) (for `INSTANCE_FLOATS`, `packInstance`), [../core/render/engine-quality.md](/src/core/render/engine-quality.md) (for `EngineQuality`, `TerrainQuality`), [../entities/camera.md](/src/entities/camera.md) (for `Camera`), [../entities/entity.md](/src/entities/entity.md) (for `SceneEntity`), [../materials/lit-material.md](/src/materials/lit-material.md) (for `LitMaterial`), [../shaders/lit-shader.md](/src/shaders/lit-shader.md) (for `LitShader`), [./terrain-behaviour.md](/src/terrain/terrain-behaviour.md) (for `TerrainBehaviour`), [./terrain-data.md](/src/terrain/terrain-data.md) (for `TerrainGrid`), [./terrain-noise.md](/src/terrain/terrain-noise.md) (for `Noise2D`, `seededRandom`).
+- **Standard/External:** `gl-matrix` (for `vec2`, `vec3`), `Float32Array` (standard JS array type).
+- **Internal:** [JsonSerializedData](/src/interfaces/json-serialized-data.md), [EntityBehaviour](/src/behaviours/entity-behaviour.md), [InstancedMeshRendererBehaviour](/src/behaviours/renderer/instanced-mesh-renderer-behaviour.md), [Color](/src/core/color.md), [Mesh](/src/core/mesh.md), [INSTANCE_FLOATS](/src/core/render/instancing.md), [EngineQuality](/src/core/render/engine-quality.md), [Camera](/src/entities/camera.md), [SceneEntity](/src/entities/entity.md), [LitMaterial](/src/materials/lit-material.md), [LitShader](/src/shaders/lit-shader.md), [TerrainBehaviour](/src/terrain/terrain-behaviour.md), [biomeCover](/src/terrain/terrain-biomes.md), [paintedFit](/src/terrain/terrain-data.md), [TerrainGrid](/src/terrain/terrain-data.md), [Noise2D](/src/terrain/terrain-noise.md), [seededRandom](/src/terrain/terrain-noise.md).

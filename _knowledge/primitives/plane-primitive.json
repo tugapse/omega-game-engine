@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "PlanePrimitive is a class inheriting from MeshData responsible for procedurally generating the geometric data for a flat, square plane mesh. It constructs vertices, normals (always pointing along Y), UV coordinates, and triangle indices based on a specified resolution parameter. The constructor enforces a minimum resolution of 1, ensuring stable mesh generation centered at the origin on the XZ-plane."
+    "semantic_summary": "PlanePrimitive is a class extending MeshData responsible for generating a procedural square plane mesh. It constructs the geometry by iterating over a specified resolution to create vertices, normals, and UV coordinates. The constructor calculates the necessary indices to form two triangles per grid segment, positioning the plane on the XZ-plane centered at the origin. This component serves as a fundamental geometric primitive for rendering systems."
   },
   "graph_nodes": [
     {
@@ -31,8 +31,8 @@
   "graph_edges": [
     {
       "source": "/primitives/plane-primitive.ts",
-      "target": "/core/mesh.md",
-      "relation": "imports"
+      "target": "/core/mesh#MeshData",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

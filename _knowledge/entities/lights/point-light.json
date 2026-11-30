@@ -6,14 +6,14 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "PointLight models a light source that emits uniformly in all directions from a single point in the 3D scene. It extends the base Light class, specializing properties like range and attenuation to define its physical light behavior. This component handles serialization via toJsonObject and deserialization via fromJson, ensuring state persistence within the entity system. It serves as a concrete implementation of a point light entity type."
+    "semantic_summary": "PointLight models a light source that emits light uniformly in all directions from a specific point in the 3D world. It extends the base Light class and is characterized by its specific EntityType (LIGHT_POINT) and configurable attenuation properties. The class manages light appearance via a defined color and possesses a fixed range, controlling its visibility and culling distance."
   },
   "graph_nodes": [
     {
       "id": "/entities/lights/point-light.ts#PointLight",
       "label": "Class",
       "name": "PointLight",
-      "signature": "export class PointLight extends Light"
+      "signature": ""
     },
     {
       "id": "/entities/lights/point-light.ts#className",
@@ -25,7 +25,7 @@
       "id": "/entities/lights/point-light.ts#entityType",
       "label": "Property",
       "name": "entityType",
-      "signature": "public override entityType: EntityType"
+      "signature": "public override entityType: EntityType = EntityType.LIGHT_POINT"
     },
     {
       "id": "/entities/lights/point-light.ts#attenuation",
@@ -41,7 +41,7 @@
     },
     {
       "id": "/entities/lights/point-light.ts#constructor",
-      "label": "Constructor",
+      "label": "Method",
       "name": "constructor",
       "signature": "constructor(name: string)"
     },
@@ -67,32 +67,32 @@
   "graph_edges": [
     {
       "source": "/entities/lights/point-light.ts",
-      "target": "/src/core/color.ts",
+      "target": "/core#Color",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/point-light.ts",
-      "target": "/src/core/transform.ts",
+      "target": "/core#Transform",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/point-light.ts",
-      "target": "/src/enums/entity-type.ts",
+      "target": "/enums#EntityType",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/point-light.ts",
-      "target": "/src/interfaces/json-serialized-data.ts",
+      "target": "/interfaces#JsonSerializedData",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/point-light.ts",
-      "target": "/src/entities/lights/light.ts",
+      "target": "/entities/lights/light#Light",
       "relation": "imports"
     },
     {
       "source": "/entities/lights/point-light.ts",
-      "target": "/src/entities/lights/light-attenuation.ts",
+      "target": "/entities/lights/light-attenuation#LightAttenuation",
       "relation": "imports"
     }
   ],

@@ -1,11 +1,11 @@
 ## 1. Overview & Purpose
 | Component | Source File |
 | :--- | :--- |
-| **Index** | [parsers/index.ts](/parsers/index.ts) |
+| **index** | [parsers/index.ts](/parsers/index.ts) |
 
-This component serves as a central aggregation point for various file parsing modules within the engine. Its primary responsibility is to export the functionality of several specialized parsers—including those for MTL, OBJ, FBX, Collada, XML, and general interfaces—allowing consumers to access these parsing capabilities through a single, unified entry point.
+This component serves as the primary aggregation and export point for the entire parsing subsystem within the application. Its core responsibility is to expose a unified interface to consumers, allowing them to access all specialized parser implementations without needing to know the specific internal file structure. It acts as a central registry for various data format handlers.
 
-Architecturally, this file acts as a facade or barrel file for the entire parsing subsystem. It consolidates the exports from specific parser implementations, such as [mtl-parser](/parsers/mtl-parser.md), [obj-parser](/parsers/obj-parser.md), and [fbx](/parsers/fbx.md), making the parsing layer easily discoverable and manageable within the broader application structure.
+Architecturally, this file functions as a facade or barrel file within the application's service layer. It consolidates exports from specific parser modules—such as [mtl-parser](/parsers/mtl-parser.md), [obj-parser](/parsers/obj-parser.md), [fbx](/parsers/fbx.md), [collada](/parsers/collada.md), [xml](/parsers/xml.md), and [interfaces](/parsers/interfaces.md)—making them available through a single, predictable entry point for the rest of the application.
 
 ## 2. Public API & Interfaces
 This file contains no public exports.
@@ -14,6 +14,7 @@ This file contains no public exports.
 Structural definitions only; no complex logic or side effects.
 
 ## 4. Dependencies & Configuration
+**Environment & Configuration:**
 No environment variables or external configurations required.
 
 **Module Dependencies:**

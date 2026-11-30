@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "QuadPrimitive is a concrete implementation of a geometric primitive, extending MeshData to represent a flat, square plane. Its constructor procedurally generates all necessary rendering data—vertices, normals, UVs, and indices—for a quad centered at the origin. It utilizes a private helper function, addFace, to construct the geometry by defining two constituent triangles, supporting instantiation via an optional size parameter."
+    "semantic_summary": "QuadPrimitive is a class extending MeshData responsible for generating a procedural quad (square) mesh. It constructs the geometry by defining vertices, normals, and UV coordinates for a flat plane centered at the origin, lying on the XY-plane. The constructor accepts an optional size parameter to scale the quad. It utilizes an internal helper function, addFace, to assemble the geometry from four vertices, ensuring correct indexing for two triangles forming the quad."
   },
   "graph_nodes": [
     {
@@ -25,7 +25,7 @@
   "graph_edges": [
     {
       "source": "/primitives/quad-primitive.ts",
-      "target": "/core/mesh.ts",
+      "target": "/core/mesh#MeshData",
       "relation": "depends_on"
     }
   ],

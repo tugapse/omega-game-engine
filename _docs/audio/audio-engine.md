@@ -3,37 +3,37 @@
 | :--- | :--- |
 | **AudioEngine** | [src/audio/audio-engine.ts](/src/audio/audio-engine.ts) |
 
-This component serves as the core Web Audio Engine, responsible for constructing and managing the entire audio processing graph. Its primary responsibility is to handle the master output chain, manage routing between various sub-mix groups (synth, SFX, music), and integrate global effects return buses like reverb and delay. It ensures that the audio context is initialized correctly, respecting latency hints and sample rate configurations.
+This component serves as the core abstraction layer for managing all audio processing within the application. Its primary responsibility is to instantiate, configure, and maintain the entire Web Audio API graph, including master output chains, categorized sub-mix buses (synth, sfx, music), and dedicated return effect buses (reverb, delay). It solves the complex problem of audio routing by providing a structured, high-level interface for other parts of the application to interact with the soundscape.
 
-This class acts as a central service within the application's audio subsystem. It encapsulates the complex topology of the Web Audio API, providing controlled access points (getters and setters) for other parts of the application to route signals or modify global parameters without needing direct access to the underlying `AudioContext` nodes.
+The `AudioEngine` acts as a central service within the application architecture. It is initialized early to build the static routing topology, allowing other components to safely acquire references to specific nodes (like `GainNode`s or `AnalyserNode`s) via public getters. It manages the lifecycle of the `AudioContext`, ensuring it is correctly suspended or resumed based on user interaction requirements.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `AudioEngineConfig` | Interface | Defines configuration parameters for the `AudioEngine`, including optional `sampleRate` and `latencyHint`. |
-| `AudioEngine` | Class | Manages the entire audio graph. Provides methods to initialize, suspend, resume the context, and access routing nodes. |
-| `initialize()` | Method | Asynchronously resumes the `AudioContext` if it is currently suspended, typically required after a user gesture. |
-| `suspend()` | Method | Asynchronously suspends the audio context thread to conserve system resources. |
-| `resume()` | Method | Asynchronously resumes a suspended audio context thread. |
-| `getContext()` | Method | Returns the underlying `AudioContext` instance. |
-| `getAnalyser()` | Method | Returns the `AnalyserNode` used for frequency/time domain analysis of the master output. |
-| `getSynthBus()` | Method | Returns the `GainNode` for the synthesizer sub-mix group. |
-| `getSfxBus()` | Method | Returns the `GainNode` for the sound effects sub-mix group. |
-| `getMusicBus()` | Method | Returns the `GainNode` for the music sub-mix group. |
-| `getReverbBus()` | Method | Returns the `ConvolverNode` used for the reverb return bus. |
-| `getDelayBus()` | Method | Returns the `DelayNode` used for the delay return bus. |
-| `setMasterVolume(value: number)` | Method | Sets the gain value of the master volume control, clamping the input between 0 and 1. |
-| `setBusVolume(category: 'synth' | 'sfx' | 'music', value: number)` | Method | Sets the gain for a specific sub-mix bus, clamping the input between 0 and 2. |
+| `AudioEngineConfig` | Interface | Defines configuration parameters for the engine, such as `sampleRate` and `latencyHint`. |
+| `AudioEngine` | Class | Manages the entire audio graph. Provides methods to initialize, suspend, resume, and retrieve specific routing nodes. |
+| `initialize()` | Method | Asynchronously resumes the `AudioContext` if it is in a 'suspended' state, typically required after a user gesture. |
+| `suspend()` | Method | Asynchronously suspends the `AudioContext` to free up system resources. |
+| `resume()` | Method | Asynchronously resumes a suspended `AudioContext`. |
+| `getContext()` | Method | Returns the underlying `AudioContext`. |
+| `getAnalyser()` | Method | Returns the master `AnalyserNode` for frequency/time domain analysis. |
+| `getSynthBus()` | Method | Returns the `GainNode` controlling the synth sub-mix volume. |
+| `getSfxBus()` | Method | Returns the `GainNode` controlling the SFX sub-mix volume. |
+| `getMusicBus()` | Method | Returns the `GainNode` controlling the music sub-mix volume. |
+| `getReverbBus()` | Method | Returns the `ConvolverNode` used for the reverb return effect. |
+| `getDelayBus()` | Method | Returns the `DelayNode` used for the delay return effect. |
+| `setMasterVolume(value: number)` | Method | Sets the gain level of the master volume node, clamping the value between 0 and 1. |
+| `setBusVolume(category: 'synth' | 'sfx' | 'music', value: number)` | Method | Sets the gain level for a specific sub-mix bus, clamping the value between 0 and 2. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The engine constructs three distinct graph sections: the Master Chain (Gain -> Compressor -> Analyser -> Destination), the Sub-Mix Buses (isolated Gain nodes routing to the Master Chain), and the FX Return Buses (parallel chains connected to the Master Chain). The `generateSyntheticImpulseResponse` method procedurally creates an impulse response buffer for the reverb unit based on specified duration and decay parameters.
-- **Side Effects:** Mutates the global state of the browser's `AudioContext` (suspending/resuming it) and constructs internal graph topology by creating and connecting numerous Web Audio API nodes.
-- **Error Handling:** The constructor uses a fallback mechanism (`window.AudioContext || (window as any).webkitAudioContext`) to ensure compatibility across different browser implementations. The `setMasterVolume` and `setBusVolume` methods enforce bounds checking (`Math.max(0, Math.min(1, value))` or `Math.max(0, Math.min(2, value))`) to prevent invalid gain values.
+- **Core Logic:** The engine constructs its graph in three phases: first, building the master chain (`GainNode` -> `DynamicsCompressorNode` -> `AnalyserNode` -> `ctx.destination`); second, configuring parallel FX return buses (Reverb via `ConvolverNode` and Delay via a feedback loop); and third, setting up categorized summing buses (`GainNode`s) that feed into the master chain. The `generateSyntheticImpulseResponse` method procedurally creates a buffer to avoid external file loading.
+- **Side Effects:** Mutates the global state of the browser's `AudioContext` (suspending/resuming it) and establishes connections between various audio processing nodes, which affects the real-time audio output stream.
+- **Error Handling:** The constructor handles the instantiation of `AudioContext` by checking for `window.AudioContext` or `window.webkitAudioContext`. The `initialize` method explicitly checks `this.ctx.state` before attempting to resume.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 - No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `AudioContext`, `GainNode`, `DynamicsCompressorNode`, `AnalyserNode`, `ConvolverNode`, `DelayNode`, `AudioBuffer`, `AudioContextOptions` (All are Web Audio API interfaces/types).
+- **Standard/External:** `AudioContext`, `GainNode`, `DynamicsCompressorNode`, `AnalyserNode`, `ConvolverNode`, `DelayNode`, `AudioBuffer`, `AudioContextOptions`.
 - **Internal:** None.

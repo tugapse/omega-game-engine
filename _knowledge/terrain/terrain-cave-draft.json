@@ -1,0 +1,139 @@
+{
+  "component": {
+    "name": "terrain-cave-draft",
+    "source_path": "/terrain/terrain-cave-draft.ts",
+    "doc_path": "/terrain/terrain-cave-draft.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the structure and logic for drafting cave systems before they are finalized in the terrain. It manages nodes, edges, and links between draft nodes and existing TerrainCave structures. Core functions allow for adding, removing, and modifying cave nodes based on predefined types like 'entrance', 'tunnel', and 'chamber'. It also provides utilities to convert between the draft representation and the final TerrainCave structure, following ground contours using path generation algorithms."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-cave-draft.ts#CaveDraftNode",
+      "label": "Interface",
+      "name": "CaveDraftNode",
+      "signature": "x: number; z: number; depth: number; r: number; kind: CaveNodeKind;"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#CaveDraftLink",
+      "label": "Interface",
+      "name": "CaveDraftLink",
+      "signature": "cave: TerrainCave; node: number; to: number;"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#CaveDraft",
+      "label": "Interface",
+      "name": "CaveDraft",
+      "signature": "nodes: CaveDraftNode[]; edges: [number, number][]; rough: number; seed: number; selected: number; editing: TerrainCave | null; links: CaveDraftLink[];"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#CAVE_KIND_DEFAULTS",
+      "label": "Variable",
+      "name": "CAVE_KIND_DEFAULTS",
+      "signature": "Record<CaveNodeKind, { r: number; depth: number }>"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#CAVE_STEP_DOWN",
+      "label": "Variable",
+      "name": "CAVE_STEP_DOWN",
+      "signature": "3"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#CAVE_MIN_COVER",
+      "label": "Variable",
+      "name": "CAVE_MIN_COVER",
+      "signature": "2"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#caveRoofOpens",
+      "label": "Function",
+      "name": "caveRoofOpens",
+      "signature": "caveRoofOpens(n: CaveDraftNode): boolean"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#emptyCaveDraft",
+      "label": "Function",
+      "name": "emptyCaveDraft",
+      "signature": "emptyCaveDraft(rough = 0.5, seed = 1): CaveDraft"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#addCaveNode",
+      "label": "Function",
+      "name": "addCaveNode",
+      "signature": "addCaveNode(d: CaveDraft, x: number, z: number): number"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#removeCaveNode",
+      "label": "Function",
+      "name": "removeCaveNode",
+      "signature": "removeCaveNode(d: CaveDraft, i: number): void"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#setCaveNodeKind",
+      "label": "Function",
+      "name": "setCaveNodeKind",
+      "signature": "setCaveNodeKind(d: CaveDraft, i: number, kind: CaveNodeKind): void"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#linkCaveDraft",
+      "label": "Function",
+      "name": "linkCaveDraft",
+      "signature": "linkCaveDraft(d: CaveDraft, cave: TerrainCave, node: number): boolean"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#CaveDraftSpace",
+      "label": "Interface",
+      "name": "CaveDraftSpace",
+      "signature": "ground(x: number, z: number): number; toLocal(x: number, y: number, z: number): [number, number, number]; toWorld(x: number, y: number, z: number): [number, number, number];"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#caveNodeWorld",
+      "label": "Function",
+      "name": "caveNodeWorld",
+      "signature": "caveNodeWorld(n: CaveDraftNode, space: CaveDraftSpace): [number, number, number]"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#CAVE_PATH_STEP",
+      "label": "Variable",
+      "name": "CAVE_PATH_STEP",
+      "signature": "6"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#PathEnd",
+      "label": "Interface",
+      "name": "PathEnd",
+      "signature": "x: number; z: number; depth: number; r: number"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#cavePathBetween",
+      "label": "Function",
+      "name": "cavePathBetween",
+      "signature": "cavePathBetween(a: PathEnd, b: PathEnd, wind: number, seed: number): PathEnd[]"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#draftToCave",
+      "label": "Function",
+      "name": "draftToCave",
+      "signature": "draftToCave(d: CaveDraft, space: CaveDraftSpace): { cave: TerrainCave; replaces: TerrainCave[] }"
+    },
+    {
+      "id": "/terrain/terrain-cave-draft.ts#caveToDraft",
+      "label": "Function",
+      "name": "caveToDraft",
+      "signature": "caveToDraft(cave: TerrainCave, space: CaveDraftSpace): CaveDraft"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-cave-draft.ts",
+      "target": "/terrain/terrain-cave.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

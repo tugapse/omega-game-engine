@@ -3,10 +3,10 @@
     "name": "ObjectInstanciator",
     "source_path": "/core/object-instanciator.ts",
     "doc_path": "/core/object-instanciator.json",
-    "type": "service"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "ObjectInstanciator serves as a centralized factory and dependency resolver, managing the lifecycle of application objects. It uses static maps to register class constructors or factory functions against string names. Its primary functions allow for dynamic instantiation from class names, retrieval of associated metadata, and dependency lookup. It enforces a service layer pattern, decoupling object creation from business logic."
+    "semantic_summary": "ObjectInstanciator is a static utility class designed to manage and execute dependency injection for class instantiation within the application. It maintains internal registries for class dependencies (functions/constructors) and associated metadata. The class provides methods to register dependencies, retrieve specific functions, and instantiate objects either with or without arguments, abstracting the object creation process based on a class name identifier."
   },
   "graph_nodes": [
     {
@@ -50,35 +50,21 @@
       "label": "Method",
       "name": "getMetadata",
       "signature": "getMetadata(types?: ClassType | ClassType[]): ClassMetadata[]"
-    },
-    {
-      "id": "/core/object-instanciator.ts#ClassType",
-      "label": "Type",
-      "name": "ClassType",
-      "signature": ""
-    },
-    {
-      "id": "/core/object-instanciator.ts#ClassMetadata",
-      "label": "Type",
-      "name": "ClassMetadata",
-      "signature": ""
     }
   ],
   "graph_edges": [
     {
       "source": "/core/object-instanciator.ts",
-      "target": "/src/enums/class-type.enum.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/object-instanciator.ts",
-      "target": "/src/interfaces/class-metadata.ts",
+      "target": "/core/object-instanciator.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "../enums/class-type.enum",
+      "../interfaces/class-metadata"
+    ],
     "has_side_effects": true
   }
 }

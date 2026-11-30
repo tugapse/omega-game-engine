@@ -1,0 +1,80 @@
+{
+  "component": {
+    "name": "terrain-scatter",
+    "source_path": "/terrain/terrain-scatter.ts",
+    "doc_path": "/terrain/terrain-scatter.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module handles the procedural scattering of plant species onto a terrain chunk based on environmental suitability. It utilizes noise functions and terrain data (height, slope, layer coverage) to determine placement candidates. The core logic iterates over a jittered grid, calculates a 'fit' score for each species based on defined criteria, and uses weighted random selection to populate the chunk with ScatterItem instances."
+  },
+  "graph_nodes": [
+    {
+      "id": "/terrain/terrain-scatter.ts#ScatterSpecies",
+      "label": "Interface",
+      "name": "ScatterSpecies",
+      "signature": "interface ScatterSpecies"
+    },
+    {
+      "id": "/terrain/terrain-scatter.ts#ScatterOptions",
+      "label": "Interface",
+      "name": "ScatterOptions",
+      "signature": "interface ScatterOptions"
+    },
+    {
+      "id": "/terrain/terrain-scatter.ts#DEFAULT_SCATTER",
+      "label": "Variable",
+      "name": "DEFAULT_SCATTER",
+      "signature": "const DEFAULT_SCATTER: ScatterOptions"
+    },
+    {
+      "id": "/terrain/terrain-scatter.ts#ScatterItem",
+      "label": "Interface",
+      "name": "ScatterItem",
+      "signature": "interface ScatterItem"
+    },
+    {
+      "id": "/terrain/terrain-scatter.ts#LayerCover",
+      "label": "Type",
+      "name": "LayerCover",
+      "signature": "type LayerCover = (x: number, z: number, out: Float32Array) => Float32Array"
+    },
+    {
+      "id": "/terrain/terrain-scatter.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "signature": "const smoothstep = (a: number, b: number, x: number) => number"
+    },
+    {
+      "id": "/terrain/terrain-scatter.ts#speciesFit",
+      "label": "Function",
+      "name": "speciesFit",
+      "signature": "export function speciesFit(s: ScatterSpecies, cover: Float32Array, h: number, slope: number): number"
+    },
+    {
+      "id": "/terrain/terrain-scatter.ts#scatter",
+      "label": "Function",
+      "name": "scatter",
+      "signature": "export function scatter(grid: TerrainGrid, c: TerrainChunkData, species: ScatterSpecies[], cover: LayerCover, options: Partial<ScatterOptions> = {}): ScatterItem[]"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-scatter.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-scatter.ts",
+      "target": "/terrain/terrain-noise.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

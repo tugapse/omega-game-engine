@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module manages the serialization and GPU buffer management for light data used in rendering. It defines the memory layout (`LIGHTS_LAYOUT`) conforming to std140 for passing various light types (directional, point, spot) to WebGL shaders. The `LightsUBO` class handles the creation, updating, and binding of the WebGLUniformBufferObject, while `packLights` performs the complex data packing logic."
+    "semantic_summary": "This module manages the packing and storage of various light sources (Directional, Point, Spot) into a standardized Uniform Buffer Object (UBO) structure conforming to std140 layout. It defines the memory layout constants and provides functions to serialize light data into a Float32Array suitable for GPU consumption. The LightsUBO class handles the WebGL buffer creation, data updating, and binding for efficient rendering pipeline integration."
   },
   "graph_nodes": [
     {
@@ -37,7 +37,13 @@
       "id": "/core/render/lights-ubo.ts#LIGHTS_LAYOUT",
       "label": "Variable",
       "name": "LIGHTS_LAYOUT",
-      "signature": "object"
+      "signature": "()"
+    },
+    {
+      "id": "/core/render/lights-ubo.ts#DEFAULT_AMBIENT",
+      "label": "Variable",
+      "name": "DEFAULT_AMBIENT",
+      "signature": "Array<number>"
     },
     {
       "id": "/core/render/lights-ubo.ts#packLights",
@@ -49,7 +55,7 @@
       "id": "/core/render/lights-ubo.ts#LightsUBO",
       "label": "Class",
       "name": "LightsUBO",
-      "signature": "new LightsUBO(gl: WebGL2RenderingContext)"
+      "signature": "constructor(gl: WebGL2RenderingContext)"
     },
     {
       "id": "/core/render/lights-ubo.ts#LightsUBO.update",
@@ -67,27 +73,27 @@
   "graph_edges": [
     {
       "source": "/core/render/lights-ubo.ts",
-      "target": "/core/enums/entity-type.enum",
+      "target": "/core/render/lights-ubo.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/lights-ubo.ts",
-      "target": "/core/entities/lights/directional-light",
+      "target": "/core/render/lights-ubo.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/lights-ubo.ts",
-      "target": "/core/entities/lights/light",
+      "target": "/core/render/lights-ubo.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/lights-ubo.ts",
-      "target": "/core/entities/lights/point-light",
+      "target": "/core/render/lights-ubo.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/lights-ubo.ts",
-      "target": "/core/entities/lights/spot-light",
+      "target": "/core/render/lights-ubo.ts",
       "relation": "imports"
     }
   ],

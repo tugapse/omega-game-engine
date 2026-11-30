@@ -6,7 +6,8 @@
     "type": "model"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the core data structures for representing 3D models loaded from external formats like FBX or glTF. It encompasses interfaces for ModelNode, ModelSkin, ModelMaterial, and the root ModelData container, which aggregates all model parts. Utility functions are provided to parse and construct URI fragments referencing specific model components (e.g., #mesh/0). The component is purely declarative, serving as the primary data model layer for asset loading."
+    "semantic_summary": "This module defines the core data structures for representing complex 3D model assets, including skeletal animation, geometry, and materials. It encapsulates structures like ModelData, which aggregates nodes, meshes, skins, and animation clips. It also provides utility functions for parsing and constructing URI fragments used to address specific parts of a loaded model asset.",
+    "domain_responsibilities": "Asset structure definition, model data aggregation, URI parsing."
   },
   "graph_nodes": [
     {
@@ -19,37 +20,37 @@
       "id": "/core/model/model-data.ts#ModelNode",
       "label": "Interface",
       "name": "ModelNode",
-      "signature": "name: string; parent: number; translation: vec3; rotation: quat; scale: vec3; mesh?: number; skin?: number; material?: number;"
+      "signature": "interface ModelNode"
     },
     {
       "id": "/core/model/model-data.ts#ModelSkin",
       "label": "Interface",
       "name": "ModelSkin",
-      "signature": "joints: number[]; inverseBindMatrices: mat4[]"
+      "signature": "interface ModelSkin"
     },
     {
       "id": "/core/model/model-data.ts#ModelMaterial",
       "label": "Interface",
       "name": "ModelMaterial",
-      "signature": "name: string; color: [number, number, number, number]; albedo?: number; normal?: number; specular?: number; emissive?: number;"
+      "signature": "interface ModelMaterial"
     },
     {
       "id": "/core/model/model-data.ts#ModelImage",
       "label": "Interface",
       "name": "ModelImage",
-      "signature": "name: string; mimeType: string; data?: Uint8Array; path?: string;"
+      "signature": "interface ModelImage"
     },
     {
       "id": "/core/model/model-data.ts#ModelData",
       "label": "Interface",
       "name": "ModelData",
-      "signature": "nodes: ModelNode[]; meshes: MeshData[]; skins: ModelSkin[]; clips: AnimationClip[]; materials: ModelMaterial[]; images: ModelImage[]; unitScale: number;"
+      "signature": "interface ModelData"
     },
     {
       "id": "/core/model/model-data.ts#ModelPartKind",
       "label": "Type",
       "name": "ModelPartKind",
-      "signature": "'mesh' | 'skin' | 'anim' | 'image'"
+      "signature": "type ModelPartKind = 'mesh' | 'skin' | 'anim' | 'image'"
     },
     {
       "id": "/core/model/model-data.ts#parseModelPartUri",
