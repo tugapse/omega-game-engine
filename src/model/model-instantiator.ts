@@ -1,4 +1,6 @@
+import { mat4, quat, vec3 } from 'gl-matrix';
 import { Animator } from '../animation/animator';
+import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mesh-renderer-behaviour';
 import { Color } from '../core/color';
@@ -22,7 +24,30 @@ export interface InstantiateModelOptions {
    * when it can't be found: the material then has no such texture.
    */
   resolveImage?: (path: string, image: ModelImage) => string | undefined;
+  /** Multiplies the model's own unit scale (1 = as the file says, in metres). */
+  scale?: number;
+  /**
+   * A collider on the root that fits the model (in its bind pose): a box
+   * around it, or the convex hull of its vertices. Default: none.
+   */
+  collider?: ModelColliderKind;
 }
+
+export type ModelColliderKind = 'none' | 'box' | 'convexHull';
+
+export interface InstantiatedModel {
+  root: SceneEntity;
+  /** Every entity created, root first, in parent order. */
+  entities: SceneEntity[];
+  /** Paths of separate texture files (COLLADA) that resolveImage could not find. */
+  missingTextures: string[];
+  meshCount: number;
+  materialCount: number;
+  clipCount: number;
+}
+
+/** Most points a convex hull collider is built from (the vertices are sampled down to this). */
+const MAX_HULL_POINTS = 1024;
 
 /**
  * Places a model file in a scene as a tree of entities, like dropping it in
@@ -30,20 +55,24 @@ export interface InstantiateModelOptions {
  * has animations), one entity per node, and renderers on the mesh nodes.
  *
  * Bones are ordinary entities. The scene stores only the tree and the
- * references (`meshUri`, `boneIds`, `clipUris`), never the vertices.
+ * references (`meshUri`, `boneIds`, `clipUris`), never the vertices: static
+ * and skinned meshes alike are read from the model file.
  *
- * Returns the root and every entity created (root first), in parent order.
+ * Returns the root and every entity created (root first, in parent order),
+ * and what was imported (see modelToPrefab for a saved version).
  */
 export async function instantiateModel(
   gl: WebGL2RenderingContext,
   modelUri: string,
   options: InstantiateModelOptions = {},
-): Promise<{ root: SceneEntity; entities: SceneEntity[] }> {
+): Promise<InstantiatedModel> {
   const resources = Resources.for(gl);
   const model: ModelData = await resources.getModel(modelUri);
+  const missingTextures: string[] = [];
 
   const root = SceneEntity.instanciate(options.name ?? 'Model');
-  root.transform.setLocalScale(model.unitScale, model.unitScale, model.unitScale);
+  const scale = model.unitScale * (options.scale ?? 1);
+  root.transform.setLocalScale(scale, scale, scale);
 
   const nodes = model.nodes.map((node) => {
     const entity = SceneEntity.instanciate(node.name);
@@ -57,11 +86,11 @@ export async function instantiateModel(
     nodes[i].transform.setParent(node.parent >= 0 ? nodes[node.parent].transform : root.transform);
   });
 
-  const materials = await Promise.all(model.materials.map((m) => createMaterial(gl, modelUri, model, m, options.resolveImage)));
+  const materials = await Promise.all(model.materials.map((m) => createMaterial(gl, modelUri, model, m, options.resolveImage, missingTextures)));
 
   for (const [i, node] of model.nodes.entries()) {
     if (node.mesh === undefined) continue;
-    const material = node.material !== undefined ? materials[node.material] : await createMaterial(gl, modelUri, model);
+    const material = node.material !== undefined ? materials[node.material] : await createMaterial(gl, modelUri, model, undefined, undefined, missingTextures);
     let renderer: MeshRendererBehaviour;
     if (node.skin !== undefined) {
       const skinned = new SkinnedMeshRendererBehaviour(gl);
@@ -73,6 +102,8 @@ export async function instantiateModel(
       renderer = new MeshRendererBehaviour(gl);
       renderer.mesh = new Mesh();
       renderer.mesh.meshData = model.meshes[node.mesh];
+      // Saved as a reference to the model file, not as vertices.
+      renderer.meshUri = modelPartUri(modelUri, 'mesh', node.mesh);
     }
     renderer.shader = new LitShader(gl, material);
     nodes[i].addBehaviour(renderer);
@@ -84,9 +115,77 @@ export async function instantiateModel(
     root.addBehaviour(animator);
   }
 
+  if (options.collider && options.collider !== 'none') {
+    const collider = fitCollider(model, options.collider);
+    if (collider) root.addBehaviour(collider);
+  }
+
   const entities = [root, ...nodes];
   if (options.scene) for (const e of entities) options.scene.addEntity(e);
-  return { root, entities };
+  return {
+    root,
+    entities,
+    missingTextures: [...new Set(missingTextures)],
+    meshCount: model.meshes.length,
+    materialCount: model.materials.length,
+    clipCount: model.clips.length,
+  };
+}
+
+/** Each node's matrix in the root's space (before the unit scale), from the node hierarchy. */
+function nodeMatrices(model: ModelData): mat4[] {
+  const out: (mat4 | undefined)[] = [];
+  const matrixOf = (i: number): mat4 => {
+    const cached = out[i];
+    if (cached) return cached;
+    const node = model.nodes[i];
+    const local = mat4.fromRotationTranslationScale(
+      mat4.create(),
+      quat.fromValues(node.rotation[0], node.rotation[1], node.rotation[2], node.rotation[3]),
+      vec3.fromValues(node.translation[0], node.translation[1], node.translation[2]),
+      vec3.fromValues(node.scale[0], node.scale[1], node.scale[2]),
+    );
+    const world = node.parent >= 0 ? mat4.multiply(mat4.create(), matrixOf(node.parent), local) : local;
+    out[i] = world;
+    return world;
+  };
+  return model.nodes.map((_, i) => matrixOf(i));
+}
+
+/** The model's vertices in the root's space (bind pose), every `step`-th one. */
+function modelPoints(model: ModelData, step = 1): vec3[] {
+  const matrices = nodeMatrices(model);
+  const points: vec3[] = [];
+  model.nodes.forEach((node, i) => {
+    if (node.mesh === undefined) return;
+    const vertices = model.meshes[node.mesh]?.vertices ?? [];
+    for (let v = 0; v < vertices.length; v += step) {
+      const p = vertices[v];
+      points.push(vec3.transformMat4(vec3.create(), vec3.fromValues(p[0], p[1], p[2]), matrices[i]));
+    }
+  });
+  return points;
+}
+
+/** A box or convex hull collider around the model, in the root's local units. */
+export function fitCollider(model: ModelData, kind: Exclude<ModelColliderKind, 'none'>): ColliderBehaviour | null {
+  const total = model.nodes.reduce((n, node) => n + (node.mesh !== undefined ? model.meshes[node.mesh]?.vertices.length ?? 0 : 0), 0);
+  if (!total) return null;
+  if (kind === 'convexHull') {
+    const points = modelPoints(model, Math.max(1, Math.ceil(total / MAX_HULL_POINTS)));
+    return new ColliderBehaviour({ type: 'convexHull', points: points.flatMap((p) => [p[0], p[1], p[2]]) });
+  }
+  const points = modelPoints(model);
+  const min = vec3.fromValues(Infinity, Infinity, Infinity);
+  const max = vec3.fromValues(-Infinity, -Infinity, -Infinity);
+  for (const p of points) {
+    vec3.min(min, min, p);
+    vec3.max(max, max, p);
+  }
+  const half: [number, number, number] = [(max[0] - min[0]) / 2, (max[1] - min[1]) / 2, (max[2] - min[2]) / 2];
+  const collider = new ColliderBehaviour({ type: 'box', halfExtents: half });
+  collider.offset = [(max[0] + min[0]) / 2, (max[1] + min[1]) / 2, (max[2] + min[2]) / 2];
+  return collider;
 }
 
 async function createMaterial(
@@ -95,6 +194,7 @@ async function createMaterial(
   model: ModelData,
   source?: ModelMaterial,
   resolveImage?: InstantiateModelOptions['resolveImage'],
+  missing: string[] = [],
 ): Promise<LitMaterial> {
   const resources = Resources.for(gl);
   const material = new LitMaterial();
@@ -106,7 +206,11 @@ async function createMaterial(
     if (!img) return undefined;
     if (img.data) return resources.getTexture(modelPartUri(modelUri, 'image', index!));
     const uri = img.path ? resolveImage?.(img.path, img) : undefined;
-    if (!uri) { console.warn(`instantiateModel: texture "${img.path}" not found next to ${modelUri}.`); return undefined; }
+    if (!uri) {
+      if (img.path) missing.push(img.path);
+      console.warn(`instantiateModel: texture "${img.path}" not found next to ${modelUri}.`);
+      return undefined;
+    }
     return resources.getTexture(uri);
   };
   material.mainTex = (await image(source?.albedo)) ?? (await resources.getTexture(BuiltinTextures.white));

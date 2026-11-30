@@ -73,6 +73,11 @@ export class SceneEntity extends JsonSerializable {
    */
   public transient: boolean = false;
   /**
+    Set on the root of entities placed from a prefab: the prefab's URI
+    (`asset://<id>`). Empty for anything else.
+   */
+  public prefabUri: string = '';
+  /**
     A collection of behaviours attached to the entity.
    * @protected
    * @type {EntityBehaviour[]}

@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Prefabs** (`src/prefab/`): a tree of entities saved on its own (`PrefabData`: `type: 'Prefab'`, `version`, `name`, `root`, `objects` as in a scene, `textureMaps`, optional `source`) and placed in scenes as many times as needed.
+  - `prefabFromEntity(root, { name?, source? })` saves an entity and its children (not transient ones, not the root's parent). `entitySubtree`, `isPrefabData`, `PREFAB_VERSION`.
+  - `instantiatePrefab(gl, scene, data, { parent?, name?, prefabUri? })` loads the textures, builds the entities and adds them. Every entity, transform and behaviour gets a new uuid and the references follow (`remapPrefabIds`: parents, `boneIds`, any field holding one of those ids), so copies never share ids or bones.
+  - `modelToPrefab(gl, modelUri, { name?, scale?, collider?, resolveImage?, textureMap?, sha256? })` imports a model file as a prefab and reports `missingTextures`, `meshCount`, `materialCount`, `clipCount`. The import settings and the model's hash are kept in `source`, so it can be re-imported the same way.
+  - `SceneEntity.prefabUri`: set on the root of a placed prefab (saved with the scene).
+- `MeshRendererBehaviour.meshUri` (`<model>#mesh/<n>`): the mesh is read from the model file and not saved in the scene (`serializesMesh` is false), like skinned meshes already were. `whenMeshLoaded()`.
+- `instantiateModel` options `scale` (times the file's unit scale) and `collider` (`'none' | 'box' | 'convexHull'`, fitted to the model in its bind pose: `fitCollider`); it now returns `missingTextures`, `meshCount`, `materialCount` and `clipCount` too (`InstantiatedModel`).
+- `textureMapsOf(renderers)`: the textures a set of renderers uses, as a scene's `textureMaps`.
+
+### Changed
+
+- `instantiateModel` gives static meshes a `meshUri`: **placing a model no longer copies its vertices into the scene** (scenes with static models were megabytes larger each time one was placed). Scenes saved before still load.
+
+### Fixed
+
+- Saving a scene (or a prefab) while a skinned mesh, or a mesh from a model file, was still loading threw an error: renderers save their mesh only when they have one and it is theirs to save.
+
 ## 6.9.0 (2026-11-30)
 
 ### Added

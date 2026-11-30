@@ -5,6 +5,9 @@ import { LitMaterial } from '../../materials';
 import { LitShader } from '../../shaders';
 import { RendererBehaviour } from './renderer-behaviour';
 import { SHADOW_ATLAS_UNIT } from '../../core/render/pass/shadow-atlas-pass';
+import { parseModelPartUri } from '../../core/model/model-data';
+import { Resources } from '../../core/resources/resources';
+import { JsonSerializedData } from '../../interfaces/json-serialized-data';
 
 /**
  * A renderer for mesh-based objects that supports normal maps, lighting, and shadow mapping.
@@ -34,6 +37,14 @@ export class MeshRendererBehaviour extends RendererBehaviour {
 
   public receiveShadows = true;
 
+  /**
+   * Where the mesh comes from, as a model part URI (`<model uri>#mesh/<n>`,
+   * e.g. `asset://<id>#mesh/0`). When set, the vertices are read from the
+   * model file and never saved in the scene; empty: the mesh is saved with it.
+   */
+  public meshUri = '';
+  private _meshLoading: Promise<void> | null = null;
+
   public get fog() {
     return this.parent.scene['sceneFog'] as SceneFog;
   }
@@ -41,10 +52,22 @@ export class MeshRendererBehaviour extends RendererBehaviour {
   constructor(public override _gl: WebGL2RenderingContext) {
     super(_gl);
     this.drawPrimitiveType = GLPrimitiveType.TRIANGLES;
+    this._serializationIgnoreKeys.push('_meshLoading');
+  }
+
+  /** The mesh is saved in the scene unless it comes from a model file. */
+  override get serializesMesh(): boolean {
+    return !this.meshUri;
+  }
+
+  /** Resolves when a mesh read from a model file is loaded (or failed to); at once otherwise. */
+  whenMeshLoaded(): Promise<void> {
+    return this._meshLoading ?? Promise.resolve();
   }
 
   override draw(): void {
-    if (!this.mesh || !this.shader?._shaderProgram) {
+    // A mesh from a model file may still be loading.
+    if (!this.mesh?.meshData || !this.shader?._shaderProgram) {
       return;
     }
     this.shader.use();
@@ -98,7 +121,30 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     this.shader.buffers.normal = this._gl.createBuffer();
     this.shader.buffers.tangent = this._gl.createBuffer();
     this.shader.buffers.bitangent = this._gl.createBuffer();
-    this.shader.initBuffers(this._gl, this.mesh.meshData);
+    if (this.mesh.meshData) this.shader.initBuffers(this._gl, this.mesh.meshData);
+    else if (this.meshUri) this._meshLoading = this.loadMesh().catch((error) => console.error(`MeshRenderer: cannot load ${this.meshUri}`, error));
+  }
+
+  /** Reads the mesh named by meshUri from its model file. */
+  private async loadMesh(): Promise<void> {
+    const part = parseModelPartUri(this.meshUri);
+    if (!part || part.kind !== 'mesh') throw new Error(`meshUri "${this.meshUri}" is not <model>#mesh/<n>`);
+    const model = await Resources.for(this._gl).getModel(part.modelUri);
+    const meshData = model.meshes[part.index];
+    if (!meshData) throw new Error(`${this.meshUri}: the model has no mesh ${part.index}`);
+    this.mesh.meshData = meshData;
+    if (this.shader) this.shader.initBuffers(this._gl, meshData);
+  }
+
+  /** With a meshUri the vertices stay in the model file. */
+  override toJsonObject(): JsonSerializedData {
+    const json = super.toJsonObject();
+    return this.meshUri ? { ...json, meshUri: this.meshUri } : json;
+  }
+
+  override fromJson(jsonObject: JsonSerializedData): void {
+    super.fromJson(jsonObject);
+    this.meshUri = jsonObject['meshUri'] ?? '';
   }
 
   protected override setShaderVariables(): void {
