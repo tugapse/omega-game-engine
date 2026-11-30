@@ -103,20 +103,42 @@ export class LitShader extends Shader {
   }
 
   override toJsonObject(): JsonSerializedData {
+    // The extra maps are saved only when set: the built-in white/black that
+    // bind() puts in empty slots is not part of the material.
+    const map = (key: ExtraMap) => {
+      const tex = this.material[key];
+      return tex && tex.textureUri !== LitShader.EXTRA_MAP_DEFAULTS[key] ? tex.toJsonObject() : undefined;
+    };
     return {
       ...super.toJsonObject(),
       mainTex: this.material.mainTex?.toJsonObject(),
       normalTex: this.material.normalTex?.toJsonObject(),
-      specularTex: this.material.specularTex?.toJsonObject(),
-      roughnessTex: this.material.roughnessTex?.toJsonObject(),
-      aoTex: this.material.aoTex?.toJsonObject(),
-      emissiveTex: this.material.emissiveTex?.toJsonObject(),
+      specularTex: map('specularTex'),
+      roughnessTex: map('roughnessTex'),
+      aoTex: map('aoTex'),
+      emissiveTex: map('emissiveTex'),
     }
   }
+
+  /** What bind() puts in an empty extra map slot. */
+  static readonly EXTRA_MAP_DEFAULTS: Record<ExtraMap, string> = {
+    specularTex: BuiltinTextures.white,
+    roughnessTex: BuiltinTextures.white,
+    aoTex: BuiltinTextures.white,
+    emissiveTex: BuiltinTextures.black,
+  };
 
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
     await super.fromJson(jsonObject);
     this.material.fromJson(jsonObject['material']);
+    // The material reads only its main and normal maps; the shader saved the others.
+    for (const key of Object.keys(LitShader.EXTRA_MAP_DEFAULTS) as ExtraMap[]) {
+      const json = jsonObject[key];
+      if (!json?.url || json.url === LitShader.EXTRA_MAP_DEFAULTS[key]) continue;
+      const tex = await Resources.for().getTexture(json.url);
+      tex.fromJson(json);
+      this.material[key] = tex;
+    }
   }
 
   public override destroy(): void {
@@ -129,3 +151,5 @@ export class LitShader extends Shader {
     if (this.material.emissiveTex) this.material.emissiveTex.destroy();
   }
 }
+
+type ExtraMap = 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex';

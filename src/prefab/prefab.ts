@@ -208,8 +208,18 @@ function prefabInInstanceIds(data: PrefabData, root: SceneEntity): JsonSerialize
 /** What an instance changes from `data` (the prefab it was built from). */
 export function instanceOverrides(root: SceneEntity, data: PrefabData): PrefabOverrideSet {
   const back = new Map(Object.entries(root.prefabIds).map(([p, i]) => [i, p]));
-  const instance = entitySubtree(root).map((e) => e.toJsonObject());
-  return computeOverrides(prefabInInstanceIds(data, root), JSON.parse(JSON.stringify(instance)), (id) => back.get(id), root.uuid);
+  const instance: JsonSerializedData[] = JSON.parse(JSON.stringify(entitySubtree(root).map((e) => e.toJsonObject())));
+  return computeOverrides(prefabInInstanceIds(data, root), instance, (id) => back.get(id), root.uuid, {
+    ignoreTransformOf: animatedBones(instance),
+  });
+}
+
+/** Entities that skinned meshes use as bones, when an Animator with clips poses them. */
+function animatedBones(objects: JsonSerializedData[]): Set<string> {
+  const behaviours = objects.flatMap((o) => (o['behaviours'] ?? []) as any[]);
+  const animated = behaviours.some((b) => (b.className ?? b.type) === 'Animator' && Array.isArray(b.clipUris) && b.clipUris.length);
+  if (!animated) return new Set();
+  return new Set(behaviours.flatMap((b) => (Array.isArray(b.boneIds) ? b.boneIds : [])));
 }
 
 /**
