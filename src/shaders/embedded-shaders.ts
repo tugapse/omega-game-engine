@@ -4,7 +4,7 @@
 
 /** GLSL sources shipped with the engine, keyed by their ShaderSources URI. */
 export const EMBEDDED_SHADERS: { readonly [uri: string]: string } = {
-  "assets/shaders/editor/entity-picker.frag": "#version 300 es\nprecision highp float;\n\nuniform float u_entity_id;\nout vec4 fragColor;\n\nvoid main() { fragColor = vec4(u_entity_id / 255.0, 0.0, 0.0, 1.0); }\n",
+  "assets/shaders/editor/entity-picker.frag": "#version 300 es\nprecision highp float;\n\n// The entity's index as a 24-bit number in red (low byte), green and blue:\n// scenes with terrains have far more than 255 drawn objects.\nuniform float u_entity_id;\nout vec4 fragColor;\n\nvoid main() {\n  float id = floor(u_entity_id + 0.5);\n  float r = mod(id, 256.0);\n  float g = mod(floor(id / 256.0), 256.0);\n  float b = floor(id / 65536.0);\n  fragColor = vec4(r, g, b, 255.0) / 255.0;\n}\n",
   "assets/shaders/editor/handle/handle.frag": "#version 300 es\n\nprecision mediump float;\nin vec3 v_position;\nout vec4 fragColor;\n\nvoid main() {\n  fragColor = vec4(v_position,1.0);\n}\n",
   "assets/shaders/editor/handle/handle.vert": "#version 300 es\n\nin vec3 a_position;\nin mat4 aInstanceModelMatrix; // This attribute will advance once per instance\n\nuniform mat4 uProjectionMatrix;\nuniform mat4 uViewMatrix;\n\nout vec3 v_position;\n\nvoid main(void) {\n  v_position = a_position;\n  gl_Position =      uProjectionMatrix * uViewMatrix * aInstanceModelMatrix * vec4(a_position,0);\n}\n",
   "assets/shaders/editor/picker/entity.frag": "#version 300 es\nprecision highp float;\nuniform float u_id;\nout vec4 outColor;\nvoid main() { outColor = vec4(u_id / 255.0, 0.0, 0.0, 1.0); }\n",
