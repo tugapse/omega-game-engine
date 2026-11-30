@@ -293,25 +293,12 @@ export class Scene extends SceneEntity {
     const renderers = this.objects
       .filter((e) => e.getBehaviours(RendererBehaviour))
       .map((o) => o.getBehaviour(RendererBehaviour) as RendererBehaviour);
+    Object.assign(textureMaps, textureMapsOf(renderers));
 
     for (const renderer of renderers) {
       if (!renderer || renderer.parent?.transient) continue;
-
-      if (renderer.shader?.material) {
-        for (const key of Object.keys(renderer.shader.material)) {
-          const property = (renderer.shader.material as any)[key];
-          if (property instanceof CubemapTexture) {
-            textureMaps[property.textureUris?.join('|') || property.name] =
-              property.toJsonObject();
-          } else if (property instanceof Texture) {
-            textureMaps[property.textureUri || property.name] =
-              property.toJsonObject();
-          }
-        }
-      }
-
       if (!renderer.serializesMesh) continue;
-      if (renderer.mesh) {
+      if (renderer.mesh?.meshData) {
         meshMaps[renderer.mesh.meshData.uuid] =
           renderer.mesh.meshData.toJsonObject();
       } else {
@@ -384,4 +371,24 @@ export class Scene extends SceneEntity {
   ): T[] {
     return this._objects.filter((o): o is T => o instanceof constructor);
   }
+}
+
+/**
+ * The textures the renderers' materials use, keyed by URI, as a scene's or
+ * prefab's `textureMaps` (loaded before the entities are built).
+ */
+export function textureMapsOf(renderers: (RendererBehaviour | undefined)[]): { [key: string]: JsonSerializedData } {
+  const textureMaps: { [key: string]: JsonSerializedData } = {};
+  for (const renderer of renderers) {
+    if (!renderer || renderer.parent?.transient || !renderer.shader?.material) continue;
+    for (const key of Object.keys(renderer.shader.material)) {
+      const property = (renderer.shader.material as any)[key];
+      if (property instanceof CubemapTexture) {
+        textureMaps[property.textureUris?.join('|') || property.name] = property.toJsonObject();
+      } else if (property instanceof Texture) {
+        textureMaps[property.textureUri || property.name] = property.toJsonObject();
+      }
+    }
+  }
+  return textureMaps;
 }

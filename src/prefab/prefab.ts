@@ -1,0 +1,199 @@
+import { v4 as uuidv4 } from 'uuid';
+import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
+import { Transform } from '../core/transform';
+import { SceneEntity } from '../entities/entity';
+import { Scene, textureMapsOf } from '../entities/scene';
+import { JsonSerializedData } from '../interfaces/json-serialized-data';
+import { SceneManager } from '../managers/scene-manager';
+import { InstantiateModelOptions, instantiateModel, ModelColliderKind } from '../model/model-instantiator';
+
+export const PREFAB_VERSION = 1;
+
+/** Where a prefab made from a model came from, and how it was imported. */
+export interface PrefabSource {
+  /** The model file (`asset://<id>`). */
+  model: string;
+  /** The model file's content hash when it was imported (to notice a replaced model). */
+  sha256?: string;
+  /** The import settings used, so a re-import can repeat them. */
+  settings?: PrefabImportSettings;
+}
+
+export interface PrefabImportSettings {
+  scale?: number;
+  collider?: ModelColliderKind;
+  /** Separate texture files (COLLADA path → texture URI) the user pointed at by hand. */
+  textureMap?: { [path: string]: string };
+}
+
+/**
+ * A prefab file: a tree of entities saved on its own, placed in scenes as
+ * many times as needed. Same entity JSON as a scene's `objects`; meshes stay
+ * in their model files (renderers keep only `meshUri`).
+ */
+export interface PrefabData {
+  type: 'Prefab';
+  version: number;
+  name: string;
+  /** Uuid of the root entity (the one without a parent in `objects`). */
+  root: string;
+  objects: JsonSerializedData[];
+  /** Textures to load before the entities are built, as in a scene. */
+  textureMaps: { [key: string]: JsonSerializedData };
+  source?: PrefabSource;
+}
+
+export function isPrefabData(value: unknown): value is PrefabData {
+  const v = value as PrefabData | null;
+  return !!v && v.type === 'Prefab' && Array.isArray(v.objects) && typeof v.root === 'string';
+}
+
+/** The entity and everything under it, parents before children; transient entities are left out. */
+export function entitySubtree(root: SceneEntity): SceneEntity[] {
+  const out: SceneEntity[] = [];
+  const walk = (entity: SceneEntity) => {
+    if (entity.transient) return;
+    out.push(entity);
+    for (const child of entity.transform.children) if (child.parentEntity) walk(child.parentEntity);
+  };
+  walk(root);
+  return out;
+}
+
+/**
+ * Saves an entity and its children as a prefab. The root is saved without
+ * its parent and without its own `prefabUri` (an instance's link is not part
+ * of the prefab).
+ */
+export function prefabFromEntity(root: SceneEntity, options: { name?: string; source?: PrefabSource } = {}): PrefabData {
+  const entities = entitySubtree(root);
+  const objects = entities.map((e) => e.toJsonObject());
+  const rootJson = objects[0];
+  if (rootJson['transform']) rootJson['transform'] = { ...rootJson['transform'], parent: undefined };
+  rootJson['prefabUri'] = '';
+  const renderers = entities.flatMap((e) => e.getBehaviours(RendererBehaviour) as RendererBehaviour[]);
+  return {
+    type: 'Prefab',
+    version: PREFAB_VERSION,
+    name: options.name ?? root.name,
+    root: root.uuid,
+    objects: JSON.parse(JSON.stringify(objects)),
+    textureMaps: JSON.parse(JSON.stringify(textureMapsOf(renderers))),
+    ...(options.source ? { source: options.source } : {}),
+  };
+}
+
+/** Ids of the entities, their transforms and their behaviours in prefab objects. */
+function ownIds(objects: JsonSerializedData[]): string[] {
+  const ids: string[] = [];
+  const add = (o: any) => {
+    if (!o || typeof o !== 'object') return;
+    if (typeof o.uuid === 'string') ids.push(o.uuid);
+    if (typeof o._uuid === 'string') ids.push(o._uuid);
+  };
+  for (const object of objects) {
+    add(object);
+    add(object['transform']);
+    for (const behaviour of object['behaviours'] ?? []) add(behaviour);
+  }
+  return [...new Set(ids)];
+}
+
+/**
+ * A copy of prefab objects where every entity, transform and behaviour gets
+ * a new uuid, and every reference to one of them (a transform's parent, a
+ * skinned mesh's boneIds, any field holding such an id) follows. Two
+ * instances of a prefab therefore share no ids and never point at each other.
+ */
+export function remapPrefabIds(objects: JsonSerializedData[], newId: () => string = uuidv4): { objects: JsonSerializedData[]; ids: Map<string, string> } {
+  const ids = new Map(ownIds(objects).map((id) => [id, newId()]));
+  const copy = (value: any): any => {
+    if (typeof value === 'string') return ids.get(value) ?? value;
+    if (Array.isArray(value)) return value.map(copy);
+    if (value && typeof value === 'object') {
+      const out: any = {};
+      for (const [k, v] of Object.entries(value)) out[k] = copy(v);
+      return out;
+    }
+    return value;
+  };
+  return { objects: objects.map(copy), ids };
+}
+
+export interface InstantiatePrefabOptions {
+  /** The new root's parent (default: none, at the top of the scene). */
+  parent?: Transform | null;
+  /** Name of the new root (default: the prefab's root name). */
+  name?: string;
+  /** Saved on the new root as `prefabUri`, e.g. `asset://<prefab id>`. */
+  prefabUri?: string;
+}
+
+/**
+ * Places a copy of a prefab in a scene: loads its textures, builds its
+ * entities with fresh ids and adds them. Returns the new root and every
+ * entity (root first).
+ */
+export async function instantiatePrefab(
+  gl: WebGL2RenderingContext,
+  scene: Scene,
+  data: PrefabData,
+  options: InstantiatePrefabOptions = {},
+): Promise<{ root: SceneEntity; entities: SceneEntity[] }> {
+  if (!isPrefabData(data)) throw new Error('Not a prefab.');
+  const { objects, ids } = remapPrefabIds(data.objects);
+  const rootId = ids.get(data.root) ?? data.root;
+
+  await SceneManager.instaciateAndLoadSceneTextures(data.textureMaps, gl, scene);
+  const entities: SceneEntity[] = SceneManager.instaciateSceneObjects(scene, objects as any, {}, gl);
+
+  const root = entities.find((e) => e.uuid === rootId) ?? entities[0];
+  if (!root) throw new Error('The prefab has no entities.');
+  if (options.name) root.name = options.name;
+  root.prefabUri = options.prefabUri ?? '';
+  root.transform.setParent(options.parent ?? null);
+
+  // Root first, then the rest in the prefab's order.
+  const ordered = [root, ...entities.filter((e) => e !== root)];
+  for (const entity of ordered) scene.addEntity(entity);
+  return { root, entities: ordered };
+}
+
+export interface ModelPrefabResult {
+  prefab: PrefabData;
+  /** Separate texture files (COLLADA) that could not be found. */
+  missingTextures: string[];
+  meshCount: number;
+  materialCount: number;
+  clipCount: number;
+}
+
+/**
+ * Imports a model file as a prefab: the same entities `instantiateModel`
+ * would place (renderers pointing at the model's meshes, materials with
+ * their textures, an Animator for the clips), saved as prefab data, with a
+ * report of what was imported and what was missing.
+ */
+export async function modelToPrefab(
+  gl: WebGL2RenderingContext,
+  modelUri: string,
+  options: Omit<InstantiateModelOptions, 'scene'> & { sha256?: string; textureMap?: { [path: string]: string } } = {},
+): Promise<ModelPrefabResult> {
+  const { sha256, textureMap, ...modelOptions } = options;
+  const resolveImage: InstantiateModelOptions['resolveImage'] = (path, image) => textureMap?.[path] ?? options.resolveImage?.(path, image);
+  const result = await instantiateModel(gl, modelUri, { ...modelOptions, resolveImage });
+  const settings: PrefabImportSettings = {};
+  if (options.scale !== undefined && options.scale !== 1) settings.scale = options.scale;
+  if (options.collider && options.collider !== 'none') settings.collider = options.collider;
+  if (textureMap && Object.keys(textureMap).length) settings.textureMap = { ...textureMap };
+  const prefab = prefabFromEntity(result.root, {
+    source: { model: modelUri, ...(sha256 ? { sha256 } : {}), ...(Object.keys(settings).length ? { settings } : {}) },
+  });
+  return {
+    prefab,
+    missingTextures: result.missingTextures,
+    meshCount: result.meshCount,
+    materialCount: result.materialCount,
+    clipCount: result.clipCount,
+  };
+}

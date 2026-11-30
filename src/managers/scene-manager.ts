@@ -56,7 +56,8 @@ export class SceneManager {
  * @param {any} meshMaps - The raw mesh data from the JSON.
  * @returns {{ [key: string]: MeshData }} - A map of mesh UUIDs to MeshData instances.
  */
-  private static async instaciateAndLoadSceneTextures(
+  /** @internal Also used by prefabs: loads the textures a textureMaps object lists and has the scene hold them. */
+  static async instaciateAndLoadSceneTextures(
     texturesMaps: any,
     gl: WebGL2RenderingContext,
     scene: Scene,
@@ -86,7 +87,8 @@ export class SceneManager {
    * @param {any} meshMaps - The raw mesh data from the JSON.
    * @returns {{ [key: string]: MeshData }} - A map of mesh UUIDs to MeshData instances.
    */
-  private static instaciateSceneMeshes(meshMaps: any): {
+  /** @internal Also used by prefabs. */
+  static instaciateSceneMeshes(meshMaps: any): {
     [key: string]: MeshData;
   } {
     const meshes: { [key: string]: MeshData } = {};
@@ -109,7 +111,8 @@ export class SceneManager {
    * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
    * @returns {any[]} - An array of instantiated entity objects.
    */
-  private static instaciateSceneObjects(
+  /** @internal Also used by prefabs: builds entities (behaviours, parent links) from entity JSON. */
+  static instaciateSceneObjects(
     scene: Scene,
     objects: JsonSerializable[],
     meshes: { [key: string]: MeshData },
