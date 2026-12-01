@@ -16,6 +16,7 @@
   - `instantiatePrefab` options `keepIds` (edit the prefab itself), `ids` and `overrides`.
 - `MeshRendererBehaviour.meshUri` (`<model>#mesh/<n>`): the mesh is read from the model file and not saved in the scene (`serializesMesh` is false), like skinned meshes already were. `whenMeshLoaded()`.
 - `instantiateModel` options `scale` (times the file's unit scale) and `collider` (`'none' | 'box' | 'convexHull'`, fitted to the model in its bind pose: `fitCollider`); it now returns `missingTextures`, `meshCount`, `materialCount` and `clipCount` too (`InstantiatedModel`).
+- `Camera.isMain` (saved with the scene) and `Camera.findMain(entities)`: the camera a scene's game looks through (the active one marked main, else the first active one that draws to the screen). Editors use it for a game view.
 - `textureMapsOf(renderers)`: the textures a set of renderers uses, as a scene's `textureMaps`.
 
 ### Changed
