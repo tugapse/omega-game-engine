@@ -343,7 +343,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     return {
       ...super.toJsonObject(),
       shader: this.shader?.toJsonObject(),
-      mesh: this.mesh.toJsonObject(),
+      // Meshes from model files are not saved (and may still be loading).
+      mesh: this.serializesMesh && this.mesh?.meshData ? this.mesh.toJsonObject() : undefined,
     };
   }
 

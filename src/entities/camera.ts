@@ -74,6 +74,11 @@ export class Camera extends SceneEntity {
   /** Height in pixels of `targetTexture`. */
   public targetHeight: number = 512;
   /**
+   * The camera the game looks through. A scene should have one; see
+   * `Camera.findMain`.
+   */
+  public isMain: boolean = false;
+  /**
    * The projection matrix of the camera.
    * @private
    * @type {mat4}
@@ -125,6 +130,21 @@ export class Camera extends SceneEntity {
    */
   public static setMainCamera(camera: Camera): void {
     this._mainCamera = camera;
+  }
+
+  /**
+   * The camera a scene's game looks through: the first active camera marked
+   * `isMain`, else the first active one that does not draw into a render
+   * texture (in the given order), else null.
+   * @param {Iterable<SceneEntity>} entities - The scene's entities (scene.objects).
+   * @returns {Camera | null}
+   */
+  public static findMain(entities: Iterable<SceneEntity>): Camera | null {
+    const cameras: Camera[] = [];
+    for (const entity of entities) {
+      if (entity instanceof Camera && entity.active) cameras.push(entity);
+    }
+    return cameras.find((c) => c.isMain) ?? cameras.find((c) => !c.targetTexture) ?? null;
   }
 
   /**
@@ -395,6 +415,7 @@ export class Camera extends SceneEntity {
       targetTexture: this.targetTexture,
       targetWidth: this.targetWidth,
       targetHeight: this.targetHeight,
+      isMain: this.isMain,
     };
   }
 
@@ -424,6 +445,8 @@ export class Camera extends SceneEntity {
       this.targetWidth = jsonObject['targetWidth'];
     if (jsonObject['targetHeight'] !== undefined)
       this.targetHeight = jsonObject['targetHeight'];
+    if (jsonObject['isMain'] !== undefined)
+      this.isMain = !!jsonObject['isMain'];
   }
 
   /**

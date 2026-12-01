@@ -1,5 +1,36 @@
 # Changelog
 
+## 6.10.0 (2026-12-01)
+
+### Added
+
+- **Prefabs** (`src/prefab/`): a tree of entities saved on its own (`PrefabData`: `type: 'Prefab'`, `version`, `name`, `root`, `objects` as in a scene, `textureMaps`, optional `source`) and placed in scenes as many times as needed.
+  - `prefabFromEntity(root, { name?, source? })` saves an entity and its children (not transient ones, not the root's parent). `entitySubtree`, `isPrefabData`, `PREFAB_VERSION`.
+  - `instantiatePrefab(gl, scene, data, { parent?, name?, prefabUri? })` loads the textures, builds the entities and adds them. Every entity, transform and behaviour gets a new uuid and the references follow (`remapPrefabIds`: parents, `boneIds`, any field holding one of those ids), so copies never share ids or bones.
+  - `modelToPrefab(gl, modelUri, { name?, scale?, collider?, resolveImage?, textureMap?, sha256? })` imports a model file as a prefab and reports `missingTextures`, `meshCount`, `materialCount`, `clipCount`. The import settings and the model's hash are kept in `source`, so it can be re-imported the same way.
+  - `SceneEntity.prefabUri`: set on the root of a placed prefab (saved with the scene).
+  - **Linked instances.** `instantiatePrefab(..., { prefabUri })` keeps on the root the id map (`prefabIds`, prefab id → scene id) and the prefab's hash (`prefabHash`, `prefabContentHash`). `isPrefabInstance`, `prefabInstanceRoot`.
+  - **Overrides** (`PrefabOverrideSet`: changed values by property path, added and removed entities and behaviours; `computeOverrides`, `applyOverrides`, `overrideCount`): `instanceOverrides(root, prefab)` works them out; `updateInstanceOverrides` stores them on the root (`prefabOverrides`, saved with the scene) before saving.
+  - `refreshPrefabInstance(gl, scene, root, prefab, { previous?, keep? })` rebuilds an instance from a newer prefab keeping its ids, place in the scene and overrides (`keep: 'rootTransform'` reverts to the prefab). `refreshPrefabInstances(gl, scene, loadPrefab)` does it for every instance whose prefab changed.
+  - `prefabFromInstance(root, prefab)`: the prefab with an instance's changes applied ("Apply to prefab"), with the prefab's ids, root transform and source.
+  - `instantiatePrefab` options `keepIds` (edit the prefab itself), `ids` and `overrides`.
+- `MeshRendererBehaviour.meshUri` (`<model>#mesh/<n>`): the mesh is read from the model file and not saved in the scene (`serializesMesh` is false), like skinned meshes already were. `whenMeshLoaded()`.
+- `instantiateModel` options `scale` (times the file's unit scale) and `collider` (`'none' | 'box' | 'convexHull'`, fitted to the model in its bind pose: `fitCollider`); it now returns `missingTextures`, `meshCount`, `materialCount` and `clipCount` too (`InstantiatedModel`).
+- `Camera.isMain` (saved with the scene) and `Camera.findMain(entities)`: the camera a scene's game looks through (the active one marked main, else the first active one that draws to the screen). Editors use it for a game view.
+- `textureMapsOf(renderers)`: the textures a set of renderers uses, as a scene's `textureMaps`.
+
+### Changed
+
+- `instantiateModel` gives static meshes a `meshUri`: **placing a model no longer copies its vertices into the scene** (scenes with static models were megabytes larger each time one was placed). Scenes saved before still load.
+
+### Fixed
+
+- The editor picking shader (`entity-picker.frag`) writes the entity index as a 24-bit number in red, green and blue (it was red only, so indices past 255 all read as 255).
+
+- A lit material's specular, roughness, AO and emissive maps were saved but never read back: after saving and opening a scene (models' embedded textures included) they were lost. `LitShader` now restores them, and no longer saves the built-in white/black that fills empty slots.
+- Overrides of linked instances leave out bones an Animator poses (their transforms change by themselves).
+- Saving a scene (or a prefab) while a skinned mesh, or a mesh from a model file, was still loading threw an error: renderers save their mesh only when they have one and it is theirs to save.
+
 ## 6.9.0 (2026-11-30)
 
 ### Added

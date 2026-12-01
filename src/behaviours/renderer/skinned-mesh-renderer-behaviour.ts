@@ -26,8 +26,7 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
   }
   protected override _className = 'SkinnedMeshRendererBehaviour';
 
-  /** The mesh, as a model part URI: `<model uri>#mesh/<index>`. */
-  public meshUri = '';
+  // meshUri (inherited): the mesh, as a model part URI `<model uri>#mesh/<index>`.
   /** The skin (bones and bind pose): `<model uri>#skin/<index>`. */
   public skinUri = '';
   /** The bone entities' uuids, in the skin's joint order. */

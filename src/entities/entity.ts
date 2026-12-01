@@ -1,3 +1,4 @@
+import type { PrefabOverrideSet } from '../prefab/prefab-overrides';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { JsonSerializable } from '../core/json-serializable';
 import { Transform } from '../core/transform';
@@ -72,6 +73,21 @@ export class SceneEntity extends JsonSerializable {
     makes it again.
    */
   public transient: boolean = false;
+  /**
+    Set on the root of entities placed from a prefab: the prefab's URI
+    (`asset://<id>`). Empty for anything else.
+   */
+  public prefabUri: string = '';
+  /**
+    On the root of a linked prefab instance: prefab id → id in this scene,
+    for its entities, transforms and behaviours (so ids stay the same when
+    the instance is rebuilt from a changed prefab).
+   */
+  public prefabIds: { [prefabId: string]: string } = {};
+  /** On the root of a linked prefab instance: what differs from the prefab (see `prefabOverrides`). */
+  public prefabOverrides: PrefabOverrideSet | null = null;
+  /** On the root of a linked prefab instance: hash of the prefab it was last built from. */
+  public prefabHash: string = '';
   /**
     A collection of behaviours attached to the entity.
    * @protected
@@ -211,7 +227,10 @@ export class SceneEntity extends JsonSerializable {
    */
   public override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    this.deserializeAutomatically(jsonObject);
+    const { prefabIds, prefabOverrides, ...rest } = jsonObject;
+    this.deserializeAutomatically(rest);
+    this.prefabIds = prefabIds && typeof prefabIds === 'object' ? { ...prefabIds } : {};
+    this.prefabOverrides = prefabOverrides && typeof prefabOverrides === 'object' ? JSON.parse(JSON.stringify(prefabOverrides)) : null;
   }
 
   /**
@@ -221,6 +240,12 @@ export class SceneEntity extends JsonSerializable {
    */
   public override toJsonObject(): JsonSerializedData {
     const result = this.serializeAutomatically();
+    delete result['prefabIds'];
+    delete result['prefabOverrides'];
+    if (this.prefabUri && Object.keys(this.prefabIds).length) {
+      result['prefabIds'] = { ...this.prefabIds };
+      if (this.prefabOverrides) result['prefabOverrides'] = JSON.parse(JSON.stringify(this.prefabOverrides));
+    }
     result['behaviours'] = this.behaviours.map((b) => b.toJsonObject());
     console.debug('Serialized behaviour', result);
     return result;
