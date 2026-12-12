@@ -16,9 +16,35 @@ export interface VoiceTriggerOptions {
   lfoDepth?: number;
 }
 
+export interface EnvelopeTiming {
+  attackEnd: number;
+  sustainEnd: number;
+  noteEnd: number;
+  stopTime: number;
+}
+
+/**
+ * Computes click-free attack/sustain/release timestamps that never invert even
+ * for very short notes, stopping slightly after the gain envelope hits exact 0.
+ */
+export function computeEnvelopeTiming(
+  startTime: number,
+  rawDuration: number,
+  isNoise: boolean,
+): EnvelopeTiming {
+  const duration = Math.max(0.015, rawDuration || 0.1);
+  const attack = Math.min(isNoise ? 0.004 : 0.012, duration * 0.25);
+  const release = Math.min(isNoise ? 0.03 : 0.06, duration * 0.45);
+  const attackEnd = startTime + attack;
+  const noteEnd = startTime + duration;
+  const sustainEnd = Math.max(attackEnd, noteEnd - release);
+  const stopTime = noteEnd + 0.015;
+  return { attackEnd, sustainEnd, noteEnd, stopTime };
+}
+
 export class VoiceFactory {
   private noiseBuffer: AudioBuffer | null = null;
-  private distortionCurves = new Map<number, Float32Array>();
+  private distortionCurves = new Map<number, Float32Array<ArrayBuffer>>();
 
   constructor(
     private audioContext: AudioContext,
@@ -29,121 +55,141 @@ export class VoiceFactory {
   ) {}
 
   public triggerSynthVoice(
-    waveform: OscillatorType, 
-    note: any, 
-    startTime: number, 
+    waveform: OscillatorType,
+    note: any,
+    startTime: number,
     prevFrequency?: number
   ): OscillatorNode {
     const ctx = this.audioContext;
-    const dest = this.createSubGraph(note, startTime, note.duration);
+    const safeStart = Math.max(startTime, ctx.currentTime);
+    const { dest, ownedNodes, stopTime } = this.createSubGraph(note, safeStart, note.duration, false);
 
     const osc = ctx.createOscillator();
     osc.type = waveform;
+    ownedNodes.push(osc);
 
-    if (note.glideTime > 0 && prevFrequency !== undefined && prevFrequency > 0 && note.frequency > 0) {
-      osc.frequency.setValueAtTime(prevFrequency, startTime);
-      osc.frequency.exponentialRampToValueAtTime(note.frequency, startTime + note.glideTime);
+    const freq = Math.max(20, note.frequency || 440);
+    if (note.glideTime > 0 && prevFrequency !== undefined && prevFrequency > 0) {
+      osc.frequency.setValueAtTime(prevFrequency, safeStart);
+      osc.frequency.exponentialRampToValueAtTime(
+        freq,
+        safeStart + Math.min(note.glideTime, Math.max(0.015, note.duration || 0.1)),
+      );
     } else {
-      osc.frequency.setValueAtTime(note.frequency, startTime);
+      osc.frequency.setValueAtTime(freq, safeStart);
     }
 
-    if (note.lfoDepth > 0) {
+    if (note.lfoDepth > 0 && note.lfoRate > 0) {
       const lfo = ctx.createOscillator();
       const lfoGain = ctx.createGain();
       lfo.type = 'sine';
-      lfo.frequency.setValueAtTime(note.lfoRate, startTime);
-      lfoGain.gain.setValueAtTime(note.lfoDepth, startTime);
+      lfo.frequency.setValueAtTime(note.lfoRate, safeStart);
+      lfoGain.gain.setValueAtTime(note.lfoDepth, safeStart);
 
       lfo.connect(lfoGain);
       lfoGain.connect(osc.frequency);
-      lfo.start(startTime);
-      lfo.stop(startTime + note.duration + 0.1);
+      lfo.start(safeStart);
+      lfo.stop(stopTime);
+      ownedNodes.push(lfo, lfoGain);
     }
 
     osc.connect(dest);
-    osc.start(startTime);
-    osc.stop(startTime + note.duration + 0.1);
+    this.attachCleanup(osc, ownedNodes);
+    osc.start(safeStart);
+    osc.stop(stopTime);
 
     return osc;
   }
 
   public triggerNoiseVoice(note: any, startTime: number): AudioBufferSourceNode {
     const ctx = this.audioContext;
-    const dest = this.createSubGraph(note, startTime, note.duration, true);
+    const safeStart = Math.max(startTime, ctx.currentTime);
+    const { dest, ownedNodes, stopTime } = this.createSubGraph(note, safeStart, note.duration, true);
 
     const source = ctx.createBufferSource();
     source.buffer = this.getWhiteNoiseBuffer();
     source.loop = true;
+    ownedNodes.push(source);
 
     source.connect(dest);
-    source.start(startTime);
-    source.stop(startTime + note.duration + 0.1);
+    this.attachCleanup(source, ownedNodes);
+    source.start(safeStart);
+    source.stop(stopTime);
 
     return source;
   }
 
   public triggerSamplerVoice(
-    sampleId: string, 
-    note: any, 
-    startTime: number, 
+    sampleId: string,
+    note: any,
+    startTime: number,
     rootFrequency = 261.63
   ): AudioBufferSourceNode {
     const ctx = this.audioContext;
+    const safeStart = Math.max(startTime, ctx.currentTime);
     const sampleBuffer = this.audioCache.get(sampleId);
-    
-    const dest = this.createSubGraph(note, startTime, note.duration);
+    const { dest, ownedNodes, stopTime } = this.createSubGraph(note, safeStart, note.duration, false);
 
     const source = ctx.createBufferSource();
     source.buffer = sampleBuffer;
+    ownedNodes.push(source);
 
-    const targetPlaybackRate = note.frequency / rootFrequency;
-    source.playbackRate.setValueAtTime(targetPlaybackRate, startTime);
+    const targetPlaybackRate = (note.frequency || rootFrequency) / rootFrequency;
+    source.playbackRate.setValueAtTime(targetPlaybackRate, safeStart);
 
     source.connect(dest);
-    source.start(startTime);
-    source.stop(startTime + note.duration + 0.1);
+    this.attachCleanup(source, ownedNodes);
+    source.start(safeStart);
+    source.stop(stopTime);
 
     return source;
   }
 
   private createSubGraph(
-    note: any, 
-    startTime: number, 
-    duration: number, 
+    note: any,
+    startTime: number,
+    duration: number,
     isNoise = false
-  ): AudioNode {
+  ): { dest: AudioNode; ownedNodes: AudioNode[]; stopTime: number } {
     const ctx = this.audioContext;
-    const noteEnd = startTime + duration;
+    const env = computeEnvelopeTiming(startTime, duration, isNoise);
+    const ownedNodes: AudioNode[] = [];
 
     const envelopeGain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
     const panner = ctx.createStereoPanner();
+    ownedNodes.push(envelopeGain, filter, panner);
 
     filter.type = isNoise ? 'highpass' : 'lowpass';
-    filter.frequency.setValueAtTime(note.cutoff || 2000, startTime);
+    const maxCutoff = ctx.sampleRate ? ctx.sampleRate * 0.45 : 20000;
+    const safeCutoff = Math.max(20, Math.min(maxCutoff, note.cutoff || 2000));
+    filter.frequency.setValueAtTime(safeCutoff, startTime);
     filter.Q.setValueAtTime(isNoise ? 1 : 2, startTime);
 
-    panner.pan.setValueAtTime(note.pan || 0, startTime);
+    panner.pan.setValueAtTime(Math.max(-1, Math.min(1, note.pan || 0)), startTime);
 
-    const attack = isNoise ? 0.005 : 0.02;
-    const release = 0.1;
     const peakVolume = note.volume !== undefined ? note.volume * 0.8 : 0.8;
 
     envelopeGain.gain.setValueAtTime(0, startTime);
-    envelopeGain.gain.linearRampToValueAtTime(peakVolume, startTime + attack);
-    envelopeGain.gain.setValueAtTime(peakVolume, Math.max(startTime + attack, noteEnd - release));
-    envelopeGain.gain.linearRampToValueAtTime(0.001, noteEnd);
+    envelopeGain.gain.linearRampToValueAtTime(peakVolume, env.attackEnd);
+    envelopeGain.gain.setValueAtTime(peakVolume, env.sustainEnd);
+    envelopeGain.gain.linearRampToValueAtTime(0, env.noteEnd);
 
     envelopeGain.connect(filter);
     filter.connect(panner);
     panner.connect(this.routingDestination);
 
-    this.routeParallelSends(note, panner, startTime);
+    this.routeParallelSends(note, panner, startTime, ownedNodes);
 
-    return envelopeGain;
+    return { dest: envelopeGain, ownedNodes, stopTime: env.stopTime };
   }
 
-  private routeParallelSends(note: any, sourceNode: AudioNode, startTime: number): void {
+  private routeParallelSends(
+    note: any,
+    sourceNode: AudioNode,
+    startTime: number,
+    ownedNodes: AudioNode[],
+  ): void {
     const ctx = this.audioContext;
 
     if (note.reverbMix > 0 && this.reverbBus) {
@@ -151,6 +197,7 @@ export class VoiceFactory {
       revSend.gain.setValueAtTime(note.reverbMix * 0.7, startTime);
       sourceNode.connect(revSend);
       revSend.connect(this.reverbBus);
+      ownedNodes.push(revSend);
     }
 
     if (note.delayMix > 0 && this.delayBus) {
@@ -158,19 +205,52 @@ export class VoiceFactory {
       delSend.gain.setValueAtTime(note.delayMix * 0.6, startTime);
       sourceNode.connect(delSend);
       delSend.connect(this.delayBus);
+      ownedNodes.push(delSend);
     }
 
     if (note.distortionMix > 0) {
       const shaper = ctx.createWaveShaper();
       shaper.curve = this.makeDistortionCurve(note.distortionMix);
-      shaper.oversample = '4x';
-      
+      shaper.oversample = '2x';
+
       const distSend = ctx.createGain();
       distSend.gain.setValueAtTime(note.distortionMix * 0.5, startTime);
-      
+
       sourceNode.connect(shaper);
       shaper.connect(distSend);
       distSend.connect(this.routingDestination);
+      ownedNodes.push(shaper, distSend);
+    }
+  }
+
+  /**
+   * Disconnects every node belonging to a voice when its source finishes so
+   * downstream filters, waveshapers, and FX sends never leak on global buses.
+   * Uses addEventListener so caller-assigned `node.onended` handlers still run.
+   */
+  private attachCleanup(source: AudioScheduledSourceNode, ownedNodes: AudioNode[]): void {
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      for (const node of ownedNodes) {
+        try {
+          node.disconnect();
+        } catch {
+          // Node may already be disconnected by the caller.
+        }
+      }
+      ownedNodes.length = 0;
+    };
+
+    if (typeof source.addEventListener === 'function') {
+      source.addEventListener('ended', cleanup, { once: true });
+    } else {
+      const prev = source.onended;
+      source.onended = (ev) => {
+        cleanup();
+        prev?.call(source, ev);
+      };
     }
   }
 
@@ -181,30 +261,30 @@ export class VoiceFactory {
     const bufferSize = sampleRate * 2.0;
     const buffer = this.audioContext.createBuffer(1, bufferSize, sampleRate);
     const data = buffer.getChannelData(0);
-    
+
     for (let i = 0; i < bufferSize; i++) {
       data[i] = Math.random() * 2 - 1;
     }
-    
+
     this.noiseBuffer = buffer;
     return buffer;
   }
 
   private makeDistortionCurve(amount: number): Float32Array<ArrayBuffer> {
     if (this.distortionCurves.has(amount)) {
-      return this.distortionCurves.get(amount)! as Float32Array<ArrayBuffer>;
+      return this.distortionCurves.get(amount)!;
     }
 
     const k = amount * 100;
     const n_samples = 2048; // Optimized resolution
     const curve = new Float32Array(n_samples);
     const deg = Math.PI / 180;
-    
+
     for (let i = 0; i < n_samples; ++i) {
       const x = (i * 2) / n_samples - 1;
       curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
     }
-    
+
     this.distortionCurves.set(amount, curve);
     return curve;
   }
