@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.10.1 (2026-12-12)
+
+### Fixed
+
+- Audio voices (`voice-factory.ts`) disconnect every node they created when they end, so long sessions no longer pile up connected oscillators, filters and gains.
+- Envelope clicks: the release ramps down to exactly 0 and the source stops just after it, and attack/sustain/release times never overlap even for very short notes (`computeEnvelopeTiming`), so notes no longer pop when they end.
+- `SequencerClock` schedules its first lookahead window as soon as it starts (no lag waiting for the worker's first tick), skips stale ticks after the page was throttled instead of playing them all at once, and works where `Worker` is not available.
+
 ## 6.10.0 (2026-12-01)
 
 ### Added

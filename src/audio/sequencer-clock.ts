@@ -22,10 +22,13 @@ export class SequencerClock {
 
     this.onScheduleCallback = callback;
     this.isRunning = true;
-    
+
     this.currentTick = 0;
     // Safe timing offset to ensure first ticks don't schedule in the past
     this.nextTickTime = this.audioContext.currentTime + 0.05;
+
+    // Schedule the first lookahead window immediately instead of waiting for the first Worker interval.
+    this.scheduleAhead();
 
     this.spawnWorker();
     this.worker?.postMessage('start');
@@ -33,7 +36,7 @@ export class SequencerClock {
 
   public stop(): void {
     if (!this.isRunning) return;
-    
+
     this.worker?.postMessage('stop');
     this.worker?.terminate();
     this.worker = null;
@@ -60,8 +63,16 @@ export class SequencerClock {
   private scheduleAhead(): void {
     const stepDuration = this.getStepDuration();
     const lookaheadSec = this.config.lookaheadMs / 1000.0;
+    const now = this.audioContext.currentTime;
 
-    while (this.nextTickTime < this.audioContext.currentTime + lookaheadSec) {
+    // If the main thread was throttled/backgrounded, skip stale ticks rather than bursting them all at once.
+    if (this.nextTickTime < now - stepDuration * 4) {
+      const skipped = Math.floor((now - this.nextTickTime) / stepDuration);
+      this.currentTick += skipped;
+      this.nextTickTime += skipped * stepDuration;
+    }
+
+    while (this.nextTickTime < now + lookaheadSec) {
       if (this.onScheduleCallback) {
         this.onScheduleCallback(this.currentTick, this.nextTickTime, stepDuration);
       }
@@ -75,6 +86,7 @@ export class SequencerClock {
   }
 
   private spawnWorker(): void {
+    if (typeof Worker === 'undefined' || typeof Blob === 'undefined') return;
     const workerCode = `
       let timerId = null;
       let interval = ${this.config.overlapMs};
