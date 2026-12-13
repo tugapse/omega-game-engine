@@ -1,2 +1,6 @@
+/**
+ * @fileoverview This module serves as the public entry point for the animation subsystem.
+ * It re-exports core components related to animation clips and the animator logic.
+ */
 export * from './animation-clip'
 export * from './animator'

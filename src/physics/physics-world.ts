@@ -6,6 +6,10 @@ import { ColliderBehaviour } from './collider-behaviour';
 import { BackendColliderDesc, ColliderShape, PhysicsBackend, PhysicsBackendWorld, RigidBodyType } from './physics-backend';
 import { RigidBodyBehaviour } from './rigid-body-behaviour';
 
+/**
+ * @interface PhysicsWorldOptions
+ * @description Configuration options for initializing the physics world.
+ */
 export interface PhysicsWorldOptions {
   /** Default 0, -9.81, 0. */
   gravity?: ArrayLike<number>;
@@ -17,6 +21,10 @@ export interface PhysicsWorldOptions {
   interpolate?: boolean;
 }
 
+/**
+ * @interface ContactEvent
+ * @description Data structure representing a contact event between two colliders.
+ */
 export interface ContactEvent {
   a: ColliderBehaviour;
   b: ColliderBehaviour;
@@ -24,6 +32,10 @@ export interface ContactEvent {
   started: boolean;
 }
 
+/**
+ * @interface ContactForceEvent
+ * @description Data structure representing a contact force event between two colliders.
+ */
 export interface ContactForceEvent {
   a: ColliderBehaviour;
   b: ColliderBehaviour;
@@ -31,6 +43,10 @@ export interface ContactForceEvent {
   force: number;
 }
 
+/**
+ * @interface RaycastHit
+ * @description Information returned when a raycast successfully intersects a collider.
+ */
 export interface RaycastHit {
   collider: ColliderBehaviour;
   entity: SceneEntity;
@@ -48,6 +64,7 @@ export interface RaycastHit {
  *
  * Bodies and colliders are created at the start of the next step (or by
  * {@link flush}), so set an entity's transform before then.
+ * @class PhysicsWorld
  */
 export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviour {
   /** The world bodies and colliders join when none is given. The first world created. */
@@ -74,6 +91,11 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
   private readonly forceListeners = new Set<(e: ContactForceEvent) => void>();
   private readonly stepListeners = new Set<(dt: number) => void>();
 
+  /**
+   * Creates an instance of PhysicsWorld.
+   * @param backend The physics backend implementation to use.
+   * @param options Configuration options for the physics world.
+   */
   constructor(backend: PhysicsBackend, options: PhysicsWorldOptions = {}) {
     super();
     this.backend = backend;
@@ -87,31 +109,47 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
       'colliders', 'contactListeners', 'forceListeners', 'stepListeners', 'accumulator', 'gone');
   }
 
+  /**
+   * Gets the current gravity vector of the world.
+   * @returns {vec3} A clone of the gravity vector.
+   */
   get gravity(): vec3 {
     return vec3.clone(this._gravity);
   }
 
+  /**
+   * Sets the gravity vector for the physics world.
+   * @param {vec3} value The new gravity vector.
+   */
   set gravity(value: vec3) {
     vec3.copy(this._gravity, value);
     this.world.setGravity(this._gravity);
   }
 
-  /** Calls `listener` for every contact start and end; returns a function that unsubscribes. */
+  /**
+   * Registers a listener for contact events.
+   * @param {(e: ContactEvent) => void} listener The function to call on contact start/end.
+   * @returns {() => void} A function to unsubscribe the listener.
+   */
   onContact(listener: (e: ContactEvent) => void): () => void {
     this.contactListeners.add(listener);
     return () => this.contactListeners.delete(listener);
   }
 
-  /** Calls `listener` for contact forces above the colliders' threshold; returns a function that unsubscribes. */
+  /**
+   * Registers a listener for contact force events.
+   * @param {(e: ContactForceEvent) => void} listener The function to call when contact force exceeds the threshold.
+   * @returns {() => void} A function to unsubscribe the listener.
+   */
   onContactForce(listener: (e: ContactForceEvent) => void): () => void {
     this.forceListeners.add(listener);
     return () => this.forceListeners.delete(listener);
   }
 
   /**
-   * Calls `listener` before every fixed step with the step length, for forces
-   * and impulses that must follow the fixed timestep (custom friction, wind,
-   * buoyancy). Returns a function that unsubscribes.
+   * Registers a listener to be called before every fixed step.
+   * @param {(dt: number) => void} listener The function to call with the fixed time step duration.
+   * @returns {() => void} A function to unsubscribe the listener.
    */
   onBeforeStep(listener: (dt: number) => void): () => void {
     this.stepListeners.add(listener);
@@ -121,6 +159,7 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
   /**
    * Advances the simulation by `elapsed` seconds (times {@link timeScale}) in
    * fixed steps, then writes the bodies' poses to their entities.
+   * @param {number} elapsed The time elapsed since the last update.
    */
   step(elapsed: number): void {
     const dt = this.fixedTimeStep;
@@ -137,7 +176,9 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     this.writeTransforms(this.interpolate ? this.accumulator / dt : 1);
   }
 
-  /** Exactly one fixed step, with no interpolation (for tests and replays). */
+  /**
+   * Executes exactly one fixed physics step, without interpolation. Useful for testing or replays.
+   */
   stepOnce(): void {
     this.flush();
     for (const listener of this.stepListeners) listener(this.fixedTimeStep);
@@ -157,7 +198,10 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     this.writeTransforms(1);
   }
 
-  /** Creates the bodies and colliders added since the last step. */
+  /**
+   * Processes all bodies and colliders added or modified since the last step,
+   * creating or updating them in the physics backend.
+   */
   flush(): void {
     for (const body of this.pendingBodies) this.createBody(body);
     this.pendingBodies.clear();
@@ -176,8 +220,12 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
   }
 
   /**
-   * The nearest collider along a ray, or null. Sees colliders as of the last
-   * step: ones added since are not hit until the world steps.
+   * Performs a raycast against the physics world.
+   * @param {vec3} origin The starting point of the ray.
+   * @param {vec3} direction The direction vector of the ray.
+   * @param {number} [maxDistance=1000] The maximum distance to check.
+   * @param {boolean} [solid=true] Whether to only check solid colliders.
+   * @returns {RaycastHit | null} The hit information, or null if no intersection occurs.
    */
   raycast(origin: vec3, direction: vec3, maxDistance = 1000, solid = true): RaycastHit | null {
     const hit = this.world.raycast(origin, direction, maxDistance, solid);
@@ -187,16 +235,34 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
   }
 
   // --- scene behaviour hooks ---
+
+  /**
+   * Called before the scene updates. Steps the physics simulation if not paused.
+   * @param {number} elapsed The time elapsed since the last update.
+   */
   beforeUpdate(elapsed: number): void {
     if (!this.paused) this.step(elapsed);
   }
+  /**
+   * Called after the scene updates.
+   */
   afterUpdate(): void {}
+  /**
+   * Called before the scene draws.
+   */
   beforeDraw(): void {}
+  /**
+   * Called after the scene draws.
+   */
   afterDraw(): void {}
 
   /** Destroying again does nothing (a scene can be destroyed twice, and the backend world must be freed once). */
   private gone = false;
 
+  /**
+   * Cleans up all physics resources associated with this world, including
+   * destroying the backend world instance.
+   */
   override destroy(): void {
     if (this.gone) return;
     this.gone = true;
@@ -211,18 +277,19 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
   }
 
   // --- used by the behaviours ---
-  /** @internal */
+
+  /** @internal @returns {PhysicsBackendWorld} The underlying physics world instance. */
   _backendWorld(): PhysicsBackendWorld {
     return this.world;
   }
 
-  /** @internal */
+  /** @internal Adds a body to the pending list if it hasn't been initialized. */
   _addBody(body: RigidBodyBehaviour): void {
     // initialize() can run twice (addBehaviour, then the entity's initialize).
     if (body._handle < 0) this.pendingBodies.add(body);
   }
 
-  /** @internal */
+  /** @internal Removes a body from the pending list and cleans up its associated colliders. */
   _removeBody(body: RigidBodyBehaviour): void {
     this.pendingBodies.delete(body);
     if (body._handle < 0) return;
@@ -239,12 +306,12 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     body._handle = -1;
   }
 
-  /** @internal */
+  /** @internal Adds a collider to the pending list if it hasn't been initialized. */
   _addCollider(collider: ColliderBehaviour): void {
     if (collider._handle < 0) this.pendingColliders.add(collider);
   }
 
-  /** @internal */
+  /** @internal Removes a collider from the pending list and cleans up its backend handle. */
   _removeCollider(collider: ColliderBehaviour): void {
     this.pendingColliders.delete(collider);
     if (collider._handle < 0) return;
@@ -254,6 +321,10 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     collider._body = null;
   }
 
+  /**
+   * Creates a physics body in the backend world from a RigidBodyBehaviour.
+   * @param {RigidBodyBehaviour} body The body to create.
+   */
   private createBody(body: RigidBodyBehaviour): void {
     const t = body.transform;
     if (!t) return;
@@ -267,6 +338,12 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     this.bodies.add(body);
   }
 
+  /**
+   * Creates a collider in the backend world from a ColliderBehaviour, linking it to a body if provided.
+   * @param {ColliderBehaviour} collider The collider to create.
+   * @param {RigidBodyBehaviour | null} body The associated rigid body, or null if static.
+   * @param {number} shareOfMass The mass to use if the body is null.
+   */
   private createCollider(collider: ColliderBehaviour, body: RigidBodyBehaviour | null, shareOfMass: number): void {
     const t = collider.transform;
     if (!t) return;
@@ -294,6 +371,10 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     this.colliders.set(collider._handle, collider);
   }
 
+  /**
+   * Updates the world positions and rotations of dynamic bodies based on the simulation state.
+   * @param {number} alpha The interpolation factor (1 for full step, 0 for previous step).
+   */
   private writeTransforms(alpha: number): void {
     const p = vec3.create(), r = quat.create();
     for (const body of this.bodies) {
@@ -310,6 +391,9 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     }
   }
 
+  /**
+   * Dispatches contact and force events gathered from the physics backend to registered listeners.
+   */
   private dispatchEvents(): void {
     this.world.drainEvents(
       (ha, hb, started) => {
@@ -330,7 +414,11 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
   }
 }
 
-/** The rigid body on the entity, or else on its nearest ancestor. */
+/**
+ * The rigid body on the entity, or else on its nearest ancestor.
+ * @param {SceneEntity | undefined} entity The entity to start the search from.
+ * @returns {RigidBodyBehaviour | null} The found RigidBodyBehaviour, or null.
+ */
 function findBody(entity: SceneEntity | undefined): RigidBodyBehaviour | null {
   for (let t = entity?.transform; t; t = t.parent ?? undefined) {
     const body = t.parentEntity?.getBehaviour(RigidBodyBehaviour);
@@ -339,7 +427,12 @@ function findBody(entity: SceneEntity | undefined): RigidBodyBehaviour | null {
   return null;
 }
 
-/** The shape grown by the entity's world scale. */
+/**
+ * Scales a base collider shape according to the entity's world scale.
+ * @param {ColliderShape} shape The original collider shape.
+ * @param {vec3} s The world scale vector of the entity.
+ * @returns {ColliderShape} The scaled collider shape.
+ */
 function scaleShape(shape: ColliderShape, s: vec3): ColliderShape {
   const sx = Math.abs(s[0]), sy = Math.abs(s[1]), sz = Math.abs(s[2]);
   switch (shape.type) {

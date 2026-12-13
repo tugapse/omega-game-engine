@@ -8,6 +8,11 @@ import { Texture } from "../textures/texture";
 import { Shader } from "./shader";
 import { ShaderSources } from "./shader-sources";
 
+/**
+ * @class LitShader
+ * @description Implements the shader logic for materials that utilize standard physically-based rendering (PBR) lighting models,
+ * incorporating maps for color, normal, specular, roughness, ambient occlusion, and emission.
+ */
 export class LitShader extends Shader {
 
   protected override _className = "LitShader"
@@ -19,10 +24,24 @@ export class LitShader extends Shader {
   // Add this property to cache our generated 1x1 textures
   private _defaultTextures: { [key: string]: WebGLTexture } = {};
 
+  /**
+   * @static
+   * @method instanciate
+   * @description Factory method to create a new instance of LitShader.
+   * @param {WebGL2RenderingContext} gl The WebGL 2 rendering context.
+   * @param {LitMaterial} material The material associated with this shader.
+   * @returns {LitShader} A new instance of LitShader.
+   */
   public static override instanciate(gl: WebGL2RenderingContext, material: LitMaterial): LitShader {
     return new LitShader(gl, material);
   }
 
+  /**
+   * @constructor
+   * @description Initializes the LitShader, setting up the shader program with default vertex and fragment sources.
+   * @param {WebGL2RenderingContext} gl The WebGL 2 rendering context.
+   * @param {LitMaterial} material The material instance to be used by this shader.
+   */
   constructor(override gl: WebGL2RenderingContext, override material: LitMaterial) {
     super(
       gl,
@@ -32,6 +51,11 @@ export class LitShader extends Shader {
     );
   }
 
+  /**
+   * @method loadDataIntoShader
+   * @description Loads all necessary material properties (color, UV scale/offset, texture uniforms, camera position)
+   * from the associated LitMaterial into the shader uniforms.
+   */
   public override loadDataIntoShader(): void {
     if (!this.material) return;
 
@@ -49,7 +73,21 @@ export class LitShader extends Shader {
     this.setVec3(ShaderUniformsEnum.U_CAMERA_POSITION, Camera.mainCamera.transform.worldPosition);
   }
 
+  /**
+   * @method checkAndLoadTextures
+   * @description Asynchronously checks if required textures are loaded. If not, it attempts to load them
+   * or falls back to predefined built-in textures, binding them to the correct texture units.
+   * @returns {Promise<void>} A promise that resolves when all texture bindings are complete.
+   */
   protected async checkAndLoadTextures(): Promise<void> {
+    /**
+     * @private
+     * @param {Texture | undefined | null} tex The texture instance to bind.
+     * @param {string | ShaderUniformsEnum} uniformName The name of the uniform in the shader.
+     * @param {number} unit The texture unit index (e.g., 0, 1, 2...).
+     * @param {(gl: WebGL2RenderingContext) => Promise<Texture> | Texture} defaultGetter A function to retrieve a default texture.
+     * @returns {Promise<Texture>} The active texture instance.
+     */
     const bindMap = async (
       tex: Texture | undefined | null,
       uniformName: string | ShaderUniformsEnum,
@@ -92,6 +130,10 @@ export class LitShader extends Shader {
     this.material.emissiveTex = await bindMap(this.material.emissiveTex, "u_emissiveMap", 6, (gl: WebGL2RenderingContext) => Resources.for(gl).getTexture(BuiltinTextures.black));
   }
 
+  /**
+   * @method release
+   * @description Releases resources associated with the shader, specifically unbinding all associated textures.
+   */
   override release(): void {
     super.release();
     if (this.material.mainTex) this.material.mainTex.unBind();
@@ -102,6 +144,11 @@ export class LitShader extends Shader {
     if (this.material.emissiveTex) this.material.emissiveTex.unBind();
   }
 
+  /**
+   * @method toJsonObject
+   * @description Serializes the shader's state into a JSON object, including references to all loaded textures.
+   * @returns {JsonSerializedData} The serialized data structure.
+   */
   override toJsonObject(): JsonSerializedData {
     // The extra maps are saved only when set: the built-in white/black that
     // bind() puts in empty slots is not part of the material.
@@ -120,7 +167,11 @@ export class LitShader extends Shader {
     }
   }
 
-  /** What bind() puts in an empty extra map slot. */
+  /**
+   * @static
+   * @property EXTRA_MAP_DEFAULTS
+   * @description Defines the default texture URIs used when an extra map slot is not explicitly set on the material.
+   */
   static readonly EXTRA_MAP_DEFAULTS: Record<ExtraMap, string> = {
     specularTex: BuiltinTextures.white,
     roughnessTex: BuiltinTextures.white,
@@ -128,6 +179,12 @@ export class LitShader extends Shader {
     emissiveTex: BuiltinTextures.black,
   };
 
+  /**
+   * @method fromJson
+   * @description Deserializes the shader state from a JSON object, loading textures based on their provided URIs.
+   * @param {JsonSerializedData} jsonObject The data structure containing serialized shader information.
+   * @returns {Promise<void>} A promise that resolves when deserialization is complete.
+   */
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
     await super.fromJson(jsonObject);
     this.material.fromJson(jsonObject['material']);
@@ -141,6 +198,10 @@ export class LitShader extends Shader {
     }
   }
 
+  /**
+   * @method destroy
+   * @description Destroys the shader and releases all associated texture resources.
+   */
   public override destroy(): void {
     super.destroy();
     if (this.material.mainTex) this.material.mainTex.destroy();
@@ -152,4 +213,7 @@ export class LitShader extends Shader {
   }
 }
 
+/**
+ * @typedef {('specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex')} ExtraMap
+ */
 type ExtraMap = 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex';

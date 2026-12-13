@@ -144,10 +144,10 @@ export class MeshData extends JsonSerializable implements IMeshData {
   }
 
   /**
- * Calculates the bounding box for this mesh using its internal vertices.
- *
- * @returns A BoundingBox object, or null if the mesh has no vertices.
- */
+   * Calculates the bounding box for this mesh using its internal vertices.
+   *
+   * @returns A BoundingBox object, or null if the mesh has no vertices.
+   */
   static getBoundingBox(vertices: vec3[]): BoundingBox | null {
     if (vertices.length === 0) {
       return null;
@@ -237,7 +237,7 @@ export class MeshData extends JsonSerializable implements IMeshData {
   }
 
   /**
-    Calculates tangents and bitangents for the mesh and populates the instance's arrays.
+   * Calculates tangents and bitangents for the mesh and populates the instance's arrays.
    * This method should be called after the mesh's vertices, normals, UVs, and indices are set.
    * @returns {void}
    */
@@ -365,6 +365,11 @@ export class Mesh extends JsonSerializable {
    */
   public meshData!: MeshData;
 
+  /**
+   * Serializes the Mesh object, including its associated MeshData.
+   * @override
+   * @returns {JsonSerializedData} - The JSON object representation.
+   */
   override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(),
@@ -372,6 +377,11 @@ export class Mesh extends JsonSerializable {
     }
   }
 
+  /**
+   * Deserializes the Mesh object from a JSON object.
+   * @override
+   * @param {JsonSerializedData} jsonObject - The JSON object to deserialize from.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.meshData = new MeshData([]);

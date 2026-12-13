@@ -3,7 +3,7 @@ import { JsonSerializedData } from "../interfaces";
 import { Texture } from "./texture";
 
 /**
-  A class for managing the loading, creation, and binding of a cubemap texture for use in WebGL.
+ * A class for managing the loading, creation, and binding of a cubemap texture for use in WebGL.
  * It handles six individual images (one for each face of the cube) and combines them into a single cubemap texture object.
  * @augments {Texture}
  */
@@ -133,7 +133,7 @@ export class CubemapTexture extends Texture {
           this.setLoadedImage(i, false);
           reject(new Error(`Failed to load image: ${this.textureUris![i]}. Error: ${error}`));
         };
-        // Resolve built-in textures and custom URIs (asset://…) before loading.
+        // Resolve built-in textures and custom URIs (asset://...) before loading.
         Resources.resolveUri(this.textureUris![i]).then(
           (url) => {
             _image.src = url;

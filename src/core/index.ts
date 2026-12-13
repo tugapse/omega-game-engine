@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Core module exports for the Omega Engine.
+ * This file aggregates and re-exports essential components from the engine's core directories,
+ * providing a single entry point for accessing fundamental engine features like rendering,
+ * scene management, input handling, and resource loading.
+ */
 export * from './bounding-box';
 export * from './camera-ubo';
 export * from './canvas-viewport';

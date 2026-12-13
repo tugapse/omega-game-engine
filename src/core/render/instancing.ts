@@ -6,10 +6,32 @@
 import { vec3 } from 'gl-matrix';
 import { Sphere } from './culling';
 
+/**
+ * @constant {number} INSTANCE_FLOATS
+ * The number of floats used to store data for a single instance.
+ */
 export const INSTANCE_FLOATS = 8;
+/**
+ * @constant {string[]} INSTANCE_ATTRIBUTES
+ * An array listing the names of the instance attributes used in the shaders.
+ */
 export const INSTANCE_ATTRIBUTES = ['a_instanceA', 'a_instanceB'] as const;
 
-/** Writes instance `i` into `out`. */
+/**
+ * Writes instance `i` into `out`.
+ *
+ * @param {Float32Array} out The buffer array to write instance data into.
+ * @param {number} i The index of the instance being written.
+ * @param {number} x The X position of the instance.
+ * @param {number} y The Y position of the instance.
+ * @param {number} z The Z position of the instance.
+ * @param {number} [turn=0] The rotation around the Y-axis.
+ * @param {number} [width=1] The width scale factor.
+ * @param {number} [height=1] The height scale factor.
+ * @param {number} [tint=0.5] The tint factor (0.5 is neutral).
+ * @param {number} [phase=0] The phase value, typically for wind effects.
+ * @returns {void}
+ */
 export function packInstance(
   out: Float32Array, i: number, x: number, y: number, z: number,
   turn = 0, width = 1, height = 1, tint = 0.5, phase = 0,
@@ -22,6 +44,12 @@ export function packInstance(
 /**
  * The sphere around the first `count` instances of a mesh whose own sphere is
  * `mesh` (in the renderer's space), written to `out`. False with none.
+ *
+ * @param {Sphere} out The sphere object to store the calculated bounds in.
+ * @param {Float32Array} data The buffer containing instance data.
+ * @param {number} count The number of instances to include in the bounds calculation.
+ * @param {Sphere} mesh The bounding sphere of the base mesh.
+ * @returns {boolean} True if bounds were calculated (count > 0), false otherwise.
  */
 export function instanceBounds(out: Sphere, data: Float32Array, count: number, mesh: Sphere): boolean {
   if (count <= 0) return false;
@@ -39,7 +67,14 @@ export function instanceBounds(out: Sphere, data: Float32Array, count: number, m
   return true;
 }
 
-/** Points a program's instance attributes at `buffer` (read once per instance); returns their locations. */
+/**
+ * Points a program's instance attributes at `buffer` (read once per instance); returns their locations.
+ *
+ * @param {WebGL2RenderingContext} gl The WebGL 2 rendering context.
+ * @param {WebGLProgram} program The shader program to configure.
+ * @param {WebGLBuffer} buffer The buffer containing instance data.
+ * @returns {number[]} An array of attribute locations for the bound instance attributes.
+ */
 export function bindInstances(gl: WebGL2RenderingContext, program: WebGLProgram, buffer: WebGLBuffer): number[] {
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   return INSTANCE_ATTRIBUTES.map((name, n) => {
@@ -52,7 +87,13 @@ export function bindInstances(gl: WebGL2RenderingContext, program: WebGLProgram,
   });
 }
 
-/** Turns them off again, so later draws read those locations per vertex as before. */
+/**
+ * Turns them off again, so later draws read those locations per vertex as before.
+ *
+ * @param {WebGL2RenderingContext} gl The WebGL 2 rendering context.
+ * @param {number[]} locations An array of attribute locations returned by bindInstances.
+ * @returns {void}
+ */
 export function unbindInstances(gl: WebGL2RenderingContext, locations: number[]): void {
   for (const loc of locations) {
     if (loc < 0) continue;

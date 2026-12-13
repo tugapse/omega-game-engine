@@ -4,6 +4,10 @@
 // where there is no chunk it holds the bottom of the range.
 import { encodeHeights, TerrainGrid } from './terrain-data';
 
+/**
+ * @interface Heightmap
+ * @description Represents the terrain data as a grid of 16-bit height values.
+ */
 export interface Heightmap {
   width: number;
   height: number;
@@ -11,7 +15,12 @@ export interface Heightmap {
   data: Uint16Array;
 }
 
-/** The chunk cells' box: lowest and highest cx, cz. */
+/**
+ * @function gridBounds
+ * @description Calculates the bounding box (lowest and highest chunk coordinates) that contains all chunks in the grid.
+ * @param {TerrainGrid} grid The terrain grid to analyze.
+ * @returns {{ cx0: number; cz0: number; cx1: number; cz1: number } | null} An object containing the min/max chunk coordinates, or null if the grid is empty.
+ */
 export function gridBounds(grid: TerrainGrid): { cx0: number; cz0: number; cx1: number; cz1: number } | null {
   const all = grid.all();
   if (!all.length) return null;
@@ -21,7 +30,12 @@ export function gridBounds(grid: TerrainGrid): { cx0: number; cz0: number; cx1: 
   };
 }
 
-/** The box around every chunk in terrain space (one chunk's box when there are none). */
+/**
+ * @function gridArea
+ * @description Calculates the spatial area (in world coordinates) covered by all chunks in the terrain grid.
+ * @param {TerrainGrid} grid The terrain grid.
+ * @returns {{ x0: number; z0: number; x1: number; z1: number }} An object defining the minimum and maximum world coordinates (x0, z0) to (x1, z1).
+ */
 export function gridArea(grid: TerrainGrid): { x0: number; z0: number; x1: number; z1: number } {
   const b = gridBounds(grid), s = grid.settings.size;
   if (!b) return { x0: 0, z0: 0, x1: s, z1: s };
@@ -29,9 +43,12 @@ export function gridArea(grid: TerrainGrid): { x0: number; z0: number; x1: numbe
 }
 
 /**
- * A height function sampled on a size × size grid over a terrain-space box
- * (row by row along z, the corners included), with its lowest and highest
- * values: for previews and maps of a relief before it is written.
+ * @function sampleField
+ * @description Samples a given height function across a specified area onto a discrete grid.
+ * @param {(x: number, z: number) => number} height The function defining the height at any world coordinate (x, z).
+ * @param {{ x0: number; z0: number; x1: number; z1: number }} area The world space box over which to sample.
+ * @param {number} size The desired resolution (number of samples along one axis).
+ * @returns {{ heights: Float32Array; size: number; min: number; max: number }} An object containing the sampled heights, the grid size, and the minimum/maximum height found.
  */
 export function sampleField(height: (x: number, z: number) => number, area: { x0: number; z0: number; x1: number; z1: number }, size: number): { heights: Float32Array; size: number; min: number; max: number } {
   const heights = new Float32Array(size * size);
@@ -49,8 +66,11 @@ export function sampleField(height: (x: number, z: number) => number, area: { x0
 }
 
 /**
- * A box blur `r` pixels each way, run twice (nearly a Gaussian), for 8-bit
- * images: their 256 greys are steps of a metre or so, which show as terraces.
+ * @function smoothHeightmap
+ * @description Applies a two-pass box blur filter (approximating Gaussian) to a heightmap, suitable for smoothing 8-bit grayscale representations.
+ * @param {Heightmap} map The input heightmap to smooth.
+ * @param {number} [r=2] The radius of the blur kernel.
+ * @returns {Heightmap} A new Heightmap containing the smoothed data.
  */
 export function smoothHeightmap(map: Heightmap, r = 2): Heightmap {
   const { width: w, height: h } = map;
@@ -75,7 +95,12 @@ export function smoothHeightmap(map: Heightmap, r = 2): Heightmap {
   return { width: w, height: h, data };
 }
 
-/** The terrain as one heightmap. */
+/**
+ * @function exportHeightmap
+ * @description Exports the entire terrain grid into a single Heightmap object, sampling the vertex heights across the grid's bounds.
+ * @param {TerrainGrid} grid The terrain grid to export.
+ * @returns {Heightmap | null} The resulting Heightmap, or null if the grid has no chunks.
+ */
 export function exportHeightmap(grid: TerrainGrid): Heightmap | null {
   const b = gridBounds(grid);
   if (!b) return null;
@@ -91,7 +116,13 @@ export function exportHeightmap(grid: TerrainGrid): Heightmap | null {
   return { width, height, data: encodeHeights(heights, grid.settings.heightRange) };
 }
 
-/** Writes a heightmap over the whole terrain's box, stretched to fit (bilinear). */
+/**
+ * @function importHeightmap
+ * @description Imports height data from an external Heightmap into the terrain grid using bilinear interpolation across the grid's bounding box.
+ * @param {TerrainGrid} grid The terrain grid to modify.
+ * @param {Heightmap} map The source Heightmap containing the height data.
+ * @void
+ */
 export function importHeightmap(grid: TerrainGrid, map: Heightmap): void {
   const b = gridBounds(grid);
   if (!b) return;
@@ -119,7 +150,12 @@ export function importHeightmap(grid: TerrainGrid, map: Heightmap): void {
   }
 }
 
-/** 16-bit little-endian bytes (.r16) and back. */
+/**
+ * @function heightmapToRaw
+ * @description Converts a 16-bit heightmap structure into a raw byte array suitable for .r16 file formats (little-endian).
+ * @param {Heightmap} map The input Heightmap.
+ * @returns {Uint8Array} A byte array containing the raw 16-bit height data.
+ */
 export function heightmapToRaw(map: Heightmap): Uint8Array {
   const out = new Uint8Array(map.data.length * 2);
   const view = new DataView(out.buffer);
@@ -127,7 +163,12 @@ export function heightmapToRaw(map: Heightmap): Uint8Array {
   return out;
 }
 
-/** A square .r16 file (its side is the square root of its samples). */
+/**
+ * @function rawToHeightmap
+ * @description Converts a raw byte array (expected to be 16-bit little-endian) back into a square Heightmap object.
+ * @param {Uint8Array} bytes The raw byte data from an .r16 file.
+ * @returns {Heightmap} The reconstructed Heightmap.
+ */
 export function rawToHeightmap(bytes: Uint8Array): Heightmap {
   const count = Math.floor(bytes.length / 2);
   const side = Math.round(Math.sqrt(count));
@@ -137,13 +178,26 @@ export function rawToHeightmap(bytes: Uint8Array): Heightmap {
   return { width: side, height: side, data };
 }
 
-/** 8-bit grey pixels (RGBA, from a canvas) to a heightmap and back. */
+/**
+ * @function rgbaToHeightmap
+ * @description Converts an RGBA pixel array (e.g., from a canvas) into a 16-bit Heightmap. The red channel is used as the height proxy (scaled by 257).
+ * @param {Uint8ClampedArray | Uint8Array} rgba The input pixel data (R, G, B, A).
+ * @param {number} width The width of the image.
+ * @param {number} height The height of the image.
+ * @returns {Heightmap} The resulting Heightmap.
+ */
 export function rgbaToHeightmap(rgba: Uint8ClampedArray | Uint8Array, width: number, height: number): Heightmap {
   const data = new Uint16Array(width * height);
   for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4] * 257;
   return { width, height, data };
 }
 
+/**
+ * @function heightmapToRgba
+ * @description Converts a 16-bit Heightmap into an RGBA pixel array, mapping the 16-bit height value to the grayscale intensity (Red, Green, Blue).
+ * @param {Heightmap} map The input Heightmap.
+ * @returns {Uint8ClampedArray} The resulting RGBA pixel data.
+ */
 export function heightmapToRgba(map: Heightmap): Uint8ClampedArray {
   const out = new Uint8ClampedArray(map.width * map.height * 4);
   for (let i = 0; i < map.data.length; i++) {

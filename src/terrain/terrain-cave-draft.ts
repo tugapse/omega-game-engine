@@ -6,36 +6,61 @@
 // them into one cave. No WebGL, tested in Node.
 import type { CaveNodeKind, TerrainCave } from './terrain-cave';
 
+/**
+ * Represents a single node in the cave draft.
+ * @interface
+ */
 export interface CaveDraftNode {
+  /** World X coordinate. */
   x: number;
+  /** World Z coordinate. */
   z: number;
   /** Metres below the ground at (x, z) (0 for a mouth). */
   depth: number;
   /** Radius (m). */
   r: number;
+  /** The type of the node. */
   kind: CaveNodeKind;
 }
 
-/** A link from a draft node to a node of a cave already dug. */
+/**
+ * Represents a link from a draft node to a node of a cave already dug.
+ * @interface
+ */
 export interface CaveDraftLink {
+  /** The existing cave this draft is linking to. */
   cave: TerrainCave;
+  /** The index of the node in the existing cave. */
   node: number;
+  /** The index of the node in the current draft that connects to the existing node. */
   to: number;
 }
 
+/**
+ * Represents the entire cave draft structure.
+ * @interface
+ */
 export interface CaveDraft {
+  /** Array of nodes in the draft. */
   nodes: CaveDraftNode[];
+  /** Array of edges connecting node indices. */
   edges: [number, number][];
+  /** Roughness factor for the cave generation. */
   rough: number;
+  /** Seed used for procedural generation. */
   seed: number;
-  /** The node the next one is joined to, and the panel shows (-1 none). */
+  /** The index of the node that is currently selected for modification. */
   selected: number;
-  /** The cave this draft edits (replaced when applied), or null for a new one. */
+  /** The cave this draft is editing (replaced when applied), or null for a new one. */
   editing: TerrainCave | null;
+  /** Links connecting this draft to existing caves. */
   links: CaveDraftLink[];
 }
 
-/** How each kind starts: its radius and depth. */
+/**
+ * Defines the default radius and depth for each type of cave node.
+ * @type {Record<CaveNodeKind, { r: number; depth: number }>}
+ */
 export const CAVE_KIND_DEFAULTS: Record<CaveNodeKind, { r: number; depth: number }> = {
   entrance: { r: 3, depth: 0 },
   tunnel: { r: 3, depth: 5 },
@@ -47,11 +72,21 @@ export const CAVE_STEP_DOWN = 3;
 /** Rock kept over a tunnel's roof (m), away from its mouths, so it does not open to the sky. */
 export const CAVE_MIN_COVER = 2;
 
-/** Whether a node's roof comes up to the ground (a mouth's does, on purpose). */
+/**
+ * Checks if a node's roof comes up to the ground (a mouth's does, on purpose).
+ * @param {CaveDraftNode} n The node to check.
+ * @returns {boolean} True if the roof opens to the ground.
+ */
 export function caveRoofOpens(n: CaveDraftNode): boolean {
   return n.kind !== 'entrance' && n.depth < n.r + 0.5;
 }
 
+/**
+ * Creates an empty cave draft.
+ * @param {number} [rough=0.5] The initial roughness.
+ * @param {number} [seed=1] The initial seed.
+ * @returns {CaveDraft} An empty cave draft object.
+ */
 export function emptyCaveDraft(rough = 0.5, seed = 1): CaveDraft {
   return { nodes: [], edges: [], rough, seed, selected: -1, editing: null, links: [] };
 }
@@ -60,6 +95,10 @@ export function emptyCaveDraft(rough = 0.5, seed = 1): CaveDraft {
  * Adds a node at world (x, z): the first is a mouth; the others are tunnel
  * joined to the selected node, a bit deeper and as wide (a tunnel's width
  * after a chamber). The new node is selected. Returns its index.
+ * @param {CaveDraft} d The draft to modify.
+ * @param {number} x The world X coordinate.
+ * @param {number} z The world Z coordinate.
+ * @returns {number} The index of the newly added node.
  */
 export function addCaveNode(d: CaveDraft, x: number, z: number): number {
   const from = d.nodes[d.selected];
@@ -76,7 +115,11 @@ export function addCaveNode(d: CaveDraft, x: number, z: number): number {
   return i;
 }
 
-/** Removes a node, its tunnels and links; the others keep their order. */
+/**
+ * Removes a node, its tunnels and links; the others keep their order.
+ * @param {CaveDraft} d The draft to modify.
+ * @param {number} i The index of the node to remove.
+ */
 export function removeCaveNode(d: CaveDraft, i: number): void {
   if (!d.nodes[i]) return;
   d.nodes.splice(i, 1);
@@ -86,7 +129,12 @@ export function removeCaveNode(d: CaveDraft, i: number): void {
   d.selected = d.nodes.length ? Math.min(i, d.nodes.length - 1) : -1;
 }
 
-/** Changes a node's kind: a mouth goes to the surface, a chamber grows to a chamber's size. */
+/**
+ * Changes a node's kind: a mouth goes to the surface, a chamber grows to a chamber's size.
+ * @param {CaveDraft} d The draft to modify.
+ * @param {number} i The index of the node to modify.
+ * @param {CaveNodeKind} kind The new kind for the node.
+ */
 export function setCaveNodeKind(d: CaveDraft, i: number, kind: CaveNodeKind): void {
   const n = d.nodes[i];
   if (!n) return;
@@ -96,7 +144,13 @@ export function setCaveNodeKind(d: CaveDraft, i: number, kind: CaveNodeKind): vo
   if (kind !== 'entrance') n.depth = Math.max(n.depth, n.r + CAVE_MIN_COVER);
 }
 
-/** Links the selected node to a node of a cave already dug (once). */
+/**
+ * Links the selected node to a node of a cave already dug (once).
+ * @param {CaveDraft} d The draft to modify.
+ * @param {TerrainCave} cave The existing cave to link to.
+ * @param {number} node The index of the node in the existing cave.
+ * @returns {boolean} True if the link was successfully added, false otherwise.
+ */
 export function linkCaveDraft(d: CaveDraft, cave: TerrainCave, node: number): boolean {
   if (d.selected < 0 || cave === d.editing) return false;
   if (d.links.some((l) => l.cave === cave && l.node === node && l.to === d.selected)) return false;
@@ -104,14 +158,25 @@ export function linkCaveDraft(d: CaveDraft, cave: TerrainCave, node: number): bo
   return true;
 }
 
-/** World (x, z) → the ground's height there; world point → terrain space, and back. */
+/**
+ * Defines the interface for spatial transformations between world coordinates and local terrain space.
+ * @interface
+ */
 export interface CaveDraftSpace {
+  /** Gets the ground height at a given world (x, z) coordinate. */
   ground(x: number, z: number): number;
+  /** Converts world coordinates (x, y, z) to local terrain space coordinates. */
   toLocal(x: number, y: number, z: number): [number, number, number];
+  /** Converts local terrain space coordinates (x, y, z) to world coordinates. */
   toWorld(x: number, y: number, z: number): [number, number, number];
 }
 
-/** A draft node's world position, at its depth below the ground as it is now. */
+/**
+ * Calculates the world position of a draft node, placing it at its specified depth below the ground.
+ * @param {CaveDraftNode} n The node.
+ * @param {CaveDraftSpace} space The spatial context.
+ * @returns {[number, number, number]} The world coordinates [x, y, z].
+ */
 export function caveNodeWorld(n: CaveDraftNode, space: CaveDraftSpace): [number, number, number] {
   return [n.x, space.ground(n.x, n.z) - n.depth, n.z];
 }
@@ -119,14 +184,20 @@ export function caveNodeWorld(n: CaveDraftNode, space: CaveDraftSpace): [number,
 /** Tunnels are cut into pieces at most this long (m), so they follow the ground and wind a little. */
 export const CAVE_PATH_STEP = 6;
 
+/**
+ * Represents an endpoint for a segment of a tunnel path.
+ * @interface
+ */
 interface PathEnd { x: number; z: number; depth: number; r: number }
 
 /**
- * The points between two ends of a tunnel, every CAVE_PATH_STEP metres or less:
- * their depth below the ground goes from one end's to the other's (so a
- * tunnel under a valley stays under it), with CAVE_MIN_COVER of rock over the roof
- * except near an end that opens (a mouth); and with `wind` (0 to 1) they
- * wander sideways and up and down a little, never at the ends.
+ * Generates the intermediate points between two tunnel ends, ensuring the path follows the ground
+ * and introduces natural winding variation.
+ * @param {PathEnd} a The starting point of the tunnel segment.
+ * @param {PathEnd} b The ending point of the tunnel segment.
+ * @param {number} wind The wind factor (0 to 1) controlling sideways/upward deviation.
+ * @param {number} seed The seed for pseudo-random variation.
+ * @returns {PathEnd[]} An array of intermediate points along the path.
  */
 export function cavePathBetween(a: PathEnd, b: PathEnd, wind: number, seed: number): PathEnd[] {
   const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
@@ -151,9 +222,11 @@ export function cavePathBetween(a: PathEnd, b: PathEnd, wind: number, seed: numb
 }
 
 /**
- * The cave a draft digs, and the caves it takes the place of (the one it
- * edits, and those it is linked to, which join it). Each tunnel goes through
- * points that follow the ground (kind 'path').
+ * Converts a cave draft into a final TerrainCave structure, including generating path points
+ * that follow the terrain.
+ * @param {CaveDraft} d The draft to convert.
+ * @param {CaveDraftSpace} space The spatial context for terrain following.
+ * @returns {{ cave: TerrainCave; replaces: TerrainCave[] }} An object containing the resulting cave and the list of caves it replaces.
  */
 export function draftToCave(d: CaveDraft, space: CaveDraftSpace): { cave: TerrainCave; replaces: TerrainCave[] } {
   const cave: TerrainCave = {
@@ -202,9 +275,11 @@ export function draftToCave(d: CaveDraft, space: CaveDraftSpace): { cave: Terrai
 }
 
 /**
- * A cave already dug as a draft to edit: its own nodes (their kinds guessed
- * where they have none), the points along its tunnels folded back into the
- * tunnels.
+ * Converts an existing TerrainCave into a CaveDraft, allowing it to be edited.
+ * It reconstructs the nodes and tunnels, guessing node kinds where necessary.
+ * @param {TerrainCave} cave The existing cave to convert.
+ * @param {CaveDraftSpace} space The spatial context for coordinate conversion.
+ * @returns {CaveDraft} The resulting editable draft.
  */
 export function caveToDraft(cave: TerrainCave, space: CaveDraftSpace): CaveDraft {
   const keep: number[] = [];

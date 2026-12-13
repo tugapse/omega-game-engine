@@ -41,6 +41,7 @@ export interface GrassTuftOptions {
   heightVariation?: number;
 }
 
+/** Default options for grass tuft generation. */
 export const DEFAULT_TUFT: Required<GrassTuftOptions> = {
   blades: 5, segments: 3, seed: 3, spread: 0.7, lean: 0.7, droop: 0, bladeWidth: 0.14, heightVariation: 0.35,
 };
@@ -51,6 +52,10 @@ export const DEFAULT_TUFT: Required<GrassTuftOptions> = {
  * uv v goes from 0 at the foot to 1 at the tip (for the wind and the shading).
  * The normals lean up, so the blades light like the ground they grow on.
  * `grassTuft(blades, segments, seed)` still works.
+ * @param options Configuration options for the tuft shape.
+ * @param segmentsArg Optional segment count, overrides options.segments.
+ * @param seedArg Optional seed, overrides options.seed.
+ * @returns {MeshData} The mesh data representing the grass tuft.
  */
 export function grassTuft(options: GrassTuftOptions | number = {}, segmentsArg?: number, seedArg?: number): MeshData {
   const o = typeof options === 'number'
@@ -117,7 +122,7 @@ export interface GrassKind {
   weight: number;
 }
 
-/** Ready-made kinds. */
+/** Ready-made kinds of grass presets. */
 export const GRASS_PRESETS: GrassKind[] = [
   { name: 'Meadow', tuft: { ...DEFAULT_TUFT }, height: 0.45, width: 0.3, color: [0.36, 0.56, 0.2], tipShade: 0.55, tipColor: [0.75, 0.85, 0.4], tipAmount: 0.15, weight: 1 },
   { name: 'Dry', tuft: { ...DEFAULT_TUFT, blades: 7, lean: 0.5, droop: 0.35, bladeWidth: 0.09 }, height: 0.6, width: 0.32, color: [0.55, 0.52, 0.25], tipShade: 0.45, tipColor: [0.92, 0.82, 0.5], tipAmount: 0.6, weight: 1 },
@@ -126,6 +131,7 @@ export const GRASS_PRESETS: GrassKind[] = [
   { name: 'Autumn', tuft: { ...DEFAULT_TUFT, blades: 6, droop: 0.5, lean: 0.8 }, height: 0.4, width: 0.32, color: [0.62, 0.4, 0.16], tipShade: 0.5, tipColor: [0.85, 0.3, 0.12], tipAmount: 0.5, weight: 1 },
 ];
 
+/** Options for grass generation. */
 export interface GrassOptions {
   seed: number;
   /** Tufts a square metre where the grass covers the ground fully. */
@@ -141,6 +147,7 @@ export interface GrassOptions {
   fill: boolean;
 }
 
+/** Default options for grass generation. */
 export const DEFAULT_GRASS: GrassOptions = { seed: 1, density: 2.5, layers: [0], height: 0.45, width: 0.3, water: null, fill: true };
 
 /** Each layer's weight (0 to 1) at a terrain-space point. */
@@ -150,6 +157,13 @@ export type GrassCover = (x: number, z: number, out: Float32Array) => Float32Arr
  * The tufts of the tile of `size` metres at (tx, tz) (in tiles), packed as
  * instances in a random order, and how many there are. Only where there is a
  * chunk; the same tile and numbers always give the same tufts.
+ * @param grid The terrain grid context.
+ * @param tx The tile X coordinate.
+ * @param tz The tile Z coordinate.
+ * @param size The side length of the tile in meters.
+ * @param cover Function to sample grass layer coverage at a point.
+ * @param options Optional overrides for grass generation parameters.
+ * @returns {{ data: Float32Array; count: number }} The packed instance data and the count of tufts.
  */
 export function grassTile(grid: TerrainGrid, tx: number, tz: number, size: number, cover: GrassCover, options: Partial<GrassOptions> = {}): { data: Float32Array; count: number } {
   const o = { ...DEFAULT_GRASS, ...options };
@@ -207,7 +221,13 @@ export function grassTile(grid: TerrainGrid, tx: number, tz: number, size: numbe
   return { data, count };
 }
 
-/** How much of a tile's grass to draw at a distance: all near, thinning to `far` at the edge, none beyond. */
+/**
+ * How much of a tile's grass to draw at a distance: all near, thinning to `far` at the edge, none beyond.
+ * @param distance The distance from the camera/center.
+ * @param radius The maximum radius where grass is visible.
+ * @param far The falloff factor at the edge (default 0.15).
+ * @returns {number} The falloff multiplier (0 to 1).
+ */
 export function grassFalloff(distance: number, radius: number, far = 0.15): number {
   if (distance >= radius) return 0;
   const t = Math.max(0, (distance - radius * 0.35) / (radius * 0.65));
@@ -219,6 +239,12 @@ export function grassFalloff(distance: number, radius: number, far = 0.15): numb
  * tuft picks one by the kinds' weights, in patches as large noises say
  * (`patches` 0 for an even mix, 1 for clear patches), and is scaled to its
  * kind's size. The tufts keep their random order within each kind.
+ * @param data The packed instance data from grassTile.
+ * @param count The total number of tufts in the data.
+ * @param kinds Array of GrassKind definitions to split among.
+ * @param seed The seed for noise generation.
+ * @param patches Controls patchiness (0=even mix, 1=clear patches).
+ * @returns {Array<{ data: Float32Array; count: number }>} An array where each element contains the data and count for one grass kind.
  */
 export function splitGrass(data: Float32Array, count: number, kinds: { weight: number; height: number; width: number }[], seed = 1, patches = 0.7): { data: Float32Array; count: number }[] {
   const out = kinds.map(() => ({ data: new Float32Array(count * INSTANCE_FLOATS), count: 0 }));
@@ -245,20 +271,25 @@ export function splitGrass(data: Float32Array, count: number, kinds: { weight: n
   return out;
 }
 
-interface GrassTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number }[] }
-
 /** A kind ready to draw. */
 interface DrawnKind { mesh: MeshData; material: LitMaterial; height: number; width: number; tipShade: number; tipColor: [number, number, number, number]; weight: number }
 
+/** A structure holding the key and the parts (entities/renderers) of a grass tile. */
+interface GrassTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number }[] }
+
 /**
- * Put it on the entity with the TerrainBehaviour. Grass within `radius` of
- * the camera (or of `center`, in world space, when set), swaying in `wind`.
- * Set `kinds` for several kinds of grass mixed in patches; without them it is
- * one kind from `mesh`, `material`, `height`, `width` and `tipShade`.
+ * TerrainGrassBehaviour manages the rendering and placement of grass tufts across the terrain tiles.
+ * It dynamically generates, updates, and removes grass tiles based on camera proximity and terrain changes.
+ * @extends EntityBehaviour
  */
 export class TerrainGrassBehaviour extends EntityBehaviour {
   protected override _className = 'TerrainGrassBehaviour';
 
+  /**
+   * Factory method to instantiate TerrainGrassBehaviour.
+   * @param gl The WebGL2RenderingContext.
+   * @returns {TerrainGrassBehaviour} A new instance of TerrainGrassBehaviour.
+   */
   static override instanciate(gl: WebGL2RenderingContext): TerrainGrassBehaviour {
     return new TerrainGrassBehaviour(gl);
   }
@@ -298,6 +329,10 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   private drawnKinds: DrawnKind[] = [];
   private kindsKey = '';
 
+  /**
+   * Constructs the TerrainGrassBehaviour.
+   * @param gl The WebGL2RenderingContext.
+   */
   constructor(public gl: WebGL2RenderingContext) {
     super();
     this.material = new LitMaterial();
@@ -308,11 +343,18 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     this._serializationIgnoreKeys.push('gl', 'tiles', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey');
   }
 
+  /**
+   * Gets the parent TerrainBehaviour instance, if available.
+   * @returns {TerrainBehaviour | undefined} The terrain behaviour or undefined.
+   */
   get terrain(): TerrainBehaviour | undefined {
     return this.parent?.getBehaviour(TerrainBehaviour) ?? undefined;
   }
 
-  /** Saved with the scene: the numbers, and the lists the automatic saving leaves out (kinds, layers, wind). */
+  /**
+   * Serializes the entity state to JSON, including custom properties like kinds and wind.
+   * @returns {JsonSerializedData} The serialized data structure.
+   */
   override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(),
@@ -323,6 +365,10 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     };
   }
 
+  /**
+   * Deserializes the entity state from JSON, restoring custom properties.
+   * @param jsonObject The JSON data to load from.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     const { kinds, layers, wind, ...rest } = jsonObject as { kinds?: GrassKind[]; layers?: number[]; wind?: number[] } & JsonSerializedData;
@@ -332,32 +378,46 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     if (Array.isArray(wind) && wind.length === 4) this.wind = [wind[0], wind[1], wind[2], wind[3]];
   }
 
-  /** Tufts drawn now. */
+  /**
+   * Gets the total number of grass tufts currently drawn across all tiles.
+   * @returns {number} The total count of drawn instances.
+   */
   get drawn(): number {
     let n = 0;
     for (const t of this.tiles.values()) for (const p of t.parts) n += p.renderer.instancesDrawn;
     return n;
   }
 
-  /** Sets the grass part of a quality preset (`Scene.applyQuality`): radius and density. */
+  /**
+   * Applies terrain quality settings to adjust grass rendering parameters (radius and density).
+   * @param q The TerrainQuality object containing quality settings.
+   */
   applyTerrainQuality(q: TerrainQuality): void {
     this.radius = q.grassRadius;
     this.density = q.grassDensity;
   }
 
-  /** Makes every tile again (after changing the mesh, the material or the wind). */
+  /**
+   * Forces a complete rebuild of all grass tiles, typically called when core parameters change (mesh, material, wind).
+   */
   rebuild(): void {
     for (const t of this.tiles.values()) this.drop(t);
     this.tiles.clear();
     this.version++;
   }
 
+  /**
+   * Updates the behaviour, refreshing the grass rendering based on current state.
+   * @param elapsed The time elapsed since the last frame.
+   */
   override update(elapsed: number): void {
     super.update(elapsed);
     this.refresh();
   }
 
-  /** Makes, thins and drops tiles around the camera (call it yourself when the entity is not updated). */
+  /**
+   * Manages the lifecycle of grass tiles: creating new ones near the camera, thinning existing ones, and dropping those outside the view.
+   */
   refresh(): void {
     const terrain = this.terrain, scene = this.parent?.scene;
     if (!terrain || !scene) return;
@@ -415,13 +475,19 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     }
   }
 
+  /**
+   * Cleans up all associated grass tiles and entities when the behaviour is destroyed.
+   */
   override destroy(): void {
     for (const t of this.tiles.values()) this.drop(t);
     this.tiles.clear();
     super.destroy();
   }
 
-  /** The kinds to draw, their meshes and materials made again only when they changed. */
+  /**
+   * Recalculates the set of drawable grass kinds based on current configuration (kinds, patches, etc.).
+   * This is called before rendering to ensure the correct meshes and materials are prepared.
+   */
   private resolveKinds(): void {
     const key = JSON.stringify([this.kinds, this.patches, this.tipShade, this.height, this.width]);
     if (key === this.kindsKey && this.drawnKinds.length) return;
@@ -442,6 +508,15 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     });
   }
 
+  /**
+   * Generates a single grass tile, potentially splitting it into multiple kinds if mixed grass is configured.
+   * @param terrain The terrain behaviour providing grid access.
+   * @param tx The tile X coordinate.
+   * @param tz The tile Z coordinate.
+   * @param key A unique key derived from terrain chunk data and grass parameters.
+   * @param density The density factor for grass placement.
+   * @returns {GrassTile} The generated tile structure containing parts.
+   */
   private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density = this.density): GrassTile {
     const kinds = this.drawnKinds, single = kinds.length === 1;
     const { data, count } = grassTile(terrain.grid, tx, tz, this.tile, (x, z, out) => biomeCover(terrain, x, z, out, 'grass'), {
@@ -476,6 +551,10 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     return { key, parts };
   }
 
+  /**
+   * Removes a grass tile and its associated entities from the scene.
+   * @param t The GrassTile to drop.
+   */
   private drop(t: GrassTile): void {
     for (const p of t.parts) {
       this.parent?.scene?.removeEntity(p.entity);

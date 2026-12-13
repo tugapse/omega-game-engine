@@ -1,6 +1,13 @@
+/**
+ * @fileoverview Defines static mappings for shader file paths used throughout the engine.
+ * This class centralizes references to various fragment and vertex shader assets.
+ */
 /* eslint-disable */
 // @ts-nocheck
 export class ShaderSources {
+  /**
+   * @property {Object.<string, string>} frag - Map of fragment shader names to their relative asset paths.
+   */
   public static readonly frag = {
     entity_picker: 'assets/shaders/editor/entity-picker.frag',
     handle: 'assets/shaders/editor/handle/handle.frag',
@@ -22,6 +29,9 @@ export class ShaderSources {
     tangent: 'assets/shaders/tools/tangent.frag',
     uv: 'assets/shaders/tools/uv.frag',
   };
+  /**
+   * @property {Object.<string, string>} vertex - Map of vertex shader names to their relative asset paths.
+   */
   public static readonly vertex = {
     handle: 'assets/shaders/editor/handle/handle.vert',
     entity: 'assets/shaders/editor/picker/entity.vert',

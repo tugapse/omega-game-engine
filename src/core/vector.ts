@@ -3,22 +3,26 @@ import { JsonSerializedData } from "../interfaces";
 import { JsonSerializable } from "./json-serializable";
 
 /**
-  A class representing a 2D vector, backed by a gl-matrix vec2.
+ * A class representing a 2D vector, backed by a gl-matrix vec2.
  * @augments {JsonSerializable}
  */
 export class Vector2 extends JsonSerializable {
 
+  /**
+   * The static class name identifier for serialization.
+   * @type {string}
+   */
   public static get className() { return "Vector2"; }
 
   /**
-    The internal gl-matrix vector.
+   * The internal gl-matrix vector storage.
    * @protected
    * @type {vec2}
    */
   protected _vec: vec2;
 
   /**
-    Gets the internal gl-matrix vector.
+   * Gets the internal gl-matrix vector instance.
    * @returns {vec2} - The internal vector instance.
    */
   public get vector(): vec2 {
@@ -26,28 +30,28 @@ export class Vector2 extends JsonSerializable {
   }
 
   /**
-    Gets the x-component of the vector.
+   * Gets the x-component of the vector.
    * @type {number}
    */
   public get x(): number {
     return this.vector[0];
   }
   /**
-    Sets the x-component of the vector.
+   * Sets the x-component of the vector.
    * @param {number} value - The new value for the x-component.
    */
   public set x(value: number) {
     this.vector[0] = value;
   }
   /**
-    Gets the y-component of the vector.
+   * Gets the y-component of the vector.
    * @type {number}
    */
   public get y(): number {
     return this.vector[1];
   }
   /**
-    Sets the y-component of the vector.
+   * Sets the y-component of the vector.
    * @param {number} value - The new value for the y-component.
    */
   public set y(value: number) {
@@ -55,7 +59,7 @@ export class Vector2 extends JsonSerializable {
   }
 
   /**
-    Creates an instance of Vector2.
+   * Creates an instance of Vector2.
    * @param {number} [x=0] - The x-component.
    * @param {number} [y=0] - The y-component.
    */
@@ -65,7 +69,7 @@ export class Vector2 extends JsonSerializable {
   }
 
   /**
-    Deserializes the vector's state from a JSON object.
+   * Deserializes the vector's state from a JSON object.
    * @override
    * @param {JsonSerializedData} jsonObject - The JSON object to deserialize from.
    * @returns {void}
@@ -77,7 +81,7 @@ export class Vector2 extends JsonSerializable {
   }
 
   /**
-    Serializes the vector's state to a JSON object.
+   * Serializes the vector's state to a JSON object.
    * @override
    * @returns {JsonSerializedData} - The JSON object representation.
    */
@@ -91,7 +95,7 @@ export class Vector2 extends JsonSerializable {
   }
 
   /**
-    Sets the components of the vector.
+   * Sets the components of the vector.
    * @param {number} [x=0] - The new x-component.
    * @param {number} [y=0] - The new y-component.
    * @returns {void}
@@ -103,21 +107,26 @@ export class Vector2 extends JsonSerializable {
 }
 
 /**
-  A class representing a 3D vector, backed by a gl-matrix vec3.
+ * A class representing a 3D vector, backed by a gl-matrix vec3.
  * @augments {Vector2}
  */
 export class Vector3 extends Vector2 {
 
+  /**
+   * The static class name identifier for serialization.
+   * @protected
+   * @type {string}
+   */
   protected override _className = "Vector3"
   /**
-    The internal gl-matrix vector.
+   * The internal gl-matrix vector storage.
    * @protected
    * @type {vec3}
    */
   protected override _vec: vec3;
 
   /**
-    Gets the internal gl-matrix vector.
+   * Gets the internal gl-matrix vector instance.
    * @returns {vec3} - The internal vector instance.
    */
   public override get vector(): vec3 {
@@ -125,42 +134,42 @@ export class Vector3 extends Vector2 {
   }
 
   /**
-    Gets the x-component of the vector.
+   * Gets the x-component of the vector.
    * @type {number}
    */
   public override get x(): number {
     return this.vector[0];
   }
   /**
-    Sets the x-component of the vector.
+   * Sets the x-component of the vector.
    * @param {number} value - The new value for the x-component.
    */
   public override set x(value: number) {
     this.vector[0] = value;
   }
   /**
-    Gets the y-component of the vector.
+   * Gets the y-component of the vector.
    * @type {number}
    */
   public override get y(): number {
     return this.vector[1];
   }
   /**
-    Sets the y-component of the vector.
+   * Sets the y-component of the vector.
    * @param {number} value - The new value for the y-component.
    */
   public override set y(value: number) {
     this.vector[1] = value;
   }
   /**
-    Gets the z-component of the vector.
+   * Gets the z-component of the vector.
    * @type {number}
    */
   public get z(): number {
     return this.vector[2];
   }
   /**
-    Sets the z-component of the vector.
+   * Sets the z-component of the vector.
    * @param {number} value - The new value for the z-component.
    */
   public set z(value: number) {
@@ -168,7 +177,7 @@ export class Vector3 extends Vector2 {
   }
 
   /**
-    Creates an instance of Vector3.
+   * Creates an instance of Vector3.
    * @param {number} [x=0] - The x-component.
    * @param {number} [y=0] - The y-component.
    * @param {number} [z=0] - The z-component.
@@ -179,7 +188,7 @@ export class Vector3 extends Vector2 {
   }
 
   /**
-    Deserializes the vector's state from a JSON object.
+   * Deserializes the vector's state from a JSON object.
    * @override
    * @param {JsonSerializedData} jsonObject - The JSON object to deserialize from.
    * @returns {void}
@@ -190,7 +199,7 @@ export class Vector3 extends Vector2 {
   }
 
   /**
-    Serializes the vector's state to a JSON object.
+   * Serializes the vector's state to a JSON object.
    * @override
    * @returns {JsonSerializedData} - The JSON object representation.
    */
@@ -203,7 +212,7 @@ export class Vector3 extends Vector2 {
   }
 
   /**
-    Sets the components of the vector.
+   * Sets the components of the vector.
    * @override
    * @param {number} [x=0] - The new x-component.
    * @param {number} [y=0] - The new y-component.
@@ -217,22 +226,27 @@ export class Vector3 extends Vector2 {
 }
 
 /**
-  A class representing a 4D vector, backed by a gl-matrix vec4.
+ * A class representing a 4D vector, backed by a gl-matrix vec4.
  * @augments {Vector3}
  */
 export class Vector4 extends Vector3 {
 
+  /**
+   * The static class name identifier for serialization.
+   * @protected
+   * @type {string}
+   */
   protected override _className = "Vector4"
 
   /**
-    The internal gl-matrix vector.
+   * The internal gl-matrix vector storage.
    * @protected
    * @type {vec4}
    */
   protected override _vec: vec4;
 
   /**
-    Gets the internal gl-matrix vector.
+   * Gets the internal gl-matrix vector instance.
    * @returns {vec4} - The internal vector instance.
    */
   public override get vector(): vec4 {
@@ -240,56 +254,56 @@ export class Vector4 extends Vector3 {
   }
 
   /**
-    Gets the x-component of the vector.
+   * Gets the x-component of the vector.
    * @type {number}
    */
   public override get x(): number {
     return this.vector[0];
   }
   /**
-    Sets the x-component of the vector.
+   * Sets the x-component of the vector.
    * @param {number} value - The new value for the x-component.
    */
   public override set x(value: number) {
     this.vector[0] = value;
   }
   /**
-    Gets the y-component of the vector.
+   * Gets the y-component of the vector.
    * @type {number}
    */
   public override get y(): number {
     return this.vector[1];
   }
   /**
-    Sets the y-component of the vector.
+   * Sets the y-component of the vector.
    * @param {number} value - The new value for the y-component.
    */
   public override set y(value: number) {
     this.vector[1] = value;
   }
   /**
-    Gets the z-component of the vector.
+   * Gets the z-component of the vector.
    * @type {number}
    */
   public override get z(): number {
     return this.vector[2];
   }
   /**
-    Sets the z-component of the vector.
+   * Sets the z-component of the vector.
    * @param {number} value - The new value for the z-component.
    */
   public override set z(value: number) {
     this.vector[2] = value;
   }
   /**
-    Gets the w-component of the vector.
+   * Gets the w-component of the vector.
    * @type {number}
    */
   public get w(): number {
     return this.vector[3];
   }
   /**
-    Sets the w-component of the vector.
+   * Sets the w-component of the vector.
    * @param {number} value - The new value for the w-component.
    */
   public set w(value: number) {
@@ -297,7 +311,7 @@ export class Vector4 extends Vector3 {
   }
 
   /**
-    Creates an instance of Vector4.
+   * Creates an instance of Vector4.
    * @param {number} [x=0] - The x-component.
    * @param {number} [y=0] - The y-component.
    * @param {number} [z=0] - The z-component.
@@ -309,7 +323,7 @@ export class Vector4 extends Vector3 {
   }
 
   /**
-    Deserializes the vector's state from a JSON object.
+   * Deserializes the vector's state from a JSON object.
    * @override
    * @param {JsonSerializedData} jsonObject - The JSON object to deserialize from.
    * @returns {void}
@@ -323,7 +337,7 @@ export class Vector4 extends Vector3 {
   }
 
   /**
-    Serializes the vector's state to a JSON object.
+   * Serializes the vector's state to a JSON object.
    * @override
    * @returns {JsonSerializedData} - The JSON object representation.
    */
@@ -339,7 +353,7 @@ export class Vector4 extends Vector3 {
   }
 
   /**
-    Sets the components of the vector.
+   * Sets the components of the vector.
    * @override
    * @param {number} [x=0] - The new x-component.
    * @param {number} [y=0] - The new y-component.

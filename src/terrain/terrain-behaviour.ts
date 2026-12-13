@@ -1,3 +1,9 @@
+/**
+ * TerrainBehaviour manages the entire terrain system, including chunk rendering,
+ * heightmap manipulation, biome generation, cave carving, and physics collision.
+ * It handles the lifecycle of terrain data, allowing for complex world editing
+ * operations like sculpting, painting, and digging.
+ */
 // A terrain on an entity: the grid of chunks, a child entity drawing each one
 // (made at run time, never saved), heights and normals in world space, and
 // the settings and chunks saved with the scene.
@@ -40,9 +46,19 @@ export interface SavedTerrainChunk {
   biome?: number;
 }
 
+/**
+ * Manages the terrain data, rendering, and editing capabilities for a terrain entity.
+ * It handles grid management, material properties, LOD, biome calculations,
+ * and complex modifications like cave carving and brush strokes.
+ */
 export class TerrainBehaviour extends EntityBehaviour {
   protected override _className = 'TerrainBehaviour';
 
+  /**
+   * Creates a new TerrainBehaviour instance.
+   * @param gl The WebGL2 rendering context.
+   * @returns A new TerrainBehaviour instance.
+   */
   static override instanciate(gl: WebGL2RenderingContext): TerrainBehaviour {
     return new TerrainBehaviour(gl);
   }
@@ -103,6 +119,11 @@ export class TerrainBehaviour extends EntityBehaviour {
   private biomeRelief: ReliefFieldOptions | null | undefined = undefined;
   private biomeStamp = 0;
 
+  /**
+   * Constructs the TerrainBehaviour.
+   * @param gl The WebGL2 rendering context.
+   * @param settings The terrain settings, defaulting to DEFAULT_TERRAIN_SETTINGS.
+   */
   constructor(public gl: WebGL2RenderingContext, settings: TerrainSettings = { ...DEFAULT_TERRAIN_SETTINGS }) {
     super();
     this.grid = new TerrainGrid(settings);
@@ -110,10 +131,19 @@ export class TerrainBehaviour extends EntityBehaviour {
     this._serializationIgnoreKeys.push('gl', 'grid', 'material', 'chunkEntities', 'pending', 'history', 'colliderVersions', 'caves', 'caveStates', 'cavesValue', 'scratchNormal', 'scratchWorld', 'scratchWeights', 'relief', 'biomeSeen', 'biomeRelief', 'biomeStamp', 'scratchBiomes');
   }
 
+  /**
+   * Gets the current terrain settings from the grid.
+   * @returns The TerrainSettings object.
+   */
   get settings(): TerrainSettings {
     return this.grid.settings;
   }
 
+  /**
+   * Initializes the terrain behaviour. If no chunks are pending, it initializes
+   * with one flat chunk.
+   * @returns True if initialization was successful.
+   */
   override initialize(): boolean {
     // A new terrain (not loaded) starts with one flat chunk.
     if (!this.pending && this.grid.count === 0) this.grid.add(0, 0);
@@ -122,6 +152,11 @@ export class TerrainBehaviour extends EntityBehaviour {
     return ok;
   }
 
+  /**
+   * Updates the terrain state every frame. This includes syncing entities,
+   * refreshing biome maps, cave meshes, and physics colliders.
+   * @param elapsed The time elapsed since the last update in seconds.
+   */
   override update(elapsed: number): void {
     super.update(elapsed);
     this.sync();
@@ -132,14 +167,19 @@ export class TerrainBehaviour extends EntityBehaviour {
 
   // ---- Biomes ----
 
-  /** Call after changing `relief.biomes` in place (a new `relief` object is seen by itself). */
+  /**
+   * Increments the biome stamp when the relief's biome data is changed in place.
+   * This forces a biome recalculation on the next update.
+   */
   biomesChanged(): void {
     this.biomeStamp++;
   }
 
   /**
-   * Makes the chunks' biome maps again from `relief.biomes` and the chunks'
-   * own biomes, and the layers' biome masks, when any of them changed.
+   * Recalculates the biome maps for all chunks based on the current relief settings
+   * and chunk biomes. This is skipped if the signature hasn't changed and no
+   * force flag is provided.
+   * @param force If true, recalculation occurs regardless of signature match.
    */
   refreshBiomes(force = false): void {
     let sig = `${this.biomeStamp}|${this.material.layers.length}|${this.material.version}`;
@@ -173,12 +213,20 @@ export class TerrainBehaviour extends EntityBehaviour {
     }
   }
 
-  /** Whether the terrain has biomes. */
+  /**
+   * Checks if the terrain has any biome data defined in the relief settings.
+   * @returns True if biomes are present.
+   */
   get hasBiomes(): boolean {
     return !!this.relief?.biomes?.biomes.length;
   }
 
-  /** Gives a chunk a biome of its own (-1 for what the base gives); its neighbours blend into it. */
+  /**
+   * Sets the biome for a specific chunk cell.
+   * @param cx The chunk X coordinate.
+   * @param cz The chunk Z coordinate.
+   * @param biome The biome ID to set (must be >= 0 and < MAX_BIOMES, otherwise -1 is used).
+   */
   setChunkBiome(cx: number, cz: number, biome: number): void {
     const c = this.grid.get(cx, cz);
     if (!c) return;
@@ -186,9 +234,11 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * The biomes' weights at a terrain-space point (MAX_BIOMES, summing to 1),
-   * read from the chunk's map as the shader does; null off the terrain or
-   * without biomes.
+   * Retrieves the biome weights at a specific world point (x, z).
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @param out An array to store the resulting biome weights (must be of size MAX_BIOMES).
+   * @returns The calculated biome weights array, or null if no biome map is available for the cell.
    */
   biomeWeightsAt(x: number, z: number, out: Float32Array = new Float32Array(MAX_BIOMES)): Float32Array | null {
     const [cx, cz] = this.grid.cellAt(x, z);
@@ -208,7 +258,13 @@ export class TerrainBehaviour extends EntityBehaviour {
     return out;
   }
 
-  /** How thick trees or grass grow at a point by its biomes (0 to 1; 1 without biomes). Stones go by the grass, rocks by the trees. */
+  /**
+   * Calculates the density of plant growth at a world point based on biome weights.
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @param channel The plant channel ('trees' or 'grass') to check density for.
+   * @returns The density value (0 to 1).
+   */
   plantDensityAt(x: number, z: number, channel: PlantChannel): number {
     const biomes = this.relief?.biomes?.biomes;
     if (!biomes?.length) return 1;
@@ -223,15 +279,22 @@ export class TerrainBehaviour extends EntityBehaviour {
 
   // ---- Caves ----
 
-  /** Adds a cave (one undo step, or within the stroke already open). */
+  /**
+   * Adds a new cave to the terrain list. This operation is tracked in the history.
+   * @param cave The TerrainCave object to add.
+   */
   addCave(cave: TerrainCave): void {
     this.changeCaves((list) => [...list, cave]);
   }
 
   /**
-   * Digs a pit at a world point: a shaft `radius` wide (world) down to a
-   * bowl `depth` m below the ground there, open on every side of a slope.
-   * One undo step (or within the stroke already open). Returns the cave.
+   * Digs a pit at a specified world point.
+   * @param point The world coordinates of the pit center.
+   * @param radius The world radius of the pit.
+   * @param depth The depth of the pit below the ground.
+   * @param rough Roughness factor for the cave walls (0 to 1).
+   * @param seed Random seed for cave generation.
+   * @returns The newly created TerrainCave object.
    */
   addPit(point: vec3, radius: number, depth: number, rough = 0.5, seed = 1): TerrainCave {
     const local = this.toLocal(point);
@@ -249,12 +312,13 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Digs a tunnel between two world points, each at its own height (like a
-   * ramp): `radius` wide (world), its floor flat, starting a radius behind
-   * `from` (away from `to`) so its mouth opens cleanly. Into a slope it is a
-   * tunnel; on flat ground, a trench until the ground rises over it. `rough`
-   * (0 to 1) bumps its walls below the ground. One undo step (or within the
-   * stroke already open). Returns the cave.
+   * Digs a tunnel between two world points.
+   * @param from The starting world point.
+   * @param to The ending world point.
+   * @param radius The world radius of the tunnel.
+   * @param rough Roughness factor for the cave walls (0 to 1).
+   * @param seed Random seed for cave generation.
+   * @returns The newly created TerrainCave object.
    */
   addTunnel(from: vec3, to: vec3, radius: number, rough = 0.5, seed = 1): TerrainCave {
     const a = this.toLocal(from), b = this.toLocal(to);
@@ -276,10 +340,12 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Carries a cave on from one of its nodes to a world point: a new node
-   * there, `radius` wide (world), and a tunnel to it, for bends and branches.
-   * One undo step (or within the stroke already open). Returns the new cave
-   * that replaces it in `caves`.
+   * Extends an existing cave by adding a new node and a tunnel segment to a world point.
+   * @param cave The original cave to extend.
+   * @param node The index of the node on the original cave to extend from.
+   * @param to The world coordinates of the new node.
+   * @param radius The world radius of the new tunnel segment.
+   * @returns The new TerrainCave object that replaces the original in the list.
    */
   extendCave(cave: TerrainCave, node: number, to: vec3, radius: number): TerrainCave {
     const b = this.toLocal(to);
@@ -292,9 +358,10 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * The cave node under world (x, z), within its radius seen from above, the
-   * nearest if several (ends of tunnels first): where a tunnel can be
-   * carried on. Its world position too.
+   * Finds the nearest cave end point suitable for extending a tunnel from a given world point.
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @returns An object containing the nearest cave, the node index, and the world point, or undefined if none is found.
    */
   caveEndAt(x: number, z: number): { cave: TerrainCave; node: number; point: vec3 } | undefined {
     const local = this.toLocal(vec3.fromValues(x, this.transform.modelMatrix[13], z));
@@ -318,8 +385,9 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Puts a cave in place of others (none for a new one): an edited cave, or
-   * caves joined into one. One undo step (or within the stroke already open).
+   * Replaces a set of existing caves with a new cave, or merges caves.
+   * @param next The new TerrainCave object to apply.
+   * @param replaces An array of TerrainCave objects to remove/replace.
    */
   applyCave(next: TerrainCave, replaces: TerrainCave[] = []): void {
     this.changeCaves((list) => {
@@ -330,14 +398,19 @@ export class TerrainBehaviour extends EntityBehaviour {
     });
   }
 
-  /** Removes a cave (one undo step, or within the stroke already open). */
+  /**
+   * Removes a specific cave from the terrain list.
+   * @param cave The TerrainCave object to remove.
+   */
   removeCave(cave: TerrainCave): void {
     this.changeCaves((list) => list.filter((c) => c !== cave));
   }
 
   /**
-   * The cave under world (x, z) (its shapes seen from above, within their
-   * radius), the nearest if several; undefined if none.
+   * Finds the nearest cave shape at a given world point (x, z).
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @returns The nearest TerrainCave object, or undefined if none is found.
    */
   caveAt(x: number, z: number): TerrainCave | undefined {
     const local = this.toLocal(vec3.fromValues(x, this.transform.modelMatrix[13], z));
@@ -356,6 +429,10 @@ export class TerrainBehaviour extends EntityBehaviour {
     return best;
   }
 
+  /**
+   * Executes a function that modifies the cave list, ensuring history tracking is active.
+   * @param change A function that takes the current list of caves and returns the modified list.
+   */
   private changeCaves(change: (list: TerrainCave[]) => TerrainCave[]): void {
     const open = this.history.isOpen;
     if (!open) this.history.begin('holes');
@@ -365,10 +442,10 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Makes again what changed since the last time: the holes and the mesh of
-   * each cave that is new, changed or has new ground over it, and the holes
-   * where a cave was removed. Not during a stroke (once it ends). Called
-   * every update; cheap when nothing changed.
+   * Refreshes the state of all caves. This involves recalculating holes in chunks
+   * that intersect caves, generating cave meshes, and updating physics colliders
+   * for caves. This is optimized to skip work if the state hasn't changed.
+   * @param force If true, forces a complete recalculation regardless of state checks.
    */
   refreshCaves(force = false): void {
     if (this.history.isOpen && !force) return;
@@ -423,8 +500,9 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * A number that changes when the caves (in place or replaced), the chunks'
-   * heights or holes, or the scene change. Allocates nothing.
+   * Generates a unique signature based on the current state of caves, grid heights/holes, and scene presence.
+   * @param inScene Whether the terrain is currently attached to a scene.
+   * @returns A numerical signature hash.
    */
   private caveSignature(inScene: boolean): number {
     let h = this.caves.length * 7919 + (inScene ? 1 : 0) + this.caveStates.size * 31;
@@ -439,8 +517,8 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Gives each chunk's shader the caves near it (in terrain space; the shader
-   * takes its pixels there), to cut the edges of their holes.
+   * Updates the shader for all chunks to include the necessary cave shapes for rendering.
+   * @param only Optional TerrainChunkData to apply shapes to (e.g., when only one chunk is being modified).
    */
   private applyCaveShapes(only?: TerrainChunkData): void {
     const size = this.settings.size;
@@ -453,7 +531,11 @@ export class TerrainBehaviour extends EntityBehaviour {
     }
   }
 
-  /** The entity drawing a cave (and colliding with it), made from its mesh. */
+  /**
+   * Creates the SceneEntity responsible for rendering and colliding with a cave mesh.
+   * @param cave The TerrainCave defining the shape.
+   * @returns The created SceneEntity, or null if mesh generation fails.
+   */
   private makeCaveEntity(cave: TerrainCave): SceneEntity | null {
     const scene = this.parent?.scene;
     if (!scene) return null;
@@ -487,26 +569,36 @@ export class TerrainBehaviour extends EntityBehaviour {
     return e;
   }
 
+  /**
+   * Removes a cave entity from the scene if it exists.
+   * @param e The SceneEntity representing the cave.
+   */
   private dropCaveEntity(e: SceneEntity | null): void {
     if (!e) return;
     this.parent?.scene?.removeEntity(e);
     e.transform.setParent(null);
   }
 
-  /** The caves as saved data (plain numbers). */
+  /**
+   * Returns the caves as plain data suitable for serialization.
+   * @returns An array of TerrainCave objects.
+   */
   saveCaves(): TerrainCave[] {
     return cloneCaves(this.caves);
   }
 
-  /** Replaces the caves (not undone); the terrain follows on its next update. */
+  /**
+   * Loads caves from serialized data, replacing the current list.
+   * @param caves The array of TerrainCave objects to load, or undefined.
+   */
   loadCaves(caves: TerrainCave[] | undefined): void {
     this.caves = cloneCaves(caves ?? []);
   }
 
   /**
-   * Makes each chunk's collider again if its heights changed (not during a
-   * stroke: once it ends). Called every update; call it yourself after
-   * changing heights when the terrain is not updated.
+   * Recalculates the physics colliders for all chunks whose heights have changed.
+   * This is typically called after an editing operation finishes.
+   * @param force If true, forces recalculation even if versions match.
    */
   refreshColliders(force = false): void {
     const world = PhysicsWorld.main;
@@ -531,19 +623,29 @@ export class TerrainBehaviour extends EntityBehaviour {
     }
   }
 
-  /** Makes the shader for one chunk. */
+  /**
+   * Creates a shader instance for a specific chunk, incorporating its data.
+   * @param chunk The TerrainChunkData for the chunk.
+   * @returns A new TerrainShader instance.
+   */
   protected createShader(chunk: TerrainChunkData): Shader {
     return new TerrainShader(this.gl, this.material, chunk);
   }
 
   /**
-   * Compiles the chunks' shaders again, after changing `material.triplanar`.
+   * Forces a re-compilation of shaders across all chunks, typically after material properties change.
    */
   recompile(): void {
     for (const e of this.chunkEntities.values()) e.getBehaviour(TerrainChunkRenderer)?.shader?.recompile();
   }
 
-  /** Adds a chunk at a grid cell (joined to its neighbours) and its entity. */
+  /**
+   * Adds a new chunk to the grid at the specified cell, initializing it with a given height.
+   * @param cx The chunk X coordinate.
+   * @param cz The chunk Z coordinate.
+   * @param height The initial height value.
+   * @returns The newly created TerrainChunkData object.
+   */
   addChunk(cx: number, cz: number, height = 0): TerrainChunkData {
     const c = this.grid.add(cx, cz, height);
     this.sync();
@@ -551,9 +653,14 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Adds a chunk at a free cell and fills it from `height` (terrain-space x, z
-   * → height, such as a `heightField`), bent within `blend` metres of the
-   * borders it shares so it meets the ground there exactly. Not undone.
+   * Grows the terrain by adding a new chunk at a free cell, filling it based on a height function.
+   * Blending is applied near the borders to ensure a smooth transition.
+   * @param cx The chunk X coordinate to grow into.
+   * @param cz The chunk Z coordinate to grow into.
+   * @param height A function defining height based on local (x, z) coordinates.
+   * @param blend The blending distance around the borders.
+   * @returns The newly created TerrainChunkData object.
+   * @throws Error if a chunk already exists at the target cell.
    */
   growChunk(cx: number, cz: number, height: (x: number, z: number) => number, blend = 32): TerrainChunkData {
     if (this.grid.get(cx, cz)) throw new Error(`there is a chunk at ${cx},${cz} already`);
@@ -565,33 +672,52 @@ export class TerrainBehaviour extends EntityBehaviour {
     return c;
   }
 
+  /**
+   * Removes a chunk from the grid at the specified cell.
+   * @param cx The chunk X coordinate to remove.
+   * @param cz The chunk Z coordinate to remove.
+   */
   removeChunk(cx: number, cz: number): void {
     this.grid.remove(cx, cz);
     this.sync();
   }
 
-  /** The renderer of a chunk, once its entity exists. */
+  /**
+   * Retrieves the renderer associated with a specific chunk, if it exists.
+   * @param cx The chunk X coordinate.
+   * @param cz The chunk Z coordinate.
+   * @returns The TerrainChunkRenderer instance, or undefined.
+   */
   rendererOf(cx: number, cz: number): TerrainChunkRenderer | undefined {
     return this.chunkEntities.get(TerrainGrid.key(cx, cz))?.getBehaviour(TerrainChunkRenderer);
   }
 
-  /** Redraws every chunk now (after writing heights directly). */
+  /**
+   * Forces a complete redraw of every chunk in the grid, typically after direct height modification.
+   */
   refreshAll(): void {
     for (const e of this.chunkEntities.values()) e.getBehaviour(TerrainChunkRenderer)?.refresh(true);
   }
 
   // ---- World space ----
 
-  /** A world point in the terrain's own space. */
+  /**
+   * Transforms a world point into the terrain's local coordinate system.
+   * @param point The world coordinates.
+   * @param out The output vector for the local coordinates.
+   * @returns The local coordinates vector.
+   */
   toLocal(point: vec3, out = vec3.create()): vec3 {
     const inv = mat4.invert(mat4.create(), this.transform.modelMatrix);
     return vec3.transformMat4(out, point, inv ?? mat4.create());
   }
 
   /**
-   * The world height of the ground under world (x, z), or undefined off the
-   * terrain or over a hole (unless `throughHoles`: then where the ground
-   * would be).
+   * Calculates the world height of the ground at a given world (x, z) coordinate.
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @param throughHoles If true, returns the height even if the point is inside a hole.
+   * @returns The world height, or undefined if the point is off the terrain or a hole (and throughHoles is false).
    */
   heightAt(x: number, z: number, throughHoles = false): number | undefined {
     const m = this.transform.modelMatrix;
@@ -602,7 +728,13 @@ export class TerrainBehaviour extends EntityBehaviour {
     return vec3.transformMat4(vec3.create(), vec3.fromValues(local[0], h, local[2]), m)[1];
   }
 
-  /** The world normal of the ground under world (x, z). */
+  /**
+   * Calculates the world-space normal vector at a given world (x, z) coordinate.
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @param out The output vector for the normal.
+   * @returns The world normal vector, or undefined if the point is off the terrain.
+   */
   normalAt(x: number, z: number, out = vec3.create()): vec3 | undefined {
     const m = this.transform.modelMatrix;
     const local = this.toLocal(vec3.fromValues(x, m[13], z));
@@ -616,10 +748,12 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Where a world ray first meets the ground, by stepping along it and then
-   * halving the step (for the brush and picking). Undefined if it misses
-   * within `maxDistance` m. Rays go down through holes; with `overHoles`
-   * holes count as ground (to aim at a hole and fill it).
+   * Performs a raycast from an origin point in a given direction.
+   * @param origin The starting world point.
+   * @param direction The direction vector of the ray.
+   * @param maxDistance The maximum distance to check.
+   * @param overHoles If true, the ray will pass through holes to find ground underneath.
+   * @returns The world point where the ray first intersects the ground, or undefined if it misses.
    */
   raycast(origin: vec3, direction: vec3, maxDistance = 2000, overHoles = false): vec3 | undefined {
     const dir = vec3.normalize(vec3.create(), direction);
@@ -650,22 +784,41 @@ export class TerrainBehaviour extends EntityBehaviour {
 
   // ---- Editing (world space) ----
 
-  /** Whether there is a hole in the ground under world (x, z). */
+  /**
+   * Checks if a hole exists directly under a given world (x, z) coordinate.
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @returns True if a hole is present, false otherwise.
+   */
   holeAt(x: number, z: number): boolean {
     const local = this.toLocal(vec3.fromValues(x, this.transform.modelMatrix[13], z));
     return this.grid.holeAt(local[0], local[2]);
   }
 
-  /** Starts a brush stroke (one undo step): 'heights' to sculpt, 'splat' to paint, 'holes' to cut holes. */
+  /**
+   * Begins a brush stroke, saving the current state for undo/redo operations.
+   * @param kind The type of stroke being initiated (e.g., 'heights', 'splat', 'holes').
+   */
   beginStroke(kind: StrokeKind): void {
     this.history.begin(kind);
   }
 
+  /**
+   * Ends the current brush stroke, finalizing the changes for history tracking.
+   */
   endStroke(): void {
     this.history.end();
   }
 
-  /** One step of a sculpting tool at a world point. `target` is the world height `flatten` pulls to. */
+  /**
+   * Applies one step of a sculpting operation at a world point.
+   * @param tool The sculpting tool being used.
+   * @param point The world coordinates of the operation.
+   * @param brush The brush settings (radius, etc.).
+   * @param dt Delta time.
+   * @param target Optional target height to sculpt towards.
+   * @returns True if any change was made to the terrain.
+   */
   sculptAt(tool: SculptTool, point: vec3, brush: BrushSettings, dt: number, target?: number): boolean {
     const local = this.toLocal(point);
     const scale = this.transform.worldScale?.[0] || 1;
@@ -676,9 +829,11 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Cuts holes within `radius` (world) of a world point, or fills them with
-   * `fill`. Inside the stroke already open (begun with 'holes'), or as its
-   * own undo step.
+   * Cuts holes around a world point or fills existing holes.
+   * @param point The world coordinates of the operation center.
+   * @param radius The world radius of the hole cutting/filling operation.
+   * @param fill If true, fills the holes instead of cutting them.
+   * @returns True if any holes were modified.
    */
   holesAt(point: vec3, radius: number, fill = false): boolean {
     const local = this.toLocal(point);
@@ -694,14 +849,25 @@ export class TerrainBehaviour extends EntityBehaviour {
     return done;
   }
 
-  /** Fills every hole (one undo step). */
+  /**
+   * Clears all painted holes across the entire terrain grid, reverting them to the base terrain state.
+   * This is treated as a single undo step.
+   */
   clearHoles(): void {
     this.history.begin('holes');
     for (const c of this.grid.all()) if (c.holes) { this.history.save(c); c.setHoles(null); }
     this.history.end();
   }
 
-  /** One step of painting a layer (or erasing the painting) at a world point. */
+  /**
+   * Applies one step of painting a specific terrain layer at a world point.
+   * @param layer The index of the terrain layer to paint.
+   * @param point The world coordinates of the operation.
+   * @param brush The brush settings.
+   * @param dt Delta time.
+   * @param erase If true, erases the paint instead of applying it.
+   * @returns True if any paint was applied or erased.
+   */
   paintAt(layer: number, point: vec3, brush: BrushSettings, dt: number, erase = false): boolean {
     const local = this.toLocal(point);
     const scale = this.transform.worldScale?.[0] || 1;
@@ -711,9 +877,13 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * One step of painting plants at a world point: `draw` adds trees or grass
-   * whatever the layers say, `erase` takes them away and `restore` leaves it
-   * to the layers again. Inside a stroke begun with 'plants', or its own undo step.
+   * Applies one step of painting plants at a world point.
+   * @param channel The plant channel ('trees' or 'grass').
+   * @param point The world coordinates of the operation.
+   * @param brush The brush settings.
+   * @param dt Delta time.
+   * @param mode The painting mode (add, erase, restore).
+   * @returns True if any plant data was modified.
    */
   paintPlantsAt(channel: PlantChannel, point: vec3, brush: BrushSettings, dt: number, mode: PlantPaintMode): boolean {
     const local = this.toLocal(point);
@@ -730,7 +900,10 @@ export class TerrainBehaviour extends EntityBehaviour {
     return done;
   }
 
-  /** Clears the painted plants of a channel (or both), back to the layers (one undo step). */
+  /**
+   * Clears the painted plants for a specific channel or all channels, reverting to the layer rules.
+   * @param channel Optional. If provided, only that channel is cleared. If null, all channels are cleared.
+   */
   clearPlants(channel?: PlantChannel): void {
     this.history.begin('plants');
     for (const c of this.grid.all()) {
@@ -744,7 +917,11 @@ export class TerrainBehaviour extends EntityBehaviour {
     this.history.end();
   }
 
-  /** Whether any chunk has painted plants (of a channel, or either). */
+  /**
+   * Checks if any chunk in the grid has painted plants for a specific channel or any channel.
+   * @param channel Optional. The channel to check.
+   * @returns True if any plant data is present.
+   */
   hasPaintedPlants(channel?: PlantChannel): boolean {
     const k = channel ? plantChannelIndex(channel) : -1;
     return this.grid.all().some((c) => {
@@ -755,7 +932,14 @@ export class TerrainBehaviour extends EntityBehaviour {
     });
   }
 
-  /** One step of the terrace brush at a world point: flat steps `step` metres apart (world). */
+  /**
+   * Applies one step of the terrace brush, creating flat steps at a specified interval.
+   * @param point The world coordinates of the operation.
+   * @param brush The brush settings.
+   * @param dt Delta time.
+   * @param step The world distance between steps.
+   * @returns True if any terrain modification occurred.
+   */
   terraceAt(point: vec3, brush: BrushSettings, dt: number, step: number): boolean {
     const local = this.toLocal(point);
     const scale = this.transform.worldScale?.[0] || 1;
@@ -765,9 +949,12 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * One step of erosion at a world point: about `EROSION.rate` drops a second
-   * for a 14 m brush (as many more as its area is larger), at most
-   * `EROSION.maxDrops` a step. `random` gives 0 to 1 (seeded for tests).
+   * Applies one step of erosion simulation at a world point.
+   * @param point The world coordinates of the operation.
+   * @param brush The brush settings.
+   * @param dt Delta time.
+   * @param random A function providing a random number (0 to 1) for seeding.
+   * @returns True if erosion occurred.
    */
   erodeAt(point: vec3, brush: BrushSettings, dt: number, random: () => number = Math.random): boolean {
     const local = this.toLocal(point);
@@ -780,8 +967,12 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * A stamp of `radius` and `height` (negative digs it in) at a world point,
-   * as one undo step (or within the stroke already open).
+   * Applies a stamp shape (e.g., a circle or square) at a world point.
+   * @param shape The StampShape defining the shape.
+   * @param point The world coordinates of the stamp center.
+   * @param radius The world radius of the stamp.
+   * @param height The height change applied (positive to raise, negative to dig).
+   * @returns True if the stamp modified the terrain.
    */
   stampAt(shape: StampShape, point: vec3, radius: number, height: number): boolean {
     const local = this.toLocal(point);
@@ -793,9 +984,12 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * A straight ramp between two world points, each at its own height: `width`
-   * (world) either side of the line, its edges as soft as `hardness` leaves
-   * them, as one undo step (or within the stroke already open).
+   * Applies a ramp (a gentle slope) between two world points.
+   * @param from The starting world point.
+   * @param to The ending world point.
+   * @param width The world width of the ramp on either side of the line.
+   * @param hardness How softly the edges blend.
+   * @returns True if the ramp modified the terrain.
    */
   rampAt(from: vec3, to: vec3, width: number, hardness: number): boolean {
     const a = this.toLocal(from), b = this.toLocal(to);
@@ -811,7 +1005,11 @@ export class TerrainBehaviour extends EntityBehaviour {
     });
   }
 
-  /** Runs an edit as its own undo step, or inside the stroke already open. */
+  /**
+   * Executes a given editing function as its own atomic undo step.
+   * @param edit The function containing the terrain modification logic.
+   * @returns True if the edit was successful.
+   */
   private oneStep(edit: () => boolean): boolean {
     if (this.history.isOpen) return edit();
     this.history.begin('heights');
@@ -820,13 +1018,24 @@ export class TerrainBehaviour extends EntityBehaviour {
     return done;
   }
 
+  /**
+   * Undoes the last modification to the terrain grid.
+   * @returns True if an undo operation was performed.
+   */
   undo(): boolean { return this.history.undo(this.grid); }
+  /**
+   * Redoes the last undone modification to the terrain grid.
+   * @returns True if a redo operation was performed.
+   */
   redo(): boolean { return this.history.redo(this.grid); }
 
   /**
-   * What the ground is at a terrain-space point, as drawn: each layer's weight
-   * (0 to 1, summing to 1), the painting over the rules. All zero off the
-   * terrain and over a hole. What plants use to know where they grow.
+   * Calculates the combined weight of all terrain layers at a specific terrain-space point.
+   * This includes the base rule weights and any paint applied over them.
+   * @param x The terrain-space X coordinate.
+   * @param z The terrain-space Z coordinate.
+   * @param out An array to store the resulting layer weights (must be of size MAX_TERRAIN_LAYERS).
+   * @returns The resulting layer weights array.
    */
   layerWeightsAt(x: number, z: number, out: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS)): Float32Array {
     out.fill(0);
@@ -857,8 +1066,9 @@ export class TerrainBehaviour extends EntityBehaviour {
   private readonly scratchWeights = new Float32Array(MAX_TERRAIN_LAYERS);
 
   /**
-   * "Apply the rules": writes what the rules give into the painting, so it
-   * can be touched up by hand from there (one undo step).
+   * Applies the terrain generation rules (auto-weights) into the splat map,
+   * effectively "baking" the procedural generation onto the paint layer.
+   * This is treated as a single undo step.
    */
   bakeRules(): void {
     const m = this.transform.modelMatrix;
@@ -876,7 +1086,10 @@ export class TerrainBehaviour extends EntityBehaviour {
     this.history.end();
   }
 
-  /** Clears the painting, back to the rules (one undo step). */
+  /**
+   * Clears all painted splat data, reverting the terrain to be governed solely by the procedural rules.
+   * This is treated as a single undo step.
+   */
   clearPainting(): void {
     this.history.begin('splat');
     for (const c of this.grid.all()) this.history.save(c);
@@ -884,14 +1097,22 @@ export class TerrainBehaviour extends EntityBehaviour {
     this.history.end();
   }
 
-  /** Shows the brush on the ground at a world point (or hides it with null). */
+  /**
+   * Updates the material's brush indicator to show where the user is currently painting.
+   * @param point The world point of the brush, or null to hide it.
+   * @param radius The radius of the brush to display.
+   */
   showBrush(point: vec3 | null, radius = 0): void {
     this.material.brush = point ? [point[0], point[2], radius, 1] : [0, 0, 0, 0];
   }
 
   // ---- Chunk entities ----
 
-  /** Makes or removes chunk entities to match the grid, once the terrain is in a scene. */
+  /**
+   * Synchronizes the terrain entities with the current grid state.
+   * Creates new chunk entities for existing grid cells and removes entities for removed cells.
+   * If pending data exists, it loads it into the grid first.
+   */
   sync(): void {
     const scene = this.parent?.scene;
     if (!scene) return;
@@ -929,7 +1150,10 @@ export class TerrainBehaviour extends EntityBehaviour {
     }
   }
 
-  /** Sets this terrain's part of a quality preset (`Scene.applyQuality`): LOD bias and triplanar. */
+  /**
+   * Applies quality settings (like LOD bias and triplanar mapping) to this terrain.
+   * @param q The TerrainQuality preset object.
+   */
   applyTerrainQuality(q: TerrainQuality): void {
     this.lodBias = q.lodBias;
     this.applyLod();
@@ -937,7 +1161,10 @@ export class TerrainBehaviour extends EntityBehaviour {
     this.material.triplanar = q.triplanar;
   }
 
-  /** Applies lodDistances × lodBias to every chunk. */
+  /**
+   * Applies the calculated LOD distances based on the current bias to all chunk renderers.
+   * @param only Optional. If provided, only applies to this specific renderer.
+   */
   applyLod(only?: TerrainChunkRenderer): void {
     const d = this.lodDistances.map((k) => k * this.settings.size * this.lodBias);
     const set = (r: TerrainChunkRenderer) => { r.lodDistances = d; };
@@ -945,6 +1172,9 @@ export class TerrainBehaviour extends EntityBehaviour {
     else for (const e of this.chunkEntities.values()) { const r = e.getBehaviour(TerrainChunkRenderer); if (r) set(r); }
   }
 
+  /**
+   * Cleans up all associated entities and state when the terrain behaviour is destroyed.
+   */
   override destroy(): void {
     const scene = this.parent?.scene;
     for (const e of this.chunkEntities.values()) {
@@ -960,7 +1190,10 @@ export class TerrainBehaviour extends EntityBehaviour {
 
   // ---- Saving ----
 
-  /** The chunks as saved data. */
+  /**
+   * Serializes the current grid state into an array of saved chunk data.
+   * @returns An array of SavedTerrainChunk objects.
+   */
   saveChunks(): SavedTerrainChunk[] {
     return this.grid.all().map((c) => ({
       cx: c.cx,
@@ -975,8 +1208,9 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Replaces the grid's chunks with saved ones. The chunks' entities are made
-   * again (their renderers hold the chunks they drew), on the next `sync`.
+   * Replaces the current grid chunks with data loaded from the provided saved array.
+   * This prepares the grid for rendering on the next sync cycle.
+   * @param saved The array of SavedTerrainChunk objects.
    */
   loadChunks(saved: SavedTerrainChunk[]): void {
     const scene = this.parent?.scene;
@@ -1013,6 +1247,10 @@ export class TerrainBehaviour extends EntityBehaviour {
     }
   }
 
+  /**
+   * Serializes the entire terrain state into a JSON structure.
+   * @returns A JsonSerializedData object containing settings, chunks, caves, and relief.
+   */
   override toJsonObject(): JsonSerializedData {
     return {
       ...this.serializeAutomatically(),
@@ -1024,6 +1262,10 @@ export class TerrainBehaviour extends EntityBehaviour {
     };
   }
 
+  /**
+   * Loads the terrain state from a JSON structure, overwriting current data.
+   * @param jsonObject The serialized terrain data.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     const { settings, material, chunks, caves, relief, ...rest } = jsonObject as any;
@@ -1040,6 +1282,11 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 }
 
+/**
+ * Creates a deep clone of an array of TerrainCave objects, ensuring independence for history tracking.
+ * @param caves The array of caves to clone.
+ * @returns A new array containing cloned cave objects.
+ */
 function cloneCaves(caves: TerrainCave[]): TerrainCave[] {
   return caves.map((c) => ({
     nodes: c.nodes.map((n) => ({ x: n.x, y: n.y, z: n.z, r: n.r, ...(n.kind ? { kind: n.kind } : {}) })),
@@ -1049,6 +1296,12 @@ function cloneCaves(caves: TerrainCave[]): TerrainCave[] {
   }));
 }
 
+/**
+ * Compares two hole masks (Uint8Array or null) for equality.
+ * @param a The first hole mask.
+ * @param b The second hole mask.
+ * @returns True if both are null or if they contain identical bit patterns.
+ */
 function sameMask(a: Uint8Array | null, b: Uint8Array | null): boolean {
   if (!a || !b) return !a && !b;
   if (a.length !== b.length) return false;
@@ -1057,8 +1310,9 @@ function sameMask(a: Uint8Array | null, b: Uint8Array | null): boolean {
 }
 
 /**
- * The open cells (1) to one bit per cell, low bit first. Edges (2) are not
- * kept: the caves that make them make them again.
+ * Packs a 2D array of hole presence (1 for hole, 0 otherwise) into a compact Uint8Array bitmask.
+ * @param cells An array where each element represents a cell (1 if hole, 0 otherwise).
+ * @returns A Uint8Array containing the packed bits.
  */
 export function packHoleBits(cells: Uint8Array): Uint8Array {
   const out = new Uint8Array(Math.ceil(cells.length / 8));
@@ -1066,18 +1320,34 @@ export function packHoleBits(cells: Uint8Array): Uint8Array {
   return out;
 }
 
+/**
+ * Unpacks a compact Uint8Array bitmask back into a 1D array representing hole presence per cell.
+ * @param bits The packed Uint8Array.
+ * @param count The total number of cells represented by the mask.
+ * @returns A Uint8Array where each element is 1 if a hole exists at that cell, 0 otherwise.
+ */
 export function unpackHoleBits(bits: Uint8Array, count: number): Uint8Array {
   const out = new Uint8Array(count);
   for (let i = 0; i < count; i++) out[i] = (bits[i >> 3] >> (i & 7)) & 1;
   return out;
 }
 
+/**
+ * Converts a Uint8Array of bytes into a Base64 encoded string.
+ * @param bytes The byte array to encode.
+ * @returns The Base64 string representation.
+ */
 function toBase64(bytes: Uint8Array): string {
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
 
+/**
+ * Converts a Base64 encoded string back into a Uint8Array of bytes.
+ * @param text The Base64 string.
+ * @returns The decoded Uint8Array.
+ */
 function fromBase64(text: string): Uint8Array {
   const s = atob(text);
   const out = new Uint8Array(s.length);

@@ -19,6 +19,10 @@ export interface PointerState {
   history: PointerSample[];
 }
 
+/**
+ * Listener function executed when a pointer event occurs.
+ * @param pointer The current state of the pointer.
+ */
 export type PointerListener = (pointer: PointerState) => void;
 
 /**
@@ -36,23 +40,39 @@ export class Pointer {
   private static readonly moveListeners = new Set<PointerListener>();
   private static readonly upListeners = new Set<PointerListener>();
 
-  /** The first pointer still held, if any. */
+  /**
+   * The first pointer still held, if any.
+   * @returns {PointerState | undefined} The primary pointer state, or undefined if none are active.
+   */
   static get primary(): PointerState | undefined {
     return this.active.values().next().value;
   }
 
-  /** Calls `listener` when a pointer goes down; returns a function that unsubscribes. */
+  /**
+   * Registers a listener to be called when a pointer goes down.
+   * @param listener The callback function to execute on pointer down.
+   * @returns {() => void} A function that unsubscribes the provided listener.
+   */
   static onDown(listener: PointerListener): () => void {
     this.downListeners.add(listener);
     return () => this.downListeners.delete(listener);
   }
 
+  /**
+   * Registers a listener to be called when a pointer moves.
+   * @param listener The callback function to execute on pointer move.
+   * @returns {() => void} A function that unsubscribes the provided listener.
+   */
   static onMove(listener: PointerListener): () => void {
     this.moveListeners.add(listener);
     return () => this.moveListeners.delete(listener);
   }
 
-  /** Calls `listener` when a pointer is lifted (or cancelled), with its final state. */
+  /**
+   * Registers a listener to be called when a pointer is lifted or cancelled.
+   * @param listener The callback function to execute on pointer up.
+   * @returns {() => void} A function that unsubscribes the provided listener.
+   */
   static onUp(listener: PointerListener): () => void {
     this.upListeners.add(listener);
     return () => this.upListeners.delete(listener);
@@ -61,6 +81,9 @@ export class Pointer {
   /**
    * Velocity in CSS pixels per second over the last `windowMs` of the pointer's
    * history (y grows downwards). Zero with fewer than two samples.
+   * @param pointer The pointer state to calculate velocity for.
+   * @param windowMs The time window in milliseconds to consider for velocity calculation. Defaults to 100ms.
+   * @returns {{x: number; y: number}} The calculated velocity vector.
    */
   static velocity(pointer: PointerState, windowMs = 100): { x: number; y: number } {
     const h = pointer.history;
@@ -73,14 +96,28 @@ export class Pointer {
     return { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
   }
 
-  /** @internal Called by the InputManager (and tests). */
+  /**
+   * @internal Called by the InputManager (and tests).
+   * Initializes a new pointer state and notifies all 'down' listeners.
+   * @param id Unique identifier for the pointer.
+   * @param type The type of the pointer ("mouse", "touch", or "pen").
+   * @param x The initial X coordinate.
+   * @param y The initial Y coordinate.
+   * @param time The time of the event.
+   */
   static _down(id: number, type: string, x: number, y: number, time: number): void {
     const state: PointerState = { id, type, x, y, startX: x, startY: y, startTime: time, history: [{ x, y, time }] };
     this.active.set(id, state);
     for (const l of this.downListeners) l(state);
   }
 
-  /** @internal */
+  /**
+   * @internal Updates the position of an active pointer and notifies all 'move' listeners.
+   * @param id Unique identifier for the pointer.
+   * @param x The new X coordinate.
+   * @param y The new Y coordinate.
+   * @param time The time of the event.
+   */
   static _move(id: number, x: number, y: number, time: number): void {
     const state = this.active.get(id);
     if (!state) return;
@@ -91,7 +128,13 @@ export class Pointer {
     for (const l of this.moveListeners) l(state);
   }
 
-  /** @internal */
+  /**
+   * @internal Finalizes a pointer event, notifies all 'up' listeners, and removes the pointer from active tracking.
+   * @param id Unique identifier for the pointer.
+   * @param x The final X coordinate.
+   * @param y The final Y coordinate.
+   * @param time The time of the event.
+   */
   static _up(id: number, x: number, y: number, time: number): void {
     const state = this.active.get(id);
     if (!state) return;

@@ -28,6 +28,11 @@ export interface VegetationPart {
   materials: LitMaterial[];
 }
 
+/**
+ * @interface VegetationSpecies
+ * @extends ScatterSpecies
+ * @description Defines a specific type of plant species, including its physical properties and parts.
+ */
 export interface VegetationSpecies extends ScatterSpecies {
   name: string;
   /** Metres at scale 1. */
@@ -38,10 +43,25 @@ export interface VegetationSpecies extends ScatterSpecies {
   parts: VegetationPart[];
 }
 
-/** A placement of a mesh: moved, scaled (x, y, z) and turned about y. */
-export interface MeshPlacement { at: [number, number, number]; scale: [number, number, number]; turn: number }
+/**
+ * @interface MeshPlacement
+ * @description Defines the transformation (position, scale, rotation) for a single instance of a mesh.
+ */
+export interface MeshPlacement {
+  /** World position [x, y, z]. */
+  at: [number, number, number];
+  /** Scale [x, y, z]. */
+  scale: [number, number, number];
+  /** Rotation around the Y-axis (in radians). */
+  turn: number;
+}
 
-/** Copies of a mesh, each placed, merged into one mesh; normals follow the scale. */
+/**
+ * Copies of a mesh, each placed, merged into one mesh; normals follow the scale.
+ * @param part The base mesh data.
+ * @param places An array of placements for this mesh part.
+ * @returns A new MeshData containing all merged and transformed geometry.
+ */
 export function mergePlaced(part: MeshData, places: MeshPlacement[]): MeshData {
   const v: vec3[] = [], n: vec3[] = [], uv: vec2[] = [], idx: number[] = [];
   for (const { at, scale, turn } of places) {
@@ -64,6 +84,8 @@ export function mergePlaced(part: MeshData, places: MeshPlacement[]): MeshData {
 /**
  * Low trees in plant units (height 1, crown radius 1), a trunk and a crown
  * each: a pine (a tiered cone) or a broadleaf (a round crown).
+ * @param kind The type of tree ('pine' or 'broadleaf').
+ * @returns An object containing the merged MeshData for the trunk and crown.
  */
 export function treeParts(kind: 'pine' | 'broadleaf'): { trunk: MeshData; crown: MeshData } {
   const trunk = new LathePrimitive([[0.6, 1], [1, 0]], 6);
@@ -80,6 +102,13 @@ export function treeParts(kind: 'pine' | 'broadleaf'): { trunk: MeshData; crown:
   };
 }
 
+/**
+ * Creates a simple, uniform LitMaterial.
+ * @param r Red component.
+ * @param g Green component.
+ * @param b Blue component.
+ * @returns A configured LitMaterial instance.
+ */
 function plainMaterial(r: number, g: number, b: number): LitMaterial {
   const m = new LitMaterial();
   m.color = new Color(r, g, b, 1);
@@ -91,6 +120,8 @@ function plainMaterial(r: number, g: number, b: number): LitMaterial {
 /**
  * Pines and broadleaves on layer `grass` (0, the first, by default):
  * broadleaves (in two greens) low down, pines higher up, meeting around 14 m.
+ * @param grass The layer index to apply these species to.
+ * @returns An array of configured VegetationSpecies.
  */
 export function defaultTrees(grass = 0): VegetationSpecies[] {
   const bark = plainMaterial(0.36, 0.25, 0.16);
@@ -107,17 +138,27 @@ export function defaultTrees(grass = 0): VegetationSpecies[] {
   ];
 }
 
+/**
+ * @interface ChunkPlants
+ * @description Holds the scattered plant items and the resulting scene entities for a single terrain chunk.
+ */
 interface ChunkPlants { key: string; items: ScatterItem[]; entities: SceneEntity[] }
 
 /**
  * Put it on the entity with the TerrainBehaviour. It scatters `species` on
  * every chunk and keeps them up to date: a chunk is built again (at most
- * `perFrame` a frame) once its heights or painting change, and not during a
+ * `perFrame` a frame) once its heights, painting or the numbers change, and not during a
  * stroke unless `holdDuringStrokes` is false.
+ * @extends EntityBehaviour
  */
 export class TerrainVegetationBehaviour extends EntityBehaviour {
   protected override _className = 'TerrainVegetationBehaviour';
 
+  /**
+   * Creates an instance of TerrainVegetationBehaviour.
+   * @param gl The WebGL2RenderingContext.
+   * @returns A new TerrainVegetationBehaviour instance.
+   */
   static override instanciate(gl: WebGL2RenderingContext): TerrainVegetationBehaviour {
     return new TerrainVegetationBehaviour(gl);
   }
@@ -145,50 +186,83 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   private drawnShadows = true;
   private readonly cover = new Float32Array(8);
 
+  /**
+   * Constructs the vegetation behaviour.
+   * @param gl The WebGL2RenderingContext.
+   * @param species Optional array of species to use; defaults to defaultTrees().
+   */
   constructor(public gl: WebGL2RenderingContext, species?: VegetationSpecies[]) {
     super();
     this.species = species ?? defaultTrees();
     this._serializationIgnoreKeys.push('gl', 'species', 'chunks', 'speciesVersion', 'cover');
   }
 
-  /** Saved with the scene: its numbers (the species are code, not saved). */
+  /**
+   * Serializes the entity state to JSON, including automatically managed properties.
+   * @returns A JsonSerializedData object containing the entity's state.
+   */
   override toJsonObject(): JsonSerializedData {
     return { ...super.toJsonObject(), ...this.serializeAutomatically() };
   }
 
+  /**
+   * Deserializes the entity state from JSON, including automatically managed properties.
+   * @param jsonObject The JsonSerializedData object to load from.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.deserializeAutomatically(jsonObject);
   }
 
-  /** The terrain beside it. */
+  /**
+   * Gets the terrain behaviour this entity is attached to.
+   * @returns The TerrainBehaviour instance, or undefined if not found.
+   */
   get terrain(): TerrainBehaviour | undefined {
     return this.parent?.getBehaviour(TerrainBehaviour) ?? undefined;
   }
 
-  /** How many plants there are now. */
+  /**
+   * Gets the total count of plants currently rendered across all chunks.
+   * @returns The total number of plant instances.
+   */
   get count(): number {
     let n = 0;
     for (const c of this.chunks.values()) n += c.items.length;
     return n;
   }
 
-  /** The plants of a chunk, in terrain space (empty until it is built). */
+  /**
+   * Retrieves the scatter items for a specific chunk coordinate.
+   * @param cx Chunk X coordinate.
+   * @param cz Chunk Z coordinate.
+   * @returns An array of ScatterItem objects for the given chunk.
+   */
   itemsOf(cx: number, cz: number): readonly ScatterItem[] {
     return this.chunks.get(TerrainGrid.key(cx, cz))?.items ?? [];
   }
 
-  /** Builds every chunk again on the next frames (after changing the species). */
+  /**
+   * Increments the species version, forcing a rebuild of all chunks on the next update cycle.
+   */
   rebuild(): void {
     this.speciesVersion++;
   }
 
+  /**
+   * Updates the entity state, triggering a refresh of vegetation if necessary.
+   * @param elapsed The time elapsed since the last update.
+   */
   override update(elapsed: number): void {
     super.update(elapsed);
     this.refresh();
   }
 
-  /** Builds the chunks that changed (call it yourself when the entity is not updated). */
+  /**
+   * Builds the chunks that have changed, respecting the perFrame limit.
+   * This method should be called when the entity is not actively updating (e.g., after a major state change).
+   * @param limit The maximum number of chunks to build in this call (defaults to perFrame).
+   */
   refresh(limit = this.perFrame): void {
     const terrain = this.terrain, scene = this.parent?.scene;
     if (!terrain || !scene) return;
@@ -221,6 +295,9 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   /**
    * Pushes a world point out of any trunk it is within `radius` of (for
    * walking among trees). Returns whether it moved.
+   * @param point The world point to check and potentially move.
+   * @param radius The exclusion radius around trunks.
+   * @returns True if the point was moved, false otherwise.
    */
   pushOut(point: vec3, radius: number): boolean {
     const terrain = this.terrain;
@@ -250,13 +327,21 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     return moved;
   }
 
+  /**
+   * Cleans up all associated scene entities and clears the chunk map upon destruction.
+   */
   override destroy(): void {
     for (const c of this.chunks.values()) c.entities.forEach((e) => this.drop(e));
     this.chunks.clear();
     super.destroy();
   }
 
-  /** One instanced renderer per part and look that has plants, children of the terrain's entity. */
+  /**
+   * Builds the visual representations (instanced meshes) for all scattered items in a chunk.
+   * @param items The array of ScatterItem instances for the chunk.
+   * @param id The unique identifier for the chunk.
+   * @returns An array of SceneEntity objects representing the rendered plants.
+   */
   private buildMeshes(items: ScatterItem[], id: string): SceneEntity[] {
     const scene = this.parent?.scene;
     if (!scene || !items.length) return [];
@@ -299,17 +384,25 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     return entities;
   }
 
-  /** Sets the trees' part of a quality preset (`Scene.applyQuality`): their shadows. */
+  /**
+   * Sets the trees' part of a quality preset (`Scene.applyQuality`): their shadows.
+   * @param q The TerrainQuality preset object.
+   */
   applyTerrainQuality(q: TerrainQuality): void {
     this.castShadows = q.treeShadows;
   }
 
-  /** castShadows unless the host says otherwise. */
+  /**
+   * Checks if shadows should be drawn based on the current configuration and engine quality settings.
+   * @returns True if shadows are enabled.
+   */
   private get shadowsNow(): boolean {
     return this.castShadows && EngineQuality.pick(true, 'treeShadows');
   }
 
-  /** Turns the built plants' shadows on or off when castShadows or the host's treeShadows changed. */
+  /**
+   * Updates the shadow rendering state for all entities in all chunks if the global shadow setting changes.
+   */
   private refreshShadows(): void {
     const want = this.shadowsNow;
     if (want === this.drawnShadows) return;
@@ -322,6 +415,10 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     }
   }
 
+  /**
+   * Removes a scene entity from the scene and detaches it from its parent transform.
+   * @param e The SceneEntity to drop.
+   */
   private drop(e: SceneEntity): void {
     this.parent?.scene?.removeEntity(e);
     e.transform.setParent(null);

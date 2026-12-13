@@ -1,7 +1,8 @@
 import { v4 as uuidV4 } from 'uuid';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 /**
-  An abstract base class providing a common interface for objects that can be serialized to and deserialized from a JSON object.
+ * An abstract base class providing a common interface for objects that can be serialized to and deserialized from a JSON object.
+ * This class handles the boilerplate for tracking class identity, UUIDs, and managing serialization/deserialization logic.
  */
 export class JsonSerializable {
   [key: string]: any;
@@ -10,13 +11,26 @@ export class JsonSerializable {
   protected _uuid: string;
   protected _serializationIgnoreKeys: string[];
 
+  /**
+   * Gets the fully qualified name of the class.
+   * @returns {string} The class name.
+   */
   public get className(): string {
     return this._className;
   }
+  /**
+   * Gets the unique identifier for this instance.
+   * @returns {string} The UUID of the instance.
+   */
   public get uuid(): string {
     return this._uuid;
   }
 
+  /**
+   * Creates an instance of JsonSerializable.
+   * @param {string} className - The name of the class this instance belongs to.
+   * @throws {Error} If className is not provided.
+   */
   constructor(className: string) {
     if (!className) throw new Error('className is required');
     this._className = className;
@@ -29,6 +43,11 @@ export class JsonSerializable {
     ];
   }
 
+  /**
+   * Recursively processes a value to determine its serializable representation.
+   * @param {any} value - The value to process.
+   * @returns {any} The serialized value, or undefined if it cannot be serialized.
+   */
   private loopAndSaveProperties(value: any): any {
     const type = typeof value;
 
@@ -66,6 +85,10 @@ export class JsonSerializable {
     return undefined;
   }
 
+  /**
+   * Generates the base metadata structure required for serialization.
+   * @returns {JsonSerializedData} The base information object.
+   */
   protected getBaseJsonInfo(): JsonSerializedData {
     return {
       type: this.constructor.name,
@@ -74,6 +97,11 @@ export class JsonSerializable {
       uuid: this.uuid,
     };
   }
+  /**
+   * Serializes the current instance into a JSON-compatible data structure.
+   * This method iterates over all properties, applies recursive serialization, and merges base metadata.
+   * @returns {JsonSerializedData} A JSON data object representing the serialized state.
+   */
   protected serializeAutomatically(): JsonSerializedData {
     const data: JsonSerializedData = {};
 
@@ -99,6 +127,12 @@ export class JsonSerializable {
     };
   }
 
+  /**
+   * Populates the properties of a target object using data from a source JSON structure.
+   * This handles primitive assignment, calling specific deserialization methods (fromJson), and recursive population.
+   * @param {any} target - The object instance to populate.
+   * @param {JsonSerializedData} source - The JSON data object containing the values.
+   */
   private populateProperties(target: any, source: JsonSerializedData): void {
     for (const key in source) {
       if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
@@ -132,6 +166,11 @@ export class JsonSerializable {
     }
   }
 
+  /**
+   * Deserializes the object from a JSON structure by populating its properties.
+   * This method strips base keys and uses populateProperties to fill the instance.
+   * @param {JsonSerializedData} jsonObject - The JSON data object to deserialize from.
+   */
   protected deserializeAutomatically(jsonObject: JsonSerializedData): void {
     // The `super.fromJson` call should be made by the derived class before calling this helper.
     // Create a copy of the jsonObject to avoid modifying the original, and remove keys we don't want to auto-populate.
@@ -145,7 +184,7 @@ export class JsonSerializable {
   }
 
   /**
-    Serializes the object to a JSON-compatible data structure.
+   * Serializes the object to a JSON-compatible data structure.
    * @returns {JsonSerializedData} - A JSON data object representing the serialized state.
    */
   public toJsonObject(): JsonSerializedData {
@@ -153,7 +192,7 @@ export class JsonSerializable {
   }
 
   /**
-    Deserializes the object from a JSON-compatible data structure.
+   * Deserializes the object from a JSON-compatible data structure.
    * This method is intended to be overridden by subclasses to handle their specific properties.
    * @param {JsonSerializedData} jsonObject - The JSON data object to deserialize from.
    * @returns {void}

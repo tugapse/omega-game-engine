@@ -10,6 +10,7 @@ import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
  * `wind` sways the mesh by the square of its uv's v (0 at the foot, 1 at the
  * top), and `tipShade` darkens it towards the foot (grass). Both are fixed
  * once the renderer is initialised.
+ * @extends MeshRendererBehaviour
  */
 export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   protected override _className = 'InstancedMeshRendererBehaviour';
@@ -31,12 +32,20 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   private readonly localBounds = createSphere();
   private hasBounds = false;
 
+  /**
+   * Creates an instance of InstancedMeshRendererBehaviour.
+   * @param gl The WebGL2RenderingContext.
+   */
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
     this._serializationIgnoreKeys.push('data', 'buffer', 'uploaded', 'localBounds');
   }
 
-  /** The instances, `INSTANCE_FLOATS` (8) floats each; kept, not copied. */
+  /**
+   * Sets the instance data for the renderer.
+   * @param data The Float32Array containing instance data.
+   * @param count The number of instances to process (defaults to calculated count).
+   */
   setInstances(data: Float32Array, count = Math.floor(data.length / INSTANCE_FLOATS)): void {
     this.data = data;
     this.total = Math.min(count, Math.floor(data.length / INSTANCE_FLOATS));
@@ -45,25 +54,47 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     this.hasBounds = !!mesh && instanceBounds(this.localBounds, data, this.total, mesh);
   }
 
+  /**
+   * Gets the total number of instances available for rendering.
+   * @returns The total instance count.
+   */
   get instanceTotal(): number { return this.total; }
 
-  /** How many are drawn now. */
+  /**
+   * Gets the number of instances that will be drawn in the current frame.
+   * @returns The effective draw count.
+   */
   get instancesDrawn(): number { return Math.max(0, Math.min(this.drawCount ?? this.total, this.total)); }
 
+  /**
+   * Gets the current deformation version number.
+   * @returns The version number.
+   */
   override get deformationVersion(): number { return this.version; }
 
-  /** The buffer and how many instances to draw, for passes that draw it themselves (shadows). */
+  /**
+   * Gets the WebGL buffer and the count of instances to draw, useful for passes like shadows.
+   * @returns An object containing the buffer and count, or null if no instances are present.
+   */
   override get instancing(): { buffer: WebGLBuffer; count: number } | null {
     const buffer = this.upload();
     return buffer ? { buffer, count: this.instancesDrawn } : null;
   }
 
+  /**
+   * Calculates the world-space bounding sphere for all instances.
+   * @param out The Sphere object to populate with the world bounds.
+   * @returns True if bounds were successfully calculated, false otherwise.
+   */
   override worldBounds(out: Sphere): boolean {
     if (!this.hasBounds || !this.parent) return false;
     transformSphere(out, this.localBounds, this.parent.transform.modelMatrix);
     return true;
   }
 
+  /**
+   * Initializes shader defines based on the behaviour's properties (wind, tipShade).
+   */
   protected override initializeShader(): void {
     if (this.shader) {
       const add = (d: string) => { if (!this.shader!.defines.includes(d)) this.shader!.defines.push(d); };
@@ -74,6 +105,9 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     super.initializeShader();
   }
 
+  /**
+   * Issues the draw call for the instanced mesh.
+   */
   protected override issueDraw(): void {
     const shader = this.shader, count = this.instancesDrawn, buffer = this.upload(), program = shader?._shaderProgram;
     if (!shader || !count || !buffer || !program) return;
@@ -87,13 +121,19 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     unbindInstances(this._gl, locations);
   }
 
+  /**
+   * Cleans up GPU resources associated with this behaviour, specifically the instance buffer.
+   */
   override destroy(): void {
     if (this.buffer) this._gl.deleteBuffer(this.buffer);
     this.buffer = null;
     super.destroy();
   }
 
-  /** Sends the instances to the GPU when they changed; the buffer, or null with none. */
+  /**
+   * Sends the instance data to the GPU if it has changed.
+   * @returns The WebGLBuffer containing the instance data, or null if no instances exist.
+   */
   private upload(): WebGLBuffer | null {
     if (!this.total) return null;
     const gl = this._gl;

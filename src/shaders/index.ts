@@ -1,3 +1,7 @@
+/**
+ * @fileoverview This file serves as an index barrel for shader-related modules within the engine.
+ * It re-exports various shader definitions and source files for centralized access.
+ */
 export * from './shader'
 export * from './unlit-shader'
 export * from './lit-shader'

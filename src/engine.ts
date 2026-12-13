@@ -4,7 +4,7 @@ import { Resources } from './core/resources/resources';
 import { ResourceManager } from './core/resources/resource-manager';
 
 /**
-  The main entry point for the engine. This class handles the initialization of core components and dependency registration.
+ * The main entry point for the engine. This class handles the initialization of core components and dependency registration.
  */
 export class Engine {
   public isFocused: boolean = false;
@@ -15,17 +15,25 @@ export class Engine {
   private dependencyManager!: DependencyManager;
   private scene!: Scene;
 
+  /**
+   * Gets the currently active scene.
+   * @returns {Scene} The current scene instance.
+   */
   public get currentScene(): Scene {
     return this.scene;
   }
 
+  /**
+   * Creates an instance of Engine.
+   * Initializes the DependencyManager.
+   */
   constructor() {
     this.dependencyManager = new DependencyManager();
   }
 
   /**
-    Initializes the engine by registering all core dependencies.
-
+   * Initializes the engine by registering all core dependencies.
+   * @param {HTMLCanvasElement} canvas The canvas element to be used by the event manager.
    * @returns {void}
    */
   public initialize(canvas: HTMLCanvasElement): void {
@@ -34,27 +42,54 @@ export class Engine {
     this.eventManager.initialize();
   }
 
+  /**
+   * Registers all necessary dependencies within the dependency manager.
+   * @returns {void}
+   */
   public registerDependencies(): void {
     this.dependencyManager.registerDependencies();
   }
 
+  /**
+   * Loads a new scene into the engine.
+   * @param {Scene} scene The scene instance to load.
+   * @returns {void}
+   */
   public loadScene(scene: Scene): void {
     this.scene = scene;
     this.scene.initialize();
   }
 
+  /**
+   * Updates the current scene based on the time elapsed since the last frame.
+   * @param {number} deltaTime The time elapsed since the last frame in seconds.
+   * @returns {void}
+   */
   public update(deltaTime: number): void {
     this.scene?.update(deltaTime);
   }
 
+  /**
+   * Renders the current scene to the display surface.
+   * @returns {void}
+   */
   public render(): void {
     this.scene?.draw();
   }
 
+  /**
+   * Destroys the current scene, cleaning up resources.
+   * @returns {void}
+   */
   public destroy(): void {
     this.scene?.destroy();
   }
 
+  /**
+   * Handles changes in the focus state of the application window or tab.
+   * @param {boolean} isFocused Whether the window/tab is currently focused.
+   * @returns {void}
+   */
   public handleFocusChange(isFocused: boolean): void {
     this.isFocused = isFocused;
     this.isTabActive = document.visibilityState === 'visible';

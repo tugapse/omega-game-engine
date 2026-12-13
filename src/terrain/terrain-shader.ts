@@ -23,6 +23,11 @@ export interface CaveShapeUniforms { a: Float32Array; b: Float32Array; group: Fl
 
 const programs = new Map<WebGL2RenderingContext, Map<string, Promise<WebGLProgram | null>>>();
 
+/**
+ * Represents the shader program used for rendering a single terrain chunk.
+ * It manages compilation variants based on material properties (like triplanar or cave presence)
+ * and handles the loading of chunk-specific data like splats and biome maps into the GPU.
+ */
 export class TerrainShader extends LitShader {
   protected override _className = 'TerrainShader';
 
@@ -30,8 +35,13 @@ export class TerrainShader extends LitShader {
    * @deprecated The scene's `renderPipeline.settings.terrainDetailDistance`
    * (saved) or `EngineQuality.host.terrainDetailDistance` (the host's, not
    * saved). Reads the distance in use; setting it sets the host's.
+   * @returns {number} The current terrain detail distance.
    */
   public static get detailDistance(): number { return EngineQuality.terrainDetailDistance; }
+  /**
+   * Sets the host's terrain detail distance.
+   * @param {number} metres The new detail distance in meters.
+   */
   public static set detailDistance(metres: number) { EngineQuality.host.terrainDetailDistance = metres; }
 
   /** World height of the terrain's origin (the height rules count from it). */
@@ -45,8 +55,13 @@ export class TerrainShader extends LitShader {
   /**
    * The caves near the chunk, in terrain space (caveShapes): the ground on
    * the edges of holes is cut where it is in their air. None by default.
+   * @returns {CaveShapeUniforms | null} The cave shape uniforms, or null if none exist.
    */
   public get caveShapes(): CaveShapeUniforms | null { return this._caveShapes; }
+  /**
+   * Sets the cave shape uniforms and triggers a recompile if the presence of caves changes.
+   * @param {CaveShapeUniforms | null} shapes The cave shape data.
+   */
   public set caveShapes(shapes: CaveShapeUniforms | null) {
     const had = !!this._caveShapes?.count, has = !!shapes?.count;
     this._caveShapes = shapes;
@@ -67,12 +82,25 @@ export class TerrainShader extends LitShader {
   private biomeVersion = -1;
   private biomeSize = 1;
 
+  /**
+   * Creates an instance of TerrainShader.
+   * @param {WebGL2RenderingContext} gl The WebGL2 rendering context.
+   * @param {TerrainMaterial} material The material defining the terrain properties.
+   * @param {TerrainChunkData} [chunk] Optional data specific to this terrain chunk.
+   * @param {boolean} [cave=false] Whether this chunk is rendering cave geometry instead of terrain.
+   */
   constructor(gl: WebGL2RenderingContext, public override material: TerrainMaterial, public chunk?: TerrainChunkData, public readonly cave = false) {
     super(gl, material);
     this.fragUri = ShaderSources.frag.terrain;
     this.vertexUri = ShaderSources.vertex.default;
   }
 
+  /**
+   * Initializes the shader program, compiling it based on the current set of defines
+   * (INSTANCED, TRIPLANAR, CAVE, CAVE_CUT). It uses a shared program mechanism across chunks
+   * sharing the same variant.
+   * @returns {Promise<boolean>} True if initialization succeeded, false otherwise.
+   */
   override async initialize(): Promise<boolean> {
     if (this._initialized) return true;
     this.compiledTriplanar = this.triplanar;
@@ -105,26 +133,33 @@ export class TerrainShader extends LitShader {
     return true;
   }
 
-  /** The material's triplanar, unless the host overrides it. */
+  /**
+   * @returns {boolean} The material's triplanar setting, potentially overridden by engine quality settings.
+   */
   get triplanar(): boolean {
     return EngineQuality.pick(this.material.triplanar, 'triplanar');
   }
 
-  /** Compiles again (after changing `material.triplanar`). */
+  /**
+   * Forces a recompile of the shader program if the material properties (like triplanar) have changed.
+   */
   override recompile(): void {
     this._initialized = false;
     void this.initialize();
   }
 
   /**
-   * Uses the program even while a variant is compiling (after a change of
-   * triplanar or caves): the old one is shared and stays valid until the new
-   * one replaces it, so the chunk keeps drawing.
+   * Activates the shader program for use. If a variant is compiling, this uses the currently
+   * bound program to ensure rendering continuity.
    */
   override use(): void {
     if (this._shaderProgram) this.gl.useProgram(this._shaderProgram);
   }
 
+  /**
+   * Uploads all necessary data (material uniforms, texture bindings, chunk-specific data)
+   * to the active shader program for the current frame.
+   */
   override loadDataIntoShader(): void {
     if (!this.material || !this._shaderProgram) return;
     // The host's triplanar changed: one recompile (programs are shared per defines), this frame drawn as before.
@@ -189,7 +224,10 @@ export class TerrainShader extends LitShader {
     gl.uniform4fv(loc('u_layerBiome'), !this.cave && this.chunk?.biomeMap ? m.biomeLayers : NO_BIOME_MASKS);
   }
 
-  /** Uploads the chunk's biome map if it changed (one texel, all the first biome, without one). */
+  /**
+   * Uploads the chunk's biome map texture if it has changed since the last frame.
+   * Creates the texture if it doesn't exist.
+   */
   private updateBiome(): void {
     const gl = this.gl;
     if (!this.biomeTexture) {
@@ -213,7 +251,10 @@ export class TerrainShader extends LitShader {
     this.biomeVersion = version;
   }
 
-  /** Uploads the chunk's splat if it changed (a blank one without a chunk). */
+  /**
+   * Uploads the chunk's splat textures if they have changed since the last frame.
+   * Creates the textures if they don't exist.
+   */
   private updateSplat(): void {
     const gl = this.gl;
     const size = this.chunk?.settings.splatResolution ?? 1;
@@ -241,8 +282,14 @@ export class TerrainShader extends LitShader {
     this.splatVersion = version;
   }
 
+  /**
+   * Releases resources associated with the shader (no specific cleanup needed here).
+   */
   override release(): void {}
 
+  /**
+   * Cleans up all GPU resources (textures) and resets the shader program reference.
+   */
   override destroy(): void {
     for (const t of this.splatTextures) if (t) this.gl.deleteTexture(t);
     this.splatTextures = [null, null];
@@ -255,8 +302,11 @@ export class TerrainShader extends LitShader {
 }
 
 /**
- * The layers a cave is drawn with: its walls the first rock layer, its floor
- * the first dirt or gravel one (or the walls' when there is none).
+ * Determines the appropriate rock layer for cave walls and the dirt/gravel layer for cave floors
+ * based on the terrain material's layer definitions.
+ *
+ * @param {TerrainMaterial} m The terrain material containing layer definitions.
+ * @returns {[number, number]} A tuple containing [wallLayerIndex, floorLayerIndex].
  */
 export function caveLayers(m: TerrainMaterial): [number, number] {
   const count = Math.min(m.layers.length, 8);

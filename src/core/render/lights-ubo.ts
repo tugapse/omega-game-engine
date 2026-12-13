@@ -5,8 +5,11 @@ import { Light } from "../../entities/lights/light";
 import { PointLight } from "../../entities/lights/point-light";
 import { SpotLight } from "../../entities/lights/spot-light";
 
+/** Maximum number of directional lights supported in the uniform buffer. */
 export const MAX_DIRECTIONAL_LIGHTS = 5;
+/** Maximum number of point lights supported in the uniform buffer. */
 export const MAX_POINT_LIGHTS = 20;
+/** Maximum number of spot lights supported in the uniform buffer. */
 export const MAX_SPOT_LIGHTS = 20;
 /** Uniform block binding point of `LightsBlock` (CameraBlock is 0). */
 export const LIGHTS_BINDING_POINT = 1;
@@ -14,6 +17,7 @@ export const LIGHTS_BINDING_POINT = 1;
 /**
  * std140 layout of `LightsBlock` (functions/light.frag), in vec4 slots.
  * Exported for the tests; the shader declares the same order.
+ * @type {object}
  */
 export const LIGHTS_LAYOUT = (() => {
   let slot = 0;
@@ -35,9 +39,17 @@ export const LIGHTS_LAYOUT = (() => {
   };
 })();
 
+/** Default ambient light color used when no ambient light is present. */
 const DEFAULT_AMBIENT = [0.01, 0.01, 0.01, 1];
 
-/** Packs a frame's lights into the std140 floats of LightsBlock. */
+/**
+ * Packs a frame's lights into the std140 floats of LightsBlock.
+ *
+ * @param {Light[]} lights - An array of all light entities in the scene.
+ * @param {Map<Light, number>} [shadowSlots=new Map()] - A map associating each light with its shadow slot index.
+ * @param {Float32Array} [out] - Optional pre-allocated Float32Array to write the packed data into.
+ * @returns {Float32Array} The packed light data buffer.
+ */
 export function packLights(lights: Light[], shadowSlots: Map<Light, number> = new Map(), out?: Float32Array): Float32Array {
   const L = LIGHTS_LAYOUT;
   const data = out ?? new Float32Array(L.slots * 4);
@@ -81,11 +93,19 @@ export function packLights(lights: Light[], shadowSlots: Map<Light, number> = ne
   return data;
 }
 
-/** The lights of a frame in one uniform buffer, bound at LIGHTS_BINDING_POINT. */
+/**
+ * The lights of a frame in one uniform buffer, bound at LIGHTS_BINDING_POINT.
+ * Manages the creation, updating, and disposal of the GPU buffer containing light data.
+ * @class
+ */
 export class LightsUBO {
   private readonly buffer: WebGLBuffer;
   private readonly data = new Float32Array(LIGHTS_LAYOUT.slots * 4);
 
+  /**
+   * Creates an instance of LightsUBO, initializing the underlying WebGLBuffer.
+   * @param {WebGL2RenderingContext} gl - The WebGL 2 rendering context.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {
     this.buffer = gl.createBuffer()!;
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.buffer);
@@ -93,6 +113,11 @@ export class LightsUBO {
     gl.bindBuffer(gl.UNIFORM_BUFFER, null);
   }
 
+  /**
+   * Updates the contents of the uniform buffer with the current scene lights.
+   * @param {Light[]} lights - The array of lights to pack.
+   * @param {Map<Light, number>} [shadowSlots] - Optional map of lights to their shadow slot indices.
+   */
   update(lights: Light[], shadowSlots?: Map<Light, number>): void {
     packLights(lights, shadowSlots, this.data);
     const gl = this.gl;
@@ -102,6 +127,9 @@ export class LightsUBO {
     gl.bindBufferBase(gl.UNIFORM_BUFFER, LIGHTS_BINDING_POINT, this.buffer);
   }
 
+  /**
+   * Releases the underlying WebGLBuffer resource.
+   */
   dispose(): void {
     this.gl.deleteBuffer(this.buffer);
   }

@@ -10,8 +10,8 @@ import { LightConeAngles } from "./light-cone";
 
 /**
   Represents a spot light source, which emits light in a cone shape.
- * @augments {Light}
- */
+  @augments {Light}
+*/
 export class SpotLight extends Light {
   protected override _className = 'SpotLight';
 
@@ -54,11 +54,19 @@ export class SpotLight extends Light {
     this.color = new Color(1.0, 0.96, 0.89, 1.0);
   }
 
+  /**
+    Serializes the SpotLight instance into a JSON structure.
+   * @returns {JsonSerializedData} The serialized data.
+   */
   public override toJsonObject(): JsonSerializedData {
     const result = this.serializeAutomatically();
     return result;
   }
 
+  /**
+    Deserializes the SpotLight instance from a JSON structure.
+   * @param {JsonSerializedData} jsonObject - The JSON data to deserialize from.
+   */
   public override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.deserializeAutomatically(jsonObject);

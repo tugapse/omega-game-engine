@@ -18,6 +18,9 @@ export function isCollada(buffer: ArrayBuffer): boolean {
  *
  * Images are separate files: `ModelImage.path` holds their path relative to
  * the .dae; the host resolves it (see `instantiateModel`'s `resolveImage`).
+ *
+ * @param text The XML content of the COLLADA file.
+ * @returns The parsed ModelData structure.
  */
 export function parseCollada(text: string): ModelData {
   return new ColladaConverter(parseXml(text)).convert();
@@ -32,6 +35,11 @@ interface Primitive {
   positionOf: number[];
 }
 
+/**
+ * Converts a parsed COLLADA XML document into a structured ModelData object.
+ * It handles node hierarchy, geometry parsing, material loading, skinning setup,
+ * and animation extraction.
+ */
 class ColladaConverter {
   private readonly ids = new Map<string, XmlElement>();
   private readonly model: ModelData = { nodes: [], meshes: [], skins: [], clips: [], materials: [], images: [], unitScale: 1 };
@@ -42,6 +50,9 @@ class ColladaConverter {
   private readonly geometryCache = new Map<string, Primitive[]>();
   private readonly pendingSkins: { node: number; controller: XmlElement; skeleton?: string; bindings: Map<string, string> }[] = [];
 
+  /**
+   * @param document The root XML element of the COLLADA file.
+   */
   constructor(document: XmlElement) {
     this.collada = xmlChild(document, 'COLLADA') ?? document;
     const index = (el: XmlElement) => {
@@ -51,6 +62,10 @@ class ColladaConverter {
     index(this.collada);
   }
 
+  /**
+   * Executes the conversion process, reading all components from the parsed XML.
+   * @returns The fully populated ModelData object.
+   */
   convert(): ModelData {
     const asset = xmlChild(this.collada, 'asset');
     const meter = Number(xmlChild(asset, 'unit')?.attrs.meter);
@@ -68,6 +83,12 @@ class ColladaConverter {
 
   // --- Nodes ---------------------------------------------------------------
 
+  /**
+   * Reads a single COLLADA node element, populating node data and registering
+   * associated geometry and controllers.
+   * @param el The XML element representing the node.
+   * @param parent The index of the parent node.
+   */
   private readNode(el: XmlElement, parent: number): void {
     const index = this.model.nodes.length;
     const local = this.localMatrix(el);
@@ -97,7 +118,12 @@ class ColladaConverter {
     for (const child of xmlChildren(el, 'node')) this.readNode(child, index);
   }
 
-  /** A node's local matrix: `matrix`, or `translate`/`rotate`/`scale` in order. */
+  /**
+   * Calculates the local transformation matrix for a node by composing its
+   * 'matrix' tag or sequentially applying 'translate', 'rotate', and 'scale' tags.
+   * @param el The node element containing transformation data.
+   * @returns The resulting 4x4 transformation matrix (mat4).
+   */
   private localMatrix(el: XmlElement): mat4 {
     const m = mat4.create();
     for (const t of el.children) {
@@ -110,14 +136,27 @@ class ColladaConverter {
     return m;
   }
 
-  /** Material symbol -> material id, from `bind_material`. */
+  /**
+   * Extracts material bindings from an instance element, mapping material symbols
+   * to target material IDs.
+   * @param inst The instance element.
+   * @returns A Map where keys are material symbols and values are target material IDs (without '#').
+   */
   private materialBindings(inst: XmlElement): Map<string, string> {
     const map = new Map<string, string>();
     for (const im of xmlDescendants(inst, 'instance_material')) map.set(im.attrs.symbol, im.attrs.target.replace(/^#/, ''));
     return map;
   }
 
-  /** The first primitive goes on the node; others on child nodes (one mesh and material each). */
+  /**
+   * Attaches primitives (meshes) to the appropriate nodes based on their index in the
+   * primitive list. The first primitive goes on the node itself; subsequent primitives
+   * create child nodes to hold them.
+   * @param nodeIndex The index of the node receiving the primitives.
+   * @param primitives An array of Primitive objects.
+   * @param bindings The material bindings for the instance.
+   * @param skin Optional index of the skin this geometry belongs to.
+   */
   private attachPrimitives(nodeIndex: number, primitives: Primitive[], bindings: Map<string, string>, skin?: number): void {
     primitives.forEach((primitive, k) => {
       let target = nodeIndex;
@@ -138,6 +177,12 @@ class ColladaConverter {
 
   // --- Geometry ------------------------------------------------------------
 
+  /**
+   * Reads all primitives associated with a given geometry element, utilizing a cache
+   * based on the geometry's ID.
+   * @param geometry The XML element representing the geometry.
+   * @returns An array of Primitive objects.
+   */
   private readGeometry(geometry: XmlElement): Primitive[] {
     const cached = this.geometryCache.get(geometry.attrs.id);
     if (cached) return cached;
@@ -151,6 +196,14 @@ class ColladaConverter {
     return primitives;
   }
 
+  /**
+   * Reads a single primitive list (e.g., triangles, polylist) from a mesh element.
+   * It processes vertex data, indices, and generates a MeshData object, along with
+   * tracking the position of each vertex for skinning purposes.
+   * @param mesh The parent mesh element.
+   * @param list The specific primitive list element.
+   * @returns A Primitive object containing the MeshData and vertex position mapping.
+   */
   private readPrimitive(mesh: XmlElement, list: XmlElement): Primitive {
     interface Input { semantic: string; offset: number; data: Float64Array; stride: number }
     const inputs: Input[] = [];
@@ -218,6 +271,11 @@ class ColladaConverter {
 
   // --- Skins ---------------------------------------------------------------
 
+  /**
+   * Processes a pending skin entry, reading joint information, inverse bind matrices,
+   * and vertex weights/influences, then attaching the resulting skinned mesh to the node.
+   * @param entry The skin processing entry containing node, controller, and bindings.
+   */
   private readSkin(entry: { node: number; controller: XmlElement; skeleton?: string; bindings: Map<string, string> }): void {
     const skinEl = xmlChild(entry.controller, 'skin');
     const geometry = skinEl && this.ref(skinEl.attrs.source);
@@ -267,6 +325,12 @@ class ColladaConverter {
 
   // --- Materials -----------------------------------------------------------
 
+  /**
+   * Reads and parses a material definition from its ID, creating a ModelMaterial
+   * entry in the model if it doesn't already exist.
+   * @param id The material ID string.
+   * @returns The index of the material in the model, or undefined if not found.
+   */
   private readMaterial(id: string): number | undefined {
     const known = this.materialIndexById.get(id);
     if (known !== undefined) return known;
@@ -307,6 +371,12 @@ class ColladaConverter {
     return this.model.materials.length - 1;
   }
 
+  /**
+   * Reads an image definition from its ID, resolving its path and creating an
+   * Image object in the model if it's new.
+   * @param id The image ID string.
+   * @returns The index of the image in the model, or undefined if not found.
+   */
   private readImage(id: string): number | undefined {
     const known = this.imageIndexById.get(id);
     if (known !== undefined) return known;
@@ -322,6 +392,10 @@ class ColladaConverter {
 
   // --- Animation -----------------------------------------------------------
 
+  /**
+   * Scans the COLLADA file for all animation clips, extracting transformation
+   * data from channels and populating the model's clips array.
+   */
   private readAnimations(): void {
     const channels: AnimationChannel[] = [];
     let skipped = 0;
@@ -344,17 +418,31 @@ class ColladaConverter {
 
   // --- Sources ---------------------------------------------------------------
 
-  /** An element by `#id` (or bare id). */
+  /**
+   * Resolves a reference URL (e.g., '#id') to an actual XmlElement object.
+   * @param url The reference string.
+   * @returns The corresponding XmlElement, or undefined if not found.
+   */
   private ref(url: string | undefined): XmlElement | undefined {
     return url ? this.ids.get(url.replace(/^#/, '')) : undefined;
   }
 
+  /**
+   * Reads numerical data from a source element, typically a float_array.
+   * @param source The element containing the data source.
+   * @returns An object containing the Float64Array data and the stride.
+   */
   private readSource(source: XmlElement | undefined): { data: Float64Array; stride: number } {
     const array = xmlChild(source, 'float_array');
     const accessor = xmlChild(xmlChild(source, 'technique_common'), 'accessor');
     return { data: Float64Array.from(numbers(array?.text ?? '')), stride: Number(accessor?.attrs.stride ?? 1) };
   }
 
+  /**
+   * Reads a list of names from a source element, typically from Name_array or IDREF_array.
+   * @param source The element containing the names.
+   * @returns An array of string names.
+   */
   private readNames(source: XmlElement | undefined): string[] {
     const array = xmlChild(source, 'Name_array') ?? xmlChild(source, 'IDREF_array');
     return (array?.text ?? '').trim().split(/\s+/).filter(Boolean);

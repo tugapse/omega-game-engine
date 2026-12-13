@@ -9,11 +9,16 @@ import { MeshData } from '../core/mesh';
  * around, v goes down the profile by length.
  */
 export class LathePrimitive extends MeshData {
+  /**
+   * Creates a default LathePrimitive instance using a simple triangular profile.
+   * @returns {LathePrimitive} A default instance of LathePrimitive.
+   */
   public static override instanciate(): LathePrimitive {
     return new LathePrimitive([[0, 1], [1, 0], [0, -1]]);
   }
 
   /**
+   * Constructs a LathePrimitive from a specified profile, segment count, sweep angle, and start angle.
    * @param profile [radius, height] points, top to bottom.
    * @param segments Divisions around the axis.
    * @param sweep Angle turned, in radians (2π = closed).

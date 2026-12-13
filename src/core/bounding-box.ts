@@ -27,6 +27,7 @@ export class BoundingBox extends JsonSerializable {
 
   /**
    * Gets the width of the bounding box.
+   * @returns {number} The width of the bounding box.
    */
   get width(): number {
     return this.max_x - this.min_x;
@@ -34,6 +35,7 @@ export class BoundingBox extends JsonSerializable {
 
   /**
    * Gets the height of the bounding box.
+   * @returns {number} The height of the bounding box.
    */
   get height(): number {
     return this.max_y - this.min_y;
@@ -41,6 +43,7 @@ export class BoundingBox extends JsonSerializable {
 
   /**
    * Gets the depth of the bounding box.
+   * @returns {number} The depth of the bounding box.
    */
   get depth(): number {
     return this.max_z - this.min_z;

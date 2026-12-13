@@ -44,12 +44,21 @@ export class Shader extends JsonSerializable {
       '@INCLUDE_UTIL_FUNC': ShaderSources.frag.functions,
   };
 
+  /**
+   * Pre-fetches all reusable shader functions defined in SHADER_FUNCTIONS to ensure they are loaded by the resource manager.
+   */
   public static preFetchFunctionsGlsl(): void {
     for (const a of Object.values(Shader.SHADER_FUNCTIONS)) {
       Resources.for().getShader(a);
     }
   }
 
+  /**
+   * Instantiates a new Shader object.
+   * @param gl The WebGL2RenderingContext.
+   * @param material The material associated with this shader.
+   * @returns A new Shader instance.
+   */
   public static instanciate(
     gl: WebGL2RenderingContext,
     material: ColorMaterial,
@@ -57,16 +66,28 @@ export class Shader extends JsonSerializable {
     return new Shader(gl, material);
   }
 
+  /**
+   * Gets the compiled WebGLProgram associated with this shader.
+   * @returns {WebGLProgram} The shader program.
+   */
   public get shaderProgram(): WebGLProgram {
     return this._shaderProgram;
   }
   public _shaderProgram!: WebGLProgram;
 
+  /**
+   * Checks if the shader has been successfully initialized.
+   * @returns {boolean} True if initialized, false otherwise.
+   */
   public get initialized() {
     return this._initialized;
   }
   protected _initialized: boolean = false;
 
+  /**
+   * Gets the collection of WebGL buffers managed by this shader instance.
+   * @returns {WebGLBuffers} The buffer structure.
+   */
   public get buffers(): WebGLBuffers {
     return this._buffers;
   }
@@ -85,6 +106,7 @@ export class Shader extends JsonSerializable {
   /**
    * Preprocessor defines compiled into both stages (e.g. `SKINNED`), added
    * right after `#version`. Set them before `initialize()`.
+   * @type {string[]}
    */
   public defines: string[] = [];
 
@@ -93,6 +115,7 @@ export class Shader extends JsonSerializable {
    * sources and defines on the same context (set before `initialize()`): for
    * many renderers of one kind, such as grass tiles. A shared program is never
    * deleted. Uniforms are per program, so every draw must set the ones it uses.
+   * @type {boolean}
    */
   public shareProgram = false;
   private static readonly sharedPrograms = new WeakMap<WebGL2RenderingContext, Map<string, WebGLProgram>>();
@@ -106,6 +129,13 @@ export class Shader extends JsonSerializable {
   /** Type of the index buffer: UNSIGNED_INT for meshes over 65 535 vertices. */
   public indexType: number = 0x1403; // UNSIGNED_SHORT
 
+  /**
+   * Creates an instance of the Shader.
+   * @param gl The WebGL2RenderingContext.
+   * @param material The ColorMaterial instance to use for this shader.
+   * @param fragUri The URI for the fragment shader source.
+   * @param vertexUri The URI for the vertex shader source.
+   */
   constructor(
     protected gl: WebGL2RenderingContext,
     public material: ColorMaterial,
@@ -116,6 +146,10 @@ export class Shader extends JsonSerializable {
     this._uuid = uuidv4();
   }
 
+  /**
+   * Asynchronously initializes the shader program by loading, preprocessing, and compiling the vertex and fragment shaders.
+   * @returns {Promise<boolean>} True if initialization was successful, false otherwise.
+   */
   public async initialize(): Promise<boolean> {
     if (this._initialized) {
       return true;
@@ -185,7 +219,12 @@ export class Shader extends JsonSerializable {
     return true;
   }
 
-  /** Inserts `#define` lines after the `#version` line of a GLSL source. */
+  /**
+   * Inserts `#define` lines after the `#version` line of a GLSL source.
+   * @param source The original GLSL source code.
+   * @param defines An array of define strings (e.g., 'SKINNED').
+   * @returns The source code with defines prepended after the version directive.
+   */
   public static withDefines(source: string, defines: string[]): string {
     if (!defines.length) return source;
     const lines = defines.map((d) => `#define ${d}`).join('\n') + '\n';
@@ -193,6 +232,12 @@ export class Shader extends JsonSerializable {
     return version ? source.slice(0, version[0].length) + lines + source.slice(version[0].length) : lines + source;
   }
 
+  /**
+   * Initializes the WebGL buffers for a given mesh data structure.
+   * Calculates normals and tangents if necessary, and populates buffers for positions, normals, UVs, tangents, bitangents, and indices.
+   * @param gl The WebGL2RenderingContext.
+   * @param mesh The MeshData object containing vertex data.
+   */
   public initBuffers(gl: WebGL2RenderingContext, mesh: MeshData): void {
     if (!mesh.providedNormals || mesh.normals.length !== mesh.vertices.length) mesh.calculateNormals();
     mesh.calculateTangentsAndBitangents();
@@ -280,6 +325,9 @@ export class Shader extends JsonSerializable {
     this._buffers = buffers;
   }
 
+  /**
+   * Binds all necessary vertex attribute buffers (position, normal, UV, tangent, bitangent) to the active shader program.
+   */
   public bindBuffers(): void {
     if (!this.gl || !this._shaderProgram) return;
 
@@ -385,7 +433,10 @@ export class Shader extends JsonSerializable {
     }
   }
 
-  /** Points `a_joints` / `a_weights` of `program` at this mesh's skin buffers. */
+  /**
+   * Points `a_joints` / `a_weights` of `program` at this mesh's skin buffers.
+   * @param program The WebGLProgram to bind skin attributes to.
+   */
   public bindSkinAttributes(program: WebGLProgram): void {
     const gl = this.gl;
     const joints = gl.getAttribLocation(program, ShaderUniformsEnum.A_JOINTS);
@@ -406,6 +457,9 @@ export class Shader extends JsonSerializable {
     }
   }
 
+  /**
+   * Activates this shader program for rendering.
+   */
   public use(): void {
     if (!this._shaderProgram || !this._initialized) {
       return;
@@ -413,8 +467,14 @@ export class Shader extends JsonSerializable {
     this.gl.useProgram(this._shaderProgram);
   }
 
+  /**
+   * Releases resources associated with the shader.
+   */
   public release(): void {}
 
+  /**
+   * Loads material-specific data (like color) into the shader uniforms.
+   */
   public loadDataIntoShader(): void {
     if (!this.material) return;
     this.use();
@@ -423,6 +483,11 @@ export class Shader extends JsonSerializable {
       this.setVec4(ShaderUniformsEnum.U_MAT_COLOR, material.color.toVec4());
   }
 
+  /**
+   * Sets a 4x4 matrix uniform in the shader.
+   * @param name The uniform name.
+   * @param value The mat4 value.
+   */
   public setMat4(name: string, value: mat4): void {
     const location = this.gl.getUniformLocation(this._shaderProgram, name);
     if (location) {
@@ -431,6 +496,11 @@ export class Shader extends JsonSerializable {
     }
   }
 
+  /**
+   * Sets a 3x3 matrix uniform in the shader.
+   * @param name The uniform name.
+   * @param value The mat3 value.
+   */
   public setMat3(name: string, value: mat3): void {
     const location = this.gl.getUniformLocation(this._shaderProgram, name);
     if (location) {
@@ -438,6 +508,11 @@ export class Shader extends JsonSerializable {
     }
   }
 
+  /**
+   * Sets a vec4 uniform in the shader.
+   * @param name The uniform name.
+   * @param vec The vec4 value.
+   */
   public setVec4(name: string, vec: vec4): void {
     const location = this.gl.getUniformLocation(this._shaderProgram, name);
     if (location) {
@@ -445,6 +520,11 @@ export class Shader extends JsonSerializable {
     }
   }
 
+  /**
+   * Sets a vec3 uniform in the shader.
+   * @param name The uniform name.
+   * @param vec The vec3 value.
+   */
   public setVec3(name: string, vec: vec3): void {
     const location = this.gl.getUniformLocation(this._shaderProgram, name);
     if (location) {
@@ -452,6 +532,11 @@ export class Shader extends JsonSerializable {
     }
   }
 
+  /**
+   * Sets a vec2 uniform in the shader.
+   * @param name The uniform name.
+   * @param vec The vec2 value.
+   */
   public setVec2(name: string, vec: vec2): void {
     const location = this.gl.getUniformLocation(this._shaderProgram, name);
     if (location) {
@@ -459,6 +544,11 @@ export class Shader extends JsonSerializable {
     }
   }
 
+  /**
+   * Sets a float uniform in the shader.
+   * @param name The uniform name.
+   * @param num The float value.
+   */
   public setFloat(name: string, num: number): void {
     const location = this.gl.getUniformLocation(this._shaderProgram, name);
     if (location) {
@@ -466,6 +556,11 @@ export class Shader extends JsonSerializable {
     }
   }
 
+  /**
+   * Sets an integer uniform in the shader.
+   * @param name The uniform name.
+   * @param num The integer value.
+   */
   setInt(name: string, num: number) {
     this.use();
     const location = this.gl.getUniformLocation(this._shaderProgram, name);
@@ -474,6 +569,12 @@ export class Shader extends JsonSerializable {
     }
   }
 
+  /**
+   * Sets a texture uniform in the shader.
+   * @param name The uniform name for the texture sampler.
+   * @param texture The Texture object containing the GL texture handle.
+   * @param textureIndex The texture unit index (e.g., 0 for GL_TEXTURE0).
+   */
   public setTexture(
     name: string,
     texture: Texture,
@@ -488,6 +589,11 @@ export class Shader extends JsonSerializable {
     }
   }
 
+  /**
+   * Updates a buffer on the GPU with new vertex data (e.g., for dynamic updates).
+   * @param buffer The WebGLBuffer to update.
+   * @param values An array of vec3 values to upload.
+   */
   public setBuffer(buffer: WebGLBuffer, values: vec3[]): void {
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, buffer);
     this.gl.bufferData(
@@ -497,6 +603,10 @@ export class Shader extends JsonSerializable {
     );
   }
 
+  /**
+   * Updates the index buffer on the GPU.
+   * @param values An array of index values.
+   */
   public setIndices(values: number[]): void {
     this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, this._buffers.indices);
     const indicesArray = new Uint16Array(values);
@@ -507,6 +617,14 @@ export class Shader extends JsonSerializable {
     );
   }
   
+  /**
+   * Compiles a single shader (vertex or fragment).
+   * @param gl The WebGL2RenderingContext.
+   * @param type The shader type (gl.VERTEX_SHADER or gl.FRAGMENT_SHADER).
+   * @param source The GLSL source code string.
+   * @param uri The URI associated with the shader source for logging.
+   * @returns {WebGLShader | null} The compiled shader, or null on failure.
+   */
   private compileShader(
     gl: WebGL2RenderingContext,
     type: number,
@@ -537,6 +655,13 @@ export class Shader extends JsonSerializable {
     return shader;
   }
 
+  /**
+   * Creates and links the final WebGLProgram from compiled shaders.
+   * @param gl The WebGL2RenderingContext.
+   * @param vertexShader The compiled vertex shader.
+   * @param fragmentShader The compiled fragment shader.
+   * @returns {WebGLProgram | null} The linked program, or null on failure.
+   */
   private createProgram(
     gl: WebGL2RenderingContext,
     vertexShader: WebGLShader,
@@ -573,11 +698,17 @@ export class Shader extends JsonSerializable {
     return shaderProgram;
   }
 
+  /**
+   * Forces a re-initialization of the shader, recompiling and relinking the program.
+   */
   public recompile(): void {
     this._initialized = false;
     this.initialize();
   }
 
+  /**
+   * Releases all associated WebGL resources (buffers and program).
+   */
   public destroy(): void {
     if (this._buffers.position) this.gl.deleteBuffer(this._buffers.position);
     if (this._buffers.normal) this.gl.deleteBuffer(this._buffers.normal);
@@ -591,6 +722,10 @@ export class Shader extends JsonSerializable {
     this._initialized = false;
   }
 
+  /**
+   * Serializes the shader object into a JSON structure.
+   * @returns {JsonSerializedData} The serialized data.
+   */
   public override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(),
@@ -602,6 +737,10 @@ export class Shader extends JsonSerializable {
     };
   }
 
+  /**
+   * Deserializes the shader object from a JSON structure.
+   * @param jsonObject The data structure to load from.
+   */
   public override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.deserializeAutomatically(jsonObject);

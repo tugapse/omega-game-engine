@@ -7,8 +7,16 @@ export interface XmlElement {
   text: string;
 }
 
+/**
+ * Map of common XML entity references to their character equivalents.
+ */
 const ENTITIES: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
 
+/**
+ * Decodes XML character entities within a string.
+ * @param s The string potentially containing entities.
+ * @returns The string with entities decoded.
+ */
 function decode(s: string): string {
   if (s.indexOf('&') < 0) return s;
   return s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e: string) => {
@@ -21,6 +29,8 @@ function decode(s: string): string {
  * A small, forgiving XML parser: elements, attributes, text, comments,
  * CDATA, processing instructions. Enough for COLLADA files, with no DOM
  * needed (works the same in the browser and in Node tests).
+ * @param source The XML source string to parse.
+ * @returns The root XmlElement of the parsed document.
  */
 export function parseXml(source: string): XmlElement {
   const root: XmlElement = { tag: '#document', attrs: {}, children: [], text: '' };
@@ -71,7 +81,12 @@ export function parseXml(source: string): XmlElement {
   return root;
 }
 
-/** The `>` that ends the tag starting at `lt`, skipping `>` inside quoted attributes. */
+/**
+ * The `>` that ends the tag starting at `lt`, skipping `>` inside quoted attributes.
+ * @param s The string to search within.
+ * @param lt The starting index of the tag.
+ * @returns The index of the closing '>' character.
+ */
 function findTagEnd(s: string, lt: number): number {
   let quote = '';
   for (let j = lt + 1; j < s.length; j++) {
@@ -83,17 +98,33 @@ function findTagEnd(s: string, lt: number): number {
   return s.length - 1;
 }
 
-/** The first child element called `tag`. */
+/**
+ * The first child element called `tag`.
+ * @param el The parent element.
+ * @param tag The tag name to search for.
+ * @returns The matching XmlElement, or undefined if not found.
+ */
 export function xmlChild(el: XmlElement | undefined, tag: string): XmlElement | undefined {
   return el?.children.find((c) => c.tag === tag);
 }
 
-/** The child elements called `tag`. */
+/**
+ * The child elements called `tag`.
+ * @param el The parent element.
+ * @param tag The tag name to search for.
+ * @returns An array of XmlElement matching the tag name.
+ */
 export function xmlChildren(el: XmlElement | undefined, tag: string): XmlElement[] {
   return el ? el.children.filter((c) => c.tag === tag) : [];
 }
 
-/** Every descendant element called `tag`, depth first. */
+/**
+ * Every descendant element called `tag`, depth first.
+ * @param el The starting element.
+ * @param tag The tag name to search for.
+ * @param out An array to accumulate the found elements (used internally).
+ * @returns An array containing all descendants matching the tag.
+ */
 export function xmlDescendants(el: XmlElement | undefined, tag: string, out: XmlElement[] = []): XmlElement[] {
   for (const c of el?.children ?? []) {
     if (c.tag === tag) out.push(c);

@@ -4,10 +4,14 @@ import { EntityType } from "../../enums";
 import { Light } from "./light";
 
 /**
-  Represents a directional light source, which simulates light from a distant source like the sun.
+ * Represents a directional light source, which simulates light from a distant source like the sun.
  * @augments {Light}
  */
 export class DirectionalLight extends Light {
+  /**
+   * Gets the class name identifier for this light type.
+   * @returns {string} The class name.
+   */
   public static override get className() {
     return 'DirectionalLight';
   }
@@ -15,14 +19,14 @@ export class DirectionalLight extends Light {
   protected override _className = 'DirectionalLight';
 
   /**
-    The type of the entity, specifically set to LIGHT_DIRECTIONAL.
+   * The type of the entity, specifically set to LIGHT_DIRECTIONAL.
    * @override
    * @type {EntityType}
    */
   public override entityType: EntityType = EntityType.LIGHT_DIRECTIONAL;
 
   /**
-    Gets the direction of the light, derived from the transform's rotation.
+   * Gets the direction of the light, derived from the transform's rotation.
    * @readonly
    * @type {vec3}
    */
@@ -33,10 +37,14 @@ export class DirectionalLight extends Light {
     );
   }
 
+  /**
+   * Flag to invert the calculated light direction.
+   * @type {boolean}
+   */
   public invertLightDirection = false;
 
   /**
-    Creates an instance of DirectionalLight.
+   * Creates an instance of DirectionalLight.
    * @param {string} name - The name of the light entity.
    */
   constructor(name: string) {
@@ -47,8 +55,8 @@ export class DirectionalLight extends Light {
   }
 
   /**
-    Creates a new DirectionalLight instance.
-
+   * Creates a new DirectionalLight instance.
+   *
    * @override
    * @param {string} [name="Directional Light"] - The name of the directional light.
    * @param {Transform} [transform] - The transform for the directional light.

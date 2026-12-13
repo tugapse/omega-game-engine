@@ -17,6 +17,10 @@ import { seededRandom } from './terrain-noise';
 import { TerrainBehaviour } from './terrain-behaviour';
 import { touchAround } from './terrain-brush';
 
+/**
+ * @interface ErosionRules
+ * @description Defines the parameters and constraints for terrain erosion simulation.
+ */
 export interface ErosionRules {
   seed: number;
   /** Water drops a square metre (0 for no hydraulic erosion). */
@@ -38,25 +42,59 @@ export interface ErosionRules {
   fade: number;
 }
 
+/**
+ * @constant DEFAULT_EROSION_RULES
+ * @description A set of default parameters for terrain erosion rules.
+ */
 export const DEFAULT_EROSION_RULES: ErosionRules = {
   seed: 1, drops: 0.6, strength: 1, thermal: 6, talus: 40, slope: [0, 90], heights: [-10000, 10000], layers: [], biomes: [], fade: 4,
 };
 
-/** What the rules read from the terrain at a point (TerrainBehaviour has them all). */
+/**
+ * @interface ErosionGround
+ * @description Provides the necessary terrain data context for calculating erosion weights at a specific point.
+ */
 export interface ErosionGround {
   grid: TerrainGrid;
+  /** Optional function to retrieve layer weights at a point. */
   layerWeightsAt?(x: number, z: number, out: Float32Array): Float32Array;
+  /** Optional function to retrieve biome weights at a point. */
   biomeWeightsAt?(x: number, z: number, out?: Float32Array): Float32Array | null;
 }
 
+/**
+ * Calculates a smooth step function.
+ * @param a The lower bound.
+ * @param b The upper bound.
+ * @param x The value to evaluate.
+ * @returns The smoothed value between 0 and 1.
+ */
 const smoothstep = (a: number, b: number, x: number) => {
   if (b <= a) return x < a ? 0 : 1;
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
 };
+
+/**
+ * Creates a band function that smoothly transitions between 0 and 1 based on a value within a range,
+ * fading out near the edges defined by `fade`.
+ * @param v The value to test.
+ * @param lo The lower bound of the active range.
+ * @param hi The upper bound of the active range.
+ * @param fade The width of the soft edge.
+ * @returns A weight value between 0 and 1.
+ */
 const band = (v: number, lo: number, hi: number, fade: number) => smoothstep(lo - fade, lo + fade, v) * (1 - smoothstep(hi - fade, hi + fade, v));
 
-/** How much the rules let erosion act at a terrain-space point (0 to 1), from the ground as it is now. */
+/**
+ * Calculates the weight of erosion action at a specific terrain point based on the provided rules and terrain data.
+ * @param ground The terrain context containing grid and weight accessors.
+ * @param rules The erosion rules to apply.
+ * @param x The X coordinate in terrain space.
+ * @param z The Z coordinate in terrain space.
+ * @param scratch A scratch object to hold temporary data like normal vectors and weights.
+ * @returns The calculated erosion weight (0 to 1).
+ */
 export function ruleWeight(ground: ErosionGround, rules: ErosionRules, x: number, z: number, scratch = { normal: vec3.create(), layers: new Float32Array(MAX_TERRAIN_LAYERS), biomes: new Float32Array(4) }): number {
   const h = ground.grid.heightAt(x, z);
   if (h === undefined) return 0;
@@ -81,9 +119,13 @@ export function ruleWeight(ground: ErosionGround, rules: ErosionRules, x: number
 }
 
 /**
- * Earth sliding: in each round, every vertex steeper than `talus` towards
- * its lowest neighbour gives it half the excess. Over the vertex box of the
- * chunks given (and a margin), in place.
+ * Earth sliding simulation (thermal erosion). In each round, vertices steeper than `talus`
+ * transfer half of the excess height to their lowest neighbor. This is performed over
+ * the vertex box of the specified chunks.
+ * @param grid The terrain grid to modify.
+ * @param chunks The chunks involved in the erosion calculation.
+ * @param rounds The number of simulation rounds to run.
+ * @param talus The maximum slope angle (in degrees) for earth to remain stable.
  */
 export function thermalErosion(grid: TerrainGrid, chunks: TerrainChunkData[], rounds: number, talus: number): void {
   if (rounds <= 0 || !chunks.length) return;
@@ -129,10 +171,13 @@ export function thermalErosion(grid: TerrainGrid, chunks: TerrainChunkData[], ro
 }
 
 /**
- * Erodes the chunks given (all by default) by the rules: works out the
- * erosion, then blends it into the old heights by the rules' weight at each
- * vertex (weighed on the ground before it). Deterministic for a seed.
- * Returns whether anything changed.
+ * Erodes the specified chunks (or all chunks by default) according to the provided rules.
+ * The erosion calculation is performed across the entire area, and the results are blended
+ * into the original heights using the calculated rule weights at each vertex.
+ * @param ground The terrain context providing grid and weight access.
+ * @param rules Optional partial set of erosion rules to override defaults.
+ * @param only Optional array of chunks to apply erosion to. If null/undefined, all chunks are used.
+ * @returns {boolean} True if any height change occurred, false otherwise.
  */
 export function erodeByRules(ground: ErosionGround, rules: Partial<ErosionRules> = {}, only?: TerrainChunkData[]): boolean {
   const r = { ...DEFAULT_EROSION_RULES, ...rules };
@@ -194,10 +239,20 @@ export function erodeByRules(ground: ErosionGround, rules: Partial<ErosionRules>
   return true;
 }
 
-/** The erosion rules on a terrain's entity (see the top of the file). It does nothing each frame. */
+/**
+ * @class TerrainErosionBehaviour
+ * @description Implements the erosion logic as a behavior attached to a Terrain entity. It manages
+ * the erosion rules and applies the simulation when triggered.
+ */
 export class TerrainErosionBehaviour extends EntityBehaviour {
   protected override _className = 'TerrainErosionBehaviour';
 
+  /**
+   * @method instanciate
+   * @description Factory method to create a new instance of TerrainErosionBehaviour.
+   * @param gl The WebGL2RenderingContext required for initialization.
+   * @returns {TerrainErosionBehaviour} A new instance of the behaviour.
+   */
   static override instanciate(gl: WebGL2RenderingContext): TerrainErosionBehaviour {
     return new TerrainErosionBehaviour(gl);
   }
@@ -208,19 +263,38 @@ export class TerrainErosionBehaviour extends EntityBehaviour {
   /** Erode each chunk grown. */
   onGrow = false;
 
+  /**
+   * @constructor
+   * @param gl The WebGL2RenderingContext.
+   */
   constructor(public gl: WebGL2RenderingContext) {
     super();
     this._serializationIgnoreKeys.push('gl', 'rules');
   }
 
+  /**
+   * @getter terrain
+   * @description Retrieves the associated TerrainBehaviour instance, if available.
+   * @returns {TerrainBehaviour | undefined} The terrain behaviour object.
+   */
   get terrain(): TerrainBehaviour | undefined {
     return this.parent?.getBehaviour(TerrainBehaviour) ?? undefined;
   }
 
+  /**
+   * @method toJsonObject
+   * @description Serializes the behaviour state into a JSON structure, including the current erosion rules.
+   * @returns {JsonSerializedData} The serialized data object.
+   */
   override toJsonObject(): JsonSerializedData {
     return { ...super.toJsonObject(), ...this.serializeAutomatically(), rules: structuredClone(this.rules) };
   }
 
+  /**
+   * @method fromJson
+   * @description Deserializes the behaviour state from a JSON object, restoring the erosion rules.
+   * @param jsonObject The JSON data containing the behaviour state.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     const { rules, ...rest } = jsonObject as { rules?: Partial<ErosionRules> } & JsonSerializedData;
@@ -229,8 +303,12 @@ export class TerrainErosionBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Erodes the terrain (or some chunks) by the rules. As one undo step of its
-   * own, or inside the stroke the caller has open (`inStroke`).
+   * @method apply
+   * @description Executes the erosion simulation on the terrain. This can be called once (e.g., after generation)
+   * or iteratively (e.g., on chunk growth).
+   * @param chunks Optional array of chunks to target. If omitted, all chunks are processed.
+   * @param inStroke Flag indicating if the operation is part of an ongoing user stroke.
+   * @returns {boolean} True if the terrain heights were modified, false otherwise.
    */
   apply(chunks?: TerrainChunkData[], inStroke = false): boolean {
     const t = this.terrain;

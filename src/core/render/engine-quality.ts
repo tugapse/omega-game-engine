@@ -78,6 +78,9 @@ export interface TerrainQuality {
   treeShadows: boolean;
 }
 
+/**
+ * Defines a complete quality preset combining pipeline and terrain settings.
+ */
 export interface QualityPreset {
   pipeline: PipelineQuality;
   terrain: TerrainQuality;
@@ -119,7 +122,12 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
   },
 };
 
-/** A preset by its quality (High for an unknown one). */
+/**
+ * Retrieves a complete quality preset based on the specified RenderQuality enum.
+ * Defaults to High if the provided quality is not found.
+ * @param quality The desired quality level.
+ * @returns The corresponding QualityPreset.
+ */
 export function qualityPreset(quality: RenderQuality): QualityPreset {
   return QUALITY_PRESETS[quality] ?? QUALITY_PRESETS[RenderQuality.High];
 }
@@ -127,6 +135,10 @@ export function qualityPreset(quality: RenderQuality): QualityPreset {
 /** Settings that carry the terrain detail distance (the scene's render pipeline settings). */
 interface DetailSource { terrainDetailDistance: { value: number } }
 
+/**
+ * Manages the current rendering quality settings, allowing for scene-specific
+ * presets and host-level overrides.
+ */
 export class EngineQuality {
   /** Set by the host, never saved. Replace it or change its fields: both take effect on the next frame. */
   public static host: QualityOverrides = {};
@@ -137,25 +149,43 @@ export class EngineQuality {
   /** Default terrain detail distance (m), for scenes saved before it was a setting. */
   public static readonly DEFAULT_DETAIL_DISTANCE = 150;
 
-  /** `value` times the host's multiplier `key` (1 when unset). */
+  /**
+   * Calculates the effective value by multiplying the base value by the host's multiplier.
+   * @param value The base numerical value from the scene or preset.
+   * @param key The key identifying the multiplier (e.g., 'renderScale').
+   * @returns The scaled value.
+   */
   public static scale(value: number, key: MultiplierKey): number {
     const k = EngineQuality.host[key];
     return k === undefined ? value : value * k;
   }
 
-  /** The host's choice `key`, or `value` when it has none. */
+  /**
+   * Retrieves the effective choice value, using the host override if present,
+   * otherwise falling back to the provided default value.
+   * @template K The key type extending ChoiceKey.
+   * @param value The default value if no host override exists.
+   * @param key The key identifying the choice (e.g., 'dynamicResolution').
+   * @returns The resolved choice value.
+   */
   public static pick<K extends ChoiceKey>(value: NonNullable<QualityOverrides[K]>, key: K): NonNullable<QualityOverrides[K]> {
     const v = EngineQuality.host[key];
     return (v === undefined || v === null ? value : v) as NonNullable<QualityOverrides[K]>;
   }
 
-  /** Metres up to which terrains are drawn in full detail now. */
+  /**
+   * Gets the effective terrain detail distance. It checks the current scene's
+   * value, falling back to the default, and finally checks for a host override.
+   * @returns The effective terrain detail distance in metres.
+   */
   public static get terrainDetailDistance(): number {
     const own = EngineQuality.current?.terrainDetailDistance.value ?? EngineQuality.DEFAULT_DETAIL_DISTANCE;
     return EngineQuality.host.terrainDetailDistance ?? own;
   }
 
-  /** Clears every override. */
+  /**
+   * Clears all host-level overrides, reverting to scene/preset defaults for the next frame.
+   */
   public static resetHost(): void {
     EngineQuality.host = {};
   }

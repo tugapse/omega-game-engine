@@ -9,6 +9,7 @@ import { mat4 } from "gl-matrix";
 /**
  * What one frame draws, worked out once and shared by every pass: the camera,
  * the visible entities by layer (already sorted) and the lights.
+ * @interface
  */
 export interface FrameData {
   camera: Camera;
@@ -33,6 +34,11 @@ const bounds = createSphere();
  * Sorts the scene's visible entities into the frame's lists. With `cull`,
  * opaque and transparent entities outside the camera's frustum are left out
  * (shadow casters are kept: the shadow pass culls them per light view).
+ * @param {Scene} scene The scene containing all objects.
+ * @param {Camera} camera The active camera defining the view.
+ * @param {number} time The current time in seconds.
+ * @param {boolean} [cull=true] Whether to perform frustum culling.
+ * @returns {FrameData} The structured data for the current frame.
  */
 export function buildFrameData(scene: Scene, camera: Camera, time: number, cull = true): FrameData {
   const eye = camera.transform.worldPosition;

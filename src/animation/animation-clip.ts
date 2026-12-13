@@ -1,6 +1,17 @@
 import { quat } from 'gl-matrix';
 
+/**
+ * Defines the possible methods for interpolating between animation keyframes.
+ * @readonly
+ * @enum {string}
+ */
 export type AnimationInterpolation = 'STEP' | 'LINEAR' | 'CUBICSPLINE';
+
+/**
+ * Defines the properties that can be animated on a bone.
+ * @readonly
+ * @enum {string}
+ */
 export type AnimatedProperty = 'translation' | 'rotation' | 'scale';
 
 /**
@@ -21,12 +32,23 @@ export interface AnimationChannel {
 
 /** Keyframe animation of a skeleton: one channel per bone and property. */
 export class AnimationClip {
+  /**
+   * Creates an AnimationClip instance.
+   * @param {string} name - The name of the animation clip.
+   * @param {AnimationChannel[]} channels - An array of animation channels defining the bone movements.
+   * @param {number} [duration=AnimationClip.durationOf(channels)] - The total duration of the clip.
+   */
   constructor(
     public name: string,
     public channels: AnimationChannel[],
     public duration = AnimationClip.durationOf(channels),
   ) {}
 
+  /**
+   * Calculates the maximum time across all channels in the provided array.
+   * @param {AnimationChannel[]} channels - The array of animation channels.
+   * @returns {number} The maximum time found among all channels.
+   */
   static durationOf(channels: AnimationChannel[]): number {
     let d = 0;
     for (const c of channels) if (c.times.length) d = Math.max(d, c.times[c.times.length - 1]);
@@ -42,6 +64,10 @@ export function componentCount(property: AnimatedProperty): number {
 /**
  * Index of the last key at or before `t` (0 before the first key).
  * `hint` is the index found last time, so playing forward costs O(1).
+ * @param {Float32Array} times - The array of keyframe times.
+ * @param {number} t - The current time to sample.
+ * @param {number} [hint=0] - The previously found key index for optimization.
+ * @returns {number} The index of the keyframe at or immediately preceding time `t`.
  */
 export function findKey(times: Float32Array, t: number, hint = 0): number {
   const n = times.length;
@@ -62,6 +88,11 @@ const qa = quat.create(), qb = quat.create();
 /**
  * The value of a channel at time `t` (clamped to its keys), written to `out`.
  * Returns the key index, to pass back as `hint` next frame.
+ * @param {AnimationChannel} channel - The animation channel to sample.
+ * @param {number} t - The time at which to sample the channel.
+ * @param {Float32Array | number[]} out - The array to store the resulting interpolated value.
+ * @param {number} [hint=0] - The previously found key index.
+ * @returns {number} The index of the keyframe used for interpolation.
  */
 export function sampleChannel(channel: AnimationChannel, t: number, out: Float32Array | number[], hint = 0): number {
   const { times, values, interpolation } = channel;
@@ -108,6 +139,10 @@ export function sampleChannel(channel: AnimationChannel, t: number, out: Float32
   return i;
 }
 
+/**
+ * Normalizes a 4-component vector (used for quaternions).
+ * @param {Float32Array | number[]} v - The vector to normalize in place.
+ */
 function normalize4(v: Float32Array | number[]): void {
   const l = Math.hypot(v[0], v[1], v[2], v[3]) || 1;
   v[0] /= l; v[1] /= l; v[2] /= l; v[3] /= l;

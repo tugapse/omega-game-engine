@@ -9,6 +9,9 @@ import { Vector3 } from './vector';
  * The rotation of a transform matrix, right with any scale. gl-matrix 3.4's
  * `mat4.getRotation` is wrong when the scale is not the same on every axis
  * (it returns a quaternion that is not even unit length).
+ * @param out The output quaternion.
+ * @param m The input transformation matrix.
+ * @returns The normalized quaternion representing the rotation.
  */
 export function matrixRotation(out: quat, m: mat4): quat {
   const sx = Math.hypot(m[0], m[1], m[2]) || 1, sy = Math.hypot(m[4], m[5], m[6]) || 1, sz = Math.hypot(m[8], m[9], m[10]) || 1;
@@ -21,11 +24,8 @@ export function matrixRotation(out: quat, m: mat4): quat {
 
 /**
  * A helper function to convert a quaternion to Euler angles in radians.
- */
-/**
- * Euler angles (radians) of a rotation, in the order `quat.fromEuler` uses by
- * default (gl-matrix "zyx": q = qz * qy * qx), so that
- * `setLocalRotation(toEuler(q))` gives back `q`.
+ * @param out The output vector to store Euler angles (in radians).
+ * @param q The input quaternion.
  */
 function toEuler(out: vec3, q: quat): void {
   const x = q[0],
@@ -39,6 +39,11 @@ function toEuler(out: vec3, q: quat): void {
 }
 
 
+/**
+ * Represents a transformable entity within the scene graph, managing position, rotation, and scale.
+ * Implements JsonSerializable for persistence.
+ * @extends JsonSerializable
+ */
 export class Transform extends JsonSerializable {
   public static get className() {
     return 'Transform';
@@ -70,6 +75,10 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Gets the model matrix of the transform. This matrix is recomputed only when the transform state changes.
+   * @returns The current model matrix (mat4).
+   */
   public get modelMatrix(): mat4 {
     return this.current;
   }
@@ -79,6 +88,7 @@ export class Transform extends JsonSerializable {
    * last update. Entities that are never drawn (cameras, lights in edit mode)
    * are not updated every frame, and their position, directions and lookAt
    * must still be right.
+   * @returns The current model matrix (mat4).
    */
   private get current(): mat4 {
     if (this._dirty) this.updateMatrices();
@@ -86,26 +96,50 @@ export class Transform extends JsonSerializable {
   }
 
   // --- Local Space ---
+  /**
+   * Gets the local position vector.
+   * @returns The local position (vec3).
+   */
   public get localPosition(): vec3 {
     return this._position;
   }
+  /**
+   * Gets the local rotation in degrees (Euler angles).
+   * @returns The local rotation in degrees (vec3).
+   */
   public get localRotation(): vec3 {
     return this._rotationInDegrees;
   }
+  /**
+   * Gets the local rotation as a quaternion.
+   * @returns The local rotation quaternion (quat).
+   */
   public get localRotationQuat(): quat {
     return this._rotation;
   }
+  /**
+   * Gets the local scale vector.
+   * @returns The local scale (vec3).
+   */
   public get localScale(): vec3 {
     return this._scale;
   }
 
   // --- World Space Getters/Setters ---
+  /**
+   * Gets the world position of the transform.
+   * @returns The world position (vec3).
+   */
   public get worldPosition(): vec3 {
     const out = vec3.create();
     mat4.getTranslation(out, this.current);
     return out;
   }
 
+  /**
+   * Sets the world position of the transform. This calculates the new local position based on the parent's world matrix.
+   * @param newWorldPosition The desired world position (vec3).
+   */
   public set worldPosition(newWorldPosition: vec3) {
     if (this._parent) {
       const invParentWorld = mat4.create();
@@ -117,10 +151,18 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Gets the world rotation as a quaternion.
+   * @returns The world rotation quaternion (quat).
+   */
   public get worldRotationQuat(): quat {
     return matrixRotation(quat.create(), this.current);
   }
 
+  /**
+   * Sets the world rotation as a quaternion. This calculates the new local rotation based on the parent's world rotation.
+   * @param newWorldRotation The desired world rotation quaternion (quat).
+   */
   public set worldRotationQuat(newWorldRotation: quat) {
     if (this._parent) {
       const invParentWorldRot = quat.create();
@@ -134,6 +176,10 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Gets the world rotation as Euler angles in degrees.
+   * @returns The world rotation in degrees (vec3).
+   */
   public get worldRotation(): vec3 {
     const euler = vec3.create();
     toEuler(euler, this.worldRotationQuat);
@@ -141,6 +187,10 @@ export class Transform extends JsonSerializable {
     return euler;
   }
 
+  /**
+   * Sets the world rotation using Euler angles in degrees.
+   * @param newWorldRotation The desired world rotation in degrees (vec3).
+   */
   public set worldRotation(newWorldRotation: vec3) {
     const q = quat.create();
     quat.fromEuler(
@@ -152,12 +202,20 @@ export class Transform extends JsonSerializable {
     this.worldRotationQuat = q;
   }
 
+  /**
+   * Gets the world scale vector.
+   * @returns The world scale (vec3).
+   */
   public get worldScale(): vec3 {
     const out = vec3.create();
     mat4.getScaling(out, this.current);
     return out;
   }
 
+  /**
+   * Sets the world scale. This calculates the new local scale based on the parent's world scale.
+   * @param newWorldScale The desired world scale (vec3).
+   */
   public set worldScale(newWorldScale: vec3) {
     if (this._parent) {
       const parentWorldScale = this._parent.worldScale;
@@ -170,50 +228,104 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Gets the parent Transform.
+   * @returns The parent Transform, or null if none exists.
+   */
   public get parent(): Transform | null {
     return this._parent;
   }
 
-  /** The child transforms (read only: use `setParent` to change them). */
+  /**
+   * The child transforms (read only: use `setParent` to change them).
+   * @returns A read-only array of child Transforms.
+   */
   public get children(): readonly Transform[] {
     return this._children;
   }
 
   // --- Mutators ---
+  /**
+   * Sets the local position.
+   * @param x The new X coordinate.
+   * @param y The new Y coordinate.
+   * @param z The new Z coordinate.
+   */
   public setLocalPosition(x = 0, y = 0, z = 0): void {
     vec3.set(this._position, x, y, z);
     this._dirty = true;
   }
 
+  /**
+   * Sets the local rotation using Euler angles in degrees.
+   * @param xDegrees The rotation around X axis in degrees.
+   * @param yDegrees The rotation around Y axis in degrees.
+   * @param zDegrees The rotation around Z axis in degrees.
+   */
   public setLocalRotation(xDegrees = 0, yDegrees = 0, zDegrees = 0): void {
     vec3.set(this._rotationInDegrees, xDegrees, yDegrees, zDegrees);
     quat.fromEuler(this._rotation, xDegrees, yDegrees, zDegrees);
     this._dirty = true;
   }
 
+  /**
+   * Sets the local scale.
+   * @param x The new X scale factor.
+   * @param y The new Y scale factor.
+   * @param z The new Z scale factor.
+   */
   public setLocalScale(x = 1, y = 1, z = 1): void {
     vec3.set(this._scale, x, y, z);
     this._dirty = true;
   }
 
+  /**
+   * Sets the world position by calling the worldPosition setter.
+   * @param x The desired world X coordinate.
+   * @param y The desired world Y coordinate.
+   * @param z The desired world Z coordinate.
+   */
   public setWorldPosition(x = 0, y = 0, z = 0): void {
     this.worldPosition = vec3.fromValues(x, y, z);
   }
 
+  /**
+   * Sets the world rotation using Euler angles in degrees.
+   * @param xDegrees The desired world rotation around X axis in degrees.
+   * @param yDegrees The desired world rotation around Y axis in degrees.
+   * @param zDegrees The desired world rotation around Z axis in degrees.
+   */
   public setWorldRotation(xDegrees = 0, yDegrees = 0, zDegrees = 0): void {
     this.worldRotation = vec3.fromValues(xDegrees, yDegrees, zDegrees);
   }
 
+  /**
+   * Sets the world scale.
+   * @param x The desired world X scale factor.
+   * @param y The desired world Y scale factor.
+   * @param z The desired world Z scale factor.
+   */
   public setWorldScale(x = 1, y = 1, z = 1): void {
     this.worldScale = vec3.fromValues(x, y, z);
   }
 
+  /**
+   * Translates the transform in its local space.
+   * @param x The translation amount on X.
+   * @param y The translation amount on Y.
+   * @param z The translation amount on Z.
+   */
   public translate(x = 0, y = 0, z = 0): void {
     vec3.add(this._position, this._position, vec3.fromValues(x, y, z));
     this._dirty = true;
   }
 
-  /** Rotates in local space by these Euler angles (degrees). */
+  /**
+   * Rotates the transform in local space by the given Euler angles (degrees).
+   * @param xDegrees The rotation amount around X axis in degrees.
+   * @param yDegrees The rotation amount around Y axis in degrees.
+   * @param zDegrees The rotation amount around Z axis in degrees.
+   */
   public rotate(xDegrees = 0, yDegrees = 0, zDegrees = 0): void {
     const rotationToAdd = quat.create();
     quat.fromEuler(rotationToAdd, xDegrees, yDegrees, zDegrees);
@@ -225,11 +337,20 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Scales the transform in its local space.
+   * @param x The scaling factor on X.
+   * @param y The scaling factor on Y.
+   * @param z The scaling factor on Z.
+   */
   public scale(x = 1, y = 1, z = 1): void {
     vec3.multiply(this._scale, this._scale, vec3.fromValues(x, y, z));
     this._dirty = true;
   }
 
+  /**
+   * Recalculates the local and model matrices, and propagates the dirty state to children.
+   */
   public updateMatrices(): void {
     const changed = this._dirty;
     if (changed) {
@@ -253,6 +374,10 @@ export class Transform extends JsonSerializable {
     }
   }
 
+  /**
+   * Changes the parent of this transform.
+   * @param parent The new parent Transform, or null to become root.
+   */
   public setParent(parent: Transform | null): void {
     if (this._parent) {
       const index = this._parent._children.indexOf(this);
@@ -263,6 +388,10 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Gets the right direction vector derived from the model matrix.
+   * @returns The right vector (vec3).
+   */
   public get right(): vec3 {
     const m = this.current;
     return vec3.fromValues(
@@ -271,9 +400,17 @@ export class Transform extends JsonSerializable {
       m[2],
     );
   }
+  /**
+   * Gets the left direction vector derived from the model matrix.
+   * @returns The left vector (vec3).
+   */
   public get left(): vec3 {
     return vec3.negate(vec3.create(), this.right);
   }
+  /**
+   * Gets the up direction vector derived from the model matrix.
+   * @returns The up vector (vec3).
+   */
   public get up(): vec3 {
     const m = this.current;
     return vec3.fromValues(
@@ -282,9 +419,17 @@ export class Transform extends JsonSerializable {
       m[6],
     );
   }
+  /**
+   * Gets the down direction vector derived from the model matrix.
+   * @returns The down vector (vec3).
+   */
   public get down(): vec3 {
     return vec3.negate(vec3.create(), this.up);
   }
+  /**
+   * Gets the forward direction vector derived from the model matrix.
+   * @returns The forward vector (vec3).
+   */
   public get forward(): vec3 {
     const m = this.current;
     return vec3.fromValues(
@@ -293,10 +438,20 @@ export class Transform extends JsonSerializable {
       m[10],
     );
   }
+  /**
+   * Gets the back direction vector derived from the model matrix.
+   * @returns The back vector (vec3).
+   */
   public get back(): vec3 {
     return vec3.negate(vec3.create(), this.forward);
   }
 
+  /**
+   * Calculates the rotation required to look from the current position towards a target point,
+   * respecting a world up vector.
+   * @param target The target position (vec3 or Vector3).
+   * @param worldUp The world up vector (vec3 or Vector3), defaults to [0, 1, 0].
+   */
   public lookAt(target: vec3 | Vector3, worldUp?: vec3 | Vector3): void {
     const targetVec3 = target instanceof Vector3 ? target.vector : target;
     const worldUpVec3 =
@@ -341,6 +496,10 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Converts the transform state to a serializable JSON object.
+   * @returns A JsonSerializedData object containing local position, rotation (degrees), and scale.
+   */
   public override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(),
@@ -360,6 +519,10 @@ export class Transform extends JsonSerializable {
     };
   }
 
+  /**
+   * Populates the transform state from a serialized JSON object.
+   * @param jsonObject The JsonSerializedData object to load from.
+   */
   public override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.setLocalPosition(
@@ -380,6 +543,10 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Applies a rotation defined by a quaternion relative to the current local rotation.
+   * @param q The quaternion representing the rotation to apply.
+   */
   public rotateByQuat(q: quat): void {
     quat.multiply(this._rotation, q, this._rotation);
     quat.normalize(this._rotation, this._rotation);
@@ -387,10 +554,18 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Manually sets the dirty flag to true, forcing matrix recalculation on next access.
+   * @param dirty Whether the transform state has changed.
+   */
   public setDirty(dirty: boolean): void {
     this._dirty = dirty;
   }
 
+  /**
+   * Sets the local rotation directly using a quaternion.
+   * @param newRotation The new rotation quaternion.
+   */
   public setLocalRotationQuat(newRotation: quat): void {
     quat.copy(this._rotation, newRotation);
     quat.normalize(this._rotation, this._rotation);
@@ -398,12 +573,21 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  /**
+   * Converts the internal rotation quaternion to Euler angles (degrees).
+   * Updates the internal _rotationInDegrees state.
+   */
   private updateEulerFromQuat(): void {
     const euler = vec3.create();
     toEuler(euler, this._rotation);
     vec3.scale(this._rotationInDegrees, euler, 180 / Math.PI);
   }
 
+  /**
+   * Converts an external quaternion to Euler angles in degrees.
+   * @param q The input quaternion.
+   * @returns The Euler angles in degrees (vec3).
+   */
   public getEulerFromQuat(q: quat): vec3 {
     const eulerRadians = vec3.create();
     toEuler(eulerRadians, q);

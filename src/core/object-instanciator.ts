@@ -1,6 +1,10 @@
 import { ClassType } from "../enums/class-type.enum";
 import { ClassMetadata } from "../interfaces/class-metadata";
 
+/**
+ * Manages the registration and instantiation of classes based on string identifiers.
+ * This class acts as a centralized dependency injection container for object creation.
+ */
 export class ObjectInstanciator {
   /**
     A map that stores dependency injection functions for instantiating classes.
@@ -16,6 +20,7 @@ export class ObjectInstanciator {
     
    * @param {string} className - The name of the class.
    * @param {Function} func - The constructor or factory function to be called for instantiation.
+   * @param {ClassMetadata} [metadata] - Optional metadata associated with the class.
    * @returns {void}
    */
   public static addDependency(className: string, func: Function, metadata?: ClassMetadata): void {
@@ -41,7 +46,7 @@ export class ObjectInstanciator {
     
    * @param {string} className - The name of the class to instantiate.
    * @param {any[]} [args] - Optional arguments to pass to the constructor/factory function.
-   * @returns {any} - A new instance of the specified class, or null if the class is not found.
+   * @returns {T | undefined} - A new instance of the specified class, or undefined if the class is not found.
    */
   public static instanciateObjectFromJsonData<T>(className: string, args?: any[]): T | undefined {
     if (this.dependecies[className]) {

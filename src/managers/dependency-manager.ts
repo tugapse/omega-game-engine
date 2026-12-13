@@ -46,11 +46,15 @@ import { UnlitShader } from '../shaders/unlit-shader';
 import { ClassType } from '../enums/class-type.enum';
 import { SkyboxMaterial } from '../materials/skybox-material';
 
+/**
+ * @class DependencyManager
+ * @description Manages the registration of all core classes, entities, behaviours, and materials
+ * into the global ObjectInstanciator system for dependency injection.
+ */
 export class DependencyManager {
   /**
     Registers all necessary classes and their instantiation methods with the SceneManager's dependency injection system.
    * @private
-
    * @returns {void}
    */
   public registerDependencies(): void {

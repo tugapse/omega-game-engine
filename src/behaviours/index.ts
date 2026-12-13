@@ -1,3 +1,8 @@
+/**
+ * @fileoverview This file serves as the main export index for various behaviour modules within the omega-engine.
+ * It aggregates and re-exports specific behaviour implementations for rendering, entities, cameras, and environmental effects.
+ * @module index
+ */
 export * from './renderer/renderer-behaviour'
 export * from './renderer/mesh-renderer-behaviour'
 export * from './renderer/instanced-mesh-renderer-behaviour'

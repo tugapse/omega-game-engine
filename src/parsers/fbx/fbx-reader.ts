@@ -1,4 +1,9 @@
 /**
+ * @file fbx-reader.ts
+ * @description Provides utilities to read FBX files, supporting both binary (version 7.x)
+ * and ASCII formats, parsing the structure into a hierarchical node tree.
+ */
+/**
  * A node of a binary FBX file: a name, a list of properties and child nodes.
  *
  * Array properties are typed arrays; 64-bit integers are read as numbers
@@ -10,6 +15,10 @@ export interface FbxNode {
   children: FbxNode[];
 }
 
+/**
+ * Defines the possible types for properties within an FBX node.
+ * @typedef {number | boolean | string | Uint8Array | Int32Array | Float32Array | Float64Array | boolean[]} FbxProp
+ */
 export type FbxProp =
   | number
   | boolean
@@ -20,9 +29,14 @@ export type FbxProp =
   | Float64Array
   | boolean[];
 
+/** The magic signature for a binary FBX file. */
 const MAGIC = 'Kaydara FBX Binary  ';
 
-/** The FBX version of a file (7400 for 7.4), or null when it is not binary FBX. */
+/**
+ * Determines the FBX version from the file buffer.
+ * @param {ArrayBuffer} buffer The buffer containing the FBX file data.
+ * @returns {number | null} The FBX version (e.g., 7400 for 7.4), or null if it's not a binary FBX file.
+ */
 export function fbxVersion(buffer: ArrayBuffer): number | null {
   if (buffer.byteLength < 27) return null;
   const head = new TextDecoder('ascii').decode(new Uint8Array(buffer, 0, MAGIC.length));
@@ -30,7 +44,10 @@ export function fbxVersion(buffer: ArrayBuffer): number | null {
   return new DataView(buffer).getUint32(23, true);
 }
 
-/** Compressed arrays found while reading, inflated in one go afterwards. */
+/**
+ * Represents an array that was compressed (e.g., with zlib) and needs to be inflated later.
+ * @interface PendingArray
+ */
 interface PendingArray {
   props: FbxProp[];
   index: number;
@@ -39,11 +56,20 @@ interface PendingArray {
   bytes: Uint8Array;
 }
 
-/** Whether the bytes are an FBX file, binary or ASCII. */
+/**
+ * Checks if the provided buffer contains an FBX file, either binary or ASCII.
+ * @param {ArrayBuffer} buffer The buffer to check.
+ * @returns {boolean} True if the buffer is recognized as an FBX file.
+ */
 export function isFbx(buffer: ArrayBuffer): boolean {
   return fbxVersion(buffer) !== null || isAsciiFbx(buffer);
 }
 
+/**
+ * Checks if the buffer contains an ASCII FBX file by inspecting the header.
+ * @param {ArrayBuffer} buffer The buffer to inspect.
+ * @returns {boolean} True if the buffer appears to be an ASCII FBX file.
+ */
 function isAsciiFbx(buffer: ArrayBuffer): boolean {
   const head = new TextDecoder('utf-8').decode(new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 1024)));
   return /^\s*;\s*FBX\s/.test(head) || head.includes('FBXHeaderExtension:');
@@ -55,6 +81,10 @@ function isAsciiFbx(buffer: ArrayBuffer): boolean {
  *
  * Binary arrays compressed with zlib are inflated with `DecompressionStream`,
  * which the browser and Node 18+ provide, hence the Promise.
+ *
+ * @param {ArrayBuffer} buffer The buffer containing the FBX file data.
+ * @returns {Promise<{ version: number; nodes: FbxNode[] }>} A promise that resolves with the FBX version and the parsed node tree.
+ * @throws {Error} If the file is not recognized as an FBX file or if the version is unsupported.
  */
 export async function readFbx(buffer: ArrayBuffer): Promise<{ version: number; nodes: FbxNode[] }> {
   if (fbxVersion(buffer) === null && isAsciiFbx(buffer)) return readAsciiFbx(new TextDecoder('utf-8').decode(buffer));
@@ -69,17 +99,31 @@ export async function readFbx(buffer: ArrayBuffer): Promise<{ version: number; n
   return { version, nodes };
 }
 
+/**
+ * Handles the parsing of binary FBX data structure.
+ * @class Reader
+ */
 class Reader {
   private readonly view: DataView;
   private readonly bytes: Uint8Array;
   private readonly text = new TextDecoder('utf-8');
   readonly pending: PendingArray[] = [];
 
+  /**
+   * @param {ArrayBuffer} buffer The raw buffer data.
+   * @param {boolean} wide Whether to use 64-bit (wide) data types.
+   */
   constructor(buffer: ArrayBuffer, private readonly wide: boolean) {
     this.view = new DataView(buffer);
     this.bytes = new Uint8Array(buffer);
   }
 
+  /**
+   * Recursively reads the node structure from a specified range within the buffer.
+   * @param {number} start The starting byte offset for reading nodes.
+   * @param {number} end The ending byte offset (exclusive) for reading nodes.
+   * @returns {FbxNode[]} An array of nodes found in the specified range.
+   */
   readNodes(start: number, end: number): FbxNode[] {
     const nodes: FbxNode[] = [];
     let p = start;
@@ -102,6 +146,12 @@ class Reader {
     return nodes;
   }
 
+  /**
+   * Reads the properties associated with a node.
+   * @param {number} start The starting byte offset for properties.
+   * @param {number} count The number of properties to read.
+   * @returns {FbxProp[]} An array of parsed properties.
+   */
   private readProps(start: number, count: number): FbxProp[] {
     const props: FbxProp[] = [];
     const v = this.view;
@@ -145,13 +195,25 @@ class Reader {
   }
 }
 
+/**
+ * Inflates a pending compressed array using zlib decompression.
+ * @param {PendingArray} item The array item to inflate.
+ * @returns {Promise<void>} A promise that resolves when inflation is complete.
+ */
 async function inflateInto(item: PendingArray): Promise<void> {
   const stream = new Blob([item.bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'));
   const raw = new Uint8Array(await new Response(stream).arrayBuffer());
   item.props[item.index] = decodeArray(item.type, raw, item.length);
 }
 
-/** Copies the bytes into an aligned typed array of the property's type. */
+/**
+ * Copies the bytes into an aligned typed array of the property's type.
+ * @param {string} type The type identifier ('f', 'd', 'l', 'i', 'b').
+ * @param {Uint8Array} data The raw byte data.
+ * @param {number} length The expected number of elements.
+ * @returns {FbxProp} The decoded typed array or boolean array.
+ * @throws {Error} If the type is unknown.
+ */
 function decodeArray(type: string, data: Uint8Array, length: number): FbxProp {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   switch (type) {
@@ -165,25 +227,40 @@ function decodeArray(type: string, data: Uint8Array, length: number): FbxProp {
   throw new Error(`Unknown FBX array type '${type}'.`);
 }
 
-/** The first child called `name`. */
+/**
+ * Finds the first child node matching a given name within a parent node.
+ * @param {FbxNode | undefined} node The parent node.
+ * @param {string} name The name of the child to find.
+ * @returns {FbxNode | undefined} The matching child node, or undefined if not found.
+ */
 export function fbxChild(node: FbxNode | undefined, name: string): FbxNode | undefined {
   return node?.children.find((c) => c.name === name);
 }
 
-/** The first property of child `name` (e.g. a node's `Vertices` array). */
+/**
+ * Retrieves the first property value associated with a specific child node name.
+ * @template T extends FbxProp
+ * @param {FbxNode | undefined} node The parent node.
+ * @param {string} name The name of the child node whose property is sought.
+ * @returns {T | undefined} The first property value of the child, cast to type T, or undefined.
+ */
 export function fbxValue<T extends FbxProp>(node: FbxNode | undefined, name: string): T | undefined {
   return fbxChild(node, name)?.props[0] as T | undefined;
 }
 
 // --- ASCII FBX ------------------------------------------------------------------
 
-/** Arrays read as Int32Array (indices); every other array is Float64Array. */
+/** Regular expression to identify array names that should be read as Int32Array (indices). */
 const INT_ARRAYS = /(Index|Indexes|Indices)$/;
 
 /**
  * Reads an ASCII FBX file (7.x) into the same node tree as the binary reader:
  * `Name: value, value { children }`, arrays as `*N { a: 1,2,3 }`, `;` comments.
  * Embedded files (`Content`) are base64 strings and become bytes.
+ *
+ * @param {string} text The full content of the ASCII FBX file as a string.
+ * @returns {{ version: number; nodes: FbxNode[] }} An object containing the FBX version and the parsed node tree.
+ * @throws {Error} If the FBX version is not supported.
  */
 export function readAsciiFbx(text: string): { version: number; nodes: FbxNode[] } {
   const tokens = new AsciiTokens(text);
@@ -196,24 +273,49 @@ export function readAsciiFbx(text: string): { version: number; nodes: FbxNode[] 
   return { version, nodes };
 }
 
+/**
+ * Represents a token parsed from the ASCII FBX text stream.
+ * @typedef {object} AsciiToken
+ * @property {'key' | 'string' | 'number' | 'word' | 'count' | '{' | '}' | ','} kind The type of the token.
+ * @property {string} value The string value associated with the token.
+ */
 type AsciiToken = { kind: 'key' | 'string' | 'number' | 'word' | 'count' | '{' | '}' | ','; value: string };
 
+/**
+ * A tokenizer responsible for breaking down the raw ASCII FBX text into discrete tokens.
+ * @class AsciiTokens
+ */
 class AsciiTokens {
   private i = 0;
   private peeked: AsciiToken | null = null;
+  /**
+   * @param {string} s The source string to tokenize.
+   */
   constructor(private readonly s: string) {}
 
+  /**
+   * Returns the next token without advancing the internal pointer.
+   * @returns {AsciiToken | null} The next token, or null if the end of the stream is reached.
+   */
   peek(): AsciiToken | null {
     if (!this.peeked) this.peeked = this.read();
     return this.peeked;
   }
 
+  /**
+   * Consumes the current peeked token and returns it.
+   * @returns {AsciiToken | null} The consumed token, or null.
+   */
   next(): AsciiToken | null {
     const t = this.peek();
     this.peeked = null;
     return t;
   }
 
+  /**
+   * Reads the next token from the source string, skipping whitespace and comments.
+   * @returns {AsciiToken | null} The newly read token, or null if the end of the stream is reached.
+   */
   private read(): AsciiToken | null {
     const s = this.s;
     for (;;) {
@@ -247,6 +349,12 @@ class AsciiTokens {
   }
 }
 
+/**
+ * Parses the sequence of tokens into a list of FBX nodes.
+ * @param {AsciiTokens} tokens The token stream.
+ * @param {boolean} nested If true, parsing stops when a closing brace '}' is encountered.
+ * @returns {FbxNode[]} An array of parsed nodes.
+ */
 function parseAsciiNodes(tokens: AsciiTokens, nested: boolean): FbxNode[] {
   const nodes: FbxNode[] = [];
   for (;;) {
@@ -260,6 +368,12 @@ function parseAsciiNodes(tokens: AsciiTokens, nested: boolean): FbxNode[] {
   return nodes;
 }
 
+/**
+ * Parses a single FBX node definition from the token stream.
+ * @param {string} name The name of the node.
+ * @param {AsciiTokens} tokens The token stream.
+ * @returns {FbxNode} The fully constructed node.
+ */
 function parseAsciiNode(name: string, tokens: AsciiTokens): FbxNode {
   const props: FbxProp[] = [];
   let children: FbxNode[] = [];
@@ -289,6 +403,13 @@ function parseAsciiNode(name: string, tokens: AsciiTokens): FbxNode {
   return { name, props, children };
 }
 
+/**
+ * Parses an array definition from the token stream.
+ * @param {string} name The name of the array (used to determine type).
+ * @param {number} count The expected number of elements.
+ * @param {AsciiTokens} tokens The token stream.
+ * @returns {FbxProp} The constructed typed array.
+ */
 function parseAsciiArray(name: string, count: number, tokens: AsciiTokens): FbxProp {
   const out = INT_ARRAYS.test(name) ? new Int32Array(count) : new Float64Array(count);
   if (tokens.peek()?.kind !== '{') return out;
@@ -302,6 +423,11 @@ function parseAsciiArray(name: string, count: number, tokens: AsciiTokens): FbxP
   return out;
 }
 
+/**
+ * Decodes a base64 string into a Uint8Array.
+ * @param {string} base64 The base64 encoded string.
+ * @returns {Uint8Array} The decoded byte array.
+ */
 function decodeBase64(base64: string): Uint8Array {
   const binary = atob(base64.replace(/[^A-Za-z0-9+/=]/g, ''));
   const bytes = new Uint8Array(binary.length);

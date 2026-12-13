@@ -3,7 +3,7 @@ import { MeshData } from "../core/mesh";
 import { ObjFace } from "./interfaces";
 
 /**
-  A class for parsing Wavefront .obj files and converting the data into a WebGL-compatible MeshData format.
+ * A class for parsing Wavefront .obj files and converting the data into a WebGL-compatible MeshData format.
  */
 export class ObjParser {
   /**

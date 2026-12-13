@@ -11,30 +11,42 @@ import { Camera } from './camera';
 import { SceneEntity } from './entity';
 import { Light } from './lights/light';
 /**
-  Represents a scene in the 3D world, acting as a container for entities and managing the main game loop operations like update and draw.
+ * Represents a scene in the 3D world, acting as a container for entities and managing the main game loop operations like update and draw.
  * @augments {SceneEntity}
  */
 export class Scene extends SceneEntity {
   protected override _className = 'Scene';
 
+  /**
+   * Gets the shadow map associated with the scene's render pipeline.
+   * @returns {any} The shadow map object.
+   */
   public get shadowmap() {
     return this._renderPipeline.shadowMap;
   }
+  /**
+   * Gets the render pipeline managing rendering operations for this scene.
+   * @returns {RenderPipeline} The render pipeline instance.
+   */
   public get renderPipeline() {
     return this._renderPipeline;
   }
 
+  /**
+   * The fog settings applied to the scene.
+   * @type {SceneFog}
+   */
   public sceneFog: SceneFog;
 
   protected _renderPipeline: RenderPipeline;
 
   /**
-    A flag indicating whether the scene's update loop is running.
+   * A flag indicating whether the scene's update loop is running.
    * @type {boolean}
    */
   public isRunning: boolean = false;
   /**
-   A flag indicating whether the scene is in edit mode (inside editor).
+   * A flag indicating whether the scene is in edit mode (inside editor).
   * @type {boolean}
   */
   public inEditMode: boolean = false;
@@ -111,6 +123,8 @@ export class Scene extends SceneEntity {
    * Sets a quality preset on the whole scene: the render pipeline's settings,
    * and the terrain part on every behaviour that takes it (terrains, grass,
    * trees: those with `applyTerrainQuality`). Saved with the scene.
+   * @param {RenderQuality} quality - The quality preset to apply.
+   * @returns {TerrainQuality} The resulting terrain quality settings.
    */
   public applyQuality(quality: RenderQuality): TerrainQuality {
     const terrain = this._renderPipeline.settings.applyQuality(quality);
@@ -376,6 +390,8 @@ export class Scene extends SceneEntity {
 /**
  * The textures the renderers' materials use, keyed by URI, as a scene's or
  * prefab's `textureMaps` (loaded before the entities are built).
+ * @param {(RendererBehaviour | undefined)[]} renderers - An array of renderer behaviours.
+ * @returns {{ [key: string]: JsonSerializedData }} A map of texture data serialized for JSON storage.
  */
 export function textureMapsOf(renderers: (RendererBehaviour | undefined)[]): { [key: string]: JsonSerializedData } {
   const textureMaps: { [key: string]: JsonSerializedData } = {};

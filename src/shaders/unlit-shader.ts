@@ -4,7 +4,7 @@ import { Shader } from "./shader";
 import { ShaderSources } from "./shader-sources";
 
 /**
-  Represents a shader specifically designed for rendering objects with an unlit material. It handles uniforms for color, texture, and UV transformations.
+ * Represents a shader specifically designed for rendering objects with an unlit material. It handles uniforms for color, texture, and UV transformations.
  * @augments {Shader}
  */
 export class UnlitShader extends Shader {
@@ -12,8 +12,8 @@ export class UnlitShader extends Shader {
   protected override _className = "UnlitShader"
 
   /**
-    Creates a new instance of UnlitShader.
-
+   * Creates a new instance of UnlitShader.
+   *
    * @override
    * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
    * @param {UnlitMaterial} material - The unlit material associated with this shader.
@@ -24,7 +24,7 @@ export class UnlitShader extends Shader {
   }
 
   /**
-    Creates an instance of UnlitShader.
+   * Creates an instance of UnlitShader.
    * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
    * @param {UnlitMaterial} material - The unlit material.
    */
@@ -33,7 +33,7 @@ export class UnlitShader extends Shader {
   }
 
   /**
-    Loads the unlit material's properties into the shader's uniforms: the
+   * Loads the unlit material's properties into the shader's uniforms: the
    * colour, the UV scale and offset, and the main texture. It runs while the
    * renderer draws, so it sets everything before returning: a texture still
    * loading is drawn white (with the colour) until it is ready.
@@ -70,6 +70,9 @@ export class UnlitShader extends Shader {
   /** The main texture is loading (started once, not every frame). */
   private loading = false;
 
+  /**
+   * Releases resources associated with this shader, specifically unbinding the main texture.
+   */
   override release(): void {
     if(this.material?.mainTex)
       this.material.mainTex.unBind();

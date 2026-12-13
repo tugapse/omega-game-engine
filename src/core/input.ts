@@ -1,4 +1,8 @@
 /**
+ * A module for managing input states (mouse, keyboard, gamepad) for an application.
+ * It provides static interfaces to query the current state of various input devices.
+ */
+/**
   A static class for managing mouse input state.
  * It tracks button presses, cursor position, and movement deltas.
  */
@@ -19,7 +23,7 @@ export class Mouse {
   /**
     The current position of the mouse cursor relative to the viewport.
 
-   * @type {{ x: number, y: number }}
+   * @type {{ x: number; y: number }}
    */
   public static mousePosition: { x: number; y: number } = { x: 0, y: 0 };
   /**
@@ -29,13 +33,13 @@ export class Mouse {
    */
   public static mouseMovement: { x: number; y: number } = { x: 0, y: 0 };
   /**
-    The movement delta of the mouse weel y since the last frame.
+    The movement delta of the mouse wheel y since the last frame.
 
    * @type {number}
    */
   public static wheelX = 0;
   /**
-  The movement delta of the mouse weel x since the last frame.
+  The movement delta of the mouse wheel x since the last frame.
 
  * @type {number}
  */
@@ -126,17 +130,31 @@ export class Keybord {
     return this.keyUp[key.toLowerCase()] === true;
   }
 }
+/**
+ * Manages the state and retrieval of connected gamepads.
+ */
 export class GamepadManager {
   private static _gamepads: (Gamepad | null)[] = [];
 
+  /**
+   * Gets the current array of connected gamepads.
+   * @returns An array containing Gamepad objects or nulls.
+   */
   public static get gamepads(): (Gamepad | null)[] {
     return this._gamepads;
   }
+  /**
+   * Updates the internal list of gamepads by querying the browser's gamepad API.
+   */
   public static update(): void {
     this._gamepads = Array.from(navigator.getGamepads());
   }
 }
 
+/**
+ * Resets input state variables to zero or empty for the start of a new frame.
+ * This function must be called once per frame loop.
+ */
 export function cleanLastFrame() {
   Mouse.mouseMovement.x = 0;
   Mouse.mouseMovement.y = 0;

@@ -23,52 +23,87 @@ import { SceneEntity } from '../entities/entity';
 import { TerrainBehaviour } from './terrain-behaviour';
 import { rockVariants } from './terrain-rock-mesh';
 
+/**
+ * @interface PebbleOptions
+ * @description Configuration options for generating pebble instances on the terrain.
+ */
 export interface PebbleOptions {
+  /** @property {number} seed - The random seed used for generation. */
   seed: number;
-  /** Stones a square metre where the ground suits them fully. */
+  /** @property {number} density - Stones per square metre where the ground suits them fully. */
   density: number;
-  /** The layers (indices) they lie on. */
+  /** @property {number[]} layers - The layers (indices) they lie on. */
   layers: number[];
-  /** Smallest and largest (m across); small ones are the more common. */
+  /** @property {[number, number]} size - Smallest and largest dimensions (m across); small ones are the more common. */
   size: [number, number];
-  /** Steepest ground they lie on (degrees), thinning over the 8° below. */
+  /** @property {number} maxSlope - Steepest ground they lie on (degrees), thinning over the 8° below. */
   maxSlope: number;
-  /** 0 an even spread to 1 clear patches. */
+  /** @property {number} clusters - Controls clustering behavior (0 an even spread to 1 clear patches). */
   clusters: number;
-  /** The water's level (terrain space), or null: none under it. */
+  /** @property {number | null} water - The water's level (terrain space), or null: none under it. */
   water: number | null;
-  /** How much lighter or darker each stone is (0 to 1). */
+  /** @property {number} variation - How much lighter or darker each stone is (0 to 1). */
   variation: number;
-  /** How many rock meshes they are spread over. */
+  /** @property {number} variants - How many rock meshes they are spread over. */
   variants: number;
-  /** Also where the layers say (true), or only where painted (false). */
+  /** @property {boolean} fill - Determines if stones are placed where layers say (true), or only where painted (false). */
   fill: boolean;
 }
 
-/** The terrain's plant channel stones are painted on. */
+/**
+ * @constant {number} STONES_CHANNEL
+ * @description The terrain's plant channel index specifically for stones.
+ */
 export const STONES_CHANNEL = plantChannelIndex('stones');
 
+/**
+ * @constant {PebbleOptions} DEFAULT_PEBBLES
+ * @description Default configuration settings for pebble generation.
+ */
 export const DEFAULT_PEBBLES: PebbleOptions = {
   seed: 1, density: 1.2, layers: [], size: [0.06, 0.3], maxSlope: 40, clusters: 0.5, water: null, variation: 0.5, variants: 3, fill: true,
 };
 
-/** What a tile's stones read from the terrain: what the ground is and its slope. */
+/**
+ * @interface PebbleGround
+ * @description Holds terrain data necessary for pebble placement checks within a tile.
+ */
 export interface PebbleGround {
+  /** @property {TerrainGrid} grid - The terrain grid data structure. */
   grid: TerrainGrid;
-  /** Each layer's weight at a terrain-space point (with the biomes' thinning). */
+  /**
+   * @method cover
+   * @description Calculates the weight of each layer at a specific terrain-space point, considering biome thinning.
+   * @param {number} x - The X coordinate in terrain space.
+   * @param {number} z - The Z coordinate in terrain space.
+   * @param {Float32Array} out - The array to store the resulting layer weights.
+   * @returns {Float32Array} The calculated layer weights.
+   */
   cover(x: number, z: number, out: Float32Array): Float32Array;
 }
 
+/**
+ * @function smoothstep
+ * @description Calculates a smooth interpolation factor between 0 and 1.
+ * @param {number} a - The start value.
+ * @param {number} b - The end value.
+ * @param {number} x - The input value.
+ * @returns {number} The smoothed value.
+ */
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
 };
 
 /**
- * The stones of the tile of `size` m at (tx, tz) (in tiles), one instance
- * list per rock mesh, each in a random order (so the first n spread over the
- * tile). The same tile and numbers always give the same stones, and a lower
- * density only takes some away.
+ * @function pebbleTile
+ * @description Generates the instanced data for pebbles within a specific tile area.
+ * @param {PebbleGround} ground - The ground data context for the tile.
+ * @param {number} tx - The tile X index.
+ * @param {number} tz - The tile Z index.
+ * @param {number} size - The side length of the tile in meters.
+ * @param {Partial<PebbleOptions>} [options={}] - Optional overrides for default pebble options.
+ * @returns {Array<{data: Float32Array; count: number}>} An array where each element contains the instance data and count for one rock variant.
  */
 export function pebbleTile(ground: PebbleGround, tx: number, tz: number, size: number, options: Partial<PebbleOptions> = {}): { data: Float32Array; count: number }[] {
   const o = { ...DEFAULT_PEBBLES, ...options };
@@ -129,17 +164,37 @@ export function pebbleTile(ground: PebbleGround, tx: number, tz: number, size: n
   return out;
 }
 
-/** The layers stones suit by default: the terrain's dirt, gravel and rock ones. */
+/**
+ * @function stonyLayers
+ * @description Determines which terrain layers are suitable for stones based on their ground type.
+ * @param {TerrainBehaviour} terrain - The terrain behaviour instance.
+ * @returns {number[]} An array of layer indices suitable for stones.
+ */
 export function stonyLayers(terrain: TerrainBehaviour): number[] {
   return terrain.material.layers.map((l, i) => (['dirt', 'gravel', 'rock'].includes(l.ground) ? i : -1)).filter((i) => i >= 0);
 }
 
+/**
+ * @interface PebbleTile
+ * @description Represents a single tile's generated pebble data, linking it to its rendering components.
+ */
 interface PebbleTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number }[] }
 
-/** Small stones on the terrain of its entity, near the camera (see the top of the file). */
+/**
+ * @class TerrainPebblesBehaviour
+ * @description Manages the generation, rendering, and updating of small stone pebbles across the terrain surface near the camera.
+ * @extends {EntityBehaviour}
+ */
 export class TerrainPebblesBehaviour extends EntityBehaviour {
   protected override _className = 'TerrainPebblesBehaviour';
 
+  /**
+   * @static
+   * @method instanciate
+   * @description Factory method to create a new instance of TerrainPebblesBehaviour.
+   * @param {WebGL2RenderingContext} gl - The WebGL 2 rendering context.
+   * @returns {TerrainPebblesBehaviour} A new instance of the behaviour.
+   */
   static override instanciate(gl: WebGL2RenderingContext): TerrainPebblesBehaviour {
     return new TerrainPebblesBehaviour(gl);
   }
@@ -152,17 +207,17 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
   clusters = DEFAULT_PEBBLES.clusters;
   water: number | null = null;
   variation = DEFAULT_PEBBLES.variation;
-  /** Also where the layers say (true), or only where painted (false). */
+  /** @property {boolean} autoFill - Whether to fill based on layer data or only painted data. */
   autoFill = DEFAULT_PEBBLES.fill;
-  /** The stones' colour (0 to 1). */
+  /** @property {[number, number, number]} color - The base color of the stones (RGB). */
   color: [number, number, number] = [0.36, 0.34, 0.31];
-  /** Metres from the camera with stones; they thin out towards it. */
+  /** @property {number} radius - The maximum distance from the camera to render pebbles. */
   radius = 35;
-  /** A tile's side (m). */
+  /** @property {number} tile - The side length of a single tile in meters. */
   tile = 16;
-  /** Tiles made a frame. */
+  /** @property {number} perFrame - How many tiles are processed per frame update. */
   perFrame = 1;
-  /** Waits for a stroke to end before making the tiles it changed. */
+  /** @property {boolean} holdDuringStrokes - Whether to hold tile updates during terrain modification strokes. */
   holdDuringStrokes = true;
 
   private readonly tiles = new Map<string, PebbleTile>();
@@ -171,20 +226,38 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
   private looks = '';
   private version = 0;
 
+  /**
+   * @constructor
+   * @param {WebGL2RenderingContext} gl - The WebGL 2 rendering context.
+   */
   constructor(public gl: WebGL2RenderingContext) {
     super();
     this._serializationIgnoreKeys.push('gl', 'tiles', 'meshes', 'material', 'looks', 'version');
   }
 
+  /**
+   * @getter terrain
+   * @description Retrieves the associated TerrainBehaviour instance.
+   * @returns {TerrainBehaviour | undefined} The terrain behaviour, or undefined if not found.
+   */
   get terrain(): TerrainBehaviour | undefined {
     return this.parent?.getBehaviour(TerrainBehaviour) ?? undefined;
   }
 
-  /** Saved with the scene: the numbers and the lists. */
+  /**
+   * @method toJsonObject
+   * @description Serializes the behaviour state into a JSON structure for saving.
+   * @returns {JsonSerializedData} The serialized data object.
+   */
   override toJsonObject(): JsonSerializedData {
     return { ...super.toJsonObject(), ...this.serializeAutomatically(), layers: [...this.layers], size: [...this.size], color: [...this.color] };
   }
 
+  /**
+   * @method fromJson
+   * @description Deserializes the behaviour state from a JSON structure.
+   * @param {JsonSerializedData} jsonObject - The data object to load from.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     const { layers, size, color, ...rest } = jsonObject as { layers?: number[]; size?: number[]; color?: number[] } & JsonSerializedData;
@@ -194,26 +267,41 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     if (Array.isArray(color) && color.length === 3) this.color = [color[0], color[1], color[2]];
   }
 
-  /** Stones drawn now. */
+  /**
+   * @getter drawn
+   * @description Calculates the total number of pebble instances currently being drawn across all tiles.
+   * @returns {number} The total count of drawn instances.
+   */
   get drawn(): number {
     let n = 0;
     for (const t of this.tiles.values()) for (const p of t.parts) n += p.renderer.instancesDrawn;
     return n;
   }
 
-  /** Makes every tile again. */
+  /**
+   * @method rebuild
+   * @description Forces a complete recalculation and regeneration of all pebble tiles.
+   */
   rebuild(): void {
     for (const t of this.tiles.values()) this.drop(t);
     this.tiles.clear();
     this.version++;
   }
 
+  /**
+   * @method update
+   * @description Updates the behaviour, triggering a refresh of the pebble tiles based on camera position.
+   * @param {number} elapsed - The time elapsed since the last update.
+   */
   override update(elapsed: number): void {
     super.update(elapsed);
     this.refresh();
   }
 
-  /** Makes, thins and drops tiles around the camera (call it yourself when the entity is not updated). */
+  /**
+   * @method refresh
+   * @description Determines which tiles should be visible, generates new ones if necessary, and drops old ones outside the view radius.
+   */
   refresh(): void {
     const terrain = this.terrain, scene = this.parent?.scene;
     if (!terrain || !scene) return;
@@ -269,13 +357,20 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     }
   }
 
+  /**
+   * @method destroy
+   * @description Cleans up all associated entities and tiles when the behaviour is destroyed.
+   */
   override destroy(): void {
     for (const t of this.tiles.values()) this.drop(t);
     this.tiles.clear();
     super.destroy();
   }
 
-  /** The meshes and the material, made again only when the colour changed. */
+  /**
+   * @method resolveLooks
+   * @description Rebuilds or updates the material and mesh data if the color or configuration has changed.
+   */
   private resolveLooks(): void {
     const key = this.color.join(',');
     if (key === this.looks && this.material) return;
@@ -288,6 +383,16 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     this.material = m;
   }
 
+  /**
+   * @method make
+   * @description Generates the PebbleTile structure for a specific tile location.
+   * @param {TerrainBehaviour} terrain - The terrain behaviour providing grid access.
+   * @param {number} tx - The tile X index.
+   * @param {number} tz - The tile Z index.
+   * @param {string} key - A unique key identifying the tile's state.
+   * @param {number} density - The density factor to use for generation.
+   * @returns {PebbleTile} The newly created tile structure.
+   */
   private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number): PebbleTile {
     const groups = pebbleTile({ grid: terrain.grid, cover: (x, z, out) => biomeCover(terrain, x, z, out, 'grass') }, tx, tz, this.tile, {
       seed: this.seed, density, layers: this.layers, size: this.size, maxSlope: this.maxSlope, clusters: this.clusters,
@@ -314,6 +419,11 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     return { key, parts };
   }
 
+  /**
+   * @method drop
+   * @description Removes all entities associated with a given PebbleTile from the scene.
+   * @param {PebbleTile} t - The tile to be dropped.
+   */
   private drop(t: PebbleTile): void {
     for (const p of t.parts) {
       this.parent?.scene?.removeEntity(p.entity);

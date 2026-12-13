@@ -28,7 +28,11 @@ export abstract class Resources {
     Resources.resolveUri(uri),
   );
 
-  /** The resource manager of a WebGL context (or of the one used most recently). */
+  /**
+   * The resource manager of a WebGL context (or of the one used most recently).
+   * @param gl Optional WebGL2RenderingContext. If provided, the manager is created for this context. If null or undefined, the most recently used context is used.
+   * @returns The ResourceManager instance associated with the context.
+   */
   static for(gl?: WebGL2RenderingContext | null): ResourceManager {
     const key = gl ?? Resources.currentGl;
     if (gl) Resources.currentGl = gl;
@@ -43,25 +47,36 @@ export abstract class Resources {
   /**
    * Replaces how every manager loads files (`null` restores the default),
    * e.g. to fetch with an Authorization header.
+   * @param loader The new ResourceLoader to use for all managers, or null to revert to default.
    */
   static setLoader(loader: ResourceLoader | null): void {
     Resources.customLoader = loader;
     for (const manager of Resources.managers.values()) manager.setLoader(Resources.loader);
   }
 
-  /** Rewrites URIs before the default loader fetches them (`null` clears it). */
+  /**
+   * Rewrites URIs before the default loader fetches them (`null` clears it).
+   * @param resolver The UriResolver to use for rewriting URIs, or null to disable custom resolution.
+   */
   static setUriResolver(resolver: UriResolver | null): void {
     Resources.uriResolver = resolver;
   }
 
-  /** The URL to load for a URI: a built-in data URL, the resolver's result, or the URI. */
+  /**
+   * The URL to load for a URI: a built-in data URL, the resolver's result, or the URI.
+   * @param uri The original URI string.
+   * @returns A promise that resolves to the final URL string to be loaded.
+   */
   static async resolveUri(uri: string): Promise<string> {
     const builtin = builtinTextureUrl(uri);
     if (builtin) return builtin;
     return Resources.uriResolver ? await Resources.uriResolver(uri) : uri;
   }
 
-  /** Frees everything loaded for a WebGL context (e.g. when its canvas goes away). */
+  /**
+   * Frees everything loaded for a WebGL context (e.g. when its canvas goes away).
+   * @param gl The WebGL2RenderingContext whose resources should be disposed.
+   */
   static releaseContext(gl: WebGL2RenderingContext): void {
     const manager = Resources.managers.get(gl);
     if (!manager) return;
@@ -70,7 +85,10 @@ export abstract class Resources {
     if (Resources.currentGl === gl) Resources.currentGl = null;
   }
 
-  /** Removes a texture from its manager's cache without freeing it. */
+  /**
+   * Removes a texture from its manager's cache without freeing it.
+   * @param texture The Texture object whose cache entry should be removed.
+   */
   static forgetTexture(texture: Texture): void {
     const uri = texture.textureUri;
     if (!uri) return;
@@ -79,25 +97,37 @@ export abstract class Resources {
     }
   }
 
-  /** Frees every resource nobody holds, in every context. Returns how many. */
+  /**
+   * Frees every resource nobody holds, in every context.
+   * @returns The total number of resources freed across all managed contexts.
+   */
   static trim(): number {
     let freed = 0;
     for (const manager of Resources.managers.values()) freed += manager.trim();
     return freed;
   }
 
-  /** What every manager holds (one entry per context; `null` = no context). */
+  /**
+   * What every manager holds (one entry per context; `null` = no context).
+   * @returns An array of ResourceManagerStats objects, one for each active context manager.
+   */
   static stats(): ResourceManagerStats[] {
     return [...Resources.managers.values()].map((m) => m.stats());
   }
 
-  /** Frees everything in every context and forgets all managers. */
+  /**
+   * Frees everything in every context and forgets all managers.
+   */
   static clear(): void {
     for (const manager of Resources.managers.values()) manager.dispose();
     Resources.managers.clear();
     Resources.currentGl = null;
   }
 
+  /**
+   * Retrieves the currently active ResourceLoader, prioritizing the custom loader if set.
+   * @returns The active ResourceLoader instance.
+   */
   private static get loader(): ResourceLoader {
     return Resources.customLoader ?? Resources.defaultLoader;
   }

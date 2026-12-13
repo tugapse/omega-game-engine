@@ -20,17 +20,25 @@ export const JOINT_TEXTURE_UNIT = 7;
 
 /** What a caster looked like when the atlas was last drawn. */
 interface CasterState {
+  /** The model matrix of the caster. */
   matrix: Float32Array;
+  /** Version identifier for the caster's state. */
   version: number;
+  /** The position buffer associated with the caster. */
   buffer: WebGLBuffer | null;
+  /** The bounding sphere of the caster. */
   bounds: Sphere;
+  /** Whether the caster has bounds information. */
   hasBounds: boolean;
+  /** Frame counter when this state was last seen. */
   seen: number;
 }
 
 /** What one atlas view holds. */
 interface CachedView {
+  /** The light source associated with this view. */
   light: Light;
+  /** The light's view matrix. */
   matrix: Float32Array;
 }
 
@@ -46,14 +54,18 @@ export interface ShadowStats {
 
 /** A shadow-caster program and its locations. */
 interface CasterProgram {
+  /** The compiled WebGL program. */
   program: WebGLProgram;
+  /** The location of the position attribute. */
   position: number;
+  /** The uniform location for the model matrix. */
   matrix: WebGLUniformLocation | null;
+  /** The uniform location for the joint texture. */
   jointTexture: WebGLUniformLocation | null;
 }
 
 /**
- * Draws the depth of every planned shadow view into one atlas (4096² by
+ * Draws the depth of every planned shadow view into one atlas (40962 by
  * default) and uploads the views (matrices, rectangles, biases) to ShadowsBlock.
  *
  * Views are cached: a view is redrawn only when its light matrix changed or a
@@ -61,30 +73,45 @@ interface CasterProgram {
  * the casters whose bounds reach into it.
  */
 export class ShadowAtlasPass {
+  /** Name identifier for the pass. */
   readonly name = "ShadowAtlasPass";
   /** Strength of all shadows; shared with the pipeline settings (the editor's sun animates it). */
   public enabled = true;
 
+  /** The render target used to store the shadow depth atlas. */
   private atlas: RenderTarget;
+  /** Program for drawing plain meshes. */
   private plain: CasterProgram;
-  /** The same program with `SKINNED`, for skinned meshes. */
+  /** Program for drawing skinned meshes. */
   private skinned: CasterProgram;
-  /** Instanced meshes: the instance attributes move each copy. */
+  /** Program for drawing instanced meshes. */
   private instanced: CasterProgram;
+  /** Uniform buffer object for shadow data. */
   private ubo: WebGLBuffer;
+  /** Data buffer for the shadow uniforms. */
   private uboData = new Float32Array(SHADOWS_LAYOUT.slots * 4);
   /** PCF taps the lit shader takes per shadow lookup. */
   public filter = ShadowFilter.Softer;
   /** False to redraw every view every frame (no cache). */
   public cacheViews = true;
+  /** Statistics tracking for the pass. */
   public readonly stats: ShadowStats = { views: 0, redrawn: 0, draws: 0 };
 
+  /** Cache storing the state of each shadow view. */
   private cache: (CachedView | null)[] = [];
+  /** Map tracking the state of each scene entity caster. */
   private casters = new Map<SceneEntity, CasterState>();
+  /** Frame counter. */
   private frame = 0;
+  /** Array to hold frustum planes for culling. */
   private readonly planes = new Float32Array(24);
+  /** Default sphere used for bounding checks. */
   private readonly bounds = createSphere();
 
+  /**
+   * Creates an instance of ShadowAtlasPass.
+   * @param gl The WebGL2RenderingContext to use for rendering operations.
+   */
   constructor(private gl: WebGL2RenderingContext) {
     this.atlas = this.createAtlas(SHADOW_ATLAS_SIZE);
 
@@ -98,27 +125,41 @@ export class ShadowAtlasPass {
     gl.bindBuffer(gl.UNIFORM_BUFFER, null);
   }
 
-  /** The atlas depth texture (comparison sampler). */
+  /**
+   * Gets the depth texture of the shadow atlas.
+   * @returns The WebGLTexture representing the atlas depth.
+   */
   get atlasTexture(): WebGLTexture | null {
     return this.atlas.depthTexture;
   }
 
-  /** Side of the atlas in pixels. */
+  /**
+   * Gets the side length of the shadow atlas in pixels.
+   * @returns The atlas size.
+   */
   get atlasSize(): number {
     return this.atlas.width;
   }
 
-  /** Zeroes `stats`; the pipeline calls it at the start of each frame. */
+  /**
+   * Zeroes `stats`; the pipeline calls it at the start of each frame.
+   */
   resetStats(): void {
     this.stats.views = this.stats.redrawn = this.stats.draws = 0;
   }
 
-  /** Forgets every cached view: the next frame redraws them all. */
+  /**
+   * Forgets every cached view: the next frame redraws them all.
+   */
   invalidate(): void {
     this.cache = [];
   }
 
-  /** Renders the plan's views that changed and uploads ShadowsBlock. */
+  /**
+   * Renders the plan's views that changed and uploads ShadowsBlock.
+   * @param plan The shadow plan containing view data.
+   * @param casters An array of scene entities that are potential shadow casters.
+   */
   render(plan: ShadowPlan, casters: SceneEntity[]): void {
     const gl = this.gl;
     const views = this.enabled ? plan.views.slice(0, MAX_SHADOW_VIEWS) : [];
@@ -176,7 +217,9 @@ export class ShadowAtlasPass {
     gl.bindBufferBase(gl.UNIFORM_BUFFER, SHADOWS_BINDING_POINT, this.ubo);
   }
 
-  /** Binds the atlas for the lit shader (texture unit SHADOW_ATLAS_UNIT). */
+  /**
+   * Binds the atlas for the lit shader (texture unit SHADOW_ATLAS_UNIT).
+   */
   bindAtlas(): void {
     this.gl.activeTexture(this.gl.TEXTURE0 + SHADOW_ATLAS_UNIT);
     this.gl.bindTexture(this.gl.TEXTURE_2D, this.atlas.depthTexture);
@@ -187,6 +230,8 @@ export class ShadowAtlasPass {
    * Updates the remembered state of every caster and returns the bounds of
    * what changed this frame (old and new place). `null` in the list means a
    * change with unknown bounds: every view is dirty.
+   * @param casters An array of scene entities to check for state changes.
+   * @returns An array of bounding spheres or null indicating a change.
    */
   private casterChanges(casters: SceneEntity[]): (Sphere | null)[] {
     const changes: (Sphere | null)[] = [];
@@ -217,6 +262,14 @@ export class ShadowAtlasPass {
     return changes;
   }
 
+  /**
+   * Determines if a specific shadow view needs to be redrawn based on cached state and caster movement.
+   * @param index The index of the view in the plan.
+   * @param light The light associated with the view.
+   * @param matrix The view matrix for the view.
+   * @param changes An array of bounding sphere changes from casters.
+   * @returns True if the view is dirty and needs redrawing.
+   */
   private isDirty(index: number, light: Light, matrix: mat4, changes: (Sphere | null)[]): boolean {
     const cached = this.cache[index];
     if (!cached || cached.light !== light || !equal(cached.matrix, matrix)) return true;
@@ -225,6 +278,11 @@ export class ShadowAtlasPass {
     return changes.some((c) => !c || sphereInFrustum(this.planes, c.center, c.radius));
   }
 
+  /**
+   * Creates the depth render target (atlas) for shadow mapping.
+   * @param size The side length of the square atlas.
+   * @returns The configured RenderTarget.
+   */
   private createAtlas(size: number): RenderTarget {
     const gl = this.gl;
     const atlas = new RenderTarget(gl, size, size, { color: null, depth: "texture" });
@@ -238,6 +296,9 @@ export class ShadowAtlasPass {
     return atlas;
   }
 
+  /**
+   * Cleans up all allocated resources for this pass.
+   */
   dispose(): void {
     this.atlas.dispose();
     this.gl.deleteProgram(this.plain.program);
@@ -248,6 +309,11 @@ export class ShadowAtlasPass {
 
   private readonly modelLight = mat4.create();
 
+  /**
+   * Draws the depth map for a single entity from the perspective of a light view.
+   * @param entity The scene entity to render.
+   * @param lightMatrix The combined light view and projection matrix.
+   */
   private drawDepth(entity: SceneEntity, lightMatrix: mat4): void {
     const gl = this.gl;
     const renderer = entity.getBehaviour(RendererBehaviour);
@@ -286,6 +352,12 @@ export class ShadowAtlasPass {
     if (caster === this.skinned) ShadowAtlasPass.disableSkinAttributes(gl, caster.program);
   }
 
+  /**
+   * Creates a CasterProgram by linking the shadow caster vertex and depth-only fragment shaders.
+   * @param gl The WebGL2RenderingContext.
+   * @param defines An array of preprocessor defines to pass to the shaders.
+   * @returns A configured CasterProgram object.
+   */
   private static casterProgram(gl: WebGL2RenderingContext, defines: string[]): CasterProgram {
     const program = ShadowAtlasPass.link(
       gl,
@@ -300,7 +372,11 @@ export class ShadowAtlasPass {
     };
   }
 
-  /** Turns the skin attribute arrays off again, so later programs don't read them. */
+  /**
+   * Turns the skin attribute arrays off again, so later programs don't read them.
+   * @param gl The WebGL2RenderingContext.
+   * @param program The program whose attributes need to be disabled.
+   */
   static disableSkinAttributes(gl: WebGL2RenderingContext, program: WebGLProgram): void {
     for (const name of [ShaderUniformsEnum.A_JOINTS, ShaderUniformsEnum.A_WEIGHTS]) {
       const location = gl.getAttribLocation(program, name);
@@ -308,6 +384,14 @@ export class ShadowAtlasPass {
     }
   }
 
+  /**
+   * Links the vertex and fragment shaders into a complete WebGLProgram.
+   * @param gl The WebGL2RenderingContext.
+   * @param vs The vertex shader source code.
+   * @param fs The fragment shader source code.
+   * @returns The linked WebGLProgram.
+   * @throws Error if compilation or linking fails.
+   */
   private static link(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram {
     const compile = (type: number, src: string) => {
       const s = gl.createShader(type)!;
@@ -325,6 +409,12 @@ export class ShadowAtlasPass {
   }
 }
 
+/**
+ * Compares two arrays of numbers element by element.
+ * @param a The first array-like object.
+ * @param b The second array-like object.
+ * @returns True if all elements are equal, false otherwise.
+ */
 function equal(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
   for (let i = 0; i < 16; i++) if (a[i] !== b[i]) return false;
   return true;

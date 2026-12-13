@@ -1,3 +1,7 @@
+/**
+ * @file terrain-chunk-renderer.ts
+ * @description Implements the rendering logic for a single terrain chunk, managing vertex and index buffer generation based on terrain height data and camera distance for Level of Detail (LOD) selection.
+ */
 // Draws one terrain chunk. Its vertex buffers are written straight from the
 // chunk's heights (no MeshData), again whenever the heights change, and it has
 // one index buffer per level of detail, picked before each frame by the
@@ -13,14 +17,25 @@ import { TerrainChunkData, TerrainGrid } from './terrain-data';
 import { TerrainShader } from './terrain-shader';
 import { chooseLod, chunkIndices, chunkVertexCount, fillChunkVertices, TERRAIN_LODS } from './terrain-mesh';
 
+/**
+ * @class TerrainChunkRenderer
+ * @description Renders a single terrain chunk using mesh rendering behavior. It handles LOD selection, vertex buffer updates based on height changes, and index buffer updates based on hole changes.
+ * @extends MeshRendererBehaviour
+ */
 export class TerrainChunkRenderer extends MeshRendererBehaviour {
   protected override _className = 'TerrainChunkRenderer';
 
-  /** Distances (m) up to which levels 0, 1, 2 are drawn; level 3 beyond. */
+  /**
+   * @property {number[]} lodDistances - Distances (m) up to which levels 0, 1, 2 are drawn; level 3 beyond.
+   */
   public lodDistances: number[] = [128, 256, 512];
-  /** How far the skirt hangs below the border (m). */
+  /**
+   * @property {number} skirtDepth - How far the skirt hangs below the border (m).
+   */
   public skirtDepth = 4;
-  /** The level of detail drawn this frame. */
+  /**
+   * @property {number} lod - The level of detail drawn this frame.
+   */
   public lod = 0;
 
   private positions: Float32Array;
@@ -33,6 +48,12 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
   private version = 0;
   private bounds: [number, number] = [0, 0];
 
+  /**
+   * @constructor
+   * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
+   * @param {TerrainGrid} grid - The terrain grid containing chunk data.
+   * @param {TerrainChunkData} chunk - The specific terrain chunk data to render.
+   */
   constructor(gl: WebGL2RenderingContext, public readonly grid: TerrainGrid, public readonly chunk: TerrainChunkData) {
     super(gl);
     const count = chunkVertexCount(chunk.resolution);
@@ -43,18 +64,31 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     this.mesh.meshData = new MeshData([], [], [], []);
   }
 
+  /**
+   * @returns {boolean} Always returns false as this renderer does not serialize its mesh data.
+   */
   override get serializesMesh(): boolean {
     return false;
   }
 
+  /**
+   * @returns {number} The index count for the currently selected LOD.
+   */
   override get indexCount(): number {
     return this.lodCounts[this.lod] ?? 0;
   }
 
+  /**
+   * @returns {number} The deformation version of the chunk.
+   */
   override get deformationVersion(): number {
     return this.version;
   }
 
+  /**
+   * @method initializeShader
+   * @description Initializes the shader program, sets up necessary buffers (position, normal, UV, and all LOD index buffers), and performs an initial refresh.
+   */
   protected override initializeShader(): void {
     if (!this.shader) return;
     const gl = this._gl;
@@ -75,7 +109,10 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     b.indices = this.lodBuffers[this.lod] ?? null;
   }
 
-  /** Writes the index buffer of every level, leaving the holes out. */
+  /**
+   * @method writeIndices
+   * @description Writes the index buffer for every level of detail, excluding any holes defined in the chunk data.
+   */
   private writeIndices(): void {
     const gl = this._gl;
     for (let l = 0; l < TERRAIN_LODS; l++) {
@@ -87,7 +124,11 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     this.builtHoles = this.chunk.holeVersion;
   }
 
-  /** Rewrites the vertex buffers if the chunk's heights changed since the last time (and the index buffers if its holes did). */
+  /**
+   * @method refresh
+   * @description Rewrites the vertex buffers if the chunk's heights have changed since the last update, or rewrites index buffers if the chunk's holes have changed.
+   * @param {boolean} [force=false] - If true, forces a refresh regardless of version checks.
+   */
   public refresh(force = false): void {
     if (!this.shader) return;
     if (force || this.builtHoles !== this.chunk.holeVersion) {
@@ -110,6 +151,10 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     this.version++;
   }
 
+  /**
+   * @method beforeRender
+   * @description Called before rendering. It refreshes the chunk data, updates shader uniforms (like base Y and terrain matrix), calculates the appropriate LOD based on camera distance, and sets the correct index buffer.
+   */
   override beforeRender(): void {
     this.refresh();
     if (!this.shader || !this.parent) return;
@@ -128,7 +173,12 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     this.shader.buffers.indices = this.lodBuffers[this.lod] ?? null;
   }
 
-  /** Metres from a world point to the nearest point of the chunk's box. */
+  /**
+   * @method distanceTo
+   * @description Calculates the distance in meters from a given world point to the nearest point on the chunk's bounding box.
+   * @param {vec3 | undefined} point - The world point to measure distance from.
+   * @returns {number} The calculated distance.
+   */
   public distanceTo(point: vec3 | undefined): number {
     if (!point || !this.parent) return 0;
     const m = this.parent.transform.modelMatrix;
@@ -143,6 +193,12 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     return Math.hypot(dx, dy, dz);
   }
 
+  /**
+   * @method worldBounds
+   * @description Calculates the world-space bounding sphere for the chunk.
+   * @param {Sphere} out - The sphere object to populate with the bounds.
+   * @returns {boolean} True if the chunk has a parent and bounds could be calculated, false otherwise.
+   */
   override worldBounds(out: Sphere): boolean {
     if (!this.parent) return false;
     const [lo, hi] = this.bounds;
@@ -155,6 +211,10 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     return true;
   }
 
+  /**
+   * @method destroy
+   * @description Cleans up all associated WebGL buffers and resources when the renderer is destroyed.
+   */
   override destroy(): void {
     super.destroy();
     for (const b of this.lodBuffers) if (b) this._gl.deleteBuffer(b);

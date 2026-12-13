@@ -1,3 +1,7 @@
+/**
+ * Defines bitmasks used to specify which buffers (color, depth, stencil)
+ * should be cleared during a rendering operation in WebGL.
+ */
 export enum ClearMask {
     /**
      * Clears the color buffer (the pixels you see on screen).

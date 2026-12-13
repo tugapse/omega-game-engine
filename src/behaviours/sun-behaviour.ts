@@ -11,7 +11,11 @@ import { SkyboxShader } from '../shaders/skybox-shader';
 import { Light } from '../entities/lights/light';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 
-// Helper for smooth (ease-in, ease-out) interpolation
+/**
+ * Helper for smooth (ease-in, ease-out) interpolation.
+ * @param t The interpolation factor, clamped between 0 and 1.
+ * @returns The smoothed value.
+ */
 const smoothstep = (t: number): number => {
   const clamped = Math.max(0, Math.min(1, t));
   return clamped * clamped * (3 - 2 * clamped);
@@ -22,8 +26,13 @@ const smoothstep = (t: number): number => {
  * This behaviour simulates the sun's movement across the sky based on a time-of-day system,
  * allowing for dynamic lighting changes. It also manages an optional moon simulation for night scenes.
  * This component should be attached to an entity that represents the sun, typically a DirectionalLight.
+ * @extends EntityBehaviour
  */
 export class SunBehaviour extends EntityBehaviour {
+  /**
+   * Creates a new instance of SunBehaviour.
+   * @returns {SunBehaviour} A new instance of SunBehaviour.
+   */
   static override instanciate(): SunBehaviour {
     return new SunBehaviour();
   }
@@ -55,6 +64,7 @@ export class SunBehaviour extends EntityBehaviour {
     nightColor: new Color(30 / 255, 40 / 255, 60 / 255, 1.0),
   };
 
+  /** Color palette for the skybox during the day/night cycle. */
   public dayPhaseColors = {
     sunriseSkyColor: new Color(0.43, 0.47, 0.57, 1.0),
     sunriseHorizonColor: new Color(0.34, 0.35, 0.35, 1.0),
@@ -109,6 +119,7 @@ export class SunBehaviour extends EntityBehaviour {
     fadeDuration: new NumberRange(1.2, 0, 2, 0.1),
   };
 
+  /** Settings for cloud appearance and movement. */
   public clouds = {
     /** Toggles the visibility of clouds in the skybox. */
     show: true,
@@ -125,6 +136,7 @@ export class SunBehaviour extends EntityBehaviour {
     repetition: new NumberRange(1, 0, 10, 1),
   };
 
+  /** Settings for starfield appearance. */
   public stars = {
     show: true,
     /** The overall brightness of the stars. */
@@ -137,6 +149,10 @@ export class SunBehaviour extends EntityBehaviour {
     speed: new NumberRange(0.0004, 0, 0.02, 0.0001),
   };
 
+  /**
+   * Initializes the SunBehaviour. Finds necessary scene components like SkyboxRenderer.
+   * @returns {boolean} True if initialization was successful, false otherwise.
+   */
   override initialize(): boolean {
     if (!this.parent?.scene) return false;
     this._serializationIgnoreKeys.push('moonLight');
@@ -152,6 +168,10 @@ export class SunBehaviour extends EntityBehaviour {
     return super.initialize();
   }
 
+  /**
+   * Updates the behaviour every frame. Handles time progression, light positioning, and color updates.
+   * @param elapsed The time elapsed since the last frame in seconds.
+   */
   public override update(elapsed: number): void {
     if (!this.parent?.scene) return;
 
@@ -170,6 +190,11 @@ export class SunBehaviour extends EntityBehaviour {
     this.updateLightColor(light, this.moonLight);
   }
 
+  /**
+   * Creates a new DirectionalLight instance for the moon if it doesn't exist.
+   * @param moonLight The existing or newly created DirectionalLight instance.
+   * @returns {DirectionalLight} The cached or newly created moon light.
+   */
   private creaMoonLight(moonLight: DirectionalLight) {
     moonLight = new DirectionalLight('MoonLight');
     moonLight.tag = 'MoonLight';
@@ -179,6 +204,9 @@ export class SunBehaviour extends EntityBehaviour {
     return moonLight;
   }
 
+  /**
+   * Ensures the moon light exists in the scene and manages its active state based on configuration.
+   */
   updateOrCreateMoonLinght() {
     this.moonLight =
       this.moonLight ||
@@ -234,6 +262,8 @@ export class SunBehaviour extends EntityBehaviour {
    * Calculates and sets the sun's position in the sky.
    * The sun follows a tilted arc path, simulating its daily journey.
    * The height and tilt of the arc can be configured.
+   * @param light The main directional light entity.
+   * @param moonLight The moon directional light entity.
    */
   private updateSunPosition(
     light: DirectionalLight | undefined,
@@ -266,7 +296,7 @@ export class SunBehaviour extends EntityBehaviour {
 
   /**
    * Determines the correct color transition and progress (delta) based on the current time of day.
-   * @returns An object containing the starting color, ending color, and the interpolation factor (delta).
+   * @returns {{fromLightColor: Color, toLightColor: Color, fromSkyColor: Color, toSkyColor: Color, fromHorizonColor: Color, toHorizonColor: Color, delta: number}} An object containing the starting color, ending color, and the interpolation factor (delta).
    */
   private getInterpolationData(): {
     fromLightColor: Color;
@@ -342,6 +372,8 @@ export class SunBehaviour extends EntityBehaviour {
 
   /**
    * Updates the main directional light's color and scene properties based on the time of day.
+   * @param light The main directional light.
+   * @param moonLight The moon directional light.
    */
   private updateLightColor(
     light: DirectionalLight | undefined,
@@ -440,7 +472,7 @@ export class SunBehaviour extends EntityBehaviour {
    * Calculates the appropriate shadow strength based on the time of day.
    * @param time The current time of day (0-24).
    * @param maxDayStrength The maximum shadow strength during the day.
-   * @returns The calculated shadow strength (0-1).
+   * @returns {number} The calculated shadow strength (0-1).
    */
   private _calculateShadowStrength(
     time: number,
@@ -487,7 +519,7 @@ export class SunBehaviour extends EntityBehaviour {
   }
   /**
    * Updates the scene's ambient colors (background and fog) to match the light color.
-   * @param The color to apply to the scene.
+   * @param color The color to apply to the scene.
    */
   private updateSceneColors(color: Color): void {
     const scene = this.parent.scene;
@@ -607,10 +639,18 @@ export class SunBehaviour extends EntityBehaviour {
     }
   }
 
+  /**
+   * Serializes the object into a JSON structure.
+   * @returns {JsonSerializedData} The serialized data.
+   */
   public override toJsonObject(): JsonSerializedData {
     return this.serializeAutomatically();
   }
 
+  /**
+   * Deserializes the object from a JSON structure.
+   * @param jsonObject The JSON data to load from.
+   */
   public override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.deserializeAutomatically(jsonObject);
