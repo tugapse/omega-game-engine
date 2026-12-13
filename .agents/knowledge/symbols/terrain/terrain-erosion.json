@@ -1,0 +1,157 @@
+{
+  "source_path": "/terrain/terrain-erosion.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/terrain-erosion.ts#EROSION",
+      "label": "Constant",
+      "name": "EROSION",
+      "parent": "",
+      "signature": "export const EROSION = { ... }",
+      "description": "Configuration object holding physical parameters for hydraulic erosion simulation, such as inertia, capacity, and gravity. It dictates how water droplets behave when moving across the terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-erosion.ts#KERNEL",
+      "label": "Constant",
+      "name": "KERNEL",
+      "parent": "",
+      "signature": "const KERNEL = (() => { ... })();",
+      "description": "A pre-calculated array of weights defining the spatial influence of the erosion kernel. These weights are normalized to sum to 1 and are based on EROSION.radius.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-erosion.ts#erode",
+      "label": "Function",
+      "name": "erode",
+      "parent": "",
+      "signature": "export function erode(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, drops: number, random: () => number = Math.random): VertexRect | null",
+      "description": "Simulates hydraulic erosion by dropping a specified number of water droplets onto a terrain area defined by a brush. It calculates how water moves downhill, eroding material where it speeds up and depositing it where it slows down, and returns the bounding box of the affected vertices.",
+      "params": {
+        "grid": "The TerrainGrid object representing the terrain data.",
+        "x": "The X coordinate of the brush center.",
+        "z": "The Z coordinate of the brush center.",
+        "brush": "The BrushSettings object defining the brush characteristics.",
+        "drops": "The total number of water droplets to simulate.",
+        "random": "A function that returns a random number between 0 and 1, used for seeding the simulation."
+      },
+      "returns": "A VertexRect object describing the bounds of height changes, or null if no vertices were modified.",
+      "raises": [],
+      "side_effects": "Mutates the TerrainGrid by writing back height changes to vertices marked as dirty.",
+      "calls": [
+        "TerrainGrid.vertexHeight",
+        "brushFalloff",
+        "at",
+        "add",
+        "deposit",
+        "take",
+        "grid.setVertexHeight",
+        "touchAround"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-erosion.ts#at",
+      "label": "Function",
+      "name": "at",
+      "parent": "",
+      "signature": "const at = (px: number, pz: number) => { ... }",
+      "description": "Calculates the terrain height and gradient at a specific continuous point (px, pz) using bilinear interpolation on the local height map. It returns an object containing the interpolated height, the grid coordinates, and the partial coordinates.",
+      "params": {
+        "px": "The continuous X coordinate.",
+        "pz": "The continuous Z coordinate."
+      },
+      "returns": "An object containing ix, iz, fx, fz, h (height), gx (gradient X), and gz (gradient Z), or undefined if interpolation is impossible.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-erosion.ts#get",
+      "label": "Function",
+      "name": "get",
+      "parent": "",
+      "signature": "const get = (i: number, j: number) => { ... }",
+      "description": "Safely retrieves a height value from the local height array (hs) using grid indices (i, j). It returns undefined if the coordinates are out of bounds or if the corresponding cell was not part of the initial terrain copy.",
+      "params": {
+        "i": "The local X index.",
+        "j": "The local Z index."
+      },
+      "returns": "The height value from the local height array, or undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-erosion.ts#add",
+      "label": "Function",
+      "name": "add",
+      "parent": "",
+      "signature": "const add = (i: number, j: number, amount: number) => { ... }",
+      "description": "Modifies the height of a specific vertex in the local height array (hs) by adding a given amount and marks that vertex as dirty in the dirty array. It only operates on vertices within the bounds of the copied terrain data.",
+      "params": {
+        "i": "The local X index.",
+        "j": "The local Z index.",
+        "amount": "The height change to apply."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the local height array (hs) and the dirty flag array.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-erosion.ts#deposit",
+      "label": "Function",
+      "name": "deposit",
+      "parent": "",
+      "signature": "const deposit = (ix: number, iz: number, fx: number, fz: number, amount: number) => { ... }",
+      "description": "Deposits sediment onto the four vertices surrounding a point based on the bilinear interpolation weights (fx, fz). It uses the 'add' function to apply the material to the surrounding grid points.",
+      "params": {
+        "ix": "The integer X coordinate of the point.",
+        "iz": "The integer Z coordinate of the point.",
+        "fx": "The fractional X coordinate.",
+        "fz": "The fractional Z coordinate.",
+        "amount": "The amount of sediment to deposit."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the local height array (hs) and the dirty flag array.",
+      "calls": [
+        "add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-erosion.ts#take",
+      "label": "Function",
+      "name": "take",
+      "parent": "",
+      "signature": "const take = (ix: number, iz: number, amount: number) => { ... }",
+      "description": "Removes material from the vertices surrounding a point according to the fixed weights defined in the KERNEL. It iterates over the kernel weights and calls 'add' with a negative amount.",
+      "params": {
+        "ix": "The integer X coordinate of the point.",
+        "iz": "The integer Z coordinate of the point.",
+        "amount": "The amount of material to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the local height array (hs) and the dirty flag array.",
+      "calls": [
+        "add"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

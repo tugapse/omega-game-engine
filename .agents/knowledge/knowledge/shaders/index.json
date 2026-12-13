@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/shaders/index.ts",
+    "doc_path": "/shaders/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as a barrel export aggregator for all shader definitions within the shaders directory. Its sole responsibility is to re-export public members from specific related shader definition files. It provides a centralized access point for consumers to import various shader implementations, such as unlit, lit, and skybox shaders, without needing to know the specific sub-module paths."
+  },
+  "graph_edges": [
+    {
+      "source": "/shaders/index.ts",
+      "target": "/shaders/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

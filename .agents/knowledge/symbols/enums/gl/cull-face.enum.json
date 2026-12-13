@@ -1,0 +1,23 @@
+{
+  "source_path": "/enums/gl/cull-face.enum.ts",
+  "symbols": [
+    {
+      "id": "enums/gl/cull-face.enum.ts#CullFace",
+      "label": "Enum",
+      "name": "CullFace",
+      "parent": "",
+      "signature": "export enum CullFace",
+      "description": "Enumeration that maps standard WebGL2 rendering context constants to specific face culling modes. It provides named constants for FRONT, BACK, and NONE culling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WebGL2RenderingContext.FRONT",
+        "WebGL2RenderingContext.BACK",
+        "WebGL2RenderingContext.NONE"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

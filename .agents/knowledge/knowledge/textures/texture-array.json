@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "TextureArray",
+    "source_path": "/textures/texture-array.ts",
+    "doc_path": "/textures/texture-array.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a TextureArray class designed to manage a WebGL2 2D texture array, consolidating multiple layers of the same size into a single texture object. It handles the initialization of the texture storage using gl.texStorage3D, setting texture parameters like filtering and wrapping, and provides methods to upload data to specific layers via gl.texSubImage3D. The class ensures proper resource management by offering a destroy method to release WebGL resources."
+  },
+  "graph_edges": [
+    {
+      "source": "/textures/texture-array.ts",
+      "target": "/textures/texture-array.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLTexture"
+    ],
+    "has_side_effects": true
+  }
+}

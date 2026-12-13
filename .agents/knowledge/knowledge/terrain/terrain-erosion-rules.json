@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "terrain-erosion-rules",
+    "source_path": "/terrain/terrain-erosion-rules.ts",
+    "doc_path": "/terrain/terrain-erosion-rules.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the configuration structure for terrain erosion rules, including hydraulic and thermal parameters like drops, strength, and talus angle. It contains core logic functions, such as ruleWeight, which determines erosion influence based on terrain features, and thermalErosion, which simulates earth sliding. The primary class, TerrainErosionBehaviour, encapsulates these rules and applies the erosion process via its apply method, managing undo steps for terrain modification."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/terrain-erosion-rules.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/terrain-erosion-rules.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

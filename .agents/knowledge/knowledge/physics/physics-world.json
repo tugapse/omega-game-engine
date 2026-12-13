@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "PhysicsWorld",
+    "source_path": "/physics/physics-world.ts",
+    "doc_path": "/physics/physics-world.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as the primary controller for the entire physics simulation loop, managing the integration of rigid bodies and colliders using an abstracted backend engine. It handles the simulation step flow, including fixed-time stepping, sub-stepping, and motion interpolation for smooth rendering. It exposes hooks for registering contact and force listeners, allowing external systems to react to physical events within the simulation world."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/physics-world.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/physics/physics-world.ts",
+      "target": "/entities/entity.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/physics/physics-world.ts",
+      "target": "/interfaces/scene-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/physics/physics-world.ts",
+      "target": "/physics/physics-backend.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

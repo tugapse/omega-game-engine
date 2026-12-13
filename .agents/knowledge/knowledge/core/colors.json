@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "Colors",
+    "source_path": "/core/colors.ts",
+    "doc_path": "/core/colors.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as a centralized, static repository for predefined color constants within the application. It exposes numerous static getters that return instantiated Color objects based on fixed RGB/RGBA values. Its primary role is to provide easy, read-only access to standard color definitions without requiring manual instantiation logic elsewhere in the codebase. It relies on the Color class for actual color representation."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/colors.ts",
+      "target": "/core/colors.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "source_path": "/behaviours/renderer/skybox-renderer.ts",
+  "symbols": [
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer",
+      "label": "Class",
+      "name": "SkyboxRenderer",
+      "parent": "",
+      "signature": "export class SkyboxRenderer extends MeshRendererBehaviour",
+      "description": "Service that renders a large cube using a cubemap texture to simulate a skybox environment. It extends MeshRendererBehaviour to handle rendering logic specific to skybox visualization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer.instanciate",
+      "label": "Method",
+      "name": "SkyboxRenderer.instanciate",
+      "parent": "SkyboxRenderer",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): SkyboxRenderer",
+      "description": "Creates a new instance of the SkyboxRenderer by accepting a WebGL2 rendering context.",
+      "params": {
+        "gl": "The WebGL2 rendering context"
+      },
+      "returns": "a new SkyboxRenderer instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer.constructor",
+      "label": "Constructor",
+      "name": "SkyboxRenderer.constructor",
+      "parent": "SkyboxRenderer",
+      "signature": "constructor(gl:WebGL2RenderingContext)",
+      "description": "Initializes the SkyboxRenderer by calling the super constructor and then executing createDefaultSkybox to set up the necessary rendering components.",
+      "params": {
+        "gl": "The WebGL2 rendering context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer.createDefaultSkybox",
+      "label": "Method",
+      "name": "SkyboxRenderer.createDefaultSkybox",
+      "parent": "SkyboxRenderer",
+      "signature": "protected async createDefaultSkybox(): Promise<void>",
+      "description": "Sets up the default skybox configuration by assigning a CubePrimitive to the mesh data, initializing SkyboxMaterial and SkyboxShader, setting the render layer, and asynchronously fetching the white cubemap texture.",
+      "params": {},
+      "returns": "a Promise that resolves when setup is complete",
+      "raises": [],
+      "side_effects": "modifies internal state (mesh, shader, renderLayer, material)",
+      "calls": [
+        "Resources.for(this._gl).getWhiteCubemap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer.initialize",
+      "label": "Method",
+      "name": "SkyboxRenderer.initialize",
+      "parent": "SkyboxRenderer",
+      "signature": "override initialize(): boolean",
+      "description": "Initializes the skybox renderer by setting the local position to (0, 0, 0) and local scale to (1000, 1000, 1000) on the transform, provided the transform exists, before calling the super initialization.",
+      "params": {},
+      "returns": "true if initialization is successful, otherwise false",
+      "raises": [],
+      "side_effects": "mutates the transform's local position and scale",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer.material",
+      "label": "Property",
+      "name": "SkyboxRenderer.material",
+      "parent": "SkyboxRenderer",
+      "signature": "public get material():SkyboxMaterial",
+      "description": "Returns the SkyboxMaterial instance associated with the shader, cast as a SkyboxMaterial.",
+      "params": {},
+      "returns": "the SkyboxMaterial instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer.setGlSettings",
+      "label": "Method",
+      "name": "SkyboxRenderer.setGlSettings",
+      "parent": "SkyboxRenderer",
+      "signature": "protected override setGlSettings(): void",
+      "description": "Configures specific WebGL settings for skybox rendering by setting the cull face to the front and the depth function to LEQUAL.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WebGL rendering context state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer.setCameraMatrices",
+      "label": "Method",
+      "name": "SkyboxRenderer.setCameraMatrices",
+      "parent": "SkyboxRenderer",
+      "signature": "override setCameraMatrices(): void",
+      "description": "Calculates the Model-View-Projection (MVP) matrix for the skybox. It clones the camera's view matrix and explicitly zeroes out its translation components (indices 12, 13, 14) before multiplying it with the projection and model matrices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the shader's uniform matrix",
+      "calls": [
+        "mat4.clone",
+        "mat4.multiply",
+        "this.transform.updateMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer.draw",
+      "label": "Method",
+      "name": "SkyboxRenderer.draw",
+      "parent": "SkyboxRenderer",
+      "signature": "override draw(): void",
+      "description": "Executes the drawing sequence for the skybox. It first sets GL settings and camera matrices, then calls setShaderVariables, executes the super draw method, and finally releases the shader resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WebGL rendering context state and releases shader resources",
+      "calls": [
+        "this.setGlSettings",
+        "this.setCameraMatrices",
+        "this.setShaderVariables",
+        "super.draw",
+        "this.shader?.release"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/skybox-renderer.ts#SkyboxRenderer.setShaderVariables",
+      "label": "Method",
+      "name": "SkyboxRenderer.setShaderVariables",
+      "parent": "SkyboxRenderer",
+      "signature": "override setShaderVariables(): void",
+      "description": "Sets all necessary shader variables for rendering the skybox. This involves calling setGlSettings and setCameraMatrices before executing the super setShaderVariables method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.setGlSettings",
+        "this.setCameraMatrices",
+        "super.setShaderVariables"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/model/index.ts",
+    "doc_path": "/model/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as the central aggregation point for the model subsystem, consolidating exports from related components. It specifically re-exports all symbols found in the model data definitions and the model instantiation logic. Its role is purely structural, providing a unified public interface for consuming model-related definitions and functionality across the application."
+  },
+  "graph_edges": [
+    {
+      "source": "/model/index.ts",
+      "target": "/core/model/model-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/index.ts",
+      "target": "/model/index.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

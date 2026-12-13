@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SpotLight",
+    "source_path": "/entities/lights/spot-light.ts",
+    "doc_path": "/entities/lights/spot-light.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the SpotLight class, which inherits from Light to model a cone-shaped light source. It manages specific properties like cone angles and attenuation, and defines a fixed range of 25 units. It handles serialization via toJsonObject and deserialization via fromJson, ensuring proper entity type identification as LIGHT_SPOT."
+  },
+  "graph_edges": [
+    {
+      "source": "/entities/lights/spot-light.ts",
+      "target": "/entities/lights/spot-light.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

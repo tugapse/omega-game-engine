@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "CubePrimitive",
+    "source_path": "/primitives/cube-primitive.ts",
+    "doc_path": "/primitives/cube-primitive.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the CubePrimitive class, which extends MeshData to construct a standard cube geometry procedurally. It calculates vertices, normals, and UV coordinates for six faces, ensuring correct indexing for rendering. The class uses a constructor that accepts a size parameter, defaulting to 2.0, and includes a static factory method for easy instantiation."
+  },
+  "graph_edges": [
+    {
+      "source": "/primitives/cube-primitive.ts",
+      "target": "/core/mesh.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

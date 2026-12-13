@@ -1,0 +1,112 @@
+{
+  "source_path": "/entities/lights/light-attenuation.ts",
+  "symbols": [
+    {
+      "id": "entities/lights/light-attenuation.ts#LightAttenuation",
+      "label": "Class",
+      "name": "LightAttenuation",
+      "parent": "",
+      "signature": "export class LightAttenuation extends JsonSerializable {",
+      "description": "Class that encapsulates the parameters controlling how light intensity decreases as distance increases. It initializes with default attenuation values and provides methods for serialization and deserialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/light-attenuation.ts#LightAttenuation.constructor",
+      "label": "Constructor",
+      "name": "LightAttenuation.constructor",
+      "parent": "LightAttenuation",
+      "signature": "constructor() {",
+      "description": "Constructs a new LightAttenuation instance, setting its type identifier to 'LightAttenuation' via the base class.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "JsonSerializable.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/light-attenuation.ts#LightAttenuation.constant",
+      "label": "Property",
+      "name": "LightAttenuation.constant",
+      "parent": "LightAttenuation",
+      "signature": "public constant: number = 0.2;",
+      "description": "The constant component of attenuation, which dictates a fixed rate of light intensity decrease.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/light-attenuation.ts#LightAttenuation.linear",
+      "label": "Property",
+      "name": "LightAttenuation.linear",
+      "parent": "LightAttenuation",
+      "signature": "public linear: number = 0.01;",
+      "description": "The linear component of attenuation, which controls the rate of decrease proportional to distance. A value of 0.0 implies a strict physical inverse square law falloff.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/light-attenuation.ts#LightAttenuation.quadratic",
+      "label": "Property",
+      "name": "LightAttenuation.quadratic",
+      "parent": "LightAttenuation",
+      "signature": "public quadratic: number = 0.001;",
+      "description": "The quadratic component of attenuation, which controls the rate of decrease proportional to the square of the distance. A value of 1.0 implies a strict physical inverse square law falloff.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/light-attenuation.ts#LightAttenuation.toJsonObject",
+      "label": "Method",
+      "name": "LightAttenuation.toJsonObject",
+      "parent": "LightAttenuation",
+      "signature": "public override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the current state of the LightAttenuation instance into a JsonSerializedData object by invoking the base class's automatic serialization method.",
+      "params": {},
+      "returns": "a JsonSerializedData object containing the instance's state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LightAttenuation.serializeAutomatically"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/light-attenuation.ts#LightAttenuation.fromJson",
+      "label": "Method",
+      "name": "LightAttenuation.fromJson",
+      "parent": "LightAttenuation",
+      "signature": "public override fromJson(jsonObject: JsonSerializedData): void {",
+      "description": "Deserializes the instance from a provided JsonSerializedData object. It first handles base class deserialization and then populates the instance's specific properties using automatic deserialization.",
+      "params": {
+        "jsonObject": "The data object containing serialized state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "JsonSerializable.fromJson",
+        "LightAttenuation.deserializeAutomatically"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

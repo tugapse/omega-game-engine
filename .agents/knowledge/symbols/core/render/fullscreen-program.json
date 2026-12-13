@@ -1,0 +1,141 @@
+{
+  "source_path": "/core/render/fullscreen-program.ts",
+  "symbols": [
+    {
+      "id": "src/core/render/fullscreen-program.ts#FullscreenProgram",
+      "label": "Class",
+      "name": "FullscreenProgram",
+      "parent": "",
+      "signature": "export class FullscreenProgram {",
+      "description": "Service that manages a WebGL program for rendering a full-screen triangle, typically used for post-processing effects like copies or tone mapping. It requires a WebGL2RenderingContext and a fragment shader URI to initialize.",
+      "params": {},
+      "returns": "",
+      "raises": [
+        "Error if required vertex or fragment shader source is missing from EMBEDDED_SHADERS"
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/fullscreen-program.ts#FullscreenProgram.constructor",
+      "label": "Constructor",
+      "name": "FullscreenProgram.constructor",
+      "parent": "FullscreenProgram",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext, fragUri: string)",
+      "description": "Constructs a new FullscreenProgram by retrieving and compiling shaders. It throws an error if the necessary shader sources are not embedded. It initializes a VAO required for WebGL2 drawing.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations",
+        "fragUri": "The URI pointing to the fragment shader source"
+      },
+      "returns": "",
+      "raises": [
+        "Error if shader sources are missing"
+      ],
+      "side_effects": "Creates a WebGLProgram and a WebGLVertexArrayObject (vao) on the GL context",
+      "calls": [
+        "FullscreenProgram.link"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/fullscreen-program.ts#FullscreenProgram.use",
+      "label": "Method",
+      "name": "FullscreenProgram.use",
+      "parent": "FullscreenProgram",
+      "signature": "use(): void",
+      "description": "Activates the underlying WebGL program, making it the current program used by the rendering context for subsequent draw calls.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the active program state in the WebGL context",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/fullscreen-program.ts#FullscreenProgram.uniform",
+      "label": "Method",
+      "name": "FullscreenProgram.uniform",
+      "parent": "FullscreenProgram",
+      "signature": "uniform(name: string): WebGLUniformLocation | null",
+      "description": "Retrieves or caches the location of a specific uniform variable within the linked WebGL program. Subsequent calls with the same name return the cached location.",
+      "params": {
+        "name": "The name of the uniform to look up"
+      },
+      "returns": "The WebGLUniformLocation object, or null if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/fullscreen-program.ts#FullscreenProgram.bindTexture",
+      "label": "Method",
+      "name": "FullscreenProgram.bindTexture",
+      "parent": "FullscreenProgram",
+      "signature": "bindTexture(name: string, texture: WebGLTexture | null, unit: number): void",
+      "description": "Binds a specified texture to a given texture unit and configures the corresponding sampler uniform in the shader to reference that unit. It first activates the correct texture unit.",
+      "params": {
+        "name": "The name of the sampler uniform in the shader",
+        "texture": "The WebGLTexture object to bind, or null if no texture is used",
+        "unit": "The texture unit index (e.g., 0, 1)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the state of the WebGL context by binding textures and setting uniforms",
+      "calls": [
+        "FullscreenProgram.uniform"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/fullscreen-program.ts#FullscreenProgram.draw",
+      "label": "Method",
+      "name": "FullscreenProgram.draw",
+      "parent": "FullscreenProgram",
+      "signature": "draw(): void",
+      "description": "Renders the full-screen triangle using the stored VAO. It binds the VAO, executes a drawArrays call for 3 triangles, and then unbinds the VAO.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Performs a draw call on the WebGL context, modifying the rendered frame",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/fullscreen-program.ts#FullscreenProgram.dispose",
+      "label": "Method",
+      "name": "FullscreenProgram.dispose",
+      "parent": "FullscreenProgram",
+      "signature": "dispose(): void",
+      "description": "Releases all WebGL resources associated with this program, specifically the program object and the vertex array object, to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes the WebGLProgram and WebGLVertexArrayObject from the GL context",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/fullscreen-program.ts#FullscreenProgram.link",
+      "label": "Method",
+      "name": "FullscreenProgram.link",
+      "parent": "FullscreenProgram",
+      "signature": "private static link(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram",
+      "description": "Compiles and links the provided vertex and fragment shader sources into a single WebGLProgram. It handles compilation errors for both shaders and linking errors for the program.",
+      "params": {
+        "gl": "The WebGL2RenderingContext",
+        "vs": "The source code for the vertex shader",
+        "fs": "The source code for the fragment shader"
+      },
+      "returns": "The linked WebGLProgram object",
+      "raises": [
+        "Error if shader compilation fails",
+        "Error if program linking fails"
+      ],
+      "side_effects": "Creates, compiles, and links GL shaders and programs on the context",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

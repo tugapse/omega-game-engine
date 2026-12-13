@@ -1,0 +1,75 @@
+{
+  "source_path": "/audio/index.ts",
+  "symbols": [
+    {
+      "id": "/audio/index.ts#",
+      "label": "Variable",
+      "name": "export * from './audio-cache';",
+      "parent": "",
+      "signature": "export * from './audio-cache';",
+      "description": "Re-exports all symbols defined in the './audio-cache' module, making them available at the current module level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/index.ts#",
+      "label": "Variable",
+      "name": "export * from './audio-engine';",
+      "parent": "",
+      "signature": "export * from './audio-engine';",
+      "description": "Re-exports all symbols defined in the './audio-engine' module, making them available at the current module level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/index.ts#",
+      "label": "Variable",
+      "name": "export * from './sequencer-clock';",
+      "parent": "",
+      "signature": "export * from './sequencer-clock';",
+      "description": "Re-exports all symbols defined in the './sequencer-clock' module, making them available at the current module level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/index.ts#",
+      "label": "Variable",
+      "name": "export * from './voice-factory';",
+      "parent": "",
+      "signature": "export * from './voice-factory';",
+      "description": "Re-exports all symbols defined in the './voice-factory' module, making them available at the current module level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/index.ts#",
+      "label": "Variable",
+      "name": "export * from './audio-diagnostics';",
+      "parent": "",
+      "signature": "export * from './audio-diagnostics';",
+      "description": "Re-exports all symbols defined in the './audio-diagnostics' module, making them available at the current module level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

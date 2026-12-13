@@ -1,0 +1,33 @@
+{
+  "source_path": "/core/render/pass/index.ts",
+  "symbols": [
+    {
+      "id": "/core/render/pass/index.ts#shadow-atlas-pass",
+      "label": "Module",
+      "name": "shadow-atlas-pass",
+      "parent": "",
+      "signature": "export * from './shadow-atlas-pass';",
+      "description": "Exports all symbols from the './shadow-atlas-pass' module, making its contents available in the current scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/pass/index.ts#geometry",
+      "label": "Module",
+      "name": "geometry",
+      "parent": "",
+      "signature": "export * from './geometry';",
+      "description": "Exports all symbols from the './geometry' module, making its contents available in the current scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

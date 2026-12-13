@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "LitMaterial",
+    "source_path": "/materials/lit-material.ts",
+    "doc_path": "/materials/lit-material.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the LitMaterial class, which extends UnlitMaterial to handle lighting interactions, including specular highlights and normal mapping. It manages material state serialization and deserialization, allowing persistence of properties like roughness and specular strength. Key logic involves asynchronously loading textures via the Resources system during deserialization and explicitly cleaning up texture resources upon destruction."
+  },
+  "graph_edges": [
+    {
+      "source": "/materials/lit-material.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/lit-material.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/lit-material.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/lit-material.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SkyboxShader",
+    "source_path": "/shaders/skybox-shader.ts",
+    "doc_path": "/shaders/skybox-shader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the SkyboxShader class, which specializes a base Shader to handle cubemap-based skybox rendering. It manages atmospheric parameters such as sun, moon, clouds, and stars, loading necessary textures and setting numerous uniforms via its loadDataIntoShader method. It relies on a CubemapMaterial to provide the primary texture and configuration data for the rendering pipeline."
+  },
+  "graph_edges": [
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/shaders/skybox-shader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "source_path": "/materials/unlit-material.ts",
+  "symbols": [
+    {
+      "id": "/materials/unlit-material.ts#UnlitMaterial",
+      "label": "Class",
+      "name": "UnlitMaterial",
+      "parent": "",
+      "signature": "export class UnlitMaterial extends ColorMaterial {",
+      "description": "Represents a simple, unlit material that utilizes a color and a main texture. It extends ColorMaterial and manages texture mapping parameters like UV scale and offset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/unlit-material.ts#UnlitMaterial.uvScale",
+      "label": "Property",
+      "name": "UnlitMaterial.uvScale",
+      "parent": "UnlitMaterial",
+      "signature": "public uvScale: Vector2 = new Vector2(1, 1);",
+      "description": "Stores the UV scaling factor applied to the main texture. It is initialized to (1, 1).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/unlit-material.ts#UnlitMaterial.uvOffset",
+      "label": "Property",
+      "name": "UnlitMaterial.uvOffset",
+      "parent": "UnlitMaterial",
+      "signature": "public uvOffset: Vector2 = new Vector2(0,0);",
+      "description": "Stores the UV offset applied to the main texture. It is initialized to (0, 0).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/unlit-material.ts#UnlitMaterial.mainTex",
+      "label": "Property",
+      "name": "UnlitMaterial.mainTex",
+      "parent": "UnlitMaterial",
+      "signature": "public mainTex!: Texture;",
+      "description": "Holds the main texture object associated with the material. It is expected to be set during deserialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/unlit-material.ts#UnlitMaterial.toJsonObject",
+      "label": "Method",
+      "name": "UnlitMaterial.toJsonObject",
+      "parent": "UnlitMaterial",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the material's current state into a JSON object. It includes the base material data from its parent, along with the main texture's serialization, UV scale, and UV offset.",
+      "params": {},
+      "returns": "the JsonSerializedData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ColorMaterial.toJsonObject",
+        "Texture.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/unlit-material.ts#UnlitMaterial.fromJson",
+      "label": "Method",
+      "name": "UnlitMaterial.fromJson",
+      "parent": "UnlitMaterial",
+      "signature": "override async fromJson(jsonObject: JsonSerializedData): Promise<void>",
+      "description": "Deserializes the material's state from a provided JSON object. It first calls the parent's deserialization, then asynchronously loads the main texture if a URL is present, and finally updates the UV scale and offset from the object.",
+      "params": {
+        "jsonObject": "The JSON object containing the material's state to deserialize from"
+      },
+      "returns": "a Promise that resolves to void",
+      "raises": [],
+      "side_effects": "asynchronously loads texture via Resources.for().getTexture",
+      "calls": [
+        "ColorMaterial.fromJson",
+        "Resources.for().getTexture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/unlit-material.ts#UnlitMaterial.instanciate",
+      "label": "Method",
+      "name": "UnlitMaterial.instanciate",
+      "parent": "UnlitMaterial",
+      "signature": "static override instanciate(): UnlitMaterial",
+      "description": "Creates and returns a new instance of the UnlitMaterial class.",
+      "params": {},
+      "returns": "a new UnlitMaterial instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/unlit-material.ts#UnlitMaterial.destroy",
+      "label": "Method",
+      "name": "UnlitMaterial.destroy",
+      "parent": "UnlitMaterial",
+      "signature": "public destroy(): void",
+      "description": "Releases the resources held by the material, specifically destroying the main texture if it has been assigned.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls mainTex.destroy() if mainTex is present",
+      "calls": [
+        "Texture.destroy"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "source_path": "/core/color.ts",
+  "symbols": [
+    {
+      "id": "/src/core/color.ts#Color",
+      "label": "Class",
+      "name": "Color",
+      "parent": "",
+      "signature": "export class Color extends JsonSerializable {",
+      "description": "Service that encapsulates RGBA color values using a gl-matrix vec4. It provides methods for serialization, deserialization, and color manipulation like linear interpolation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.className",
+      "label": "Property",
+      "name": "Color.className",
+      "parent": "Color",
+      "signature": "public static get className(): string { return \"Color\"; }",
+      "description": "Static property that returns the string name of the Color class.",
+      "params": {},
+      "returns": "the string \"Color\"",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.createFromJsonData",
+      "label": "Method",
+      "name": "Color.createFromJsonData",
+      "parent": "Color",
+      "signature": "public static createFromJsonData(jsonData: JsonSerializedData): Color",
+      "description": "Constructs and returns a new Color instance by deserializing data from a provided JSON object. It initializes a new Color instance and then calls its fromJson method.",
+      "params": {
+        "jsonData": "The JSON object containing serialized color data."
+      },
+      "returns": "A new Color instance populated with the data from jsonData",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.vector",
+      "label": "Property",
+      "name": "Color.vector",
+      "parent": "Color",
+      "signature": "private vector: vec4;",
+      "description": "Internal storage for the color components (R, G, B, A) using a gl-matrix vec4.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.r",
+      "label": "Property",
+      "name": "Color.r",
+      "parent": "Color",
+      "signature": "public get r(): number { return this.vector[0]; }",
+      "description": "Gets the red component (R) of the color stored in the internal vector.",
+      "params": {},
+      "returns": "The red component value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.set r",
+      "label": "Property",
+      "name": "Color.set r",
+      "parent": "Color",
+      "signature": "public set r(value: number) { this.vector[0] = value; }",
+      "description": "Sets the red component (R) of the color by modifying the first element of the internal vector.",
+      "params": {
+        "value": "The new red value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.g",
+      "label": "Property",
+      "name": "Color.g",
+      "parent": "Color",
+      "signature": "public get g(): number { return this.vector[1]; }",
+      "description": "Gets the green component (G) of the color stored in the internal vector.",
+      "params": {},
+      "returns": "The green component value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.set g",
+      "label": "Property",
+      "name": "Color.set g",
+      "parent": "Color",
+      "signature": "public set g(value: number) { this.vector[1] = value; }",
+      "description": "Sets the green component (G) of the color by modifying the second element of the internal vector.",
+      "params": {
+        "value": "The new green value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.b",
+      "label": "Property",
+      "name": "Color.b",
+      "parent": "Color",
+      "signature": "public get b(): number { return this.vector[2]; }",
+      "description": "Gets the blue component (B) of the color stored in the internal vector.",
+      "params": {},
+      "returns": "The blue component value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.set b",
+      "label": "Property",
+      "name": "Color.set b",
+      "parent": "Color",
+      "signature": "public set b(value: number) { this.vector[2] = value; }",
+      "description": "Sets the blue component (B) of the color by modifying the third element of the internal vector.",
+      "params": {
+        "value": "The new blue value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.a",
+      "label": "Property",
+      "name": "Color.a",
+      "parent": "Color",
+      "signature": "public get a(): number { return this.vector[3]; }",
+      "description": "Gets the alpha component (A) of the color stored in the internal vector.",
+      "params": {},
+      "returns": "The alpha component value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.set a",
+      "label": "Property",
+      "name": "Color.set a",
+      "parent": "Color",
+      "signature": "public set a(value: number) { this.vector[3] = value; }",
+      "description": "Sets the alpha component (A) of the color by modifying the fourth element of the internal vector.",
+      "params": {
+        "value": "The new alpha value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color",
+      "label": "Constructor",
+      "name": "Color",
+      "parent": "Color",
+      "signature": "constructor(r: number = 1, g: number = 1, b: number = 1, a: number = 1)",
+      "description": "Initializes a new Color instance, setting the RGBA values. It uses the provided arguments or defaults to (1, 1, 1, 1) if none are supplied.",
+      "params": {
+        "r": "The red component, defaults to 1",
+        "g": "The green component, defaults to 1",
+        "b": "The blue component, defaults to 1",
+        "a": "The alpha component, defaults to 1"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initializes the internal vector using vec4.fromValues",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.toJsonObject",
+      "label": "Method",
+      "name": "Color.toJsonObject",
+      "parent": "Color",
+      "signature": "public override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the current color state into a JsonSerializedData object. It merges the base serialization with the specific R, G, B, and A components of the color.",
+      "params": {},
+      "returns": "The JsonSerializedData object representing the color",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "JsonSerializable.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.fromJson",
+      "label": "Method",
+      "name": "Color.fromJson",
+      "parent": "Color",
+      "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Updates the color's internal state by reading R, G, B, and A values from a provided JsonSerializedData object. This method is typically called after instantiation via createFromJsonData.",
+      "params": {
+        "jsonObject": "The JsonSerializedData object containing the color components"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.toVec3",
+      "label": "Method",
+      "name": "Color.toVec3",
+      "parent": "Color",
+      "signature": "public toVec3(): vec3",
+      "description": "Converts the color instance into a three-component vec3 format by extracting the Red, Green, and Blue values from the internal vector.",
+      "params": {},
+      "returns": "A new vec3 containing the RGB components",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.toVec4",
+      "label": "Method",
+      "name": "Color.toVec4",
+      "parent": "Color",
+      "signature": "public toVec4(): vec4",
+      "description": "Returns the internal gl-matrix vec4 that holds the complete RGBA color representation.",
+      "params": {},
+      "returns": "The internal vec4 containing the RGBA components",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.clone",
+      "label": "Method",
+      "name": "Color.clone",
+      "parent": "Color",
+      "signature": "public clone(): Color",
+      "description": "Creates and returns a new Color instance that is an exact copy of the current instance's RGBA values.",
+      "params": {},
+      "returns": "A new Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.set",
+      "label": "Method",
+      "name": "Color.set",
+      "parent": "Color",
+      "signature": "public set(r: number = 1, g: number = 1, b: number = 1, a: number = 1): void",
+      "description": "Sets the RGBA values of the color instance. If arguments are omitted, it defaults to setting all components to 1.",
+      "params": {
+        "r": "The red component, defaults to 1",
+        "g": "The green component, defaults to 1",
+        "b": "The blue component, defaults to 1",
+        "a": "The alpha component, defaults to 1"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/color.ts#Color.lerp",
+      "label": "Method",
+      "name": "Color.lerp",
+      "parent": "Color",
+      "signature": "public static lerp(a: Color, b: Color, t: number): Color",
+      "description": "Calculates and returns a new Color instance that is the linear interpolation between two input colors (a and b) based on the factor t. It uses vec4.lerp on the internal vectors.",
+      "params": {
+        "a": "The starting Color instance",
+        "b": "The ending Color instance",
+        "t": "The interpolation factor, typically between 0 and 1"
+      },
+      "returns": "A new Color instance representing the interpolated color",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec4.lerp"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

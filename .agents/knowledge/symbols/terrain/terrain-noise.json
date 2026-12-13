@@ -1,0 +1,258 @@
+{
+  "source_path": "/terrain/terrain-noise.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/terrain-noise.ts#seededRandom",
+      "label": "Function",
+      "name": "seededRandom",
+      "parent": "",
+      "signature": "export function seededRandom(seed: number): () => number",
+      "description": "Initializes a deterministic random number generator based on an input seed using the mulberry32 algorithm. This function returns a closure that produces pseudo-random floating-point numbers between 0 and 1.",
+      "params": {
+        "seed": "The starting integer seed for the random number generator"
+      },
+      "returns": "A function that returns a pseudo-random number (0 to 1)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#Noise2D",
+      "label": "Class",
+      "name": "Noise2D",
+      "parent": "",
+      "signature": "export class Noise2D {",
+      "description": "Implements 2D gradient noise, similar to Perlin noise, producing values roughly between -1 and 1. It initializes its permutation and gradient tables using a provided seed to ensure deterministic output.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#Noise2D.get",
+      "label": "Method",
+      "name": "Noise2D.get",
+      "parent": "Noise2D",
+      "signature": "get(x: number, z: number, period = 256): number",
+      "description": "Calculates the noise value at specific coordinates (x, z). It handles coordinate wrapping based on the provided period, which allows the noise pattern to tile across a surface.",
+      "params": {
+        "x": "The x-coordinate for noise sampling",
+        "z": "The z-coordinate for noise sampling",
+        "period": "The period of repetition for the noise pattern, defaults to 256"
+      },
+      "returns": "The calculated noise value, typically in the range of -1 to 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#ReliefOptions",
+      "label": "Interface",
+      "name": "ReliefOptions",
+      "parent": "",
+      "signature": "export interface ReliefOptions {",
+      "description": "Defines the parameters controlling the visual characteristics of the generated terrain relief, such as scale, octaves, and amplitude.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#relief",
+      "label": "Function",
+      "name": "relief",
+      "parent": "",
+      "signature": "export function relief(noise: Noise2D, x: number, z: number, o: Required<ReliefOptions>): number",
+      "description": "Calculates the height of the relief at a specific terrain point (x, z) by performing fractal summation over multiple octaves of noise. It normalizes the sum and applies sharpness and base offsets to produce a final height value.",
+      "params": {
+        "noise": "The Noise2D instance used for generating the noise",
+        "x": "The x-coordinate of the point to sample",
+        "z": "The z-coordinate of the point to sample",
+        "o": "The required relief options, including scale, octaves, persistence, etc."
+      },
+      "returns": "The final calculated height value for the given point",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Noise2D.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#DEFAULT_RELIEF",
+      "label": "Constant",
+      "name": "DEFAULT_RELIEF",
+      "parent": "",
+      "signature": "export const DEFAULT_RELIEF: Required<ReliefOptions> = {",
+      "description": "Provides a set of default parameters for terrain relief generation, including seed, scale, octaves, and amplitude.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#ReliefArea",
+      "label": "Interface",
+      "name": "ReliefArea",
+      "parent": "",
+      "signature": "export interface ReliefArea {",
+      "description": "Defines a rectangular bounding box in terrain space, specifying the minimum (x0, z0) and maximum (x1, z1) coordinates over which the relief is calculated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#ReliefFieldOptions",
+      "label": "Interface",
+      "name": "ReliefFieldOptions",
+      "parent": "",
+      "signature": "export interface ReliefFieldOptions extends ReliefOptions {",
+      "description": "Extends ReliefOptions to include parameters for advanced terrain features like warping and island effects. It can also optionally include biome data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#DEFAULT_RELIEF_FIELD",
+      "label": "Constant",
+      "name": "DEFAULT_RELIEF_FIELD",
+      "parent": "",
+      "signature": "export const DEFAULT_RELIEF_FIELD: Required<Omit<ReliefFieldOptions, 'biomes'>> = { ...DEFAULT_RELIEF, warp: 0, island: 0 };",
+      "description": "Provides default settings for relief field generation, inheriting from DEFAULT_RELIEF and setting warp and island effects to zero.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#ReliefFunctions",
+      "label": "Interface",
+      "name": "ReliefFunctions",
+      "parent": "",
+      "signature": "export interface ReliefFunctions {",
+      "description": "Represents the complete set of functions describing a terrain relief over a given area, including the height function and, optionally, biome weight functions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "parent": "",
+      "signature": "const smoothstep = (a: number, b: number, x: number) => {",
+      "description": "Calculates a smooth interpolation factor between 0 and 1 for a value x that lies between a and b. It clamps the input value first.",
+      "params": {
+        "a": "The lower bound of the interpolation range",
+        "b": "The upper bound of the interpolation range",
+        "x": "The value to interpolate"
+      },
+      "returns": "A smoothed interpolation factor between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#heightField",
+      "label": "Function",
+      "name": "heightField",
+      "parent": "",
+      "signature": "export function heightField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): (x: number, z: number) => number",
+      "description": "Creates and returns a height function for a terrain relief. This function can sample from a provided image, or calculate height using noise, while applying warping and island effects based on the provided options.",
+      "params": {
+        "options": "The configuration for the relief field, including noise parameters and warp/island settings",
+        "area": "The bounding box in terrain space over which the relief is defined",
+        "image": "An optional heightmap image from which heights can be sampled via bilinear interpolation",
+        "overrides": "An array of biome overrides for specific chunks"
+      },
+      "returns": "A function that takes (x, z) coordinates and returns the height at that point",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "reliefField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#reliefField",
+      "label": "Function",
+      "name": "reliefField",
+      "parent": "",
+      "signature": "export function reliefField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): ReliefFunctions",
+      "description": "Generates the complete set of functions defining a terrain relief over a specified area. It initializes noise generators, calculates warp and island effects, and returns an object containing the height function and, if biomes are present, the biome weight function.",
+      "params": {
+        "options": "The configuration for the relief field, including noise parameters and warp/island settings",
+        "area": "The bounding box in terrain space over which the relief is defined",
+        "image": "An optional heightmap image from which heights can be sampled via bilinear interpolation",
+        "overrides": "An array of biome overrides for specific chunks"
+      },
+      "returns": "An object conforming to ReliefFunctions, containing height and biomes functions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "biomeField",
+        "Noise2D",
+        "relief"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#generateFrom",
+      "label": "Function",
+      "name": "generateFrom",
+      "parent": "",
+      "signature": "export function generateFrom(grid: TerrainGrid, height: (x: number, z: number) => number): void",
+      "description": "Populates the height data for every chunk within a TerrainGrid by iterating over all chunks and calling the provided height function at each grid point. It increments the height version counter for each chunk processed.",
+      "params": {
+        "grid": "The TerrainGrid object whose heights are to be populated",
+        "height": "A function that accepts (x, z) coordinates and returns the height at that point"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the TerrainGrid by setting heights and incrementing heightVersion for every chunk",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-noise.ts#generateRelief",
+      "label": "Function",
+      "name": "generateRelief",
+      "parent": "",
+      "signature": "export function generateRelief(grid: TerrainGrid, options: ReliefFieldOptions = {}): void",
+      "description": "Generates the complete terrain relief for a TerrainGrid. It calls heightField to obtain the height function, determines the area of the grid, and then uses generateFrom to populate the grid's height data.",
+      "params": {
+        "grid": "The TerrainGrid object to be populated with relief data",
+        "options": "The relief field options to use for generation, defaults to empty"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the TerrainGrid by setting heights and incrementing heightVersion for every chunk",
+      "calls": [
+        "heightField",
+        "gridArea",
+        "generateFrom"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

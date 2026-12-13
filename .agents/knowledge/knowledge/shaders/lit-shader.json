@@ -1,0 +1,48 @@
+{
+  "component": {
+    "name": "LitShader",
+    "source_path": "/shaders/lit-shader.ts",
+    "doc_path": "/shaders/lit-shader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements LitShader, a specialized Shader class responsible for handling physically based rendering materials. It manages the loading and binding of multiple texture uniforms, including main, normal, specular, roughness, AO, and emissive maps. It integrates material properties like color and strength into shader uniforms and handles serialization/deserialization of custom texture maps during state saving and loading."
+  },
+  "graph_edges": [
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/textures/texture.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/core/resources/builtin-textures.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/enums/shader-uniforms.enum.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

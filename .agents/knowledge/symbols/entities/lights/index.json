@@ -1,0 +1,89 @@
+{
+  "source_path": "/entities/lights/index.ts",
+  "symbols": [
+    {
+      "id": "entities/lights/index.ts#",
+      "label": "Variable",
+      "name": "exports",
+      "parent": "",
+      "signature": "export * from './directional-light';",
+      "description": "Exports all public symbols from the './directional-light' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './directional-light'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/index.ts#",
+      "label": "Variable",
+      "name": "exports",
+      "parent": "",
+      "signature": "export * from './light-attenuation';",
+      "description": "Exports all public symbols from the './light-attenuation' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './light-attenuation'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/index.ts#",
+      "label": "Variable",
+      "name": "exports",
+      "parent": "",
+      "signature": "export * from './light-cone';",
+      "description": "Exports all public symbols from the './light-cone' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './light-cone'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/index.ts#",
+      "label": "Variable",
+      "name": "exports",
+      "parent": "",
+      "signature": "export * from './light';",
+      "description": "Exports all public symbols from the './light' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './light'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/index.ts#",
+      "label": "Variable",
+      "name": "exports",
+      "parent": "",
+      "signature": "export * from './point-light';",
+      "description": "Exports all public symbols from the './point-light' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './point-light'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/lights/index.ts#",
+      "label": "Variable",
+      "name": "exports",
+      "parent": "",
+      "signature": "export * from './spot-light';",
+      "description": "Exports all public symbols from the './spot-light' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './spot-light'.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

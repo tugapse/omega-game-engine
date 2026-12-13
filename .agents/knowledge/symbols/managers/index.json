@@ -1,0 +1,61 @@
+{
+  "source_path": "/managers/index.ts",
+  "symbols": [
+    {
+      "id": "/managers/index.ts#",
+      "label": "Variable",
+      "name": "EngineEventManager",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all public members from the engine-event-manager module, making its functionality available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/index.ts#",
+      "label": "Variable",
+      "name": "DependencyManager",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all public members from the dependency-manager module, providing functionality for handling component dependencies.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/index.ts#",
+      "label": "Variable",
+      "name": "InputManager",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all public members from the input-manager module, allowing interaction with system inputs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/index.ts#",
+      "label": "Variable",
+      "name": "SceneManager",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all public members from the scene-manager module, which is used to manage scene state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

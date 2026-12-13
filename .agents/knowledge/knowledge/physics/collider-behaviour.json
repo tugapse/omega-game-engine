@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "ColliderBehaviour",
+    "source_path": "/physics/collider-behaviour.ts",
+    "doc_path": "/physics/collider-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the ColliderBehaviour class, which attaches a collision shape to an entity to enable physics interactions within the PhysicsWorld. It manages initialization by registering itself with the world and handles destruction by unregistering. It supports configuration of collision properties like friction and restitution, and allows custom contact handling via an onContact callback."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/collider-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/physics/collider-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/physics/collider-behaviour.ts",
+      "target": "/physics/collider-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/physics/collider-behaviour.ts",
+      "target": "/physics/collider-behaviour.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

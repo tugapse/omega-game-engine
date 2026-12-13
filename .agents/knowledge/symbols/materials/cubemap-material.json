@@ -1,0 +1,83 @@
+{
+  "source_path": "/materials/cubemap-material.ts",
+  "symbols": [
+    {
+      "id": "/materials/cubemap-material.ts#CubemapMaterial",
+      "label": "Class",
+      "name": "CubemapMaterial",
+      "parent": "",
+      "signature": "export class CubemapMaterial extends ColorMaterial {",
+      "description": "Material that uses a cube map texture for effects like skyboxes or reflections. It extends ColorMaterial to inherit base material properties and overrides serialization/deserialization methods to handle cube map textures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/cubemap-material.ts#CubemapMaterial.mainTex",
+      "label": "Property",
+      "name": "CubemapMaterial.mainTex",
+      "parent": "CubemapMaterial",
+      "signature": "public mainTex!: CubemapTexture;",
+      "description": "Holds the cube map texture instance associated with this material.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/cubemap-material.ts#CubemapMaterial.fromJson",
+      "label": "Method",
+      "name": "CubemapMaterial.fromJson",
+      "parent": "CubemapMaterial",
+      "signature": "override async fromJson(jsonObject: JsonSerializedData): Promise<void>",
+      "description": "Deserializes the material's state from a JSON object. It first calls the base class's fromJson method, then checks for 'mainTex' URIs in the JSON object. If URIs exist, it extracts the six texture paths and asynchronously loads the CubemapTexture using Resources.for().getCubemap(), assigning the result to mainTex.",
+      "params": {
+        "jsonObject": "The JSON object to deserialize from"
+      },
+      "returns": "a Promise that resolves to void",
+      "raises": [],
+      "side_effects": "asynchronously loads resources via Resources.for().getCubemap()",
+      "calls": [
+        "ColorMaterial.fromJson",
+        "Resources.for().getCubemap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/cubemap-material.ts#CubemapMaterial.toJsonObject",
+      "label": "Method",
+      "name": "CubemapMaterial.toJsonObject",
+      "parent": "CubemapMaterial",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the material's state into a JSON object. It starts by calling the base class's toJsonObject() to capture base state, then merges this state and sets the 'mainTex' property to the result of calling mainTex?.toJsonObject().",
+      "params": {},
+      "returns": "the JSON object representation (JsonSerializedData)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ColorMaterial.toJsonObject",
+        "CubemapTexture.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/cubemap-material.ts#CubemapMaterial.instanciate",
+      "label": "Method",
+      "name": "CubemapMaterial.instanciate",
+      "parent": "CubemapMaterial",
+      "signature": "static override instanciate(): CubemapMaterial",
+      "description": "Creates and returns a new instance of the CubemapMaterial class, serving as the designated entry point for instantiation.",
+      "params": {},
+      "returns": "a new CubemapMaterial instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

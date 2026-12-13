@@ -1,0 +1,107 @@
+{
+  "source_path": "/physics/physics-backend.ts",
+  "symbols": [
+    {
+      "id": "src/physics/physics-backend.ts#PhysicsBackend",
+      "label": "Interface",
+      "name": "PhysicsBackend",
+      "parent": "",
+      "signature": "export interface PhysicsBackend { readonly name: string; createWorld(gravity: vec3): PhysicsBackendWorld; }",
+      "description": "Defines the contract between the core simulation logic and a specific physics engine implementation. It dictates how to create a simulation world and identifies the backend implementation.",
+      "params": {
+        "gravity": "The gravitational vector applied to the simulation world."
+      },
+      "returns": "An instance of PhysicsBackendWorld, which serves as the handle to the active simulation.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/physics/physics-backend.ts#RigidBodyType",
+      "label": "Enum",
+      "name": "RigidBodyType",
+      "parent": "",
+      "signature": "export enum RigidBodyType { Dynamic = 'dynamic', Fixed = 'fixed', Kinematic = 'kinematic', }",
+      "description": "Specifies the physical behavior of a rigid body within the simulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/physics/physics-backend.ts#ColliderShape",
+      "label": "Type",
+      "name": "ColliderShape",
+      "parent": "",
+      "signature": "export type ColliderShape = | { type: 'sphere'; radius: number } | { type: 'box'; halfExtents: [number, number, number] } | { type: 'capsule'; halfHeight: number; radius: number } | { type: 'cylinder'; halfHeight: number; radius: number } | { type: 'convexHull'; points: number[] } | { type: 'trimesh'; vertices: number[]; indices: number[] } | { type: 'heightfield'; rows: number; cols: number; heights: ArrayLike<number>; size: [number, number] };",
+      "description": "Represents the geometric shape of a collider, defined relative to the collider's own coordinate system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/physics/physics-backend.ts#BackendBodyDesc",
+      "label": "Interface",
+      "name": "BackendBodyDesc",
+      "parent": "",
+      "signature": "export interface BackendBodyDesc { type: RigidBodyType; position: vec3; rotation: quat; linearDamping: number; angularDamping: number; ccd: boolean; gravityScale: number; canSleep: boolean; }",
+      "description": "Describes the properties required to create a rigid body in the physics world.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/physics/physics-backend.ts#BackendColliderDesc",
+      "label": "Interface",
+      "name": "BackendColliderDesc",
+      "parent": "",
+      "signature": "export interface BackendColliderDesc { shape: ColliderShape; position: vec3; rotation: quat; friction: number; restitution: number; density: number; mass: number; sensor: boolean; contactEvents: boolean; contactForceThreshold: number; }",
+      "description": "Describes the properties required to create a collider, including its shape and physical interaction parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/physics/physics-backend.ts#BackendRaycastHit",
+      "label": "Interface",
+      "name": "BackendRaycastHit",
+      "parent": "",
+      "signature": "export interface BackendRaycastHit { collider: number; distance: number; point: vec3; normal: vec3; }",
+      "description": "Holds the data returned when a raycast successfully intersects with a collider.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/physics/physics-backend.ts#PhysicsBackendWorld",
+      "label": "Interface",
+      "name": "PhysicsBackendWorld",
+      "parent": "",
+      "signature": "export interface PhysicsBackendWorld { setGravity(gravity: vec3): void; step(dt: number): void; createBody(desc: BackendBodyDesc): number; removeBody(body: number): void; createCollider(desc: BackendColliderDesc, body: number | null): number; removeCollider(collider: number): void; getBodyPose(body: number, position: vec3, rotation: quat): void; setBodyPose(body: number, position: vec3, rotation: quat): void; setKinematicTarget(body: number, position: vec3, rotation: quat): void; getLinearVelocity(body: number, out: vec3): vec3; setLinearVelocity(body: number, velocity: vec3): void; getAngularVelocity(body: number, out: vec3): vec3; setAngularVelocity(body: number, velocity: vec3): void; applyImpulse(body: number, impulse: vec3, point?: vec3): void; applyTorqueImpulse(body: number, impulse: vec3): void; addForce(body: number, force: vec3): void; resetForces(body: number): void; isSleeping(body: number): boolean; wakeUp(body: number): void; raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean): BackendRaycastHit | null; drainEvents(onContact: (colliderA: number, colliderB: number, started: boolean) => void, onContactForce: (colliderA: number, colliderB: number, force: number) => void): void; destroy(): void; }",
+      "description": "Represents a single, active simulated world managed by a physics backend. It provides methods to advance the simulation, create/destroy entities, and query world state.",
+      "params": {
+        "gravity": "The gravitational vector to set for the world."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state of the simulation world by advancing time, applying forces, and processing events.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

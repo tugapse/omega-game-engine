@@ -1,0 +1,54 @@
+{
+  "source_path": "/enums/gl/face-winding.enum.ts",
+  "symbols": [
+    {
+      "id": "enums/gl/face-winding.enum.ts#FaceWinding",
+      "label": "Enum",
+      "name": "FaceWinding",
+      "parent": "",
+      "signature": "export enum FaceWinding {",
+      "description": "Enumeration that maps to WebGL rendering context winding order constants, specifying whether geometry is defined counter-clockwise or clockwise.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WebGL2RenderingContext.CCW",
+        "WebGL2RenderingContext.CW"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/gl/face-winding.enum.ts#FaceWinding.CounterClockwise",
+      "label": "Enum",
+      "name": "FaceWinding.CounterClockwise",
+      "parent": "FaceWinding",
+      "signature": "CounterClockwise = WebGL2RenderingContext.CCW",
+      "description": "Represents the counter-clockwise winding order, which is the default winding order for WebGL.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WebGL2RenderingContext.CCW"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/gl/face-winding.enum.ts#FaceWinding.Clockwise",
+      "label": "Enum",
+      "name": "FaceWinding.Clockwise",
+      "parent": "FaceWinding",
+      "signature": "Clockwise = WebGL2RenderingContext.CW",
+      "description": "Represents the clockwise winding order for geometry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WebGL2RenderingContext.CW"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

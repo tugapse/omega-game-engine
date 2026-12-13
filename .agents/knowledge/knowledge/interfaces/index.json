@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/interfaces/index.ts",
+    "doc_path": "/interfaces/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as a central barrel export for the entire interfaces directory. Its primary role is to aggregate and re-export various interface definitions from specific submodules like cubemap, meshData, and scene-behaviour. It strictly provides contract definitions without containing any runtime logic or implementation details. It acts as a single point of access for consuming system interfaces."
+  },
+  "graph_edges": [
+    {
+      "source": "/interfaces/index.ts",
+      "target": "/interfaces/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

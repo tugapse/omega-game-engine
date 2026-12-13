@@ -1,0 +1,19 @@
+{
+  "source_path": "/shaders/embedded-shaders.ts",
+  "symbols": [
+    {
+      "id": "/src/shaders/embedded-shaders.ts#EMBEDDED_SHADERS",
+      "label": "Constant",
+      "name": "EMBEDDED_SHADERS",
+      "parent": "",
+      "signature": "export const EMBEDDED_SHADERS: { readonly [uri: string]: string } =",
+      "description": "A static registry containing pre-compiled GLSL source code strings, keyed by their ShaderSources URI. It allows other parts of the engine to retrieve the necessary shader source based on the URI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

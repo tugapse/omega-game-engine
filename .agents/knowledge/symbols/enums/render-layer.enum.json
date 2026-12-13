@@ -1,0 +1,89 @@
+{
+  "source_path": "/enums/render-layer.enum.ts",
+  "symbols": [
+    {
+      "id": "enums/render-layer.enum.ts#RenderLayer",
+      "label": "Enum",
+      "name": "RenderLayer",
+      "parent": "",
+      "signature": "export enum RenderLayer{",
+      "description": "Specifies the discrete, ordered integer constants that define the rendering order layers for graphical elements in a scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/render-layer.enum.ts#RenderLayer.PRE_SCENE",
+      "label": "Constant",
+      "name": "RenderLayer.PRE_SCENE",
+      "parent": "RenderLayer",
+      "signature": "PRE_SCENE = 1",
+      "description": "Represents the first rendering stage, occurring before the main scene elements are drawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/render-layer.enum.ts#RenderLayer.OPAQUE",
+      "label": "Constant",
+      "name": "RenderLayer.OPAQUE",
+      "parent": "RenderLayer",
+      "signature": "OPAQUE = 2",
+      "description": "Represents the layer for opaque graphical elements, which are rendered before transparent elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/render-layer.enum.ts#RenderLayer.TRANSPARENT",
+      "label": "Constant",
+      "name": "RenderLayer.TRANSPARENT",
+      "parent": "RenderLayer",
+      "signature": "TRANSPARENT = 3",
+      "description": "Represents the layer for transparent graphical elements, which are rendered after opaque elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/render-layer.enum.ts#RenderLayer.POST_SCENE",
+      "label": "Constant",
+      "name": "RenderLayer.POST_SCENE",
+      "parent": "RenderLayer",
+      "signature": "POST_SCENE = 4",
+      "description": "Represents the rendering stage that occurs after the main scene elements have been drawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/render-layer.enum.ts#RenderLayer.SKYBOX",
+      "label": "Constant",
+      "name": "RenderLayer.SKYBOX",
+      "parent": "RenderLayer",
+      "signature": "SKYBOX = 5",
+      "description": "Represents the final rendering layer, typically used for the skybox.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

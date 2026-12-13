@@ -1,0 +1,36 @@
+{
+  "source_path": "/managers/dependency-manager.ts",
+  "symbols": [
+    {
+      "id": "/src/managers/dependency-manager.ts#DependencyManager",
+      "label": "Class",
+      "name": "DependencyManager",
+      "parent": "",
+      "signature": "export class DependencyManager {",
+      "description": "Service that registers all necessary classes and their instantiation methods with the SceneManager's dependency injection system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/dependency-manager.ts#DependencyManager.registerDependencies",
+      "label": "Method",
+      "name": "DependencyManager.registerDependencies",
+      "parent": "DependencyManager",
+      "signature": "public registerDependencies(): void {",
+      "description": "Registers all core entities, primitives, shaders, and behaviours by calling ObjectInstanciator.addDependency for each component. It concludes by calling Shader.preFetchFunctionsGlsl() to prepare shaders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ObjectInstanciator.addDependency",
+        "Shader.preFetchFunctionsGlsl"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

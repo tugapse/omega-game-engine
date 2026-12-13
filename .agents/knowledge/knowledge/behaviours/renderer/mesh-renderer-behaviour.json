@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "MeshRendererBehaviour",
+    "source_path": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+    "doc_path": "/behaviours/renderer/mesh-renderer-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component extends RendererBehaviour to manage the rendering pipeline for mesh objects, supporting advanced features like normal mapping, lighting, and shadow mapping. It handles mesh loading either from pre-loaded scene data or dynamically from model files specified via a mesh URI. The class manages shader uniform setup, including view matrices and fog parameters, ensuring correct rendering behavior based on the shader type, particularly for LitShader instances."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/core/render/pass/shadow-atlas-pass.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/core/model/model-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": true
+  }
+}

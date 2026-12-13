@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "RenderTarget",
+    "source_path": "/core/render/render-target.ts",
+    "doc_path": "/core/render/render-target.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The RenderTarget class manages an off-screen framebuffer, allowing rendering into textures or renderbuffers instead of the screen. It handles initialization based on color format ('rgba8' or 'rgba16f') and depth attachment type ('texture' or 'renderbuffer'). Core functionality includes resizing, binding the framebuffer, and clearing attachments, while strictly enforcing WebGL context requirements for float color support."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/render-target.ts",
+      "target": "/core/render/render-target.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

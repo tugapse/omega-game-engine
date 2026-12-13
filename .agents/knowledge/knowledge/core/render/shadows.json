@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "shadows",
+    "source_path": "/core/render/shadows.ts",
+    "doc_path": "/core/render/shadows.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module is responsible for the entire shadow map planning phase within the rendering pipeline. It determines which lights cast shadows, calculates the necessary view matrices (orthographic for directional, perspective for spot/point), and maps these views into a fixed shadow atlas layout. It serializes the resulting plan into a GPU-consumable UBO format, abstracting the actual rendering pass."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/shadows.ts",
+      "target": "/entities/lights/directional-light.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/shadows.ts",
+      "target": "/entities/lights/light.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/shadows.ts",
+      "target": "/entities/lights/point-light.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/shadows.ts",
+      "target": "/entities/lights/spot-light.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/shadows.ts",
+      "target": "/enums/entity-type.enum.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

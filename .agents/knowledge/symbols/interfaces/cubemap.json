@@ -1,0 +1,19 @@
+{
+  "source_path": "/interfaces/cubemap.ts",
+  "symbols": [
+    {
+      "id": "/interfaces/cubemap.ts#ICubemapSides",
+      "label": "Interface",
+      "name": "ICubemapSides",
+      "parent": "",
+      "signature": "export interface ICubemapSides { right: string, left: string, up: string, bottom: string, front: string, back: string }",
+      "description": "Defines the structure for representing the six directional sides of a cubemap. It mandates that the object must contain six string properties corresponding to the six faces of a cubemap.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

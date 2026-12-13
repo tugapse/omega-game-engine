@@ -1,0 +1,187 @@
+{
+  "source_path": "/managers/scene-manager.ts",
+  "symbols": [
+    {
+      "id": "/managers/scene-manager.ts#SceneManager",
+      "label": "Class",
+      "name": "SceneManager",
+      "parent": "",
+      "signature": "export class SceneManager {",
+      "description": "Static class responsible for managing the loading, instantiation, and serialization of scenes and their components. It handles loading from JSON, instantiating meshes and entities, and serializing the current scene state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/scene-manager.ts#SceneManager.loadScene",
+      "label": "Method",
+      "name": "SceneManager.loadScene",
+      "parent": "SceneManager",
+      "signature": "public static async loadScene(gl: WebGL2RenderingContext, jsonData: JsonSerializedData, scene?: Scene): Promise<Scene>",
+      "description": "Loads a scene from a JSON data object. It initializes the scene (or uses an existing one), sets the GL context, instantiates meshes and textures, instantiates entities and behaviors, and finally finalizes the scene state from the JSON data.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "jsonData": "The JSON data representing the scene.",
+        "scene": "An optional existing Scene instance to load into."
+      },
+      "returns": "The loaded or newly created Scene instance.",
+      "raises": [],
+      "side_effects": "Mutates the provided or newly created Scene instance by setting the GL context and loading resources.",
+      "calls": [
+        "SceneManager.instaciateSceneMeshes",
+        "SceneManager.instaciateAndLoadSceneTextures",
+        "SceneManager.instaciateSceneObjects",
+        "Scene.setGlRenderingContext",
+        "Scene.fromJson"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/scene-manager.ts#SceneManager.instaciateAndLoadSceneTextures",
+      "label": "Method",
+      "name": "SceneManager.instaciateAndLoadSceneTextures",
+      "parent": "SceneManager",
+      "signature": "static async instaciateAndLoadSceneTextures(texturesMaps: any, gl: WebGL2RenderingContext, scene: Scene): Promise<void>",
+      "description": "Iterates through texture maps provided in the JSON data. For each texture, it attempts to acquire the resource either by URL or by a set of cubemap URIs using the Resources manager, and then tells the scene to hold the acquired resource.",
+      "params": {
+        "texturesMaps": "The raw texture data from the JSON.",
+        "gl": "The WebGL2 rendering context.",
+        "scene": "The Scene instance to hold the acquired resources."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Acquires resources from the Resources manager and causes the scene to hold these resources, potentially affecting GPU memory.",
+      "calls": [
+        "Resources.for",
+        "resources.textures.acquire",
+        "resources.cubemaps.acquire",
+        "scene.holdResource"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/scene-manager.ts#SceneManager.instaciateSceneMeshes",
+      "label": "Method",
+      "name": "SceneManager.instaciateSceneMeshes",
+      "parent": "SceneManager",
+      "signature": "static instaciateSceneMeshes(meshMaps: any): { [key: string]: MeshData; }",
+      "description": "Instantiates mesh data objects from the raw mesh data provided in the scene JSON. It iterates over the mesh maps, creates a new MeshData instance for each, populates it using its JSON data, and returns a map keyed by the mesh UUID.",
+      "params": {
+        "meshMaps": "The raw mesh data from the JSON."
+      },
+      "returns": "A map of mesh UUIDs to MeshData instances.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.fromJson"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/scene-manager.ts#SceneManager.instaciateSceneObjects",
+      "label": "Method",
+      "name": "SceneManager.instaciateSceneObjects",
+      "parent": "SceneManager",
+      "signature": "static instaciateSceneObjects(scene: Scene, objects: JsonSerializable[], meshes: { [key: string]: MeshData }, gl: WebGL2RenderingContext): any[]",
+      "description": "Instantiates and initializes all entities and their associated behaviors found in the scene JSON. It first iterates through objects to instantiate entities and behaviors, then calls prepareTransforms to link parent-child relationships based on UUIDs, and finally returns an array of the resulting entity objects.",
+      "params": {
+        "scene": "The scene instance.",
+        "objects": "The raw entity data from the JSON.",
+        "meshes": "A map of instantiated meshes.",
+        "gl": "The WebGL2 rendering context."
+      },
+      "returns": "An array of instantiated entity objects.",
+      "raises": [],
+      "side_effects": "Mutates the scene instance by adding entities and behaviors to it.",
+      "calls": [
+        "SceneManager.instanciateEntity",
+        "SceneManager.instanciateBehaviours",
+        "SceneManager.prepareTransforms"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/scene-manager.ts#SceneManager.prepareTransforms",
+      "label": "Method",
+      "name": "SceneManager.prepareTransforms",
+      "parent": "SceneManager",
+      "signature": "static prepareTransforms(transforms: { [key: string]: Transform }, entities: any): void",
+      "description": "Links parent and child transforms within the scene hierarchy. It iterates over all entities, checks if a parent UUID exists in the provided transforms map, and if so, sets the child's transform parent to the corresponding parent transform object.",
+      "params": {
+        "transforms": "A map of all instantiated transforms.",
+        "entities": "An array of raw entity data."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the transform objects by setting their parent relationships.",
+      "calls": [
+        "Transform.setParent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/scene-manager.ts#SceneManager.creatSceneSnapshot",
+      "label": "Method",
+      "name": "SceneManager.creatSceneSnapshot",
+      "parent": "SceneManager",
+      "signature": "public static creatSceneSnapshot(scene: Scene): JsonSerializedData",
+      "description": "Creates a snapshot of the current scene state. It delegates the serialization process to the provided Scene instance by calling its toJsonObject method.",
+      "params": {
+        "scene": "The scene to snapshot."
+      },
+      "returns": "A JSON data object representing the scene.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Scene.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/scene-manager.ts#SceneManager._instanciateBehaviours",
+      "label": "Method",
+      "name": "SceneManager._instanciateBehaviours",
+      "parent": "SceneManager",
+      "signature": "private static instanciateBehaviours(jsonObject: JsonSerializedData, scene: Scene, meshes: { [key: string]: MeshData }, gl: WebGL2RenderingContext)",
+      "description": "Instantiates and initializes all behaviors associated with a given entity JSON object. It adds the scene reference to the entity, initializes the behaviors array, and then iterates through the behavior data to instantiate objects using ObjectInstanciator and adds them to the entity.",
+      "params": {
+        "jsonObject": "The raw entity data from the JSON.",
+        "scene": "The scene instance.",
+        "meshes": "A map of instantiated meshes.",
+        "gl": "The WebGL2 rendering context."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the entity JSON object by adding instantiated behaviors to it.",
+      "calls": [
+        "ObjectInstanciator.instanciateObjectFromJsonData",
+        "EntityBehaviour.fromJson",
+        "SceneEntity.addBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/scene-manager.ts#SceneManager._instanciateEntity",
+      "label": "Method",
+      "name": "SceneManager._instanciateEntity",
+      "parent": "SceneManager",
+      "signature": "private static instanciateEntity(jsonObject: JsonSerializedData, instanciatedTransforms: { [key: string]: Transform }): void",
+      "description": "Instantiates a single entity object from its JSON data. It attempts to instantiate using ObjectInstanciator; if that fails, it creates a new SceneEntity instance. It then populates the entity with JSON data, stores its transform in the provided map, and updates the JSON object to contain the instantiated entity.",
+      "params": {
+        "jsonObject": "The raw entity data from the JSON.",
+        "instanciatedTransforms": "A map to store instantiated transforms keyed by UUID."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided transform map and the entity JSON object.",
+      "calls": [
+        "ObjectInstanciator.instanciateObjectFromJsonData",
+        "SceneEntity.fromJson"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

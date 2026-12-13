@@ -1,0 +1,61 @@
+{
+  "source_path": "/entities/index.ts",
+  "symbols": [
+    {
+      "id": "entities/index.ts#",
+      "label": "Variable",
+      "name": "export * from './lights'",
+      "parent": "",
+      "signature": "export * from './lights'",
+      "description": "Re-exports all symbols exported from the './lights' module, making them available under the current module's export scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the public API surface by aggregating exports from './lights'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/index.ts#",
+      "label": "Variable",
+      "name": "export * from './camera'",
+      "parent": "",
+      "signature": "export * from './camera'",
+      "description": "Re-exports all symbols exported from the './camera' module, making them available under the current module's export scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the public API surface by aggregating exports from './camera'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/index.ts#",
+      "label": "Variable",
+      "name": "export * from './entity'",
+      "parent": "",
+      "signature": "export * from './entity'",
+      "description": "Re-exports all symbols exported from the './entity' module, making them available under the current module's export scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the public API surface by aggregating exports from './entity'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "entities/index.ts#",
+      "label": "Variable",
+      "name": "export * from './scene'",
+      "parent": "",
+      "signature": "export * from './scene'",
+      "description": "Re-exports all symbols exported from the './scene' module, making them available under the current module's export scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the public API surface by aggregating exports from './scene'",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "Animator",
+    "source_path": "/animation/animator.ts",
+    "doc_path": "/animation/animator.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as the primary animation controller for an entity, managing the lifecycle of animation clips loaded from model URIs. It handles playback, looping, and complex state transitions like crossfading between animations over a specified duration. It is responsible for sampling animation channels and applying the resulting bone transformations to the entity's skeleton, supporting features like in-place movement locking."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/animator.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/animation/animator.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/animation/animator.ts",
+      "target": "/core/transform.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/animation/animator.ts",
+      "target": "/core/model/model-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/animation/animator.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

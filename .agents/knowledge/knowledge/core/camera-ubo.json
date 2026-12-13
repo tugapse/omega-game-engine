@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "CameraUBO",
+    "source_path": "/core/camera-ubo.ts",
+    "doc_path": "/core/camera-ubo.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This class manages the Uniform Buffer Object (UBO) responsible for transmitting camera-related data, specifically the view and projection matrices, to the GPU shaders. It initializes a WebGLBuffer and binds it to a fixed global binding point (0) upon construction. The primary function, 'update', is designed to be called once per frame to efficiently push the latest matrix data into the GPU buffer using bufferSubData."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/camera-ubo.ts",
+      "target": "/core/camera-ubo.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

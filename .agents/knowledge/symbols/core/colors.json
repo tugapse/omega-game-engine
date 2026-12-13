@@ -1,0 +1,835 @@
+{
+  "source_path": "/core/colors.ts",
+  "symbols": [
+    {
+      "id": "/core/colors.ts#Colors",
+      "label": "Class",
+      "name": "Colors",
+      "parent": "",
+      "signature": "export abstract class Colors {",
+      "description": "A static class providing a collection of predefined colors. It serves as a convenient utility for accessing common colors without needing to manually instantiate a new Color object each time. All colors are available as static getters and are read-only.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.white",
+      "label": "Method",
+      "name": "Colors.white",
+      "parent": "Colors",
+      "signature": "public static get white(): Color { return new Color(1, 1, 1); }",
+      "description": "Returns a new Color instance representing a solid white color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.black",
+      "label": "Method",
+      "name": "Colors.black",
+      "parent": "Colors",
+      "signature": "public static get black(): Color { return new Color(0, 0, 0); }",
+      "description": "Returns a new Color instance representing a solid black color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.red",
+      "label": "Method",
+      "name": "Colors.red",
+      "parent": "Colors",
+      "signature": "public static get red(): Color { return new Color(1, 0, 0); }",
+      "description": "Returns a new Color instance representing a solid red color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.green",
+      "label": "Method",
+      "name": "Colors.green",
+      "parent": "Colors",
+      "signature": "public static get green(): Color { return new Color(0, 1, 0); }",
+      "description": "Returns a new Color instance representing a solid green color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.blue",
+      "label": "Method",
+      "name": "Colors.blue",
+      "parent": "Colors",
+      "signature": "public static get blue(): Color { return new Color(0, 0, 1); }",
+      "description": "Returns a new Color instance representing a solid blue color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.yellow",
+      "label": "Method",
+      "name": "Colors.yellow",
+      "parent": "Colors",
+      "signature": "public static get yellow(): Color { return new Color(1, 1, 0); }",
+      "description": "Returns a new Color instance representing a solid yellow color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.cyan",
+      "label": "Method",
+      "name": "Colors.cyan",
+      "parent": "Colors",
+      "signature": "public static get cyan(): Color { return new Color(0, 1, 1); }",
+      "description": "Returns a new Color instance representing a solid cyan color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.magenta",
+      "label": "Method",
+      "name": "Colors.magenta",
+      "parent": "Colors",
+      "signature": "public static get magenta(): Color { return new Color(1, 0, 1); }",
+      "description": "Returns a new Color instance representing a solid magenta color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.gray",
+      "label": "Method",
+      "name": "Colors.gray",
+      "parent": "Colors",
+      "signature": "public static get gray(): Color { return new Color(0.5, 0.5, 0.5); }",
+      "description": "Returns a new Color instance representing a mid-level gray color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.grey",
+      "label": "Method",
+      "name": "Colors.grey",
+      "parent": "Colors",
+      "signature": "public static get grey(): Color { return new Color(0.5, 0.5, 0.5); }",
+      "description": "Returns a new Color instance representing a mid-level grey color, which is an alternative spelling.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.clear",
+      "label": "Method",
+      "name": "Colors.clear",
+      "parent": "Colors",
+      "signature": "public static get clear(): Color { return new Color(0, 0, 0, 0); }",
+      "description": "Returns a new Color instance representing a transparent black color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.transparent",
+      "label": "Method",
+      "name": "Colors.transparent",
+      "parent": "Colors",
+      "signature": "public static get transparent(): Color { return new Color(0, 0, 0, 0); }",
+      "description": "Returns a new Color instance representing a fully transparent color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.cornflowerBlue",
+      "label": "Method",
+      "name": "Colors.cornflowerBlue",
+      "parent": "Colors",
+      "signature": "public static get cornflowerBlue(): Color { return new Color(0.392, 0.584, 0.929, 1); }",
+      "description": "Returns a new Color instance representing the cornflower blue color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.aliceBlue",
+      "label": "Method",
+      "name": "Colors.aliceBlue",
+      "parent": "Colors",
+      "signature": "public static get aliceBlue(): Color { return new Color(0.941, 0.973, 1); }",
+      "description": "Returns a new Color instance representing the alice blue color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.antiqueWhite",
+      "label": "Method",
+      "name": "Colors.antiqueWhite",
+      "parent": "Colors",
+      "signature": "public static get antiqueWhite(): Color { return new Color(0.98, 0.922, 0.843); }",
+      "description": "Returns a new Color instance representing the antique white color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.aqua",
+      "label": "Method",
+      "name": "Colors.aqua",
+      "parent": "Colors",
+      "signature": "public static get aqua(): Color { return new Color(0, 1, 1); }",
+      "description": "Returns a new Color instance representing the aqua color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.aquamarine",
+      "label": "Method",
+      "name": "Colors.aquamarine",
+      "parent": "Colors",
+      "signature": "public static get aquamarine(): Color { return new Color(0.498, 1, 0.831); }",
+      "description": "Returns a new Color instance representing the aquamarine color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.azure",
+      "label": "Method",
+      "name": "Colors.azure",
+      "parent": "Colors",
+      "signature": "public static get azure(): Color { return new Color(0.941, 1, 1); }",
+      "description": "Returns a new Color instance representing the azure color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.beige",
+      "label": "Method",
+      "name": "Colors.beige",
+      "parent": "Colors",
+      "signature": "public static get beige(): Color { return new Color(0.961, 0.961, 0.863); }",
+      "description": "Returns a new Color instance representing the beige color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.bisque",
+      "label": "Method",
+      "name": "Colors.bisque",
+      "parent": "Colors",
+      "signature": "public static get bisque(): Color { return new Color(1, 0.894, 0.769); }",
+      "description": "Returns a new Color instance representing the bisque color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.blanchedAlmond",
+      "label": "Method",
+      "name": "Colors.blanchedAlmond",
+      "parent": "Colors",
+      "signature": "public static get blanchedAlmond(): Color { return new Color(1, 0.922, 0.804); }",
+      "description": "Returns a new Color instance representing the blanched almond color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.blueViolet",
+      "label": "Method",
+      "name": "Colors.blueViolet",
+      "parent": "Colors",
+      "signature": "public static get blueViolet(): Color { return new Color(0.541, 0.169, 0.886); }",
+      "description": "Returns a new Color instance representing the blue violet color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.brown",
+      "label": "Method",
+      "name": "Colors.brown",
+      "parent": "Colors",
+      "signature": "public static get brown(): Color { return new Color(0.647, 0.165, 0.165); }",
+      "description": "Returns a new Color instance representing the brown color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.burlyWood",
+      "label": "Method",
+      "name": "Colors.burlyWood",
+      "parent": "Colors",
+      "signature": "public static get burlyWood(): Color { return new Color(0.871, 0.722, 0.529); }",
+      "description": "Returns a new Color instance representing the burly wood color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.cadetBlue",
+      "label": "Method",
+      "name": "Colors.cadetBlue",
+      "parent": "Colors",
+      "signature": "public static get cadetBlue(): Color { return new Color(0.373, 0.62, 0.627); }",
+      "description": "Returns a new Color instance representing the cadet blue color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.chartreuse",
+      "label": "Method",
+      "name": "Colors.chartreuse",
+      "parent": "Colors",
+      "signature": "public static get chartreuse(): Color { return new Color(0.498, 1, 0); }",
+      "description": "Returns a new Color instance representing the chartreuse color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.chocolate",
+      "label": "Method",
+      "name": "Colors.chocolate",
+      "parent": "Colors",
+      "signature": "public static get chocolate(): Color { return new Color(0.824, 0.412, 0.118); }",
+      "description": "Returns a new Color instance representing the chocolate color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.coral",
+      "label": "Method",
+      "name": "Colors.coral",
+      "parent": "Colors",
+      "signature": "public static get coral(): Color { return new Color(1, 0.498, 0.314); }",
+      "description": "Returns a new Color instance representing the coral color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.crimson",
+      "label": "Method",
+      "name": "Colors.crimson",
+      "parent": "Colors",
+      "signature": "public static get crimson(): Color { return new Color(0.863, 0.078, 0.235); }",
+      "description": "Returns a new Color instance representing the crimson color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkBlue",
+      "label": "Method",
+      "name": "Colors.darkBlue",
+      "parent": "Colors",
+      "signature": "public static get darkBlue(): Color { return new Color(0, 0, 0.545); }",
+      "description": "Returns a new Color instance representing the dark blue color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkCyan",
+      "label": "Method",
+      "name": "Colors.darkCyan",
+      "parent": "Colors",
+      "signature": "public static get darkCyan(): Color { return new Color(0, 0.545, 0.545); }",
+      "description": "Returns a new Color instance representing the dark cyan color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkGoldenrod",
+      "label": "Method",
+      "name": "Colors.darkGoldenrod",
+      "parent": "Colors",
+      "signature": "public static get darkGoldenrod(): Color { return new Color(0.722, 0.525, 0.043); }",
+      "description": "Returns a new Color instance representing the dark goldenrod color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkGray",
+      "label": "Method",
+      "name": "Colors.darkGray",
+      "parent": "Colors",
+      "signature": "public static get darkGray(): Color { return new Color(0.663, 0.663, 0.663); }",
+      "description": "Returns a new Color instance representing the dark gray color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkGreen",
+      "label": "Method",
+      "name": "Colors.darkGreen",
+      "parent": "Colors",
+      "signature": "public static get darkGreen(): Color { return new Color(0, 0.392, 0); }",
+      "description": "Returns a new Color instance representing the dark green color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkKhaki",
+      "label": "Method",
+      "name": "Colors.darkKhaki",
+      "parent": "Colors",
+      "signature": "public static get darkKhaki(): Color { return new Color(0.741, 0.718, 0.42); }",
+      "description": "Returns a new Color instance representing the dark khaki color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkMagenta",
+      "label": "Method",
+      "name": "Colors.darkMagenta",
+      "parent": "Colors",
+      "signature": "public static get darkMagenta(): Color { return new Color(0.545, 0, 0.545); }",
+      "description": "Returns a new Color instance representing the dark magenta color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkOliveGreen",
+      "label": "Method",
+      "name": "Colors.darkOliveGreen",
+      "parent": "Colors",
+      "signature": "public static get darkOliveGreen(): Color { return new Color(0.333, 0.42, 0.184); }",
+      "description": "Returns a new Color instance representing the dark olive green color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkOrange",
+      "label": "Method",
+      "name": "Colors.darkOrange",
+      "parent": "Colors",
+      "signature": "public static get darkOrange(): Color { return new Color(1, 0.549, 0); }",
+      "description": "Returns a new Color instance representing the dark orange color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkOrchid",
+      "label": "Method",
+      "name": "Colors.darkOrchid",
+      "parent": "Colors",
+      "signature": "public static get darkOrchid(): Color { return new Color(0.6, 0.196, 0.8); }",
+      "description": "Returns a new Color instance representing the dark orchid color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkRed",
+      "label": "Method",
+      "name": "Colors.darkRed",
+      "parent": "Colors",
+      "signature": "public static get darkRed(): Color { return new Color(0.545, 0, 0); }",
+      "description": "Returns a new Color instance representing the dark red color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkSalmon",
+      "label": "Method",
+      "name": "Colors.darkSalmon",
+      "parent": "Colors",
+      "signature": "public static get darkSalmon(): Color { return new Color(0.914, 0.588, 0.478); }",
+      "description": "Returns a new Color instance representing the dark salmon color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkSeaGreen",
+      "label": "Method",
+      "name": "Colors.darkSeaGreen",
+      "parent": "Colors",
+      "signature": "public static get darkSeaGreen(): Color { return new Color(0.557, 0.737, 0.557); }",
+      "description": "Returns a new Color instance representing the dark sea green color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkSlateBlue",
+      "label": "Method",
+      "name": "Colors.darkSlateBlue",
+      "parent": "Colors",
+      "signature": "public static get darkSlateBlue(): Color { return new Color(0.282, 0.239, 0.545); }",
+      "description": "Returns a new Color instance representing the dark slate blue color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkSlateGray",
+      "label": "Method",
+      "name": "Colors.darkSlateGray",
+      "parent": "Colors",
+      "signature": "public static get darkSlateGray(): Color { return new Color(0.184, 0.31, 0.31); }",
+      "description": "Returns a new Color instance representing the dark slate gray color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkTurquoise",
+      "label": "Method",
+      "name": "Colors.darkTurquoise",
+      "parent": "Colors",
+      "signature": "public static get darkTurquoise(): Color { return new Color(0, 0.808, 0.82); }",
+      "description": "Returns a new Color instance representing the dark turquoise color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.darkViolet",
+      "label": "Method",
+      "name": "Colors.darkViolet",
+      "parent": "Colors",
+      "signature": "public static get darkViolet(): Color { return new Color(0.58, 0, 0.827); }",
+      "description": "Returns a new Color instance representing the dark violet color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.deepPink",
+      "label": "Method",
+      "name": "Colors.deepPink",
+      "parent": "Colors",
+      "signature": "public static get deepPink(): Color { return new Color(1, 0.078, 0.576); }",
+      "description": "Returns a new Color instance representing the deep pink color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.deepSkyBlue",
+      "label": "Method",
+      "name": "Colors.deepSkyBlue",
+      "parent": "Colors",
+      "signature": "public static get deepSkyBlue(): Color { return new Color(0, 0.749, 1); }",
+      "description": "Returns a new Color instance representing the deep sky blue color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.dimGray",
+      "label": "Method",
+      "name": "Colors.dimGray",
+      "parent": "Colors",
+      "signature": "public static get dimGray(): Color { return new Color(0.412, 0.412, 0.412); }",
+      "description": "Returns a new Color instance representing the dim gray color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.dodgerBlue",
+      "label": "Method",
+      "name": "Colors.dodgerBlue",
+      "parent": "Colors",
+      "signature": "public static get dodgerBlue(): Color { return new Color(0.118, 0.565, 1); }",
+      "description": "Returns a new Color instance representing the dodger blue color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/colors.ts#Colors.firebrick",
+      "label": "Method",
+      "name": "Colors.firebrick",
+      "parent": "Colors",
+      "signature": "public static get firebrick(): Color { return new Color(0.698, 0.133, 0.133); }",
+      "description": "Returns a new Color instance representing the firebrick color.",
+      "params": {},
+      "returns": "Color instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Color.new"
+      ],
+      "docstring_drift": ""
+    }]}

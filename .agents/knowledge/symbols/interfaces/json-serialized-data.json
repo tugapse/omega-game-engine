@@ -1,0 +1,19 @@
+{
+  "source_path": "/interfaces/json-serialized-data.ts",
+  "symbols": [
+    {
+      "id": "interfaces/json-serialized-data.ts#JsonSerializedData",
+      "label": "Interface",
+      "name": "JsonSerializedData",
+      "parent": "",
+      "signature": "export interface JsonSerializedData { [key: string]: any; }",
+      "description": "Represents a generic JSON-serializable data structure that acts as a key-value pair contract. It mandates that all keys must be strings and allows any type for the associated values, providing flexibility for serialization/deserialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

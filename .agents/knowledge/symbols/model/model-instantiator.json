@@ -1,0 +1,179 @@
+{
+  "source_path": "/model/model-instantiator.ts",
+  "symbols": [
+    {
+      "id": "/model/model-instantiator.ts#InstantiateModelOptions",
+      "label": "Interface",
+      "name": "InstantiateModelOptions",
+      "parent": "",
+      "signature": "export interface InstantiateModelOptions { name?: string; scene?: Scene; resolveImage?: (path: string, image: ModelImage) => string | undefined; scale?: number; collider?: ModelColliderKind; }",
+      "description": "Defines options for the model instantiation process, allowing customization of the root entity's name, target scene, texture resolution, scaling factor, and collider type.",
+      "params": {
+        "name": "Name of the root entity. Default: \"Model\".",
+        "scene": "Add the entities to this scene (otherwise only return them).",
+        "resolveImage": "A function to resolve external texture URIs from a relative path and image data.",
+        "scale": "Multiplies the model's own unit scale (1 = as the file says, in metres).",
+        "collider": "A collider on the root that fits the model (in its bind pose): a box around it, or the convex hull of its vertices. Default: none."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#ModelColliderKind",
+      "label": "Type",
+      "name": "ModelColliderKind",
+      "parent": "",
+      "signature": "export type ModelColliderKind = 'none' | 'box' | 'convexHull';",
+      "description": "Specifies the type of collider to be generated for the root entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#InstantiatedModel",
+      "label": "Interface",
+      "name": "InstantiatedModel",
+      "parent": "",
+      "signature": "export interface InstantiatedModel { root: SceneEntity; entities: SceneEntity[]; missingTextures: string[]; meshCount: number; materialCount: number; clipCount: number; }",
+      "description": "Represents the complete structure returned after successfully instantiating a model from a URI, containing the root entity, all created entities, and metadata about imported assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#MAX_HULL_POINTS",
+      "label": "Constant",
+      "name": "MAX_HULL_POINTS",
+      "parent": "",
+      "signature": "const MAX_HULL_POINTS = 1024;",
+      "description": "Defines the maximum number of points used when sampling vertices to construct a convex hull collider.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#instantiateModel",
+      "label": "Function",
+      "name": "instantiateModel",
+      "parent": "",
+      "signature": "export async function instantiateModel(gl: WebGL2RenderingContext, modelUri: string, options: InstantiateModelOptions = {}): Promise<InstantiatedModel>",
+      "description": "Places a model file into a scene graph structure by loading raw model data, creating a root entity, generating child entities for each node, and attaching appropriate rendering and physics behaviors. It handles material creation, texture resolution, and optional collider fitting.",
+      "params": {
+        "gl": "The WebGL2 rendering context used for resource management.",
+        "modelUri": "The URI pointing to the model file to be loaded.",
+        "options": "Configuration options for the instantiation process."
+      },
+      "returns": "A promise that resolves to an InstantiatedModel containing the scene graph structure and asset counts.",
+      "raises": [],
+      "side_effects": "Reads model data from the URI, creates multiple SceneEntity objects, and potentially modifies the provided Scene object.",
+      "calls": [
+        "Resources.for",
+        "Resources.getModel",
+        "SceneEntity.instanciate",
+        "root.transform.setLocalScale",
+        "nodes[i].transform.setParent",
+        "createMaterial",
+        "new SkinnedMeshRendererBehaviour",
+        "new MeshRendererBehaviour",
+        "modelPartUri",
+        "nodes[i].addBehaviour",
+        "Animator",
+        "root.addBehaviour",
+        "fitCollider",
+        "options.scene.addEntity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#nodeMatrices",
+      "label": "Function",
+      "name": "nodeMatrices",
+      "parent": "",
+      "signature": "function nodeMatrices(model: ModelData): mat4[]",
+      "description": "Calculates the world matrix for every node in the model hierarchy relative to the root entity, accounting for local translations, rotations, and scales.",
+      "params": {
+        "model": "The ModelData object containing the node hierarchy."
+      },
+      "returns": "An array of mat4 objects, where each element is the world matrix for the corresponding node.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#modelPoints",
+      "label": "Function",
+      "name": "modelPoints",
+      "parent": "",
+      "signature": "function modelPoints(model: ModelData, step = 1): vec3[]",
+      "description": "Generates an array of 3D points representing the model's vertices in the root's space (bind pose). It samples vertices based on the provided step.",
+      "params": {
+        "model": "The ModelData object containing the model geometry.",
+        "step": "The sampling interval for vertices (default is 1)."
+      },
+      "returns": "An array of vec3 objects representing the transformed vertices.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "nodeMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#fitCollider",
+      "label": "Function",
+      "name": "fitCollider",
+      "parent": "",
+      "signature": "export function fitCollider(model: ModelData, kind: Exclude<ModelColliderKind, 'none'>): ColliderBehaviour | null",
+      "description": "Calculates and returns a ColliderBehaviour instance that bounds the model geometry, either as an axis-aligned bounding box or a convex hull, based on the specified kind. It returns null if the model contains no vertices.",
+      "params": {
+        "model": "The ModelData object containing the model geometry.",
+        "kind": "The desired type of collider ('box' or 'convexHull')."
+      },
+      "returns": "A ColliderBehaviour instance if geometry exists, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "modelPoints"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#createMaterial",
+      "label": "Function",
+      "name": "createMaterial",
+      "parent": "",
+      "signature": "async function createMaterial(gl: WebGL2RenderingContext, modelUri: string, model: ModelData, source?: ModelMaterial, resolveImage?: InstantiateModelOptions['resolveImage'], missing: string[] = []): Promise<LitMaterial>",
+      "description": "Constructs a LitMaterial instance for a model material by setting its color and loading associated textures. It attempts to resolve textures first from model images, then via a provided resolver, falling back to built-in white textures if necessary.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "modelUri": "The URI of the model being processed.",
+        "model": "The ModelData object.",
+        "source": "The ModelMaterial data for the current material, if available.",
+        "resolveImage": "An optional function to resolve external texture paths.",
+        "missing": "An array to accumulate paths of textures that could not be found."
+      },
+      "returns": "A promise resolving to a fully configured LitMaterial.",
+      "raises": [],
+      "side_effects": "Mutates the 'missing' array if texture paths cannot be resolved.",
+      "calls": [
+        "Resources.for",
+        "Resources.getTexture",
+        "modelPartUri"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

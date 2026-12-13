@@ -1,0 +1,73 @@
+{
+  "component": {
+    "name": "TerrainGrassBehaviour",
+    "source_path": "/terrain/terrain-grass.ts",
+    "doc_path": "/terrain/terrain-grass.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the procedural rendering and lifecycle of grass tufts across terrain tiles within a game environment. It dynamically generates and updates grass instances based on camera proximity, terrain coverage data, and configurable grass kinds. The behavior handles tile creation, rendering optimization via instancing, and visual adjustments like falloff and mixing between different grass types."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/core/color.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/core/mesh.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/core/render/engine-quality.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/entities/camera.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/entities/entity.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grass.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

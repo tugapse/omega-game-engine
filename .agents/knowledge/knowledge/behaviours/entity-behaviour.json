@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "EntityBehaviour",
+    "source_path": "/behaviours/entity-behaviour.ts",
+    "doc_path": "/behaviours/entity-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the base class for entity behaviors, acting as the core scripting interface for scene entities. It manages the lifecycle of attached scripts, including initialization, per-frame updates (both standard and editor-specific), and resource cleanup via the `destroy` method. It enforces serialization contracts, allowing the behavior state to be persisted and restored using `toJsonObject` and `fromJson` methods, while providing access to the parent entity's transform data."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/entity-behaviour.ts",
+      "target": "/core/json-serializable.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/entity-behaviour.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/entity-behaviour.ts",
+      "target": "/core/transform.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/entity-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/entity-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "uuid"
+    ],
+    "has_side_effects": false
+  }
+}

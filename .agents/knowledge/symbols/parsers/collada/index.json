@@ -1,0 +1,19 @@
+{
+  "source_path": "/parsers/collada/index.ts",
+  "symbols": [
+    {
+      "id": "/parsers/collada/index.ts#",
+      "label": "Variable",
+      "name": "export * from './collada-parser'",
+      "parent": "",
+      "signature": "export * from './collada-parser'",
+      "description": "Re-exports all symbols (classes, functions, etc.) defined in the './collada-parser' module, making them available at the current module level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "makes symbols from './collada-parser' available in the current scope",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "Color",
+    "source_path": "/core/color.ts",
+    "doc_path": "/core/color.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the Color class, which encapsulates RGBA color values using a gl-matrix vec4 for efficient storage and manipulation. It provides methods for serialization to and deserialization from JSON data structures, adhering to the JsonSerializable contract. Key functionalities include converting the color to a vec3, cloning instances, and performing linear interpolation (lerp) between two color objects."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/color.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/color.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

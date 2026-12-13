@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "xml",
+    "source_path": "/parsers/xml.ts",
+    "doc_path": "/parsers/xml.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a forgiving, non-DOM XML parser specifically tailored for COLLADA files, constructing a tree representation using the XmlElement interface. It handles character-by-character parsing, including skipping comments and capturing CDATA sections. Core functionalities include decoding XML entities, locating specific children, and performing depth-first searches for all descendant elements matching a given tag."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/xml.ts",
+      "target": "/parsers/xml.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

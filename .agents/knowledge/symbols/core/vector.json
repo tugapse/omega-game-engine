@@ -1,0 +1,640 @@
+{
+  "source_path": "/core/vector.ts",
+  "symbols": [
+    {
+      "id": "/src/core/vector.ts#Vector2",
+      "label": "Class",
+      "name": "Vector2",
+      "parent": "",
+      "signature": "export class Vector2 extends JsonSerializable {",
+      "description": "Represents a 2D vector, backed by a gl-matrix vec2. It provides methods for serialization and deserialization to/from JSON objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.className",
+      "label": "Constant",
+      "name": "className",
+      "parent": "Vector2",
+      "signature": "public static get className() { return \"Vector2\"; }",
+      "description": "A static property that returns the string identifier \"Vector2\", used during serialization.",
+      "params": {},
+      "returns": "\"Vector2\"",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2._vec",
+      "label": "Property",
+      "name": "_vec",
+      "parent": "Vector2",
+      "signature": "protected _vec: vec2;",
+      "description": "The internal gl-matrix vector instance used to store the 2D vector's components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.vector",
+      "label": "Property",
+      "name": "vector",
+      "parent": "Vector2",
+      "signature": "public get vector(): vec2 { return this._vec; }",
+      "description": "Returns the underlying gl-matrix vec2 instance.",
+      "params": {},
+      "returns": "the internal vector instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.x",
+      "label": "Property",
+      "name": "x",
+      "parent": "Vector2",
+      "signature": "public get x(): number { return this.vector[0]; }",
+      "description": "Gets the x-component of the vector by accessing the first element of the internal vector.",
+      "params": {},
+      "returns": "the x-component (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.x",
+      "label": "Property",
+      "name": "x",
+      "parent": "Vector2",
+      "signature": "public set x(value: number) { this.vector[0] = value; }",
+      "description": "Sets the x-component of the vector by modifying the first element of the internal vector.",
+      "params": {
+        "value": "The new value for the x-component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.y",
+      "label": "Property",
+      "name": "y",
+      "parent": "Vector2",
+      "signature": "public get y(): number { return this.vector[1]; }",
+      "description": "Gets the y-component of the vector by accessing the second element of the internal vector.",
+      "params": {},
+      "returns": "the y-component (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.y",
+      "label": "Property",
+      "name": "y",
+      "parent": "Vector2",
+      "signature": "public set y(value: number) { this.vector[1] = value; }",
+      "description": "Sets the y-component of the vector by modifying the second element of the internal vector.",
+      "params": {
+        "value": "The new value for the y-component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.constructor",
+      "label": "Constructor",
+      "name": "Vector2",
+      "parent": "Vector2",
+      "signature": "constructor(x: number = 0, y: number = 0)",
+      "description": "Creates a new Vector2 instance, initializing its internal vector using gl-matrix.vec2.fromValues with the provided components, defaulting to (0, 0).",
+      "params": {
+        "x": "The x-component, defaults to 0",
+        "y": "The y-component, defaults to 0"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initializes internal state using gl-matrix functions",
+      "calls": [
+        "vec2.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.fromJson",
+      "label": "Method",
+      "name": "Vector2.fromJson",
+      "parent": "Vector2",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the vector's state from a provided JSON object. It first calls the parent's fromJson and then explicitly sets the x and y components from the input object.",
+      "params": {
+        "jsonObject": "The JSON object containing serialized vector data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the instance state based on input JSON",
+      "calls": [
+        "super.fromJson"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.toJsonObject",
+      "label": "Method",
+      "name": "Vector2.toJsonObject",
+      "parent": "Vector2",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the vector's current state into a JSON object. The resulting object includes the type, class name, and the x and y components.",
+      "params": {},
+      "returns": "the JSON object representation of the vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector2.set",
+      "label": "Method",
+      "name": "Vector2.set",
+      "parent": "Vector2",
+      "signature": "public set(x: number = 0, y: number = 0): void",
+      "description": "Sets all components of the vector to the specified values. If no arguments are provided, it sets both components to 0.",
+      "params": {
+        "x": "The new x-component, defaults to 0",
+        "y": "The new y-component, defaults to 0"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the instance state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3",
+      "label": "Class",
+      "name": "Vector3",
+      "parent": "Vector2",
+      "signature": "export class Vector3 extends Vector2 {",
+      "description": "Represents a 3D vector, extending Vector2. It provides specialized properties and methods for handling the z-component and supports serialization/deserialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3._className",
+      "label": "Property",
+      "name": "_className",
+      "parent": "Vector3",
+      "signature": "protected override _className = \"Vector3\"",
+      "description": "A protected override property that sets the class name identifier to \"Vector3\" for serialization purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3._vec",
+      "label": "Property",
+      "name": "_vec",
+      "parent": "Vector3",
+      "signature": "protected override _vec: vec3;",
+      "description": "The internal gl-matrix vector instance used to store the 3D vector's components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.vector",
+      "label": "Property",
+      "name": "vector",
+      "parent": "Vector3",
+      "signature": "public override get vector(): vec3 { return this._vec; }",
+      "description": "Returns the underlying gl-matrix vec3 instance.",
+      "params": {},
+      "returns": "the internal vector instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.x",
+      "label": "Property",
+      "name": "x",
+      "parent": "Vector3",
+      "signature": "public override get x(): number { return this.vector[0]; }",
+      "description": "Gets the x-component of the vector by accessing the first element of the internal vector.",
+      "params": {},
+      "returns": "the x-component (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.x",
+      "label": "Property",
+      "name": "x",
+      "parent": "Vector3",
+      "signature": "public override set x(value: number) { this.vector[0] = value; }",
+      "description": "Sets the x-component of the vector by modifying the first element of the internal vector.",
+      "params": {
+        "value": "The new value for the x-component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.y",
+      "label": "Property",
+      "name": "y",
+      "parent": "Vector3",
+      "signature": "public override get y(): number { return this.vector[1]; }",
+      "description": "Gets the y-component of the vector by accessing the second element of the internal vector.",
+      "params": {},
+      "returns": "the y-component (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.y",
+      "label": "Property",
+      "name": "y",
+      "parent": "Vector3",
+      "signature": "public override set y(value: number) { this.vector[1] = value; }",
+      "description": "Sets the y-component of the vector by modifying the second element of the internal vector.",
+      "params": {
+        "value": "The new value for the y-component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.z",
+      "label": "Property",
+      "name": "z",
+      "parent": "Vector3",
+      "signature": "public get z(): number { return this.vector[2]; }",
+      "description": "Gets the z-component of the vector by accessing the third element of the internal vector.",
+      "params": {},
+      "returns": "the z-component (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.z",
+      "label": "Property",
+      "name": "z",
+      "parent": "Vector3",
+      "signature": "public set z(value: number) { this.vector[2] = value; }",
+      "description": "Sets the z-component of the vector by modifying the third element of the internal vector.",
+      "params": {
+        "value": "The new value for the z-component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.constructor",
+      "label": "Constructor",
+      "name": "Vector3",
+      "parent": "Vector3",
+      "signature": "constructor(x: number = 0, y: number = 0, z: number = 0)",
+      "description": "Creates a new Vector3 instance. It first calls the Vector2 constructor to initialize x and y, and then initializes the internal vec3 using gl-matrix.vec3.fromValues with all three components.",
+      "params": {
+        "x": "The x-component, defaults to 0",
+        "y": "The y-component, defaults to 0",
+        "z": "The z-component, defaults to 0"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initializes internal state using gl-matrix functions",
+      "calls": [
+        "super.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.fromJson",
+      "label": "Method",
+      "name": "Vector3.fromJson",
+      "parent": "Vector3",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the vector's state from a JSON object. It first calls the parent's fromJson to handle x and y, and then explicitly sets the z component from the input object.",
+      "params": {
+        "jsonObject": "The JSON object containing serialized vector data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the instance state based on input JSON",
+      "calls": [
+        "super.fromJson"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.toJsonObject",
+      "label": "Method",
+      "name": "Vector3.toJsonObject",
+      "parent": "Vector3",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the vector's state to a JSON object. It merges the base Vector2 serialization and overrides the class name and adds the z component.",
+      "params": {},
+      "returns": "the JSON object representation of the vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector3.set",
+      "label": "Method",
+      "name": "Vector3.set",
+      "parent": "Vector3",
+      "signature": "override set(x: number = 0, y: number = 0, z: number = 0): void",
+      "description": "Sets all components of the vector. It first calls the parent's set method for x and y, and then explicitly sets the z component.",
+      "params": {
+        "x": "The new x-component, defaults to 0",
+        "y": "The new y-component, defaults to 0",
+        "z": "The new z-component, defaults to 0"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the instance state",
+      "calls": [
+        "super.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4",
+      "label": "Class",
+      "name": "Vector4",
+      "parent": "Vector3",
+      "signature": "export class Vector4 extends Vector3 {",
+      "description": "Represents a 4D vector, extending Vector3. It manages the w-component and provides methods for serialization/deserialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4._className",
+      "label": "Property",
+      "name": "_className",
+      "parent": "Vector4",
+      "signature": "protected override _className = \"Vector4\"",
+      "description": "A protected override property that sets the class name identifier to \"Vector4\" for serialization purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4._vec",
+      "label": "Property",
+      "name": "_vec",
+      "parent": "Vector4",
+      "signature": "protected override _vec: vec4;",
+      "description": "The internal gl-matrix vector instance used to store the 4D vector's components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.vector",
+      "label": "Property",
+      "name": "vector",
+      "parent": "Vector4",
+      "signature": "public override get vector(): vec4 { return this._vec; }",
+      "description": "Returns the underlying gl-matrix vec4 instance.",
+      "params": {},
+      "returns": "the internal vector instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.x",
+      "label": "Property",
+      "name": "x",
+      "parent": "Vector4",
+      "signature": "public override get x(): number { return this.vector[0]; }",
+      "description": "Gets the x-component of the vector by accessing the first element of the internal vector.",
+      "params": {},
+      "returns": "the x-component (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.x",
+      "label": "Property",
+      "name": "x",
+      "parent": "Vector4",
+      "signature": "public override set x(value: number) { this.vector[0] = value; }",
+      "description": "Sets the x-component of the vector by modifying the first element of the internal vector.",
+      "params": {
+        "value": "The new value for the x-component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.y",
+      "label": "Property",
+      "name": "y",
+      "parent": "Vector4",
+      "signature": "public override get y(): number { return this.vector[1]; }",
+      "description": "Gets the y-component of the vector by accessing the second element of the internal vector.",
+      "params": {},
+      "returns": "the y-component (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.y",
+      "label": "Property",
+      "name": "y",
+      "parent": "Vector4",
+      "signature": "public override set y(value: number) { this.vector[1] = value; }",
+      "description": "Sets the y-component of the vector by modifying the second element of the internal vector.",
+      "params": {
+        "value": "The new value for the y-component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.z",
+      "label": "Property",
+      "name": "z",
+      "parent": "Vector4",
+      "signature": "public override get z(): number { return this.vector[2]; }",
+      "description": "Gets the z-component of the vector by accessing the third element of the internal vector.",
+      "params": {},
+      "returns": "the z-component (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.z",
+      "label": "Property",
+      "name": "z",
+      "parent": "Vector4",
+      "signature": "public override set z(value: number) { this.vector[2] = value; }",
+      "description": "Sets the z-component of the vector by modifying the third element of the internal vector.",
+      "params": {
+        "value": "The new value for the z-component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.w",
+      "label": "Property",
+      "name": "w",
+      "parent": "Vector4",
+      "signature": "public get w(): number { return this.vector[3]; }",
+      "description": "Gets the w-component of the vector by accessing the fourth element of the internal vector.",
+      "params": {},
+      "returns": "the w-component (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.w",
+      "label": "Property",
+      "name": "w",
+      "parent": "Vector4",
+      "signature": "public set w(value: number) { this.vector[3] = value; }",
+      "description": "Sets the w-component of the vector by modifying the fourth element of the internal vector.",
+      "params": {
+        "value": "The new value for the w-component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal vector state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.constructor",
+      "label": "Constructor",
+      "name": "Vector4",
+      "parent": "Vector4",
+      "signature": "constructor(x: number = 0, y: number = 0, z: number = 0, w: number = 0)",
+      "description": "Creates a new Vector4 instance. It first calls the Vector3 constructor to initialize x, y, and z, and then initializes the internal vec4 using gl-matrix.vec4.fromValues with all four components.",
+      "params": {
+        "x": "The x-component, defaults to 0",
+        "y": "The y-component, defaults to 0",
+        "z": "The z-component, defaults to 0",
+        "w": "The w-component, defaults to 0"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initializes internal state using gl-matrix functions",
+      "calls": [
+        "super.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.fromJson",
+      "label": "Method",
+      "name": "Vector4.fromJson",
+      "parent": "Vector4",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the vector's state from a JSON object. It first calls the parent's fromJson to handle x, y, and z, and then explicitly sets the w component from the input object.",
+      "params": {
+        "jsonObject": "The JSON object containing serialized vector data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the instance state based on input JSON",
+      "calls": [
+        "super.fromJson"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/vector.ts#Vector4.toJsonObject",
+      "label": "Method",
+      "name": "Vector4.toJsonObject",
+      "parent": "Vector4",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the vector's state to a JSON object. It merges the base Vector3 serialization and overrides the class name, adding the w component.",
+      "params": {},
+      "returns": "the JSON object representation of the vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.toJsonObject"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

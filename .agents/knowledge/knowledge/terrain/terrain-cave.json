@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "terrain-cave",
+    "source_path": "/terrain/terrain-cave.ts",
+    "doc_path": "/terrain/terrain-cave.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages the geometric representation and calculation of caves carved into a terrain. It defines structures for caves (nodes and edges) and provides functions to calculate the signed distance field of the cave's air volume, generate the resulting rock mesh, and determine how caves affect the ground surface holes. It heavily relies on distance field techniques, smooth minimum operations, and noise functions to simulate organic, rough cave geometry."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-cave.ts",
+      "target": "/terrain/terrain-cave.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "TerrainGrid"
+    ],
+    "has_side_effects": false
+  }
+}

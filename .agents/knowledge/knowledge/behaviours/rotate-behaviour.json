@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "RotateBehaviour",
+    "source_path": "/behaviours/rotate-behaviour.ts",
+    "doc_path": "/behaviours/rotate-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the RotateBehaviour, responsible for dynamically modifying an entity's transformation by applying continuous rotational updates over time. It calculates rotational velocity based on a defined speed and elapsed time, then applies this rotation to the entity's transform using its configured rotation angle. The class also manages state persistence via serialization and deserialization methods, ensuring rotational state can be reliably saved and restored."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/rotate-behaviour.ts",
+      "target": "/behaviours/rotate-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/rotate-behaviour.ts",
+      "target": "/core/vector.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/rotate-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

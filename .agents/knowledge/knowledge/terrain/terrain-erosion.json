@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "terrain-erosion",
+    "source_path": "/terrain/terrain-erosion.ts",
+    "doc_path": "/terrain/terrain-erosion.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a hydraulic erosion simulation, modeling how water droplets interact with terrain height data to simulate gully cutting and hollow filling. It operates by iterating a set number of water drops, simulating their downhill paths using fluid dynamics principles like inertia and gravity. Changes are calculated on a local copy of the terrain heights and are applied back to the main TerrainGrid only after all simulation steps are complete."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-erosion.ts",
+      "target": "/terrain/terrain-brush.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}
