@@ -11,3 +11,5 @@ rollup.config.ts
 scripts/
 playground/
 media/
+.agents/
+typedoc.json
