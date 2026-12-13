@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "PlanePrimitive",
+    "source_path": "/primitives/plane-primitive.ts",
+    "doc_path": "/primitives/plane-primitive.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the PlanePrimitive class, which constructs a procedurally generated, square mesh representing a plane situated on the XZ-plane. It calculates vertices, normals, and UV coordinates based on a specified resolution parameter. The mesh generation involves nested loops to populate geometric arrays and subsequently generates triangle indices to form the surface structure. It inherits from MeshData, finalizing its geometry upon construction."
+  },
+  "graph_edges": [
+    {
+      "source": "/primitives/plane-primitive.ts",
+      "target": "/core/mesh.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

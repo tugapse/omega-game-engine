@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "CanvasViewport",
+    "source_path": "/core/canvas-viewport.ts",
+    "doc_path": "/core/canvas-viewport.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component provides a static interface for accessing the current width and height dimensions of the rendering canvas or viewport across the entire engine. It acts as the central source of truth for canvas dimensions, exposing `rendererWidth` and `rendererHeight`. External code is responsible for explicitly updating these static properties whenever a canvas resize event occurs, as they do not update automatically."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/canvas-viewport.ts",
+      "target": "/core/canvas-viewport.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

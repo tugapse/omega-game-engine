@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "CubeMapSide",
+    "source_path": "/enums/cubemap-side.enum.ts",
+    "doc_path": "/enums/cubemap-side.enum.json",
+    "type": "enum"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the CubeMapSide enumeration, which strictly maps the six faces of a cube map texture to integer indices (0 through 5). It adheres precisely to the ordering required by WebGL constants for texture face identification. Its sole responsibility is to provide a type-safe representation of these standard rendering face indices."
+  },
+  "graph_edges": [
+    {
+      "source": "/enums/cubemap-side.enum.ts",
+      "target": "/enums/cubemap-side.enum.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "fbx-parser",
+    "source_path": "/parsers/fbx/fbx-parser.ts",
+    "doc_path": "/parsers/fbx/fbx-parser.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary parser for FBX files, responsible for ingesting complex binary or ASCII FBX structures into a standardized ModelData object. It orchestrates the reading of nodes, connections, meshes, materials, and animations by coordinating several internal conversion steps. Its core role is transforming proprietary FBX data into a structured, usable format for downstream rendering or processing systems."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/fbx/fbx-parser.ts",
+      "target": "/parsers/fbx/fbx-parser.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/parsers/fbx/fbx-parser.ts",
+      "target": "/animation/animation-clip.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/parsers/fbx/fbx-parser.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/parsers/fbx/fbx-parser.ts",
+      "target": "/core/model/model-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

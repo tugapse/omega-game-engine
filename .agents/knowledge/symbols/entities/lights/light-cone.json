@@ -1,0 +1,96 @@
+{
+  "source_path": "/entities/lights/light-cone.ts",
+  "symbols": [
+    {
+      "id": "src/entities/lights/light-cone.ts#LightConeAngles",
+      "label": "Class",
+      "name": "LightConeAngles",
+      "parent": "",
+      "signature": "export class LightConeAngles extends JsonSerializable {",
+      "description": "Service that defines the properties for the cone angles of a spotlight. It holds the inner and outer cone angles and manages its serialization and deserialization via JsonSerializable.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/lights/light-cone.ts#LightConeAngles.inner",
+      "label": "Property",
+      "name": "LightConeAngles.inner",
+      "parent": "LightConeAngles",
+      "signature": "public inner: number = 20.0;",
+      "description": "Holds the inner cone angle of the spotlight in degrees. This value represents the typical physical flashlight inner beam.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/lights/light-cone.ts#LightConeAngles.outer",
+      "label": "Property",
+      "name": "LightConeAngles.outer",
+      "parent": "LightConeAngles",
+      "signature": "public outer: number = 30.0;",
+      "description": "Holds the outer cone angle of the spotlight in degrees. This value represents the typical physical flashlight outer beam.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/lights/light-cone.ts#LightConeAngles",
+      "label": "Constructor",
+      "name": "LightConeAngles",
+      "parent": "LightConeAngles",
+      "signature": "constructor() {",
+      "description": "Constructs a new instance of LightConeAngles, initializing the base class with the name 'LightConeAngles'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/lights/light-cone.ts#LightConeAngles.toJsonObject",
+      "label": "Method",
+      "name": "LightConeAngles.toJsonObject",
+      "parent": "LightConeAngles",
+      "signature": "public override toJsonObject(): JsonSerializedData {",
+      "description": "Converts the current instance of LightConeAngles into a JsonSerializedData object by calling the automatic serialization method.",
+      "params": {},
+      "returns": "a JsonSerializedData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.serializeAutomatically"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/lights/light-cone.ts#LightConeAngles.fromJson",
+      "label": "Method",
+      "name": "LightConeAngles.fromJson",
+      "parent": "LightConeAngles",
+      "signature": "public override fromJson(jsonObject: JsonSerializedData): void {",
+      "description": "Populates the LightConeAngles instance from a JsonSerializedData object. It first calls the superclass's fromJson method and then deserializes the object automatically.",
+      "params": {
+        "jsonObject": "The serialized data object to populate the instance"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.fromJson",
+        "this.deserializeAutomatically"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

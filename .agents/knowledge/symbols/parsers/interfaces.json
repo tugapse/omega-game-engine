@@ -1,0 +1,61 @@
+{
+  "source_path": "/parsers/interfaces.ts",
+  "symbols": [
+    {
+      "id": "/parsers/interfaces.ts#ParsedObjData",
+      "label": "Interface",
+      "name": "ParsedObjData",
+      "parent": "",
+      "signature": "export interface ParsedObjData { vertices: number[]; normals: number[]; uvs: number[]; indices: number[]; }",
+      "description": "Represents the consolidated mesh data parsed from an OBJ file, ready for use in a graphics API like WebGL. It holds flattened arrays for vertex positions, normals, texture coordinates, and the indices defining the triangles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/interfaces.ts#ObjFace",
+      "label": "Interface",
+      "name": "ObjFace",
+      "parent": "",
+      "signature": "export interface ObjFace { positions: number[]; uvs: number[]; normals: number[]; }",
+      "description": "Represents a single face (polygon) as defined in the OBJ file. It stores arrays of 0-based indices pointing to the original vertex, UV, and normal lists.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/interfaces.ts#MtlMaterial",
+      "label": "Interface",
+      "name": "MtlMaterial",
+      "parent": "",
+      "signature": "export interface MtlMaterial { name: string; Ns?: number; Ka?: vec4; Kd?: vec4; Ks?: vec4; Ke?: vec4; Ni?: number; d?: number; illum?: number; map_Kd?: string; map_Ks?: string; map_Bump?: string; }",
+      "description": "Represents a single material definition parsed from an MTL file. It contains properties like color, shininess, and texture map paths.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/interfaces.ts#ParsedMtlData",
+      "label": "Interface",
+      "name": "ParsedMtlData",
+      "parent": "",
+      "signature": "export interface ParsedMtlData { [materialName: string]: MtlMaterial; }",
+      "description": "Holds a collection of materials parsed from an MTL file, mapping each material name to its corresponding MtlMaterial object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

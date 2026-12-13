@@ -1,0 +1,507 @@
+{
+  "source_path": "/terrain/terrain-outcrops.ts",
+  "symbols": [
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropOptions",
+      "label": "Type",
+      "name": "OutcropOptions",
+      "parent": "",
+      "signature": "export interface OutcropOptions { seed: number; density: number; cell: number; size: [number, number]; slope: [number, number]; heights: [number, number]; layers: number[]; clusters: number; sink: number; water: number | null; fill: boolean; }",
+      "description": "Defines the parameters governing the procedural generation of rock outcrops. It controls density, size, placement constraints (slope, height), and rendering behavior.",
+      "params": {
+        "seed": "Random seed for generation.",
+        "density": "Density factor (0 to 1) for outcrop placement.",
+        "cell": "Maximum distance between candidate outcrop centers.",
+        "size": "Minimum and maximum size of an outcrop [min, max].",
+        "slope": "Minimum and maximum slope angles [min, max] where outcrops can stand.",
+        "heights": "Minimum and maximum terrain heights [min, max] for outcrop placement.",
+        "layers": "A list of terrain layer indices that support rock growth; empty means all layers.",
+        "clusters": "Factor controlling grouping of outcrops (0 for even spread, 1 for clustered).",
+        "sink": "How much of each rock is submerged under the ground (0.2 to 0.7).",
+        "water": "The water level in terrain space, or null if no water is present.",
+        "fill": "If true, outcrops are placed based on terrain suitability rules across the whole terrain; otherwise, only where painted.",
+        "fill": "Determines if outcrops are placed based on terrain rules everywhere (true) or only where painted (false)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#DEFAULT_OUTCROPS",
+      "label": "Constant",
+      "name": "DEFAULT_OUTCROPS",
+      "parent": "",
+      "signature": "export const DEFAULT_OUTCROPS: OutcropOptions = { seed: 1, density: 0.35, cell: 40, size: [8, 30], slope: [18, 55], heights: [-1000, 1000], layers: [], clusters: 0.5, sink: 0.4, water: null, fill: false, };",
+      "description": "Provides the default configuration values for all outcrop generation parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#ROCKS_CHANNEL",
+      "label": "Constant",
+      "name": "ROCKS_CHANNEL",
+      "parent": "",
+      "signature": "export const ROCKS_CHANNEL = plantChannelIndex('rocks');",
+      "description": "Exports the specific plant channel index used to indicate where rock outcrops are painted on the terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropRock",
+      "label": "Interface",
+      "name": "OutcropRock",
+      "parent": "",
+      "signature": "export interface OutcropRock { variant: number; x: number; y: number; z: number; turn: number; width: number; height: number }",
+      "description": "Represents a single rock instance within an outcrop, storing its geometric placement and dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropGround",
+      "label": "Interface",
+      "name": "OutcropGround",
+      "parent": "",
+      "signature": "export interface OutcropGround { grid: TerrainGrid; cover(x: number, z: number, out: Float32Array): Float32Array; }",
+      "description": "Provides the necessary terrain data context required for outcrop generation, including the grid structure and a method to sample terrain cover.",
+      "params": {
+        "grid": "The TerrainGrid object providing terrain data access.",
+        "cover": "A function to sample terrain cover at a given coordinate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "parent": "",
+      "signature": "const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };",
+      "description": "Calculates a smooth interpolation factor between 0 and 1 based on an input value x relative to bounds a and b.",
+      "params": {
+        "a": "The lower bound of the interpolation range.",
+        "b": "The upper bound of the interpolation range.",
+        "x": "The input value to interpolate."
+      },
+      "returns": "The smoothed interpolation factor.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#band",
+      "label": "Function",
+      "name": "band",
+      "parent": "",
+      "signature": "const band = (v: number, lo: number, hi: number, fade: number) => smoothstep(lo - fade, lo + fade, v) * (1 - smoothstep(hi - fade, hi + fade, v));",
+      "description": "Creates a transition band function, returning a value that is 1 within a central range and smoothly fades to 0 outside of two specified ranges.",
+      "params": {
+        "v": "The input value to test.",
+        "lo": "The lower bound of the central range.",
+        "hi": "The upper bound of the central range.",
+        "fade": "The fade distance around the bounds."
+      },
+      "returns": "The resulting band value (0 to 1).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "smoothstep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropArea",
+      "label": "Interface",
+      "name": "OutcropArea",
+      "parent": "",
+      "signature": "export interface OutcropArea { x: number; z: number; size: number }",
+      "description": "Defines a rectangular area in terrain space, specified by its corner coordinates (x, z) and its side length.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#outcropRocks",
+      "label": "Function",
+      "name": "outcropRocks",
+      "parent": "",
+      "signature": "export function outcropRocks(ground: OutcropGround, area: OutcropArea | TerrainChunkData, variants: number, options: Partial<OutcropOptions> = {}): OutcropRock[]",
+      "description": "Calculates all potential rock instances within a specified terrain area based on terrain suitability and generation parameters. It iterates over a jittered grid, checks terrain validity (height, slope, layers), and applies density/clustering rules to determine placement.",
+      "params": {
+        "ground": "Context containing terrain grid and cover sampling method.",
+        "area": "The area (tile or chunk) to calculate rocks for.",
+        "variants": "The total number of rock mesh variants available.",
+        "options": "Optional partial configuration overriding default outcrop parameters."
+      },
+      "returns": "An array of OutcropRock objects representing the calculated rock instances.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ground.grid.cellAt",
+        "ground.grid.get",
+        "ground.grid.heightAtLocal",
+        "ground.grid.normalAt",
+        "ground.cover",
+        "paintedFit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#outcropMeshes",
+      "label": "Function",
+      "name": "outcropMeshes",
+      "parent": "",
+      "signature": "export function outcropMeshes(count: number, uvX = 3): MeshData[]",
+      "description": "Generates an array of MeshData objects, where each object represents a rock mesh variant. It scales the base rock mesh along the X-axis based on its index to simulate different sizes.",
+      "params": {
+        "count": "The total number of rock mesh variants to generate.",
+        "uvX": "The UV coordinate value to write into every corner's u, used by the cave shader."
+      },
+      "returns": "An array of MeshData objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "rockMesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#outcropInstances",
+      "label": "Function",
+      "name": "outcropInstances",
+      "parent": "",
+      "signature": "export function outcropInstances(rocks: OutcropRock[], variants: number): Float32Array[]",
+      "description": "Converts a list of individual OutcropRock instances into packed Float32Array buffers, grouped by their mesh variant. It uses packInstance to serialize position, rotation, and scale data for GPU instancing.",
+      "params": {
+        "rocks": "The array of OutcropRock instances to be packed.",
+        "variants": "The total number of rock mesh variants."
+      },
+      "returns": "An array of Float32Array buffers, one for each rock variant.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "packInstance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#OutcropTile",
+      "label": "Type",
+      "name": "OutcropTile",
+      "parent": "",
+      "signature": "interface OutcropTile { key: string; parts: Float32Array[]; rocks: number }",
+      "description": "A structure representing a single tile of rock outcrops, containing its unique version key, the packed instance data for each variant, and the total count of rocks in that tile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#VARIANTS",
+      "label": "Constant",
+      "name": "VARIANTS",
+      "parent": "",
+      "signature": "const VARIANTS = 6;",
+      "description": "A constant defining the fixed number of different rock mesh variants used in the outcrop system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour",
+      "label": "Class",
+      "name": "TerrainOutcropsBehaviour",
+      "parent": "EntityBehaviour",
+      "signature": "export class TerrainOutcropsBehaviour extends EntityBehaviour { ... }",
+      "description": "Manages the entire lifecycle of rock outcrops on the terrain. It handles tile generation based on camera proximity and terrain data changes, resolves rendering appearance (shader/material), and updates GPU buffers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (tiles, meshes, renderers, dirty flag) and interacts with the scene graph.",
+      "calls": [
+        "TerrainBehaviour.grid.heightAt",
+        "Camera.mainCamera.transform.worldPosition",
+        "EngineQuality.scale",
+        "this.versions",
+        "this.make",
+        "this.upload",
+        "this.resolveLooks",
+        "this.dropRenderers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.terrain",
+      "label": "Property",
+      "name": "terrain",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "get terrain(): TerrainBehaviour | undefined { return this.parent?.getBehaviour(TerrainBehaviour) ?? undefined; }",
+      "description": "Retrieves the TerrainBehaviour instance associated with the parent entity, which is necessary for accessing terrain data.",
+      "params": {},
+      "returns": "The TerrainBehaviour instance, or undefined if not found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "toJsonObject",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the current state of the behaviour into a JSON structure, including its configuration parameters.",
+      "params": {},
+      "returns": "A JsonSerializedData object representing the current state.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.fromJson",
+      "label": "Method",
+      "name": "fromJson",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the behaviour from a JsonSerializedData object, restoring its configuration parameters like size, slope, and color.",
+      "params": {
+        "jsonObject": "The serialized data object to load from."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the instance properties based on the input JSON.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.count",
+      "label": "Property",
+      "name": "count",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "get count(): number { let n = 0; for (const t of this.tiles.values()) n += t.rocks; return n; }",
+      "description": "Returns the total number of rock instances currently loaded and visible across all active tiles near the camera.",
+      "params": {},
+      "returns": "The total count of rocks.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.rebuild",
+      "label": "Method",
+      "name": "rebuild",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "rebuild(): void",
+      "description": "Forces a complete recalculation of all rock tiles. This clears the existing tile map, sets the dirty flag, and increments the internal version counter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the internal tiles map and sets the dirty flag.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.update",
+      "label": "Method",
+      "name": "update",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "override update(elapsed: number): void",
+      "description": "Updates the behaviour every frame by calling refresh(). This is the primary entry point for per-frame logic.",
+      "params": {
+        "elapsed": "The time elapsed since the last frame."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls refresh() to manage tile loading and rendering updates.",
+      "calls": [
+        "this.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.refresh",
+      "label": "Method",
+      "name": "refresh",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "refresh(): void",
+      "description": "Manages the tile loading and unloading process around the camera. It determines the required tile area based on camera reach, checks terrain versioning, generates new tiles via make(), and cleans up tiles outside the view, triggering an upload if changes occurred.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal tiles map, sets the dirty flag, and calls upload() if necessary.",
+      "calls": [
+        "this.resolveLooks",
+        "terrain.toLocal",
+        "this.versions",
+        "this.make",
+        "this.upload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.destroy",
+      "label": "Method",
+      "name": "destroy",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "override destroy(): void",
+      "description": "Cleans up resources associated with the behaviour upon destruction. It drops all associated renderers and clears the tile map.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes scene entities and clears internal data structures.",
+      "calls": [
+        "this.dropRenderers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour._className",
+      "label": "Property",
+      "name": "_className",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "protected override _className = 'TerrainOutcropsBehaviour';",
+      "description": "Internal property used to identify this class during serialization or reflection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.constructor",
+      "label": "Constructor",
+      "name": "constructor",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "constructor(public gl: WebGL2RenderingContext) { ... }",
+      "description": "Initializes the behaviour, storing the WebGL2RenderingContext and registering internal keys to be ignored during serialization.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the internal _serializationIgnoreKeys list.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.versions",
+      "label": "Method",
+      "name": "versions",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "private versions(grid: TerrainGrid, x: number, z: number, size: number): string | null",
+      "description": "Generates a unique version string for the terrain chunks intersecting a given area. This string is used to check if the tile data needs recalculation.",
+      "params": {
+        "grid": "The TerrainGrid object containing chunk data.",
+        "x": "The starting X coordinate of the area.",
+        "z": "The starting Z coordinate of the area.",
+        "size": "The side length of the area."
+      },
+      "returns": "A string composed of version hashes for all relevant chunks, or null if no chunks are found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.make",
+      "label": "Method",
+      "name": "make",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "private make(terrain: TerrainBehaviour, area: OutcropArea, key: string): OutcropTile",
+      "description": "Generates a new OutcropTile for a given area. It calls outcropRocks to find rock placements and then uses outcropInstances to pack the resulting rock data into GPU-ready buffers.",
+      "params": {
+        "terrain": "The TerrainBehaviour instance providing terrain context.",
+        "area": "The area for which rocks are being generated.",
+        "key": "The terrain version key used for tile identification."
+      },
+      "returns": "A newly created OutcropTile object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "outcropRocks",
+        "outcropInstances"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.upload",
+      "label": "Method",
+      "name": "upload",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "private upload(): void",
+      "description": "Pushes the accumulated rock instance data from all current tiles to the GPU renderers. It aggregates the data for each variant across all tiles and calls setInstances on the respective renderers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the InstancedMeshRendererBehaviour instances by updating their instance data.",
+      "calls": [
+        "renderer.setInstances"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.resolveLooks",
+      "label": "Method",
+      "name": "resolveLooks",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "private resolveLooks(terrain: TerrainBehaviour): void",
+      "description": "Determines and sets the rendering configuration for the outcrops. It checks if rendering parameters (textures, color, shadows) have changed; if so, it generates the necessary MeshData, creates or updates InstancedMeshRendererBehaviour instances, and sets the appropriate shader (TerrainShader or LitMaterial).",
+      "params": {
+        "terrain": "The TerrainBehaviour instance used to determine shader options."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates or updates SceneEntity instances in the scene graph and modifies the internal meshes and renderers arrays.",
+      "calls": [
+        "outcropMeshes",
+        "new InstancedMeshRendererBehaviour",
+        "new LitMaterial",
+        "new TerrainShader",
+        "this.dropRenderers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-outcrops.ts#TerrainOutcropsBehaviour.dropRenderers",
+      "label": "Method",
+      "name": "dropRenderers",
+      "parent": "TerrainOutcropsBehaviour",
+      "signature": "private dropRenderers(): void",
+      "description": "Removes all currently managed SceneEntity instances associated with the renderers from the scene and detaches them from the parent entity's transform.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the scene graph by removing entities.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

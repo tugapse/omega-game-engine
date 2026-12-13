@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "FullscreenProgram",
+    "source_path": "/core/render/fullscreen-program.ts",
+    "doc_path": "/core/render/fullscreen-program.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the FullscreenProgram class, responsible for managing a WebGL program specifically tailored for rendering full-screen post-processing effects. It initializes by compiling and linking a vertex shader (fixed for fullscreen) with a user-provided fragment shader URI. The class provides methods to bind textures, execute the draw call for a full-screen triangle, and properly dispose of associated WebGL resources."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/fullscreen-program.ts",
+      "target": "/shaders/embedded-shaders.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/fullscreen-program.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "PointLight",
+    "source_path": "/entities/lights/point-light.ts",
+    "doc_path": "/entities/lights/point-light.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the PointLight class, which models a light source emitting uniformly in all directions from a single point within a scene. It inherits from the base Light entity and is responsible for managing specific light properties like color, range, and attenuation. The class provides methods for serialization and deserialization, ensuring it integrates correctly with the entity system's data persistence mechanisms."
+  },
+  "graph_edges": [
+    {
+      "source": "/entities/lights/point-light.ts",
+      "target": "/entities/lights/point-light.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

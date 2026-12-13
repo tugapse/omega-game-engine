@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "LathePrimitive",
+    "source_path": "/primitives/lathe-primitive.ts",
+    "doc_path": "/primitives/lathe-primitive.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the LathePrimitive class, which constructs 3D mesh data representing a surface of revolution. It takes a 2D profile (radius/height points) and sweeps it around the Y-axis to generate vertices, normals, and UV coordinates. The generation process calculates cumulative profile lengths and uses trigonometric functions to map the profile points across the sweep angle, ultimately inheriting from MeshData."
+  },
+  "graph_edges": [
+    {
+      "source": "/primitives/lathe-primitive.ts",
+      "target": "/core/mesh.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

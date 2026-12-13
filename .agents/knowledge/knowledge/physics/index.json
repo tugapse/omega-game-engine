@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/physics/index.ts",
+    "doc_path": "/physics/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as a central aggregation and re-export layer for the entire physics subsystem. It consolidates public interfaces from several specialized components, including physics-backend, physics-world, rigid-body-behaviour, collider-behaviour, and rapier-backend. Its primary architectural role is to provide a single, unified entry point for consumers to access all core physics functionalities without needing to know the underlying module structure. It imposes no runtime logic itself, acting purely as a composition layer."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/index.ts",
+      "target": "/physics/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

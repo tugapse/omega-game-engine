@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SkyboxPrimitive",
+    "source_path": "/primitives/skybox-primitive.ts",
+    "doc_path": "/primitives/skybox-primitive.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "SkyboxPrimitive is a specialized cube primitive designed specifically for rendering skybox geometry. It inherits from CubePrimitive, implying it utilizes the base cube structure but is intended for rendering contexts requiring specific state changes, such as face culling. Its primary role is to provide a standardized, reusable representation for skybox visuals within the rendering pipeline. Instantiation can occur via a static method or by passing a size parameter to the constructor."
+  },
+  "graph_edges": [
+    {
+      "source": "/primitives/skybox-primitive.ts",
+      "target": "/primitives/cube-primitive.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "UnlitShader",
+    "source_path": "/shaders/unlit-shader.ts",
+    "doc_path": "/shaders/unlit-shader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the UnlitShader class, which inherits from Shader to manage rendering for materials that do not require lighting calculations. It is responsible for setting specific uniforms like color, UV scaling, and texture coordinates during the rendering loop. It includes logic to asynchronously load the main texture, falling back to a white texture if the image is not yet loaded."
+  },
+  "graph_edges": [
+    {
+      "source": "/shaders/unlit-shader.ts",
+      "target": "/shaders/unlit-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/unlit-shader.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/unlit-shader.ts",
+      "target": "/enums/shader-uniforms.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/unlit-shader.ts",
+      "target": "/shaders/unlit-shader.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

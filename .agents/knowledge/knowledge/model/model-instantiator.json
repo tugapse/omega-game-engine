@@ -1,0 +1,83 @@
+{
+  "component": {
+    "name": "model-instantiator.ts",
+    "source_path": "/model/model-instantiator.ts",
+    "doc_path": "/model/model-instantiator.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is the core logic for transforming raw model data (from a URI) into a functional, hierarchical scene graph structure. It handles the instantiation of root and node entities, applying transforms, and assembling necessary rendering and physics behaviors. It orchestrates the loading of materials, meshes, and animations based on the provided model data structure."
+  },
+  "graph_edges": [
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/core/model/model-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/behaviours/renderer/skinned-mesh-renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/core/resources/builtin-textures.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/entities/scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/physics/collider-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
+      "target": "/animation/animator.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

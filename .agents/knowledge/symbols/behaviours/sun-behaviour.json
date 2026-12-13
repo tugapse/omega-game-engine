@@ -1,0 +1,454 @@
+{
+  "source_path": "/behaviours/sun-behaviour.ts",
+  "symbols": [
+    {
+      "id": "/behaviours/sun-behaviour.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "parent": "",
+      "signature": "const smoothstep = (t: number): number => { ... }",
+      "description": "Returns a value smoothed between 0 and 1 based on the input parameter t. It clamps the input t between 0 and 1 and applies a cubic easing function.",
+      "params": {
+        "t": "The input value to be smoothed"
+      },
+      "returns": "The smoothed value between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour",
+      "label": "Class",
+      "name": "SunBehaviour",
+      "parent": "",
+      "signature": "export class SunBehaviour extends EntityBehaviour { ... }",
+      "description": "Controls the sun's position, color, and the day/night cycle in the scene. It simulates the sun's movement across the sky based on a time-of-day system, allowing for dynamic lighting changes, and manages an optional moon simulation for night scenes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.dayCycleSettings",
+      "label": "Variable",
+      "name": "dayCycleSettings",
+      "parent": "SunBehaviour",
+      "signature": "public dayCycleSettings = { ... }",
+      "description": "Holds settings related to the passage of time in the day/night cycle, including speed and current time of day.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.dayCycleSettings.speed",
+      "label": "Variable",
+      "name": "speed",
+      "parent": "SunBehaviour.dayCycleSettings",
+      "signature": "speed: new NumberRange(0, 0, 100, 1)",
+      "description": "The speed multiplier used to advance the time of day progression.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.dayCycleSettings.timeOfDay",
+      "label": "Variable",
+      "name": "timeOfDay",
+      "parent": "SunBehaviour.dayCycleSettings",
+      "signature": "timeOfDay: new NumberRange(11, 0, 24.01, 0.5)",
+      "description": "Represents the current time of day, ranging from 0 (midnight) to 24 (next midnight).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.hours",
+      "label": "Variable",
+      "name": "hours",
+      "parent": "SunBehaviour",
+      "signature": "public hours = { ... }",
+      "description": "Stores key time points within the 24-hour day cycle, such as sunrise, noon, sunset, and night.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.lighColor",
+      "label": "Variable",
+      "name": "lighColor",
+      "parent": "SunBehaviour",
+      "signature": "public lighColor = { ... }",
+      "description": "Defines the color palette used for different phases of the day/night cycle, including sunrise, noon, sunset, and night colors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.dayPhaseColors",
+      "label": "Variable",
+      "name": "dayPhaseColors",
+      "parent": "SunBehaviour",
+      "signature": "public dayPhaseColors = { ... }",
+      "description": "Contains specific color definitions for the sky and horizon during various time phases (sunrise, noon, sunset, night).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.sun",
+      "label": "Variable",
+      "name": "sun",
+      "parent": "SunBehaviour",
+      "signature": "public sun = { ... }",
+      "description": "Manages settings related to the sun's appearance and its path within the skybox, including visibility, height, and size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.moon",
+      "label": "Variable",
+      "name": "moon",
+      "parent": "SunBehaviour",
+      "signature": "public moon = { ... }",
+      "description": "Configures settings for the moon's appearance and its orbital cycle, including visibility, phase speed, and surface properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.shadows",
+      "label": "Variable",
+      "name": "shadows",
+      "parent": "SunBehaviour",
+      "signature": "public shadows = { ... }",
+      "description": "Defines parameters controlling the appearance and transition of shadows throughout the day/night cycle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.clouds",
+      "label": "Variable",
+      "name": "clouds",
+      "parent": "SunBehaviour",
+      "signature": "public clouds = { ... }",
+      "description": "Controls visual aspects of clouds in the skybox, including their visibility, movement speed, and density.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.stars",
+      "label": "Variable",
+      "name": "stars",
+      "parent": "SunBehaviour",
+      "signature": "public stars = { ... }",
+      "description": "Manages the visual properties of the starfield in the skybox, such as intensity, scale, and rotational speed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.initialize",
+      "label": "Method",
+      "name": "SunBehaviour.initialize",
+      "parent": "SunBehaviour",
+      "signature": "override initialize(): boolean",
+      "description": "Initializes the behaviour by attempting to find or create the SkyboxRenderer in the parent scene. It then calls update(0) to set the initial state before completing the super initialization.",
+      "params": {},
+      "returns": "true if initialization is successful, false otherwise",
+      "raises": [],
+      "side_effects": "reads the parent scene to find/create SkyboxRenderer",
+      "calls": [
+        "this.parent.getBehaviour",
+        "this.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.update",
+      "label": "Method",
+      "name": "SunBehaviour.update",
+      "parent": "SunBehaviour",
+      "signature": "public override update(elapsed: number): void",
+      "description": "Updates the behaviour every frame. It first advances the time and moon phase, then locates the primary directional light, and finally calls methods to update the sun's position, light color, and moon light state.",
+      "params": {
+        "elapsed": "The time elapsed since the last frame in seconds"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the scene state by updating light positions and colors",
+      "calls": [
+        "this.updateTime",
+        "this.updateOrCreateMoonLinght",
+        "this.updateSunPosition",
+        "this.updateLightColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.creaMoonLight",
+      "label": "Method",
+      "name": "SunBehaviour.creaMoonLight",
+      "parent": "SunBehaviour",
+      "signature": "private creaMoonLight(moonLight: DirectionalLight): DirectionalLight",
+      "description": "Creates a new DirectionalLight entity named 'MoonLight', sets its parent to the current entity's transform, adds it to the scene, and caches it as the moonLight.",
+      "params": {
+        "moonLight": "The DirectionalLight instance to be created/returned"
+      },
+      "returns": "The newly created or existing DirectionalLight instance",
+      "raises": [],
+      "side_effects": "adds a new entity to the parent scene",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.updateOrCreateMoonLinght",
+      "label": "Method",
+      "name": "SunBehaviour.updateOrCreateMoonLinght",
+      "parent": "SunBehaviour",
+      "signature": "updateOrCreateMoonLinght()",
+      "description": "Ensures the moon light exists in the scene based on the 'moon.useDirectionalLight' setting. If enabled and not present, it creates the light; otherwise, it deactivates the existing light.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the moonLight entity (active/inactive)",
+      "calls": [
+        "this.creaMoonLight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.updateTime",
+      "label": "Method",
+      "name": "SunBehaviour.updateTime",
+      "parent": "SunBehaviour",
+      "signature": "private updateTime(elapsed: number): void",
+      "description": "Advances the time of day and moon phase based on the elapsed time. It loops the timeOfDay between 0 and 24, and the moon phase between 0 and 1, only if the scene is running.",
+      "params": {
+        "elapsed": "The time in seconds since the last frame"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates dayCycleSettings.timeOfDay.value and moon.phase.value",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.updateSunPosition",
+      "label": "Method",
+      "name": "SunBehaviour.updateSunPosition",
+      "parent": "SunBehaviour",
+      "signature": "private updateSunPosition(light: DirectionalLight | undefined, moonLight: DirectionalLight | undefined): void",
+      "description": "Calculates and sets the 3D world position for the sun light based on the current time of day, simulating a tilted arc path. If a moonLight is provided, it positions the moon light exactly opposite the sun light.",
+      "params": {
+        "light": "The primary DirectionalLight entity",
+        "moonLight": "The optional DirectionalLight entity representing the moon"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the transform of the sun and moon lights",
+      "calls": [
+        "Vector3.normalize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.getInterpolationData",
+      "label": "Method",
+      "name": "SunBehaviour.getInterpolationData",
+      "parent": "SunBehaviour",
+      "signature": "private getInterpolationData(): { fromLightColor: Color; toLightColor: Color; fromSkyColor: Color; toSkyColor: Color; fromHorizonColor: Color; toHorizonColor: Color; delta: number; }",
+      "description": "Determines the correct color transition and interpolation factor (delta) based on the current time of day. It returns the starting and ending colors for light, sky, and horizon, along with the calculated delta.",
+      "params": {},
+      "returns": "An object containing the starting and ending colors and the interpolation delta",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.updateLightColor",
+      "label": "Method",
+      "name": "SunBehaviour.updateLightColor",
+      "parent": "SunBehaviour",
+      "signature": "private updateLightColor(light: DirectionalLight | undefined, moonLight: DirectionalLight | undefined): void",
+      "description": "Calculates and applies color transitions and shadow strengths to the main directional light. It interpolates the light color based on time, calculates sun alpha for fading, and adjusts moon light alpha if the moon is active.",
+      "params": {
+        "light": "The primary DirectionalLight entity",
+        "moonLight": "The optional DirectionalLight entity representing the moon"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the color and shadowStrength of the directional light, and updates scene colors",
+      "calls": [
+        "this.getInterpolationData",
+        "Color.lerp",
+        "this._calculateShadowStrength",
+        "this.updateSceneColors",
+        "this.updateSkybox"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour._calculateShadowStrength",
+      "label": "Method",
+      "name": "SunBehaviour._calculateShadowStrength",
+      "parent": "SunBehaviour",
+      "signature": "private _calculateShadowStrength(time: number, maxDayStrength: number): number",
+      "description": "Calculates the appropriate shadow strength based on the current time of day, considering fade durations around sunrise and sunset. It returns a strength value between 0 and 1.",
+      "params": {
+        "time": "The current time of day (0-24)",
+        "maxDayStrength": "The maximum shadow strength during the day"
+      },
+      "returns": "The calculated shadow strength (0-1)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "smoothstep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.updateSceneColors",
+      "label": "Method",
+      "name": "SunBehaviour.updateSceneColors",
+      "parent": "SunBehaviour",
+      "signature": "private updateSceneColors(color: Color): void",
+      "description": "Updates the scene's ambient colors, specifically setting the clear color and the scene fog color to match the provided light color.",
+      "params": {
+        "color": "The Color object to apply to the scene"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the scene's clearColor and sceneFog.color",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.updateSkybox",
+      "label": "Method",
+      "name": "SunBehaviour.updateSkybox",
+      "parent": "SunBehaviour",
+      "signature": "private updateSkybox(light: DirectionalLight | undefined, fromSkyColor: Color, toSkyColor: Color, fromHorizonColor: Color, toHorizonColor: Color, delta: number, isSunDown: boolean): void",
+      "description": "Finds the SkyboxRenderer in the scene and triggers an update of its shader variables. It ensures the renderer is available before calling the shader update method.",
+      "params": {
+        "light": "The main directional light of the scene",
+        "fromSkyColor": "The starting sky color for interpolation",
+        "toSkyColor": "The ending sky color for interpolation",
+        "fromHorizonColor": "The starting horizon color for interpolation",
+        "toHorizonColor": "The ending horizon color for interpolation",
+        "delta": "The interpolation factor",
+        "isSunDown": "A boolean indicating if the sun is currently below the horizon"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the SkyboxRenderer's shader uniforms",
+      "calls": [
+        "this._updateSkyboxShaderVariables"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour._updateSkyboxShaderVariables",
+      "label": "Method",
+      "name": "SunBehaviour._updateSkyboxShaderVariables",
+      "parent": "SunBehaviour",
+      "signature": "private _updateSkyboxShaderVariables(skyboxRenderer: SkyboxRenderer, light: Light, fromSkyColor: Color, toSkyColor: Color, fromHorizonColor: Color, toHorizonColor: Color, delta: number, isSunDown: boolean): void",
+      "description": "Passes calculated sun and moon data to the Skybox shader as uniforms. It updates the material colors, sun/moon visibility, positions, and various atmospheric properties like cloud speed and star intensity.",
+      "params": {
+        "skyboxRenderer": "The renderer containing the skybox shader",
+        "light": "The main directional light",
+        "fromSkyColor": "The starting sky color",
+        "toSkyColor": "The ending sky color",
+        "fromHorizonColor": "The starting horizon color",
+        "toHorizonColor": "The ending horizon color",
+        "delta": "The interpolation factor",
+        "isSunDown": "A boolean indicating if the sun is currently below the horizon"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the uniforms of the SkyboxShader material",
+      "calls": [
+        "Color.lerp",
+        "vec3.normalize",
+        "vec3.create",
+        "vec3.set",
+        "Light.lerp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "SunBehaviour.toJsonObject",
+      "parent": "SunBehaviour",
+      "signature": "public override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the current state of the SunBehaviour instance into a JsonSerializedData object using the automatic serialization method.",
+      "params": {},
+      "returns": "A JsonSerializedData object representing the instance state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.serializeAutomatically"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/sun-behaviour.ts#SunBehaviour.fromJson",
+      "label": "Method",
+      "name": "SunBehaviour.fromJson",
+      "parent": "SunBehaviour",
+      "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the instance state from a JsonSerializedData object, first calling the superclass deserialization and then executing automatic deserialization.",
+      "params": {
+        "jsonObject": "The JsonSerializedData object containing the state to load"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the instance state based on the provided JSON",
+      "calls": [
+        "super.fromJson",
+        "this.deserializeAutomatically"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "source_path": "/shaders/shader-sources.ts",
+  "symbols": [
+    {
+      "id": "src/shaders/shader-sources.ts#ShaderSources",
+      "label": "Class",
+      "name": "ShaderSources",
+      "parent": "",
+      "signature": "export class ShaderSources {",
+      "description": "A static registry that holds predefined file paths for various fragment and vertex shader assets used throughout the application. It provides read-only access to these paths via static properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/shader-sources.ts#ShaderSources.frag",
+      "label": "Property",
+      "name": "ShaderSources.frag",
+      "parent": "ShaderSources",
+      "signature": "public static readonly frag = { ... };",
+      "description": "A static, read-only object mapping descriptive keys to the file paths of various fragment shaders. It allows access to specific shader assets like 'entity_picker' or 'skybox'.",
+      "params": {},
+      "returns": "An object mapping shader keys to their asset file paths.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/shader-sources.ts#ShaderSources.vertex",
+      "label": "Property",
+      "name": "ShaderSources.vertex",
+      "parent": "ShaderSources",
+      "signature": "public static readonly vertex = { ... };",
+      "description": "A static, read-only object mapping descriptive keys to the file paths of various vertex shaders. It provides access to standard rendering and editor-related vertex shaders.",
+      "params": {},
+      "returns": "An object mapping shader keys to their asset file paths.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

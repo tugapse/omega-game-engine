@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ShaderSources",
+    "source_path": "/shaders/shader-sources.ts",
+    "doc_path": "/shaders/shader-sources.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as a static registry for shader asset paths, specifically housing read-only objects for fragment and vertex shaders. It centralizes the file paths needed by the rendering system, such as 'entity_picker' or 'skybox'. Its sole responsibility is path definition, deliberately excluding any shader compilation or runtime loading logic."
+  },
+  "graph_edges": [
+    {
+      "source": "/shaders/shader-sources.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

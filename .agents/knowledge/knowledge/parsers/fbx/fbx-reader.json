@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "fbx-reader",
+    "source_path": "/parsers/fbx/fbx-reader.ts",
+    "doc_path": "/parsers/fbx/fbx-reader.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides comprehensive parsing logic for FBX files, supporting both binary and ASCII formats. It converts the proprietary FBX structure into a standardized tree of FbxNode objects. Binary parsing involves reading headers and recursively processing nodes, handling compressed arrays via decompression streams. ASCII parsing tokenizes text input to build the equivalent node structure, managing embedded content via base64 decoding."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/fbx/fbx-reader.ts",
+      "target": "/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "BlobPart",
+      "DecompressionStream",
+      "Response"
+    ],
+    "has_side_effects": false
+  }
+}

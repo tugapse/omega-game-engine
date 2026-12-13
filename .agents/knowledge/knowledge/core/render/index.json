@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/core/render/index.ts",
+    "doc_path": "/core/render/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as an export barrel, aggregating all core rendering components and interfaces from the core/render directory. It provides unified access points to the primary rendering pipeline logic, frame data structures, and various rendering passes. Its role is purely organizational, aggregating exports from several related sub-modules without containing runtime flow logic itself."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/index.ts",
+      "target": "/core/render/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

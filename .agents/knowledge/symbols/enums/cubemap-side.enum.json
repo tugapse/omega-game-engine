@@ -1,0 +1,103 @@
+{
+  "source_path": "/enums/cubemap-side.enum.ts",
+  "symbols": [
+    {
+      "id": "enums/cubemap-side.enum.ts#CubeMapSide",
+      "label": "Enum",
+      "name": "CubeMapSide",
+      "parent": "",
+      "signature": "export enum CubeMapSide {",
+      "description": "Represents the six faces of a cube map texture. The values correspond to the order specified in WebGL for gl.TEXTURE_CUBE_MAP_POSITIVE_X and subsequent faces.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/cubemap-side.enum.ts#CubeMapSide.RIGHT",
+      "label": "Constant",
+      "name": "CubeMapSide.RIGHT",
+      "parent": "CubeMapSide",
+      "signature": "RIGHT = 0",
+      "description": "Represents the positive X face of the cube map, assigned the integer value 0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/cubemap-side.enum.ts#CubeMapSide.LEFT",
+      "label": "Constant",
+      "name": "CubeMapSide.LEFT",
+      "parent": "CubeMapSide",
+      "signature": "LEFT = 1",
+      "description": "Represents the negative X face of the cube map, assigned the integer value 1.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/cubemap-side.enum.ts#CubeMapSide.TOP",
+      "label": "Constant",
+      "name": "CubeMapSide.TOP",
+      "parent": "CubeMapSide",
+      "signature": "TOP = 2",
+      "description": "Represents the positive Y face of the cube map, assigned the integer value 2.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/cubemap-side.enum.ts#CubeMapSide.BOTTOM",
+      "label": "Constant",
+      "name": "CubeMapSide.BOTTOM",
+      "parent": "CubeMapSide",
+      "signature": "BOTTOM = 3",
+      "description": "Represents the negative Y face of the cube map, assigned the integer value 3.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/cubemap-side.enum.ts#CubeMapSide.FRONT",
+      "label": "Constant",
+      "name": "CubeMapSide.FRONT",
+      "parent": "CubeMapSide",
+      "signature": "FRONT = 4",
+      "description": "Represents the positive Z face of the cube map, assigned the integer value 4.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/cubemap-side.enum.ts#CubeMapSide.BACK",
+      "label": "Constant",
+      "name": "CubeMapSide.BACK",
+      "parent": "CubeMapSide",
+      "signature": "BACK = 5",
+      "description": "Represents the negative Z face of the cube map, assigned the integer value 5.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

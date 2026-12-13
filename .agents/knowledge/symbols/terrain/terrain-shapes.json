@@ -1,0 +1,182 @@
+{
+  "source_path": "/terrain/terrain-shapes.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/terrain-shapes.ts#around",
+      "label": "Function",
+      "name": "around",
+      "parent": "",
+      "signature": "function around(grid: TerrainGrid, x: number, z: number, r: number): VertexRect & { s: number }",
+      "description": "Calculates the bounding box in grid indices that encompasses all vertices within a radius `r` of a given terrain-space point (x, z). It returns an object containing the bounding box coordinates and a scaling factor `s` derived from the grid settings.",
+      "params": {
+        "grid": "The terrain data structure to query.",
+        "x": "The x-coordinate in terrain space.",
+        "z": "The z-coordinate in terrain space.",
+        "r": "The radius around the center point."
+      },
+      "returns": "An object containing the bounding box indices (i0, i1, j0, j1) and the scale factor s.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "parent": "",
+      "signature": "const smoothstep = (a: number, b: number, t: number) => { ... }",
+      "description": "Computes a smooth interpolation factor between 0 and 1 based on the input `t` relative to the range [a, b]. It clamps the input `t` to the [0, 1] range before applying the cubic easing function.",
+      "params": {
+        "a": "The start value of the range.",
+        "b": "The end value of the range.",
+        "t": "The input value to interpolate."
+      },
+      "returns": "The smoothed interpolation factor, a number between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#terraceHeight",
+      "label": "Function",
+      "name": "terraceHeight",
+      "parent": "",
+      "signature": "export function terraceHeight(h: number, step: number): number",
+      "description": "Calculates the target height for a vertex based on the current height `h` and a defined step size. It determines the nearest flat step and applies a smooth transition factor to the riser between steps.",
+      "params": {
+        "h": "The current height of the vertex.",
+        "step": "The distance between flat steps."
+      },
+      "returns": "The calculated target height.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#terrace",
+      "label": "Method",
+      "name": "terrace",
+      "parent": "",
+      "signature": "export function terrace(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, dt: number, step: number): VertexRect | null",
+      "description": "Applies a terracing effect around a specified point (x, z) on the terrain grid. It iterates over the affected area, calculates a pull factor based on brush strength and time delta, and updates vertex heights towards the defined flat steps.",
+      "params": {
+        "grid": "The terrain data structure to modify.",
+        "x": "The center x-coordinate for the terrace application.",
+        "z": "The center z-coordinate for the terrace application.",
+        "brush": "The settings defining the brush's strength and hardness.",
+        "dt": "The time delta used in the pull calculation.",
+        "step": "The distance between the flat steps."
+      },
+      "returns": "The bounding box of the affected vertices, or null if no changes occurred.",
+      "raises": [],
+      "side_effects": "Mutates the height values of vertices in the TerrainGrid.",
+      "calls": [
+        "around",
+        "brushFalloff",
+        "terraceHeight",
+        "grid.setVertexHeight",
+        "touchAround"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#StampShape",
+      "label": "Type",
+      "name": "StampShape",
+      "parent": "",
+      "signature": "export type StampShape = 'hill' | 'crater' | 'plateau' | 'volcano';",
+      "description": "Defines the possible geometric profiles that can be used when stamping a shape onto the terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#stampProfile",
+      "label": "Function",
+      "name": "stampProfile",
+      "parent": "",
+      "signature": "export function stampProfile(shape: StampShape, t: number): number",
+      "description": "Calculates the normalized height modification factor for a given shape profile at a distance ratio `t`. It returns 0 if the distance ratio `t` is 1 or greater, ensuring the effect falls off completely at the edge.",
+      "params": {
+        "shape": "The specific geometric shape profile to use (e.g., 'hill', 'crater').",
+        "t": "The distance ratio, where 0 is the center and 1 is the edge."
+      },
+      "returns": "A height modification factor (a number between 0 and 1).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#stamp",
+      "label": "Method",
+      "name": "stamp",
+      "parent": "",
+      "signature": "export function stamp(grid: TerrainGrid, shape: StampShape, x: number, z: number, radius: number, height: number): VertexRect | null",
+      "description": "Applies a defined geometric stamp (hill, crater, etc.) onto the terrain grid at a specific location (x, z). It calculates the height modification based on the shape profile and applies the change to the vertices within the specified radius.",
+      "params": {
+        "grid": "The terrain data structure to modify.",
+        "shape": "The profile shape to use for the stamp.",
+        "x": "The center x-coordinate for the stamp application.",
+        "z": "The center z-coordinate for the stamp application.",
+        "radius": "The radius of the stamp effect.",
+        "height": "The magnitude of the height change (positive for raising, negative for digging)."
+      },
+      "returns": "The bounding box of the affected vertices, or null if no changes occurred.",
+      "raises": [],
+      "side_effects": "Mutates the height values of vertices in the TerrainGrid.",
+      "calls": [
+        "around",
+        "stampProfile",
+        "grid.setVertexHeight",
+        "touchAround"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#RampEnd",
+      "label": "Interface",
+      "name": "RampEnd",
+      "parent": "",
+      "signature": "export interface RampEnd { x: number; z: number; h: number }",
+      "description": "Represents a point in terrain space, storing its X, Z coordinates, and its corresponding height (H).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#ramp",
+      "label": "Method",
+      "name": "ramp",
+      "parent": "",
+      "signature": "export function ramp(grid: TerrainGrid, a: RampEnd, b: RampEnd, width: number, hardness: number): VertexRect | null",
+      "description": "Lays a straight ramp between two defined points, `a` and `b`, across the terrain grid. It calculates the height for each vertex based on its position relative to the line segment, interpolating between the heights of `a` and `b`, and applies a falloff determined by `hardness`.",
+      "params": {
+        "grid": "The terrain data structure to modify.",
+        "a": "The starting point of the ramp, including its height.",
+        "b": "The ending point of the ramp, including its height.",
+        "width": "The width of the ramp, used to determine the affected area.",
+        "hardness": "A value (0 to 1) controlling the falloff behavior of the ramp."
+      },
+      "returns": "The bounding box of the affected vertices, or null if no changes occurred.",
+      "raises": [],
+      "side_effects": "Mutates the height values of vertices in the TerrainGrid.",
+      "calls": [
+        "around",
+        "brushFalloff",
+        "grid.setVertexHeight",
+        "touchAround"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

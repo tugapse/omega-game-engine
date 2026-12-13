@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "RigidBodyBehaviour",
+    "source_path": "/physics/rigid-body-behaviour.ts",
+    "doc_path": "/physics/rigid-body-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the RigidBodyBehaviour, responsible for integrating an entity into a physics simulation world, allowing it to behave as dynamic, kinematic, or fixed. It manages the entity's physical properties like mass, damping, and collision detection settings. Key methods allow for manipulating velocity, applying forces, and instantly teleporting the body within the managed PhysicsWorld."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/rigid-body-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/physics/rigid-body-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/physics/rigid-body-behaviour.ts",
+      "target": "/physics/rigid-body-behaviour.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

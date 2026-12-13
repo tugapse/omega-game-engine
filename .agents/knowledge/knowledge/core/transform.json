@@ -1,0 +1,46 @@
+{
+  "component": {
+    "name": "Transform",
+    "source_path": "/core/transform.ts",
+    "doc_path": "/core/transform.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The Transform class manages the spatial properties (position, rotation, scale) of an entity in 3D space, handling both local and world-space coordinate transformations. It maintains a dependency graph via parent/child relationships, recalculating its model matrix upon any change to its local state. It provides methods to convert between Euler angles and quaternions, ensuring correct matrix derivation even with non-uniform scaling."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/transform.ts",
+      "target": "/core/transform.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/core/entities.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/src/interfaces/json-serialized-data.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/core/json-serializable.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/core/vector.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "uuid"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ResourceCache",
+    "source_path": "/core/resources/resource-cache.ts",
+    "doc_path": "/core/resources/resource-cache.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a keyed, reference-counted cache designed to manage loaded resources efficiently. It handles resource acquisition by initiating loads if a key is missing, sharing loading promises for concurrent requests. It provides mechanisms to trim unused resources (refs=0) or clear all entries, while relying on external options for the actual loading and disposal logic."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/resources/resource-cache.ts",
+      "target": "/core/resources/resource-cache.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

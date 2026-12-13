@@ -1,0 +1,525 @@
+{
+  "source_path": "/physics/physics-world.ts",
+  "symbols": [
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorldOptions",
+      "label": "Type",
+      "name": "PhysicsWorldOptions",
+      "parent": "",
+      "signature": "export interface PhysicsWorldOptions { gravity?: ArrayLike<number>; fixedTimeStep?: number; maxSubSteps?: number; interpolate?: boolean; }",
+      "description": "Configuration object used to initialize the physics simulation world, allowing control over gravity, time step granularity, and interpolation behavior.",
+      "params": {
+        "gravity": "Gravitational acceleration vector, defaults to [0, -9.81, 0].",
+        "fixedTimeStep": "Duration of each fixed physics simulation step in seconds, defaults to 1/60.",
+        "maxSubSteps": "Maximum number of physics steps allowed per frame update, defaults to 5.",
+        "interpolate": "Determines if smooth motion interpolation should be used between steps, defaults to true."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#ContactEvent",
+      "label": "Type",
+      "name": "ContactEvent",
+      "parent": "",
+      "signature": "export interface ContactEvent { a: ColliderBehaviour; b: ColliderBehaviour; started: boolean; }",
+      "description": "Represents a contact event between two colliders, indicating whether the contact has started or ended.",
+      "params": {
+        "a": "The first collider involved in the contact.",
+        "b": "The second collider involved in the contact.",
+        "started": "A boolean indicating if the contact is starting (true) or ending (false)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#ContactForceEvent",
+      "label": "Type",
+      "name": "ContactForceEvent",
+      "parent": "",
+      "signature": "export interface ContactForceEvent { a: ColliderBehaviour; b: ColliderBehaviour; force: number; }",
+      "description": "Represents an event detailing the contact force applied between two colliders.",
+      "params": {
+        "a": "The first collider involved in the contact.",
+        "b": "The second collider involved in the contact.",
+        "force": "The total contact force in newtons, provided it exceeds the colliders' threshold."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#RaycastHit",
+      "label": "Type",
+      "name": "RaycastHit",
+      "parent": "",
+      "signature": "export interface RaycastHit { collider: ColliderBehaviour; entity: SceneEntity; distance: number; point: vec3; normal: vec3; }",
+      "description": "Stores the result of a raycast query against the physics world, detailing the hit collider, entity, and contact points.",
+      "params": {
+        "collider": "The collider that was hit by the ray.",
+        "entity": "The scene entity associated with the hit collider.",
+        "distance": "The distance at which the ray intersected the collider.",
+        "point": "The world coordinates of the intersection point.",
+        "normal": "The surface normal at the point of impact."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld",
+      "label": "Class",
+      "name": "PhysicsWorld",
+      "parent": "EntityBehaviour",
+      "signature": "export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviour {",
+      "description": "Manages the entire physics simulation loop, integrating rigid bodies and colliders into a backend physics engine. It exposes methods for simulation control, event registration, and raycasting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manages the state of the physics world, including body/collider creation and destruction.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.main",
+      "label": "Variable",
+      "name": "main",
+      "parent": "PhysicsWorld",
+      "signature": "static main: PhysicsWorld | null = null;",
+      "description": "A static reference to the primary instance of PhysicsWorld, which is set when the first world is created.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.gravity",
+      "label": "Property",
+      "name": "gravity",
+      "parent": "PhysicsWorld",
+      "signature": "get gravity(): vec3 { return vec3.clone(this._gravity); }",
+      "description": "Returns a clone of the current gravitational acceleration vector applied to the simulation.",
+      "params": {},
+      "returns": "the gravitational vector (vec3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.set gravity",
+      "label": "Method",
+      "name": "PhysicsWorld.set gravity",
+      "parent": "PhysicsWorld",
+      "signature": "set gravity(value: vec3) { vec3.copy(this._gravity, value); this.world.setGravity(this._gravity); }",
+      "description": "Sets the gravitational acceleration vector for the simulation and updates the underlying physics backend world.",
+      "params": {
+        "value": "The new gravitational vector (vec3)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal gravity vector and calls world.setGravity.",
+      "calls": [
+        "PhysicsBackend.setGravity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.onContact",
+      "label": "Method",
+      "name": "PhysicsWorld.onContact",
+      "parent": "PhysicsWorld",
+      "signature": "onContact(listener: (e: ContactEvent) => void): () => void",
+      "description": "Registers a callback function to be executed for every contact start or end event. It returns an unsubscribe function.",
+      "params": {
+        "listener": "The callback function to execute upon contact event."
+      },
+      "returns": "a function that unsubscribes the listener.",
+      "raises": [],
+      "side_effects": "Adds the listener to the internal contactListeners set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.onContactForce",
+      "label": "Method",
+      "name": "PhysicsWorld.onContactForce",
+      "parent": "PhysicsWorld",
+      "signature": "onContactForce(listener: (e: ContactForceEvent) => void): () => void",
+      "description": "Registers a callback function to be executed when contact forces exceed a defined threshold. It returns an unsubscribe function.",
+      "params": {
+        "listener": "The callback function to execute upon contact force event."
+      },
+      "returns": "a function that unsubscribes the listener.",
+      "raises": [],
+      "side_effects": "Adds the listener to the internal forceListeners set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.onBeforeStep",
+      "label": "Method",
+      "name": "PhysicsWorld.onBeforeStep",
+      "parent": "PhysicsWorld",
+      "signature": "onBeforeStep(listener: (dt: number) => void): () => void",
+      "description": "Registers a callback function that runs before every fixed physics step, allowing modification of forces or impulses. It returns an unsubscribe function.",
+      "params": {
+        "listener": "The callback function executed before each fixed step."
+      },
+      "returns": "a function that unsubscribes the listener.",
+      "raises": [],
+      "side_effects": "Adds the listener to the internal stepListeners set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.step",
+      "label": "Method",
+      "name": "PhysicsWorld.step",
+      "parent": "PhysicsWorld",
+      "signature": "step(elapsed: number): void",
+      "description": "Advances the simulation by the specified elapsed time. It accumulates time, runs fixed steps until the accumulator is depleted or max sub-steps is reached, and then interpolates transforms.",
+      "params": {
+        "elapsed": "The real time elapsed since the last update."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal accumulator and updates entity transforms via writeTransforms.",
+      "calls": [
+        "PhysicsWorld.stepOnce",
+        "PhysicsWorld.writeTransforms"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.stepOnce",
+      "label": "Method",
+      "name": "PhysicsWorld.stepOnce",
+      "parent": "PhysicsWorld",
+      "signature": "stepOnce(): void",
+      "description": "Executes exactly one fixed physics step without interpolation. It flushes pending bodies/colliders, advances the world, dispatches events, and updates transforms to the final state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state by advancing the physics world and updating body poses.",
+      "calls": [
+        "PhysicsWorld.flush",
+        "PhysicsBackendWorld.step",
+        "PhysicsWorld.dispatchEvents",
+        "PhysicsWorld.writeTransforms"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.flush",
+      "label": "Method",
+      "name": "PhysicsWorld.flush",
+      "parent": "PhysicsWorld",
+      "signature": "flush(): void",
+      "description": "Processes all bodies and colliders that have been added or removed since the last step. It creates new bodies and colliders in the backend world and groups colliders by their associated body handle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds pending bodies and colliders to the backend world and clears pending sets.",
+      "calls": [
+        "PhysicsWorld.createBody",
+        "PhysicsWorld.createCollider"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.raycast",
+      "label": "Method",
+      "name": "PhysicsWorld.raycast",
+      "parent": "PhysicsWorld",
+      "signature": "raycast(origin: vec3, direction: vec3, maxDistance = 1000, solid = true): RaycastHit | null",
+      "description": "Performs a raycast query against the current physics world state. It returns the nearest hit information, or null if no intersection occurs. Note that newly added colliders are not visible until the next step.",
+      "params": {
+        "origin": "The starting point of the ray.",
+        "direction": "The direction vector of the ray.",
+        "maxDistance": "The maximum distance the ray will travel (default 1000).",
+        "solid": "A boolean indicating if the ray should only hit solid objects (default true)."
+      },
+      "returns": "The RaycastHit object if a hit occurs, or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PhysicsBackendWorld.raycast"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.beforeUpdate",
+      "label": "Method",
+      "name": "PhysicsWorld.beforeUpdate",
+      "parent": "PhysicsWorld",
+      "signature": "beforeUpdate(elapsed: number): void",
+      "description": "Called before the entity updates. If the world is not paused, it advances the simulation by the given elapsed time.",
+      "params": {
+        "elapsed": "The time elapsed since the last update."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls PhysicsWorld.step() if not paused.",
+      "calls": [
+        "PhysicsWorld.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.afterUpdate",
+      "label": "Method",
+      "name": "PhysicsWorld.afterUpdate",
+      "parent": "PhysicsWorld",
+      "signature": "afterUpdate(): void",
+      "description": "A hook called after the entity update cycle completes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.beforeDraw",
+      "label": "Method",
+      "name": "PhysicsWorld.beforeDraw",
+      "parent": "PhysicsWorld",
+      "signature": "beforeDraw(): void",
+      "description": "A hook called before the entity drawing phase begins.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.afterDraw",
+      "label": "Method",
+      "name": "PhysicsWorld.afterDraw",
+      "parent": "PhysicsWorld",
+      "signature": "afterDraw(): void",
+      "description": "A hook called after the entity drawing phase completes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.destroy",
+      "label": "Method",
+      "name": "PhysicsWorld.destroy",
+      "parent": "PhysicsWorld",
+      "signature": "destroy(): void",
+      "description": "Cleans up all resources associated with the physics world, including freeing the backend world. It is safe to call multiple times.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls world.destroy() and clears internal sets and maps.",
+      "calls": [
+        "PhysicsBackendWorld.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld._backendWorld",
+      "label": "Method",
+      "name": "PhysicsWorld._backendWorld",
+      "parent": "PhysicsWorld",
+      "signature": "_backendWorld(): PhysicsBackendWorld",
+      "description": "Provides internal access to the underlying physics backend world instance.",
+      "params": {},
+      "returns": "the PhysicsBackendWorld instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld._addBody",
+      "label": "Method",
+      "name": "PhysicsWorld._addBody",
+      "parent": "PhysicsWorld",
+      "signature": "_addBody(body: RigidBodyBehaviour): void",
+      "description": "Adds a rigid body to the pending list if it has not yet been initialized in the backend world.",
+      "params": {
+        "body": "The RigidBodyBehaviour instance to add."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds the body to the pendingBodies set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld._removeBody",
+      "label": "Method",
+      "name": "PhysicsWorld._removeBody",
+      "parent": "PhysicsWorld",
+      "signature": "_removeBody(body: RigidBodyBehaviour): void",
+      "description": "Removes a rigid body from the pending list and, if it exists in the backend, removes it and its associated colliders from the world.",
+      "params": {
+        "body": "The RigidBodyBehaviour instance to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal sets and calls world.removeBody().",
+      "calls": [
+        "PhysicsBackendWorld.removeBody"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld._addCollider",
+      "label": "Method",
+      "name": "PhysicsWorld._addCollider",
+      "parent": "PhysicsWorld",
+      "signature": "_addCollider(collider: ColliderBehaviour): void",
+      "description": "Adds a collider to the pending list if it has not yet been initialized in the backend world.",
+      "params": {
+        "collider": "The ColliderBehaviour instance to add."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds the collider to the pendingColliders set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld._removeCollider",
+      "label": "Method",
+      "name": "PhysicsWorld._removeCollider",
+      "parent": "PhysicsWorld",
+      "signature": "_removeCollider(collider: ColliderBehaviour): void",
+      "description": "Removes a collider from the pending list and, if it exists in the backend, removes it from the world.",
+      "params": {
+        "collider": "The ColliderBehaviour instance to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal sets and calls world.removeCollider().",
+      "calls": [
+        "PhysicsBackendWorld.removeCollider"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.createBody",
+      "label": "Method",
+      "name": "PhysicsWorld.createBody",
+      "parent": "PhysicsWorld",
+      "signature": "private createBody(body: RigidBodyBehaviour): void",
+      "description": "Creates a rigid body in the backend physics world using the body's current transform and physical properties. It assigns a handle to the body.",
+      "params": {
+        "body": "The RigidBodyBehaviour instance to create."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls world.createBody() and updates the body's handle.",
+      "calls": [
+        "PhysicsBackend.createBody"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.createCollider",
+      "label": "Method",
+      "name": "PhysicsWorld.createCollider",
+      "parent": "PhysicsWorld",
+      "signature": "private createCollider(collider: ColliderBehaviour, body: RigidBodyBehaviour | null, shareOfMass: number): void",
+      "description": "Creates a collider in the backend world, calculating its world position and rotation based on the entity's transform and the associated body's pose. It handles mass sharing if multiple colliders share one body.",
+      "params": {
+        "collider": "The ColliderBehaviour instance to create.",
+        "body": "The associated RigidBodyBehaviour, or null if the collider is not attached to a body.",
+        "shareOfMass": "The mass to assign to the collider if it is sharing mass with other colliders on the same body."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls world.createCollider() and updates the collider's handle and body reference.",
+      "calls": [
+        "PhysicsBackend.createCollider"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.writeTransforms",
+      "label": "Method",
+      "name": "PhysicsWorld.writeTransforms",
+      "parent": "PhysicsWorld",
+      "signature": "private writeTransforms(alpha: number): void",
+      "description": "Updates the world position and rotation of dynamic bodies based on the simulation state. If alpha is 1, it uses the final state; otherwise, it interpolates between the previous and current states.",
+      "params": {
+        "alpha": "The interpolation factor (0 to 1)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the transform properties of dynamic bodies.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#PhysicsWorld.dispatchEvents",
+      "label": "Method",
+      "name": "PhysicsWorld.dispatchEvents",
+      "parent": "PhysicsWorld",
+      "signature": "private dispatchEvents(): void",
+      "description": "Drains events from the backend physics world, notifying registered listeners for contact events and contact force events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers registered callbacks using the data retrieved from the backend world.",
+      "calls": [
+        "PhysicsBackendWorld.drainEvents"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#findBody",
+      "label": "Function",
+      "name": "findBody",
+      "parent": "",
+      "signature": "function findBody(entity: SceneEntity | undefined): RigidBodyBehaviour | null",
+      "description": "Traverses up the entity's transform hierarchy to find the nearest ancestor that possesses a RigidBodyBehaviour.",
+      "params": {
+        "entity": "The starting SceneEntity from which to search upwards."
+      },
+      "returns": "The RigidBodyBehaviour found, or null if none is found in the hierarchy.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/physics-world.ts#scaleShape",
+      "label": "Function",
+      "name": "scaleShape",
+      "parent": "",
+      "signature": "function scaleShape(shape: ColliderShape, s: vec3): ColliderShape",
+      "description": "Scales a given collider shape based on the entity's world scale vector. It applies scaling differently depending on the shape type (sphere, box, capsule, etc.).",
+      "params": {
+        "shape": "The original ColliderShape.",
+        "s": "The world scale vector (vec3) of the entity."
+      },
+      "returns": "A new ColliderShape object scaled according to the input scale vector.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

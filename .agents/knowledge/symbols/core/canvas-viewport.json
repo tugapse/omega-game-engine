@@ -1,0 +1,47 @@
+{
+  "source_path": "/core/canvas-viewport.ts",
+  "symbols": [
+    {
+      "id": "src/core/canvas-viewport.ts#CanvasViewport",
+      "label": "Class",
+      "name": "CanvasViewport",
+      "parent": "",
+      "signature": "export class CanvasViewport {",
+      "description": "Static class that stores and provides centralized access to the current width and height dimensions of the rendering canvas or viewport across the engine. It serves as the single source of truth for canvas size used by other engine components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/canvas-viewport.ts#CanvasViewport.rendererWidth",
+      "label": "Property",
+      "name": "CanvasViewport.rendererWidth",
+      "parent": "CanvasViewport",
+      "signature": "public static rendererWidth = 0;",
+      "description": "Stores the current width of the renderer viewport. This value must be explicitly updated by external code whenever the physical canvas size changes.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "mutates the static state of the class",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/canvas-viewport.ts#CanvasViewport.rendererHeight",
+      "label": "Property",
+      "name": "CanvasViewport.rendererHeight",
+      "parent": "CanvasViewport",
+      "signature": "public static rendererHeight = 0;",
+      "description": "Stores the current height of the renderer viewport. This value must be explicitly updated by external code whenever the physical canvas size changes.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "mutates the static state of the class",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

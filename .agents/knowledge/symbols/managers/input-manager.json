@@ -1,0 +1,246 @@
+{
+  "source_path": "/managers/input-manager.ts",
+  "symbols": [
+    {
+      "id": "/managers/input-manager.ts#InputManager",
+      "label": "Class",
+      "name": "InputManager",
+      "parent": "",
+      "signature": "export class InputManager {",
+      "description": "Manages all user input events (keyboard, mouse, window focus) by attaching listeners to the canvas and document. It translates raw events into state updates for the core engine and input structures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.constructor",
+      "label": "Constructor",
+      "name": "InputManager.constructor",
+      "parent": "InputManager",
+      "signature": "constructor(engine: Engine, canvas: HTMLCanvasElement)",
+      "description": "Initializes the InputManager by storing references to the provided Engine instance and the HTMLCanvasElement.",
+      "params": {
+        "engine": "The core engine instance to manage state updates.",
+        "canvas": "The HTMLCanvasElement to attach input listeners to."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.initialize",
+      "label": "Method",
+      "name": "InputManager.initialize",
+      "parent": "InputManager",
+      "signature": "public initialize(): void",
+      "description": "Sets up all necessary input listeners. It first makes the canvas focusable by setting its tabIndex to 0, and then attaches listeners for canvas events (contextmenu, keydown, keyup, mousemove, mousedown, mouseup, mouseleave, focus, blur, wheel) and global document/window events (visibilitychange, focus, blur).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches multiple event listeners to the canvas and document/window.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineContextMenu",
+      "label": "Method",
+      "name": "InputManager.onEngineContextMenu",
+      "parent": "InputManager",
+      "signature": "private onEngineContextMenu = (event: MouseEvent): void => {",
+      "description": "Prevents the browser's default context menu from appearing when a contextmenu event occurs on the canvas.",
+      "params": {
+        "event": "The MouseEvent object triggered by the contextmenu."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default browser action.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineKeyDown",
+      "label": "Method",
+      "name": "InputManager.onEngineKeyDown",
+      "parent": "InputManager",
+      "signature": "private onEngineKeyDown = (event: KeyboardEvent): void => {",
+      "description": "Records a key press event by setting the corresponding key to true in the Keybord.keyDown state object.",
+      "params": {
+        "event": "The KeyboardEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Keybord.keyDown.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineKeyUp",
+      "label": "Method",
+      "name": "InputManager.onEngineKeyUp",
+      "parent": "InputManager",
+      "signature": "private onEngineKeyUp = (event: KeyboardEvent): void => {",
+      "description": "Handles a key release event. If the key was previously registered as held down, it sets the keyUp and keyPress flags in Keybord, and then resets the keyDown flag for that key.",
+      "params": {
+        "event": "The KeyboardEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Keybord.keyUp, Keybord.keyPress, and Keybord.keyDown.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineMouseMove",
+      "label": "Method",
+      "name": "InputManager.onEngineMouseMove",
+      "parent": "InputManager",
+      "signature": "private onEngineMouseMove = (event: MouseEvent): void => {",
+      "description": "Calculates the mouse position relative to the canvas boundaries and updates the Mouse state. It also records the movement delta (movementX and movementY).",
+      "params": {
+        "event": "The MouseEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Mouse.mousePosition and Mouse.mouseMovement.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineMouseDown",
+      "label": "Method",
+      "name": "InputManager.onEngineMouseDown",
+      "parent": "InputManager",
+      "signature": "private onEngineMouseDown = (event: MouseEvent): void => {",
+      "description": "Records a mouse button press event, but only if the engine is currently focused. If the engine is not focused, it prevents the default browser action.",
+      "params": {
+        "event": "The MouseEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Mouse.mouseButtonDown and potentially prevents default browser action.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineMouseUp",
+      "label": "Method",
+      "name": "InputManager.onEngineMouseUp",
+      "parent": "InputManager",
+      "signature": "private onEngineMouseUp = (event: MouseEvent): void => {",
+      "description": "Records a mouse button release event by setting the corresponding button state in Mouse.mouseButtonDown to false.",
+      "params": {
+        "event": "The MouseEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Mouse.mouseButtonDown.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineMouseLeave",
+      "label": "Method",
+      "name": "InputManager.onEngineMouseLeave",
+      "parent": "InputManager",
+      "signature": "private onEngineMouseLeave = (): void => {",
+      "description": "Resets all mouse button states in Mouse.mouseButtonDown to false when the mouse leaves the canvas area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Mouse.mouseButtonDown.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineFocus",
+      "label": "Method",
+      "name": "InputManager.onEngineFocus",
+      "parent": "InputManager",
+      "signature": "private onEngineFocus = (): void => {",
+      "description": "Updates the engine's focus state to true when the canvas gains focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.engine.isFocused.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineBlur",
+      "label": "Method",
+      "name": "InputManager.onEngineBlur",
+      "parent": "InputManager",
+      "signature": "private onEngineBlur = (): void => {",
+      "description": "Updates the engine's focus state to false when the canvas loses focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.engine.isFocused.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineMouseScroll",
+      "label": "Method",
+      "name": "InputManager.onEngineMouseScroll",
+      "parent": "InputManager",
+      "signature": "private onEngineMouseScroll = (event: WheelEvent): void => {",
+      "description": "Records scroll delta values (wheelY and wheelX) in the Mouse state, but only if the engine is currently focused.",
+      "params": {
+        "event": "The WheelEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Mouse.wheelY and Mouse.wheelX.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineVisibilityChange",
+      "label": "Method",
+      "name": "InputManager.onEngineVisibilityChange",
+      "parent": "InputManager",
+      "signature": "private onEngineVisibilityChange = (): void => {",
+      "description": "Updates the engine's tab active state based on whether the document is currently hidden.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.engine.isTabActive.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineWindowFocus",
+      "label": "Method",
+      "name": "InputManager.onEngineWindowFocus",
+      "parent": "InputManager",
+      "signature": "private onEngineWindowFocus = (): void => {",
+      "description": "Sets the engine's window focused state to true when the browser window gains focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.engine.isWindowFocused.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/input-manager.ts#InputManager.onEngineWindowBlur",
+      "label": "Method",
+      "name": "InputManager.onEngineWindowBlur",
+      "parent": "InputManager",
+      "signature": "private onEngineWindowBlur = (): void => {",
+      "description": "Sets the engine's window focused state to false when the browser window loses focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.engine.isWindowFocused.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

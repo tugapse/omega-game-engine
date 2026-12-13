@@ -1,0 +1,61 @@
+{
+  "source_path": "/interfaces/meshData.ts",
+  "symbols": [
+    {
+      "id": "/interfaces/meshData.ts#IMeshData",
+      "label": "Interface",
+      "name": "IMeshData",
+      "parent": "",
+      "signature": "export interface IMeshData extends JsonSerializable { ... }",
+      "description": "Interface that structures geometric mesh data, defining properties for vertex positions, normals, UVs, indices, and optional tangent/bitangent vectors. It mandates a unique identifier and inherits from JsonSerializable to ensure serialization capability.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/interfaces/meshData.ts#IMeshData.calculateNormals",
+      "label": "Method",
+      "name": "IMeshData.calculateNormals",
+      "parent": "IMeshData",
+      "signature": "calculateNormals(): void",
+      "description": "Calculates smooth normals for the mesh by operating on the existing vertices and indices. This operation modifies the normals array in place.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the normals array of the mesh data",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/interfaces/meshData.ts#IMeshData.invertNormals",
+      "label": "Method",
+      "name": "IMeshData.invertNormals",
+      "parent": "IMeshData",
+      "signature": "invertNormals(): void",
+      "description": "Inverts the direction of every vector within the existing normals array. This modification happens in place on the mesh data structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the normals array of the mesh data",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/interfaces/meshData.ts#IMeshData.calculateTangentsAndBitangents",
+      "label": "Method",
+      "name": "IMeshData.calculateTangentsAndBitangents",
+      "parent": "IMeshData",
+      "signature": "calculateTangentsAndBitangents(): void",
+      "description": "Computes and populates the tangent and bitangent arrays based on the mesh geometry. This operation modifies the mesh data in place.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the tangents and bitangents arrays of the mesh data",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

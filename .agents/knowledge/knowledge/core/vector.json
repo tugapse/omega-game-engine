@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "Vector2",
+    "source_path": "/core/vector.ts",
+    "doc_path": "/core/vector.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines a hierarchy of fixed-dimension mathematical vector classes (Vector2, Vector3, Vector4) designed for serialization and deserialization. It utilizes the 'gl-matrix' library for underlying vector storage and implements custom logic to map vector components to and from JSON objects. The classes support inheritance, allowing higher-dimensional vectors to build upon the serialization logic of their predecessors."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/vector.ts",
+      "target": "/core/vector.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

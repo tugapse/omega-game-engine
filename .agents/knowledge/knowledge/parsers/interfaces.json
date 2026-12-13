@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "interfaces",
+    "source_path": "/parsers/interfaces.ts",
+    "doc_path": "/parsers/interfaces.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a contract definition file, establishing the TypeScript interfaces necessary for structuring data parsed from 3D model files (OBJ and MTL). It defines structures like ParsedObjData for consolidated mesh data, ObjFace for individual polygon representation, MtlMaterial for material properties, and ParsedMtlData for collections of materials. Its role is purely structural, providing data schemas without containing parsing logic."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/interfaces.ts",
+      "target": "/parsers/interfaces.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

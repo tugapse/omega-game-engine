@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/core/render/pass/index.ts",
+    "doc_path": "/core/render/pass/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as an aggregation point for the rendering pipeline, exporting all available render pass implementations from its directory. It serves as a central entry point, allowing consumers to access specific pass types like geometry and shadow atlas passes without needing to know their individual locations. Its role is purely organizational, exporting contents from sibling modules for pipeline integration."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/pass/index.ts",
+      "target": "/core/render/pass/shadow-atlas-pass.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/pass/index.ts",
+      "target": "/core/render/pass/geometry.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

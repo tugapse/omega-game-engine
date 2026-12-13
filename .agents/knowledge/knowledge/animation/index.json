@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/animation/index.ts",
+    "doc_path": "/animation/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as a barrel export for the animation package, aggregating public interfaces from related sub-modules. It consolidates exports from './animation-clip' and './animator' to provide a single entry point for consumers. Its primary role is structural aggregation, defining the public API surface for animation logic within the repository. It contains no runtime implementation details itself."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/index.ts",
+      "target": "/animation/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

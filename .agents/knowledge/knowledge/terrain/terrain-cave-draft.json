@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "terrain-cave-draft.ts",
+    "source_path": "/terrain/terrain-cave-draft.ts",
+    "doc_path": "/terrain/terrain-cave-draft.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages the state and logic for a 'CaveDraft,' an editable, in-progress representation of a cave structure. It handles the creation of empty drafts, adding new nodes sequentially, and managing links to pre-existing TerrainCaves. Core functionality includes converting a draft into a finalized TerrainCave using path interpolation and converting an existing TerrainCave back into an editable draft for modification."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-cave-draft.ts",
+      "target": "/terrain/terrain-cave-draft.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

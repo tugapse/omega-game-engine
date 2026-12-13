@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "DirectionalLight",
+    "source_path": "/entities/lights/directional-light.ts",
+    "doc_path": "/entities/lights/directional-light.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the DirectionalLight class, modeling a distant light source like the sun, inheriting from the base Light. It calculates its direction based on the Transform's forward or back vector, controlled by the invertLightDirection flag. It initializes with a fixed color and enables shadow casting by default, providing a static factory method for instantiation."
+  },
+  "graph_edges": [
+    {
+      "source": "/entities/lights/directional-light.ts",
+      "target": "/entities/lights/directional-light.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

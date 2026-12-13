@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "ColorMaterial",
+    "source_path": "/materials/color-material.ts",
+    "doc_path": "/materials/color-material.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the ColorMaterial class, which encapsulates a material whose state is entirely determined by a single Color property. It inherits from JsonSerializable, providing built-in mechanisms for state persistence. The class implements custom serialization via toJsonObject, merging base properties with the color's serialized form, and deserialization via fromJson, reconstructing the color from provided JSON data."
+  },
+  "graph_edges": [
+    {
+      "source": "/materials/color-material.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/color-material.ts",
+      "target": "/core/json-serializable.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/color-material.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "bounding-box",
+    "source_path": "/core/bounding-box.ts",
+    "doc_path": "/core/bounding-box.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines core geometric data structures for 3D spatial representation, specifically BoundingBox and BoundingSphere. BoundingBox encapsulates spatial extent using min/max coordinates, providing computed properties for width, height, and depth. BoundingSphere defines a volume using a center point and a radius. Both classes inherit serialization capabilities from JsonSerializable, ensuring they can be persisted and retrieved correctly within the system's geometry handling pipeline."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/bounding-box.ts",
+      "target": "/core/bounding-box.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "JsonSerializable"
+    ],
+    "has_side_effects": false
+  }
+}

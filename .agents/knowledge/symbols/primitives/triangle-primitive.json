@@ -1,0 +1,37 @@
+{
+  "source_path": "/primitives/triangle-primitive.ts",
+  "symbols": [
+    {
+      "id": "primitives/triangle-primitive.ts#TrianglePrimitive",
+      "label": "Class",
+      "name": "TrianglePrimitive",
+      "parent": "",
+      "signature": "export class TrianglePrimitive extends MeshData {",
+      "description": "Represents a simple, procedurally generated 2D triangle primitive centered at the origin. It initializes fixed arrays for vertices, normals, UVs, and indices, passing this geometry data up to its parent MeshData.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "primitives/triangle-primitive.ts#TrianglePrimitive.constructor",
+      "label": "Constructor",
+      "name": "TrianglePrimitive.constructor",
+      "parent": "TrianglePrimitive",
+      "signature": "constructor() {",
+      "description": "Creates a new instance of TrianglePrimitive by defining hardcoded geometry data for a 2D triangle. It initializes vertices, normals, UVs, and indices, and then calls the parent constructor with this data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

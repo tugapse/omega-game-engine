@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "SceneEntity",
+    "source_path": "/entities/entity.ts",
+    "doc_path": "/entities/entity.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "SceneEntity serves as the foundational base class for all entities within the engine architecture. It is responsible for managing core entity lifecycle aspects, including state tracking, transformation via the Transform component, and managing attached behaviors. It provides methods for instantiation, updating, drawing, and robust serialization/deserialization to and from JSON formats, ensuring state persistence across engine sessions."
+  },
+  "graph_edges": [
+    {
+      "source": "/entities/entity.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/entities/entity.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/entities/entity.ts",
+      "target": "/core/json-serializable.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/entities/entity.ts",
+      "target": "/core/transform.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/entities/entity.ts",
+      "target": "/enums/entity-type.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/entities/entity.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/entities/entity.ts",
+      "target": "/prefab/prefab-overrides.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

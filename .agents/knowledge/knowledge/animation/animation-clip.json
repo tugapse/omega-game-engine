@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "AnimationClip",
+    "source_path": "/animation/animation-clip.ts",
+    "doc_path": "/animation/animation-clip.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the core structures for skeletal animation data, primarily the AnimationClip class and its constituent AnimationChannel interfaces. It handles the logic for calculating the total duration of an animation sequence and provides the critical function `sampleChannel` to retrieve interpolated property values at any given time `t`. It supports three interpolation modes: 'STEP', 'LINEAR', and 'CUBICSPLINE', managing both vector (translation/scale) and quaternion (rotation) data sampling."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/animation-clip.ts",
+      "target": "/animation/animation-clip.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

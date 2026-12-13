@@ -1,0 +1,61 @@
+{
+  "component": {
+    "name": "Shader",
+    "source_path": "/shaders/shader.ts",
+    "doc_path": "/shaders/shader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the complete lifecycle of WebGL shader programs, encompassing loading GLSL sources, performing preprocessor substitutions via defines, compiling, and linking the final program. It handles the initialization of GPU buffers for mesh data (vertices, normals, UVs, tangents) and manages uniform setting for rendering. It supports program sharing across instances for performance and provides methods to bind these buffers and uniforms during the rendering preparation phase."
+  },
+  "graph_edges": [
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/enums/shader-uniforms.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/core/json-serializable.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/materials/color-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/core/model/model-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "uuid"
+    ],
+    "has_side_effects": true
+  }
+}

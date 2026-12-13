@@ -1,0 +1,78 @@
+{
+  "component": {
+    "name": "terrain-pebbles.ts",
+    "source_path": "/terrain/terrain-pebbles.ts",
+    "doc_path": "/terrain/terrain-pebbles.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the procedural generation and rendering of small, instanced rock meshes (pebbles) scattered across the terrain surface, primarily near the camera. It calculates tile visibility and density based on terrain properties like slope, layer suitability, and distance from the camera. The behavior relies on terrain grid data and instanced mesh rendering to efficiently display these decorative elements."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/terrain/terrain-pebbles.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/core/render/engine-quality.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

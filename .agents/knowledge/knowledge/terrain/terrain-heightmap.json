@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "terrain-heightmap.ts",
+    "source_path": "/terrain/terrain-heightmap.ts",
+    "doc_path": "/terrain/terrain-heightmap.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides core utilities for converting terrain data between discrete grid representations and continuous heightmap formats. It handles exporting height data from a TerrainGrid into a structured Heightmap, importing external heightmaps back into a grid using bilinear interpolation, and performing spatial smoothing (blurring) on heightmaps. It also manages serialization between 16-bit raw byte formats (.r16) and standard Heightmap structures."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-heightmap.ts",
+      "target": "/terrain/terrain-heightmap.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "TerrainGrid"
+    ],
+    "has_side_effects": false
+  }
+}

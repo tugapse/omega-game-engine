@@ -1,0 +1,310 @@
+{
+  "source_path": "/terrain/terrain-material.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/terrain-material.ts#cachedGroundTexture",
+      "label": "Function",
+      "name": "cachedGroundTexture",
+      "parent": "",
+      "signature": "export function cachedGroundTexture(kind: TerrainLayer['ground'], size: number): GroundTexture",
+      "description": "Retrieves a shared GroundTexture instance for a specific kind and size, ensuring that the texture is only generated once across all calls. It uses a map to cache previously created textures.",
+      "params": {
+        "kind": "The ground type identifier from TerrainLayer",
+        "size": "The desired texture resolution (e.g., 512)"
+      },
+      "returns": "The cached or newly created GroundTexture instance",
+      "raises": [],
+      "side_effects": "Mutates the module-level 'generated' Map by storing new GroundTexture instances.",
+      "calls": [
+        "groundTexture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial",
+      "label": "Class",
+      "name": "TerrainMaterial",
+      "parent": "",
+      "signature": "export class TerrainMaterial extends LitMaterial {",
+      "description": "Service that encapsulates the visual properties, texture layers, and blending rules for terrain rendering within a WebGL context. It manages texture generation and shader uniform packing based on terrain layer definitions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.layers",
+      "label": "Property",
+      "name": "TerrainMaterial.layers",
+      "parent": "TerrainMaterial",
+      "signature": "public layers: TerrainLayer[] = defaultLayers();",
+      "description": "Holds the array of TerrainLayer objects that define the terrain's visual composition. This array is populated by calling defaultLayers() upon instantiation.",
+      "params": {},
+      "returns": "Array of TerrainLayer objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "defaultLayers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.heightBlend",
+      "label": "Property",
+      "name": "TerrainMaterial.heightBlend",
+      "parent": "TerrainMaterial",
+      "signature": "public heightBlend = 0.3;",
+      "description": "Controls the influence of texture heights on the blending process between terrain layers. A value of 0 results in a plain mix.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.macroVariation",
+      "label": "Property",
+      "name": "TerrainMaterial.macroVariation",
+      "parent": "TerrainMaterial",
+      "signature": "public macroVariation = 0.3;",
+      "description": "Defines the variation applied to large patches, contrasting against visible tiling. It accepts a value between 0 and 1.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.triplanar",
+      "label": "Property",
+      "name": "TerrainMaterial.triplanar",
+      "parent": "TerrainMaterial",
+      "signature": "public triplanar = true;",
+      "description": "Determines whether textures are projected from the sides on steep slopes. This feature is optionally disabled for devices with lower performance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.brush",
+      "label": "Property",
+      "name": "TerrainMaterial.brush",
+      "parent": "TerrainMaterial",
+      "signature": "public brush: [number, number, number, number] = [0, 0, 0, 0];",
+      "description": "Represents the editing brush applied to the ground, storing world coordinates (x, z) and a radius, along with a visibility flag. This property is explicitly ignored during serialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.biomeLayers",
+      "label": "Property",
+      "name": "TerrainMaterial.biomeLayers",
+      "parent": "TerrainMaterial",
+      "signature": "public biomeLayers: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS * 4).fill(1);",
+      "description": "Stores per-layer biome information as a vec4 array. It is set by the terrain based on its biomes and is explicitly ignored during serialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.textureSize",
+      "label": "Property",
+      "name": "TerrainMaterial.textureSize",
+      "parent": "TerrainMaterial",
+      "signature": "public textureSize = 512;",
+      "description": "Specifies the texel size for each layer's textures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.textureVersion",
+      "label": "Property",
+      "name": "TerrainMaterial.textureVersion",
+      "parent": "TerrainMaterial",
+      "signature": "public textureVersion = 0;",
+      "description": "A version counter that increments whenever any texture-dependent property changes. This signals to the rendering system that texture arrays must be regenerated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.version",
+      "label": "Property",
+      "name": "TerrainMaterial.version",
+      "parent": "TerrainMaterial",
+      "signature": "public version = 0;",
+      "description": "A general version counter that increments on any material change. This signals to the shader uniform packing mechanism that uniforms must be recalculated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.arrays",
+      "label": "Property",
+      "name": "TerrainMaterial.arrays",
+      "parent": "TerrainMaterial",
+      "signature": "private arrays = new Map<WebGL2RenderingContext, { version: number; albedo: TextureArray; normal: TextureArray }>();",
+      "description": "A map storing texture arrays, keyed by the WebGL2RenderingContext instance. It holds the cached albedo and normal texture arrays for that context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.packed",
+      "label": "Property",
+      "name": "TerrainMaterial.packed",
+      "parent": "TerrainMaterial",
+      "signature": "private packed: { version: number; data: ReturnType<typeof packLayerUniforms> } | null = null;",
+      "description": "Stores the cached shader uniform data, including its version number. This data is only recalculated if the material's version has changed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.constructor",
+      "label": "Constructor",
+      "name": "TerrainMaterial.constructor",
+      "parent": "TerrainMaterial",
+      "signature": "constructor() {",
+      "description": "Initializes the TerrainMaterial instance by setting up internal state, specifically marking 'arrays', 'packed', 'textureVersion', 'version', 'brush', and 'biomeLayers' as keys to ignore during serialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the instance's _serializationIgnoreKeys array.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.changed",
+      "label": "Method",
+      "name": "TerrainMaterial.changed",
+      "parent": "TerrainMaterial",
+      "signature": "changed(textures = false): void",
+      "description": "Updates the material's versioning state. It increments the main 'version' counter, and optionally increments 'textureVersion' if the 'textures' flag is true, signaling required state recalculations.",
+      "params": {
+        "textures": "Boolean flag indicating if texture-dependent properties have changed, triggering textureVersion increment."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates 'this.version' and potentially 'this.textureVersion'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.uniforms",
+      "label": "Method",
+      "name": "TerrainMaterial.uniforms",
+      "parent": "TerrainMaterial",
+      "signature": "uniforms(): ReturnType<typeof packLayerUniforms>",
+      "description": "Returns the shader uniform data required for rendering. It checks if the cached uniform data ('this.packed') is stale by comparing its version against 'this.version'; if stale, it recalculates the uniforms by calling packLayerUniforms.",
+      "params": {},
+      "returns": "The packed uniform data structure",
+      "raises": [],
+      "side_effects": "Mutates 'this.packed' if the version check fails.",
+      "calls": [
+        "packLayerUniforms"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.textures",
+      "label": "Method",
+      "name": "TerrainMaterial.textures",
+      "parent": "TerrainMaterial",
+      "signature": "textures(gl: WebGL2RenderingContext): { albedo: TextureArray; normal: TextureArray }",
+      "description": "Generates or retrieves the texture arrays for a given WebGL context. It first checks if a valid cached set exists based on 'this.textureVersion'. If not, it destroys old textures, creates new TextureArray instances, populates them by retrieving base textures via cachedGroundTexture, and calls loadInto for any specified URIs.",
+      "params": {
+        "gl": "The WebGL2RenderingContext instance."
+      },
+      "returns": "An object containing the albedo and normal TextureArray instances",
+      "raises": [],
+      "side_effects": "Mutates 'this.arrays' by storing the new texture set; destroys old textures.",
+      "calls": [
+        "cachedGroundTexture",
+        "loadInto"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.toJsonObject",
+      "label": "Method",
+      "name": "TerrainMaterial.toJsonObject",
+      "parent": "TerrainMaterial",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the material's current state into a JsonSerializedData object. It includes all relevant properties like layers, heightBlend, macroVariation, triplanar, and textureSize.",
+      "params": {},
+      "returns": "A JsonSerializedData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#TerrainMaterial.fromJson",
+      "label": "Method",
+      "name": "TerrainMaterial.fromJson",
+      "parent": "TerrainMaterial",
+      "signature": "override async fromJson(jsonObject: JsonSerializedData): Promise<void>",
+      "description": "Deserializes the material state from a JsonSerializedData object. It updates properties like layers, heightBlend, macroVariation, triplanar, and textureSize, and then calls changed(true) to invalidate cached state.",
+      "params": {
+        "jsonObject": "The JsonSerializedData object containing serialized material data."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Mutates instance properties based on input JSON; calls changed(true).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-material.ts#loadInto",
+      "label": "Function",
+      "name": "loadInto",
+      "parent": "",
+      "signature": "async function loadInto(array: TextureArray, layer: number, uri: string): Promise<void>",
+      "description": "Asynchronously loads an image from a given URI into a specific layer of a TextureArray. It checks for the existence of the global 'document' object, creates an Image element, loads and decodes it, draws it onto a canvas sized to the array, extracts the image data, and sets it into the specified layer of the TextureArray, followed by generating mipmaps.",
+      "params": {
+        "array": "The target TextureArray instance.",
+        "layer": "The index of the layer to load the texture into.",
+        "uri": "The URI string pointing to the image resource."
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "Creates and manipulates DOM elements (Image, canvas); mutates the TextureArray.",
+      "calls": [
+        "TextureArray.setLayer",
+        "TextureArray.generateMipmaps"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

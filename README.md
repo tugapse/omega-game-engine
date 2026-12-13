@@ -1,6 +1,6 @@
 # Omega Game Engine
 
-A 3D game engine for the browser, written in TypeScript on WebGL2: scenes of entities and behaviours, a forward renderer with HDR, tone mapping and shadow-mapped lights, Rapier physics, large editable terrains with trees and grass, animated FBX/COLLADA models, and scenes that save to JSON and load back.
+A 3D game engine for the browser, written in TypeScript on WebGL2: scenes of entities and behaviours, a forward renderer with HDR, tone mapping and shadow-mapped lights, Rapier physics, large editable terrains with biomes, caves, vegetation and grass, animated FBX/COLLADA models, linked prefabs with overrides, Web Audio synthesis and sequencing, and scenes that save to JSON and load back.
 
 It is the engine behind the Omega editor (`omega-editor`) and the games in `omega-games`, and it is published to npm as [`omega-game-engine`](https://www.npmjs.com/package/omega-game-engine).
 
@@ -17,34 +17,47 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
 
 ## Contents
 
+- [Documentation](#documentation)
 - [Features](#features)
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Concepts](#concepts)
-- [Guides](#guides): [behaviours](#writing-a-behaviour), [input](#input), [lights and rendering](#lights-and-rendering), [physics](#physics), [terrain](#terrain), [models and animation](#models-and-animation), [resources](#resources-and-textures), [saving scenes](#saving-and-loading-scenes)
+- [Guides](#guides): [behaviours](#writing-a-behaviour), [input](#input), [lights and rendering](#lights-and-rendering), [physics](#physics), [terrain](#terrain), [models and animation](#models-and-animation), [prefabs](#prefabs), [audio](#audio), [resources](#resources-and-textures), [saving scenes](#saving-and-loading-scenes)
 - [Playground](#playground)
 - [Development](#development)
 - [How it works](#how-it-works): [render pipeline](#render-pipeline), [terrain internals](#terrain-internals), [shaders](#shaders)
 
+## Documentation
+
+| | Link |
+| :--- | :--- |
+| **Knowledge Viewer** | [tugapse.github.io/omega-game-engine/knowledge](https://tugapse.github.io/omega-game-engine/knowledge/): the engine's code as an explorable 3D graph (folders, files and how they depend on each other) |
+| **API reference** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): TypeDoc pages for the engine's classes, behaviours and functions |
+| **Editor docs** | [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/): the Omega editor built on this engine |
+
+[![Knowledge Viewer: the engine's code as a graph](media/knowledge-viewer.jpg)](https://tugapse.github.io/omega-game-engine/knowledge/)
+
 ## Features
 
-- **Scenes, entities and behaviours.** A `Scene` holds `SceneEntity` objects with a `Transform` (parents and children) and any number of `EntityBehaviour`s, the unit of game logic.
+- **Scenes, entities and behaviours.** A `Scene` holds `SceneEntity` objects with a `Transform` (parents and children) and any number of `EntityBehaviour`s, the unit of game logic. `Camera.isMain` and `Camera.findMain` mark and locate a scene's main camera.
 - **Rendering.**
   - A forward pipeline that works in linear light, with HDR targets, exposure, tone mapping (Reinhard, ACES), saturation and contrast, plus post effects.
   - Up to 4 spot lights and 2 point lights with shadows, all in one shadow atlas.
-  - Camera render textures, instancing, fog, a skybox, and quality presets from Low to Ultra.
+  - Camera render textures, instancing, fog, a skybox, and quality presets from Low to Ultra (`EngineQuality.host` for runtime overrides).
 - **Materials.** Blinn-Phong `LitMaterial` with normal, specular, roughness, AO and emissive maps; unlit, colour and skybox materials. Custom shaders plug into the same pipeline.
 - **Physics.** `PhysicsWorld` on a swappable backend (`RapierBackend` over `@dimforge/rapier3d-compat`).
   - Dynamic, fixed and kinematic bodies, with sphere, box, capsule, cylinder, convex hull, triangle mesh and heightfield colliders.
   - Raycasts, contact and force events, sensors and CCD.
 - **Terrain.**
-  - Chunked heightfields with four levels of detail, painted by up to 8 layers placed by height and slope rules or by hand.
-  - Sculpting, stamps, ramps, terraces and erosion, with undo.
-  - A relief generator, heightmap import and export, forests, wind-blown grass, caves, and heightfield colliders.
-- **Models and animation.** FBX 7.x and COLLADA meshes with skins and animation clips. `instantiateModel` places one as a tree of entities; `Animator` plays, loops and cross-fades its clips.
+  - Chunked heightfields with four levels of detail, painted by up to 8 layers placed by height and slope rules or by hand, with up to 4 biomes and per-chunk biome overrides.
+  - Sculpting, stamps, ramps, terraces, hydraulic and thermal erosion (manual or rule-based), with undo.
+  - A relief generator, heightmap import and export, instanced forests, wind-blown grass, stones, rock outcrops, 4-channel plant painting, graph-based caves (surface nets), and heightfield/trimesh colliders.
+- **Models and animation.** FBX 7.x and COLLADA meshes with skins and animation clips. `instantiateModel` places one as a tree of entities with optional scale and fitted colliders (`box` or `convexHull`), keeping meshes referenced by `meshUri`; `Animator` plays, loops and cross-fades its clips.
+- **Prefabs.** Standalone entity trees (`prefabFromEntity`, `modelToPrefab`) instantiated with remapped UUIDs (`instantiatePrefab`). Linked instances track property and hierarchy overrides, refresh cleanly when the source prefab changes, and can apply changes back (`prefabFromInstance`).
 - **Resources.** Per-context caches with shared loads and reference counting, a pluggable loader (for example `asset://` URIs in an editor), and built-in textures.
+- **Audio.** Web Audio engine (`AudioEngine`) with master compression, sub-mix buses (`synth`, `sfx`, `music`), shared reverb and delay returns, click-free synthesized voices (`VoiceFactory`), and a Worker-backed `SequencerClock`.
 - **Serialization.** Every entity, behaviour, material and render setting saves to JSON, and `SceneManager.loadScene` rebuilds the scene, parents included.
-- **Also included:** input (mouse, keyboard, gamepads), an audio engine (Web Audio buses, voices, a sequencer clock), primitives (cube, sphere, plane, quad, lathe) and OBJ/MTL parsing.
+- **Also included:** input (mouse, keyboard, gamepads), primitives (cube, sphere, plane, quad, lathe) and OBJ/MTL parsing.
 
 ## Install
 
@@ -275,20 +288,81 @@ if (p) terrain.stampAt('volcano', p, 30, 20); // hill, crater, plateau, volcano
 const y = terrain.heightAt(x, z, true);
 ```
 
-The material's layers (`terrain.material.layers`) have height and slope rules. Tools are `sculptAt`, `paintAt`, `rampAt`, `terraceAt` and `erodeAt`, with `beginStroke` / `endStroke`, `undo` and `redo`. Heightmaps come in and go out with `importHeightmap` / `exportHeightmap`. See [terrain internals](#terrain-internals).
+The material's layers (`terrain.material.layers`) have height and slope rules, and `defaultBiomes()` adds up to 4 biomes (`reliefField` / `setChunkBiome`). Tools are `sculptAt`, `paintAt`, `paintPlantsAt` (`'trees' | 'grass' | 'stones' | 'rocks'`), `rampAt`, `terraceAt` and `erodeAt`, with `beginStroke` / `endStroke`, `undo` and `redo`. Companion behaviours add stones (`TerrainPebblesBehaviour`), rock outcrops (`TerrainOutcropsBehaviour`) and rule-based erosion (`TerrainErosionBehaviour`). Caves can be carved with `addCave`, `addTunnel` and `addPit`. Heightmaps come in and go out with `importHeightmap` / `exportHeightmap`. See [terrain internals](#terrain-internals).
 
 ### Models and animation
 
 ```ts
 import { Animator, instantiateModel } from 'omega-game-engine';
 
-const { root } = await instantiateModel(gl, 'models/robot.fbx', { name: 'Robot', scene });
+const { root, missingTextures, clipCount } = await instantiateModel(gl, 'models/robot.fbx', {
+  name: 'Robot',
+  scene,
+  scale: 1,
+  collider: 'box', // 'none' | 'box' | 'convexHull'
+});
 const animator = root.behaviours.find((b) => b instanceof Animator) as Animator | undefined;
 await animator?.whenLoaded();
 animator?.crossFade('Run', 0.3);
 ```
 
-FBX 7.x (binary and ASCII) and COLLADA are read. The root is scaled to metres; bones are ordinary entities. A scene saves only references to the file (`meshUri`, `clipUris`), never the vertices. Clips exported on their own (for example Mixamo "Without Skin") play on any model with the same bone names. For COLLADA images in separate files, pass `resolveImage`.
+FBX 7.x (binary and ASCII) and COLLADA are read. The root is scaled to metres (multiplied by `scale`); bones are ordinary entities. Both static and skinned meshes save only references to the model file (`meshUri`, `clipUris`), never their vertices. Clips exported on their own (for example Mixamo "Without Skin") play on any model with the same bone names. For COLLADA images in separate files, pass `resolveImage`. To save an imported model as a reusable prefab, use `modelToPrefab`.
+
+### Prefabs
+
+```ts
+import {
+  instantiatePrefab, modelToPrefab, prefabFromEntity, prefabFromInstance,
+  refreshPrefabInstances, updateInstanceOverrides,
+} from 'omega-game-engine';
+
+// Save an entity tree or import a model directly as prefab data:
+const cratePrefab = prefabFromEntity(crateEntity, { name: 'Crate' });
+const { prefab: robotPrefab } = await modelToPrefab(gl, 'models/robot.fbx', { collider: 'box' });
+
+// Place a linked instance (fresh UUIDs, tracked back to the source URI):
+const { root } = await instantiatePrefab(gl, scene, robotPrefab, { prefabUri: 'prefabs/robot.prefab' });
+root.transform.setLocalPosition(4, 0, 0);
+
+// Store per-instance edits before saving the scene, then refresh when the prefab updates:
+updateInstanceOverrides(root, robotPrefab);
+await refreshPrefabInstances(gl, scene, async (uri) => loadPrefabJson(uri));
+
+// Or push an instance's edits back to the source prefab:
+const updatedPrefab = prefabFromInstance(root, robotPrefab);
+```
+
+- **UUID remapping.** Every entity, transform and behaviour in an instance gets a fresh UUID, and internal references (parents, `boneIds`) are remapped automatically.
+- **Linked overrides.** Overrides record changed properties plus added/removed entities and behaviours, ignoring bones actively posed by an `Animator`. Pass `keep: 'rootTransform'` to `refreshPrefabInstance` to revert an instance to its prefab.
+
+### Audio
+
+```ts
+import { AudioCache, AudioEngine, SequencerClock, VoiceFactory } from 'omega-game-engine';
+
+const audio = new AudioEngine();
+await audio.initialize(); // call inside a user gesture to resume AudioContext
+audio.setMasterVolume(0.8);
+audio.setBusVolume('synth', 0.9);
+
+const cache = new AudioCache(audio.getContext());
+const voices = new VoiceFactory(
+  audio.getContext(),
+  cache,
+  audio.getSynthBus(),
+  audio.getReverbBus(),
+  audio.getDelayBus(),
+);
+
+const clock = new SequencerClock(audio.getContext(), { bpm: 120, ticksPerBeat: 4, lookaheadMs: 150, overlapMs: 35 });
+clock.start((tick, time, stepDuration) => {
+  if (tick % 4 === 0) {
+    voices.triggerSynthVoice('sawtooth', { frequency: 220, duration: stepDuration * 0.8, volume: 0.4, reverbMix: 0.2 }, time);
+  }
+});
+```
+
+`AudioEngine` builds a master chain (gain → compressor → analyser) with `synth`, `sfx` and `music` sub-mix buses plus shared synthetic reverb and feedback delay returns. `VoiceFactory` disconnects finished nodes automatically and uses click-free envelopes (`computeEnvelopeTiming`).
 
 ### Resources and textures
 
@@ -344,14 +418,14 @@ npm run build        # embeds the GLSL shaders, tsc to dist/, bundles dist/omega
 npm test             # vitest (no GPU needed)
 npm run playground   # demo scenes with live reload
 npm run build-js     # rollup browser bundles + api-extractor
-npm run build-docs   # typedoc into docs/
+npm run build-docs   # typedoc into docs/ (the Knowledge Viewer stays in docs/knowledge/)
 ```
 
 `npm run build` runs three steps:
 
 1. `embed-shaders` turns `src/shaders/glsl/**` into `src/shaders/embedded-shaders.ts`, so the engine never fetches shaders from the host app.
 2. `tsc` writes `dist/` (`index.js` and a `.d.ts` per file).
-3. `build:types` writes `dist/omega-game-engine.d.ts`, a single-file typings bundle. The code service wraps it in an ambient module for user scripts and for the code editor.
+3. `build:types` writes `dist/omega-game-engine.d.ts`, a single-file typings bundle. Editors (such as `omega-editor`) use it to type-check user scripts in the browser.
 
 To try a local build in the editor, run `npm install --no-save ../omega-engine` there, then restart `ng serve` and clear `.angular/cache`.
 
@@ -365,10 +439,12 @@ To try a local build in the editor, run `npm install --no-save ../omega-engine` 
 | Render pipeline | `src/core/render` | Forward pipeline, shadow atlas, render targets, post effects, quality presets. |
 | Lights | `src/entities/lights` | Ambient, directional, point and spot lights. Point and spot lights also have a `range`, where their light fades to 0. |
 | Materials and shaders | `src/materials`, `src/shaders` | `LitMaterial` + `LitShader` (Blinn-Phong, normal/specular/roughness/AO/emissive maps), unlit, colour, skybox. |
-| Terrain | `src/terrain` | `TerrainBehaviour` and its grid, material, brush, generator, vegetation, grass, heightmaps and caves. |
+| Terrain | `src/terrain` | `TerrainBehaviour` and its grid, material, biomes, brush, generator, vegetation, grass, stones, outcrops, erosion rules, heightmaps and caves. |
 | Physics | `src/physics` | `PhysicsWorld`, `RigidBodyBehaviour`, `ColliderBehaviour` over a swappable backend (`RapierBackend`). |
-| Models and animation | `src/parsers`, `src/model`, `src/animation` | FBX and COLLADA parsers, `instantiateModel`, `AnimationClip`, `Animator`. |
-| Audio | `src/audio` | `AudioEngine` (buses, master volume), voices, a sequencer clock. |
+| Models and animation | `src/parsers`, `src/model`, `src/animation` | FBX, COLLADA and OBJ/MTL parsers, `instantiateModel`, `AnimationClip`, `Animator`. |
+| Prefabs | `src/prefab` | `PrefabData`, `prefabFromEntity`, `instantiatePrefab`, `modelToPrefab`, linked instances and override diff/apply. |
+| Primitives and textures | `src/primitives`, `src/textures` | Built-in geometry primitives (cube, sphere, plane, quad, lathe, skybox) and 2D, array, cubemap and render textures. |
+| Audio | `src/audio` | `AudioEngine` (buses, master volume), `AudioCache`, `VoiceFactory`, `SequencerClock`. |
 | Tests | `tests/` | Vitest, in Node: anything that does not need a GPU. |
 
 ## How it works
@@ -427,8 +503,16 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 - **Heightmaps.** `exportHeightmap` / `importHeightmap` handle 16-bit .r16 and 8-bit PNG; `smoothHeightmap` evens out the steps of 8-bit images.
 - **Reading.** `heightAt`, `normalAt`, `raycast`, and `layerWeightsAt` (what the ground is at a point: the painting over the rules).
 
+**Biomes.** `terrain-biomes.ts` adds a low-frequency height noise (`scale`, `height`, `offset`) to the relief and reads it (0 to 1) to pick up to 4 biomes (`MAX_BIOMES`), blended smoothly (`blend`).
+- **Effect.** Biomes never alter heights on their own; each `TerrainBiome` restricts which material `layers` its rules may place and scales `trees` and `grass` density (`biomeCover`).
+- **Overrides.** A chunk can be assigned its own `biome` (`setChunkBiome`), which fills it and fades out `spread` m into neighbours. Each chunk keeps a derived 17×17 RGBA `biomeMap` (`u_biomeMap` in `terrain.frag`).
+
+**Caves.** `terrain-cave.ts` and `terrain-cave-draft.ts` carve underground spaces beneath the heightfield.
+- **Shape.** Each cave is a graph of nodes (`x, y, z, r`, kind `entrance | tunnel | chamber | path`) and capsule edges joined with a smooth union (`CAVE_BLEND`). Tunnels have a walkable flat floor (`CAVE_FLOOR`) and an arched cross-section (`CAVE_SQUASH`), with optional wall roughness (`rough`).
+- **Meshes and holes.** Cave geometry is built on change via surface nets and clipped by the ground. Ground cells open to air are marked in `caveHoles` (open cells skipped, rim cells discarded in `terrain.frag`), and `TerrainShader` in cave mode dims sky light by `caveDarkness` while keeping point and spot lights bright.
+
 **Vegetation.** A `TerrainVegetationBehaviour` beside the terrain scatters species (`defaultTrees()`: pines and broadleaves) on every chunk.
-- **Placement.** Plants grow where their layers cover the ground, by the rules and the painting, in woods and clearings and off the water. The same seed and numbers always give the same plants.
+- **Placement.** Plants grow where their layers and biomes cover the ground, in woods and clearings and off the water, or wherever painted on the terrain's 4-channel plant mask (`paintPlantsAt` for `'trees' | 'grass' | 'stones' | 'rocks'`; set `autoFill = false` to grow only where painted). The same seed and numbers always give the same plants.
 - **Rebuilds.** A chunk is built again when its heights or painting change (not during a stroke).
 - **Drawing.** Each chunk's plants are drawn as instances, one renderer per part and look.
 - `pushOut` keeps a walker out of the trunks.
@@ -459,9 +543,9 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
   - `GRASS` darkens it towards the foot and turns its tips to `tipColor`.
 - **Shared programs.** `Shader.shareProgram` lets many shaders with the same sources share one compiled program. Grass tiles and plants use it.
 
-**Physics.** With a `PhysicsWorld`, every chunk gets a heightfield collider, made again when a stroke ends.
+**Physics.** With a `PhysicsWorld`, each chunk gets a heightfield collider (or a trimesh collider excluding hole cells when caves cut through it), rebuilt when a stroke ends.
 
-**Saving.** The scene saves the settings, the material and each chunk's heights (16-bit), plus its painting if it has been painted.
+**Saving.** The scene saves the settings, the material, `relief`, `caves`, and each chunk's heights (16-bit), splat painting, painted `plants`, and per-chunk `biome`.
 
 ### Shaders
 

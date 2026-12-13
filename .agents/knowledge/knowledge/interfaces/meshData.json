@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "IMeshData",
+    "source_path": "/interfaces/meshData.ts",
+    "doc_path": "/interfaces/meshData.json",
+    "type": "interface"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the IMeshData interface, serving as the canonical contract for structuring geometric mesh data within the system. It mandates core properties such as vertex positions (vec3), normals (vec3), UV coordinates (vec2), and indices (number[]), alongside optional tangent and bitangent vectors. It enforces serialization capability by extending JsonSerializable and provides methods for in-place geometric calculations like normal computation and tangent generation."
+  },
+  "graph_edges": [
+    {
+      "source": "/interfaces/meshData.ts",
+      "target": "/interfaces/meshData.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/interfaces/meshData.ts",
+      "target": "/core/json-serializable.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

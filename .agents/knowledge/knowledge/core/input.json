@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "input",
+    "source_path": "/core/input.ts",
+    "doc_path": "/core/input.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module centralizes the state management for real-time user inputs, including mouse coordinates, keyboard states, and connected gamepads. It provides static accessors to query the current state (e.g., position, button down status, key press events) without containing the logic for event processing. It enforces state immutability for retrieval methods by returning copies of internal state variables."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/input.ts",
+      "target": "/core/input.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "navigator"
+    ],
+    "has_side_effects": true
+  }
+}

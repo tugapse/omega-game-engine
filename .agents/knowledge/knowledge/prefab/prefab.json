@@ -1,0 +1,55 @@
+{
+  "component": {
+    "name": "prefab",
+    "source_path": "/prefab/prefab.ts",
+    "doc_path": "/prefab/prefab.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides the core logic for managing reusable scene entities, known as Prefabs. It handles the serialization of live SceneEntities into immutable PrefabData structures and the subsequent instantiation of these prefabs into active scenes. Key functionalities include creating prefabs from entities, instantiating them with custom overrides, and refreshing existing instances when the source prefab definition changes. It manages ID remapping to ensure instances are independent copies."
+  },
+  "graph_edges": [
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/core/transform.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/entities/scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/managers/scene-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/model/model-instantiator.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "uuid"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "source_path": "/animation/animation-clip.ts",
+  "symbols": [
+    {
+      "id": "/src/animation/animation-clip.ts#AnimationInterpolation",
+      "label": "Type",
+      "name": "AnimationInterpolation",
+      "parent": "",
+      "signature": "export type AnimationInterpolation = 'STEP' | 'LINEAR' | 'CUBICSPLINE';",
+      "description": "Defines the possible methods used for interpolating animation values between keyframes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-clip.ts#AnimatedProperty",
+      "label": "Type",
+      "name": "AnimatedProperty",
+      "parent": "",
+      "signature": "export type AnimatedProperty = 'translation' | 'rotation' | 'scale';",
+      "description": "Defines the types of properties that can be animated on a bone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-clip.ts#AnimationChannel",
+      "label": "Interface",
+      "name": "AnimationChannel",
+      "parent": "",
+      "signature": "export interface AnimationChannel { target: string; property: AnimatedProperty; times: Float32Array; values: Float32Array; interpolation: AnimationInterpolation; }",
+      "description": "Represents the keyframes for a single property of a bone, containing target bone name, property type, time stamps, and value data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-clip.ts#AnimationClip",
+      "label": "Class",
+      "name": "AnimationClip",
+      "parent": "",
+      "signature": "export class AnimationClip { constructor(public name: string, public channels: AnimationChannel[], public duration = AnimationClip.durationOf(channels)): }",
+      "description": "Represents a complete skeletal animation sequence, holding multiple channels that define how properties change over time.",
+      "params": {
+        "name": "The name of the animation clip.",
+        "channels": "An array of AnimationChannel objects defining the animation data.",
+        "duration": "The total duration of the animation clip (defaults to calculated duration)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationClip.durationOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-clip.ts#AnimationClip.durationOf",
+      "label": "Method",
+      "name": "AnimationClip.durationOf",
+      "parent": "AnimationClip",
+      "signature": "static durationOf(channels: AnimationChannel[]): number",
+      "description": "Calculates the maximum duration across all provided animation channels by finding the latest time stamp in any channel's times array.",
+      "params": {
+        "channels": "An array of AnimationChannel objects."
+      },
+      "returns": "the maximum duration found among all channels",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-clip.ts#componentCount",
+      "label": "Function",
+      "name": "componentCount",
+      "parent": "",
+      "signature": "export function componentCount(property: AnimatedProperty): number",
+      "description": "Determines the dimensionality of a specific animated property, returning 4 for rotations (quaternions) and 3 for translation or scale.",
+      "params": {
+        "property": "The AnimatedProperty to check."
+      },
+      "returns": "the number of components (3 or 4)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-clip.ts#findKey",
+      "label": "Function",
+      "name": "findKey",
+      "parent": "",
+      "signature": "export function findKey(times: Float32Array, t: number, hint = 0): number",
+      "description": "Locates the index of the last keyframe whose time is less than or equal to the input time 't'. It uses a provided 'hint' for O(1) forward progression if available, otherwise performs a binary search.",
+      "params": {
+        "times": "The sorted array of keyframe times.",
+        "t": "The target time for sampling.",
+        "hint": "The index found in the previous frame, used for optimization (defaults to 0)."
+      },
+      "returns": "the index of the appropriate keyframe",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-clip.ts#sampleChannel",
+      "label": "Function",
+      "name": "sampleChannel",
+      "parent": "",
+      "signature": "export function sampleChannel(channel: AnimationChannel, t: number, out: Float32Array | number[], hint = 0): number",
+      "description": "Calculates the interpolated value of an animation channel at a specific time 't'. It handles 'STEP', 'LINEAR', and 'CUBICSPLINE' interpolation, returning the key index for the next frame's hint.",
+      "params": {
+        "channel": "The AnimationChannel containing the data to sample.",
+        "t": "The time at which to sample the channel.",
+        "out": "The array or buffer where the resulting interpolated value will be written.",
+        "hint": "The index from the previous frame, used to optimize key lookup."
+      },
+      "returns": "the key index used for sampling",
+      "raises": [],
+      "side_effects": "mutates the 'out' array with the calculated value",
+      "calls": [
+        "findKey",
+        "normalize4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-clip.ts#normalize4",
+      "label": "Function",
+      "name": "normalize4",
+      "parent": "",
+      "signature": "function normalize4(v: Float32Array | number[]): void",
+      "description": "Normalizes a 4-component vector (typically a quaternion) by dividing each component by its magnitude (Euclidean norm).",
+      "params": {
+        "v": "The 4-component vector to normalize."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the input vector 'v'",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

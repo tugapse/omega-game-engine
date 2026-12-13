@@ -1,0 +1,33 @@
+{
+  "source_path": "/parsers/fbx/index.ts",
+  "symbols": [
+    {
+      "id": "/parsers/fbx/index.ts#*fbx-reader",
+      "label": "Module",
+      "name": "*fbx-reader",
+      "parent": "",
+      "signature": "export * from './fbx-reader'",
+      "description": "Exports all symbols from the './fbx-reader' module, making its contents available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/index.ts#*fbx-parser",
+      "label": "Module",
+      "name": "*fbx-parser",
+      "parent": "",
+      "signature": "export * from './fbx-parser'",
+      "description": "Exports all symbols from the './fbx-parser' module, making its contents available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

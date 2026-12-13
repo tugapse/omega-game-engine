@@ -1,0 +1,87 @@
+{
+  "source_path": "/core/render/frame-data.ts",
+  "symbols": [
+    {
+      "id": "/core/render/frame-data.ts#FrameData",
+      "label": "Type",
+      "name": "FrameData",
+      "parent": "",
+      "signature": "export interface FrameData { camera: Camera; opaque: SceneEntity[]; skybox: SceneEntity[]; transparent: SceneEntity[]; lights: Light[]; shadowCasters: SceneEntity[]; time: number; }",
+      "description": "Aggregates all necessary scene information for a single rendering frame. It holds the camera state, visible entities categorized by rendering pass, active lights, and the elapsed time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/frame-data.ts#viewProjection",
+      "label": "Variable",
+      "name": "viewProjection",
+      "parent": "",
+      "signature": "const viewProjection = mat4.create();",
+      "description": "A matrix used to store the combined view and projection matrices of the camera.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/frame-data.ts#planes",
+      "label": "Variable",
+      "name": "planes",
+      "parent": "",
+      "signature": "const planes = new Float32Array(24);",
+      "description": "A buffer used to store the camera frustum planes, calculated from the view-projection matrix.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/frame-data.ts#bounds",
+      "label": "Variable",
+      "name": "bounds",
+      "parent": "",
+      "signature": "const bounds = createSphere();",
+      "description": "A sphere object used to define the bounds for entity visibility checks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "createSphere"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/frame-data.ts#buildFrameData",
+      "label": "Function",
+      "name": "buildFrameData",
+      "parent": "",
+      "signature": "export function buildFrameData(scene: Scene, camera: Camera, time: number, cull = true): FrameData",
+      "description": "Constructs the FrameData object by processing the scene entities based on the camera's state. It filters entities for visibility, groups them by render layer, and sorts them according to rendering requirements (nearest for opaque, farthest for transparent).",
+      "params": {
+        "scene": "The scene object containing all entities and lights.",
+        "camera": "The camera object defining the view and projection.",
+        "time": "The elapsed time in seconds since the pipeline started.",
+        "cull": "A boolean flag determining if frustum culling should be applied (default is true)."
+      },
+      "returns": "A FrameData object containing the necessary rendering data.",
+      "raises": [],
+      "side_effects": "Calculates the view-projection matrix and determines visibility based on camera frustum.",
+      "calls": [
+        "mat4.multiply",
+        "frustumPlanes",
+        "vec3.distance",
+        "sphereInFrustum"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

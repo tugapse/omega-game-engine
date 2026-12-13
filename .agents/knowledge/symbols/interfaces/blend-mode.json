@@ -1,0 +1,19 @@
+{
+  "source_path": "/interfaces/blend-mode.ts",
+  "symbols": [
+    {
+      "id": "interfaces/blend-mode.ts#BlendingMode",
+      "label": "Interface",
+      "name": "BlendingMode",
+      "parent": "",
+      "signature": "export interface BlendingMode { sourcefactor: BlendingSourceFactor; destfactor: BlendingDestinationFactor; }",
+      "description": "Defines the structure required for a blending operation by specifying the source and destination factors used during the blend.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

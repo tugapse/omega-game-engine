@@ -1,0 +1,36 @@
+{
+  "component": {
+    "name": "mesh",
+    "source_path": "/core/mesh.ts",
+    "doc_path": "/core/mesh.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines core geometric structures for 3D rendering, specifically MeshData and Mesh. MeshData encapsulates raw vertex positions, normals, UVs, and indices, providing methods to compute derived properties like smooth normals, bounding boxes, and tangents. The Mesh class acts as a wrapper, referencing a specific MeshData instance for use in rendering pipelines."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/mesh.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/mesh.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/mesh.ts",
+      "target": "/interfaces/meshData.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "uuid"
+    ],
+    "has_side_effects": false
+  }
+}

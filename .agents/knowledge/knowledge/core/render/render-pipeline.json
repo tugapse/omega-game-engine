@@ -1,0 +1,46 @@
+{
+  "component": {
+    "name": "render-pipeline",
+    "source_path": "/core/render/render-pipeline.ts",
+    "doc_path": "/core/render/render-pipeline.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component orchestrates the entire forward rendering pipeline, managing the sequence from shadow map generation to final tone-mapped output to the canvas. It handles dynamic resolution adjustments based on frame timing and manages various rendering passes and post-processing effects. It acts as the central coordinator for all visual output stages of the application."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/core/render/render-pipeline.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/engine.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/enums/class-type.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "performance"
+    ],
+    "has_side_effects": true
+  }
+}

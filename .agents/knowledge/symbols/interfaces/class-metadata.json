@@ -1,0 +1,19 @@
+{
+  "source_path": "/interfaces/class-metadata.ts",
+  "symbols": [
+    {
+      "id": "/interfaces/class-metadata.ts#ClassMetadata",
+      "label": "Interface",
+      "name": "ClassMetadata",
+      "parent": "",
+      "signature": "export interface ClassMetadata { name: string; type: ClassType; path: string; description?: string; }",
+      "description": "Structures information about a class within the system. It holds essential metadata such as the class name, its type, its file path, and an optional description.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

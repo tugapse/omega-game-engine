@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "SkyboxRenderer",
+    "source_path": "/behaviours/renderer/skybox-renderer.ts",
+    "doc_path": "/behaviours/renderer/skybox-renderer.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements SkyboxRenderer, a specialized behaviour responsible for rendering a large cube geometry using a cubemap texture to simulate a skybox environment. It manages initialization by setting up a CubePrimitive, SkyboxMaterial, and SkyboxShader, and configures rendering to cull front faces and use LEQUAL depth testing. The drawing process explicitly modifies the camera's view matrix to remove translation, ensuring the skybox remains centered relative to the camera's position."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/renderer/skybox-renderer.ts",
+      "target": "/behaviours/renderer/skybox-renderer.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/skybox-renderer.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

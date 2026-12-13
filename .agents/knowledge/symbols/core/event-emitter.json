@@ -1,0 +1,67 @@
+{
+  "source_path": "/core/event-emitter.ts",
+  "symbols": [
+    {
+      "id": "src/core/event-emitter.ts#EventEmitter",
+      "label": "Class",
+      "name": "EventEmitter",
+      "parent": "",
+      "signature": "export class EventEmitter {",
+      "description": "Service that manages the subscription and broadcasting of custom events within the system. It maintains an internal map to store listeners keyed by event names, allowing components to register callbacks for specific events and trigger them later.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/event-emitter.ts#EventEmitter.listeners",
+      "label": "Property",
+      "name": "EventEmitter.listeners",
+      "parent": "EventEmitter",
+      "signature": "private listeners: Map<string, Function[]> = new Map();",
+      "description": "Internal map that stores event listeners. Keys are event names (strings), and values are arrays of callback functions associated with that event.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/event-emitter.ts#EventEmitter.on",
+      "label": "Method",
+      "name": "EventEmitter.on",
+      "parent": "EventEmitter",
+      "signature": "public on(event: string, callback: Function): void",
+      "description": "Subscribes a provided callback function to a specific named event. If the event name does not exist in the internal listeners map, it initializes an empty array for that event before pushing the new callback into it.",
+      "params": {
+        "event": "The name of the event to subscribe to",
+        "callback": "The function to execute when the event is emitted"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the internal listeners map by adding a new callback to an event's array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/event-emitter.ts#EventEmitter.emit",
+      "label": "Method",
+      "name": "EventEmitter.emit",
+      "parent": "EventEmitter",
+      "signature": "public emit(event: string, data?: any): void",
+      "description": "Triggers an event by iterating over all registered callbacks for the specified event name. If listeners exist, it executes each callback, passing along the optional data argument.",
+      "params": {
+        "event": "The name of the event to emit",
+        "data": "Optional data payload to pass to the subscribed callbacks"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "executes registered callback functions",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

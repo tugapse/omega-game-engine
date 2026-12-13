@@ -1,0 +1,113 @@
+{
+  "source_path": "/materials/color-material.ts",
+  "symbols": [
+    {
+      "id": "/materials/color-material.ts#ColorMaterial",
+      "label": "Class",
+      "name": "ColorMaterial",
+      "parent": "",
+      "signature": "export class ColorMaterial extends JsonSerializable {",
+      "description": "Represents a simple material whose state is defined solely by a single Color property. It implements serialization and deserialization logic to convert its state to and from a JsonSerializedData object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/color-material.ts#ColorMaterial.constructor",
+      "label": "Constructor",
+      "name": "ColorMaterial.constructor",
+      "parent": "ColorMaterial",
+      "signature": "constructor() {",
+      "description": "Initializes a new instance of ColorMaterial by calling the super constructor with the name \"ColorMaterial\".",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "JsonSerializable.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/color-material.ts#ColorMaterial.type",
+      "label": "Property",
+      "name": "ColorMaterial.type",
+      "parent": "ColorMaterial",
+      "signature": "public get type(): string { return this.constructor.name; }",
+      "description": "Returns the name of the current class as a string.",
+      "params": {},
+      "returns": "the class name as a string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/color-material.ts#ColorMaterial.instanciate",
+      "label": "Method",
+      "name": "ColorMaterial.instanciate",
+      "parent": "ColorMaterial",
+      "signature": "public static instanciate(): ColorMaterial {",
+      "description": "Creates and returns a new instance of ColorMaterial by calling the constructor.",
+      "params": {},
+      "returns": "a new ColorMaterial instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/color-material.ts#ColorMaterial.color",
+      "label": "Property",
+      "name": "ColorMaterial.color",
+      "parent": "ColorMaterial",
+      "signature": "public color: Color = new Color();",
+      "description": "Holds the color state of the material, initialized to a new Color instance upon object creation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/color-material.ts#ColorMaterial.toJsonObject",
+      "label": "Method",
+      "name": "ColorMaterial.toJsonObject",
+      "parent": "ColorMaterial",
+      "signature": "public override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the material's state into a JsonSerializedData object. It combines the base serialized properties with the material's name and the serialized form of its color property.",
+      "params": {},
+      "returns": "the JsonSerializedData object representation",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "JsonSerializable.toJsonObject",
+        "Color.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/color-material.ts#ColorMaterial.fromJson",
+      "label": "Method",
+      "name": "ColorMaterial.fromJson",
+      "parent": "ColorMaterial",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void {",
+      "description": "Deserializes the material's state from a provided JsonSerializedData object. It first handles base properties and then sets the material's name and reconstructs the color property using Color.createFromJsonData.",
+      "params": {
+        "jsonObject": "The JSON object containing the serialized material data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "JsonSerializable.fromJson",
+        "Color.createFromJsonData"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+{
+  "source_path": "/core/mesh.ts",
+  "symbols": [
+    {
+      "id": "/src/core/mesh.ts#MeshData",
+      "label": "Class",
+      "name": "MeshData",
+      "parent": "",
+      "signature": "export class MeshData extends JsonSerializable implements IMeshData {",
+      "description": "Base class for geometric mesh data, storing vertex positions, normals, UV coordinates, and indices. It provides methods to calculate derived data like smooth normals, bounding boxes, and tangents.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.instanciate",
+      "label": "Method",
+      "name": "MeshData.instanciate",
+      "parent": "MeshData",
+      "signature": "public static instanciate(vertices?: vec3[], normals: vec3[] = [], uvs: vec2[] = [], indices: number[] = []): MeshData",
+      "description": "Creates and returns a new MeshData instance, initializing it with optional arrays of vertex positions, normals, UV coordinates, and indices.",
+      "params": {
+        "vertices": "The array of vertex positions (optional)",
+        "normals": "The array of vertex normals (default: empty array)",
+        "uvs": "The array of texture coordinates (default: empty array)",
+        "indices": "The array of vertex indices (default: empty array)"
+      },
+      "returns": "A new MeshData instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.vertices",
+      "label": "Property",
+      "name": "MeshData.vertices",
+      "parent": "MeshData",
+      "signature": "public vertices: vec3[];",
+      "description": "Holds the array of vertex positions for the mesh.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.normals",
+      "label": "Property",
+      "name": "MeshData.normals",
+      "parent": "MeshData",
+      "signature": "public normals: vec3[];",
+      "description": "Holds the array of vertex normals for the mesh.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.uvs",
+      "label": "Property",
+      "name": "MeshData.uvs",
+      "parent": "MeshData",
+      "signature": "public uvs: vec2[];",
+      "description": "Holds the array of texture coordinates for the mesh.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.indices",
+      "label": "Property",
+      "name": "MeshData.indices",
+      "parent": "MeshData",
+      "signature": "public indices: number[];",
+      "description": "Holds the array of vertex indices defining the triangles of the mesh.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.tangents",
+      "label": "Property",
+      "name": "MeshData.tangents",
+      "parent": "MeshData",
+      "signature": "public tangents?: vec3[];",
+      "description": "Holds the array of tangent vectors for the mesh, used in normal mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.bitangents",
+      "label": "Property",
+      "name": "MeshData.bitangents",
+      "parent": "MeshData",
+      "signature": "public bitangents?: vec3[];",
+      "description": "Holds the array of bitangent vectors for the mesh, used in normal mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.providedNormals",
+      "label": "Property",
+      "name": "MeshData.providedNormals",
+      "parent": "MeshData",
+      "signature": "public providedNormals = false;",
+      "description": "Indicates whether the normals were supplied with the mesh data (imported), signaling the renderer to use them instead of recalculating smooth normals.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.constructor",
+      "label": "Constructor",
+      "name": "MeshData.constructor",
+      "parent": "MeshData",
+      "signature": "constructor(vertices: vec3[], normals: vec3[] = [], uvs: vec2[] = [], indices: number[] = [])",
+      "description": "Creates a new instance of MeshData, initializing it with provided arrays for vertices, normals, UVs, and indices.",
+      "params": {
+        "vertices": "The array of vertex positions",
+        "normals": "The array of vertex normals (default: empty array)",
+        "uvs": "The array of texture coordinates (default: empty array)",
+        "indices": "The array of vertex indices (default: empty array)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.calculateNormals",
+      "label": "Method",
+      "name": "MeshData.calculateNormals",
+      "parent": "MeshData",
+      "signature": "public calculateNormals(): void",
+      "description": "Calculates smooth normals for the mesh by iterating over all triangles. It computes the face normal for each triangle using the cross product of its edges, accumulates these face normals per vertex, and then averages them to determine the final vertex normal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.normals and this.indices if vertices exist.",
+      "calls": [
+        "vec3.sub",
+        "vec3.create",
+        "vec3.cross",
+        "vec3.normalize",
+        "vec3.add",
+        "vec3.scale",
+        "vec3.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.getBoundingBox",
+      "label": "Method",
+      "name": "MeshData.getBoundingBox",
+      "parent": "MeshData",
+      "signature": "static getBoundingBox(vertices: vec3[]): BoundingBox | null",
+      "description": "Calculates the axis-aligned bounding box for a given set of vertices by finding the minimum and maximum extent across the X, Y, and Z coordinates of all provided vertices.",
+      "params": {
+        "vertices": "An array of vec3 vertices"
+      },
+      "returns": "A BoundingBox object, or null if the input vertex array is empty",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.getBoundingSphere",
+      "label": "Method",
+      "name": "MeshData.getBoundingSphere",
+      "parent": "MeshData",
+      "signature": "static getBoundingSphere(vertices: vec3[]): BoundingSphere | null",
+      "description": "Calculates a bounding sphere for the mesh by first determining the centroid of all input vertices. It then finds the maximum squared distance from this centroid to any vertex to define the sphere's radius.",
+      "params": {
+        "vertices": "An array of vec3 vertices"
+      },
+      "returns": "A BoundingSphere object, or null if the input vertex array is empty",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.invertNormals",
+      "label": "Method",
+      "name": "MeshData.invertNormals",
+      "parent": "MeshData",
+      "signature": "public invertNormals(): void",
+      "description": "Inverts the direction of every normal vector stored in the mesh data by negating each vector component. This operation is useful for flipping the orientation of faces.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.normals by negating all stored vectors.",
+      "calls": [
+        "vec3.negate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.calculateTangentsAndBitangents",
+      "label": "Method",
+      "name": "MeshData.calculateTangentsAndBitangents",
+      "parent": "MeshData",
+      "signature": "public calculateTangentsAndBitangents(): void",
+      "description": "Calculates the tangent and bitangent vectors for every vertex based on the mesh's geometry (positions, UVs, and normals). It accumulates vectors per triangle and then adjusts and normalizes them using the vertex normal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.tangents and this.bitangents by populating them based on geometry.",
+      "calls": [
+        "vec3.sub",
+        "vec2.sub",
+        "vec3.dot",
+        "vec3.scaleAndAdd",
+        "vec3.cross",
+        "vec3.normalize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.toJsonObject",
+      "label": "Method",
+      "name": "MeshData.toJsonObject",
+      "parent": "MeshData",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the current MeshData instance into a JSON object structure, including its UUID and all geometry arrays.",
+      "params": {},
+      "returns": "The JSON object representation (JsonSerializedData)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#MeshData.fromJson",
+      "label": "Method",
+      "name": "MeshData.fromJson",
+      "parent": "MeshData",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the MeshData instance from a provided JSON object, updating its internal geometry arrays.",
+      "params": {
+        "jsonObject": "The JSON object containing mesh data to deserialize from"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the instance's internal state based on the input JSON.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#Mesh",
+      "label": "Class",
+      "name": "Mesh",
+      "parent": "",
+      "signature": "export class Mesh extends JsonSerializable {",
+      "description": "A wrapper class that holds a reference to a shared MeshData instance. It manages serialization and deserialization of the mesh reference.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#Mesh.constructor",
+      "label": "Constructor",
+      "name": "Mesh.constructor",
+      "parent": "Mesh",
+      "signature": "constructor()",
+      "description": "Creates a new Mesh instance, initializing its internal meshData property.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#Mesh.meshData",
+      "label": "Property",
+      "name": "Mesh.meshData",
+      "parent": "Mesh",
+      "signature": "public meshData!: MeshData;",
+      "description": "The shared MeshData instance referenced by this Mesh wrapper.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#Mesh.toJsonObject",
+      "label": "Method",
+      "name": "Mesh.toJsonObject",
+      "parent": "Mesh",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the Mesh instance into a JSON object, including the serialized representation of its contained MeshData.",
+      "params": {},
+      "returns": "The JSON object representation (JsonSerializedData)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/mesh.ts#Mesh.fromJson",
+      "label": "Method",
+      "name": "Mesh.fromJson",
+      "parent": "Mesh",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the Mesh instance from a JSON object. It reconstructs the MeshData by creating a new MeshData instance and populating it with data from the input JSON.",
+      "params": {
+        "jsonObject": "The JSON object to deserialize from"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the instance by creating and populating a new MeshData object.",
+      "calls": [
+        "MeshData.fromJson"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

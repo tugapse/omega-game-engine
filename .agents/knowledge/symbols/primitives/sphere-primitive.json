@@ -1,0 +1,43 @@
+{
+  "source_path": "/primitives/sphere-primitive.ts",
+  "symbols": [
+    {
+      "id": "src/primitives/sphere-primitive.ts#SpherePrimitive",
+      "label": "Class",
+      "name": "SpherePrimitive",
+      "parent": "",
+      "signature": "export class SpherePrimitive extends MeshData {",
+      "description": "Class that procedurally generates the vertex, normal, UV, and index data for a sphere mesh. It calculates spherical coordinates based on provided radius, slices, and stacks to construct the mesh data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/primitives/sphere-primitive.ts#SpherePrimitive.constructor",
+      "label": "Constructor",
+      "name": "SpherePrimitive.constructor",
+      "parent": "SpherePrimitive",
+      "signature": "constructor(radius: number = 1.0, slices: number = 32, stacks: number = 16)",
+      "description": "Creates a new instance of SpherePrimitive by generating a sphere mesh. It iterates over latitude (stacks) and longitude (slices) to calculate vertex positions, normals, and UV coordinates, and then generates triangle indices to form the mesh.",
+      "params": {
+        "radius": "The radius of the sphere, defaulting to 1.0",
+        "slices": "The number of vertical segments (longitude lines), defaulting to 32",
+        "stacks": "The number of horizontal segments (latitude lines), defaulting to 16"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and populates arrays for vertices, normals, uvs, and indices; calls super constructor to initialize MeshData.",
+      "calls": [
+        "vec3.fromValues",
+        "vec3.normalize",
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

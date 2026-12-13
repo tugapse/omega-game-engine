@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "terrain-shapes",
+    "source_path": "/terrain/terrain-shapes.ts",
+    "doc_path": "/terrain/terrain-shapes.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides specialized geometric modification tools for terrain manipulation, including functions for creating terraces, applying defined shapes (stamps), and laying straight ramps between two points. It operates on a TerrainGrid by iterating over relevant grid cells, calculating height modifications based on distance, and updating vertex heights. It relies on helper functions from terrain-brush and terrain-data to manage grid boundaries and state changes."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-shapes.ts",
+      "target": "/terrain/terrain-shapes.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

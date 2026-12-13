@@ -1,0 +1,9 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "cleanOutputDir": false,
+  "navigationLinks": {
+    "🧠 Knowledge Viewer": "knowledge/index.html"
+  }
+}

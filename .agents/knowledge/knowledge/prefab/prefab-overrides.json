@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "prefab-overrides.ts",
+    "source_path": "/prefab/prefab-overrides.ts",
+    "doc_path": "/prefab/prefab-overrides.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages the calculation and application of overrides between a base prefab definition and a specific instance of that prefab. It defines the `PrefabOverrideSet` structure to track changes, additions, and removals of entities and behaviors. Core functions include `computeOverrides` for diffing, `applyOverrides` for merging changes, and `prefabContentHash` for generating a stable content identifier."
+  },
+  "graph_edges": [
+    {
+      "source": "/prefab/prefab-overrides.ts",
+      "target": "/interfaces/json-serialized-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

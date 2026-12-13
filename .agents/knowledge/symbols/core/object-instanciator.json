@@ -1,0 +1,114 @@
+{
+  "source_path": "/core/object-instanciator.ts",
+  "symbols": [
+    {
+      "id": "/core/object-instanciator.ts#ObjectInstanciator",
+      "label": "Class",
+      "name": "ObjectInstanciator",
+      "parent": "",
+      "signature": "export class ObjectInstanciator {",
+      "description": "Service that manages the registration and runtime instantiation of classes and objects using a dependency injection pattern based on string names. It provides methods to register factories, retrieve dependencies, and fetch associated metadata.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/object-instanciator.ts#ObjectInstanciator.dependecies",
+      "label": "Variable",
+      "name": "dependecies",
+      "parent": "ObjectInstanciator",
+      "signature": "private static dependecies: { [key: string]: Function } = {};",
+      "description": "A static map storing dependency injection functions, keyed by the class name string. This map holds the functions responsible for creating instances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/object-instanciator.ts#ObjectInstanciator.metadata",
+      "label": "Variable",
+      "name": "metadata",
+      "parent": "ObjectInstanciator",
+      "signature": "private static metadata: { [key: string]: ClassMetadata } = {};",
+      "description": "A static map storing metadata objects associated with registered classes, keyed by the class name string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/object-instanciator.ts#ObjectInstanciator.addDependency",
+      "label": "Method",
+      "name": "ObjectInstanciator.addDependency",
+      "parent": "ObjectInstanciator",
+      "signature": "public static addDependency(className: string, func: Function, metadata?: ClassMetadata): void",
+      "description": "Registers a class constructor or factory function as a dependency for instantiation. It stores the function in the dependency map and optionally stores associated metadata.",
+      "params": {
+        "className": "The name of the class.",
+        "func": "The constructor or factory function to be called for instantiation.",
+        "metadata": "Optional metadata associated with the class."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/object-instanciator.ts#ObjectInstanciator.getDependency",
+      "label": "Method",
+      "name": "ObjectInstanciator.getDependency",
+      "parent": "ObjectInstanciator",
+      "signature": "public static getDependency(className: string): Function",
+      "description": "Retrieves the instantiation function associated with a given class name from the dependency map.",
+      "params": {
+        "className": "The name of the class."
+      },
+      "returns": "The function used to instantiate the class, or undefined if not found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/object-instanciator.ts#ObjectInstanciator.instanciateObjectFromJsonData",
+      "label": "Method",
+      "name": "ObjectInstanciator.instanciateObjectFromJsonData",
+      "parent": "ObjectInstanciator",
+      "signature": "public static instanciateObjectFromJsonData<T>(className: string, args?: any[]): T | undefined",
+      "description": "Instantiates an object from a registered class name. It checks if the class exists; if so, it calls the registered factory with provided arguments or without arguments. If the class name is not found, it logs a warning and returns undefined.",
+      "params": {
+        "className": "The name of the class to instantiate.",
+        "args": "Optional arguments to pass to the constructor/factory function."
+      },
+      "returns": "A new instance of the specified class, or undefined if the class is not found.",
+      "raises": [],
+      "side_effects": "logs a warning via console.warn if the class name is not found.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/object-instanciator.ts#ObjectInstanciator.getMetadata",
+      "label": "Method",
+      "name": "ObjectInstanciator.getMetadata",
+      "parent": "ObjectInstanciator",
+      "signature": "public static getMetadata(types?: ClassType | ClassType[]): ClassMetadata[]",
+      "description": "Retrieves metadata for registered classes. If no types are provided, it returns all stored metadata. If types are provided, it filters the metadata array to include only those objects whose type matches the provided types.",
+      "params": {
+        "types": "A single class type or an array of class types to filter by."
+      },
+      "returns": "An array of ClassMetadata objects matching the specified types.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}
