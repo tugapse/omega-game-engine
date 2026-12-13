@@ -1,0 +1,33 @@
+{
+  "source_path": "/model/index.ts",
+  "symbols": [
+    {
+      "id": "/model/index.ts#",
+      "label": "Variable",
+      "name": "export * from '../core/model/model-data'",
+      "parent": "",
+      "signature": "export * from '../core/model/model-data'",
+      "description": "Re-exports all symbols defined in the '../core/model/model-data' module, making them available at this module's export level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/index.ts#",
+      "label": "Variable",
+      "name": "export * from './model-instantiator'",
+      "parent": "",
+      "signature": "export * from './model-instantiator'",
+      "description": "Re-exports all symbols defined in the './model-instantiator' module, making them available at this module's export level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

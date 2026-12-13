@@ -1,0 +1,89 @@
+{
+  "source_path": "/parsers/index.ts",
+  "symbols": [
+    {
+      "id": "/parsers/index.ts#",
+      "label": "Variable",
+      "name": "export * from './interfaces'",
+      "parent": "",
+      "signature": "export * from './interfaces'",
+      "description": "Exports all symbols (types, interfaces, etc.) defined in the './interfaces' module, making them available at the root of the parsers namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/index.ts#",
+      "label": "Variable",
+      "name": "export * from './mtl-parser'",
+      "parent": "",
+      "signature": "export * from './mtl-parser'",
+      "description": "Exports all symbols defined in the './mtl-parser' module, making them available at the root of the parsers namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/index.ts#",
+      "label": "Variable",
+      "name": "export * from './obj-parser'",
+      "parent": "",
+      "signature": "export * from './obj-parser'",
+      "description": "Exports all symbols defined in the './obj-parser' module, making them available at the root of the parsers namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/index.ts#",
+      "label": "Variable",
+      "name": "export * from './fbx'",
+      "parent": "",
+      "signature": "export * from './fbx'",
+      "description": "Exports all symbols defined in the './fbx' module, making them available at the root of the parsers namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/index.ts#",
+      "label": "Variable",
+      "name": "export * from './collada'",
+      "parent": "",
+      "signature": "export * from './collada'",
+      "description": "Exports all symbols defined in the './collada' module, making them available at the root of the parsers namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/index.ts#",
+      "label": "Variable",
+      "name": "export * from './xml'",
+      "parent": "",
+      "signature": "export * from './xml'",
+      "description": "Exports all symbols defined in the './xml' module, making them available at the root of the parsers namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

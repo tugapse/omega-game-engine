@@ -1,0 +1,91 @@
+{
+  "component": {
+    "name": "RendererBehaviour",
+    "source_path": "/behaviours/renderer/renderer-behaviour.ts",
+    "doc_path": "/behaviours/renderer/renderer-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the base class for all rendering behaviors, encapsulating the core logic for drawing 3D geometry using WebGL. It manages the configuration of WebGL states such as depth testing, blending, and face culling. It handles the setup and execution of rendering passes, including off-screen rendering via Framebuffer Objects (FBOs), and provides methods for drawing primitives like points and lines.",
+    "semantic_summary": "This component serves as the base class for all rendering behaviors, encapsulating the core logic for drawing 3D geometry using WebGL. It manages the configuration of WebGL states such as depth testing, blending, and face culling. It handles the setup and execution of rendering passes, including off-screen rendering via Framebuffer Objects (FBOs), and provides methods for drawing primitives like points and lines."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/core/mesh.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/core/canvas-viewport.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/core/object-instanciator.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/core/render/culling.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/enums/gl-primitive-type.enum.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/enums/gl/blend.enum.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/enums/gl/cull-face.enum.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/enums/gl/deph-function.enum.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/enums/shader-uniforms.enum.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/interfaces/blend-mode.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/interfaces/renderer-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/shaders/shader.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/behaviours/renderer/entity-behaviour.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

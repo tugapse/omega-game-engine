@@ -1,0 +1,75 @@
+{
+  "source_path": "/materials/index.ts",
+  "symbols": [
+    {
+      "id": "/materials/index.ts#",
+      "label": "Variable",
+      "name": "export * from './color-material'",
+      "parent": "",
+      "signature": "export * from './color-material'",
+      "description": "Re-exports all members defined in the './color-material' module, making them available in the current module's public API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/index.ts#",
+      "label": "Variable",
+      "name": "export * from './lit-material'",
+      "parent": "",
+      "signature": "export * from './lit-material'",
+      "description": "Re-exports all members defined in the './lit-material' module, making them available in the current module's public API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/index.ts#",
+      "label": "Variable",
+      "name": "export * from './unlit-material'",
+      "parent": "",
+      "signature": "export * from './unlit-material'",
+      "description": "Re-exports all members defined in the './unlit-material' module, making them available in the current module's public API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/index.ts#",
+      "label": "Variable",
+      "name": "export * from './cubemap-material'",
+      "parent": "",
+      "signature": "export * from './cubemap-material'",
+      "description": "Re-exports all members defined in the './cubemap-material' module, making them available in the current module's public API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/index.ts#",
+      "label": "Variable",
+      "name": "export * from './skybox-material'",
+      "parent": "",
+      "signature": "export * from './skybox-material'",
+      "description": "Re-exports all members defined in the './skybox-material' module, making them available in the current module's public API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

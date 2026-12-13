@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "GeometryPass",
+    "source_path": "/core/render/pass/geometry.ts",
+    "doc_path": "/core/render/pass/geometry.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The GeometryPass class implements the IRenderPass interface, serving as the core rendering mechanism for drawing all scene entities. It is responsible for iterating over and drawing opaque, skybox, and transparent entities in a defined sequence. It relies on a CameraUBO to manage view and projection matrices provided by the RenderContext during execution."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/pass/geometry.ts",
+      "target": "/core/render/pass/geometry.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

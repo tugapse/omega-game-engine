@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "MtlParser",
+    "source_path": "/parsers/mtl-parser.ts",
+    "doc_path": "/parsers/mtl-parser.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements MtlParser, a class dedicated to parsing Wavefront .mtl material definition files provided as a raw string. It iterates through lines, identifies material properties like 'newmtl', 'Ns', and color values, and structures them into a ParsedMtlData object. It manages state by tracking the current material being processed and ensures clean parsing via a reset mechanism."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/mtl-parser.ts",
+      "target": "/parsers/mtl-parser.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

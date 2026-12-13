@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "CameraFlyBehaviour",
+    "source_path": "/behaviours/camera-fly-behaviour.ts",
+    "doc_path": "/behaviours/camera-fly-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a free-look camera controller, enabling movement via keyboard input and rotation via mouse input, supporting both perspective and orthographic modes. It manages velocity accumulation, acceleration, and dampening for smooth camera movement and rotation. The core logic calculates movement vectors based on entity transforms and applies rotation using quaternion interpolation (slerp) based on mouse input."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/camera-fly-behaviour.ts",
+      "target": "/core/input.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/camera-fly-behaviour.ts",
+      "target": "/core/transform.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/camera-fly-behaviour.ts",
+      "target": "/entities/camera.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/camera-fly-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

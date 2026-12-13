@@ -1,0 +1,77 @@
+{
+  "source_path": "/interfaces/scene-behaviour.ts",
+  "symbols": [
+    {
+      "id": "interfaces/scene-behaviour.ts#SceneEntityBehaviour",
+      "label": "Interface",
+      "name": "SceneEntityBehaviour",
+      "parent": "",
+      "signature": "export interface SceneEntityBehaviour extends EntityBehaviour {",
+      "description": "Interface that defines the contract for entity behaviours participating in the scene's full lifecycle. It mandates the implementation of specific lifecycle methods for hooks before and after the update and draw phases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "interfaces/scene-behaviour.ts#SceneEntityBehaviour.beforeUpdate",
+      "label": "Method",
+      "name": "SceneEntityBehaviour.beforeUpdate",
+      "parent": "SceneEntityBehaviour",
+      "signature": "beforeUpdate(ellapsed: number): void;",
+      "description": "Calls this method before the main update loop begins. It receives the time elapsed since the last frame in milliseconds.",
+      "params": {
+        "ellapsed": "The time elapsed since the last frame in milliseconds."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "interfaces/scene-behaviour.ts#SceneEntityBehaviour.afterUpdate",
+      "label": "Method",
+      "name": "SceneEntityBehaviour.afterUpdate",
+      "parent": "SceneEntityBehaviour",
+      "signature": "afterUpdate(): void;",
+      "description": "Calls this method after the main update loop has completed.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "interfaces/scene-behaviour.ts#SceneEntityBehaviour.beforeDraw",
+      "label": "Method",
+      "name": "SceneEntityBehaviour.beforeDraw",
+      "parent": "SceneEntityBehaviour",
+      "signature": "beforeDraw(): void;",
+      "description": "Calls this method before the main draw call is executed.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "interfaces/scene-behaviour.ts#SceneEntityBehaviour.afterDraw",
+      "label": "Method",
+      "name": "SceneEntityBehaviour.afterDraw",
+      "parent": "SceneEntityBehaviour",
+      "signature": "afterDraw(): void;",
+      "description": "Calls this method after the main draw call has finished.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

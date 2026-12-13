@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "LightConeAngles",
+    "source_path": "/entities/lights/light-cone.ts",
+    "doc_path": "/entities/lights/light-cone.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the LightConeAngles class, which encapsulates the inner and outer cone angles for a spotlight. It inherits from JsonSerializable, providing built-in serialization and deserialization capabilities. The class initializes default angles (inner=20.0, outer=30.0) and manages the conversion between its internal state and JsonSerializedData objects."
+  },
+  "graph_edges": [
+    {
+      "source": "/entities/lights/light-cone.ts",
+      "target": "/entities/lights/light-cone.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

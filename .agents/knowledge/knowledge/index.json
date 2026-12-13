@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/index.ts",
+    "doc_path": "/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component functions as the primary barrel export for the entire repository, aggregating and exposing all major sub-modules for external consumption. It defines the high-level structure by re-exporting contents from numerous domain-specific modules such as 'core', 'entities', 'managers', and 'physics'. Its role is purely namespace aggregation, providing a single entry point to the codebase's public API surface."
+  },
+  "graph_edges": [
+    {
+      "source": "/index.ts",
+      "target": "/index.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/index.ts",
+      "target": "/engine.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

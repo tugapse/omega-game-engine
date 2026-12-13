@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "embedded-shaders.ts",
+    "source_path": "/shaders/embedded-shaders.ts",
+    "doc_path": "/shaders/embedded-shaders.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as a static registry for embedding pre-compiled GLSL source code strings, keyed by their respective ShaderSources URIs. Its primary role is to provide direct, compile-time access to raw shader code for various rendering passes, such as entity picking, skybox rendering, and depth-only passes. It contains no runtime logic, serving purely as a constant map exported from the module."
+  },
+  "graph_edges": [
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/core/render/lights-ubo.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/core/render/shadows.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/terrain/terrain-material.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

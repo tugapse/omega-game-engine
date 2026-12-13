@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "collada-parser",
+    "source_path": "/parsers/collada/collada-parser.ts",
+    "doc_path": "/parsers/collada/collada-parser.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a dedicated parser for COLLADA (.dae) files, responsible for transforming raw XML text into a structured ModelData object. It manages the complex process of interpreting node hierarchies, geometry definitions, material properties, and animation data from the COLLADA format. It handles matrix transformations, skinning calculations, and resource resolution for assets like images and materials within the repository structure."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/collada/collada-parser.ts",
+      "target": "/core/model/model-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/parsers/collada/collada-parser.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/parsers/collada/collada-parser.ts",
+      "target": "/animation/animation-clip.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "QuadPrimitive",
+    "source_path": "/primitives/quad-primitive.ts",
+    "doc_path": "/primitives/quad-primitive.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the QuadPrimitive class, which serves as a concrete implementation of MeshData for representing a square plane mesh. It procedurally generates geometry centered at the origin, lying on the XY-plane. The constructor calculates geometry based on a specified size, populating vertices, normals, UVs, and indices for a single front face. It inherits core mesh structure from MeshData."
+  },
+  "graph_edges": [
+    {
+      "source": "/primitives/quad-primitive.ts",
+      "target": "/core/mesh.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

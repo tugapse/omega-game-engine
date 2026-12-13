@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/prefab/index.ts",
+    "doc_path": "/prefab/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as a barrel export, aggregating the public API surface by re-exporting all symbols from two internal modules: './prefab' and './prefab-overrides'. Its primary architectural role is to consolidate access points for prefab definitions and their corresponding overrides. It contains no runtime logic, serving purely as a navigational aggregation point for consumers importing from the root prefab directory."
+  },
+  "graph_edges": [
+    {
+      "source": "/prefab/index.ts",
+      "target": "/prefab/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

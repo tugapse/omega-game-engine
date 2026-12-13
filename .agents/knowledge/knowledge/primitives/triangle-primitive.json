@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "TrianglePrimitive",
+    "source_path": "/primitives/triangle-primitive.ts",
+    "doc_path": "/primitives/triangle-primitive.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the TrianglePrimitive class, which encapsulates the fixed geometric data for a 2D triangle mesh centered at the origin. It inherits from MeshData and initializes hardcoded arrays for vertices, normals, UVs, and indices upon instantiation. Its primary role is to serve as a self-contained, predefined geometric primitive for rendering pipelines, ensuring the triangle lies on the XY-plane with a fixed Counter-Clockwise winding order."
+  },
+  "graph_edges": [
+    {
+      "source": "/primitives/triangle-primitive.ts",
+      "target": "/core/mesh.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

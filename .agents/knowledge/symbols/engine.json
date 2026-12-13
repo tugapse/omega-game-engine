@@ -1,0 +1,207 @@
+{
+  "source_path": "/engine.ts",
+  "symbols": [
+    {
+      "id": "/src/engine.ts#Engine",
+      "label": "Class",
+      "name": "Engine",
+      "parent": "",
+      "signature": "export class Engine {",
+      "description": "Service that manages the lifecycle, core components, and state of the entire application engine, including scene management and dependency resolution. It initializes core systems and handles runtime updates and rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.isFocused",
+      "label": "Property",
+      "name": "Engine.isFocused",
+      "parent": "Engine",
+      "signature": "public isFocused: boolean = false;",
+      "description": "State variable tracking whether the application window currently has focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.isTabActive",
+      "label": "Property",
+      "name": "Engine.isTabActive",
+      "parent": "Engine",
+      "signature": "public isTabActive: boolean = true;",
+      "description": "State variable tracking whether the browser tab containing the application is currently visible.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.isWindowFocused",
+      "label": "Property",
+      "name": "Engine.isWindowFocused",
+      "parent": "Engine",
+      "signature": "public isWindowFocused: boolean = true;",
+      "description": "State variable tracking whether the application window currently has focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.currentScene",
+      "label": "Property",
+      "name": "Engine.currentScene",
+      "parent": "Engine",
+      "signature": "public get currentScene(): Scene {",
+      "description": "Provides read-only access to the currently active Scene object managed by the engine.",
+      "params": {},
+      "returns": "the active Scene object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine",
+      "label": "Constructor",
+      "name": "Engine",
+      "parent": "",
+      "signature": "constructor() {",
+      "description": "Constructs a new Engine instance, initializing the DependencyManager internally.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "instantiates DependencyManager",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.initialize",
+      "label": "Method",
+      "name": "Engine.initialize",
+      "parent": "Engine",
+      "signature": "public initialize(canvas: HTMLCanvasElement): void {",
+      "description": "Initializes the engine by setting up the event manager and registering core dependencies. It requires a canvas element to set up event listeners.",
+      "params": {
+        "canvas": "The HTMLCanvasElement used for event management setup"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates an EngineEventManager instance and calls its initialize method",
+      "calls": [
+        "EngineEventManager.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.registerDependencies",
+      "label": "Method",
+      "name": "Engine.registerDependencies",
+      "parent": "Engine",
+      "signature": "public registerDependencies(): void {",
+      "description": "Registers all core services and dependencies required by the engine by calling the DependencyManager's registration method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls DependencyManager.registerDependencies",
+      "calls": [
+        "DependencyManager.registerDependencies"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.loadScene",
+      "label": "Method",
+      "name": "Engine.loadScene",
+      "parent": "Engine",
+      "signature": "public loadScene(scene: Scene): void {",
+      "description": "Sets the provided Scene object as the engine's current scene and immediately calls the scene's initialization method to prepare it for runtime.",
+      "params": {
+        "scene": "The Scene object to be loaded into the engine"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the engine's internal scene state",
+      "calls": [
+        "Scene.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.update",
+      "label": "Method",
+      "name": "Engine.update",
+      "parent": "Engine",
+      "signature": "public update(deltaTime: number): void {",
+      "description": "Updates the current scene's state based on the elapsed time since the last frame. If no scene is loaded, this method does nothing.",
+      "params": {
+        "deltaTime": "The time elapsed since the last update cycle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Scene.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.render",
+      "label": "Method",
+      "name": "Engine.render",
+      "parent": "Engine",
+      "signature": "public render(): void {",
+      "description": "Instructs the current scene to draw its current state to the rendering surface. If no scene is loaded, this method does nothing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Scene.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.destroy",
+      "label": "Method",
+      "name": "Engine.destroy",
+      "parent": "Engine",
+      "signature": "public destroy(): void {",
+      "description": "Performs a graceful shutdown by calling the destroy method on the current scene, allowing it to clean up resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Scene.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/engine.ts#Engine.handleFocusChange",
+      "label": "Method",
+      "name": "Engine.handleFocusChange",
+      "parent": "Engine",
+      "signature": "public handleFocusChange(isFocused: boolean): void {",
+      "description": "Updates the engine's internal focus state based on whether the window or tab gains focus. It synchronously updates both focus and tab activity states.",
+      "params": {
+        "isFocused": "Boolean indicating if the window has focus"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates Engine.isFocused, Engine.isTabActive, and Engine.isWindowFocused",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "EventEmitter",
+    "source_path": "/core/event-emitter.ts",
+    "doc_path": "/core/event-emitter.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the EventEmitter class, serving as a core mechanism for decoupled communication within the system. It manages subscriptions and broadcasts custom events using an internal map to store event names and associated callback functions. Its primary role is to allow disparate parts of the application to signal state changes or actions without direct coupling. It facilitates a publish-subscribe pattern for event-driven architecture."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/event-emitter.ts",
+      "target": "/core/event-emitter.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

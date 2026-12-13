@@ -1,0 +1,255 @@
+{
+  "source_path": "/audio/voice-factory.ts",
+  "symbols": [
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceTriggerOptions",
+      "label": "Type",
+      "name": "VoiceTriggerOptions",
+      "parent": "",
+      "signature": "export interface VoiceTriggerOptions { frequency: number; duration: number; startTime: number; volume?: number; pan?: number; cutoff?: number; reverbMix?: number; delayMix?: number; distortionMix?: number; chorusMix?: number; glideTime?: number; lfoRate?: number; lfoDepth?: number; }",
+      "description": "Defines the configuration options available when triggering an audio voice, including frequency, duration, timing, and various mixing/effect parameters.",
+      "params": {
+        "frequency": "The base frequency of the voice.",
+        "duration": "The total duration the voice should play.",
+        "startTime": "The absolute time when the voice playback should begin.",
+        "volume": "The volume multiplier for the voice (optional).",
+        "pan": "The stereo panning position (-1 to 1) (optional).",
+        "cutoff": "The cutoff frequency for the filter (optional).",
+        "reverbMix": "The mix level for the reverb send (optional).",
+        "delayMix": "The mix level for the delay send (optional).",
+        "distortionMix": "The mix level for the distortion send (optional).",
+        "chorusMix": "The mix level for the chorus send (optional).",
+        "glideTime": "The time over which frequency should ramp (optional).",
+        "lfoRate": "The rate of the Low Frequency Oscillator (optional).",
+        "lfoDepth": "The depth/intensity of the LFO modulation (optional)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#EnvelopeTiming",
+      "label": "Type",
+      "name": "EnvelopeTiming",
+      "parent": "",
+      "signature": "export interface EnvelopeTiming { attackEnd: number; sustainEnd: number; noteEnd: number; stopTime: number; }",
+      "description": "Holds the calculated timestamps for the attack, sustain, and end phases of the audio envelope, along with the final stop time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#computeEnvelopeTiming",
+      "label": "Function",
+      "name": "computeEnvelopeTiming",
+      "parent": "",
+      "signature": "export function computeEnvelopeTiming(startTime: number, rawDuration: number, isNoise: boolean): EnvelopeTiming",
+      "description": "Computes click-free timestamps for the attack, sustain, and release phases of an envelope, ensuring the envelope stops slightly after reaching zero gain, even for very short notes.",
+      "params": {
+        "startTime": "The starting time for the envelope calculation.",
+        "rawDuration": "The base duration of the note.",
+        "isNoise": "A boolean indicating if the voice being triggered is noise."
+      },
+      "returns": "An EnvelopeTiming object containing calculated timestamps.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory",
+      "label": "Class",
+      "name": "VoiceFactory",
+      "parent": "",
+      "signature": "export class VoiceFactory {",
+      "description": "Manages the instantiation and triggering of various synthesized and sampled audio voices (sine, noise, sampler) within an audio graph, handling envelope shaping and effects routing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory.constructor",
+      "label": "Constructor",
+      "name": "VoiceFactory.constructor",
+      "parent": "VoiceFactory",
+      "signature": "constructor(audioContext: AudioContext, audioCache: AudioCache, routingDestination: AudioNode, reverbBus?: AudioNode, delayBus?: AudioNode)",
+      "description": "Initializes the VoiceFactory with necessary audio context, cache, and routing destinations.",
+      "params": {
+        "audioContext": "The main Web Audio API AudioContext.",
+        "audioCache": "The cache used to retrieve pre-generated audio buffers.",
+        "routingDestination": "The final AudioNode where the voice signal will be routed.",
+        "reverbBus": "Optional AudioNode for reverb effects.",
+        "delayBus": "Optional AudioNode for delay effects."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory.triggerSynthVoice",
+      "label": "Method",
+      "name": "VoiceFactory.triggerSynthVoice",
+      "parent": "VoiceFactory",
+      "signature": "public triggerSynthVoice(waveform: OscillatorType, note: any, startTime: number, prevFrequency?: number): OscillatorNode",
+      "description": "Builds and triggers a standard oscillator voice. It calculates a safe start time, builds a core signal path (Envelope -> Filter -> Panner -> RoutingDestination), and applies frequency ramping if glideTime is present. It optionally creates and manages an LFO oscillator for frequency modulation.",
+      "params": {
+        "waveform": "The type of oscillator waveform to use.",
+        "note": "The object containing voice parameters (frequency, glideTime, lfoDepth, etc.).",
+        "startTime": "The desired start time for the voice.",
+        "prevFrequency": "The previous frequency value, used for smooth frequency ramping (optional)."
+      },
+      "returns": "The created OscillatorNode.",
+      "raises": [],
+      "side_effects": "Creates and starts/stops audio nodes on the context.",
+      "calls": [
+        "VoiceFactory.createSubGraph",
+        "VoiceFactory.attachCleanup"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory.triggerNoiseVoice",
+      "label": "Method",
+      "name": "VoiceFactory.triggerNoiseVoice",
+      "parent": "VoiceFactory",
+      "signature": "public triggerNoiseVoice(note: any, startTime: number): AudioBufferSourceNode",
+      "description": "Builds and triggers a noise voice. It calculates a safe start time, builds a core subgraph configured with a highpass filter, retrieves a pre-generated white noise buffer, and starts/stops the buffer source.",
+      "params": {
+        "note": "The object containing voice parameters.",
+        "startTime": "The desired start time for the voice."
+      },
+      "returns": "The created AudioBufferSourceNode.",
+      "raises": [],
+      "side_effects": "Creates and starts/stops audio nodes on the context.",
+      "calls": [
+        "VoiceFactory.createSubGraph",
+        "VoiceFactory.getWhiteNoiseBuffer",
+        "VoiceFactory.attachCleanup"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory.triggerSamplerVoice",
+      "label": "Method",
+      "name": "VoiceFactory.triggerSamplerVoice",
+      "parent": "VoiceFactory",
+      "signature": "public triggerSamplerVoice(sampleId: string, note: any, startTime: number, rootFrequency = 261.63): AudioBufferSourceNode",
+      "description": "Builds and triggers a sampler voice using a specific audio buffer. It retrieves the buffer from the audio cache, builds a core subgraph configured with a lowpass filter, and adjusts the playback rate based on the desired frequency relative to the root frequency.",
+      "params": {
+        "sampleId": "The ID string used to look up the required AudioBuffer.",
+        "note": "The object containing voice parameters.",
+        "startTime": "The desired start time for the voice.",
+        "rootFrequency": "The reference frequency for playback rate calculation (defaults to 261.63)."
+      },
+      "returns": "The created AudioBufferSourceNode.",
+      "raises": [],
+      "side_effects": "Creates and starts/stops audio nodes on the context.",
+      "calls": [
+        "VoiceFactory.audioCache.get",
+        "VoiceFactory.createSubGraph",
+        "VoiceFactory.attachCleanup"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory.createSubGraph",
+      "label": "Method",
+      "name": "VoiceFactory.createSubGraph",
+      "parent": "VoiceFactory",
+      "signature": "private createSubGraph(note: any, startTime: number, duration: number, isNoise = false): { dest: AudioNode; ownedNodes: AudioNode[]; stopTime: number }",
+      "description": "Constructs the core signal path for a voice, including envelope shaping, filtering, and panning. It calculates envelope timings, sets filter parameters (highpass for noise, lowpass otherwise), and connects the nodes to the routing destination. It also calls routeParallelSends to handle optional effects.",
+      "params": {
+        "note": "The voice parameter object.",
+        "startTime": "The time at which the subgraph should begin.",
+        "duration": "The total duration of the voice.",
+        "isNoise": "Flag indicating if the voice is noise-based."
+      },
+      "returns": "An object containing the input destination node, an array of all owned nodes, and the calculated stop time.",
+      "raises": [],
+      "side_effects": "Creates and connects multiple AudioNodes (Gain, Filter, Panner) on the context.",
+      "calls": [
+        "computeEnvelopeTiming",
+        "VoiceFactory.routeParallelSends"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory.routeParallelSends",
+      "label": "Method",
+      "name": "VoiceFactory.routeParallelSends",
+      "parent": "VoiceFactory",
+      "signature": "private routeParallelSends(note: any, sourceNode: AudioNode, startTime: number, ownedNodes: AudioNode[]): void",
+      "description": "Handles optional parallel effect sends for a voice. It checks for reverb, delay, and distortion mix levels in the note object, creating corresponding send gain stages and connecting them to the respective buses or the main routing destination.",
+      "params": {
+        "note": "The voice parameter object.",
+        "sourceNode": "The node from which the parallel sends originate.",
+        "startTime": "The start time for the routing.",
+        "ownedNodes": "The array of nodes that need cleanup."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and connects additional AudioNodes (Gain, WaveShaper) on the context.",
+      "calls": [
+        "VoiceFactory.makeDistortionCurve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory.attachCleanup",
+      "label": "Method",
+      "name": "VoiceFactory.attachCleanup",
+      "parent": "VoiceFactory",
+      "signature": "private attachCleanup(source: AudioScheduledSourceNode, ownedNodes: AudioNode[]): void",
+      "description": "Attaches a cleanup function to a source node, ensuring that all associated nodes are disconnected when the source finishes playing. This prevents audio artifacts from leaking onto global buses.",
+      "params": {
+        "source": "The source node that needs cleanup attached.",
+        "ownedNodes": "The array of nodes that must be disconnected upon completion."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the source node's event listeners or onended property.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory.getWhiteNoiseBuffer",
+      "label": "Method",
+      "name": "VoiceFactory.getWhiteNoiseBuffer",
+      "parent": "VoiceFactory",
+      "signature": "private getWhiteNoiseBuffer(): AudioBuffer",
+      "description": "Generates or retrieves a pre-generated white noise buffer. It caches the buffer internally on the first call to avoid repeated generation.",
+      "params": {},
+      "returns": "The generated or cached AudioBuffer.",
+      "raises": [],
+      "side_effects": "Mutates the internal noiseBuffer state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/voice-factory.ts#VoiceFactory.makeDistortionCurve",
+      "label": "Method",
+      "name": "VoiceFactory.makeDistortionCurve",
+      "parent": "VoiceFactory",
+      "signature": "private makeDistortionCurve(amount: number): Float32Array<ArrayBuffer>",
+      "description": "Generates a distortion curve (a Float32Array) based on the specified distortion amount. It caches previously generated curves for the same amount to optimize performance.",
+      "params": {
+        "amount": "The intensity level of the distortion effect."
+      },
+      "returns": "The generated or cached Float32Array representing the distortion curve.",
+      "raises": [],
+      "side_effects": "Mutates the internal distortionCurves map.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

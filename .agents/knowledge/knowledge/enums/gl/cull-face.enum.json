@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "CullFace",
+    "source_path": "/enums/gl/cull-face.enum.ts",
+    "doc_path": "/enums/gl/cull-face.enum.json",
+    "type": "enum"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the CullFace enumeration, which serves as a mapping layer between application logic and the underlying WebGL2 rendering context constants. It explicitly maps enum members like FRONT, BACK, and NONE to their corresponding values within WebGL2RenderingContext. Its sole responsibility is defining these constant mappings, without containing any execution logic or pipeline control."
+  },
+  "graph_edges": [
+    {
+      "source": "/enums/gl/cull-face.enum.ts",
+      "target": "/enums/gl/cull-face.enum.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": false
+  }
+}

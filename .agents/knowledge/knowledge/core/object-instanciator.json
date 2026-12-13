@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "ObjectInstanciator",
+    "source_path": "/core/object-instanciator.ts",
+    "doc_path": "/core/object-instanciator.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as a centralized dependency injection and object instantiation manager for the application. It maintains static maps to register class constructors or factory functions using string identifiers. Its primary roles include runtime object creation based on registered names and retrieving associated metadata, which can be filtered by defined class types. It enforces a pattern where dependencies are resolved via string keys, centralizing object lifecycle management."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/object-instanciator.ts",
+      "target": "/enums/class-type.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/object-instanciator.ts",
+      "target": "/interfaces/class-metadata.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

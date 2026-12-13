@@ -1,0 +1,214 @@
+{
+  "source_path": "/materials/lit-material.ts",
+  "symbols": [
+    {
+      "id": "materials/lit-material.ts#LitMaterial",
+      "label": "Class",
+      "name": "LitMaterial",
+      "parent": "",
+      "signature": "export class LitMaterial extends UnlitMaterial {",
+      "description": "Service that represents a material responding to lighting, incorporating properties for specular highlights and normal mapping. It extends UnlitMaterial to add lighting-specific attributes and handles serialization/deserialization of its state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.specularStrength",
+      "label": "Property",
+      "name": "LitMaterial.specularStrength",
+      "parent": "LitMaterial",
+      "signature": "public specularStrength: number = 0.5;",
+      "description": "Stores the strength applied to specular highlights for the material.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.roughness",
+      "label": "Property",
+      "name": "LitMaterial.roughness",
+      "parent": "LitMaterial",
+      "signature": "public roughness: number = 0.01;",
+      "description": "Stores the surface roughness of the material, which influences the size of specular highlights.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.normalMapStrength",
+      "label": "Property",
+      "name": "LitMaterial.normalMapStrength",
+      "parent": "LitMaterial",
+      "signature": "public normalMapStrength: number = 0.1;",
+      "description": "Stores the intensity factor applied to the normal map effect.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.normalTex",
+      "label": "Property",
+      "name": "LitMaterial.normalTex",
+      "parent": "LitMaterial",
+      "signature": "public normalTex?: Texture;",
+      "description": "Holds the texture object used for normal mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.specularTex",
+      "label": "Property",
+      "name": "LitMaterial.specularTex",
+      "parent": "LitMaterial",
+      "signature": "public specularTex?: Texture;",
+      "description": "Holds the texture object for specular mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.roughnessTex",
+      "label": "Property",
+      "name": "LitMaterial.roughnessTex",
+      "parent": "LitMaterial",
+      "signature": "public roughnessTex?: Texture;",
+      "description": "Holds the texture object for roughness mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.aoTex",
+      "label": "Property",
+      "name": "LitMaterial.aoTex",
+      "parent": "LitMaterial",
+      "signature": "public aoTex?: Texture;",
+      "description": "Holds the texture object for ambient occlusion mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.emissiveTex",
+      "label": "Property",
+      "name": "LitMaterial.emissiveTex",
+      "parent": "LitMaterial",
+      "signature": "public emissiveTex?: Texture;",
+      "description": "Holds the texture object for emissive mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.constructor",
+      "label": "Constructor",
+      "name": "LitMaterial.constructor",
+      "parent": "LitMaterial",
+      "signature": "constructor() {",
+      "description": "Initializes a new instance of LitMaterial by calling the parent constructor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UnlitMaterial.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.toJsonObject",
+      "label": "Method",
+      "name": "LitMaterial.toJsonObject",
+      "parent": "LitMaterial",
+      "signature": "override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the material's current state into a JSON object. It merges base properties from the parent and includes specific values for specular strength, roughness, normal map strength, and the serialized data for normalTex if it exists.",
+      "params": {},
+      "returns": "JsonSerializedData",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UnlitMaterial.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.fromJson",
+      "label": "Method",
+      "name": "LitMaterial.fromJson",
+      "parent": "LitMaterial",
+      "signature": "override async fromJson(jsonObject: JsonSerializedData): Promise<void> {",
+      "description": "Deserializes the material's state from a provided JSON object. It first calls the parent's fromJson, then asynchronously loads the normalTex if a URL is present in the JSON, populates texture data, and finally sets the roughness and normalMapStrength from the input object.",
+      "params": {
+        "jsonObject": "The JSON object containing the material's serialized data"
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "asynchronously loads textures via Resources.for().getTexture",
+      "calls": [
+        "UnlitMaterial.fromJson",
+        "Resources.for().getTexture",
+        "Texture.fromJson"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.instanciate",
+      "label": "Method",
+      "name": "LitMaterial.instanciate",
+      "parent": "LitMaterial",
+      "signature": "static override instanciate(): LitMaterial {",
+      "description": "Creates and returns a new instance of the LitMaterial class.",
+      "params": {},
+      "returns": "LitMaterial",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "materials/lit-material.ts#LitMaterial.destroy",
+      "label": "Method",
+      "name": "LitMaterial.destroy",
+      "parent": "LitMaterial",
+      "signature": "public override destroy(): void {",
+      "description": "Cleans up the material's resources. It calls the parent's destroy method and explicitly destroys the normalTex if it has been loaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "releases resources held by normalTex",
+      "calls": [
+        "UnlitMaterial.destroy",
+        "Texture.destroy"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

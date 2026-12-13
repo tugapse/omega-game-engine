@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ClassType",
+    "source_path": "/enums/class-type.enum.ts",
+    "doc_path": "/enums/class-type.enum.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines a strongly typed enumeration, ClassType, which serves as a centralized registry for string constants representing distinct types of classes within the application's domain model. Its primary role is to provide a fixed, canonical set of identifiers for various entities like 'Entity', 'Mesh', and 'Shader'. It strictly defines types without containing any associated runtime logic or processing flow."
+  },
+  "graph_edges": [
+    {
+      "source": "/enums/class-type.enum.ts",
+      "target": "/enums/class-type.enum.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

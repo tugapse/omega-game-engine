@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "UnlitMaterial",
+    "source_path": "/materials/unlit-material.ts",
+    "doc_path": "/materials/unlit-material.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the UnlitMaterial class, which extends ColorMaterial to represent a simple rendering material based on color and a main texture. It manages texture mapping parameters like uvScale and uvOffset, providing methods for serialization to JSON and asynchronous deserialization from it. Crucially, it implements resource cleanup by calling destroy() on the main texture upon destruction."
+  },
+  "graph_edges": [
+    {
+      "source": "/materials/unlit-material.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/unlit-material.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/unlit-material.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/unlit-material.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/unlit-material.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

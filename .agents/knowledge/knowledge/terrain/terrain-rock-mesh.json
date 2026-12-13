@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "terrain-rock-mesh",
+    "source_path": "/terrain/terrain-rock-mesh.ts",
+    "doc_path": "/terrain/terrain-rock-mesh.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module is responsible for procedurally generating 3D mesh data representing rocks. It achieves this by starting with an icosphere base geometry and applying noise functions (lumps and chips) to deform the points. The resulting mesh is then scaled and flattened to fit within a standardized unit space, producing a MeshData object suitable for rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-rock-mesh.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-rock-mesh.ts",
+      "target": "/terrain/terrain-rock-mesh.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

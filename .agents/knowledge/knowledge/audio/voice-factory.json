@@ -1,0 +1,32 @@
+{
+  "component": {
+    "name": "VoiceFactory",
+    "source_path": "/audio/voice-factory.ts",
+    "doc_path": "/audio/voice-factory.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as the central factory for generating various types of audio voices—sine, noise, and sampled—within an audio processing graph. It manages the entire lifecycle of a voice, from initial triggering to cleanup, by constructing complex signal paths involving envelopes, filters, and panning. It supports advanced features like frequency modulation (LFO), parallel effects sends (reverb, distortion), and precise timing calculations for click-free audio events."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/voice-factory.ts",
+      "target": "/audio/audio-cache.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "AudioContext",
+      "AudioNode",
+      "OscillatorType",
+      "AudioBuffer",
+      "AudioBufferSourceNode",
+      "BiquadFilter",
+      "StereoPanner",
+      "WaveShaper"
+    ],
+    "has_side_effects": true
+  }
+}

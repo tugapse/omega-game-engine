@@ -1,0 +1,29 @@
+{
+  "source_path": "/terrain/terrain-grow.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/terrain-grow.ts#fillChunk",
+      "label": "Function",
+      "name": "fillChunk",
+      "parent": "",
+      "signature": "export function fillChunk(grid: TerrainGrid, cx: number, cz: number, relief: (x: number, z: number) => number, blend = 32): TerrainChunkData",
+      "description": "Fills the height data for a specified terrain chunk by blending its generated relief against the heights of neighboring chunks. It ensures that border heights match existing terrain neighbors within the specified blend distance, while internal heights are adjusted based on weighted averages of boundary height offsets.",
+      "params": {
+        "grid": "The TerrainGrid containing the chunk and its neighbors.",
+        "cx": "The X coordinate of the chunk to fill.",
+        "cz": "The Z coordinate of the chunk to fill.",
+        "relief": "A function that maps terrain coordinates (x, z) to a base height value.",
+        "blend": "The blending distance in meters, which controls the influence radius of neighboring heights (default is 32)."
+      },
+      "returns": "The updated TerrainChunkData object for the chunk.",
+      "raises": [
+        "Error when no chunk exists at the provided coordinates (cx, cz)"
+      ],
+      "side_effects": "Mutates the height array of the target TerrainChunkData object and increments its heightVersion.",
+      "calls": [
+        "TerrainGrid.get"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

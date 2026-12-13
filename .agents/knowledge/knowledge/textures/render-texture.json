@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "RenderTexture",
+    "source_path": "/textures/render-texture.ts",
+    "doc_path": "/textures/render-texture.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines RenderTexture, a specialized Texture class designed to hold the output buffer of a camera's rendering process. It manages two internal color targets, allowing for ping-pong rendering between read and write buffers to prevent feedback loops. It exposes methods to begin writing to a target and end the write cycle, making the rendered output available via a specific URI scheme for material sampling."
+  },
+  "graph_edges": [
+    {
+      "source": "/textures/render-texture.ts",
+      "target": "/core/render/render-target.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/textures/render-texture.ts",
+      "target": "/textures/texture.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

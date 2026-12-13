@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "SceneManager",
+    "source_path": "/managers/scene-manager.ts",
+    "doc_path": "/managers/scene-manager.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as the central orchestrator for scene management, handling the complete lifecycle from loading raw JSON data to creating a serializable snapshot. It manages the instantiation of scene entities, meshes, and associated behaviors by coordinating various core services. Key responsibilities include loading textures, preparing entity hierarchies via transform linking, and ensuring scene state integrity during serialization."
+  },
+  "graph_edges": [
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/managers/scene-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/core/object-instanciator.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/core/resources/resource-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/core/transform.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/entities/scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

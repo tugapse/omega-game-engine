@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "NumberRange",
+    "source_path": "/core/range.ts",
+    "doc_path": "/core/range.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The NumberRange class encapsulates a numeric value, strictly enforcing constraints defined by minimum, maximum, and step boundaries. It manages value clamping upon setting, ensuring the internal value never violates the current min/max bounds. The class implements serialization and deserialization methods to persist its state to and from JSON structures, maintaining boundary integrity during data transfer."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/range.ts",
+      "target": "/core/range.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "JsonSerializable"
+    ],
+    "has_side_effects": false
+  }
+}

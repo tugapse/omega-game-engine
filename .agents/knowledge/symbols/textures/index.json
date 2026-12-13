@@ -1,0 +1,61 @@
+{
+  "source_path": "/textures/index.ts",
+  "symbols": [
+    {
+      "id": "/textures/index.ts#",
+      "label": "Variable",
+      "name": "export * from './texture'",
+      "parent": "",
+      "signature": "export * from './texture'",
+      "description": "Re-exports all symbols from the './texture' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './texture'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/textures/index.ts#",
+      "label": "Variable",
+      "name": "export * from './cubemap-texture'",
+      "parent": "",
+      "signature": "export * from './cubemap-texture'",
+      "description": "Re-exports all symbols from the './cubemap-texture' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './cubemap-texture'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/textures/index.ts#",
+      "label": "Variable",
+      "name": "export * from './render-texture'",
+      "parent": "",
+      "signature": "export * from './render-texture'",
+      "description": "Re-exports all symbols from the './render-texture' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './render-texture'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/textures/index.ts#",
+      "label": "Variable",
+      "name": "export * from './texture-array'",
+      "parent": "",
+      "signature": "export * from './texture-array'",
+      "description": "Re-exports all symbols from the './texture-array' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all exports from './texture-array'",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "source_path": "/prefab/index.ts",
+  "symbols": [
+    {
+      "id": "/prefab/index.ts#",
+      "label": "Variable",
+      "name": "export * from './prefab'",
+      "parent": "",
+      "signature": "export * from './prefab';",
+      "description": "Exports all symbols defined in the './prefab' module, making them available at the current module level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the public API surface by aggregating exports from './prefab'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/index.ts#",
+      "label": "Variable",
+      "name": "export * from './prefab-overrides'",
+      "parent": "",
+      "signature": "export * from './prefab-overrides';",
+      "description": "Exports all symbols defined in the './prefab-overrides' module, making them available at the current module level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the public API surface by aggregating exports from './prefab-overrides'",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

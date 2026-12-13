@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "terrain-scatter",
+    "source_path": "/terrain/terrain-scatter.ts",
+    "doc_path": "/terrain/terrain-scatter.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for the procedural placement of plant instances within a defined terrain chunk. It iterates over a jittered grid, evaluating each point against terrain suitability criteria such as layer coverage, height, and slope. The placement decision is heavily influenced by configuration options like density, noise patterns (woods), and whether existing painted trees should influence selection. It outputs an array of ScatterItem objects representing the placed flora."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-scatter.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-scatter.ts",
+      "target": "/terrain/terrain-noise.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "source_path": "/core/bounding-box.ts",
+  "symbols": [
+    {
+      "id": "src/core/bounding-box.ts#BoundingBox",
+      "label": "Class",
+      "name": "BoundingBox",
+      "parent": "",
+      "signature": "export class BoundingBox extends JsonSerializable {",
+      "description": "Represents a 3D bounding box defined by its minimum and maximum coordinates. It calculates its dimensions (width, height, depth) based on the stored min/max coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "JsonSerializable.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/bounding-box.ts#BoundingBox.constructor",
+      "label": "Constructor",
+      "name": "BoundingBox.constructor",
+      "parent": "BoundingBox",
+      "signature": "constructor(public min_x: number, public max_x: number, public min_y: number, public max_y: number, public min_z: number, public max_z: number)",
+      "description": "Creates a new BoundingBox instance by setting the minimum and maximum coordinates across the X, Y, and Z axes.",
+      "params": {
+        "min_x": "The minimum x-coordinate of the bounding box.",
+        "max_x": "The maximum x-coordinate of the bounding box.",
+        "min_y": "The minimum y-coordinate of the bounding box.",
+        "max_y": "The maximum y-coordinate of the bounding box.",
+        "min_z": "The minimum z-coordinate of the bounding box.",
+        "max_z": "The maximum z-coordinate of the bounding box."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls super() on JsonSerializable",
+      "calls": [
+        "JsonSerializable.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/bounding-box.ts#BoundingBox.width",
+      "label": "Property",
+      "name": "BoundingBox.width",
+      "parent": "BoundingBox",
+      "signature": "get width(): number",
+      "description": "Calculates and returns the width of the bounding box by subtracting the minimum x-coordinate from the maximum x-coordinate.",
+      "params": {},
+      "returns": "the calculated width of the bounding box",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/bounding-box.ts#BoundingBox.height",
+      "label": "Property",
+      "name": "BoundingBox.height",
+      "parent": "BoundingBox",
+      "signature": "get height(): number",
+      "description": "Calculates and returns the height of the bounding box by subtracting the minimum y-coordinate from the maximum y-coordinate.",
+      "params": {},
+      "returns": "the calculated height of the bounding box",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/bounding-box.ts#BoundingBox.depth",
+      "label": "Property",
+      "name": "BoundingBox.depth",
+      "parent": "BoundingBox",
+      "signature": "get depth(): number",
+      "description": "Calculates and returns the depth of the bounding box by subtracting the minimum z-coordinate from the maximum z-coordinate.",
+      "params": {},
+      "returns": "the calculated depth of the bounding box",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/bounding-box.ts#BoundingSphere",
+      "label": "Class",
+      "name": "BoundingSphere",
+      "parent": "",
+      "signature": "export class BoundingSphere extends JsonSerializable {",
+      "description": "Represents a 3D bounding sphere defined by its center coordinates (x, y, z) and a radius. It inherits serialization capabilities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "JsonSerializable.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/bounding-box.ts#BoundingSphere.constructor",
+      "label": "Constructor",
+      "name": "BoundingSphere.constructor",
+      "parent": "BoundingSphere",
+      "signature": "constructor(public x: number, public y: number, public z: number, public radius: number)",
+      "description": "Creates a new BoundingSphere instance by setting its center coordinates and its radius.",
+      "params": {
+        "x": "The x-coordinate of the center of the sphere.",
+        "y": "The y-coordinate of the center of the sphere.",
+        "z": "The z-coordinate of the center of the sphere.",
+        "radius": "The radius of the sphere."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls super() on JsonSerializable",
+      "calls": [
+        "JsonSerializable.constructor"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

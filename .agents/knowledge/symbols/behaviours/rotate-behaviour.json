@@ -1,0 +1,128 @@
+{
+  "source_path": "/behaviours/rotate-behaviour.ts",
+  "symbols": [
+    {
+      "id": "behaviours/rotate-behaviour.ts#RotateBehaviour",
+      "label": "Class",
+      "name": "RotateBehaviour",
+      "parent": "",
+      "signature": "class RotateBehaviour extends EntityBehaviour {",
+      "description": "Behaviour that modifies an entity's transformation by applying continuous rotational updates over time. It manages rotation speed and the axis of rotation for the entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/rotate-behaviour.ts#RotateBehaviour.instanciate",
+      "label": "Method",
+      "name": "RotateBehaviour.instanciate",
+      "parent": "RotateBehaviour",
+      "signature": "static override instanciate(): RotateBehaviour",
+      "description": "Creates and returns a new instance of the RotateBehaviour class.",
+      "params": {},
+      "returns": "a new RotateBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/rotate-behaviour.ts#RotateBehaviour._className",
+      "label": "Property",
+      "name": "RotateBehaviour._className",
+      "parent": "RotateBehaviour",
+      "signature": "protected override _className = 'RotateBehaviour';",
+      "description": "Sets the internal class name identifier for the behaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/rotate-behaviour.ts#RotateBehaviour.rotationAngle",
+      "label": "Property",
+      "name": "RotateBehaviour.rotationAngle",
+      "parent": "RotateBehaviour",
+      "signature": "rotationAngle: Vector3 = new Vector3(0, 1, 0);",
+      "description": "Stores the vector defining the axis of rotation for the entity. It defaults to a Y-axis rotation (0, 1, 0) if not explicitly set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/rotate-behaviour.ts#RotateBehaviour.speed",
+      "label": "Property",
+      "name": "RotateBehaviour.speed",
+      "parent": "RotateBehaviour",
+      "signature": "speed = 0.005;",
+      "description": "Controls the rate at which the rotation occurs over time. This value is used to calculate the rotational velocity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/rotate-behaviour.ts#RotateBehaviour.update",
+      "label": "Method",
+      "name": "RotateBehaviour.update",
+      "parent": "RotateBehaviour",
+      "signature": "public override update(ellapsed: number): void",
+      "description": "Calculates the rotational velocity based on the elapsed time and the configured speed. It then applies this rotation to the entity's transform using the components of the rotation angle vector.",
+      "params": {
+        "ellapsed": "the time elapsed since the last update"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the entity's transform state via this.transform.rotate",
+      "calls": [
+        "this.transform.rotate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/rotate-behaviour.ts#RotateBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "RotateBehaviour.toJsonObject",
+      "parent": "RotateBehaviour",
+      "signature": "public override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the current state of the behaviour into a JsonSerializedData object by calling the internal automatic serialization method.",
+      "params": {},
+      "returns": "a JsonSerializedData object containing the current state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.serializeAutomatically"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/rotate-behaviour.ts#RotateBehaviour.fromJson",
+      "label": "Method",
+      "name": "RotateBehaviour.fromJson",
+      "parent": "RotateBehaviour",
+      "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Restores the behaviour's state from a provided JsonSerializedData object. It first calls the superclass's fromJson method and then calls the internal automatic deserialization method.",
+      "params": {
+        "jsonObject": "the serialized data object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.fromJson",
+        "this.deserializeAutomatically"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "source_path": "/shaders/index.ts",
+  "symbols": [
+    {
+      "id": "/shaders/index.ts#",
+      "label": "Variable",
+      "name": "export * from './shader'",
+      "parent": "",
+      "signature": "export * from './shader'",
+      "description": "Exports all public members from the './shader' module, aggregating them into the current module's exports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shaders/index.ts#",
+      "label": "Variable",
+      "name": "export * from './unlit-shader'",
+      "parent": "",
+      "signature": "export * from './unlit-shader'",
+      "description": "Exports all public members from the './unlit-shader' module, aggregating them into the current module's exports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shaders/index.ts#",
+      "label": "Variable",
+      "name": "export * from './lit-shader'",
+      "parent": "",
+      "signature": "export * from './lit-shader'",
+      "description": "Exports all public members from the './lit-shader' module, aggregating them into the current module's exports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shaders/index.ts#",
+      "label": "Variable",
+      "name": "export * from './skybox-shader'",
+      "parent": "",
+      "signature": "export * from './skybox-shader'",
+      "description": "Exports all public members from the './skybox-shader' module, aggregating them into the current module's exports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shaders/index.ts#",
+      "label": "Variable",
+      "name": "export * from './shader-sources'",
+      "parent": "",
+      "signature": "export * from './shader-sources'",
+      "description": "Exports all public members from the './shader-sources' module, aggregating them into the current module's exports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

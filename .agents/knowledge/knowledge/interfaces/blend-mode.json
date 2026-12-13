@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "blend-mode",
+    "source_path": "/interfaces/blend-mode.ts",
+    "doc_path": "/interfaces/blend-mode.json",
+    "type": "interface"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the BlendingMode interface, serving as a contract for specifying blending operations within the system. It mandates the inclusion of two specific types: BlendingSourceFactor and BlendingDestinationFactor. Its role is purely structural, defining the required parameters for blending logic without containing any implementation details. It acts as a dependency definition layer for consuming modules."
+  },
+  "graph_edges": [
+    {
+      "source": "/interfaces/blend-mode.ts",
+      "target": "/enums/gl/blend.enum.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "SceneFog",
+    "source_path": "/core/scene-fog.ts",
+    "doc_path": "/core/scene-fog.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the SceneFog class, which manages atmospheric fog parameters such as density, distance, and color within a rendering scene. It encapsulates configuration for fog type, allowing selection between linear, exponential, and exponential squared models. The class implements serialization and deserialization methods to persist its state using JsonSerializedData, ensuring data integrity across sessions."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/scene-fog.ts",
+      "target": "/core/scene-fog.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

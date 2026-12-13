@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "terrain-noise.ts",
+    "source_path": "/terrain/terrain-noise.ts",
+    "doc_path": "/terrain/terrain-noise.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module is responsible for generating procedural terrain relief using seeded 2D gradient noise and fractal summation techniques. It provides functions to calculate height values based on noise parameters like scale, octaves, and persistence. It supports advanced features such as spatial warping, island falloff, and integration with biome weight calculations to produce complete terrain field functions."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-noise.ts",
+      "target": "/terrain/terrain-data.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-noise.ts",
+      "target": "/terrain/terrain-heightmap.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-noise.ts",
+      "target": "/terrain/terrain-biomes.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "InstancedMeshRendererBehaviour",
+    "source_path": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+    "doc_path": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the rendering of multiple instances of a single mesh within a single draw call, optimizing performance by batching geometry. It handles per-instance data, such as transformations, scaling, and visual effects like wind and shading, by uploading instance data to a GPU buffer. The class controls the rendering lifecycle, including shader setup, buffer updates, and issuing instanced draw calls based on configured instance counts."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/core/render/culling.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

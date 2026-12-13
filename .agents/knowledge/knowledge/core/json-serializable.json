@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "JsonSerializable",
+    "source_path": "/core/json-serializable.ts",
+    "doc_path": "/core/json-serializable.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides an abstract base class for objects capable of bidirectional JSON serialization and deserialization. It manages core metadata such as class name and UUID, implementing recursive logic to traverse and save object properties. Serialization automatically skips defined ignore keys, while deserialization populates properties either directly or by invoking subclass-specific `fromJson` methods."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/json-serializable.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "uuid"
+    ],
+    "has_side_effects": false
+  }
+}

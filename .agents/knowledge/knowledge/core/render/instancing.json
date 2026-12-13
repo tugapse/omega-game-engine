@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "instancing",
+    "source_path": "/core/render/instancing.ts",
+    "doc_path": "/core/render/instancing.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides core utilities for managing hardware instancing in WebGL2, specifically handling the packing of instance data (position, scale, tint, phase) into Float32Arrays. It includes functions to calculate the combined bounding sphere for multiple instances and manages the binding and unbinding of instance attributes to a shader program. Its primary role is to facilitate efficient rendering of multiple copies of a single mesh geometry."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/instancing.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

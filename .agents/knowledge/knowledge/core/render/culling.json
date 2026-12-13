@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "culling",
+    "source_path": "/core/render/culling.ts",
+    "doc_path": "/core/render/culling.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides core mathematical utilities for 3D rendering visibility checks, specifically focusing on bounding spheres. It contains functions to derive the six planes of a view-projection frustum from a transformation matrix, check if a sphere lies within those planes, and calculate the bounding sphere for mesh data. It also handles transforming local bounding spheres into world space using matrix scaling factors."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/culling.ts",
+      "target": "/core/render/mesh.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

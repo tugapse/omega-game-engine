@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "engine-quality",
+    "source_path": "/core/render/engine-quality.ts",
+    "doc_path": "/core/render/engine-quality.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages rendering quality presets and applies host-level overrides to scene settings. It defines presets (Low to Ultra) for pipeline and terrain characteristics, allowing host configurations to multiply or replace scene values. The core logic prioritizes host overrides over scene defaults when calculating metrics like terrain detail distance."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/engine-quality.ts",
+      "target": "/core/render/engine-quality.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

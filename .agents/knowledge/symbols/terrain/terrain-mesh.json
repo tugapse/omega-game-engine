@@ -1,0 +1,130 @@
+{
+  "source_path": "/terrain/terrain-mesh.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/terrain-mesh.ts#TERRAIN_LODS",
+      "label": "Constant",
+      "name": "TERRAIN_LODS",
+      "parent": "",
+      "signature": "export const TERRAIN_LODS = 4;",
+      "description": "Defines the maximum number of levels of detail available for terrain rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-mesh.ts#chunkVertexCount",
+      "label": "Function",
+      "name": "chunkVertexCount",
+      "parent": "",
+      "signature": "export function chunkVertexCount(n: number): number",
+      "description": "Calculates the total number of vertices required for a terrain chunk mesh, summing the grid vertices and the skirt vertices.",
+      "params": {
+        "n": "The resolution of the terrain chunk."
+      },
+      "returns": "the total vertex count",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-mesh.ts#skirtSource",
+      "label": "Function",
+      "name": "skirtSource",
+      "parent": "",
+      "signature": "export function skirtSource(n: number, side: number, k: number): [number, number]",
+      "description": "Determines the grid coordinates (i, j) corresponding to a specific skirt vertex k on a given side of the chunk.",
+      "params": {
+        "n": "The resolution of the terrain chunk.",
+        "side": "The side of the chunk (0 to 3).",
+        "k": "The index along the side."
+      },
+      "returns": "a tuple [i, j] representing the grid coordinates",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-mesh.ts#chunkIndices",
+      "label": "Function",
+      "name": "chunkIndices",
+      "parent": "",
+      "signature": "export function chunkIndices(n: number, lod: number, holes: Uint8Array | null = null): Uint32Array",
+      "description": "Generates the triangle indices array for a terrain chunk at a specified Level of Detail (LOD), accounting for holes. It first determines which cells are 'open' based on the holes mask, then generates indices for the open grid cells and the surrounding skirt walls.",
+      "params": {
+        "n": "The resolution of the terrain chunk.",
+        "lod": "The level of detail to use.",
+        "holes": "A mask indicating which cells are holes (optional)."
+      },
+      "returns": "a Uint32Array containing the triangle indices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "skirtSource"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-mesh.ts#chunkCollisionMesh",
+      "label": "Function",
+      "name": "chunkCollisionMesh",
+      "parent": "",
+      "signature": "export function chunkCollisionMesh(c: TerrainChunkData): { vertices: number[]; indices: number[] }",
+      "description": "Generates the collision mesh for a terrain chunk based on its height data. It populates vertex positions in local space and generates triangle indices for all non-hole cells.",
+      "params": {
+        "c": "The terrain chunk data containing heights and resolution."
+      },
+      "returns": "an object containing the vertices and indices arrays for the collider",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-mesh.ts#fillChunkVertices",
+      "label": "Function",
+      "name": "fillChunkVertices",
+      "parent": "",
+      "signature": "export function fillChunkVertices(grid: TerrainGrid, c: TerrainChunkData, skirtDepth: number, positions: Float32Array, normals: Float32Array, uvs: Float32Array): void",
+      "description": "Populates rendering buffers (positions, normals, UVs) for a terrain chunk. It first sets the grid vertex data, calculating normals using the grid, and then copies and adjusts the border vertices to form the skirt geometry.",
+      "params": {
+        "grid": "The terrain grid structure containing vertex normal calculation methods.",
+        "c": "The terrain chunk data.",
+        "skirtDepth": "The depth below the border where the skirt hangs.",
+        "positions": "Buffer to store vertex positions.",
+        "normals": "Buffer to store vertex normals.",
+        "uvs": "Buffer to store texture coordinates."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided positions, normals, and uvs arrays",
+      "calls": [
+        "skirtSource",
+        "grid.vertexNormal"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-mesh.ts#chooseLod",
+      "label": "Function",
+      "name": "chooseLod",
+      "parent": "",
+      "signature": "export function chooseLod(distance: number, distances: number[]): number",
+      "description": "Selects the appropriate Level of Detail (LOD) for a chunk based on its distance from the camera. It iterates through the provided distance thresholds and returns the first LOD whose threshold the distance is less than; otherwise, it returns the maximum allowed LOD.",
+      "params": {
+        "distance": "The distance from the camera to the nearest point of the chunk's bounding box.",
+        "distances": "An array of distance thresholds corresponding to LOD levels."
+      },
+      "returns": "the selected LOD level (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

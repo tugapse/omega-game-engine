@@ -1,0 +1,98 @@
+{
+  "component": {
+    "name": "TerrainVegetationBehaviour",
+    "source_path": "/terrain/terrain-vegetation.ts",
+    "doc_path": "/terrain/terrain-vegetation.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the procedural scattering, rendering, and lifecycle of vegetation (trees and plants) across terrain chunks. It recalculates vegetation placement when terrain properties like height or painting change, using an instanced rendering approach for efficiency. It handles spatial queries, such as pushing entities out of tree trunks to prevent clipping, and manages the rendering state based on engine quality settings."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/core/color.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/core/mesh.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/core/render/engine-quality.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/entities/entity.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/primitives/lathe-primitive.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/primitives/sphere-primitive.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-behaviour.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-biomes.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain-scatter.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

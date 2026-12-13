@@ -1,0 +1,449 @@
+{
+  "source_path": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
+  "symbols": [
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour",
+      "label": "Class",
+      "name": "SkinnedMeshRendererBehaviour",
+      "parent": "",
+      "signature": "export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour",
+      "description": "Service that draws a mesh deformed by a skeleton using linear blend skinning on the GPU. It manages loading mesh and skin data, calculating joint transformations, and uploading them to a texture for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.instanciate",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.instanciate",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): SkinnedMeshRendererBehaviour",
+      "description": "Creates and returns a new instance of SkinnedMeshRendererBehaviour, initializing it with the provided WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations"
+      },
+      "returns": "A new SkinnedMeshRendererBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.skinUri",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.skinUri",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "public skinUri = ''",
+      "description": "Stores the URI pointing to the skin asset, which contains the bone data and bind pose information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.boneIds",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.boneIds",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "public boneIds: string[] = []",
+      "description": "Holds an array of UUIDs corresponding to the bone entities, ordered according to the skin's joint order.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.bones",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.bones",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private bones: (Transform | null)[] = []",
+      "description": "Stores the actual Transform objects for the bones referenced by boneIds after they have been resolved from the scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.inverseBindMatrices",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.inverseBindMatrices",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private inverseBindMatrices: mat4[] = []",
+      "description": "Stores the inverse bind matrices for each joint, which are essential for calculating the final deformed joint matrices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour._jointTexture",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour._jointTexture",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private _jointTexture: WebGLTexture | null = null",
+      "description": "Holds the WebGLTexture buffer where the calculated joint matrices are uploaded every frame for shader consumption.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.jointData",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.jointData",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private jointData = new Float32Array(0)",
+      "description": "A Float32Array buffer storing the joint matrices (4x4 matrix = 16 floats) that are uploaded to the joint texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.loaded",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.loaded",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private loaded = false",
+      "description": "A boolean flag indicating whether the mesh and skin assets have been successfully loaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.loading",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.loading",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private loading: Promise<void> | null = null",
+      "description": "Holds the promise representing the asynchronous loading process of the mesh and skin assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.scratch",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.scratch",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private readonly scratch = mat4.create()",
+      "description": "A reusable mat4 object used as a temporary scratchpad for matrix calculations during the rendering update process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.meshInverse",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.meshInverse",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private readonly meshInverse = mat4.create()",
+      "description": "A reusable mat4 object storing the inverse of the parent's model matrix, used in joint matrix calculation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.jointReach",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.jointReach",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private jointReach: Float32Array = new Float32Array(0)",
+      "description": "An array storing the maximum reach distance for each joint, indicating how far its vertices extend from the joint at bind time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour._deformationVersion",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour._deformationVersion",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private _deformationVersion = 0",
+      "description": "A counter that increments whenever the joint matrices are updated, signaling to the renderer that the joint texture needs refreshing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.jointTexture",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.jointTexture",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "override get jointTexture(): WebGLTexture | null",
+      "description": "Returns the joint texture if the renderer is loaded; otherwise, returns null.",
+      "params": {},
+      "returns": "The WebGLTexture containing joint matrices, or null if not loaded",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.serializesMesh",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.serializesMesh",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "override get serializesMesh(): boolean",
+      "description": "Indicates that the mesh data is not stored within this behaviour instance, as it resides in the referenced model file.",
+      "params": {},
+      "returns": "false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.whenLoaded",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.whenLoaded",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "whenLoaded(): Promise<void>",
+      "description": "Returns a promise that resolves when the mesh and skin assets have been loaded, or immediately if loading is already in progress.",
+      "params": {},
+      "returns": "A Promise that resolves upon asset loading",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.initializeShader",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.initializeShader",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "protected override initializeShader(): void",
+      "description": "Checks if the 'SKINNED' define is present in the shader; if not, it adds it, initializes the shader, and starts the asynchronous loading process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Starts asynchronous loading via load()",
+      "calls": [
+        "SkinnedMeshRendererBehaviour.load"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.load",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.load",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private async load(): Promise<void>",
+      "description": "Asynchronously loads the mesh and skin data. It parses the mesh URI, fetches the ModelData, extracts SkinnedMeshData and inverseBindMatrices, creates the joint texture, calculates joint reach, and sets the loaded flag.",
+      "params": {},
+      "returns": "A Promise that resolves when loading is complete",
+      "raises": [
+        "Error if meshUri is not a valid <model>#mesh/<n>",
+        "Error if the model does not contain the specified mesh index"
+      ],
+      "side_effects": "Calls Resources.for().getModel(), creates WebGLTexture, sets this.loaded to true",
+      "calls": [
+        "parseModelPartUri",
+        "Resources.for(this._gl).getModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.jointReach",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.jointReach",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private static jointReach(meshData: SkinnedMeshData, inverseBinds: mat4[]): Float32Array",
+      "description": "Calculates the maximum reach distance for each joint. It iterates over all vertices, finds the joint with the highest weight for that vertex, and updates the reach for that joint if the vertex's distance from the joint's bind position is greater than the current recorded reach.",
+      "params": {
+        "meshData": "The SkinnedMeshData containing joint, weight, and vertex data",
+        "inverseBinds": "An array of inverse bind matrices for each joint"
+      },
+      "returns": "A Float32Array where each element is the maximum reach distance for a corresponding joint, or an array filled with -1 if data is missing",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.invert",
+        "vec3.create",
+        "vec3.distance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.worldBounds",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.worldBounds",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "override worldBounds(out: Sphere): boolean",
+      "description": "Calculates the bounding sphere for the skinned mesh. It iterates through all bones, calculates the sphere radius by taking the joint reach multiplied by the parent's scale, and determines the overall minimum and maximum extents based on the bone positions.",
+      "params": {
+        "out": "The Sphere object to populate with the calculated bounds"
+      },
+      "returns": "True if a valid bounding sphere is calculated, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "maxScale",
+        "mat4.getTranslation",
+        "vec3.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.deformationVersion",
+      "label": "Property",
+      "name": "SkinnedMeshRendererBehaviour.deformationVersion",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "override get deformationVersion(): number",
+      "description": "Returns the current deformation version number, which indicates if the joint matrices have been updated since the last frame.",
+      "params": {},
+      "returns": "The current deformation version number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.createJointTexture",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.createJointTexture",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private createJointTexture(joints: number): void",
+      "description": "Allocates and initializes the WebGLTexture buffer for joint matrices. It sets up the texture parameters (NEAREST filtering, CLAMP_TO_EDGE) and uploads an initial buffer of identity matrices.",
+      "params": {
+        "joints": "The total number of joints to store in the texture"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and binds a WebGLTexture, allocates and initializes jointData buffer",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.resolveBones",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.resolveBones",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "private resolveBones(): void",
+      "description": "Resolves the bone transforms by querying the scene for entities matching the stored boneIds. It populates the internal 'bones' array with the corresponding Transform objects or null if not found.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads the scene graph to populate this.bones",
+      "calls": [
+        "this.parent.scene.getEntitieByUuid"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.beforeRender",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.beforeRender",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "override beforeRender(): void",
+      "description": "Updates the joint matrices before rendering. It first ensures bones are resolved, traverses up the scene hierarchy to update all matrices, calculates the mesh inverse, iterates through joints to compute the final joint matrix (meshInverse * boneWorld * inverseBind), and uploads the data to the joint texture only if any matrix has changed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.jointData, increments this._deformationVersion, calls gl.texSubImage2D()",
+      "calls": [
+        "this.parent.transform.updateMatrices",
+        "mat4.invert",
+        "mat4.multiply",
+        "gl.texSubImage2D"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.draw",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.draw",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "override draw(): void",
+      "description": "Renders the skinned mesh. It ensures the renderer is loaded, activates the shader, binds the joint texture to the specified unit, sets the corresponding uniform, and finally calls the super draw method before disabling skin attributes in the shadow atlas pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds WebGL textures and sets uniforms",
+      "calls": [
+        "this.shader.use",
+        "gl.getUniformLocation",
+        "ShadowAtlasPass.disableSkinAttributes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.destroy",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.destroy",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "override destroy(): void",
+      "description": "Cleans up resources associated with the behaviour, specifically deleting the joint texture from the WebGL context and resetting the loaded state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes the WebGLTexture",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.toJsonObject",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the behaviour state into a JsonSerializedData object, explicitly including meshUri, skinUri, and boneIds while excluding internal state variables.",
+      "params": {},
+      "returns": "A JsonSerializedData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts#SkinnedMeshRendererBehaviour.fromJson",
+      "label": "Method",
+      "name": "SkinnedMeshRendererBehaviour.fromJson",
+      "parent": "SkinnedMeshRendererBehaviour",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the behaviour state from a JsonSerializedData object, populating meshUri, skinUri, and boneIds.",
+      "params": {
+        "jsonObject": "The serialized data object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates instance properties based on input JSON",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

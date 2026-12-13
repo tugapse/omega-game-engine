@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "EngineEventManager",
+    "source_path": "/managers/engine-event-manager.ts",
+    "doc_path": "/managers/engine-event-manager.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as the central input manager for the engine, responsible for capturing and dispatching all user inputs, including mouse, keyboard, gamepad, and pointer events. It initializes by attaching listeners to the canvas and global document/window objects to track focus and visibility. Its primary role is to translate raw browser events into structured state updates for the engine's input systems, such as updating Mouse and Keybord states during the engine's update cycle."
+  },
+  "graph_edges": [
+    {
+      "source": "/managers/engine-event-manager.ts",
+      "target": "/managers/engine-event-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/engine-event-manager.ts",
+      "target": "/engine.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "PointerEvent",
+      "KeyboardEvent",
+      "MouseEvent",
+      "WheelEvent"
+    ],
+    "has_side_effects": true
+  }
+}

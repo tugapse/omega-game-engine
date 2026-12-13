@@ -1,0 +1,153 @@
+{
+  "source_path": "/parsers/mtl-parser.ts",
+  "symbols": [
+    {
+      "id": "/parsers/mtl-parser.ts#MtlParser",
+      "label": "Class",
+      "name": "MtlParser",
+      "parent": "",
+      "signature": "export class MtlParser {",
+      "description": "Service that parses the content of a Wavefront .mtl (Material Template Library) file string, converting material definitions into a structured object format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/mtl-parser.ts#MtlParser.parsedMaterials",
+      "label": "Property",
+      "name": "MtlParser.parsedMaterials",
+      "parent": "MtlParser",
+      "signature": "private parsedMaterials: ParsedMtlData = {}",
+      "description": "Stores all the materials parsed from the MTL file, keyed by their material name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/mtl-parser.ts#MtlParser.currentMaterial",
+      "label": "Property",
+      "name": "MtlParser.currentMaterial",
+      "parent": "MtlParser",
+      "signature": "private currentMaterial: MtlMaterial | null = null",
+      "description": "Holds a reference to the material currently being processed during the parsing of the file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/mtl-parser.ts#MtlParser.parse",
+      "label": "Method",
+      "name": "MtlParser.parse",
+      "parent": "MtlParser",
+      "signature": "public parse(mtlContent: string): ParsedMtlData",
+      "description": "Parses the provided MTL file content string by splitting it into lines and iterating over them. It processes lines to identify material definitions and properties, returning a structured object containing all parsed materials.",
+      "params": {
+        "mtlContent": "The entire content of the MTL file as a string."
+      },
+      "returns": "An object containing all defined materials, keyed by name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MtlParser.resetParser",
+        "MtlParser.handleNewMaterial",
+        "MtlParser.setNumericProperty",
+        "MtlParser.setColorProperty",
+        "MtlParser.setTextureMapProperty"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/mtl-parser.ts#MtlParser.resetParser",
+      "label": "Method",
+      "name": "MtlParser.resetParser",
+      "parent": "MtlParser",
+      "signature": "private resetParser(): void",
+      "description": "Clears the internal state of the parser by resetting the collection of parsed materials to an empty object and setting the current material reference to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.parsedMaterials and this.currentMaterial",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/mtl-parser.ts#MtlParser.handleNewMaterial",
+      "label": "Method",
+      "name": "MtlParser.handleNewMaterial",
+      "parent": "MtlParser",
+      "signature": "private handleNewMaterial(name: string): void",
+      "description": "Processes a 'newmtl' line by saving the previously active material to the parsed materials collection, and then initializes a new material object using the provided name.",
+      "params": {
+        "name": "The name of the new material."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.parsedMaterials and this.currentMaterial",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/mtl-parser.ts#MtlParser.setNumericProperty",
+      "label": "Method",
+      "name": "MtlParser.setNumericProperty",
+      "parent": "MtlParser",
+      "signature": "private setNumericProperty(propertyName: keyof MtlMaterial, parts: string[], invert: boolean = false): void",
+      "description": "Sets a numeric property on the current material if one is active. It parses the second element of the line parts as a float, applying an inversion (1.0 - value) if the optional invert flag is true.",
+      "params": {
+        "propertyName": "The name of the property to set (key of MtlMaterial).",
+        "parts": "The line parts containing the numeric value.",
+        "invert": "If true, the value will be inverted (default is false)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.currentMaterial",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/mtl-parser.ts#MtlParser.setColorProperty",
+      "label": "Method",
+      "name": "MtlParser.setColorProperty",
+      "parent": "MtlParser",
+      "signature": "private setColorProperty(propertyName: keyof MtlMaterial, parts: string[]): void",
+      "description": "Sets a color property on the current material by parsing the R, G, and B values from the line parts. It stores the result as a vec4 vector.",
+      "params": {
+        "propertyName": "The name of the color property (key of MtlMaterial).",
+        "parts": "The line parts containing the R, G, and B color values."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.currentMaterial",
+      "calls": [
+        "vec4.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/mtl-parser.ts#MtlParser.setTextureMapProperty",
+      "label": "Method",
+      "name": "MtlParser.setTextureMapProperty",
+      "parent": "MtlParser",
+      "signature": "private setTextureMapProperty(propertyName: keyof MtlMaterial, parts: string[]): void",
+      "description": "Sets a texture map path property on the current material by joining all parts of the line after the prefix to form the file path.",
+      "params": {
+        "propertyName": "The name of the texture map property (key of MtlMaterial).",
+        "parts": "The line parts containing the texture file path."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.currentMaterial",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

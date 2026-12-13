@@ -1,0 +1,103 @@
+{
+  "source_path": "/primitives/index.ts",
+  "symbols": [
+    {
+      "id": "/primitives/index.ts#",
+      "label": "Variable",
+      "name": "export * from './cube-primitive'",
+      "parent": "",
+      "signature": "export * from './cube-primitive'",
+      "description": "Re-exports all symbols exported from the './cube-primitive' module, making them available at the current module's export path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all symbols from './cube-primitive'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/primitives/index.ts#",
+      "label": "Variable",
+      "name": "export * from './quad-primitive'",
+      "parent": "",
+      "signature": "export * from './quad-primitive'",
+      "description": "Re-exports all symbols exported from the './quad-primitive' module, making them available at the current module's export path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all symbols from './quad-primitive'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/primitives/index.ts#",
+      "label": "Variable",
+      "name": "export * from './skybox-primitive'",
+      "parent": "",
+      "signature": "export * from './skybox-primitive'",
+      "description": "Re-exports all symbols exported from the './skybox-primitive' module, making them available at the current module's export path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all symbols from './skybox-primitive'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/primitives/index.ts#",
+      "label": "Variable",
+      "name": "export * from './sphere-primitive'",
+      "parent": "",
+      "signature": "export * from './sphere-primitive'",
+      "description": "Re-exports all symbols exported from the './sphere-primitive' module, making them available at the current module's export path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all symbols from './sphere-primitive'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/primitives/index.ts#",
+      "label": "Variable",
+      "name": "export * from './triangle-primitive'",
+      "parent": "",
+      "signature": "export * from './triangle-primitive'",
+      "description": "Re-exports all symbols exported from the './triangle-primitive' module, making them available at the current module's export path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all symbols from './triangle-primitive'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/primitives/index.ts#",
+      "label": "Variable",
+      "name": "export * from './plane-primitive'",
+      "parent": "",
+      "signature": "export * from './plane-primitive'",
+      "description": "Re-exports all symbols exported from the './plane-primitive' module, making them available at the current module's export path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all symbols from './plane-primitive'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/primitives/index.ts#",
+      "label": "Variable",
+      "name": "export * from './lathe-primitive'",
+      "parent": "",
+      "signature": "export * from './lathe-primitive'",
+      "description": "Re-exports all symbols exported from the './lathe-primitive' module, making them available at the current module's export path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exported interface by including all symbols from './lathe-primitive'",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

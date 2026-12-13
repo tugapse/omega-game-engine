@@ -1,0 +1,136 @@
+{
+  "source_path": "/entities/lights/light.ts",
+  "symbols": [
+    {
+      "id": "/entities/lights/light.ts#Light",
+      "label": "Class",
+      "name": "Light",
+      "parent": "",
+      "signature": "export class Light extends SceneEntity {",
+      "description": "Base class for all light types in the engine. It encapsulates properties such as color, shadow casting, and bias settings for light entities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/lights/light.ts#Light.entityType",
+      "label": "Property",
+      "name": "Light.entityType",
+      "parent": "Light",
+      "signature": "public override entityType: EntityType = EntityType.LIGHT_AMBIENT;",
+      "description": "Defines the type of the entity, which is explicitly set to LIGHT_AMBIENT.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/lights/light.ts#Light.color",
+      "label": "Property",
+      "name": "Light.color",
+      "parent": "Light",
+      "signature": "public color: Color;",
+      "description": "Holds the color and intensity values for the light.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/lights/light.ts#Light.castShadows",
+      "label": "Property",
+      "name": "Light.castShadows",
+      "parent": "Light",
+      "signature": "public castShadows = false;",
+      "description": "A boolean flag indicating whether this light is configured to cast shadows. Ambient lights ignore this setting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/lights/light.ts#Light.shadowDepthBias",
+      "label": "Property",
+      "name": "Light.shadowDepthBias",
+      "parent": "Light",
+      "signature": "public shadowDepthBias = 0.5;",
+      "description": "Sets the bias against shadow acne by specifying how many shadow-map texels the shadow lookup moves toward the light. Excessive values can cause shadows to detach (peter panning).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/lights/light.ts#Light.shadowNormalBias",
+      "label": "Property",
+      "name": "Light.shadowNormalBias",
+      "parent": "Light",
+      "signature": "public shadowNormalBias = 1;",
+      "description": "Defines the offset applied along the surface normal at grazing angles, measured in shadow-map texels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/lights/light.ts#Light.shadowStrength",
+      "label": "Property",
+      "name": "Light.shadowStrength",
+      "parent": "Light",
+      "signature": "public shadowStrength = 0.75;",
+      "description": "Controls the darkness of the light's shadow. A value of 0 means no light from it, and 1 means full light.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/lights/light.ts#Light.constructor",
+      "label": "Constructor",
+      "name": "Light.constructor",
+      "parent": "Light",
+      "signature": "constructor(name: string)",
+      "description": "Initializes a new Light instance. It sets the color to a default gray value (0.2, 0.2, 0.2, 1) and explicitly sets the entity type to LIGHT_AMBIENT.",
+      "params": {
+        "name": "The name of the light entity."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/lights/light.ts#Light.instanciate",
+      "label": "Method",
+      "name": "Light.instanciate",
+      "parent": "Light",
+      "signature": "static override instanciate(name?: string, transform?: Transform): Light",
+      "description": "Creates and returns a new Light instance. If no name is provided, it defaults the name to \"Light\".",
+      "params": {
+        "name": "The name of the light (optional, defaults to \"Light\").",
+        "transform": "The transform object for the light (optional)."
+      },
+      "returns": "The newly created Light instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "source_path": "/core/render/instancing.ts",
+  "symbols": [
+    {
+      "id": "/core/render/instancing.ts#INSTANCE_FLOATS",
+      "label": "Constant",
+      "name": "INSTANCE_FLOATS",
+      "parent": "",
+      "signature": "export const INSTANCE_FLOATS = 8;",
+      "description": "Defines the total number of floating-point values used to represent the data for a single mesh instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/instancing.ts#INSTANCE_ATTRIBUTES",
+      "label": "Constant",
+      "name": "INSTANCE_ATTRIBUTES",
+      "parent": "",
+      "signature": "export const INSTANCE_ATTRIBUTES = ['a_instanceA', 'a_instanceB'] as const;",
+      "description": "Specifies the names of the vertex attributes that are expected to receive instance data in the rendering pipeline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/instancing.ts#packInstance",
+      "label": "Function",
+      "name": "packInstance",
+      "parent": "",
+      "signature": "export function packInstance(out: Float32Array, i: number, x: number, y: number, z: number, turn = 0, width = 1, height = 1, tint = 0.5, phase = 0): void",
+      "description": "Writes the parameters for a single mesh instance into the provided Float32Array buffer. It calculates the correct starting offset based on the instance index and writes position, rotation, scale, tint, and phase sequentially.",
+      "params": {
+        "out": "The Float32Array buffer where instance data will be written.",
+        "i": "The index of the instance being packed.",
+        "x": "The x-coordinate of the instance position.",
+        "y": "The y-coordinate of the instance position.",
+        "z": "The z-coordinate of the instance position.",
+        "turn": "The rotation angle around the y-axis (default 0).",
+        "width": "The width scale factor of the instance (default 1).",
+        "height": "The height scale factor of the instance (default 1).",
+        "tint": "The tint value (0.5 is default).",
+        "phase": "The phase offset for the instance (default 0)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided Float32Array 'out' by writing instance data.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/instancing.ts#instanceBounds",
+      "label": "Function",
+      "name": "instanceBounds",
+      "parent": "",
+      "signature": "export function instanceBounds(out: Sphere, data: Float32Array, count: number, mesh: Sphere): boolean",
+      "description": "Calculates the combined bounding sphere that encompasses a set of instances relative to a base mesh sphere. It iterates over all instances, tracking the minimum and maximum bounds for position, and determining the maximum scale factor. It sets the center of the output sphere to the average of the calculated min/max bounds and sets the radius based on the spread and the base mesh reach scaled by the instance scale.",
+      "params": {
+        "out": "The Sphere object where the resulting bounding sphere will be written.",
+        "data": "The Float32Array containing the instance data for all instances.",
+        "count": "The total number of instances to process.",
+        "mesh": "The base Sphere representing the mesh itself."
+      },
+      "returns": "true if instances were processed, false otherwise (if count is zero or less).",
+      "raises": [],
+      "side_effects": "Mutates the input 'out' Sphere object by setting its center and radius.",
+      "calls": [
+        "Math.hypot"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/instancing.ts#bindInstances",
+      "label": "Function",
+      "name": "bindInstances",
+      "parent": "",
+      "signature": "export function bindInstances(gl: WebGL2RenderingContext, program: WebGLProgram, buffer: WebGLBuffer): number[]",
+      "description": "Configures the WebGL program to read instance attributes from a specified buffer. It binds the buffer to ARRAY_BUFFER, iterates over defined instance attributes, retrieves their locations, enables the vertex attribute array, and sets the pointer parameters, crucially setting the divisor to 1 to ensure data is read once per instance.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "program": "The compiled WebGL program.",
+        "buffer": "The WebGLBuffer containing instance data."
+      },
+      "returns": "An array of numeric locations corresponding to the bound instance attributes.",
+      "raises": [],
+      "side_effects": "Mutates the state of the WebGL context by binding the buffer and enabling/configuring vertex attributes.",
+      "calls": [
+        "gl.bindBuffer",
+        "gl.getAttribLocation",
+        "gl.enableVertexAttribArray",
+        "gl.vertexAttribPointer",
+        "gl.vertexAttribDivisor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/instancing.ts#unbindInstances",
+      "label": "Function",
+      "name": "unbindInstances",
+      "parent": "",
+      "signature": "export function unbindInstances(gl: WebGL2RenderingContext, locations: number[]): void",
+      "description": "Reverts the state changes made by bindInstances, ensuring that subsequent draw calls read vertex attributes per vertex rather than per instance. It iterates through the provided locations, setting the divisor back to 0 and disabling the corresponding vertex attribute array.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "locations": "An array of attribute locations previously returned by bindInstances."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the WebGL context by disabling vertex attributes and resetting divisors.",
+      "calls": [
+        "gl.vertexAttribDivisor",
+        "gl.disableVertexAttribArray"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

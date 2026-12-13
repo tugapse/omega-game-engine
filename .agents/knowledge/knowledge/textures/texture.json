@@ -1,0 +1,34 @@
+{
+  "component": {
+    "name": "Texture",
+    "source_path": "/textures/texture.ts",
+    "doc_path": "/textures/texture.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the Texture class, which is responsible for managing the entire lifecycle of 2D textures within a WebGL rendering pipeline. It handles loading images from URIs using an injected ResourceLoader, creating both standard and depth-specific textures, and managing GPU resource binding. Key functionalities include setting sampling parameters, updating pixel data via setPixels, and reading back pixel data using getPixels, while ensuring proper resource cleanup via destroy()."
+  },
+  "graph_edges": [
+    {
+      "source": "/textures/texture.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/textures/texture.ts",
+      "target": "/core/resources/resource-loader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "HTMLImageElement",
+      "WebGLTexture",
+      "TexImageSource",
+      "ArrayBufferView"
+    ],
+    "has_side_effects": true
+  }
+}

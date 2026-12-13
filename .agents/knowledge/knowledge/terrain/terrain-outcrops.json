@@ -1,0 +1,75 @@
+{
+  "component": {
+    "name": "terrain-outcrops.ts",
+    "source_path": "/terrain/terrain-outcrops.ts",
+    "doc_path": "/terrain/terrain-outcrops.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the procedural generation, rendering, and lifecycle of rock outcrops across a terrain surface. It calculates rock positions based on terrain data, camera proximity, and configured parameters like density and slope suitability. It handles rendering by generating MeshData and managing InstancedMeshRendererBehaviour instances, switching between terrain-integrated shaders and plain lit materials based on configuration."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/core/color.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/core/mesh.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/core/render/engine-quality.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/entities/camera.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/entities/entity.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

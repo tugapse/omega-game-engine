@@ -1,0 +1,17 @@
+{
+  "component": {
+    "name": "ICubemapSides",
+    "source_path": "/interfaces/cubemap.ts",
+    "doc_path": "/interfaces/cubemap.json",
+    "type": "interface"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the ICubemapSides interface, which serves as a structural contract for representing the six distinct directional faces of a cubemap. It mandates that any implementing structure must possess six specific string properties: right, left, up, bottom, front, and back. Its role is purely definitional, establishing a rigid data shape without containing any runtime logic or execution flow."
+  },
+  "graph_edges": [],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

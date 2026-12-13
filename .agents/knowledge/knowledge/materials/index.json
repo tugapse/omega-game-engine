@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/materials/index.ts",
+    "doc_path": "/materials/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as the primary public aggregation point for the entire materials package. Its sole responsibility is to re-export all defined material types from constituent files like color-material and lit-material. It functions purely as an API surface definition, consolidating access to various material implementations across the application."
+  },
+  "graph_edges": [
+    {
+      "source": "/materials/index.ts",
+      "target": "/materials/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

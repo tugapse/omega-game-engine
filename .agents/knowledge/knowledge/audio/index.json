@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/audio/index.ts",
+    "doc_path": "/audio/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as the primary barrel export for the entire audio subsystem, aggregating public interfaces from several specialized audio components. It provides centralized access points to the audio caching mechanism, the core processing engine, sequencer clock logic, voice factory, and diagnostic tools. Its role is purely organizational, aggregating exports without containing runtime logic itself."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/index.ts",
+      "target": "/audio/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

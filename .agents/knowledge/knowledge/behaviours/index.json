@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/behaviours/index.ts",
+    "doc_path": "/behaviours/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module functions as a central export barrel for the entire behaviours directory. Its primary role is to aggregate and expose all available behaviour modules to consumers within the system. It provides a single entry point for discovering and importing specific rendering, entity, camera, and rotation behaviours. It contains no implementation logic, serving purely as a collection point for other defined behaviour modules."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

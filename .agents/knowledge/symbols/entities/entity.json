@@ -1,0 +1,466 @@
+{
+  "source_path": "/entities/entity.ts",
+  "symbols": [
+    {
+      "id": "src/entities/entity.ts#SceneEntity",
+      "label": "Class",
+      "name": "SceneEntity",
+      "parent": "",
+      "signature": "export class SceneEntity extends JsonSerializable {",
+      "description": "Base class for all entities in the engine, managing its transform, behaviors, and serialization state. It inherits from JsonSerializable to support serialization mechanisms.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.type",
+      "label": "Property",
+      "name": "SceneEntity.type",
+      "parent": "SceneEntity",
+      "signature": "public get type(): string {",
+      "description": "Returns the name of the class itself, which is used as the entity's type identifier.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.className",
+      "label": "Property",
+      "name": "SceneEntity.className",
+      "parent": "SceneEntity",
+      "signature": "public static get className(): string {",
+      "description": "Provides a static string representation of the class name, which is 'SceneEntity'.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.instanciate",
+      "label": "Method",
+      "name": "SceneEntity.instanciate",
+      "parent": "SceneEntity",
+      "signature": "public static instanciate(name: string = 'Entity', transform?: Transform): SceneEntity",
+      "description": "Creates a new SceneEntity instance. If no valid Transform is provided, it automatically creates a new one. It then constructs the entity, setting the name and linking the transform back to this entity as its parent.",
+      "params": {
+        "name": "The name of the new entity, defaults to 'Entity'",
+        "transform": "The transform for the entity; a new one is created if none is provided"
+      },
+      "returns": "The newly created SceneEntity instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.destroyed",
+      "label": "Property",
+      "name": "SceneEntity.destroyed",
+      "parent": "SceneEntity",
+      "signature": "protected destroyed: boolean = false;",
+      "description": "A protected flag that tracks whether the entity has been destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.scene",
+      "label": "Property",
+      "name": "SceneEntity.scene",
+      "parent": "SceneEntity",
+      "signature": "public scene!: import('./scene').Scene;",
+      "description": "A property that holds a reference to the scene to which this entity belongs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.active",
+      "label": "Property",
+      "name": "SceneEntity.active",
+      "parent": "SceneEntity",
+      "signature": "public active: boolean = true;",
+      "description": "A flag indicating if the entity is active and should be updated during the simulation cycle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.show",
+      "label": "Property",
+      "name": "SceneEntity.show",
+      "parent": "SceneEntity",
+      "signature": "public show: boolean = true;",
+      "description": "A flag determining if the entity should be rendered by the rendering system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.tag",
+      "label": "Property",
+      "name": "SceneEntity.tag",
+      "parent": "SceneEntity",
+      "signature": "public tag: string = 'Entity';",
+      "description": "A string tag used for identifying or grouping entities within the scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.updateInEditor",
+      "label": "Property",
+      "name": "SceneEntity.updateInEditor",
+      "parent": "SceneEntity",
+      "signature": "public updateInEditor: boolean = false;",
+      "description": "A flag that controls whether the entity should undergo updates specifically within the editor environment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.transient",
+      "label": "Property",
+      "name": "SceneEntity.transient",
+      "parent": "SceneEntity",
+      "signature": "public transient: boolean = false;",
+      "description": "A flag indicating that the entity was created dynamically by another entity's behavior (e.g., terrain chunks) and should be excluded from saved scene data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.prefabUri",
+      "label": "Property",
+      "name": "SceneEntity.prefabUri",
+      "parent": "SceneEntity",
+      "signature": "public prefabUri: string = '';",
+      "description": "Stores the URI of the prefab from which this entity instance originated. It is empty unless the entity is a root instance of a prefab.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.prefabIds",
+      "label": "Property",
+      "name": "SceneEntity.prefabIds",
+      "parent": "SceneEntity",
+      "signature": "public prefabIds: { [prefabId: string]: string } = {};",
+      "description": "A map storing prefab IDs to their corresponding IDs within the current scene, used for linked prefab instances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.prefabOverrides",
+      "label": "Property",
+      "name": "SceneEntity.prefabOverrides",
+      "parent": "SceneEntity",
+      "signature": "public prefabOverrides: PrefabOverrideSet | null = null;",
+      "description": "Holds the set of overrides applied to a prefab instance, detailing differences from the original prefab definition.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.prefabHash",
+      "label": "Property",
+      "name": "SceneEntity.prefabHash",
+      "parent": "SceneEntity",
+      "signature": "public prefabHash: string = '';",
+      "description": "Stores the hash of the prefab that the entity instance was last built from.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.behaviours",
+      "label": "Property",
+      "name": "SceneEntity.behaviours",
+      "parent": "SceneEntity",
+      "signature": "public behaviours: EntityBehaviour[] = [];",
+      "description": "A collection holding all the EntityBehaviour instances attached to this entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.entityType",
+      "label": "Property",
+      "name": "SceneEntity.entityType",
+      "parent": "SceneEntity",
+      "signature": "public entityType: EntityType | number = EntityType.STATIC;",
+      "description": "Defines the type of the entity, using the EntityType enum or its numeric representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.transform",
+      "label": "Property",
+      "name": "SceneEntity.transform",
+      "parent": "SceneEntity",
+      "signature": "public transform: Transform;",
+      "description": "The Transform component associated with this entity, managing its spatial properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.constructor",
+      "label": "Constructor",
+      "name": "SceneEntity",
+      "parent": "SceneEntity",
+      "signature": "constructor(name: string, transform: Transform = new Transform())",
+      "description": "Creates a new instance of SceneEntity. It sets the entity's name, assigns the provided or newly created Transform, and ensures the Transform's parentEntity is set to this instance.",
+      "params": {
+        "name": "The name assigned to the entity",
+        "transform": "The transform component for the entity, defaults to a new Transform"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets this.transform.parentEntity = this",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.initialize",
+      "label": "Method",
+      "name": "SceneEntity.initialize",
+      "parent": "SceneEntity",
+      "signature": "public initialize(): void",
+      "description": "Initializes the entity and all of its attached behaviors. It iterates over all behaviors, calling initialize on each one, resets the destroyed flag, and then triggers an initial update cycle with zero elapsed time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityBehaviour.initialize",
+        "SceneEntity.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.update",
+      "label": "Method",
+      "name": "SceneEntity.update",
+      "parent": "SceneEntity",
+      "signature": "public update(ellapsed: number): void",
+      "description": "Updates the entity and its associated behaviors based on the elapsed time. If the entity is inactive, it returns immediately. Otherwise, it updates the entity's world matrices and then iterates over all active behaviors, calling their update method.",
+      "params": {
+        "ellapsed": "The elapsed time in seconds since the last update"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Transform.updateMatrices",
+        "EntityBehaviour.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.draw",
+      "label": "Method",
+      "name": "SceneEntity.draw",
+      "parent": "SceneEntity",
+      "signature": "public draw(): void",
+      "description": "Renders the entity by iterating over all its attached behaviors. If the entity is inactive, the drawing process is skipped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityBehaviour.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.destroy",
+      "label": "Method",
+      "name": "SceneEntity.destroy",
+      "parent": "SceneEntity",
+      "signature": "public destroy(): void",
+      "description": "Cleans up the entity by iterating through all attached behaviors and calling their destroy method. After cleanup, it sets its internal destroyed flag to true.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityBehaviour.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.addBehaviour",
+      "label": "Method",
+      "name": "SceneEntity.addBehaviour",
+      "parent": "SceneEntity",
+      "signature": "public addBehaviour(behaviour: EntityBehaviour): void",
+      "description": "Attaches a new behavior to the entity. It sets the entity as the behavior's parent, initializes the behavior, and then adds it to the entity's internal list of behaviors.",
+      "params": {
+        "behaviour": "The EntityBehaviour instance to be added"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityBehaviour.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.removeBehaviour",
+      "label": "Method",
+      "name": "SceneEntity.removeBehaviour",
+      "parent": "SceneEntity",
+      "signature": "public removeBehaviour(behaviour: EntityBehaviour): void",
+      "description": "Removes a specified behavior from the entity. If the behavior is found, it is removed from the list, and its destroy method is called to ensure proper cleanup.",
+      "params": {
+        "behaviour": "The EntityBehaviour instance to be removed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityBehaviour.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.getBehaviours",
+      "label": "Method",
+      "name": "SceneEntity.getBehaviours",
+      "parent": "SceneEntity",
+      "signature": "public getBehaviours<T extends EntityBehaviour>(constructor: new (...args: any[]) => T): T[]",
+      "description": "Filters the entity's list of behaviors to return only those instances that match the provided constructor type. It uses a type guard to ensure the returned array contains only elements of type T.",
+      "params": {
+        "constructor": "The constructor function representing the type of behavior to filter by"
+      },
+      "returns": "An array of behaviors matching the specified type T",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.getBehaviour",
+      "label": "Method",
+      "name": "SceneEntity.getBehaviour",
+      "parent": "SceneEntity",
+      "signature": "public getBehaviour<T extends EntityBehaviour>(constructor: new (...args: any[]) => T): T | undefined",
+      "description": "Searches the entity's behaviors and returns the first behavior instance that matches the provided constructor type. Returns undefined if no matching behavior is found.",
+      "params": {
+        "constructor": "The constructor function representing the type of behavior to find"
+      },
+      "returns": "The first behavior found of the specified type T, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.fromJson",
+      "label": "Method",
+      "name": "SceneEntity.fromJson",
+      "parent": "SceneEntity",
+      "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the entity's state from a provided JSON object. It first calls the superclass's fromJson method, then automatically deserializes remaining properties, and finally manually reconstructs the prefabIds and prefabOverrides from the object.",
+      "params": {
+        "jsonObject": "The JSON object containing the entity's serialized data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "JsonSerializable.fromJson",
+        "SceneEntity.deserializeAutomatically"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.toJsonObject",
+      "label": "Method",
+      "name": "SceneEntity.toJsonObject",
+      "parent": "SceneEntity",
+      "signature": "public override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the entity's current state into a JSON object. It first calls the automatic serialization, then explicitly removes prefabIds and prefabOverrides from the base result, and conditionally re-adds them if prefabUri is set and prefabIds is non-empty.",
+      "params": {},
+      "returns": "The JSON object representation of the entity",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.serializeAutomatically",
+        "EntityBehaviour.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/entities/entity.ts#SceneEntity.clone",
+      "label": "Method",
+      "name": "SceneEntity.clone",
+      "parent": "SceneEntity",
+      "signature": "public clone(): SceneEntity",
+      "description": "Creates a deep copy of the current SceneEntity instance. It instantiates a new entity using the current name and transform, and then populates the new entity by deserializing the current entity's JSON object representation.",
+      "params": {},
+      "returns": "A new SceneEntity instance that is a clone of the original",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.instanciate",
+        "SceneEntity.toJsonObject"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}
