@@ -16,7 +16,7 @@
     "build-js": "npm run build-js:dev && npm run build-js:prod",
     "build-js:dev": "rollup -c && api-extractor run --local --verbose",
     "build-js:prod": "cross-env NODE_ENV=production rollup -c && api-extractor run --local --verbose",
-    "build-docs": "npx typedoc --entryPointStrategy Expand src --cleanOutputDir false",
+    "build-docs": "npx typedoc && node scripts/docs-postbuild.mjs",
     "serve-docs": "npx serve docs",
     "build-all": "npm run build && npm run build-js && npm run build-docs",
     "test": "vitest run",

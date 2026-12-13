@@ -17,6 +17,7 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
 
 ## Contents
 
+- [Documentation](#documentation)
 - [Features](#features)
 - [Install](#install)
 - [Quick start](#quick-start)
@@ -25,6 +26,16 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
 - [Playground](#playground)
 - [Development](#development)
 - [How it works](#how-it-works): [render pipeline](#render-pipeline), [terrain internals](#terrain-internals), [shaders](#shaders)
+
+## Documentation
+
+| | Link |
+| :--- | :--- |
+| **Knowledge Viewer** | [tugapse.github.io/omega-game-engine/knowledge](https://tugapse.github.io/omega-game-engine/knowledge/): the engine's code as an explorable 3D graph (folders, files and how they depend on each other) |
+| **API reference** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): TypeDoc pages for the engine's classes, behaviours and functions |
+| **Editor docs** | [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/): the Omega editor built on this engine |
+
+[![Knowledge Viewer: the engine's code as a graph](media/knowledge-viewer.jpg)](https://tugapse.github.io/omega-game-engine/knowledge/)
 
 ## Features
 
@@ -344,7 +355,7 @@ npm run build        # embeds the GLSL shaders, tsc to dist/, bundles dist/omega
 npm test             # vitest (no GPU needed)
 npm run playground   # demo scenes with live reload
 npm run build-js     # rollup browser bundles + api-extractor
-npm run build-docs   # typedoc into docs/
+npm run build-docs   # typedoc into docs/ (the Knowledge Viewer stays in docs/knowledge/)
 ```
 
 `npm run build` runs three steps:

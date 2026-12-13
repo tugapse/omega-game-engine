@@ -1,0 +1,313 @@
+# Changelog
+
+## Unreleased
+
+### Docs
+
+- `npm run build-docs` builds the TypeDoc API reference into `docs/` again, from `typedoc.json` (TypeDoc 0.28 no longer takes `--navigationLinks` on the command line). The Knowledge Viewer moved to `docs/knowledge/`: every TypeDoc page links to it in the toolbar, and `scripts/docs-postbuild.mjs` adds a banner to `docs/index.html` and removes stale viewer bundles.
+- README: new Documentation section (Knowledge Viewer, API reference, editor docs).
+
+## 6.10.1 (2026-12-12)
+
+### Fixed
+
+- Audio voices (`voice-factory.ts`) disconnect every node they created when they end, so long sessions no longer pile up connected oscillators, filters and gains.
+- Envelope clicks: the release ramps down to exactly 0 and the source stops just after it, and attack/sustain/release times never overlap even for very short notes (`computeEnvelopeTiming`), so notes no longer pop when they end.
+- `SequencerClock` schedules its first lookahead window as soon as it starts (no lag waiting for the worker's first tick), skips stale ticks after the page was throttled instead of playing them all at once, and works where `Worker` is not available.
+
+## 6.10.0 (2026-12-01)
+
+### Added
+
+- **Prefabs** (`src/prefab/`): a tree of entities saved on its own (`PrefabData`: `type: 'Prefab'`, `version`, `name`, `root`, `objects` as in a scene, `textureMaps`, optional `source`) and placed in scenes as many times as needed.
+  - `prefabFromEntity(root, { name?, source? })` saves an entity and its children (not transient ones, not the root's parent). `entitySubtree`, `isPrefabData`, `PREFAB_VERSION`.
+  - `instantiatePrefab(gl, scene, data, { parent?, name?, prefabUri? })` loads the textures, builds the entities and adds them. Every entity, transform and behaviour gets a new uuid and the references follow (`remapPrefabIds`: parents, `boneIds`, any field holding one of those ids), so copies never share ids or bones.
+  - `modelToPrefab(gl, modelUri, { name?, scale?, collider?, resolveImage?, textureMap?, sha256? })` imports a model file as a prefab and reports `missingTextures`, `meshCount`, `materialCount`, `clipCount`. The import settings and the model's hash are kept in `source`, so it can be re-imported the same way.
+  - `SceneEntity.prefabUri`: set on the root of a placed prefab (saved with the scene).
+  - **Linked instances.** `instantiatePrefab(..., { prefabUri })` keeps on the root the id map (`prefabIds`, prefab id → scene id) and the prefab's hash (`prefabHash`, `prefabContentHash`). `isPrefabInstance`, `prefabInstanceRoot`.
+  - **Overrides** (`PrefabOverrideSet`: changed values by property path, added and removed entities and behaviours; `computeOverrides`, `applyOverrides`, `overrideCount`): `instanceOverrides(root, prefab)` works them out; `updateInstanceOverrides` stores them on the root (`prefabOverrides`, saved with the scene) before saving.
+  - `refreshPrefabInstance(gl, scene, root, prefab, { previous?, keep? })` rebuilds an instance from a newer prefab keeping its ids, place in the scene and overrides (`keep: 'rootTransform'` reverts to the prefab). `refreshPrefabInstances(gl, scene, loadPrefab)` does it for every instance whose prefab changed.
+  - `prefabFromInstance(root, prefab)`: the prefab with an instance's changes applied ("Apply to prefab"), with the prefab's ids, root transform and source.
+  - `instantiatePrefab` options `keepIds` (edit the prefab itself), `ids` and `overrides`.
+- `MeshRendererBehaviour.meshUri` (`<model>#mesh/<n>`): the mesh is read from the model file and not saved in the scene (`serializesMesh` is false), like skinned meshes already were. `whenMeshLoaded()`.
+- `instantiateModel` options `scale` (times the file's unit scale) and `collider` (`'none' | 'box' | 'convexHull'`, fitted to the model in its bind pose: `fitCollider`); it now returns `missingTextures`, `meshCount`, `materialCount` and `clipCount` too (`InstantiatedModel`).
+- `Camera.isMain` (saved with the scene) and `Camera.findMain(entities)`: the camera a scene's game looks through (the active one marked main, else the first active one that draws to the screen). Editors use it for a game view.
+- `textureMapsOf(renderers)`: the textures a set of renderers uses, as a scene's `textureMaps`.
+
+### Changed
+
+- `instantiateModel` gives static meshes a `meshUri`: **placing a model no longer copies its vertices into the scene** (scenes with static models were megabytes larger each time one was placed). Scenes saved before still load.
+
+### Fixed
+
+- The editor picking shader (`entity-picker.frag`) writes the entity index as a 24-bit number in red, green and blue (it was red only, so indices past 255 all read as 255).
+
+- A lit material's specular, roughness, AO and emissive maps were saved but never read back: after saving and opening a scene (models' embedded textures included) they were lost. `LitShader` now restores them, and no longer saves the built-in white/black that fills empty slots.
+- Overrides of linked instances leave out bones an Animator poses (their transforms change by themselves).
+- Saving a scene (or a prefab) while a skinned mesh, or a mesh from a model file, was still loading threw an error: renderers save their mesh only when they have one and it is theirs to save.
+
+## 6.9.0 (2026-11-30)
+
+### Added
+
+- Terrain height noise and biomes (`terrain-biomes.ts`): a large noise (`scale` m across) is added to the relief as `offset` + noise × `height` (never clamped), and the biomes only read it, from its lowest (0) to its highest (1) regions, to pick where each one is. Biomes never change the height: each one gives the layers its rules may place (`layers`) and tree and grass density (`trees`, `grass`). Up to 4 (`MAX_BIOMES`). `BiomeOptions` (`scale`, `height`, `offset`, `blend`, `spread`, `biomes`), `defaultBiomes`, `makeBiome`, `biomeWeightsFromBase`, `softNoise`, `baseValue`, `biomeField`, `packBiomeLayers`, `readBiomeOptions`, `cloneBiomeOptions`, `biomeCover`.
+- `ReliefFieldOptions.biomes`, and `reliefField(options, area, image, overrides)`, which returns the height and the biomes' weights (`heightField` is its height). Warp and island still apply; with nothing to add, the height is the relief's exactly.
+- Per-chunk biomes: `TerrainChunkData.biome` (saved as `SavedTerrainChunk.biome`) fills the chunk and fades out `spread` m into its neighbours, in the layers and the plants (not the height). `TerrainGrid.biomeOverrides`, `applyBiomeOverrides`.
+- `TerrainBehaviour.refreshBiomes` (run in `update`), `setChunkBiome`, `biomeWeightsAt`, `plantDensityAt`, `hasBiomes`, `biomesChanged`. Each chunk gets a 17×17 biome map (`biomeMap`, `biomeVersion`, not saved), and the material gets `biomeLayers` (not saved).
+- terrain.frag: `u_biomeMap` (texture unit 11) and `u_layerBiome`; a layer's rule cover is scaled by how much the biomes there allow it. `terrainAutoWeights` takes the same two optional arguments.
+
+- Plant painting for stones and rocks: `PlantChannel` is now `'trees' | 'grass' | 'stones' | 'rocks'` (`PLANT_CHANNELS` 4, `PLANT_CHANNEL_NAMES`), for behaviours that place stones or rock outcrops where they are painted. `plantDensityAt` takes stones by the biomes' grass and rocks by their trees. Two-channel masks from older saves load as before (`OLD_PLANT_CHANNELS`).
+- `TerrainShader` keeps the `INSTANCED` define, so an `InstancedMeshRendererBehaviour` can draw instances with it (in cave mode: rock in the terrain's own layers).
+
+- `TerrainPebblesBehaviour`: small stones near the camera in 16 m tiles, on their layers (`stonyLayers`), gentle ground and where painted ('stones' plant channel; `autoFill`). `pebbleTile`, `DEFAULT_PEBBLES`, `STONES_CHANNEL`. Rock meshes: `icosphere`, `rockMesh`, `rockVariants`, `DEFAULT_ROCK`, `RockShape`.
+- `TerrainOutcropsBehaviour`: big rocky crags near the camera (128 m tiles within `radius`), where painted ('rocks' plant channel), and by slope, height, layers and biomes with `autoFill`. Instances of `outcropMeshes`, drawn with `TerrainShader` in cave mode, with shadows. `outcropRocks`, `outcropInstances`, `DEFAULT_OUTCROPS`, `ROCKS_CHANNEL`.
+- `TerrainErosionBehaviour`: erosion settings saved with the scene, applied on demand, after Generate or on grown chunks. Water drops and thermal sliding (`thermalErosion`), limited by slope, height, layer and biome rules (`ruleWeight`), blended so rule edges and chunk borders stay smooth (`erodeByRules`).
+- The three are registered in `DependencyManager` (Behaviours/Terrain), so scenes save and load them.
+
+### Changed
+
+- Trees and grass grow by `biomeCover` (the layers' weights × the biome's density), and a change to a chunk's biome map scatters them again.
+
+### Fixed
+
+- Terrains vanished after a change of quality (triplanar) or a new cave: the first chunk compiling the new shader variant deleted the program it had been using, which every other chunk of that variant shares (and which stayed cached for the next switch back). `TerrainShader` now marks its programs shared (`Shader.usesSharedProgram` is protected), so compiling or destroying one never deletes them.
+
+## 6.8.1 (2026-11-29)
+
+### Changed
+
+- Documentation in `_docs/` for `InstancedMeshRendererBehaviour`, `EngineQuality`, the instancing utilities, the cave draft and cave geometry, erosion, grass, chunk growing, scatter, terrain shapes and vegetation.
+
+## 6.8.0 (2026-11-29)
+
+### Added
+
+- Painted plants: trees and grass can be painted in or out by hand over what the layers give. `TerrainChunkData.plants` (two bytes per splat texel, trees then grass; 128 leaves it to the layers, 0 none, 255 as if the ground suited them fully; null while nothing is painted) and `plantsVersion`; `paintPlants` (`draw`, `erase`, `restore`), `paintedFit`, `TerrainGrid.plantsAt`; the stroke kind `'plants'` for undo. Painted-in trees ignore the layers and the woods' noise but still keep to each species' heights and slopes.
+- `TerrainBehaviour.paintPlantsAt`, `clearPlants(channel?)` (one undo step) and `hasPaintedPlants`. The painted plants are saved with the chunks (`SavedTerrainChunk.plants`).
+- `TerrainBehaviour.relief`: the relief the ground was generated with, saved with the scene, so an editor can show it again and new chunks can carry it on.
+- `TerrainVegetationBehaviour.autoFill` and `TerrainGrassBehaviour.autoFill` (true by default, as before): off, trees or grass grow only where they are painted in. The `fill` option of `scatter` and `grassTile` does the same.
+
+### Changed
+
+- The grass presets and the default tree species have English names: Meadow, Dry, Moss, Rushes, Autumn; Pine, Broadleaf.
+- A new README: features, install, a quick start, concepts, guides with examples (behaviours, input, lights, physics, terrain, models, resources, saving scenes), screenshots, and the internals that were there before.
+- The playground's texts are in English, and its scene ids are `lights`, `physics` and `terrain`.
+- `package.json` has a description, keywords, `repository` and `homepage`, so the npm page links to GitHub and shows the README's images.
+
+## 6.7.0 (2026-11-29)
+
+### Added
+
+- A playground (`npm run playground`) with demo scenes for lights, physics and terrain. It runs the engine from `src/` with live reload, so changes can be tried without another project. It is not part of the npm package.
+- `matrixRotation(out, m)`: the rotation of a transform matrix, correct for any scale.
+
+### Fixed
+
+- `Transform.worldRotationQuat` was wrong for entities scaled differently on each axis, and its quaternion was not even unit length. gl-matrix 3.4's `mat4.getRotation` caused this. Physics took its body rotations from it, so a non-uniformly scaled box that was rotated got the wrong pose, and a kinematic one stopped following its entity.
+- Meshes drawn with a shader other than `LitShader` (`UnlitShader`, custom shaders) were never drawn. Their `u_worldMatrix` was never set, so it stayed zero.
+- `UnlitShader` set its colour and texture after an `await`, so they arrived after the draw. Without a `mainTex`, it sampled whatever was bound to unit 0, often the render target (a GL feedback loop). It now sets everything as it draws, and uses a white texture until `mainTex` is loaded.
+
+## 6.6.0 (2026-11-29)
+
+### Added
+
+- `EngineQuality`: the engine's level of detail in one place.
+  - `EngineQuality.host` (`QualityOverrides`) is a host's layer on top of the scene's settings (an editor's preview, a game's options menu), never saved. Multipliers where the scene has a number (render scale, shadow distance, terrain LOD bias, grass radius and density, tree density), replacements where it has a choice (dynamic resolution, shadows on/off, shadow map size and filter, spot and point shadows, terrain detail distance, triplanar, tree shadows). Every change applies on the next frame; grass and trees are rebuilt a tile or a chunk at a time (`perFrame`), and triplanar compiles its variant once.
+  - `QUALITY_PRESETS` holds every preset in full (`pipeline` and `terrain` parts), so an editor can tell which one the settings match. High is the engine's defaults.
+- `RenderQuality.Ultra`: High with shadows to 120 m, the terrain in full detail to 400 m, LOD bias 1.5, and denser grass further out (90 m).
+- `RenderPipelineSettings.terrainDetailDistance` (default 150 m, saved with the scene): beyond it terrains are drawn without normal maps (their smallest mip stands in), triplanar sides and the fine octave of the rules' noise. They fade out over the last 30% of the distance. Scenes saved before load with 150.
+- `Scene.applyQuality(q)` sets a preset on the render pipeline and on every terrain, grass and trees behaviour (`applyTerrainQuality`). `RenderPipelineSettings.applyQuality` now returns the preset's terrain part; `applyPipelineQuality` / `pipelineQuality` set and read the pipeline's part.
+- A terrain's triplanar and its trees' `castShadows` now apply live (before, only to chunks or trees built afterwards).
+
+### Changed
+
+- `RenderPipelineSettings.applyQuality` also sets `shadowsEnabled`, `shadowDistance` (Low 40 m, Medium 50 m) and `terrainDetailDistance` (Low 60 m, Medium 100 m), so games that call it on Low draw less.
+- Terrain: only chunks with caves near them get the cave cut (the `CAVE_CUT` variant of terrain.frag). Its `discard` turned off the GPU's early depth test for every chunk, so ground hidden behind other ground was shaded in full; terrains filling the view are much cheaper on the GPU.
+- terrain.frag samples only the layers that can reach the height blend: a layer more than twice the blend depth under the strongest is skipped (the picture does not change).
+- `TerrainBehaviour.refreshCaves`, which runs every update, returns at once while the caves and the chunks' heights and holes have not changed (a sum over them, with no allocation) instead of writing every cave out as JSON each frame. `sync` skips its search for removed chunks when there are as many chunk entities as chunks.
+
+### Deprecated
+
+- `RenderPipeline.hostScale`, `RenderPipeline.hostDynamicResolution` and `TerrainShader.detailDistance`: aliases of `EngineQuality.host.renderScale`, `.dynamicResolution` and `.terrainDetailDistance`, kept for one release.
+
+## 6.5.0 (2026-11-28)
+
+### Added
+
+- `RigidBodyBehaviour` and `ColliderBehaviour` are registered (`Behaviours/Physics`), so editors can add them and scenes load them.
+
+### Fixed
+
+- Saving physics with a scene: a collider keeps its `shape` and `offset`, which are lists that the automatic saving left out, and both behaviours keep `active` and `uuid`.
+- `PhysicsWorld.destroy()` can be called twice: a scene destroyed again no longer frees the backend world twice (Rapier threw).
+- Physics behaviours in a scene that is being edited (not running) no longer warn that there is no `PhysicsWorld`. They join one when the scene runs.
+
+## 6.4.0 (2026-11-28)
+
+### Fixed
+
+- `TerrainGrassBehaviour` and `TerrainVegetationBehaviour` are now saved with the scene. Before, only their class was kept, and their numbers were lost on load. The grass also keeps its `kinds`, `layers` and `wind`, which the automatic saving leaves out because they are lists.
+
+### Added
+
+- Holes in the terrain, the first step towards caves:
+  - The data: `TerrainChunkData.holes` (one byte per cell, null when the chunk has none), `holeVersion`, `isHole`, `holeAtLocal`, `setHole`, `setHoles` and `TerrainGrid.holeAt`. A change to the holes also raises `heightVersion`, so colliders, trees and grass follow.
+  - The brush: `cutHoles` and `TerrainBehaviour.holesAt`, `holeAt` and `clearHoles`.
+  - Undo: strokes of kind `'holes'` (`StrokeKind`).
+  - Drawing: `chunkIndices(n, lod, holes)` leaves hole cells and the skirt beside them out. Far away, a cell is left out only when all of it is a hole.
+  - Physics: a chunk with holes collides as a trimesh (`chunkCollisionMesh`), because Rapier heightfields cannot have holes.
+  - Plants: `scatter`, `grassTile` and `layerWeightsAt` grow nothing in holes.
+  - Saving: `SavedTerrainChunk.holes` stores one bit per cell (`packHoleBits` / `unpackHoleBits`).
+- Caves (`terrain-cave.ts`):
+  - A cave is a graph (`TerrainCave`): nodes with a radius, and edges that are capsules between nodes, joined with a smooth union (`caveDistance`). `pitCave` and `caveBounds` work on it.
+  - From that one shape come the holes (`caveHoles`: open cells, 1, and edge cells, 2) and the cave's mesh (`caveMesh`, surface nets clipped by the ground, with normals facing the air).
+  - `TerrainBehaviour.caves`, `addCave`/`removeCave` (undone), `addPit`, `addTunnel` (between two points, each at its own height), `extendCave`/`caveEndAt` (carry a tunnel on from a node), `caveAt`, `saveCaves`/`loadCaves` (also kept in the scene JSON) and `refreshCaves`.
+  - `applyCave(next, replaces)` puts an edited or joined cave in place of others as one undo step. `CaveNode.kind` (`entrance`, `tunnel`, `chamber`, or `path` for editor bend points) is kept and saved but does not change the shape.
+  - Tunnels are an arch on a flat floor, wider than tall (`CAVE_SQUASH` 1.35, also in terrain.frag).
+  - Rough caves also have bumps at their mouths (`mouthRoughness`, `MOUTH_SCALE`), at two scales, moving the mouth by 0.3 to 0.65 of the narrowest radius. The bumps use the same integer-hash noise in `caveDistance` and in terrain.frag, so the holes and the shader's cut agree. The shader's cut is evaluated in terrain space (`TerrainShader.terrainMatrix`).
+  - In caves, `caveDarkness` (now 0.9) dims only the sky's light (ambient and directional). Point and spot lights carried in, such as a lantern, light the walls in full.
+  - Tunnels have a flat floor (`CAVE_FLOOR`, also in the shader). `TerrainCave.rough`/`seed` add bumps to the walls; the bumps fade out near the ground, so the mouth stays exact.
+  - The holes, the mesh and the trimesh collider are made again only when a cave or the ground over it changes (`groundChecksum`), never per frame.
+  - Drawing: the mesh uses `TerrainShader` with `cave` (the `CAVE` define): the terrain's rules near the mouth, rock walls and an earth floor deeper (`caveLayers`), darker with depth (`caveDarkDepth`, `caveDarkness`).
+  - Chunk shaders get the caves near them (`caveShapes`, up to `MAX_CAVE_SHAPES`) and cut their air out of edge cells per pixel, so the mouth is round.
+- `terrain-cave-draft.ts`: a cave editor's draft, shared by any editor. Nodes are kept as world x, z plus a depth below the ground. It provides `emptyCaveDraft`, `addCaveNode`, `removeCaveNode`, `setCaveNodeKind`, `linkCaveDraft`, `draftToCave` and `caveToDraft`. `cavePathBetween` makes tunnels follow the ground with `CAVE_MIN_COVER` of rock and wind, and editing a cave again folds those path nodes back.
+- `TerrainHistory.saveValue` (`HistoryValue`): a stroke can also undo values outside the chunks.
+- `TerrainChunkData.isOpen`: holes are open (1) or edges (2). The mesh leaves out only open cells; the collider leaves out both (a cave's mesh carries the ground at its rim), and plants avoid both.
+- `TerrainBehaviour.heightAt(x, z, throughHoles)` returns undefined over a hole unless `throughHoles` is set. `raycast(..., overHoles)` goes down through holes unless `overHoles` is set.
+
+## 6.3.0 (2026-11-28)
+
+### Added
+
+- Kinds of grass: `GrassKind` (a tuft's shape, its size, colour, darker foot and tip colour, its share), `TerrainGrassBehaviour.kinds` mixed in patches (`patches`, `splitGrass`), `GRASS_PRESETS` (Prado, Seca, Musgo, Juncos, Outono). `grassTuft` takes `GrassTuftOptions` (blades, segments, spread, lean, droop, blade width, height variation); `grassTuft(blades, segments, seed)` still works.
+- `InstancedMeshRendererBehaviour.tipColor`: with `tipShade`, the colour the tips turn towards.
+- `Shader.shareProgram`: shaders with the same sources and defines share one compiled program. Grass tiles and plants use it, so each kind is compiled once instead of once per tile or chunk.
+
+## 6.2.0 (2026-11-28)
+
+### Added
+
+- Instancing: `InstancedMeshRendererBehaviour` (one mesh drawn many times in one call, `setInstances`, `drawCount`, culled by the sphere around all its instances), `packInstance` / `instanceBounds` / `bindInstances`, the `INSTANCED`, `WIND` and `GRASS` shader defines in `default.vert`, `default-lit.frag` and `shadow-caster.vert`; instanced meshes cast shadows. `RendererBehaviour.issueDraw` is the draw call itself, for renderers that draw differently.
+- Grass: `TerrainGrassBehaviour` (tufts near the camera in tiles, thinning with distance, swaying in the wind, where the grass layers are), `grassTuft`, `grassTile`, `grassFalloff`.
+
+### Changed
+
+- `TerrainVegetationBehaviour` draws its plants as instances (each a little lighter or darker) instead of merged meshes: chunks are built again quicker and use less memory.
+
+## 6.1.0 (2026-11-28)
+
+### Added
+
+- Terrain shaping, in terrain space and on `TerrainBehaviour` in world space: `ramp` / `rampAt` (a straight slope between two points with soft edges), `terrace` / `terraceAt` (flat steps), `stamp` / `stampAt` (hill, crater, plateau, volcano; `stampProfile`), `erode` / `erodeAt` (droplet erosion on a copy of the heights, `EROSION`). `rampAt` and `stampAt` are one undo step each, or join an open stroke.
+- Relief: `heightField` (the fractal relief or a grey image as a height function, with `warp` and `island` in `ReliefFieldOptions`), `generateFrom`, `gridArea`, `sampleField`, `smoothHeightmap`. `generateRelief` takes the new options and gives the same relief as before without them.
+- Growing: `fillChunk` and `TerrainBehaviour.growChunk` (a new chunk from a height function, meeting the ground it touches exactly).
+- `TerrainBehaviour.layerWeightsAt`: each layer's weight at a point, the painting over the rules.
+- Vegetation: `scatter` / `speciesFit` (`terrain-scatter.ts`), `TerrainVegetationBehaviour` (species per chunk, built again when a chunk changes, `pushOut` for trunks), `defaultTrees`, `treeParts`, `mergePlaced`.
+
+### Fixed
+
+- `TerrainBehaviour.loadChunks` over chunks already drawn left their renderers drawing the old chunks; their entities are now made again.
+- The npm package leaves out the tests (and their 48 MB of fixtures), the API site and the screenshots: about 1 MB instead of 34 MB.
+
+## 6.0.0 (2026-11-24)
+
+### Added
+
+- Terrain (`src/terrain`, see the README and the "Omega Terreno: plano" doc):
+  - `TerrainBehaviour`: a grid of height chunks (`TerrainGrid`, shared borders, 16-bit heights saved with the scene), drawn by transient child entities with `TerrainChunkRenderer` (vertex buffers from the heights, four levels of detail by distance, skirts); `heightAt`, `normalAt`, `raycast` in world space; a heightfield collider per chunk when there is a `PhysicsWorld`.
+  - `TerrainMaterial` + `TerrainShader` (`terrain.frag`): up to 8 layers placed by height and slope rules with noisy edges, the painted splat on top, blending by texture height, triplanar on steep slopes, large-scale variation; one shared program per context. Ground textures made in code (`groundTexture`: grass, dirt, rock, snow, sand, gravel) or images.
+  - Editing: `sculpt` / `sculptAt` (raise, lower, smooth, flatten, noise), `paint` / `paintAt`, `TerrainHistory` (undo and redo of strokes), `bakeRules`, `clearPainting`, `showBrush` (a ring drawn on the ground), `generateRelief` (`Noise2D`, seeded), heightmaps in and out (`exportHeightmap`, `importHeightmap`, .r16 and 8-bit grey).
+- `TextureArray` (WebGL2 2D texture arrays, with mipmaps and anisotropy).
+- `ColliderShape` `heightfield` (fixed bodies), mapped to Rapier's heightfield with the same cell diagonals as the terrain.
+- `SceneEntity.transient`: entities made at run time by another entity's behaviour, left out of the saved scene.
+- `RendererBehaviour.indexCount`: how many indices a draw (and its shadow) uses.
+- `calculateLitColorWithNormal` in `light.frag`, for shaders that work out their own normal.
+
+- Physics module (`src/physics`), with Omega's own API and the engine behind it swappable:
+  - `PhysicsWorld`: gravity, fixed steps (1/60 s by default, at most 5 per frame) with interpolated drawing, `raycast`, contact events (`onContact`) and contact forces (`onContactForce`), `onBeforeStep` for custom forces on the fixed timestep, `timeScale` for slow motion, `stepOnce()` for tests and replays. Add it to a scene with `scene.addBehaviour(world)` to step it every frame, or call `step(elapsed)`.
+  - `RigidBodyBehaviour`: dynamic, kinematic (follows its entity's transform) or fixed; mass, damping, CCD, gravity scale, sleeping; velocities, impulses, forces, `teleport`.
+  - `ColliderBehaviour`: sphere, box, capsule, cylinder, convex hull and triangle mesh shapes, scaled by the entity; friction, restitution, density or mass, sensors, per-collider `onContact`. Colliders on child entities join the parent's body (compound bodies); with no body they are fixed.
+  - `PhysicsBackend` / `PhysicsBackendWorld`: the interface a physics engine implements. `RapierBackend` wraps Rapier 3D (`@dimforge/rapier3d-compat`, an optional peer dependency): the game passes the module in (`await RapierBackend.load(RAPIER)`), so the engine never loads the WebAssembly itself.
+- `Pointer`: touch, pen and mouse input through pointer events (several pointers, a short position history, `velocity()` for swipes, `onDown` / `onMove` / `onUp`). The canvas gets `touch-action: none`.
+- `LathePrimitive`: a surface of revolution from a [radius, height] profile (smooth normals, UV v along the profile, optional partial sweep).
+- The games made to try the engine out (bowling, golf, platformer, drift) live in their own repository, [omega-games](https://github.com/tugapse/omega-games), played at https://tugapse.github.io/omega-games/; `docs/games/` here only sends the old links there.
+
+### Fixed
+
+- `Animator`: clips added in code with `addClip` were dropped when the animator initialised again (for example when its entity was added to a scene), since loading `clipUris` replaced the list.
+
+## 5.0.0 (2026-11-21)
+
+### Added
+
+- Render to texture: a camera with `targetTexture` set (plus `targetWidth` / `targetHeight`, 512² by default) draws into the render texture `rendertexture://<name>` every frame, before the main camera draws to the canvas. Materials use it like any texture (a minimap, a mirror, a security camera). The main camera always draws to the canvas.
+- `RenderTexture` (two colour targets swapped after each render, so an object showing the texture inside that camera's own view never reads the target being drawn), `ResourceManager.getRenderTexture(name)`, `renderTextureUri` / `isRenderTextureUri`, `Camera.refreshMatrices()`.
+- Skinned meshes and animation (first version, see the skinned mesh plan):
+  - `parseFbx` reads FBX 7.x files, binary or ASCII (`readAsciiFbx`, embedded textures in base64), as Mixamo exports them: node tree, meshes with up to 4 skin weights per vertex, inverse bind matrices (from `TransformLink` and the BindPose), materials with their embedded textures, and animations resampled at 30 fps. FBX 6.x files are refused with a message.
+  - `parseCollada` reads COLLADA 1.4 (.dae) files, as Mixamo exports them: node tree (matrix or translate/rotate/scale), one mesh per primitive list (so per material), skins with bind shape and inverse bind matrices, phong/lambert materials (normal maps from `<bump>` or FCOLLADA `<displacement>`), and baked matrix animations split into translation/rotation/scale. Images are separate files: `ModelImage.path`, resolved by `instantiateModel`'s `resolveImage` option. Comes with a small `parseXml` (no DOM needed).
+  - `SkinnedMeshRendererBehaviour` draws a mesh from a model file (`meshUri`, `skinUri`) deformed by bone entities (`boneIds`). The mesh is never saved in the scene. Joint matrices go in an RGBA32F texture, so there is no bone limit; shadows follow the pose.
+  - `Animator`: `play`, `crossFade`, `stop`, `speed`, `loop`, `time`, `onFinished` / `onLoop`, `playInEditor`, `inPlace` (the root bone keeps its horizontal position, for Mixamo animations that move the hips). Clips (`clipUris`, `<model>#anim/<n>`) find their bones by name (FBX `mixamorig:Hips` and COLLADA `mixamorig_Hips` count as the same), so a Mixamo animation downloaded "Without Skin" plays on the character.
+  - `instantiateModel(gl, uri, { scene })` places a model as an entity tree; `ResourceManager.models` / `getModel`, `ResourceLoader.loadBinary`, textures from `<model>#image/<n>`.
+  - `AnimationClip`, `sampleChannel` (STEP, LINEAR, CUBICSPLINE), `Shader.defines` / `Shader.withDefines`, `RendererBehaviour.beforeRender()`, `Transform.children`.
+- `SunBehaviour` (day/night cycle driving the skybox: sky colours, clouds, stars, moon, shadow strength) and `RotateBehaviour` moved from the editor into the engine, so games and the demo page load them too. Before, a scene played outside the editor dropped them: no stars or clouds, only the skybox's flat colour.
+- Performance settings for phones and weak GPUs (`RenderPipelineSettings`):
+  - `renderScale` (0.25 to 2): the scene is drawn at that fraction of the canvas size and stretched in the final copy. `dynamicResolution` with `targetFrameRate` lowers it (down to half) while frames are slow and raises it again when there is room; `RenderPipeline.currentRenderScale` reports it.
+  - `shadowMapSize` (`ShadowMapSize`: 1024, 2048, 4096; the atlas tiles scale with it), `shadowFilter` (`ShadowFilter`: 1, 4 or 16 PCF taps), `maxSpotShadows` (0 to 4), `maxPointShadows` (0 to 2: each costs 6 views).
+  - `applyQuality(RenderQuality.Low | Medium | High)` sets them all; `RenderPipelineSettings.suggestedQuality(gl?)` picks Low on phones and tablets, also by the GPU's name (`isMobileGpu`: Mali, Adreno, PowerVR, Apple…), so a phone browser asking for the desktop site is still caught.
+- Frustum culling: opaque and transparent entities outside the camera are not drawn, and each shadow view draws only the casters whose bounds reach into it. `RendererBehaviour.worldBounds()` (bounding sphere from the mesh; for a skinned mesh, from the posed bones and how far their vertices reach). `frustumPlanes`, `sphereInFrustum`, `localBoundingSphere`.
+- Shadow cache (`cacheShadows`, on by default): a shadow view is redrawn only when its light matrix changed or a caster inside it moved, posed (`RendererBehaviour.deformationVersion`), appeared or disappeared. A still scene redraws nothing but the directional light's view when the camera moves. `ShadowAtlasPass.stats` counts views and draws per frame.
+- Colour grading in the final copy: `RenderPipelineSettings.saturation` (0 to 2, default 1) after tone mapping, and `contrast` (0.5 to 2, default 1) around mid grey after the gamma.
+
+### Fixed
+
+- The skybox shader uses `highp`: with `mediump` (16-bit on phone GPUs) the stars were drawn as streaks.
+- The shader noise hashes no longer use `sin()` ("hash without sine"): phone GPUs compute `sin()` of large arguments with little precision, which drew the clouds with bands and hard straight lines. The cloud seed was moved so the default sky keeps a similar look.
+- The skybox no longer draws into the shadow maps.
+- Shadow tiles are laid out in scene order: with a second camera (render to texture), lights sorted by distance swapped tiles every frame.
+- `Transform` getters (`worldPosition`, `forward`, `right`, `up`, `modelMatrix`, …) recompute a changed transform first. Entities that are never drawn, like cameras and lights in edit mode, reported stale positions and directions, and `lookAt` right after moving aimed from the old position.
+- `Transform.localRotation` (the saved angles) now matches the rotation after `lookAt`, `rotate` or any quaternion change. Before, a saved scene could reload with cameras, lights or rotated objects facing elsewhere. `toEuler` now uses the same order as `quat.fromEuler`, and `rotate` derives the angles from the quaternion instead of adding them.
+- A child transform's own change was lost when its parent updated without moving.
+- Point and spot lights now stop at their `range`: the light fades smoothly to 0 there (Frostbite/UE4 windowing) on top of the attenuation. Before, `range` only sized the shadow map, so every light reached the whole scene and coloured lights blended into each other.
+- `CameraFlyBehaviour` takes its start yaw and pitch from the view direction, since one rotation has several Euler forms.
+
+### Changed
+
+- Meshes over 65 535 vertices use 32-bit indices (`Shader.indexType`); the renderer and the shadow pass draw with it.
+- Meshes that come with normals (`MeshData.providedNormals`, set by the FBX parser) keep them instead of getting recalculated smooth normals.
+- The scene is drawn in linear colour, unclamped: the lit, unlit and skybox shaders no longer gamma-encode or clamp each object. The final copy applies exposure, tone mapping and then the sRGB gamma once. Before, ACES and Reinhard worked on colours that were already gamma-encoded and clipped at 1, which washed scenes out and made HDR useless. Scenes with tone mapping `None` look the same as before.
+- Shadow strength is per light: `Light.shadowStrength` (0 to 1, default 0.75). `RenderPipelineSettings.shadowStrength` and `ShadowAtlasPass.shadowstrength` are gone, and `packShadows(plan, enabled)` no longer takes a strength. `ShadowsBlock` has a `u_shadowExtra` array (x: strength) per shadow slot.
+- Shadow biases are in shadow-map texels: `Light.shadowDepthBias` (default 0.5) moves the lookup toward the light and `Light.shadowNormalBias` (default 1) along the normal at grazing angles, both scaled by the texel's world size at that point. They replace `shadowBias` / `normalBias` (0.1 / 0.05 world units), which were up to 14 texels for spot lights and a few for point lights, so shadows started away from their objects (peter panning). `ShadowSlot` has `texelSize` and `perspective` instead of `orthoDepthRange`, and `ShadowsBlock`'s params are now texel size, perspective flag and first view; the biases go in `u_shadowExtra` (y, z).
+- `RenderPipeline` draws each view (the canvas and each render texture) with its own scene and post targets. The shadow atlas is redrawn around each view's camera.
+
+## 4.0.0 (2026-11-20)
+
+### Breaking changes
+
+- `EngineCache` is gone. Use `Resources.for(gl)` (a `ResourceManager` per WebGL context): `getTexture`, `getCubemap`, `getMesh`, `getShader`, or `textures.acquire()` for a handle you `release()`.
+- The `assets/images/default/*.jpg` texture paths are gone. Use `BuiltinTextures` (`builtin://white|black|normal|missing`).
+- `ShadowMapPass`, `ScreenBlitPass`, `PostProcessingPass` and `RendererBehaviour.createLightMatrices` are removed. They are replaced by `ShadowAtlasPass`, the pipeline's final copy and `PostEffect`.
+- `IRenderPass.execute(scene, ctx?)` receives a `RenderContext` (frame data, target, source).
+- The lit shader reads lights from `LightsBlock` and shadows from `ShadowsBlock` (uniform blocks at bindings 1 and 2). The old per-light uniforms (`u_numPointLights`, `u_pointLightPositions`, …), `u_lightMVPMatrix`, `u_shadowMap` and `v_lightSpacePosition` no longer exist.
+- `RenderPipeline` saves only `settings` (`RenderPipelineSettings`) in the scene.
+- `Light.shadowBias` and `normalBias` are in world units.
+
+### Added
+
+- Resources: shared in-flight loads, handles with reference counts, `trim()`, per-context stats, and a pluggable `ResourceLoader` (the editor's loads `asset://<id>`).
+- Shaders are embedded in the package (`npm run embed-shaders`); the engine no longer fetches them from the host app.
+- `RenderTarget`, `FullscreenProgram`, `FrameData`, `PostEffect` and `RetroEffect`.
+- The scene renders into an off-screen target and is copied to the canvas with its depth. Hosts can keep drawing on top with correct occlusion.
+- HDR scene colour (RGBA16F when available), tone mapping (None, Reinhard, ACES) and exposure.
+- Shadows for spot and point lights in one 4096² atlas: 1 directional, 4 spot, 2 point (6 faces). The directional shadow follows the camera up to `shadowDistance` and snaps to texels.
+- Lights get `castShadows`, `shadowBias`, `normalBias`; point and spot lights get `range`.
+- `dist/omega-game-engine.d.ts`, a single-file typings bundle (`npm run build:types`).
+- Tests with vitest (`npm test`).
+
+### Fixed
+
+- A texture that fails to load shows the magenta missing texture instead of aborting the scene, and keeps its URI.
+- Scenes restore the parent/child hierarchy on load.
+- `PlanePrimitive` is registered for scene loading.
+- Spot light cone angles were used as radians; they are degrees.
+- `Texture.create` no longer generates mipmaps for empty textures (`glGenerateMipmap: zero-size texture`).
+- The retro post effect output solid red.
