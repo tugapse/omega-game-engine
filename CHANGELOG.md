@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 6.10.2 (2026-12-13)
 
 ### Docs
 
 - `npm run build-docs` builds the TypeDoc API reference into `docs/` again, from `typedoc.json` (TypeDoc 0.28 no longer takes `--navigationLinks` on the command line). The Knowledge Viewer moved to `docs/knowledge/`: every TypeDoc page links to it in the toolbar, and `scripts/docs-postbuild.mjs` adds a banner to `docs/index.html` and removes stale viewer bundles.
+- Updated `.agents/knowledge/` docs and Knowledge Viewer bundle in `docs/knowledge/`.
 - README: new Documentation section (Knowledge Viewer, API reference, editor docs), plus guides and internals for prefabs, audio, terrain biomes, caves, plant painting, stones/outcrops/erosion rules, model collider/scale options and `Camera.isMain`.
 
 ## 6.10.1 (2026-12-12)
