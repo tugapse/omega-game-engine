@@ -53,7 +53,7 @@ describe('TerrainPebblesBehaviour colliders', () => {
     const e = new SceneEntity('Terrain');
     e.addBehaviour(t);
     const p = new TerrainPebblesBehaviour(gl);
-    p.entries = [propEntry('asset://stone', { layers: [0], size: [1.5, 2] })];
+    p.entries = [propEntry('asset://stone', { layers: [0], size: [6, 8] })];
     p.perFrame = 100;
     e.addBehaviour(p);
     scene.addEntity(e);
@@ -64,7 +64,7 @@ describe('TerrainPebblesBehaviour colliders', () => {
     // The ground's own heightfield aside.
     const spheres = [...new Set(added.filter((c) => c.shape.type === 'sphere'))];
     expect(spheres.length).toBeGreaterThan(0);
-    for (const c of spheres) expect((c.shape as { radius: number }).radius).toBeGreaterThanOrEqual(0.3 * 1.5 * 0.6 - 1e-6);
+    for (const c of spheres) expect((c.shape as { radius: number }).radius).toBeGreaterThanOrEqual(0.3 - 1e-6);
     p.rebuild();
     expect(new Set(removed.filter((c) => c.shape.type === 'sphere')).size).toBe(spheres.length);
   });

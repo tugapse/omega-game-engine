@@ -18,6 +18,7 @@
   - Each entry grows on its own layers (`[]`: the behaviour's own), heights and slope (`entryFit`), picked by fit × weight (`pickEntry`); the layer cover is read once per candidate. Grass and stones: `entryTile` / `splitVariants`.
   - Props load through `Resources.getProp` (`PropLibrary`); the chunks or tiles are built again as they arrive. A prop that fails to load is left out with a warning.
   - Drawn with the PROP shader variant, one renderer per chunk or tile × entry × variant sharing the prop's GPU meshes (`makePropDraw`); the level of detail is chosen per chunk or tile by its distance (`setPropLod`). Outcrop props use level 0.
+  - An entry's `size` multiplies a size in metres per category, as it multiplies the built-in look's own: props are baked in prop units (a tree 1 high, a model 1 across), so a prop tree is `PROP_METRES.tree` (9 m) high at size 1, a grass prop as high as the behaviour's `height`, a stone prop and the built-in stones `PROP_METRES.stone` (0.25 m) across (`propUnit`, `scaledEntry`); outcrop props follow the rocks' own width.
   - Trees from props push out by their footprint's trunk radius; `TerrainVegetationBehaviour.wind` sways props baked with wind.
 
 - **Stones that collide**: stones from props whose header collision is a sphere, at least `collision.minSize` across, get static sphere colliders (radius × the instance's scale) in `PhysicsWorld.main`, on the pebble tiles near enough to be drawn whole; they go with the tile (`TerrainPebblesBehaviour.colliders`, `stoneSpheres`).

@@ -21,7 +21,7 @@ import { TerrainBehaviour } from './terrain-behaviour';
 import { biomeCover } from './terrain-biomes';
 import { paintedFit, plantChannelIndex, TerrainGrid } from './terrain-data';
 import {
-  BUILTIN_PROP, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries,
+  BUILTIN_PROP, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries, propUnit, scaledEntry,
 } from './terrain-prop-entries';
 import { entryTile, splitVariants } from './terrain-prop-tiles';
 import { Noise2D, seededRandom } from './terrain-noise';
@@ -560,7 +560,9 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
    */
   private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number, enabled: TerrainPropEntry[]): GrassTile {
     const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));
-    const groups = entryTile(terrain.grid, tx, tz, this.tile, (x, z, out) => biomeCover(terrain, x, z, out, 'grass'), enabled, this.layers, {
+    // Props as tall as the behaviour's tufts at size 1; built-in kinds are sized below.
+    const scaled = enabled.map((e, k) => scaledEntry(e, propUnit(sets[k], this.height, 'height')));
+    const groups = entryTile(terrain.grid, tx, tz, this.tile, (x, z, out) => biomeCover(terrain, x, z, out, 'grass'), scaled, this.layers, {
       seed: this.seed, density, water: this.water, shore: 0.1, fill: this.autoFill, channel: GRASS_CHANNEL, clusters: 0,
       smallMostly: false, tint: [0.35, 0.65], sinks: sets.map((set) => (set ? set.header.footprint.sink : 0.03)),
     });
