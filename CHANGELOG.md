@@ -14,6 +14,12 @@
 
 - **Baked props** (`src/props/`): `readPropBin` reads the editor's `.prop.bin` (a copy of the editor's reader: header JSON, interleaved vertices, indices, the atlas PNG). `propSetFromBin` / `loadPropSet` make a `PropSet`: packed meshes by variant and level of detail viewing the file's bytes (`propMesh(set, variant, lod)`, a missing level falls back to a finer one), the atlas as a texture (not flipped, clamped) on a shared white `LitMaterial`, and the header (footprint, collision, wind, shadows, doubleSided, alphaCutoff, lod distances; `propLodAt`). `Resources.for(gl).getProp(uri)` loads each file once through the resource loader (`ResourceManager.props`).
 
+- **Terrain libraries of props** (`src/terrain/terrain-prop-entries.ts`, `terrain-prop-tiles.ts`): `TerrainVegetationBehaviour`, `TerrainGrassBehaviour`, `TerrainPebblesBehaviour` and `TerrainOutcropsBehaviour` take `entries: TerrainPropEntry[]` (`{ asset, weight, layers, heights?, slope?, size, enabled }`, saved with the scene by reference to the `.prop.bin`). When any entry is enabled it replaces the behaviour's built-in look; an empty library keeps it (older scenes). `builtin:pine`, `builtin:broadleaf`, `builtin:<grass kind>`, `builtin:pebble` and `builtin:outcrop` name the built-in looks as entries.
+  - Each entry grows on its own layers (`[]`: the behaviour's own), heights and slope (`entryFit`), picked by fit × weight (`pickEntry`); the layer cover is read once per candidate. Grass and stones: `entryTile` / `splitVariants`.
+  - Props load through `Resources.getProp` (`PropLibrary`); the chunks or tiles are built again as they arrive. A prop that fails to load is left out with a warning.
+  - Drawn with the PROP shader variant, one renderer per chunk or tile × entry × variant sharing the prop's GPU meshes (`makePropDraw`); the level of detail is chosen per chunk or tile by its distance (`setPropLod`). Outcrop props use level 0.
+  - Trees from props push out by their footprint's trunk radius; `TerrainVegetationBehaviour.wind` sways props baked with wind.
+
 ### Changed
 
 - Trees, grass and pebbles upload each mesh once and share it between every chunk or tile (before, each renderer uploaded its own copy).

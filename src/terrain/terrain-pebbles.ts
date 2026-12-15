@@ -22,6 +22,10 @@ import { Noise2D, seededRandom } from './terrain-noise';
 import { SceneEntity } from '../entities/entity';
 import { TerrainBehaviour } from './terrain-behaviour';
 import { rockVariants } from './terrain-rock-mesh';
+import {
+  BUILTIN_PROP, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries,
+} from './terrain-prop-entries';
+import { entryTile, splitVariants } from './terrain-prop-tiles';
 
 /**
  * @interface PebbleOptions
@@ -178,7 +182,7 @@ export function stonyLayers(terrain: TerrainBehaviour): number[] {
  * @interface PebbleTile
  * @description Represents a single tile's generated pebble data, linking it to its rendering components.
  */
-interface PebbleTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number }[] }
+interface PebbleTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number; draw?: PropDraw }[] }
 
 /**
  * @class TerrainPebblesBehaviour
@@ -219,8 +223,15 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
   perFrame = 1;
   /** @property {boolean} holdDuringStrokes - Whether to hold tile updates during terrain modification strokes. */
   holdDuringStrokes = true;
+  /**
+   * The library: baked props (and `builtin:pebble` for the built-in stones),
+   * each with its own layers, heights, slope, weight and size. When any is
+   * enabled it replaces the built-in stones; empty keeps them (older scenes).
+   */
+  entries: TerrainPropEntry[] = [];
 
   private readonly tiles = new Map<string, PebbleTile>();
+  private library: PropLibrary;
   private meshes: MeshData[] = [];
   private material: LitMaterial | null = null;
   private looks = '';
@@ -232,7 +243,8 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
    */
   constructor(public gl: WebGL2RenderingContext) {
     super();
-    this._serializationIgnoreKeys.push('gl', 'tiles', 'meshes', 'material', 'looks', 'version');
+    this.library = new PropLibrary(gl);
+    this._serializationIgnoreKeys.push('gl', 'tiles', 'meshes', 'material', 'looks', 'version', 'library', 'entries');
   }
 
   /**
@@ -250,7 +262,10 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
    * @returns {JsonSerializedData} The serialized data object.
    */
   override toJsonObject(): JsonSerializedData {
-    return { ...super.toJsonObject(), ...this.serializeAutomatically(), layers: [...this.layers], size: [...this.size], color: [...this.color] };
+    return {
+      ...super.toJsonObject(), ...this.serializeAutomatically(), layers: [...this.layers], size: [...this.size], color: [...this.color],
+      entries: writePropEntries(this.entries),
+    };
   }
 
   /**
@@ -260,8 +275,9 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
    */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    const { layers, size, color, ...rest } = jsonObject as { layers?: number[]; size?: number[]; color?: number[] } & JsonSerializedData;
+    const { layers, size, color, entries, ...rest } = jsonObject as { layers?: number[]; size?: number[]; color?: number[]; entries?: unknown } & JsonSerializedData;
     this.deserializeAutomatically(rest);
+    this.entries = readPropEntries(entries);
     if (Array.isArray(layers)) this.layers = layers.filter((v) => typeof v === 'number');
     if (Array.isArray(size) && size.length === 2) this.size = [size[0], size[1]];
     if (Array.isArray(color) && color.length === 3) this.color = [color[0], color[1], color[2]];
@@ -316,7 +332,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     const density = EngineQuality.scale(this.density, 'grassDensity');
     const reach = Math.sqrt(Math.max(0, radius * radius - above * above));
     const size = this.tile, hold = this.holdDuringStrokes && terrain.history.isOpen;
-    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.size.join(',')}:${this.maxSlope}:${this.clusters}:${this.water}:${this.variation}:${this.autoFill}:${this.version}:${this.looks}`;
+    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.size.join(',')}:${this.maxSlope}:${this.clusters}:${this.water}:${this.variation}:${this.autoFill}:${this.version}:${this.looks}:${this.libraryKey}`;
     const want = new Set<string>();
     let made = 0;
     if (density > 0 && reach > 0) {
@@ -346,7 +362,10 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
         }
         if (tile) {
           const f = grassFalloff(Math.hypot(d, above), radius, 0.1);
-          for (const p of tile.parts) p.renderer.drawCount = Math.round(p.count * f);
+          for (const p of tile.parts) {
+            p.renderer.drawCount = Math.round(p.count * f);
+            if (p.draw) setPropLod(this.gl, p.draw, Math.hypot(d, above));
+          }
         }
       }
     }
@@ -394,37 +413,83 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
    * @returns {PebbleTile} The newly created tile structure.
    */
   private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number): PebbleTile {
+    const enabled = this.entries.filter((e) => e.enabled);
+    if (enabled.length) return this.makeFromEntries(terrain, tx, tz, key, density, enabled);
     const groups = pebbleTile({ grid: terrain.grid, cover: (x, z, out) => biomeCover(terrain, x, z, out, 'grass') }, tx, tz, this.tile, {
       seed: this.seed, density, layers: this.layers, size: this.size, maxSlope: this.maxSlope, clusters: this.clusters,
       water: this.water, variation: this.variation, variants: this.meshes.length, fill: this.autoFill,
     });
     const parts: PebbleTile['parts'] = [];
     groups.forEach((g, k) => {
-      if (!g.count) return;
-      const e = new SceneEntity(`Pebbles ${tx},${tz}`);
-      e.transient = true;
-      e.transform.setParent(this.transform);
-      const r = new InstancedMeshRendererBehaviour(this.gl);
-      r.mesh = new Mesh();
-      this.meshes[k].sharesBuffers = true;
-      r.mesh.meshData = this.meshes[k];
-      const shader = new LitShader(this.gl, this.material!);
-      shader.shareProgram = true;
-      r.shader = shader;
-      r.castShadows = false;
-      r.setInstances(g.data, g.count);
-      e.addBehaviour(r);
-      this.parent!.scene!.addEntity(e);
-      parts.push({ entity: e, renderer: r, count: g.count });
+      if (g.count) parts.push(this.stonePart(k, tx, tz, g.data, g.count));
     });
     return { key, parts };
   }
 
   /**
-   * @method drop
-   * @description Removes all entities associated with a given PebbleTile from the scene.
-   * @param {PebbleTile} t - The tile to be dropped.
+   * A tile from the library: each entry where its layers, heights and slope
+   * suit (and the steepest ground the behaviour allows), drawn from its prop
+   * by variant at the level of detail for the distance, or as built-in stones.
    */
+  private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number, enabled: TerrainPropEntry[]): PebbleTile {
+    const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));
+    const rules = enabled.map((e) => (e.slope === undefined ? { ...e, slope: this.maxSlope } : e));
+    const groups = entryTile(terrain.grid, tx, tz, this.tile, (x, z, out) => biomeCover(terrain, x, z, out, 'grass'), rules, this.layers, {
+      seed: this.seed, density, water: this.water, shore: 0.05, fill: this.autoFill,
+      channel: STONES_CHANNEL, clusters: this.clusters, smallMostly: true,
+      tint: [0.5 - this.variation / 2, 0.5 + this.variation / 2], sinks: sets.map((set) => set?.header.footprint.sink ?? 0),
+    });
+    const parts: PebbleTile['parts'] = [];
+    groups.forEach((g, k) => {
+      if (!g.count) return;
+      const set = sets[k];
+      if (enabled[k].asset.startsWith(BUILTIN_PROP)) {
+        // The built-in stones: flatter than wide, sunk by a third of their height.
+        for (let i = 0; i < g.count; i++) {
+          const q = i * INSTANCE_FLOATS, tall = g.data[q + 5] * 0.6;
+          g.data[q + 5] = tall;
+          g.data[q + 1] -= tall * 0.3;
+        }
+        splitVariants(g, this.meshes.length).forEach((v, variant) => {
+          if (v.count) parts.push(this.stonePart(variant, tx, tz, v.data, v.count));
+        });
+        return;
+      }
+      if (!set?.lods.length) return;
+      splitVariants(g, set.lods.length).forEach((v, variant) => {
+        if (!v.count) return;
+        const draw = makePropDraw(this.gl, this.parent!, set, variant, v.data, v.count, { name: `Pebbles ${tx},${tz}`, wind: null, shadows: false, lod: 0 });
+        this.parent!.scene!.addEntity(draw.entity);
+        parts.push({ entity: draw.entity, renderer: draw.renderer, count: v.count, draw });
+      });
+    });
+    return { key, parts };
+  }
+
+  /** A renderer of one built-in stone mesh on a tile. */
+  private stonePart(variant: number, tx: number, tz: number, data: Float32Array, count: number): PebbleTile['parts'][number] {
+    const e = new SceneEntity(`Pebbles ${tx},${tz}`);
+    e.transient = true;
+    e.transform.setParent(this.transform);
+    const r = new InstancedMeshRendererBehaviour(this.gl);
+    r.mesh = new Mesh();
+    this.meshes[variant].sharesBuffers = true;
+    r.mesh.meshData = this.meshes[variant];
+    const shader = new LitShader(this.gl, this.material!);
+    shader.shareProgram = true;
+    r.shader = shader;
+    r.castShadows = false;
+    r.setInstances(data, count);
+    e.addBehaviour(r);
+    this.parent!.scene!.addEntity(e);
+    return { entity: e, renderer: r, count };
+  }
+
+  /** Changes with the entries and as their props load: the tiles are made again then. */
+  private get libraryKey(): string {
+    return this.entries.some((e) => e.enabled) ? `${JSON.stringify(this.entries)}:${this.library.version}` : '';
+  }
+
   private drop(t: PebbleTile): void {
     for (const p of t.parts) {
       this.parent?.scene?.removeEntity(p.entity);

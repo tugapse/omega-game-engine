@@ -1,0 +1,190 @@
+/** Terrain libraries of baked props: entries, where each grows, and the behaviours drawing them. */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.hoisted(() => {
+  (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
+});
+import {
+  entryFit, entryTile, INSTANCE_FLOATS, InstancedMeshRendererBehaviour, PackedMeshData, pickEntry, propEntry, readPropEntries, Resources, Scene,
+  SceneEntity, splitVariants, TerrainBehaviour, TerrainGrassBehaviour, TerrainGrid, TerrainOutcropsBehaviour, TerrainPebblesBehaviour,
+  TerrainVegetationBehaviour,
+} from '../src';
+import { outcropEntryInstances, propSetFromBin, readPropBin } from '../src';
+import { boxMesh, propBinBytes } from './prop-bin-fixture';
+
+const half = (x: number, _z: number, out: Float32Array) => { out.fill(0); out[x < 64 ? 0 : 2] = 1; return out; };
+
+function flat(height = 5): TerrainGrid {
+  const g = new TerrainGrid();
+  g.add(0, 0);
+  g.get(0, 0)!.heights.fill(height);
+  return g;
+}
+
+const tileOptions = { seed: 1, density: 1, water: null, shore: 0, fill: true, channel: 1, clusters: 0, smallMostly: false, tint: [0.4, 0.6] as [number, number], sinks: [0, 0] };
+
+describe('entries', () => {
+  it('are read cleaned from saved data', () => {
+    const read = readPropEntries([
+      { asset: 'asset://1', weight: 2, layers: [0, 9, 'x'], size: [1, 2], heights: [0, 50], slope: 30, extra: true },
+      { asset: '' }, null, { asset: 'builtin:pine', enabled: false },
+    ]);
+    expect(read).toEqual([
+      { asset: 'asset://1', weight: 2, layers: [0], size: [1, 2], enabled: true, heights: [0, 50], slope: 30 },
+      { asset: 'builtin:pine', weight: 1, layers: [], size: [0.8, 1.2], enabled: false },
+    ]);
+    expect(readPropEntries('nope')).toEqual([]);
+  });
+
+  it('fit by their own layers, else the behaviour’s, and by heights and slope', () => {
+    const cover = new Float32Array(8);
+    cover[2] = 1;
+    expect(entryFit(propEntry('a', { layers: [2] }), cover, [0], 0)).toBe(1);
+    expect(entryFit(propEntry('a'), cover, [0], 0)).toBe(0);
+    expect(entryFit(propEntry('a'), cover, [2], 0)).toBe(1);
+    expect(entryFit(propEntry('a', { layers: [2], heights: [10, 20] }), cover, [], 0)).toBe(0);
+    expect(entryFit(propEntry('a', { layers: [2], slope: 20 }), cover, [], 0, 40)).toBe(0);
+  });
+
+  it('are picked by fit times weight', () => {
+    const entries = [propEntry('a', { weight: 1 }), propEntry('b', { weight: 3 })];
+    expect(pickEntry([1, 1], entries, 0.2)).toBe(0);
+    expect(pickEntry([1, 1], entries, 0.3)).toBe(1);
+    expect(pickEntry([0, 1], entries, 0)).toBe(1);
+    expect(pickEntry([0, 0], entries, 0.5)).toBe(-1);
+  });
+});
+
+describe('entryTile', () => {
+  it('puts each entry only on its own layers', () => {
+    const g = flat();
+    const entries = [propEntry('a', { layers: [0] }), propEntry('b', { layers: [2] })];
+    const [a, b] = entryTile(g, 0, 0, 128, half, entries, [], tileOptions);
+    expect(a.count).toBeGreaterThan(50);
+    expect(b.count).toBeGreaterThan(50);
+    for (let i = 0; i < a.count; i++) expect(a.data[i * INSTANCE_FLOATS]).toBeLessThan(66);
+    for (let i = 0; i < b.count; i++) expect(b.data[i * INSTANCE_FLOATS]).toBeGreaterThan(62);
+  });
+
+  it('is the same every time, and a lower density only takes some away', () => {
+    const g = flat(), entries = [propEntry('a', { layers: [0, 2] })];
+    const one = entryTile(g, 0, 0, 32, half, entries, [], tileOptions)[0];
+    const again = entryTile(g, 0, 0, 32, half, entries, [], tileOptions)[0];
+    expect(Array.from(again.data)).toEqual(Array.from(one.data));
+    const few = entryTile(g, 0, 0, 32, half, entries, [], { ...tileOptions, density: 0.3 })[0];
+    expect(few.count).toBeLessThan(one.count);
+  });
+
+  it('scales by the entry’s size and sinks by its prop’s footprint', () => {
+    const g = flat(5), entries = [propEntry('a', { layers: [0], size: [2, 2] })];
+    const t = entryTile(g, 0, 0, 16, half, entries, [], { ...tileOptions, sinks: [0.1] })[0];
+    for (let i = 0; i < t.count; i++) {
+      const k = i * INSTANCE_FLOATS, s = t.data[k + 4];
+      expect(s).toBeGreaterThanOrEqual(2 * 0.6 - 1e-6);
+      expect(s).toBeLessThanOrEqual(2 + 1e-6);
+      expect(t.data[k + 5]).toBe(s);
+      expect(t.data[k + 1]).toBeCloseTo(5 - 0.1 * s, 4);
+    }
+  });
+
+  it('splits an entry’s instances by its prop’s variants', () => {
+    const g = flat(), t = entryTile(g, 0, 0, 32, half, [propEntry('a', { layers: [0] })], [], tileOptions)[0];
+    const parts = splitVariants(t, 3);
+    expect(parts.length).toBe(3);
+    expect(parts.reduce((n, p) => n + p.count, 0)).toBe(t.count);
+  });
+});
+
+describe('behaviours', () => {
+  it('save and load their entries', () => {
+    const gl = {} as WebGL2RenderingContext;
+    for (const B of [TerrainVegetationBehaviour, TerrainGrassBehaviour, TerrainPebblesBehaviour, TerrainOutcropsBehaviour]) {
+      const a = new B(gl), b = new B(gl);
+      a.entries = [propEntry('asset://3', { layers: [1], weight: 2 }), propEntry('builtin:pine', { enabled: false })];
+      b.fromJson(JSON.parse(JSON.stringify(a.toJsonObject())));
+      expect(b.entries).toEqual(a.entries);
+    }
+  });
+
+  describe('trees from a library', () => {
+    afterEach(() => Resources.setLoader(null));
+
+    it('draw each prop entry where its layers are, sharing the prop’s meshes', async () => {
+      const bytes = propBinBytes({ header: { category: 'tree', footprint: { height: 8, radius: 2, trunk: 0.3, sink: 0.2 }, lod: [40] },
+        meshes: [{ variant: 0, lod: 0, mesh: boxMesh(2, 8) }, { variant: 0, lod: 1, mesh: boxMesh(2, 8) }] });
+      Resources.setLoader({ loadText: async () => '', loadImage: async () => { throw new Error('none'); }, loadBinary: async () => bytes.slice().buffer });
+      const scene = new Scene();
+      const gl = new Proxy({}, { get: () => () => null }) as unknown as WebGL2RenderingContext;
+      const t = new TerrainBehaviour(gl);
+      t.createShader = () => new Proxy({}, { get: () => () => true }) as any;
+      t.grid.add(0, 0);
+      const e = new SceneEntity('Terrain');
+      e.addBehaviour(t);
+      const v = new TerrainVegetationBehaviour(gl);
+      v.entries = [propEntry('asset://oak', { layers: [0], size: [1, 1] })];
+      v.density = 1;
+      v.woods = 0;
+      e.addBehaviour(v);
+      scene.addEntity(e);
+      v.refresh();
+      // Nothing drawn while the prop loads, then the chunk is built again with it.
+      await (v as any).library.ready(['asset://oak']);
+      v.refresh();
+      expect(v.count).toBeGreaterThan(10);
+      const draws = (v as any).chunks.get('0,0').props as { renderer: InstancedMeshRendererBehaviour; lod: number }[];
+      expect(draws.length).toBe(1);
+      const mesh = draws[0].renderer.mesh.meshData;
+      expect(mesh).toBeInstanceOf(PackedMeshData);
+      expect(draws[0].renderer.prop).toBe(true);
+      // Pushed out of a trunk by its prop's footprint.
+      const it0 = v.itemsOf(0, 0)[0];
+      const p = new Float32Array([it0.x + 0.1, 0, it0.z]);
+      expect(v.pushOut(p as any, 0.2)).toBe(true);
+    });
+  });
+
+  it('grass tiles from a library draw props with their wind, near the centre', async () => {
+    const bytes = propBinBytes({ header: { category: 'grass', wind: 'grass', doubleSided: true, lod: [20] } });
+    Resources.setLoader({ loadText: async () => '', loadImage: async () => { throw new Error('none'); }, loadBinary: async () => bytes.slice().buffer });
+    const scene = new Scene();
+    const gl = new Proxy({}, { get: () => () => null }) as unknown as WebGL2RenderingContext;
+    const t = new TerrainBehaviour(gl);
+    t.createShader = () => new Proxy({}, { get: () => () => true }) as any;
+    t.grid.add(0, 0);
+    const e = new SceneEntity('Terrain');
+    e.addBehaviour(t);
+    const g = new TerrainGrassBehaviour(gl);
+    g.entries = [propEntry('asset://tuft', { layers: [0] })];
+    g.center = new Float32Array([8, 0, 8]) as any;
+    g.perFrame = 100;
+    e.addBehaviour(g);
+    scene.addEntity(e);
+    g.refresh();
+    await (g as any).library.ready(['asset://tuft']);
+    g.refresh();
+    const parts = [...(g as any).tiles.values()].flatMap((tile: any) => tile.parts);
+    expect(parts.length).toBeGreaterThan(0);
+    for (const p of parts) {
+      expect(p.draw).toBeDefined();
+      expect(p.renderer.wind).toEqual(g.wind);
+      expect(p.renderer.enableCullFace).toBe(false);
+    }
+    expect(g.drawn).toBeGreaterThan(0);
+    Resources.setLoader(null);
+  });
+});
+
+describe('outcrops from a library', () => {
+  it('give each rock to an entry its place suits, scaled to the rock', () => {
+    const set = propSetFromBin(readPropBin(propBinBytes({ header: { footprint: { height: 2, radius: 1, trunk: 0, sink: 0 } } })), 'r');
+    const g = flat(0);
+    const rocks = [{ variant: 0, x: 10, y: 0, z: 10, turn: 0, width: 6, height: 4 }, { variant: 1, x: 100, y: 0, z: 10, turn: 0, width: 6, height: 4 }];
+    const entries = [propEntry('asset://r', { layers: [0], size: [1, 1] }), propEntry('builtin:outcrop', { layers: [2] })];
+    const { builtin, props } = outcropEntryInstances(rocks, entries, [set, null], { grid: g, cover: half }, [], 0.4);
+    expect(builtin).toEqual([rocks[1]]);
+    const data = props.get('0:0')!;
+    expect(data.length).toBe(INSTANCE_FLOATS);
+    expect(data[4]).toBeCloseTo(6, 5);
+    expect(data[1]).toBeCloseTo(-6 * 2 * 0.4, 5);
+  });
+});

@@ -19,6 +19,11 @@ import { TerrainBehaviour } from './terrain-behaviour';
 import { biomeCover } from './terrain-biomes';
 import { TerrainGrid } from './terrain-data';
 import { DEFAULT_SCATTER, scatter, ScatterItem, ScatterOptions, ScatterSpecies } from './terrain-scatter';
+import { Camera } from '../entities/camera';
+import { PropSet } from '../props/prop-set';
+import {
+  BUILTIN_PROP, ENTRY_VARIANTS, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries,
+} from './terrain-prop-entries';
 
 /** One mesh of a plant (a trunk, a crown) and its material for each look. */
 export interface VegetationPart {
@@ -41,7 +46,15 @@ export interface VegetationSpecies extends ScatterSpecies {
   /** The trunk's radius (m) at scale 1, for `pushOut`: 0 for plants you walk through. */
   trunk: number;
   parts: VegetationPart[];
+  /** Drawn from a baked prop (an entry of the library) instead of `parts`; its meshes are in metres. */
+  prop?: string;
 }
+
+/** The layers trees grow on when an entry names none (the built-in trees' own). */
+export const TREE_LAYERS = [0];
+
+/** The built-in trees as library entries name them: `builtin:pine`, `builtin:broadleaf`. */
+export const BUILTIN_TREES: Record<string, number> = { pine: 0, broadleaf: 1 };
 
 /**
  * @interface MeshPlacement
@@ -142,7 +155,7 @@ export function defaultTrees(grass = 0): VegetationSpecies[] {
  * @interface ChunkPlants
  * @description Holds the scattered plant items and the resulting scene entities for a single terrain chunk.
  */
-interface ChunkPlants { key: string; items: ScatterItem[]; entities: SceneEntity[] }
+interface ChunkPlants { key: string; items: ScatterItem[]; entities: SceneEntity[]; props: PropDraw[]; cx: number; cz: number }
 
 /**
  * Put it on the entity with the TerrainBehaviour. It scatters `species` on
@@ -164,6 +177,12 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   }
 
   species: VegetationSpecies[];
+  /**
+   * The library: baked props (and `builtin:pine` / `builtin:broadleaf`), each
+   * with its own layers, heights, slope, weight and size. When any is enabled
+   * it replaces `species`; empty keeps the built-in trees (older scenes).
+   */
+  entries: TerrainPropEntry[] = [];
   seed = DEFAULT_SCATTER.seed;
   /** 0 none to 1 the most. */
   density = DEFAULT_SCATTER.density;
@@ -180,11 +199,16 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   /** Waits for a stroke to end before building the chunks it changed. */
   holdDuringStrokes = true;
   castShadows = true;
+  /** Wind for props baked with wind (direction x, z, strength in m, speed), or null for still trees. */
+  wind: [number, number, number, number] | null = [0.8, 0.6, 0.25, 0.9];
 
   private readonly chunks = new Map<string, ChunkPlants>();
   private speciesVersion = 0;
   private drawnShadows = true;
   private readonly cover = new Float32Array(8);
+  private library: PropLibrary;
+  /** The species scattered now: `species`, or the enabled entries'. */
+  private scattered: VegetationSpecies[] = [];
 
   /**
    * Constructs the vegetation behaviour.
@@ -194,7 +218,8 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   constructor(public gl: WebGL2RenderingContext, species?: VegetationSpecies[]) {
     super();
     this.species = species ?? defaultTrees();
-    this._serializationIgnoreKeys.push('gl', 'species', 'chunks', 'speciesVersion', 'cover');
+    this.library = new PropLibrary(gl);
+    this._serializationIgnoreKeys.push('gl', 'species', 'chunks', 'speciesVersion', 'cover', 'library', 'scattered', 'entries', 'wind');
   }
 
   /**
@@ -202,7 +227,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
    * @returns A JsonSerializedData object containing the entity's state.
    */
   override toJsonObject(): JsonSerializedData {
-    return { ...super.toJsonObject(), ...this.serializeAutomatically() };
+    return { ...super.toJsonObject(), ...this.serializeAutomatically(), entries: writePropEntries(this.entries), wind: this.wind ? [...this.wind] : null };
   }
 
   /**
@@ -211,7 +236,11 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
    */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    this.deserializeAutomatically(jsonObject);
+    const { entries, wind, ...rest } = jsonObject as { entries?: unknown; wind?: unknown } & JsonSerializedData;
+    this.deserializeAutomatically(rest);
+    this.entries = readPropEntries(entries);
+    if (wind === null) this.wind = null;
+    else if (Array.isArray(wind) && wind.length === 4 && wind.every((v) => typeof v === 'number')) this.wind = [wind[0], wind[1], wind[2], wind[3]];
   }
 
   /**
@@ -271,7 +300,8 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     // The host's tree density changes the key: the chunks are scattered again, `limit` a frame.
     const density = Math.min(EngineQuality.scale(this.density, 'treeDensity'), 1);
     const options: Partial<ScatterOptions> = { seed: this.seed, density, cell: this.cell, water: this.water, woods: this.woods, open: this.open, fill: this.autoFill };
-    const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.autoFill}:${this.speciesVersion}`;
+    const species = this.resolveSpecies();
+    const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.autoFill}:${this.speciesVersion}:${this.libraryKey}`;
     const present = new Set<string>();
     let built = 0;
     for (const c of terrain.grid.all()) {
@@ -282,9 +312,11 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
       if (old?.key === key || built >= limit) continue;
       built++;
       old?.entities.forEach((e) => this.drop(e));
-      const items = scatter(terrain.grid, c, this.species, (x, z, out) => biomeCover(terrain, x, z, out, 'trees'), options);
-      this.chunks.set(id, { key, items, entities: this.buildMeshes(items, id) });
+      const items = scatter(terrain.grid, c, species, (x, z, out) => biomeCover(terrain, x, z, out, 'trees'), options);
+      const props: PropDraw[] = [];
+      this.chunks.set(id, { key, items, entities: this.buildMeshes(items, id, props, this.chunkDistance(terrain, c.cx, c.cz)), props, cx: c.cx, cz: c.cz });
     }
+    this.refreshLods(terrain);
     for (const [id, c] of this.chunks) {
       if (present.has(id)) continue;
       c.entities.forEach((e) => this.drop(e));
@@ -308,7 +340,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     for (let dz = -1; dz <= 1; dz++) {
       for (let dx = -1; dx <= 1; dx++) {
         for (const it of this.itemsOf(Math.floor(local[0] / size) + dx, Math.floor(local[2] / size) + dz)) {
-          const trunk = this.species[it.species]?.trunk ?? 0;
+          const trunk = this.scattered[it.species]?.trunk ?? 0;
           if (trunk <= 0) continue;
           const ox = local[0] - it.x, oz = local[2] - it.z, min = trunk * it.scale + radius;
           const d = Math.hypot(ox, oz);
@@ -342,12 +374,22 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
    * @param id The unique identifier for the chunk.
    * @returns An array of SceneEntity objects representing the rendered plants.
    */
-  private buildMeshes(items: ScatterItem[], id: string): SceneEntity[] {
+  private buildMeshes(items: ScatterItem[], id: string, props: PropDraw[], distance: number): SceneEntity[] {
     const scene = this.parent?.scene;
     if (!scene || !items.length) return [];
     const groups = new Map<string, { mesh: MeshData; material: LitMaterial; items: ScatterItem[] }>();
+    const propGroups = new Map<string, { set: PropSet; variant: number; items: ScatterItem[] }>();
     for (const it of items) {
-      const s = this.species[it.species];
+      const s = this.scattered[it.species];
+      if (s.prop) {
+        const set = this.library.get(s.prop);
+        if (!set?.lods.length) continue;
+        const variant = it.variant % set.lods.length, key = `${it.species}:${variant}`;
+        let g = propGroups.get(key);
+        if (!g) propGroups.set(key, (g = { set, variant, items: [] }));
+        g.items.push(it);
+        continue;
+      }
       s.parts.forEach((p, k) => {
         const material = p.materials[it.variant % p.materials.length];
         const key = `${it.species}:${k}:${p.materials.indexOf(material)}`;
@@ -360,7 +402,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     for (const g of groups.values()) {
       const data = new Float32Array(g.items.length * INSTANCE_FLOATS);
       g.items.forEach((it, i) => {
-        const s = this.species[it.species];
+        const s = this.scattered[it.species];
         // A little lighter or darker each, from where it stands.
         const tint = 0.42 + 0.16 * ((Math.sin(it.x * 12.9898 + it.z * 78.233) * 43758.5453) % 1 + 1) % 1;
         packInstance(data, i, it.x, it.y, it.z, it.turn, s.radius * it.scale, s.height * it.scale, tint);
@@ -383,7 +425,78 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
       scene.addEntity(e);
       entities.push(e);
     }
+    for (const g of propGroups.values()) {
+      const data = new Float32Array(g.items.length * INSTANCE_FLOATS), sink = g.set.header.footprint.sink;
+      g.items.forEach((it, i) => {
+        const tint = 0.42 + 0.16 * ((Math.sin(it.x * 12.9898 + it.z * 78.233) * 43758.5453) % 1 + 1) % 1;
+        packInstance(data, i, it.x, it.y - sink * it.scale, it.z, it.turn, it.scale, it.scale, tint, it.x * 0.37 + it.z * 0.21);
+      });
+      const draw = makePropDraw(this.gl, this.parent!, g.set, g.variant, data, g.items.length, {
+        name: `Plants ${id}`, wind: this.wind, shadows: this.drawnShadows = this.shadowsNow, lod: 0,
+      });
+      setPropLod(this.gl, draw, distance);
+      scene.addEntity(draw.entity);
+      entities.push(draw.entity);
+      props.push(draw);
+    }
     return entities;
+  }
+
+  /**
+   * The species to scatter: the enabled library entries (built-in trees or
+   * props, each with its own layers, heights, slope, weight and size), or
+   * `species` when none is enabled.
+   * @returns The species, also kept for `pushOut`.
+   */
+  private resolveSpecies(): VegetationSpecies[] {
+    const enabled = this.entries.filter((e) => e.enabled);
+    if (!enabled.length) return (this.scattered = this.species);
+    const builtins = defaultTrees();
+    this.scattered = enabled.map((e) => {
+      const rules = { weight: e.weight, heights: e.heights, fade: e.heights ? 6 : undefined, maxSlope: e.slope, scale: e.size };
+      if (e.asset.startsWith(BUILTIN_PROP)) {
+        const b = builtins[BUILTIN_TREES[e.asset.slice(BUILTIN_PROP.length)] ?? 1];
+        return { ...b, ...rules, heights: e.heights ?? b.heights, fade: e.heights ? 6 : b.fade, layers: e.layers.length ? e.layers : b.layers };
+      }
+      const f = this.library.get(e.asset)?.header.footprint;
+      return {
+        ...rules, name: e.asset, prop: e.asset, layers: e.layers.length ? e.layers : TREE_LAYERS, variants: ENTRY_VARIANTS,
+        height: f?.height ?? 1, radius: f?.radius ?? 1, trunk: f?.trunk ?? 0, parts: [],
+      };
+    });
+    return this.scattered;
+  }
+
+  /** Changes with the entries and as their props load: the chunks are built again then. */
+  private get libraryKey(): string {
+    return this.entries.some((e) => e.enabled) ? `${JSON.stringify(this.entries)}:${this.library.version}` : '';
+  }
+
+  /**
+   * Horizontal metres from the camera to a chunk (0 inside it).
+   * @param terrain The terrain.
+   * @param cx The chunk's column.
+   * @param cz The chunk's row.
+   */
+  private chunkDistance(terrain: TerrainBehaviour, cx: number, cz: number): number {
+    const eye = Camera.mainCamera?.transform.worldPosition;
+    if (!eye) return 0;
+    const local = terrain.toLocal(eye), size = terrain.settings.size;
+    const dx = Math.max(cx * size - local[0], 0, local[0] - (cx + 1) * size);
+    const dz = Math.max(cz * size - local[2], 0, local[2] - (cz + 1) * size);
+    return Math.hypot(dx, dz);
+  }
+
+  /**
+   * Moves every chunk's props to the level of detail for its distance.
+   * @param terrain The terrain.
+   */
+  private refreshLods(terrain: TerrainBehaviour): void {
+    for (const c of this.chunks.values()) {
+      if (!c.props.length) continue;
+      const d = this.chunkDistance(terrain, c.cx, c.cz);
+      for (const p of c.props) setPropLod(this.gl, p, d);
+    }
   }
 
   /**
@@ -414,6 +527,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
         const r = e.getBehaviour(InstancedMeshRendererBehaviour);
         if (r) r.castShadows = want;
       }
+      for (const p of c.props) p.renderer.castShadows = want && p.set.header.shadows;
     }
   }
 

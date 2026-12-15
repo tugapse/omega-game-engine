@@ -19,7 +19,11 @@ import { LitMaterial } from '../materials/lit-material';
 import { LitShader } from '../shaders/lit-shader';
 import { TerrainBehaviour } from './terrain-behaviour';
 import { biomeCover } from './terrain-biomes';
-import { paintedFit, TerrainGrid } from './terrain-data';
+import { paintedFit, plantChannelIndex, TerrainGrid } from './terrain-data';
+import {
+  BUILTIN_PROP, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries,
+} from './terrain-prop-entries';
+import { entryTile, splitVariants } from './terrain-prop-tiles';
 import { Noise2D, seededRandom } from './terrain-noise';
 
 /** The shape of a tuft (all in tuft units: 1 is its height and its reach from the middle). */
@@ -275,7 +279,10 @@ export function splitGrass(data: Float32Array, count: number, kinds: { weight: n
 interface DrawnKind { mesh: MeshData; material: LitMaterial; height: number; width: number; tipShade: number; tipColor: [number, number, number, number]; weight: number }
 
 /** A structure holding the key and the parts (entities/renderers) of a grass tile. */
-interface GrassTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number }[] }
+interface GrassTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number; draw?: PropDraw }[] }
+
+/** The plant channel painted grass lives in. */
+export const GRASS_CHANNEL = plantChannelIndex('grass');
 
 /**
  * TerrainGrassBehaviour manages the rendering and placement of grass tufts across the terrain tiles.
@@ -323,6 +330,13 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
   center: vec3 | null = null;
   material: LitMaterial;
   mesh: MeshData;
+  /**
+   * The library: baked props (and `builtin:<kind name>` for the built-in
+   * tufts), each with its own layers, heights, slope, weight and size. When
+   * any is enabled it replaces the kinds; empty keeps them (older scenes).
+   */
+  entries: TerrainPropEntry[] = [];
+  private library: PropLibrary;
 
   private readonly tiles = new Map<string, GrassTile>();
   private version = 0;
@@ -340,7 +354,8 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     this.material.specularStrength = 0.05;
     this.material.roughness = 0.9;
     this.mesh = grassTuft();
-    this._serializationIgnoreKeys.push('gl', 'tiles', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey');
+    this.library = new PropLibrary(gl);
+    this._serializationIgnoreKeys.push('gl', 'tiles', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey', 'library', 'entries');
   }
 
   /**
@@ -360,6 +375,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
       ...super.toJsonObject(),
       ...this.serializeAutomatically(),
       kinds: structuredClone(this.kinds),
+      entries: writePropEntries(this.entries),
       layers: [...this.layers],
       wind: [...this.wind],
     };
@@ -371,8 +387,9 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
    */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    const { kinds, layers, wind, ...rest } = jsonObject as { kinds?: GrassKind[]; layers?: number[]; wind?: number[] } & JsonSerializedData;
+    const { kinds, layers, wind, entries, ...rest } = jsonObject as { kinds?: GrassKind[]; layers?: number[]; wind?: number[]; entries?: unknown } & JsonSerializedData;
     this.deserializeAutomatically(rest);
+    this.entries = readPropEntries(entries);
     if (Array.isArray(kinds)) this.kinds = structuredClone(kinds);
     if (Array.isArray(layers)) this.layers = [...layers];
     if (Array.isArray(wind) && wind.length === 4) this.wind = [wind[0], wind[1], wind[2], wind[3]];
@@ -433,7 +450,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     const density = EngineQuality.scale(this.density, 'grassDensity');
     const reach = Math.sqrt(Math.max(0, radius * radius - above * above));
     const size = this.tile, hold = this.holdDuringStrokes && terrain.history.isOpen;
-    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.height}:${this.width}:${this.water}:${this.autoFill}:${this.version}:${this.kindsKey}`;
+    const numbers = `${this.seed}:${density}:${this.layers.join(',')}:${this.height}:${this.width}:${this.water}:${this.autoFill}:${this.version}:${this.kindsKey}:${this.libraryKey}`;
     const want = new Set<string>();
     let made = 0;
     if (density > 0 && reach > 0) {
@@ -464,7 +481,10 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
         }
         if (tile) {
           const f = grassFalloff(Math.hypot(d, above), radius);
-          for (const p of tile.parts) p.renderer.drawCount = Math.round(p.count * f);
+          for (const p of tile.parts) {
+            p.renderer.drawCount = Math.round(p.count * f);
+            if (p.draw) setPropLod(this.gl, p.draw, Math.hypot(d, above));
+          }
         }
       }
     }
@@ -518,6 +538,8 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
    * @returns {GrassTile} The generated tile structure containing parts.
    */
   private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density = this.density): GrassTile {
+    const enabled = this.entries.filter((e) => e.enabled);
+    if (enabled.length) return this.makeFromEntries(terrain, tx, tz, key, density, enabled);
     const kinds = this.drawnKinds, single = kinds.length === 1;
     const { data, count } = grassTile(terrain.grid, tx, tz, this.tile, (x, z, out) => biomeCover(terrain, x, z, out, 'grass'), {
       seed: this.seed, density, layers: this.layers, water: this.water, fill: this.autoFill,
@@ -526,36 +548,76 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     const groups = single ? [{ data, count }] : splitGrass(data, count, kinds, this.seed, this.patches);
     const parts: GrassTile['parts'] = [];
     groups.forEach((g, k) => {
-      if (!g.count) return;
-      const kind = kinds[k];
-      const e = new SceneEntity(`Grass ${tx},${tz}`);
-      e.transient = true;
-      e.transform.setParent(this.transform);
-      const r = new InstancedMeshRendererBehaviour(this.gl);
-      r.mesh = new Mesh();
-      kind.mesh.sharesBuffers = true;
-      r.mesh.meshData = kind.mesh;
-      const shader = new LitShader(this.gl, kind.material);
-      // Every tile of a kind uses one program: compiled once, not per tile.
-      shader.shareProgram = true;
-      r.shader = shader;
-      r.wind = this.wind;
-      r.tipShade = kind.tipShade;
-      r.tipColor = kind.tipColor;
-      r.castShadows = false;
-      r.enableCullFace = false;
-      r.setInstances(g.data, g.count);
-      e.addBehaviour(r);
-      this.parent!.scene!.addEntity(e);
-      parts.push({ entity: e, renderer: r, count: g.count });
+      if (g.count) parts.push(this.kindPart(kinds[k], tx, tz, g.data, g.count));
     });
     return { key, parts };
   }
 
   /**
-   * Removes a grass tile and its associated entities from the scene.
-   * @param t The GrassTile to drop.
+   * A tile from the library: each entry where its layers, heights and slope
+   * suit, drawn from its prop (by variant, at the level of detail for the
+   * distance) or, for `builtin:` entries, as a built-in tuft.
    */
+  private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number, enabled: TerrainPropEntry[]): GrassTile {
+    const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));
+    const groups = entryTile(terrain.grid, tx, tz, this.tile, (x, z, out) => biomeCover(terrain, x, z, out, 'grass'), enabled, this.layers, {
+      seed: this.seed, density, water: this.water, shore: 0.1, fill: this.autoFill, channel: GRASS_CHANNEL, clusters: 0,
+      smallMostly: false, tint: [0.35, 0.65], sinks: sets.map((set) => (set ? set.header.footprint.sink : 0.03)),
+    });
+    const parts: GrassTile['parts'] = [];
+    groups.forEach((g, k) => {
+      if (!g.count) return;
+      const entry = enabled[k], set = sets[k];
+      if (entry.asset.startsWith(BUILTIN_PROP)) {
+        const name = entry.asset.slice(BUILTIN_PROP.length).toLowerCase();
+        const kind = this.drawnKinds.find((d, i) => (this.kinds[i]?.name ?? 'grass').toLowerCase() === name) ?? this.drawnKinds[0];
+        for (let i = 0; i < g.count; i++) {
+          g.data[i * INSTANCE_FLOATS + 4] *= kind.width;
+          g.data[i * INSTANCE_FLOATS + 5] *= kind.height;
+        }
+        parts.push(this.kindPart(kind, tx, tz, g.data, g.count));
+        return;
+      }
+      if (!set?.lods.length) return;
+      splitVariants(g, set.lods.length).forEach((v, variant) => {
+        if (!v.count) return;
+        const draw = makePropDraw(this.gl, this.parent!, set, variant, v.data, v.count, { name: `Grass ${tx},${tz}`, wind: this.wind, shadows: false, lod: 0 });
+        this.parent!.scene!.addEntity(draw.entity);
+        parts.push({ entity: draw.entity, renderer: draw.renderer, count: v.count, draw });
+      });
+    });
+    return { key, parts };
+  }
+
+  /** A renderer of built-in tufts of one kind on a tile. */
+  private kindPart(kind: DrawnKind, tx: number, tz: number, data: Float32Array, count: number): GrassTile['parts'][number] {
+    const e = new SceneEntity(`Grass ${tx},${tz}`);
+    e.transient = true;
+    e.transform.setParent(this.transform);
+    const r = new InstancedMeshRendererBehaviour(this.gl);
+    r.mesh = new Mesh();
+    kind.mesh.sharesBuffers = true;
+    r.mesh.meshData = kind.mesh;
+    const shader = new LitShader(this.gl, kind.material);
+    // Every tile of a kind uses one program: compiled once, not per tile.
+    shader.shareProgram = true;
+    r.shader = shader;
+    r.wind = this.wind;
+    r.tipShade = kind.tipShade;
+    r.tipColor = kind.tipColor;
+    r.castShadows = false;
+    r.enableCullFace = false;
+    r.setInstances(data, count);
+    e.addBehaviour(r);
+    this.parent!.scene!.addEntity(e);
+    return { entity: e, renderer: r, count };
+  }
+
+  /** Changes with the entries and as their props load: the tiles are made again then. */
+  private get libraryKey(): string {
+    return this.entries.some((e) => e.enabled) ? `${JSON.stringify(this.entries)}:${this.library.version}` : '';
+  }
+
   private drop(t: GrassTile): void {
     for (const p of t.parts) {
       this.parent?.scene?.removeEntity(p.entity);
