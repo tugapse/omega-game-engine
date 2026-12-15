@@ -516,6 +516,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     return null;
   }
 
+  /**
+   * Renderers whose texture is cut out by its alpha (leaf cards): the texture
+   * and the cutoff, so their shadows are cut out too (null otherwise).
+   */
+  public get alphaCut(): { texture: WebGLTexture; cutoff: number } | null {
+    return null;
+  }
+
   /** Whether the mesh data is saved in the scene (false when it comes from a model file). */
   public get serializesMesh(): boolean {
     return true;

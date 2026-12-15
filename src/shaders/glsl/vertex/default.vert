@@ -52,8 +52,16 @@ in vec4 a_instanceB;
 out float v_tint;
 #endif
 
+#ifdef PROP
+// Baked props (PackedMeshData): tint (0.5 = as is), wind level (0 still, 1
+// the most), wind phase and baked AO per vertex.
+in vec4 a_extra;
+out vec2 v_prop;
+#endif
+
 #ifdef WIND
-// Direction (x, z), strength (m at the top) and speed; bends by the square of the uv's v (0 at the foot).
+// Direction (x, z), strength (m at the top) and speed; bends by the square of
+// the uv's v (0 at the foot), or by a prop's wind level.
 uniform vec4 u_wind;
 #endif
 
@@ -93,16 +101,27 @@ void main() {
   localBitangent = vec3(sb.x * ic - sb.z * isn, sb.y, sb.x * isn + sb.z * ic);
   v_tint = a_instanceB.z;
 #endif
+#ifdef PROP
+  v_prop = vec2(a_extra.x, a_extra.w);
+#endif
 
   // Standard vertex transformations
   vec4 worldPosition = u_worldMatrix * localPosition;
 #ifdef WIND
   {
+#ifdef PROP
+    // Baked: grass blades carry v squared, trees their branch level.
+    float bend = a_extra.y;
+#else
     float bend = a_uv.y * a_uv.y;
+#endif
 #ifdef INSTANCED
     float phase = a_instanceB.w;
 #else
     float phase = 0.0;
+#endif
+#ifdef PROP
+    phase += a_extra.z;
 #endif
     // A gust running along the wind, and a quicker flutter.
     float along = dot(worldPosition.xz, u_wind.xy) * 0.08;

@@ -10,6 +10,8 @@
   - `MeshData.indexCount`; `RendererBehaviour.indexCount` reads it.
   - `Shader.bindBuffers` binds interleaved attributes with their stride and offsets, and `a_extra`; the shadow pass reads the position with the stride.
 
+- **Prop shader variants**: `InstancedMeshRendererBehaviour.prop` compiles LitShader with `PROP` (per-vertex tint, baked AO, and with `wind` a sway by each vertex's wind level and phase instead of the uv's v²), and `alphaCutoff` above 0 with `ALPHA_CUT` (texels with less alpha are discarded and the rest drawn opaque). The shadow pass draws cut-out casters with their texture too (`RendererBehaviour.alphaCut`, a new `INSTANCED + ALPHA_CUT` caster program).
+
 ### Changed
 
 - Trees, grass and pebbles upload each mesh once and share it between every chunk or tile (before, each renderer uploaded its own copy).

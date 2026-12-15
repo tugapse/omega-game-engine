@@ -62,6 +62,10 @@ interface CasterProgram {
   matrix: WebGLUniformLocation | null;
   /** The uniform location for the joint texture. */
   jointTexture: WebGLUniformLocation | null;
+  /** Cut-out casters: the uv attribute, the texture and the cutoff. */
+  uv: number;
+  mainTex: WebGLUniformLocation | null;
+  cutoff: WebGLUniformLocation | null;
 }
 
 /**
@@ -86,6 +90,8 @@ export class ShadowAtlasPass {
   private skinned: CasterProgram;
   /** Program for drawing instanced meshes. */
   private instanced: CasterProgram;
+  /** Program for instanced meshes cut out by their texture's alpha (leaf cards). */
+  private instancedCut: CasterProgram;
   /** Uniform buffer object for shadow data. */
   private ubo: WebGLBuffer;
   /** Data buffer for the shadow uniforms. */
@@ -118,6 +124,7 @@ export class ShadowAtlasPass {
     this.plain = ShadowAtlasPass.casterProgram(gl, []);
     this.skinned = ShadowAtlasPass.casterProgram(gl, ['SKINNED']);
     this.instanced = ShadowAtlasPass.casterProgram(gl, ['INSTANCED']);
+    this.instancedCut = ShadowAtlasPass.casterProgram(gl, ['INSTANCED', 'ALPHA_CUT']);
 
     this.ubo = gl.createBuffer()!;
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.ubo);
@@ -304,6 +311,7 @@ export class ShadowAtlasPass {
     this.gl.deleteProgram(this.plain.program);
     this.gl.deleteProgram(this.skinned.program);
     this.gl.deleteProgram(this.instanced.program);
+    this.gl.deleteProgram(this.instancedCut.program);
     this.gl.deleteBuffer(this.ubo);
   }
 
@@ -325,7 +333,8 @@ export class ShadowAtlasPass {
     const jointTexture = renderer.jointTexture;
     const instances = renderer.instancing;
     if (instances && !instances.count) return;
-    const caster = instances ? this.instanced : jointTexture && buffers.joints ? this.skinned : this.plain;
+    const cut = instances ? renderer.alphaCut : null;
+    const caster = cut ? this.instancedCut : instances ? this.instanced : jointTexture && buffers.joints ? this.skinned : this.plain;
     gl.useProgram(caster.program);
     mat4.multiply(this.modelLight, lightMatrix, entity.transform.modelMatrix);
     gl.uniformMatrix4fv(caster.matrix, false, this.modelLight as Float32Array);
@@ -334,6 +343,15 @@ export class ShadowAtlasPass {
     gl.enableVertexAttribArray(caster.position);
     const layout = buffers.interleaved;
     gl.vertexAttribPointer(caster.position, 3, gl.FLOAT, false, layout?.stride ?? 0, layout?.position ?? 0);
+    if (cut && buffers.uv && caster.uv >= 0) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.uv);
+      gl.enableVertexAttribArray(caster.uv);
+      gl.vertexAttribPointer(caster.uv, 2, gl.FLOAT, false, layout?.stride ?? 0, layout?.uv ?? 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, cut.texture);
+      gl.uniform1i(caster.mainTex, 0);
+      gl.uniform1f(caster.cutoff, cut.cutoff);
+    }
     if (caster === this.skinned) {
       gl.activeTexture(gl.TEXTURE0 + JOINT_TEXTURE_UNIT);
       gl.bindTexture(gl.TEXTURE_2D, jointTexture);
@@ -347,6 +365,7 @@ export class ShadowAtlasPass {
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
       gl.drawElementsInstanced(gl.TRIANGLES, count, shader.indexType, 0, instances.count);
       unbindInstances(gl, locations);
+      if (cut && caster.uv >= 0) gl.disableVertexAttribArray(caster.uv);
       return;
     }
     gl.drawElements(gl.TRIANGLES, count, shader.indexType, 0);
@@ -363,13 +382,16 @@ export class ShadowAtlasPass {
     const program = ShadowAtlasPass.link(
       gl,
       Shader.withDefines(EMBEDDED_SHADERS[ShaderSources.vertex.shadow_caster], defines),
-      EMBEDDED_SHADERS[ShaderSources.frag.depth_only],
+      Shader.withDefines(EMBEDDED_SHADERS[ShaderSources.frag.depth_only], defines),
     );
     return {
       program,
       position: gl.getAttribLocation(program, ShaderUniformsEnum.A_POSITION),
       matrix: gl.getUniformLocation(program, ShaderUniformsEnum.U_MODEL_MATRIX),
       jointTexture: gl.getUniformLocation(program, ShaderUniformsEnum.U_JOINT_TEXTURE),
+      uv: gl.getAttribLocation(program, ShaderUniformsEnum.A_UV),
+      mainTex: gl.getUniformLocation(program, ShaderUniformsEnum.U_MAIN_TEX),
+      cutoff: gl.getUniformLocation(program, 'u_alphaCutoff'),
     };
   }
 
