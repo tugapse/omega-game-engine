@@ -155,9 +155,11 @@ export class MeshRendererBehaviour extends RendererBehaviour {
   protected override initializeShader(): void {
     super.initializeShader();
     if (!this.shader) return;
-    this.shader.buffers.normal = this._gl.createBuffer();
-    this.shader.buffers.tangent = this._gl.createBuffer();
-    this.shader.buffers.bitangent = this._gl.createBuffer();
+    if (!this.mesh.meshData?.sharesBuffers) {
+      this.shader.buffers.normal = this._gl.createBuffer();
+      this.shader.buffers.tangent = this._gl.createBuffer();
+      this.shader.buffers.bitangent = this._gl.createBuffer();
+    }
     if (this.mesh.meshData) this.shader.initBuffers(this._gl, this.mesh.meshData);
     else if (this.meshUri) this._meshLoading = this.loadMesh().catch((error) => console.error(`MeshRenderer: cannot load ${this.meshUri}`, error));
   }

@@ -332,7 +332,8 @@ export class ShadowAtlasPass {
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
     gl.enableVertexAttribArray(caster.position);
-    gl.vertexAttribPointer(caster.position, 3, gl.FLOAT, false, 0, 0);
+    const layout = buffers.interleaved;
+    gl.vertexAttribPointer(caster.position, 3, gl.FLOAT, false, layout?.stride ?? 0, layout?.position ?? 0);
     if (caster === this.skinned) {
       gl.activeTexture(gl.TEXTURE0 + JOINT_TEXTURE_UNIT);
       gl.bindTexture(gl.TEXTURE_2D, jointTexture);

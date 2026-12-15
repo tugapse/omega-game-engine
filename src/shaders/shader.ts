@@ -10,6 +10,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { ObjectInstanciator } from '../core';
 import { ShaderSources } from './shader-sources';
 import { SkinnedMeshData } from '../core/model/model-data';
+import { PackedMeshData } from '../core/packed-mesh';
+import { InterleavedLayout, SharedMeshBuffers, sharedMeshBuffers, uploadPacked } from '../core/render/mesh-buffers';
 
 /**
   An interface defining the structure for WebGL buffers associated with a mesh.
@@ -25,6 +27,8 @@ export interface WebGLBuffers {
   joints?: WebGLBuffer | null;
   /** Skinned meshes: 4 joint weights per vertex. */
   weights?: WebGLBuffer | null;
+  /** Interleaved vertices (packed meshes): every attribute reads `position` with these byte offsets. */
+  interleaved?: InterleavedLayout;
 }
 
 /**
@@ -128,6 +132,8 @@ export class Shader extends JsonSerializable {
 
   /** Type of the index buffer: UNSIGNED_INT for meshes over 65 535 vertices. */
   public indexType: number = 0x1403; // UNSIGNED_SHORT
+  /** The buffers are shared with other shaders (mesh-buffers.ts): `destroy()` leaves them. */
+  protected sharedBuffers = false;
 
   /**
    * Creates an instance of the Shader.
@@ -239,9 +245,25 @@ export class Shader extends JsonSerializable {
    * @param mesh The MeshData object containing vertex data.
    */
   public initBuffers(gl: WebGL2RenderingContext, mesh: MeshData): void {
+    const buffers = mesh.sharesBuffers
+      ? sharedMeshBuffers(gl, mesh, () => (mesh instanceof PackedMeshData ? uploadPacked(gl, mesh) : this.uploadMesh(gl, mesh)))
+      : this.uploadMesh(gl, mesh);
+    this.sharedBuffers = mesh.sharesBuffers;
+    const { indexType, ...rest } = buffers;
+    this._buffers = rest;
+    this.indexType = indexType;
+  }
+
+  /**
+   * Uploads a mesh made of vec3/vec2 arrays (normals and tangents worked out first when missing).
+   * @param gl The WebGL2RenderingContext.
+   * @param mesh The mesh.
+   * @returns Its buffers.
+   */
+  private uploadMesh(gl: WebGL2RenderingContext, mesh: MeshData): SharedMeshBuffers {
     if (!mesh.providedNormals || mesh.normals.length !== mesh.vertices.length) mesh.calculateNormals();
     mesh.calculateTangentsAndBitangents();
-    const buffers: WebGLBuffers = {
+    const buffers: WebGLBuffers & { indexType?: number } = {
       position: null,
       normal: null,
       uv: null,
@@ -313,7 +335,6 @@ export class Shader extends JsonSerializable {
 
     // 16-bit indices address 65 536 vertices; bigger meshes need 32-bit ones.
     const wide = mesh.vertices.length > 0xffff;
-    this.indexType = wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
     buffers.indices = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
     gl.bufferData(
@@ -322,115 +343,47 @@ export class Shader extends JsonSerializable {
       gl.STATIC_DRAW,
     );
 
-    this._buffers = buffers;
+    return { ...buffers, indexType: wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
   }
 
   /**
-   * Binds all necessary vertex attribute buffers (position, normal, UV, tangent, bitangent) to the active shader program.
+   * Binds all necessary vertex attribute buffers (position, normal, UV, tangent, bitangent, and a packed mesh's extra values) to the active shader program.
    */
   public bindBuffers(): void {
     if (!this.gl || !this._shaderProgram) return;
-
-    const positionAttributeLocation = this.gl.getAttribLocation(
-      this._shaderProgram,
-      ShaderUniformsEnum.A_POSITION,
-    );
-    if (this._buffers.position && positionAttributeLocation !== -1) {
-      this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this._buffers.position);
-      this.gl.vertexAttribPointer(
-        positionAttributeLocation,
-        3,
-        this.gl.FLOAT,
-        false,
-        0,
-        0,
-      );
-      this.gl.enableVertexAttribArray(positionAttributeLocation);
-    } else if (positionAttributeLocation !== -1) {
-      this.gl.disableVertexAttribArray(positionAttributeLocation);
-    }
-
-    const normalAttributeLocation = this.gl.getAttribLocation(
-      this._shaderProgram,
-      ShaderUniformsEnum.A_NORMAL,
-    );
-    if (this._buffers.normal && normalAttributeLocation !== -1) {
-      this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this._buffers.normal);
-      this.gl.vertexAttribPointer(
-        normalAttributeLocation,
-        3,
-        this.gl.FLOAT,
-        false,
-        0,
-        0,
-      );
-      this.gl.enableVertexAttribArray(normalAttributeLocation);
-    } else if (normalAttributeLocation !== -1) {
-      this.gl.disableVertexAttribArray(normalAttributeLocation);
-    }
-
-    const uvAttributeLocation = this.gl.getAttribLocation(
-      this._shaderProgram,
-      ShaderUniformsEnum.A_UV,
-    );
-    if (this._buffers.uv && uvAttributeLocation !== -1) {
-      this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this._buffers.uv);
-      this.gl.vertexAttribPointer(
-        uvAttributeLocation,
-        2,
-        this.gl.FLOAT,
-        false,
-        0,
-        0,
-      );
-      this.gl.enableVertexAttribArray(uvAttributeLocation);
-    } else if (uvAttributeLocation !== -1) {
-      this.gl.disableVertexAttribArray(uvAttributeLocation);
-    }
-
-    const tangentAttributeLocation = this.gl.getAttribLocation(
-      this._shaderProgram,
-      ShaderUniformsEnum.A_TANGENT,
-    );
-    if (this._buffers.tangent && tangentAttributeLocation !== -1) {
-      this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this._buffers.tangent);
-      this.gl.vertexAttribPointer(
-        tangentAttributeLocation,
-        3,
-        this.gl.FLOAT,
-        false,
-        0,
-        0,
-      );
-      this.gl.enableVertexAttribArray(tangentAttributeLocation);
-    } else if (tangentAttributeLocation !== -1) {
-      this.gl.disableVertexAttribArray(tangentAttributeLocation);
-    }
-
-    const bitangentAttributeLocation = this.gl.getAttribLocation(
-      this._shaderProgram,
-      ShaderUniformsEnum.A_BITANGENT,
-    );
-    if (this._buffers.bitangent && bitangentAttributeLocation !== -1) {
-      this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this._buffers.bitangent);
-      this.gl.vertexAttribPointer(
-        bitangentAttributeLocation,
-        3,
-        this.gl.FLOAT,
-        false,
-        0,
-        0,
-      );
-      this.gl.enableVertexAttribArray(bitangentAttributeLocation);
-    } else if (bitangentAttributeLocation !== -1) {
-      this.gl.disableVertexAttribArray(bitangentAttributeLocation);
-    }
+    const b = this._buffers, l = b.interleaved;
+    this.bindAttribute(ShaderUniformsEnum.A_POSITION, b.position, 3, l?.stride ?? 0, l?.position ?? 0);
+    this.bindAttribute(ShaderUniformsEnum.A_NORMAL, b.normal, 3, l?.stride ?? 0, l?.normal ?? 0);
+    this.bindAttribute(ShaderUniformsEnum.A_UV, b.uv, 2, l?.stride ?? 0, l?.uv ?? 0);
+    this.bindAttribute(ShaderUniformsEnum.A_TANGENT, b.tangent, 3, 0, 0);
+    this.bindAttribute(ShaderUniformsEnum.A_BITANGENT, b.bitangent, 3, 0, 0);
+    this.bindAttribute(ShaderUniformsEnum.A_EXTRA, l && l.extra >= 0 ? b.position : null, 4, l?.stride ?? 0, l?.extra ?? 0);
 
     this.bindSkinAttributes(this._shaderProgram);
 
-    if (this._buffers.indices) {
-      this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, this._buffers.indices);
+    if (b.indices) {
+      this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, b.indices);
     }
+  }
+
+  /**
+   * Points one float attribute of the program at a buffer, or turns it off (it then reads its default) without one.
+   * @param name The attribute.
+   * @param buffer The buffer, or null.
+   * @param size Floats per vertex.
+   * @param stride Bytes between vertices (0: tightly packed).
+   * @param offset Bytes to the first value.
+   */
+  private bindAttribute(name: string, buffer: WebGLBuffer | null, size: number, stride: number, offset: number): void {
+    const location = this.gl.getAttribLocation(this._shaderProgram, name);
+    if (location === -1) return;
+    if (!buffer) {
+      this.gl.disableVertexAttribArray(location);
+      return;
+    }
+    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, buffer);
+    this.gl.vertexAttribPointer(location, size, this.gl.FLOAT, false, stride, offset);
+    this.gl.enableVertexAttribArray(location);
   }
 
   /**
@@ -710,6 +663,13 @@ export class Shader extends JsonSerializable {
    * Releases all associated WebGL resources (buffers and program).
    */
   public destroy(): void {
+    if (!this.sharedBuffers) this.deleteBuffers();
+    if (this._shaderProgram && !this.usesSharedProgram) this.gl.deleteProgram(this._shaderProgram);
+    this._initialized = false;
+  }
+
+  /** Deletes this shader's own vertex and index buffers. */
+  private deleteBuffers(): void {
     if (this._buffers.position) this.gl.deleteBuffer(this._buffers.position);
     if (this._buffers.normal) this.gl.deleteBuffer(this._buffers.normal);
     if (this._buffers.uv) this.gl.deleteBuffer(this._buffers.uv);
@@ -718,8 +678,6 @@ export class Shader extends JsonSerializable {
     if (this._buffers.indices) this.gl.deleteBuffer(this._buffers.indices);
     if (this._buffers.joints) this.gl.deleteBuffer(this._buffers.joints);
     if (this._buffers.weights) this.gl.deleteBuffer(this._buffers.weights);
-    if (this._shaderProgram && !this.usesSharedProgram) this.gl.deleteProgram(this._shaderProgram);
-    this._initialized = false;
   }
 
   /**

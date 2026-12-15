@@ -13,6 +13,7 @@ export * from './event-emitter';
 export * from './input';
 export * from './json-serializable';
 export * from './mesh';
+export * from './packed-mesh';
 export * from './object-instanciator';
 export * from './range';
 export * from './scene-fog';

@@ -194,6 +194,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   protected initializeShader(): void {
     if (!this.shader) return;
     this.shader.initialize();
+    // Shared meshes bring their own buffers (mesh-buffers.ts).
+    if (this.mesh?.meshData?.sharesBuffers) return;
     this.shader.buffers.position = this._gl.createBuffer();
     this.shader.buffers.uv = this._gl.createBuffer();
     this.shader.buffers.indices = this._gl.createBuffer();
@@ -478,7 +480,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * pass draws the same count.
    */
   public get indexCount(): number {
-    return this.mesh?.meshData?.indices?.length ?? 0;
+    return this.mesh?.meshData?.indexCount ?? 0;
   }
 
   /**

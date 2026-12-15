@@ -135,6 +135,8 @@ export enum ShaderUniformsEnum {
   A_TANGENT = "a_tangent",
   A_JOINTS = "a_joints",
   A_WEIGHTS = "a_weights",
+  /** Props: tint, wind level, wind phase and AO per vertex. */
+  A_EXTRA = "a_extra",
   U_JOINT_TEXTURE = "u_jointTexture",
   /**
    * The attribute name for the bitangent vector, which can be used to pass vertex data to a shader.

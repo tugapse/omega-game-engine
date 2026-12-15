@@ -70,6 +70,9 @@ const localSpheres = new WeakMap<vec3[], Sphere>();
  * @returns {Sphere | null} The calculated bounding sphere, or null if the mesh has no vertices.
  */
 export function localBoundingSphere(meshData: MeshData | undefined): Sphere | null {
+  // Packed meshes (packed-mesh.ts) keep theirs.
+  const packed = (meshData as { localSphere?: Sphere } | undefined)?.localSphere;
+  if (packed) return packed.radius > 0 ? packed : null;
   const vertices = meshData?.vertices;
   if (!vertices?.length) return null;
   const cached = localSpheres.get(vertices);
