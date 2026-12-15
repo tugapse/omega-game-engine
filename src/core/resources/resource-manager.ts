@@ -69,9 +69,7 @@ export class ResourceManager {
       load: async (uri) => {
         if (isRenderTextureUri(uri)) return this.getRenderTexture(uri);
         const texture = new Texture(this.requireGl(uri), uri);
-        texture.loader = builtinTextureUrl(uri) ? this.builtinLoader
-          : parseModelPartUri(uri)?.kind === 'image' ? this.modelImageLoader
-          : this.loader;
+        texture.loader = this.imageLoaderFor(uri);
         try {
           await texture.load();
         } catch (error) {
@@ -213,6 +211,23 @@ export class ResourceManager {
     const response = await fetch(uri);
     if (!response.ok) throw new Error(`Failed to load ${uri} (HTTP ${response.status})`);
     return response.arrayBuffer();
+  }
+
+  /**
+   * Loads an image the way textures do, without making one: built-in images
+   * from their data URLs, a model's own images from the model, the rest
+   * through the loader.
+   * @param {string} uri - The URI of the image.
+   * @returns {Promise<LoadedImage>} A promise that resolves to the image.
+   */
+  async loadImage(uri: string): Promise<LoadedImage> {
+    return this.imageLoaderFor(uri).loadImage(uri);
+  }
+
+  /** Which loader an image URI goes through. */
+  private imageLoaderFor(uri: string): ResourceLoader {
+    if (builtinTextureUrl(uri)) return this.builtinLoader;
+    return parseModelPartUri(uri)?.kind === 'image' ? this.modelImageLoader : this.loader;
   }
 
   /**

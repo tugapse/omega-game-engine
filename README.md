@@ -55,6 +55,7 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
 - **Models and animation.** FBX 7.x and COLLADA meshes with skins and animation clips. `instantiateModel` places one as a tree of entities with optional scale and fitted colliders (`box` or `convexHull`), keeping meshes referenced by `meshUri`; `Animator` plays, loops and cross-fades its clips.
 - **Prefabs.** Standalone entity trees (`prefabFromEntity`, `modelToPrefab`) instantiated with remapped UUIDs (`instantiatePrefab`). Linked instances track property and hierarchy overrides, refresh cleanly when the source prefab changes, and can apply changes back (`prefabFromInstance`).
 - **Resources.** Per-context caches with shared loads and reference counting, a pluggable loader (for example `asset://` URIs in an editor), and built-in textures.
+- **3D sound.** Emitters and a listener as behaviours, with distance, direction, cones, categories and filters (yours too); sounds out of reach or over the limit go on silently.
 - **Audio.** Web Audio engine (`AudioEngine`) with master compression, sub-mix buses (`synth`, `sfx`, `music`), shared reverb and delay returns, click-free synthesized voices (`VoiceFactory`), and a Worker-backed `SequencerClock`.
 - **Serialization.** Every entity, behaviour, material and render setting saves to JSON, and `SceneManager.loadScene` rebuilds the scene, parents included.
 - **Also included:** input (mouse, keyboard, gamepads), primitives (cube, sphere, plane, quad, lathe) and OBJ/MTL parsing.
@@ -337,6 +338,67 @@ const updatedPrefab = prefabFromInstance(root, robotPrefab);
 
 ### Audio
 
+**Sounds in a scene.** An `AudioEmitterBehaviour` plays audio files where its entity is, and the main camera hears them, or an `AudioListenerBehaviour` when the scene has one. Add a `SceneAudio` before the scene starts (the editor's Play and exported games do it):
+
+```ts
+import { AudioEmitterBehaviour, LowPassFilter, SceneAudio, Sound } from 'omega-game-engine';
+
+scene.addBehaviour(new SceneAudio());
+
+const emitter = new AudioEmitterBehaviour();
+emitter.clips = [{ name: 'engine', uri: 'audio/engine.mp3' }, { name: 'horn', uri: 'audio/horn.wav' }];
+emitter.playOnStart = false;
+emitter.maxDistance = 80;
+car.addBehaviour(emitter);
+
+emitter.play('engine', { loop: true });
+emitter.play('horn');                      // over the engine
+emitter.filters = [new LowPassFilter()];   // the car went behind a wall
+emitter.getFilter(LowPassFilter)!.frequency = 500;
+emitter.stop(0.5);                         // everything, fading out
+
+Sound.playAt('audio/explosion.ogg', [0, 0, 10]);
+Sound.play('audio/theme.mp3', { bus: 'music', loop: true });
+Sound.setVolume('music', 0.4);
+```
+
+- **Files.** Whatever the browser decodes: wav, mp3 and m4a are the safest, flac and ogg work in most. They go through the resource loader, once each, and are decoded whole (3 minutes in stereo take about 60 MB). One that cannot be read warns once and the game goes on.
+- **The first click.** Browsers allow no sound before it. Until `Sound.unlocked`, sounds that repeat wait and the ones that play once are dropped; `Sound.onUnlocked` says when.
+- **How many.** 32 sounds are heard at once (`SceneAudio.maxVoices`). The quietest, and the ones out of reach, go on silently and come back at the right point.
+- **Filters** run in order, on an emitter or on the listener (everything): low-pass, high-pass, band-pass, echo, reverb and distortion, or `audioFilterPreset('underwater')`. Fields can change while they play.
+
+Your own filter makes its nodes in `build` and passes its fields on in `apply`:
+
+```ts
+import { AudioFilter, AudioFilterNodes, ClassType, ObjectInstanciator } from 'omega-game-engine';
+
+export class TremoloFilter extends AudioFilter {
+  protected override _className = 'TremoloFilter';
+  speed = 5;
+
+  build(ctx: BaseAudioContext): AudioFilterNodes {
+    const volume = ctx.createGain();
+    const wave = ctx.createOscillator();
+    const depth = ctx.createGain();
+    depth.gain.value = 0.5;
+    wave.connect(depth).connect(volume.gain);
+    wave.start();
+    return { input: volume, output: volume, wave };
+  }
+
+  apply(nodes: AudioFilterNodes): void {
+    this.glide(nodes, nodes['wave'].frequency, this.speed); // without clicks
+  }
+}
+
+// In registerDependencies, so that scenes load it and the editor lists it:
+ObjectInstanciator.addDependency('TremoloFilter', () => new TremoloFilter(), {
+  name: 'TremoloFilter', type: ClassType.AudioFilter, path: 'Audio', description: 'Shakes the volume.',
+});
+```
+
+**Synthesized sound** does not need a scene:
+
 ```ts
 import { AudioCache, AudioEngine, SequencerClock, VoiceFactory } from 'omega-game-engine';
 
@@ -390,6 +452,16 @@ engine.loadScene(restored);
 
 - **Classes.** Every class in the file must be registered: the engine's own come from `registerDependencies()`, and yours from `ObjectInstanciator.addDependency`.
 - **GPU objects** are always rebuilt from the saved settings.
+
+A script changes the running scene by its name:
+
+```ts
+import { Scenes } from 'omega-game-engine';
+
+await Scenes.load('Level 2');   // Scenes.names lists them, Scenes.current is the one running
+```
+
+Games exported by the Omega Editor and the editor's Play already know their scenes. In your own page, tell the engine how to load them with `Scenes.setHost(host)` (see `SceneHost`).
 
 ## Playground
 

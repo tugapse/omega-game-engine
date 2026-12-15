@@ -1,5 +1,22 @@
 # Changelog
 
+## 6.12.0 (2026-12-15)
+
+### Added
+
+- **Changing scenes by name**: `Scenes.load('Level 2')` from a script loads a scene and changes to it between two frames; `Scenes.names` and `Scenes.current` list them. What runs the game says where the scenes are with `Scenes.setHost` (`SceneHost`: `names`, `prepare`, `activate`, `failed`). A later request replaces one still loading.
+- **3D sound**. `AudioEmitterBehaviour` plays audio files where its entity is (clips by name or by chance, volume, pitch and its variation, loop, categories, distances, rolloff, cone, filters, a send to the shared reverb) and `AudioListenerBehaviour` says where the game is heard from, with a volume and filters over everything; without one the main camera listens. Add a `SceneAudio` to the scene to hear it.
+  - `emitter.play('explosion')`, `stop(fade)`, `isPlaying`, `onEnded`, `playBuffer`, `connectSource`, `getFilter`; each `play` returns an `AudioVoice` to change or stop only that one.
+  - `Sound`: `playAt`, `play`, `preload`, `setVolume('music', 0.4)`, `muted`, `unlocked` / `onUnlocked` (browsers allow sound after a click or key), and for hosts `hold` / `release` and `setScene`.
+  - Filters are an ordered list: `LowPassFilter`, `HighPassFilter`, `BandPassFilter`, `EchoFilter`, `ReverbFilter`, `DistortionFilter`, and `audioFilterPreset('telephone' | 'radio' | 'underwater' | 'behindWall' | 'cave')`. Projects make their own by extending `AudioFilter` (registered with the new `ClassType.AudioFilter`); a saved filter whose class is missing keeps its data. `FilterChain` runs a list in any Web Audio graph.
+  - 32 sounds are heard at once (`SceneAudio.maxVoices`); the quietest and the ones out of reach go on silently and come back at the right point. Files load through the resource loader, once each (`ClipLibrary`).
+- `AudioEngine`: `context`, `masterVolume` and `compressor` options, `getBus`, and `setMixInsert` for an effect over the whole mix. Volume changes no longer click.
+- `ResourceManager.loadImage(uri)`: an image through the same loaders as textures (built-in, inside a model, or the host's).
+
+### Fixed
+
+- Terrain layers with their own images load them through the resource loader, so `asset://` URIs work there as on any material. An image that arrives after the layers changed is dropped.
+
 ## 6.11.0 (2026-12-15)
 
 ### Added
