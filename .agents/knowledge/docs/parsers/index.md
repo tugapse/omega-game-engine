@@ -1,29 +1,29 @@
-# Parsers Index (`src/parsers/index.ts`)
+# Parser Index (`parsers/index.ts`)
 
-This file acts as a barrel export, aggregating and exposing all specific parser implementations within the `parsers` directory.
+This file aggregates and exports the primary parser implementations for various file formats used by the omega-engine.
 
 ## Look here to
-- access the main entry points for all available parsers (e.g., FBX, Collada, MTL).
-- see which specific parser modules are available for use in the system.
-- import a specific parser implementation without knowing its exact subdirectory structure.
+- find the entry point for all available parsers (MTL, OBJ, FBX, etc.)
+- see which specific parser modules are exposed by the engine
+- determine the structure of the parser interfaces available to consumers
 
 ## Not here
-- The specific parsing logic for any format (e.g., FBX parsing logic is in [parsers/fbx.md](/src/parsers/fbx.md)).
-- The definition of the parser interfaces themselves (see [parsers/interfaces.md](/src/parsers/interfaces.md)).
+- the specific logic for parsing MTL files (see [parsers/mtl-parser.md](/parsers/mtl-parser.md))
+- the implementation details of the OBJ parser ([parsers/obj-parser.md](/parsers/obj-parser.md))
+- the definition of the parser interfaces themselves (see [parsers/interfaces.md](/parsers/interfaces.md))
 
 ## How it works
-### Exporting Parsers
-1. The file uses `export * from './interfaces'` to expose type definitions.
-2. It then uses `export * from './mtl-parser'` to expose the MTL parser implementation.
-3. This pattern continues for `./obj-parser`, `./fbx`, `./collada`, and `./xml`, making all their contents available at the root of the `parsers` namespace.
+Definitions only: no runtime flow. This file acts as a barrel export, re-exporting all symbols from `./interfaces`, `./mtl-parser`, `./obj-parser`, `./fbx`, `./collada`, and `./xml`.
 
 ## Changing it
 ### Adding a new parser format
-1. Create the new parser implementation file (e.g., `new-format-parser.ts`) in the `parsers` directory.
-2. Add `export * from './new-format-parser'` to `src/parsers/index.ts`.
+1. Create the new parser module (e.g., `new-format-parser.ts`).
+2. Add `export * from './new-format-parser'` to `parsers/index.ts`.
+3. Update any relevant configuration or registration points elsewhere in the engine if necessary.
 
 ## Contracts & pitfalls
-- This file relies on all imported modules existing and exporting valid symbols; failure in any sub-module will affect the aggregate export.
+- Consumers must import from this index file to access the full suite of parsers.
+- The exported symbols are directly tied to the specific parser modules they originate from.
 
 ## Configuration
 No configuration.

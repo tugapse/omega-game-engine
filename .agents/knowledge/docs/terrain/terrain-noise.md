@@ -1,63 +1,63 @@
 # Terrain Noise Generation (`src/terrain/terrain-noise.ts`)
 
-This file provides functions and classes for generating procedural terrain relief using seeded 2D gradient noise and fractal summation, allowing for heightmaps and biome weight calculations.
+This file provides deterministic functions for generating 2D gradient noise and fractal sums of that noise, which are used to create terrain relief and heightmaps.
 
 ## Look here to
-- How to generate a terrain height function based on noise parameters (e.g., `scale`, `octaves`).
-- Where to apply warping or island effects to the generated relief.
-- How to generate the final height values for every chunk in a `TerrainGrid`.
-- What parameters control the visual characteristics of the relief, such as `ridges` or `sharpness`.
+- How to generate terrain height using fractal noise summation (`relief`).
+- How to apply warping or island effects to the terrain relief (`reliefField`).
+- Where to find the default parameters for standard terrain relief (`DEFAULT_RELIEF`).
+- How to generate a height function that can be written into a `TerrainGrid` (`generateFrom`).
+- How to generate the full relief field (height and biomes) for a grid (`generateRelief`).
 
 ## Not here
-- The definition of a `TerrainGrid` structure: see [terrain/terrain-data.md](/src/terrain/terrain-data.md).
-- The specific logic for biome calculation: see [terrain/terrain-biomes.md](/src/terrain/terrain-biomes.md).
-- The structure of a heightmap image: see [terrain/terrain-heightmap.md](/src/terrain/terrain-heightmap.md).
+- The definition of `TerrainGrid` structure: see [terrain/terrain-data.md](/src/terrain/terrain-data.md).
+- The specific biome calculation logic: see [terrain/terrain-biomes.md](/src/terrain/terrain-biomes.md).
+- The structure of heightmap data: see [terrain/terrain-heightmap.md](/src/terrain/terrain-heightmap.md).
 
 ## How it works
-### Generating Noise
-1. `seededRandom(seed)` initializes a deterministic random number generator based on an input `seed`.
-2. `Noise2D` constructor uses `seededRandom` to initialize permutation tables (`perm`, `gx`, `gz`) for Perlin-style gradient noise.
-3. `Noise2D.get(x, z, period)` calculates the noise value at coordinates $(x, z)$, applying wrapping based on `period`.
+### Generating Base Noise
+1. `seededRandom(seed)` creates a deterministic pseudo-random number generator based on the input `seed`.
+2. `Noise2D` constructor initializes permutation arrays (`perm`, `gx`, `gz`) using the seeded random generator to ensure deterministic noise patterns.
+3. `Noise2D.get(x, z, period)` calculates the noise value at coordinates $(x, z)$ using Perlin-style gradient interpolation, respecting the specified `period` for tiling.
 
-### Calculating Relief Height
-1. `relief(noise, x, z, o)` iterates `o.octaves` times, summing contributions from noise samples at increasing frequencies (`freq *= 2`) and decreasing amplitudes (`amp *= o.persistence`).
-2. The raw sum is normalized and transformed using `o.sharpness` to produce a value $t \in [0, 1]$.
-3. The final height is calculated as $o.base + (t - 0.5) \times o.amplitude$.
+### Calculating Single Relief Value
+1. `relief(noise, x, z, o)` iterates `o.octaves` times to sum fractal noise.
+2. In each iteration, the noise value `n` is calculated using `noise.get()`.
+3. The contribution to the sum is modified by `o.ridges` to control the shape (rolling hills vs. sharp ridges).
+4. The final height is normalized, adjusted by `o.sharpness`, and offset by `o.base` and `o.amplitude`.
 
-### Generating Field Functions
-1. `reliefField(options, area, image, overrides)` sets up the terrain generation context, initializing noise generators and determining the area bounds.
-2. It calculates the `height` function:
-    a. It first calls `warped(x, z, p)` to potentially offset $(x, z)$ using fractal noise if `s.warp > 0`.
-    b. It samples the height: either from an input `image` (if provided) or by calling `relief(noise, p[0], p[1], s)`.
-    c. If biomes are present, the height is augmented by `biomes.add(p[0], p[1])`.
-    d. If `s.island > 0`, a falloff factor is applied based on distance from the area center $(cx, cz)$.
-3. It calculates the `weights` function if biomes are present, calling `biomes.weights(q[0], q[1], x, z, out)`.
-4. The resulting `ReliefFunctions` object containing `height` and `biomes` is returned.
+### Generating Full Relief Field
+1. `reliefField(options, area, image, overrides)` initializes parameters, creating `Noise2D` instances for base noise, warp X, and warp Z using derived seeds.
+2. It determines the sampling method: either using the provided `image` (sampling from `Heightmap`) or calculating noise via `relief(noise, ...)` if `image` is null.
+3. If warping is active (`reach > 0`), the input coordinates $(x, z)$ are transformed using `fractal` noise functions to produce warped coordinates $(p[0], p[1])$.
+4. The height $h$ is calculated by sampling the height function at the warped coordinates, potentially adding a biome height offset if `biomes` are present.
+5. If `island > 0`, an edge falloff is applied to $h$ based on distance from the area center $(cx, cz)$.
+6. The function returns an object containing the `height` function and the `biomes` weight function.
 
-### Generating Grid Data
-1. `heightField(options, area, image, overrides)` is a wrapper that calls `reliefField` and returns only the `height` function.
-2. `generateFrom(grid, height)` iterates over every chunk in the `TerrainGrid`, calculates the height using the provided `height` function at each grid point, and updates `c.heights` and increments `c.heightVersion`.
-3. `generateRelief(grid, options)` calls `generateFrom` using the `heightField` derived from the provided `ReliefFieldOptions`, using the `gridArea(grid)` to define the area.
+### Writing Relief to Grid
+1. `generateRelief(grid, options)` calls `heightField` to get the height function, using `gridArea(grid)` to define the bounds.
+2. It then calls `generateFrom(grid, height)` which iterates over every chunk in the `TerrainGrid`.
+3. For each chunk, it calculates the height at its origin points using the provided height function and populates `c.heights`.
 
 ## Changing it
-### Adjusting Noise Parameters
-1. Modify the `ReliefOptions` object passed to `relief` or `reliefField` to change `scale`, `octaves`, `persistence`, or `amplitude`.
-2. If changing `scale`, ensure the `area` passed to `reliefField` is consistent with the new scale if using an image source.
+### Adjusting Noise Characteristics
+1. Modify the `ReliefOptions` interface or `DEFAULT_RELIEF` constant to change `scale`, `octaves`, `persistence`, `amplitude`, or `ridges`.
+2. If changing `DEFAULT_RELIEF`, ensure that any downstream systems relying on the default values are updated or that the change is documented.
 
-### Implementing Warping or Island Effects
-1. To enable warping, set `warp` in `ReliefFieldOptions` to a non-zero value and provide a `seed` for the warp noise generators (`warpX`, `warpZ`).
-2. To enable island effects, set `island` in `ReliefFieldOptions` to a non-zero value.
-3. If using an image source, ensure the `area` parameter in `reliefField` correctly bounds the image coordinates.
+### Enabling Warping or Island Effects
+1. Pass a `ReliefFieldOptions` object to `reliefField` and set `warp` or `island` to a non-zero value.
+2. If enabling warping, ensure the `Noise2D` instances for `warpX` and `warpZ` are initialized with appropriate seeds relative to the main noise seed, as done in `reliefField`.
 
-### Generating Terrain from a Custom Height Function
-1. Define a function matching the signature `(x: number, z: number) => number`.
-2. Pass this function to `generateFrom(grid, customHeightFunction)` to populate the `TerrainGrid`.
+### Using a Pre-generated Heightmap Instead of Noise
+1. When calling `reliefField`, provide a `Heightmap` object in the `image` parameter instead of relying on noise calculation.
+2. The `sample` function within `reliefField` handles reading the height from the `image.data` array based on normalized coordinates within the specified `area`.
 
 ## Contracts & pitfalls
-- The `Noise2D` class relies on the input `seed` to deterministically generate its permutation tables; changing the seed changes the entire terrain structure.
-- When using `reliefField`, if `image` is provided, the height calculation uses bilinear interpolation based on `image.data` and the `area` bounds.
-- The `island` effect calculation depends on the distance from the area center $(cx, cz)$ and the noise value at $(x \times 0.012 + 40, z \times 0.012 - 40)$.
-- `generateFrom` increments `c.heightVersion` for every chunk processed, which is relied upon by other systems for caching/invalidation.
+- The `Noise2D` implementation relies on the `seededRandom` function producing a uniform distribution for proper noise generation.
+- The `relief` function assumes that the input `o` satisfies `Required<ReliefOptions>` to prevent runtime errors during fractal summation.
+- When using `reliefField`, if `biomes` are provided, the height calculation $h$ is modified by `biomes.add(p[0], p[1])`, which must be accounted for if the terrain height is expected to be purely noise-derived.
+- The island effect calculation uses `smoothstep` which is sensitive to the range of the distance calculation relative to the area size.
+- `generateFrom` assumes that the `TerrainGrid` structure is correctly initialized to accommodate the resolution $n$.
 
 ## Configuration
 No configuration.

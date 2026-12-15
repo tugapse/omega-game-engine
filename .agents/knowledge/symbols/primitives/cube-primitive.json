@@ -2,12 +2,12 @@
   "source_path": "/primitives/cube-primitive.ts",
   "symbols": [
     {
-      "id": "/primitives/cube-primitive.ts#CubePrimitive",
+      "id": "src/primitives/cube-primitive.ts#CubePrimitive",
       "label": "Class",
       "name": "CubePrimitive",
       "parent": "",
       "signature": "export class CubePrimitive extends MeshData {",
-      "description": "Service that represents a procedurally generated cube geometry with defined vertices, normals, and UV coordinates. It constructs the geometry by adding six faces, each defined by four vertices, normals, and UV coordinates.",
+      "description": "Service that procedurally generates the geometry for a standard cube. It extends MeshData and calculates the vertices, normals, UVs, and indices based on a specified size.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/primitives/cube-primitive.ts#CubePrimitive.instanciate",
+      "id": "src/primitives/cube-primitive.ts#CubePrimitive.instanciate",
       "label": "Method",
       "name": "CubePrimitive.instanciate",
       "parent": "CubePrimitive",
       "signature": "public static override instanciate(vertices?: vec3[], normals?: vec3[], uvs?: vec2[], indices?: number[]): CubePrimitive",
-      "description": "Returns a new CubePrimitive instance, ignoring any provided initial geometry data. This static method serves as a standardized way to create a default cube.",
+      "description": "Creates a new instance of CubePrimitive, defaulting to the standard constructor behavior.",
       "params": {
         "vertices": "Optional initial vertices",
         "normals": "Optional initial normals",
@@ -35,12 +35,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/primitives/cube-primitive.ts#CubePrimitive.constructor",
+      "id": "src/primitives/cube-primitive.ts#CubePrimitive.constructor",
       "label": "Constructor",
       "name": "CubePrimitive.constructor",
       "parent": "CubePrimitive",
       "signature": "constructor(size: number = 2.0)",
-      "description": "Creates a new instance of CubePrimitive, generating the geometry based on the provided size. It calculates the geometry by calling addFace six times for each face of the cube and finally initializes the parent MeshData.",
+      "description": "Creates an instance of CubePrimitive, calculating the cube's geometry based on the provided size. It calls the private helper function addFace six times to build the faces before initializing the parent MeshData.",
       "params": {
         "size": "The size of the cube, defaulting to 2.0"
       },
@@ -53,12 +53,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/primitives/cube-primitive.ts#addFace",
+      "id": "src/primitives/cube-primitive.ts#addFace",
       "label": "Method",
       "name": "CubePrimitive.addFace",
       "parent": "CubePrimitive",
       "signature": "const addFace = (v0: vec3, v1: vec3, v2: vec3, v3: vec3, normal: vec3, uv0: vec2, uv1: vec2, uv2: vec2, uv3: vec2, baseIndex: number): void",
-      "description": "Appends the geometry data for a single face (two triangles) to the cube's internal arrays. It pushes four vertices, four normals, and four UV coordinates, and populates the indices array using the provided base index.",
+      "description": "Appends the geometry data for a single face (two triangles) to the internal arrays. It pushes four vertices, four normals, four UVs, and six indices (two triangles) into the respective arrays.",
       "params": {
         "v0": "The first vertex of the face",
         "v1": "The second vertex of the face",
@@ -73,7 +73,7 @@
       },
       "returns": "void",
       "raises": [],
-      "side_effects": "mutates internal arrays (vertices, normals, uvs, indices)",
+      "side_effects": "mutates the internal vertices, normals, uvs, and indices arrays",
       "calls": [],
       "docstring_drift": ""
     }

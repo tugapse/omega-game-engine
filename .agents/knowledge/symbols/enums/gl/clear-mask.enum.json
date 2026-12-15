@@ -2,30 +2,26 @@
   "source_path": "/enums/gl/clear-mask.enum.ts",
   "symbols": [
     {
-      "id": "enums/gl/clear-mask.enum.ts#ClearMask",
+      "id": "/enums/gl/clear-mask.enum.ts#ClearMask",
       "label": "Enum",
       "name": "ClearMask",
       "parent": "",
-      "signature": "export enum ClearMask { ... }",
-      "description": "Provides bitwise combinations of flags used to specify which buffers (color, depth, stencil) should be cleared during a WebGL rendering operation. It maps named constants to specific bitwise flags derived from WebGL2RenderingContext.",
+      "signature": "export enum ClearMask {",
+      "description": "Defines bitmasks used to specify which buffers (color, depth, stencil) should be cleared during a rendering operation in WebGL.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "WebGL2RenderingContext.COLOR_BUFFER_BIT",
-        "WebGL2RenderingContext.DEPTH_BUFFER_BIT",
-        "WebGL2RenderingContext.STENCIL_BUFFER_BIT"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "enums/gl/clear-mask.enum.ts#ClearMask.Color",
+      "id": "/enums/gl/clear-mask.enum.ts#ClearMask.Color",
       "label": "Constant",
       "name": "ClearMask.Color",
       "parent": "ClearMask",
       "signature": "Color = WebGL2RenderingContext.COLOR_BUFFER_BIT",
-      "description": "Specifies the bitmask required to clear the color buffer, which corresponds to the pixels visible on the screen.",
+      "description": "Specifies the bitmask required to clear the color buffer, which corresponds to the pixels displayed on screen.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -36,12 +32,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/gl/clear-mask.enum.ts#ClearMask.Depth",
+      "id": "/enums/gl/clear-mask.enum.ts#ClearMask.Depth",
       "label": "Constant",
       "name": "ClearMask.Depth",
       "parent": "ClearMask",
       "signature": "Depth = WebGL2RenderingContext.DEPTH_BUFFER_BIT",
-      "description": "Specifies the bitmask required to clear the depth buffer, which is essential for maintaining correct 3D rendering.",
+      "description": "Specifies the bitmask required to clear the depth buffer, which is necessary for correct 3D rendering.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -52,7 +48,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/gl/clear-mask.enum.ts#ClearMask.Stencil",
+      "id": "/enums/gl/clear-mask.enum.ts#ClearMask.Stencil",
       "label": "Constant",
       "name": "ClearMask.Stencil",
       "parent": "ClearMask",
@@ -68,12 +64,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/gl/clear-mask.enum.ts#ClearMask.ColorAndDepth",
+      "id": "/enums/gl/clear-mask.enum.ts#ClearMask.ColorAndDepth",
       "label": "Constant",
       "name": "ClearMask.ColorAndDepth",
       "parent": "ClearMask",
       "signature": "ColorAndDepth = WebGL2RenderingContext.COLOR_BUFFER_BIT | WebGL2RenderingContext.DEPTH_BUFFER_BIT",
-      "description": "Specifies the combined bitmask necessary to clear both the color and depth buffers, which is a common requirement for 3D scenes.",
+      "description": "Specifies the combined bitmask required to clear both the color and depth buffers, commonly used for 3D scenes.",
       "params": {},
       "returns": "",
       "raises": [],

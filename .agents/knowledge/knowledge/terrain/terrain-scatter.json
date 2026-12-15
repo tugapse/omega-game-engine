@@ -1,23 +1,23 @@
 {
   "component": {
-    "name": "terrain-scatter",
+    "name": "terrain-scatter.ts",
     "source_path": "/terrain/terrain-scatter.ts",
     "doc_path": "/terrain/terrain-scatter.json",
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component is responsible for the procedural placement of plant instances within a defined terrain chunk. It iterates over a jittered grid, evaluating each point against terrain suitability criteria such as layer coverage, height, and slope. The placement decision is heavily influenced by configuration options like density, noise patterns (woods), and whether existing painted trees should influence selection. It outputs an array of ScatterItem objects representing the placed flora."
+    "semantic_summary": "This module is responsible for procedurally scattering plant instances across a terrain chunk based on various environmental criteria. It calculates a 'fit score' for each species at candidate grid points, considering terrain layer coverage, height, slope, and noise patterns. The scattering process is probabilistic, using seeded randomness to ensure deterministic placement based on chunk coordinates and seed, and it integrates configuration options like density and cell spacing."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-scatter.ts",
-      "target": "/terrain/terrain-data.ts",
-      "relation": "imports"
+      "target": "/terrain/terrain-data.md",
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-scatter.ts",
-      "target": "/terrain/terrain-noise.ts",
-      "relation": "imports"
+      "target": "/terrain/terrain-noise.md",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

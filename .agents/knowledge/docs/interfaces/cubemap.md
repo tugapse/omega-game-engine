@@ -1,22 +1,24 @@
 # ICubemapSides (`src/interfaces/cubemap.ts`)
 
-This interface defines the structure for representing the six directional sides of a cubemap, using string identifiers for each face.
+This interface defines the required structure for specifying texture paths for the six directional sides of a cubemap.
 
 ## Look here to
-- What structure must the six sides of a cubemap adhere to?
-- How should I define the string identifiers for the right, left, up, bottom, front, and back faces?
+- What structure must be used when passing cubemap texture paths?
+- How do I ensure all six sides (right, left, up, bottom, front, back) are present?
+- Where is the contract for cubemap texture path definitions located?
 
 ## Not here
-(No relevant sections found.)
+No relevant external dependencies or flows are defined in this file.
 
 ## How it works
-Definitions only: no runtime flow. This file defines the structure `ICubemapSides` which mandates six string properties: `right`, `left`, `up`, `bottom`, `front`, and `back`.
+Definitions only: no runtime flow. This file defines the `ICubemapSides` interface, which mandates six string properties corresponding to the six faces of a cubemap.
 
 ## Changing it
 No extension points: change the code directly.
 
 ## Contracts & pitfalls
-- The structure requires exactly six string properties corresponding to the six faces of a cubemap.
+- Must always contain six string properties: `right`, `left`, `up`, `bottom`, `front`, and `back`.
+- Any consumer of this interface must provide valid string paths for all six sides.
 
 ## Configuration
 No configuration.

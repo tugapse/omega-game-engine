@@ -1,51 +1,42 @@
-# Mouse (`core/input.ts`)
+# Input State Management (`src/core/input.ts`)
 
-This file provides static classes (`Mouse`, `Keybord`, `GamepadManager`) for tracking and querying real-time input states from the mouse, keyboard, and gamepads.
+This file provides static interfaces for querying the current state of mouse, keyboard, and gamepad inputs within the application.
 
 ## Look here to
-- read the current position and movement delta of the mouse cursor
-- check if a specific mouse button (0, 1, or 2) is currently held down
-- determine if a key was pressed or released in the last frame
-- update the list of connected gamepads
-- reset movement and key state between frames using `cleanLastFrame`
+- How do I check if the left mouse button is currently held down?
+- Where is the current mouse cursor position stored for rendering?
+- What function must I call at the start of every frame to reset input deltas?
+- How do I retrieve the list of connected gamepads?
+- How do I check if a specific key was pressed exactly in the last frame?
 
 ## Not here
-- logic for processing or reacting to input events (this file only stores the state)
-- definitions for the `Gamepad` type (it is assumed to be available globally)
+- Gamepad structure details: The `Gamepad` type is assumed to be available in the environment.
+- Specific button mappings: Button codes (0, 1, 2) are used internally for mouse buttons.
 
 ## How it works
-### Mouse State Retrieval
-1. Call `Mouse.getMousePosition()` to retrieve a copy of the current cursor coordinates.
-2. Call `Mouse.getMouseMovement()` to retrieve a copy of the movement delta since the last frame.
-3. Call `Mouse.isMouseButtonDown(button)` to check the current held state of a button.
-4. Call `Mouse.getMouseWheelDelta()` to retrieve the scroll deltas.
+### Frame Initialization Flow
+1. Call `cleanLastFrame()` to reset `Mouse.mouseMovement`, `Mouse.wheelX`, `Mouse.wheelY`, and clear `Keybord.keyUp` and `Keybord.keyPress`.
+2. Input state is updated externally (not shown here) to populate `Mouse.mousePosition`, `Mouse.mouseButtonDown`, `Keybord.keyDown`, etc.
+3. During processing, read state via static getters like `Mouse.getMousePosition()` or `Keybord.isKeyDown('w')`.
 
-### Keyboard State Retrieval
-1. Call `Keybord.isKeyDown(key)` to check if a key is currently held down (case-insensitive).
-2. Call `Keybord.isKeyPressed(key)` to check if a key was pressed in the current frame (case-insensitive).
-3. Call `Keybord.isKeyReleased(key)` to check if a key was released in the current frame (case-insensitive).
-
-### Gamepad State Update
-1. Call `GamepadManager.update()` to refresh the internal list of connected gamepads by calling `navigator.getGamepads()`.
+### Gamepad State Update Flow
+1. Call `GamepadManager.update()` to query `navigator.getGamepads()` and refresh the internal `_gamepads` array.
 2. Access the current list via `GamepadManager.gamepads`.
 
-### Frame Cleanup
-1. Call `cleanLastFrame()` to reset `Mouse.mouseMovement`, `Mouse.wheelX`, `Mouse.wheelY`, and clear `Keybord.keyUp` and `Keybord.keyPress` maps, preparing for the next frame.
-
 ## Changing it
-### Modifying Mouse Position Tracking
-1. Update the logic that calls methods to set `Mouse.mousePosition` or `Mouse.mouseMovement` to reflect new coordinate sources.
-2. Ensure that any code reading mouse state calls `Mouse.getMousePosition()` or `Mouse.getMouseMovement()` to receive a copy and prevent external mutation.
+### Modifying Mouse Position Retrieval
+1. If the returned position needs modification, update the implementation of `Mouse.getMousePosition()` to return a modified copy.
+2. Ensure any external code relying on the returned copy respects the immutability contract.
 
-### Changing Keyboard State Tracking
-1. Modify the input listener logic (outside this file) that populates `Keybord.keyDown`, `Keybord.keyUp`, or `Keybord.keyPress`.
-2. Ensure that any consumer of keyboard state uses the case-insensitive checking methods (`isKeyDown`, etc.).
+### Changing Keyboard State Logic
+1. To change how key state is tracked, modify the initialization or update logic that populates `Keybord.keyDown`, `Keybord.keyUp`, or `Keybord.keyPress`.
+2. Update any calling code that relies on the case-insensitive lookup in `Keybord.isKeyDown(key)`.
 
 ## Contracts & pitfalls
-- State is mutable: All static properties (`mouseButtonDown`, `mousePosition`, etc.) are global state shared across the application.
-- Copying is enforced: `getMousePosition()` and `getMouseMovement()` return copies to prevent external code from modifying the internal state directly.
-- Frame dependency: `Keybord.isKeyPressed` and `Keybord.isKeyReleased` rely on the state being correctly populated and `cleanLastFrame()` being called at the end of the frame loop.
-- `GamepadManager.update()` must be called periodically to ensure `GamepadManager.gamepads` reflects current hardware state.
+- `cleanLastFrame()` must be called exactly once per frame loop to ensure delta values are correct.
+- `Mouse.getMousePosition()` returns a copy; external modification of the returned object will not affect the internal state.
+- `Keybord.isKeyDown(key)` performs a case-insensitive check against the stored keys.
+- `GamepadManager.update()` must be called before reading `GamepadManager.gamepads` to ensure data freshness.
 
 ## Configuration
 No configuration.

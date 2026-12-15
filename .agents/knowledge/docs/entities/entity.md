@@ -1,55 +1,63 @@
 # SceneEntity (`src/entities/entity.ts`)
 
-This file defines `SceneEntity`, the base class for all entities in the engine, managing its transform, behaviors, and serialization state.
+This file defines `SceneEntity`, the base class for all entities in the engine, managing its transform, collection of behaviors, and state for serialization.
 
 ## Look here to
-- How to create a new `SceneEntity` instance with a specific transform?
-- Where is the logic for updating an entity and its attached behaviors?
-- How should I modify the entity's state when deserializing from a JSON object?
-- What properties control whether an entity is rendered or updated in the editor?
-- How do I clone an existing `SceneEntity` instance?
+- How to create a new `SceneEntity` instance with a specific name or transform.
+- Where to find the entity's unique type name or static class identifier.
+- How to add or remove `EntityBehaviour` components from an entity.
+- What properties control if an entity is active, visible, or transient.
+- How to serialize or deserialize the entity's state to/from a JSON structure.
+- How to perform a deep copy of an existing entity instance.
 
 ## Not here
-- The definition of individual entity behaviors: handled by [behaviours/entity-behaviour.md](/behaviours/entity-behaviour.md).
-- The structure of the entity's transform: defined in [core/transform.ts](/core/transform.md).
-- The definition of entity types: found in [enums/entity-type.enum.ts](/enums/entity-type.enum.md).
-- The structure of the data used for serialization: defined in [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.ts).
+- The definition of `EntityBehaviour` logic: see [behaviours/entity-behaviour.md](/behaviours/entity-behaviour.md).
+- The structure of the `Transform` component: see [core/transform.md](/core/transform.md).
+- The definition of `JsonSerializable` contract: see [core/json-serializable.md](/core/json-serializable.md).
+- The structure of the serialized data format: see [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.ts).
 
 ## How it works
-### Instantiating a new entity
+### Instantiating a SceneEntity
 1. Call `SceneEntity.instanciate(name, transform)` to create a new instance.
 2. If no valid `transform` is provided, a new `Transform` is created.
-3. The constructor sets the entity's name and links its transform back to `this` as its parent.
+3. The constructor sets the entity's name and links its `transform` to `this` as its parent.
 
-### Updating the entity state
-1. Call `entity.update(ellapsed)` to begin the update cycle.
-2. If `this.active` is false, the function returns immediately.
-3. `this.transform.updateMatrices()` is called to update world matrices.
-4. The function iterates over `this.behaviours`, filtering for those where `b.active` is true, and calls `behaviour.update(ellapsed)` on each.
+### Updating the Entity
+1. Call `entity.update(ellapsed)` to start the update cycle.
+2. If `this.active` is false, the update exits immediately.
+3. `this.transform.updateMatrices()` is called to update spatial data.
+4. The code iterates over `this.behaviours` and calls `behaviour.update(ellapsed)` only for behaviors where `b.active` is true.
 
-### Drawing the entity
-1. Call `entity.draw()` to render the entity.
-2. If `this.active` is false, the function returns immediately.
-3. The function iterates over `this.behaviours`, filtering for those where `b.active` is true, and calls `behaviour.draw()` on each.
+### Drawing the Entity
+1. Call `entity.draw()` to initiate rendering.
+2. If `this.active` is false, the draw exits immediately.
+3. The code iterates over `this.behaviours` and calls `behaviour.draw()` only for behaviors where `b.active` is true.
 
-### Serialization/Deserialization
-1. To serialize, call `entity.toJsonObject()`, which first calls `this.serializeAutomatically()`. It then selectively includes `prefabIds` and `prefabOverrides` only if `prefabUri` is set and `prefabIds` is non-empty.
-2. To deserialize, call `entity.fromJson(jsonObject)`, which calls `super.fromJson(jsonObject)` and then uses `deserializeAutomatically(rest)` on the remaining properties.
+### Serialization Flow
+1. Call `entity.toJsonObject()` to serialize.
+2. The entity calls `this.serializeAutomatically()` to get base data.
+3. `prefabIds` and `prefabOverrides` are conditionally added to the result if `this.prefabUri` is set and `this.prefabIds` is populated.
+4. The entity iterates over `this.behaviours` and calls `b.toJsonObject()` for each.
+5. Call `entity.fromJson(jsonObject)` to deserialize.
+6. The entity calls `this.deserializeAutomatically(rest)` for base data.
+7. `prefabIds` and `prefabOverrides` are manually reconstructed from the input JSON object.
 
 ## Changing it
-### Modifying entity lifecycle flags
-1. Change the default value of `active` or `show` on `SceneEntity`.
-2. If changing defaults affects serialization, ensure `toJsonObject` and `fromJson` handle the new default state correctly.
+### Modifying Entity Lifecycle Hooks
+1. To change what happens when an entity is initialized, modify the `initialize()` method.
+2. To change the logic when an entity is destroyed, modify the `destroy()` method, ensuring all attached behaviors are cleaned up.
+3. To change the update logic, modify the `update(ellapsed)` method, paying attention to the `!this.active` guard clause.
 
-### Adding a new entity property
-1. Add the new property to `SceneEntity`.
-2. If the property needs to be serialized, implement logic in `toJsonObject` and `fromJson` to handle its inclusion/parsing.
+### Altering Prefab Linking Behavior
+1. To change how `prefabIds` or `prefabOverrides` are handled during serialization, modify `toJsonObject()`.
+2. To change how these properties are restored from saved data, modify `fromJson(jsonObject)`.
+3. Ensure that if `prefabUri` is present, the logic correctly maps IDs and overrides.
 
 ## Contracts & pitfalls
-- The `transform` property must always be initialized and its `parentEntity` set correctly during construction.
-- `behaviours` are initialized via `addBehaviour`, which automatically calls `behaviour.initialize()`.
-- `toJsonObject` explicitly deletes `prefabIds` and `prefabOverrides` from the base serialization result before conditionally re-adding them, which must be respected during deserialization.
-- `destroy()` must be called to ensure all attached behaviors run their cleanup logic via `behaviour.destroy()`.
+- `this.transform.parentEntity` must be set correctly in the constructor to maintain the scene hierarchy.
+- `behaviours` must be initialized via `addBehaviour` to ensure `behaviour.initialize()` is called and `behaviour.parent` is set.
+- `fromJson` expects `prefabOverrides` to be a string that can be parsed if it exists in the input JSON structure.
+- `behaviours` are iterated over in `update` and `draw` only if `b.active` is true; inactive behaviors are skipped.
 
 ## Configuration
 No configuration.

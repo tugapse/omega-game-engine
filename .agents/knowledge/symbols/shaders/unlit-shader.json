@@ -7,7 +7,7 @@
       "name": "UnlitShader",
       "parent": "",
       "signature": "export class UnlitShader extends Shader {",
-      "description": "Service that handles rendering objects using an unlit material by managing specific uniforms like color, UV scaling, and the main texture. It extends the base Shader class to provide unlit material specific behavior.",
+      "description": "Service that handles rendering materials without lighting calculations. It manages uniforms for color, UV transformations, and the main texture by extending the base Shader class.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -38,7 +38,7 @@
       "name": "UnlitShader",
       "parent": "UnlitShader",
       "signature": "constructor(override gl: WebGL2RenderingContext, override material: UnlitMaterial)",
-      "description": "Creates an instance of UnlitShader, initializing the base shader with specific vertex and fragment sources for unlit rendering.",
+      "description": "Creates an instance of UnlitShader, initializing it by calling the parent Shader constructor with specific default fragment and vertex shader sources.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "material": "The unlit material."
@@ -57,13 +57,12 @@
       "name": "UnlitShader.loadDataIntoShader",
       "parent": "UnlitShader",
       "signature": "public override loadDataIntoShader(): void",
-      "description": "Loads the unlit material's properties into the shader's uniforms, including color, UV scale/offset, and the main texture. It handles asynchronous texture loading by drawing a white texture fallback if the main texture is not yet loaded.",
+      "description": "Loads the unlit material's properties into the shader uniforms. It sets the color, UV scale, and offset. If the main texture is not loaded, it initiates asynchronous loading; otherwise, it binds the loaded texture or a white fallback texture.",
       "params": {},
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal 'loading' state flag; performs WebGL state changes (binding textures, setting uniforms).",
+      "side_effects": "Mutates the internal 'loading' state; performs WebGL calls to bind textures and set uniforms.",
       "calls": [
-        "Shader.loadDataIntoShader",
         "this.setVec4",
         "this.setVec2",
         "this.setTexture",
@@ -73,11 +72,11 @@
     },
     {
       "id": "src/shaders/unlit-shader.ts#UnlitShader.loading",
-      "label": "Property",
-      "name": "UnlitShader.loading",
+      "label": "Variable",
+      "name": "loading",
       "parent": "UnlitShader",
       "signature": "private loading = false;",
-      "description": "Tracks whether the main texture loading process has been initiated for the current frame/cycle to prevent concurrent loading attempts.",
+      "description": "Tracks whether the asynchronous loading of the main texture has been initiated for the current shader instance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -91,11 +90,27 @@
       "name": "UnlitShader.release",
       "parent": "UnlitShader",
       "signature": "override release(): void",
-      "description": "Releases resources associated with the shader by explicitly unbinding the main texture from the material if one exists.",
+      "description": "Releases resources associated with the shader by explicitly unbinding the main texture if one exists on the associated material.",
       "params": {},
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Calls material.mainTex.unBind() if mainTex exists.",
+      "side_effects": "Calls unBind() on the material's main texture.",
+      "calls": [
+        "this.material.mainTex.unBind"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/unlit-shader.ts#whites",
+      "label": "Variable",
+      "name": "whites",
+      "parent": "",
+      "signature": "const whites = new WeakMap<WebGL2RenderingContext, WebGLTexture>();",
+      "description": "Stores a mapping of WebGL2RenderingContext instances to their corresponding shared white texture, ensuring only one white texture is created per context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -105,14 +120,19 @@
       "name": "whiteTexture",
       "parent": "",
       "signature": "function whiteTexture(gl: WebGL2RenderingContext): WebGLTexture",
-      "description": "Creates and returns a shared 1x1 white texture for a given WebGL2 context. It uses a WeakMap keyed by the context to ensure only one instance of the white texture is created per context.",
+      "description": "Retrieves or creates a single, shared 1x1 white texture for a given WebGL2 context. If the texture does not exist for the context, it creates it, binds it, and sets its parameters before storing it in the shared map.",
       "params": {
-        "gl": "The WebGL2 rendering context."
+        "gl": "The WebGL2 rendering context used to create and manage the texture."
       },
-      "returns": "A WebGLTexture object.",
+      "returns": "The shared WebGLTexture object.",
       "raises": [],
-      "side_effects": "Creates and stores a WebGLTexture in the global 'whites' WeakMap.",
-      "calls": [],
+      "side_effects": "Creates and stores a WebGLTexture in the global 'whites' WeakMap, performing WebGL texture creation and configuration.",
+      "calls": [
+        "gl.createTexture",
+        "gl.bindTexture",
+        "gl.texImage2D",
+        "gl.texParameteri"
+      ],
       "docstring_drift": ""
     }
   ]

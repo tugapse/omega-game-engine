@@ -1,0 +1,158 @@
+{
+  "source_path": "/core/packed-mesh.ts",
+  "symbols": [
+    {
+      "id": "src/core/packed-mesh.ts#VertexLayout",
+      "label": "Interface",
+      "name": "VertexLayout",
+      "parent": "",
+      "signature": "export interface VertexLayout { floats: number; position: number; normal: number; uv: number; extra: number; }",
+      "description": "Defines the structure of an interleaved vertex, specifying the offset and count of various attributes within the vertex data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/packed-mesh.ts#PROP_VERTEX_LAYOUT",
+      "label": "Constant",
+      "name": "PROP_VERTEX_LAYOUT",
+      "parent": "",
+      "signature": "export const PROP_VERTEX_LAYOUT: VertexLayout = { floats: 12, position: 0, normal: 3, uv: 6, extra: 8 };",
+      "description": "Provides the default vertex format layout specifically for baked props, detailing where position, normal, UV, and extra attributes are located in the interleaved data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/packed-mesh.ts#PackedMeshData",
+      "label": "Class",
+      "name": "PackedMeshData",
+      "parent": "MeshData",
+      "signature": "export class PackedMeshData extends MeshData { ... }",
+      "description": "Represents a mesh where vertex data is stored in interleaved Float32Arrays, optimized for direct GPU buffer upload across multiple renderers. It assumes the input data is complete, overriding calculation methods to do nothing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/packed-mesh.ts#PackedMeshData.constructor",
+      "label": "Constructor",
+      "name": "PackedMeshData.constructor",
+      "parent": "PackedMeshData",
+      "signature": "constructor(readonly packedVertices: Float32Array, readonly packedIndices: Uint16Array | Uint32Array, readonly layout: VertexLayout = PROP_VERTEX_LAYOUT)",
+      "description": "Constructs a PackedMeshData instance by accepting interleaved vertex data, index data, and an optional vertex layout. It initializes the mesh to share buffers and calculates its bounding sphere.",
+      "params": {
+        "packedVertices": "The interleaved vertices data as a Float32Array",
+        "packedIndices": "The triangle indices as Uint16Array or Uint32Array",
+        "layout": "The vertex attribute layout, defaulting to PROP_VERTEX_LAYOUT"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calculates the localSphere",
+      "calls": [
+        "packedSphere"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/packed-mesh.ts#PackedMeshData.fromInterleaved",
+      "label": "Method",
+      "name": "PackedMeshData.fromInterleaved",
+      "parent": "PackedMeshData",
+      "signature": "static fromInterleaved(vertices: Float32Array, indices: Uint16Array | Uint32Array, layout: VertexLayout = PROP_VERTEX_LAYOUT): PackedMeshData",
+      "description": "Creates and returns a new PackedMeshData instance from provided interleaved vertex and index arrays, using a specified vertex layout.",
+      "params": {
+        "vertices": "The interleaved vertices data",
+        "indices": "The triangle indices",
+        "layout": "The vertex layout, defaulting to PROP_VERTEX_LAYOUT"
+      },
+      "returns": "a new PackedMeshData instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/packed-mesh.ts#PackedMeshData.vertexCount",
+      "label": "Property",
+      "name": "PackedMeshData.vertexCount",
+      "parent": "PackedMeshData",
+      "signature": "get vertexCount(): number",
+      "description": "Returns the total number of vertices contained within the mesh data by dividing the total length of the packed vertices array by the number of floats per vertex defined in the layout.",
+      "params": {},
+      "returns": "the number of vertices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/packed-mesh.ts#PackedMeshData.indexCount",
+      "label": "Method",
+      "name": "PackedMeshData.indexCount",
+      "parent": "PackedMeshData",
+      "signature": "override get indexCount(): number",
+      "description": "Returns the total count of indices stored in the packed indices array.",
+      "params": {},
+      "returns": "the number of indices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/packed-mesh.ts#PackedMeshData.calculateNormals",
+      "label": "Method",
+      "name": "PackedMeshData.calculateNormals",
+      "parent": "PackedMeshData",
+      "signature": "override calculateNormals(): void",
+      "description": "Overrides the base method to do nothing, relying on the input data already containing complete normal information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/packed-mesh.ts#PackedMeshData.calculateTangentsAndBitangents",
+      "label": "Method",
+      "name": "PackedMeshData.calculateTangentsAndBitangents",
+      "parent": "PackedMeshData",
+      "signature": "override calculateTangentsAndBitangents(): void",
+      "description": "Overrides the base method to do nothing, relying on the input data already containing complete tangent and bitangent information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/packed-mesh.ts#packedSphere",
+      "label": "Function",
+      "name": "packedSphere",
+      "parent": "",
+      "signature": "export function packedSphere(vertices: Float32Array, layout: VertexLayout): Sphere",
+      "description": "Calculates the bounding sphere for a set of interleaved vertices by first finding the minimum and maximum extents (bounding box) and then determining the maximum squared distance from the resulting center to any vertex.",
+      "params": {
+        "vertices": "The interleaved vertices data",
+        "layout": "The vertex attribute layout defining data structure"
+      },
+      "returns": "a Sphere object containing the center and radius",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

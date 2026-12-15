@@ -2,12 +2,12 @@
   "source_path": "/terrain/terrain-cave-draft.ts",
   "symbols": [
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#CaveDraftNode",
-      "label": "Type",
+      "id": "/terrain/terrain-cave-draft.ts#CaveDraftNode",
+      "label": "Interface",
       "name": "CaveDraftNode",
       "parent": "",
       "signature": "export interface CaveDraftNode { x: number; z: number; depth: number; r: number; kind: CaveNodeKind; }",
-      "description": "Represents a node within a cave draft, storing its spatial coordinates (x, z), depth below ground, radius, and its type (kind). This structure is used for nodes before they are finalized into a permanent TerrainCave.",
+      "description": "Represents a single node within the cave draft structure. It stores the node's position in world coordinates (x, z), its depth below ground, its radius (r), and its type (kind).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#CaveDraftLink",
-      "label": "Type",
+      "id": "/terrain/terrain-cave-draft.ts#CaveDraftLink",
+      "label": "Interface",
       "name": "CaveDraftLink",
       "parent": "",
       "signature": "export interface CaveDraftLink { cave: TerrainCave; node: number; to: number; }",
-      "description": "Defines a link between a node in the current draft and a specific node within an already dug TerrainCave. This allows the draft to incorporate existing cave structures.",
+      "description": "Represents a connection between the current cave draft and an already existing cave. It specifies the target cave, the index of the node within that cave, and the index of the connecting node in the current draft.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#CaveDraft",
-      "label": "Type",
+      "id": "/terrain/terrain-cave-draft.ts#CaveDraft",
+      "label": "Interface",
       "name": "CaveDraft",
       "parent": "",
       "signature": "export interface CaveDraft { nodes: CaveDraftNode[]; edges: [number, number][]; rough: number; seed: number; selected: number; editing: TerrainCave | null; links: CaveDraftLink[]; }",
-      "description": "Represents the editable state of a cave being constructed. It contains arrays of nodes and edges, along with configuration parameters like roughness and seed, and tracks which node is currently selected for modification.",
+      "description": "Defines the complete structure of a cave draft, which is an editable, intermediate representation of a cave. It contains arrays for nodes and edges, generation parameters (roughness and seed), selection state, and links to existing caves.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#CAVE_KIND_DEFAULTS",
+      "id": "/terrain/terrain-cave-draft.ts#CAVE_KIND_DEFAULTS",
       "label": "Constant",
       "name": "CAVE_KIND_DEFAULTS",
       "parent": "",
-      "signature": "export const CAVE_KIND_DEFAULTS: Record<CaveNodeKind, { r: number; depth: number }> = { entrance: { r: 3, depth: 0 }, tunnel: { r: 3, depth: 5 }, chamber: { r: 7, depth: 9 }, };",
-      "description": "Stores the default radius and depth for each type of cave node (entrance, tunnel, chamber). These values are used when initializing new nodes.",
+      "signature": "export const CAVE_KIND_DEFAULTS: Record<CaveNodeKind, { r: number; depth: number }> = { entrance: { r: 3, depth: 0 }, tunnel: { r: 3, depth: 5 }, chamber: { r: 7, depth: 9 } };",
+      "description": "Stores the default radius (r) and depth for each defined type of cave node (entrance, tunnel, chamber).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#CAVE_STEP_DOWN",
+      "id": "/terrain/terrain-cave-draft.ts#CAVE_STEP_DOWN",
       "label": "Constant",
       "name": "CAVE_STEP_DOWN",
       "parent": "",
       "signature": "export const CAVE_STEP_DOWN = 3;",
-      "description": "Defines the fixed vertical distance (in meters) that each newly added cave node descends relative to the node it connects to.",
+      "description": "Defines the fixed vertical distance (in meters) that each new cave node is placed below the previous node when adding a tunnel segment.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#CAVE_MIN_COVER",
+      "id": "/terrain/terrain-cave-draft.ts#CAVE_MIN_COVER",
       "label": "Constant",
       "name": "CAVE_MIN_COVER",
       "parent": "",
       "signature": "export const CAVE_MIN_COVER = 2;",
-      "description": "Specifies the minimum amount of rock cover (in meters) that must remain over a tunnel's roof, except near its openings.",
+      "description": "Specifies the minimum required rock cover (in meters) that must be maintained over a tunnel's roof, excluding its entrances.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,31 +86,31 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#caveRoofOpens",
+      "id": "/terrain/terrain-cave-draft.ts#caveRoofOpens",
       "label": "Function",
       "name": "caveRoofOpens",
       "parent": "",
       "signature": "export function caveRoofOpens(n: CaveDraftNode): boolean",
-      "description": "Determines if a cave node's roof opens up to the ground. It returns false for 'entrance' nodes, and for other nodes, it checks if the depth is less than the node's radius plus 0.5 meters.",
+      "description": "Checks if a node's roof is exposed to the ground level. It returns true if the node is not an 'entrance' and its depth is less than its radius plus half a meter.",
       "params": {
-        "n": "The cave node to check"
+        "n": "The node to check"
       },
-      "returns": "boolean indicating if the roof opens",
+      "returns": "true if the roof opens to the ground, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#emptyCaveDraft",
+      "id": "/terrain/terrain-cave-draft.ts#emptyCaveDraft",
       "label": "Function",
       "name": "emptyCaveDraft",
       "parent": "",
       "signature": "export function emptyCaveDraft(rough = 0.5, seed = 1): CaveDraft",
-      "description": "Initializes and returns a new, empty CaveDraft structure. It sets default values for roughness and seed if none are provided.",
+      "description": "Initializes and returns a new, empty CaveDraft object. It sets the initial roughness and seed values, while all internal arrays are empty and the selection state is reset.",
       "params": {
-        "rough": "The roughness value for the draft, defaults to 0.5",
-        "seed": "The random seed for the draft, defaults to 1"
+        "rough": "The initial roughness factor, defaults to 0.5",
+        "seed": "The initial seed for procedural generation, defaults to 1"
       },
       "returns": "A new CaveDraft instance",
       "raises": [],
@@ -119,83 +119,83 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#addCaveNode",
+      "id": "/terrain/terrain-cave-draft.ts#addCaveNode",
       "label": "Function",
       "name": "addCaveNode",
       "parent": "",
       "signature": "export function addCaveNode(d: CaveDraft, x: number, z: number): number",
-      "description": "Adds a new node to the draft at the specified world coordinates (x, z). If no node is selected, it creates an 'entrance'; otherwise, it creates a 'tunnel' node, calculating its depth based on the selected node's depth plus CAVE_STEP_DOWN. It then adds an edge connecting the previous selected node to the new one and updates the selected index.",
+      "description": "Adds a new node to the draft at the specified world coordinates (x, z). If no node is selected, it creates an 'entrance'; otherwise, it creates a 'tunnel' node, calculating its depth based on the selected node's depth plus CAVE_STEP_DOWN, and ensures it meets CAVE_MIN_COVER. The newly added node becomes the selected node, and an edge connects it to the previously selected node. Returns the index of the new node.",
       "params": {
-        "d": "The current CaveDraft instance",
-        "x": "The world X coordinate for the new node",
-        "z": "The world Z coordinate for the new node"
+        "d": "The draft to modify",
+        "x": "The world X coordinate",
+        "z": "The world Z coordinate"
       },
       "returns": "The index of the newly added node",
       "raises": [],
-      "side_effects": "Mutates the input CaveDraft by adding a node and an edge, and updates the selected index.",
+      "side_effects": "Mutates the input draft 'd' by adding a node and an edge, and updates 'd.selected'",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#removeCaveNode",
+      "id": "/terrain/terrain-cave-draft.ts#removeCaveNode",
       "label": "Function",
       "name": "removeCaveNode",
       "parent": "",
       "signature": "export function removeCaveNode(d: CaveDraft, i: number): void",
-      "description": "Removes a node at the specified index 'i' from the draft. It then updates all edges and links to account for the index shift caused by the removal, ensuring data integrity across the structure.",
+      "description": "Removes a specified node by its index (i) from the draft. It also removes all associated edges and links referencing that node. All subsequent node indices are shifted down by one, and the selected node index is adjusted accordingly.",
       "params": {
-        "d": "The current CaveDraft instance",
+        "d": "The draft to modify",
         "i": "The index of the node to remove"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the input CaveDraft by removing a node, and remapping indices in edges and links.",
+      "side_effects": "Mutates the input draft 'd' by splicing nodes, filtering edges, and updating link indices",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#setCaveNodeKind",
+      "id": "/terrain/terrain-cave-draft.ts#setCaveNodeKind",
       "label": "Function",
       "name": "setCaveNodeKind",
       "parent": "",
       "signature": "export function setCaveNodeKind(d: CaveDraft, i: number, kind: CaveNodeKind): void",
-      "description": "Changes the kind of a node at a specific index 'i' within the draft. If the kind is set to 'entrance', the node's depth is reset to 0. If set to 'chamber', its radius is ensured to be at least the default chamber radius. It also ensures the depth is at least CAVE_MIN_COVER if the kind is not 'entrance'.",
+      "description": "Modifies the type (kind) of a node at a given index (i) within the draft. If the kind is set to 'entrance', the node's depth is immediately set to 0. If set to 'chamber', its radius is ensured to be at least CAVE_KIND_DEFAULTS.chamber.r. Finally, it ensures the node's depth meets CAVE_MIN_COVER unless it is an 'entrance'.",
       "params": {
-        "d": "The current CaveDraft instance",
-        "i": "The index of the node whose kind is being changed",
-        "kind": "The new CaveNodeKind"
+        "d": "The draft to modify",
+        "i": "The index of the node to modify",
+        "kind": "The new kind for the node"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the input CaveDraft by changing the node's kind, depth, or radius.",
+      "side_effects": "Mutates the input draft 'd' by changing the node's kind, depth, or radius",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#linkCaveDraft",
+      "id": "/terrain/terrain-cave-draft.ts#linkCaveDraft",
       "label": "Function",
       "name": "linkCaveDraft",
       "parent": "",
       "signature": "export function linkCaveDraft(d: CaveDraft, cave: TerrainCave, node: number): boolean",
-      "description": "Establishes a link from the draft's currently selected node to a specific node within an existing TerrainCave. It prevents linking if the draft is not selected, or if the target cave is the one currently being edited. It also prevents duplicate links.",
+      "description": "Establishes a link from the draft's currently selected node to a specific node in an existing cave. This operation fails if the draft has no selected node or if the draft is currently editing that specific cave. If successful, the link is recorded in the draft's links array.",
       "params": {
-        "d": "The current CaveDraft instance",
-        "cave": "The TerrainCave to link to",
-        "node": "The index of the node within the linked cave"
+        "d": "The draft to modify",
+        "cave": "The existing cave to link to",
+        "node": "The index of the node in the existing cave"
       },
       "returns": "True if the link was successfully added, false otherwise",
       "raises": [],
-      "side_effects": "Mutates the input CaveDraft by adding a new CaveDraftLink to its links array.",
+      "side_effects": "Mutates the input draft 'd' by adding a new CaveDraftLink to its links array",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#CaveDraftSpace",
+      "id": "/terrain/terrain-cave-draft.ts#CaveDraftSpace",
       "label": "Interface",
       "name": "CaveDraftSpace",
       "parent": "",
       "signature": "export interface CaveDraftSpace { ground(x: number, z: number): number; toLocal(x: number, y: number, z: number): [number, number, number]; toWorld(x: number, y: number, z: number): [number, number, number]; }",
-      "description": "Defines the interface required for spatial calculations within the draft. It must provide methods to query the ground height at a world point, and to convert between world and local coordinate systems.",
+      "description": "Defines the contract for spatial transformations required during draft operations. It must provide methods to query ground height at a world coordinate, and convert between world and local terrain space coordinates.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -204,104 +204,75 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#caveNodeWorld",
+      "id": "/terrain/terrain-cave-draft.ts#caveNodeWorld",
       "label": "Function",
       "name": "caveNodeWorld",
       "parent": "",
       "signature": "export function caveNodeWorld(n: CaveDraftNode, space: CaveDraftSpace): [number, number, number]",
-      "description": "Calculates the three-dimensional world coordinates (x, y, z) for a given draft node. It uses the provided CaveDraftSpace to find the ground height at the node's (x, z) coordinates and subtracts the node's depth.",
+      "description": "Calculates the absolute world coordinates [x, y, z] for a given draft node. It uses the provided spatial context to find the ground height at the node's (x, z) location and places the node at its specified depth below that ground level.",
       "params": {
-        "n": "The draft node",
-        "space": "The spatial mapping context"
+        "n": "The node to position",
+        "space": "The spatial context provider"
       },
-      "returns": "An array [x, y, z] representing the node's world position",
+      "returns": "The world coordinates [x, y, z] of the node",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#CAVE_PATH_STEP",
-      "label": "Constant",
-      "name": "CAVE_PATH_STEP",
-      "parent": "",
-      "signature": "export const CAVE_PATH_STEP = 6;",
-      "description": "Defines the maximum distance (in meters) between consecutive points along a tunnel path segment, ensuring the path follows the terrain while allowing for some wandering.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-cave-draft.ts#PathEnd",
-      "label": "Type",
-      "name": "PathEnd",
-      "parent": "",
-      "signature": "interface PathEnd { x: number; z: number; depth: number; r: number }",
-      "description": "A structure representing the endpoints of a tunnel segment, containing world coordinates (x, z), depth, and radius.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-cave-draft.ts#cavePathBetween",
+      "id": "/terrain/terrain-cave-draft.ts#cavePathBetween",
       "label": "Function",
       "name": "cavePathBetween",
       "parent": "",
       "signature": "export function cavePathBetween(a: PathEnd, b: PathEnd, wind: number, seed: number): PathEnd[]",
-      "description": "Generates an array of intermediate points that form the path between two tunnel endpoints (a and b). The points are spaced by CAVE_PATH_STEP or less, and their depth and radius are interpolated, while also incorporating a 'wind' factor for sideways and vertical wandering based on a provided seed.",
+      "description": "Generates an array of intermediate points that form a winding path between two tunnel endpoints (a and b). The path's deviation (side and up) is controlled by the 'wind' factor, and the path's shape is influenced by the 'seed' for pseudo-random variation. The depth calculation incorporates rock cover rules near the endpoints.",
       "params": {
-        "a": "The starting endpoint of the tunnel segment",
-        "b": "The ending endpoint of the tunnel segment",
-        "wind": "A factor (0 to 1) controlling the magnitude of sideways and vertical wandering",
-        "seed": "The random seed used for deterministic path wandering"
+        "a": "The starting point of the tunnel segment",
+        "b": "The ending point of the tunnel segment",
+        "wind": "The wind factor controlling sideways/upward deviation (0 to 1)",
+        "seed": "The seed for pseudo-random variation"
       },
-      "returns": "An array of PathEnd objects representing the interpolated points between a and b",
+      "returns": "An array of intermediate PathEnd points",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#draftToCave",
+      "id": "/terrain/terrain-cave-draft.ts#draftToCave",
       "label": "Function",
       "name": "draftToCave",
       "parent": "",
       "signature": "export function draftToCave(d: CaveDraft, space: CaveDraftSpace): { cave: TerrainCave; replaces: TerrainCave[] }",
-      "description": "Converts a CaveDraft into a finalized TerrainCave structure. It maps draft nodes to cave nodes, converts world coordinates using the provided space, and constructs edges. It iteratively joins tunnel segments using cavePathBetween and handles linking to existing caves by offsetting their nodes and edges.",
+      "description": "Converts the editable CaveDraft into a finalized TerrainCave structure. It maps draft nodes to terrain nodes, converts world coordinates to local terrain space, and processes all edges by using cavePathBetween to generate intermediate 'path' nodes and edges that follow the terrain. If the draft is editing an existing cave, it merges the draft's structure with the existing cave, recording the replaced caves.",
       "params": {
-        "d": "The CaveDraft to convert",
-        "space": "The spatial mapping context"
+        "d": "The draft to convert",
+        "space": "The spatial context for terrain following"
       },
       "returns": "{ cave: TerrainCave; replaces: TerrainCave[] }",
       "raises": [],
-      "side_effects": "Mutates the resulting TerrainCave structure by adding nodes and edges, and populates the replaces array.",
+      "side_effects": "Mutates the resulting TerrainCave structure by adding nodes and edges, and potentially mutates the input draft's linked caves if merging occurs",
       "calls": [
         "caveNodeWorld",
-        "cavePathBetween",
-        "join"
+        "cavePathBetween"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-cave-draft.ts#caveToDraft",
+      "id": "/terrain/terrain-cave-draft.ts#caveToDraft",
       "label": "Function",
       "name": "caveToDraft",
       "parent": "",
       "signature": "export function caveToDraft(cave: TerrainCave, space: CaveDraftSpace): CaveDraft",
-      "description": "Converts an existing TerrainCave into an editable CaveDraft. It retains non-'path' nodes, converts their world coordinates back to the draft's local system, and infers the node kind ('entrance', 'chamber', or 'tunnel') based on depth relative to radius and minimum radius. It reconstructs edges by traversing the cave's adjacency list.",
+      "description": "Converts an existing, finalized TerrainCave into an editable CaveDraft. It filters out 'path' nodes and maps the remaining nodes into CaveDraftNode structures, calculating their world positions and depth using the provided spatial context. It then reconstructs the edges by traversing the adjacency list derived from the cave's edges, inferring node kinds heuristically if the original kind is not explicitly set.",
       "params": {
-        "cave": "The TerrainCave to convert",
-        "space": "The spatial mapping context"
+        "cave": "The existing cave to convert",
+        "space": "The spatial context for coordinate conversion"
       },
       "returns": "A new CaveDraft instance",
       "raises": [],
-      "side_effects": "Mutates the resulting CaveDraft by populating its nodes, edges, and setting its editing context.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     }

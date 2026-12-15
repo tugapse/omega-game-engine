@@ -7,19 +7,19 @@
       "name": "fillChunk",
       "parent": "",
       "signature": "export function fillChunk(grid: TerrainGrid, cx: number, cz: number, relief: (x: number, z: number) => number, blend = 32): TerrainChunkData",
-      "description": "Fills the height data for a specified terrain chunk by blending its generated relief against the heights of neighboring chunks. It ensures that border heights match existing terrain neighbors within the specified blend distance, while internal heights are adjusted based on weighted averages of boundary height offsets.",
+      "description": "Fills a terrain chunk by blending a provided relief function with existing border heights. It calculates the base height using the relief function and then adjusts it by a weighted average of height offsets from neighboring chunks if those neighbors are within the specified blending distance. The function updates the chunk's heights and increments its height version.",
       "params": {
-        "grid": "The TerrainGrid containing the chunk and its neighbors.",
-        "cx": "The X coordinate of the chunk to fill.",
-        "cz": "The Z coordinate of the chunk to fill.",
-        "relief": "A function that maps terrain coordinates (x, z) to a base height value.",
-        "blend": "The blending distance in meters, which controls the influence radius of neighboring heights (default is 32)."
+        "grid": "The TerrainGrid instance containing the chunk and its neighbors.",
+        "cx": "The X coordinate index of the chunk to fill.",
+        "cz": "The Z coordinate index of the chunk to fill.",
+        "relief": "A function that maps terrain coordinates (x, z) to a height value.",
+        "blend": "The blending distance in meters near the borders, defaulting to 32."
       },
-      "returns": "The updated TerrainChunkData object for the chunk.",
+      "returns": "The modified TerrainChunkData for the specified chunk.",
       "raises": [
-        "Error when no chunk exists at the provided coordinates (cx, cz)"
+        "Error if no chunk exists at the given coordinates (cx, cz)"
       ],
-      "side_effects": "Mutates the height array of the target TerrainChunkData object and increments its heightVersion.",
+      "side_effects": "Mutates the TerrainChunkData object passed in by updating its heights and incrementing heightVersion.",
       "calls": [
         "TerrainGrid.get"
       ],

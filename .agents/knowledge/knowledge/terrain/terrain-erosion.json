@@ -6,7 +6,7 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements a hydraulic erosion simulation, modeling how water droplets interact with terrain height data to simulate gully cutting and hollow filling. It operates by iterating a set number of water drops, simulating their downhill paths using fluid dynamics principles like inertia and gravity. Changes are calculated on a local copy of the terrain heights and are applied back to the main TerrainGrid only after all simulation steps are complete."
+    "semantic_summary": "This component implements a hydraulic erosion simulation, modeling how water droplets move across a terrain grid to carve gullies and fill depressions. It operates by simulating numerous water drops, calculating their path based on terrain gradient and inertia, and applying sediment deposition or erosion based on water capacity. The simulation uses a local, padded copy of height data which is written back to the main grid upon completion, and it returns the bounding box of modified vertices."
   },
   "graph_edges": [
     {

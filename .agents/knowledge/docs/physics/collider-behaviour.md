@@ -1,41 +1,45 @@
 # ColliderBehaviour (`src/physics/collider-behaviour.ts`)
 
-This file defines the `ColliderBehaviour`, which attaches a collision shape to an entity, allowing it to participate in physics interactions within the `PhysicsWorld`.
+This file defines the `ColliderBehaviour`, which attaches a collision shape to an entity, determining how it interacts physically within the simulation.
 
 ## Look here to
-- How to define the shape and offset for a new collider?
-- Where is the logic for joining the collider to the `PhysicsWorld`?
-- How do I configure collision properties like `friction` or `restitution`?
-- What is the difference between a standard collider and a sensor collider?
-- How is the collider serialized/deserialized for saving?
+- How do I change the default collision shape (e.g., from 'box' to 'sphere')?
+- Where do I set the friction or restitution properties for a collider?
+- How is the `ColliderBehaviour` initialized and connected to the `PhysicsWorld`?
+- What properties control if this collider only detects overlaps (`sensor`) or reports forces?
+- How should I modify the serialization/deserialization process for `ColliderBehaviour`?
 
 ## Not here
-- The base behavior logic: handled by `EntityBehaviour` ([behaviours/entity-behaviour.md]).
-- The structure of saved data: defined in `JsonSerializedData` ([interfaces/json-serialized-data.md]).
-- The physics world implementation: defined in `PhysicsWorld` (referenced in `physics-world.ts`).
+- The base logic for entity behavior: defined in [behaviours/entity-behaviour.md](/behaviours/entity-behaviour.md).
+- The structure for data serialization: defined in [interfaces/json-serialized-data.md](/interfaces/json-serialized-data.md).
+- The definition of the physics world itself: referenced via `PhysicsWorld` in this file.
 
 ## How it works
 ### Initialization Flow
-1. Instantiation: `ColliderBehaviour` is created, optionally receiving a `ColliderShape`.
-2. `initialize()`: The instance checks if `this.world` is set; if not, it defaults to `PhysicsWorld.main`.
-3. World Joining: `this.world?._addCollider(this)` registers the collider with the physics world.
-4. Base Initialization: `super.initialize()` is called.
-### Destruction Flow
-1. `destroy()`: `this.world?._removeCollider(this)` unregisters the collider from the physics world.
+1. An instance of `ColliderBehaviour` is created, optionally accepting a `ColliderShape`.
+2. If `initialize()` is called, it ensures `this.world` is set to `PhysicsWorld.main` if null.
+3. It calls `this.world?._addCollider(this)` to register the collider with the physics world.
+4. `super.initialize()` is called to complete the base entity behavior initialization.
+
+### Serialization Flow
+1. `toJsonObject()` is called, which merges the base object's serialization with `serializeAutomatically()`.
+2. It explicitly serializes `shape` using `plainShape()` and includes `offset`.
+3. `fromJson()` reads the serialized data, calls `deserializeAutomatically()`, and then reconstructs `this.shape` and `this.offset` from the input object.
 
 ## Changing it
-### Modifying default collision properties
-1. Change the default values for `friction`, `restitution`, or `density` directly on the `ColliderBehaviour` class definition.
-2. If the change needs to be conditional, override the constructor logic.
-### Implementing custom contact handling
-1. Set the `onContact` property on the instance to provide a callback function.
-2. Ensure the callback signature matches `(event: ContactEvent, other: ColliderBehaviour) => void`.
+### Changing Default Collision Shape
+1. Modify the default value of `shape` in the `ColliderBehaviour` class definition.
+2. If the shape needs to be dynamic, ensure the constructor accepts and uses the new shape definition.
+
+### Customizing Contact Event Handling
+1. Set the `onContact` property on the `ColliderBehaviour` instance.
+2. Ensure the callback function adheres to the `(event: ContactEvent, other: ColliderBehaviour) => void` signature.
 
 ## Contracts & pitfalls
-- The `shape` is sized in the entity's local units and scales with the entity's scale.
-- If `world` is null during initialization, the collider relies on `PhysicsWorld.main` being available when the scene runs.
-- The `body` property returns `null` if the collider is fixed (i.e., not attached to a `RigidBodyBehaviour`).
-- `_serializationIgnoreKeys` explicitly excludes `world`, `onContact`, `_handle`, and `_body` from automatic serialization.
+- The `shape` property must be convertible to a plain object structure via `plainShape()` for serialization.
+- `mass` defaults to 0, meaning mass is derived from the associated `RigidBodyBehaviour` or `density`.
+- If `world` is null during initialization, a warning is logged if the parent scene is running, indicating the collider might not be correctly registered.
+- The `_handle` and `_body` properties are internal and should not be modified directly by external logic.
 
 ## Configuration
 No configuration.

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the precise timing and scheduling of audio events by utilizing a dedicated Web Worker for consistent clock rate management. It calculates tick durations based on BPM and maintains a lookahead window to ensure smooth scheduling ahead of the current audio time. The class handles starting, stopping, and dynamically adjusting timing parameters like BPM, while incorporating logic to skip stale ticks during main thread throttling."
+    "semantic_summary": "This component implements the SequencerClock class, which is responsible for managing precise audio event timing using the Web Audio API. It delegates the periodic timing mechanism to a dedicated Web Worker to prevent main thread blocking. The core logic involves scheduling future events within a lookahead window, dynamically adjusting for timing drift, and providing a callback interface for event execution based on BPM and tick structure."
   },
   "graph_edges": [
     {
@@ -19,7 +19,8 @@
     "environment_variables": [],
     "external_dependencies": [
       "AudioContext",
-      "Worker"
+      "Worker",
+      "Blob"
     ],
     "has_side_effects": true
   }

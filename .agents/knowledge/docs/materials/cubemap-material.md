@@ -1,50 +1,40 @@
 # CubemapMaterial (`src/materials/cubemap-material.ts`)
 
-This file defines the `CubemapMaterial` class, which extends `ColorMaterial` to specifically handle materials that utilize a cube map texture for effects like skyboxes or reflections.
+This file defines `CubemapMaterial`, a material type that utilizes a `CubemapTexture` for rendering purposes like skyboxes or reflections, extending `ColorMaterial`.
 
 ## Look here to
-- How to load a `CubemapMaterial` from a JSON serialization object?
-- Where is the `mainTex` property of `CubemapMaterial` defined and accessed?
-- How to correctly serialize a `CubemapMaterial` instance back into JSON?
-- What is the correct way to instantiate a `CubemapMaterial`?
+- How do I load a `CubemapMaterial` from a saved JSON state?
+- Where is the logic for loading the six faces of a cubemap texture from URIs?
+- How should I serialize a `CubemapMaterial` instance into JSON?
+- What is the base class for this material, `ColorMaterial`?
 
 ## Not here
-- The definition of `ColorMaterial` or its base serialization/instantiation logic ([./color-material.md](/src/materials/color-material.md)).
-- The implementation details of resource fetching ([core/resources/resources.md](/src/core/resources/resources.md)).
-- The structure of the serialized data format ([interfaces/json-serialized-data.ts](/src/interfaces/json-serialized-data.md)).
-- The definition of the texture type ([textures/cubemap-texture.ts](/src/textures/cubemap-texture.ts)).
+- The definition of `CubemapTexture` itself: see [textures/cubemap-texture.md](/textures/cubemap-texture.md).
+- The core resource fetching mechanism: see [core/resources/resources.md](/core/resources/resources.md).
+- The structure of the serialized data: see [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.ts).
 
 ## How it works
 ### Deserializing CubemapMaterial
 1. Call `super.fromJson(jsonObject)` to handle base material properties.
 2. Check if `jsonObject["mainTex"]?.uris` exists.
-3. If URIs exist, extract the six texture paths (right, left, up, bottom, front, back) from the URIs array.
-4. Call `Resources.for().getCubemap({...})` using the extracted paths to asynchronously load the `CubemapTexture`.
+3. If URIs exist, extract the six face URIs (right, left, up, bottom, front, back) from the array.
+4. Call `Resources.for().getCubemap({...})` using the extracted URIs to asynchronously obtain a `CubemapTexture`.
 5. Assign the resulting `CubemapTexture` to `this.mainTex`.
 
 ### Serializing CubemapMaterial
-1. Call `super.toJsonObject()` to get the base material state.
-2. Create a new object by spreading the base state.
-3. Set the `mainTex` property to the result of calling `this.mainTex?.toJsonObject()`.
-
-### Instantiating CubemapMaterial
-1. Call the static method `CubemapMaterial.instanciate()` to create a new instance.
+1. Call `super.toJsonObject()` to get the base material properties.
+2. Construct the final JSON object, including `mainTex: this.mainTex?.toJsonObject()`.
 
 ## Changing it
-### Modifying how `mainTex` is loaded from JSON
-1. Modify the logic inside `override async fromJson(jsonObject: JsonSerializedData)` in `src/materials/cubemap-material.ts`.
-2. If changing the expected structure of `jsonObject["mainTex"]`, ensure the new structure is compatible with the URIs array access.
-3. If changing the resource fetching mechanism, update the call to `Resources.for().getCubemap({...})` and potentially adjust the required imports from [core/resources/resources.md](/src/core/resources/resources.md).
-
-### Changing the base material properties during serialization
-1. Modify the `override toJsonObject(): JsonSerializedData` method in `src/materials/cubemap-material.ts`.
-2. Ensure that `super.toJsonObject()` correctly captures all necessary base properties before overriding the `mainTex` serialization.
+### Modifying Cubemap Loading Logic
+1. Modify the logic within `fromJson` to handle cases where `jsonObject["mainTex"]?.uris` is present but incomplete.
+2. Ensure the indexing logic for the six faces (right: keys[0], left: keys[1], etc.) matches the expected order in the source data.
+3. Verify that `Resources.for().getCubemap` is called with the correct arguments structure.
 
 ## Contracts & pitfalls
-- The `fromJson` method currently does not deserialize properties other than `mainTex` (as noted in the code).
-- The `mainTex` property must be a `CubemapTexture` instance when `toJsonObject` is called, otherwise serialization will fail or omit the texture data.
-- The `fromJson` method relies on the structure of `jsonObject["mainTex"].uris` containing exactly six elements in the correct order (right, left, up, bottom, front, back).
-- The `instanciate` method is the designated entry point for creating new instances.
+- The `fromJson` method assumes that if `jsonObject["mainTex"]?.uris` exists, it contains at least six elements corresponding to the six faces of the cubemap.
+- The `mainTex` property must be initialized before `toJsonObject` is called if it is expected to be present in the output.
+- The `fromJson` implementation currently does not deserialize other properties within the `mainTex` object, only the URIs.
 
 ## Configuration
 No configuration.

@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the EntityType enumeration, which serves as a fixed, numerical mapping for classifying various entities within the engine. It provides distinct integer identifiers for types such as static geometry, different light sources (ambient, directional, point, spot), the camera, and the scene root. Its primary role is to ensure consistent serialization and identification across the engine's data structures."
+    "semantic_summary": "This component defines the `EntityType` enumeration, which serves as a fixed mapping of symbolic names to integer identifiers for various engine entities. Its primary role is to provide standardized, serializable constants for identifying entity types like STATIC, LIGHT_POINT, and CAMERA across the system. It dictates the canonical types used throughout the engine for data persistence and runtime classification."
   },
   "graph_edges": [
     {

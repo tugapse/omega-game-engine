@@ -1,25 +1,27 @@
 # EntityType (`enums/entity-type.enum.ts`)
 
-This file defines the enumeration `EntityType`, which provides numerical identifiers for classifying different types of entities within the engine for serialization and identification.
+This file defines a TypeScript enumeration, `EntityType`, which provides numerical identifiers for various types of entities within the engine for serialization and identification.
 
 ## Look here to
-- What are the specific numeric identifiers for light sources (ambient, directional, point, spot)?
-- How is the `STATIC` entity type represented numerically?
-- Which entity type corresponds to the rendering perspective camera?
-- Where are the defined entity types used for scene structure?
+- What are the specific numerical identifiers for different entity types like `LIGHT_POINT` or `CAMERA`?
+- How can I reference a known entity type across different parts of the engine?
+- Where is the definitive list of supported entity types for serialization?
 
 ## Not here
-- The runtime logic for how these entity types are processed or used in the scene ([engine.md](/engine.md)).
+- Engine initialization logic: handled in [engine.md](/engine.md).
 
 ## How it works
-Definitions only: no runtime flow. This file defines the constant mapping between symbolic entity types (e.g., `LIGHT_AMBIENT`) and their corresponding integer values (e.g., `0`).
+Definitions only: no runtime flow. This file defines the `EntityType` enum, mapping symbolic names (e.g., `STATIC`, `LIGHT_AMBIENT`) to fixed integer values (-1 through 5).
 
 ## Changing it
-No extension points: change the code directly.
+### Adding a new entity type
+1. Add a new member to the `EntityType` enum in `enums/entity-type.enum.ts`.
+2. Assign a unique numerical value to the new member, ensuring it does not conflict with existing values.
+3. Update any consuming code that relies on entity type enumeration to recognize the new value.
 
 ## Contracts & pitfalls
-- The numerical values are used for serialization and identification; changing an existing value may break compatibility with serialized data.
-- The values are fixed and represent the current engine structure; changes require coordination across all systems reading this enum.
+- The numerical values assigned to each entity type are fixed and used for serialization; changing them requires updating all dependent systems.
+- The value `-1` is reserved for `STATIC` entities.
 
 ## Configuration
 No configuration.

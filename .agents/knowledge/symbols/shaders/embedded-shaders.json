@@ -7,7 +7,7 @@
       "name": "EMBEDDED_SHADERS",
       "parent": "",
       "signature": "export const EMBEDDED_SHADERS: { readonly [uri: string]: string } =",
-      "description": "A static registry containing pre-compiled GLSL source code strings, keyed by their ShaderSources URI. It allows other parts of the engine to retrieve the necessary shader source based on the URI.",
+      "description": "A static registry mapping string URIs to their corresponding hardcoded GLSL source code strings. This object is used by other parts of the engine to retrieve specific shader source code.",
       "params": {},
       "returns": "",
       "raises": [],

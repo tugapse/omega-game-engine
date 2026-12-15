@@ -2,12 +2,12 @@
   "source_path": "/parsers/xml.ts",
   "symbols": [
     {
-      "id": "src/parsers/xml.ts#XmlElement",
+      "id": "/src/parsers/xml.ts#XmlElement",
       "label": "Type",
       "name": "XmlElement",
       "parent": "",
       "signature": "export interface XmlElement { tag: string; attrs: Record<string, string>; children: XmlElement[]; text: string; }",
-      "description": "Represents a single element within a parsed XML document. It holds the element's tag name, attributes, a list of child elements, and its own decoded text content.",
+      "description": "Represents a single element parsed from an XML document. It holds the element's tag name, attributes, child elements, and its own decoded text content.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/parsers/xml.ts#ENTITIES",
+      "id": "/src/parsers/xml.ts#ENTITIES",
       "label": "Constant",
       "name": "ENTITIES",
       "parent": "",
       "signature": "const ENTITIES: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '\"', apos: \"'\" };",
-      "description": "A map containing predefined character entity replacements for XML content decoding.",
+      "description": "A map containing common XML entity references (like &lt; or &amp;) and their corresponding character equivalents.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,34 +30,34 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/parsers/xml.ts#decode",
+      "id": "/src/parsers/xml.ts#decode",
       "label": "Function",
       "name": "decode",
       "parent": "",
       "signature": "function decode(s: string): string",
-      "description": "Decodes character entities found within a string. It checks for the presence of '&' and replaces named or numeric entities using the ENTITIES map or Unicode code points.",
+      "description": "Decodes XML character entities found within a string. It checks for the presence of '&' and replaces named entities (like &amp;) or numeric character references (&#123; or &#xabc;) with their actual characters.",
       "params": {
-        "s": "The string potentially containing XML entities"
+        "s": "The string potentially containing entities"
       },
-      "returns": "The string with decoded entities",
+      "returns": "The string with entities decoded",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/parsers/xml.ts#parseXml",
+      "id": "/src/parsers/xml.ts#parseXml",
       "label": "Function",
       "name": "parseXml",
       "parent": "",
       "signature": "export function parseXml(source: string): XmlElement",
-      "description": "Parses a raw XML string into a tree structure represented by XmlElement objects. It scans the string character by character, handling tags, text content, comments, and CDATA sections, and returns the root element.",
+      "description": "Parses a raw XML source string into a tree structure represented by the root XmlElement. It iterates through the source, identifying tags, text, comments, and CDATA sections, and uses a stack to manage element nesting and content accumulation.",
       "params": {
-        "source": "The raw XML string to parse"
+        "source": "The XML source string to parse"
       },
-      "returns": "The root XmlElement of the parsed XML structure",
+      "returns": "The root XmlElement of the parsed document",
       "raises": [],
-      "side_effects": "Mutates the stack and texts arrays internally during parsing",
+      "side_effects": "Mutates the internal stack and texts arrays during parsing",
       "calls": [
         "decode",
         "findTagEnd"
@@ -65,69 +65,69 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/parsers/xml.ts#findTagEnd",
+      "id": "/src/parsers/xml.ts#findTagEnd",
       "label": "Function",
       "name": "findTagEnd",
       "parent": "",
       "signature": "function findTagEnd(s: string, lt: number): number",
-      "description": "Locates the closing '>' character of an XML tag starting at a given index. It correctly handles cases where '>' might appear inside quoted attributes by tracking the active quote character.",
+      "description": "Locates the closing '>' character for a tag starting at a given index, while correctly ignoring any '>' characters that appear inside quoted attribute values.",
       "params": {
-        "s": "The XML string",
+        "s": "The string to search within",
         "lt": "The starting index of the tag"
       },
-      "returns": "The index of the closing '>'",
+      "returns": "The index of the closing '>' character",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/parsers/xml.ts#xmlChild",
+      "id": "/src/parsers/xml.ts#xmlChild",
       "label": "Function",
       "name": "xmlChild",
       "parent": "",
       "signature": "export function xmlChild(el: XmlElement | undefined, tag: string): XmlElement | undefined",
-      "description": "Searches the children array of a given XmlElement to find the first child element whose tag matches the specified string. It returns the matching element or undefined if not found.",
+      "description": "Retrieves the first child element within a parent element that matches a specified tag name. It returns the matching element or undefined if no match is found.",
       "params": {
-        "el": "The element to search within",
-        "tag": "The tag name to look for"
+        "el": "The parent element",
+        "tag": "The tag name to search for"
       },
-      "returns": "The matching XmlElement, or undefined",
+      "returns": "The matching XmlElement, or undefined if not found",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/parsers/xml.ts#xmlChildren",
+      "id": "/src/parsers/xml.ts#xmlChildren",
       "label": "Function",
       "name": "xmlChildren",
       "parent": "",
       "signature": "export function xmlChildren(el: XmlElement | undefined, tag: string): XmlElement[]",
-      "description": "Filters the children array of a given XmlElement to return all child elements whose tag matches the specified string. Returns an empty array if the input element is undefined.",
+      "description": "Filters the children of a given parent element to return an array containing all child elements whose tag matches the specified name.",
       "params": {
-        "el": "The element to search within",
-        "tag": "The tag name to look for"
+        "el": "The parent element",
+        "tag": "The tag name to search for"
       },
-      "returns": "An array of XmlElement objects matching the tag",
+      "returns": "An array of XmlElement matching the tag name",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/parsers/xml.ts#xmlDescendants",
+      "id": "/src/parsers/xml.ts#xmlDescendants",
       "label": "Function",
       "name": "xmlDescendants",
       "parent": "",
       "signature": "export function xmlDescendants(el: XmlElement | undefined, tag: string, out: XmlElement[] = []): XmlElement[]",
-      "description": "Performs a depth-first search starting from the provided element to find all descendant elements matching a specific tag. It accumulates matches into the provided output array.",
+      "description": "Performs a depth-first traversal starting from a given element to find all descendant elements that match a specified tag name. It accumulates all matches into an output array.",
       "params": {
-        "el": "The starting element for the search",
+        "el": "The starting element",
         "tag": "The tag name to search for",
-        "out": "An array to collect the found elements (defaults to empty)"
+        "out": "An array to accumulate the found elements (used internally)"
       },
-      "returns": "The array containing all found descendant XmlElements",
+      "returns": "An array containing all descendants matching the tag",
       "raises": [],
       "side_effects": "",
       "calls": [

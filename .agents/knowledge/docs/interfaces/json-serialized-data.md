@@ -1,25 +1,25 @@
 # JsonSerializedData (`src/interfaces/json-serialized-data.ts`)
 
-This file defines the `JsonSerializedData` interface, which acts as a flexible contract for any data structure intended to be serialized or deserialized as JSON, allowing string keys and any type for values.
+This file defines the `JsonSerializedData` interface, which serves as a contract for any data structure intended to be serialized to and deserialized from JSON.
 
 ## Look here to
-- What structure should I use when I need a generic key-value container for JSON?
-- How do I ensure a data structure conforms to a basic JSON object contract?
-- Where is the definition for a generic JSON-serializable data type?
+- What is the expected structure for data being passed between services via JSON?
+- How should I type a generic object that needs JSON serialization?
+- Where is the base contract for JSON-serializable objects defined?
 
 ## Not here
-- Logic for actual JSON serialization/deserialization: This interface only defines the shape.
-- Specific data types or constraints on the values: The interface allows `any` type.
+- Logic for actual JSON serialization or deserialization.
+- Specific implementations of data structures; this is only the interface definition.
 
 ## How it works
-Definitions only: no runtime flow. The file defines the `JsonSerializedData` interface, which mandates that any object implementing it must allow string keys and accept any type for the associated values.
+Definitions only: no runtime flow. The file defines the `JsonSerializedData` interface, which mandates that any object implementing it must allow access to arbitrary string keys mapping to any value type (`[key: string]: any`).
 
 ## Changing it
 No extension points: change the code directly.
 
 ## Contracts & pitfalls
-- The structure must support string keys (`[key: string]`).
-- Values are untyped (`any`), meaning runtime validation of value types is not enforced by this interface.
+- Any object using this interface must conform to the structure allowing arbitrary string keys.
+- The use of `any` implies no runtime type checking is enforced by this interface definition.
 
 ## Configuration
 No configuration.

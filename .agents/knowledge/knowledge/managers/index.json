@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a barrel export, aggregating and exposing the primary manager functionalities of the system. It consolidates access points for core components such as the EngineEventManager, DependencyManager, InputManager, and SceneManager. Its role is purely organizational, providing a single entry point for consuming the system's management services without containing implementation logic itself."
+    "semantic_summary": "This module functions as the central aggregation point for the omega-engine's core system managers. It consolidates and re-exports essential services such as event handling, dependency management, user input processing, and scene state control. Its primary architectural role is to provide a unified, single entry point for all consumers accessing these critical engine components."
   },
   "graph_edges": [
     {

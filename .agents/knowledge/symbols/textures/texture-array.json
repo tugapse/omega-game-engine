@@ -7,11 +7,25 @@
       "name": "TextureArray",
       "parent": "",
       "signature": "export class TextureArray {",
-      "description": "Manages a WebGL2 2D texture array, allowing multiple layers of the same size to be stored in a single texture object for rendering. It handles texture creation, storage allocation, data uploading per layer, mipmap generation, and binding to texture units.",
+      "description": "Service that manages a WebGL2 TEXTURE_2D_ARRAY resource, allowing multiple layers of texture data to be stored and accessed via layer indexing in shaders. It handles the creation, storage allocation, data uploading, and resource cleanup of the texture array.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "Creates and manages a WebGLTexture resource on the GPU.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/texture-array.ts#TextureArray.glTexture",
+      "label": "Property",
+      "name": "TextureArray.glTexture",
+      "parent": "TextureArray",
+      "signature": "public glTexture: WebGLTexture | null = null;",
+      "description": "Holds the underlying WebGLTexture object that represents the texture array resource on the GPU.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -21,23 +35,23 @@
       "name": "TextureArray.constructor",
       "parent": "TextureArray",
       "signature": "constructor(private gl: WebGL2RenderingContext, readonly size: number, readonly layers: number)",
-      "description": "Initializes the texture array by creating a WebGLTexture, binding it to TEXTURE_2D_ARRAY, and allocating 3D storage using gl.texStorage3D. It sets standard texture parameters like wrapping and filtering, and optionally enables anisotropic filtering if the extension is available.",
+      "description": "Creates a new TextureArray instance by initializing the underlying WebGLTexture. It allocates 3D storage for the texture, sets wrapping and filtering parameters, and optionally enables anisotropic filtering.",
       "params": {
-        "gl": "The WebGL2RenderingContext used for all texture operations.",
-        "size": "The width and height of each layer.",
-        "layers": "The total number of layers to store in the texture array."
+        "gl": "The WebGL2RenderingContext used for texture operations.",
+        "size": "The width and height of each layer (must be a power of two for mipmapping).",
+        "layers": "The number of layers (slices) in the texture array."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Creates a WebGLTexture object and configures its storage and parameters on the GPU.",
+      "side_effects": "Creates a WebGLTexture, binds it, allocates 3D storage using gl.texStorage3D, sets texture parameters, and unbinds the texture.",
       "calls": [
         "gl.createTexture",
         "gl.bindTexture",
         "gl.texStorage3D",
         "gl.texParameteri",
+        "gl.getExtension",
         "gl.getParameter",
-        "gl.texParameterf",
-        "gl.bindTexture"
+        "gl.texParameterf"
       ],
       "docstring_drift": ""
     },
@@ -47,19 +61,18 @@
       "name": "TextureArray.setLayer",
       "parent": "TextureArray",
       "signature": "setLayer(layer: number, rgba: Uint8Array | Uint8ClampedArray): void",
-      "description": "Writes RGBA data for a specific layer into the texture array. It first binds the texture, sets the pixel unpacking alignment to 1, and then uses gl.texSubImage3D to upload the data. It handles the case where the input is a Uint8ClampedArray by copying it to a Uint8Array.",
+      "description": "Writes RGBA data into a specific layer of the texture array. It binds the texture, sets the pixel alignment, uploads the data using gl.texSubImage3D, and then unbinds the texture.",
       "params": {
-        "layer": "The index of the layer to write data into.",
-        "rgba": "The RGBA data buffer, which can be a Uint8Array or Uint8ClampedArray."
+        "layer": "The index of the layer to update (0 to layers - 1).",
+        "rgba": "The RGBA data buffer (Uint8Array or Uint8ClampedArray) for the layer."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the GPU texture data by uploading new pixel data for the specified layer.",
+      "side_effects": "Mutates the GPU texture resource by uploading new pixel data to the specified layer.",
       "calls": [
         "gl.bindTexture",
         "gl.pixelStorei",
-        "gl.texSubImage3D",
-        "gl.bindTexture"
+        "gl.texSubImage3D"
       ],
       "docstring_drift": ""
     },
@@ -69,15 +82,14 @@
       "name": "TextureArray.generateMipmaps",
       "parent": "TextureArray",
       "signature": "generateMipmaps(): void",
-      "description": "Triggers the generation of mipmaps across all layers of the texture array. It binds the texture, calls gl.generateMipmap, and then unbinds the texture.",
+      "description": "Computes the mipmaps for the entire texture array across all layers. It binds the texture, calls gl.generateMipmap, and then unbinds the texture.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Updates the GPU texture resource by calculating and storing lower-resolution versions of the texture data.",
+      "side_effects": "Mutates the GPU texture resource by generating mipmap levels.",
       "calls": [
         "gl.bindTexture",
-        "gl.generateMipmap",
-        "gl.bindTexture"
+        "gl.generateMipmap"
       ],
       "docstring_drift": ""
     },
@@ -87,13 +99,13 @@
       "name": "TextureArray.bind",
       "parent": "TextureArray",
       "signature": "bind(unit: number): void",
-      "description": "Activates a specific texture unit and binds the texture array to it, making it available for use in shaders.",
+      "description": "Binds the texture array to a specific texture unit, making it available for use in shaders. It activates the specified texture unit and then binds the texture.",
       "params": {
-        "unit": "The texture unit index (e.g., 0, 1, 2) to bind the texture to."
+        "unit": "The texture unit index (e.g., 0, 1, 2...)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Changes the active texture unit and binds the texture to it, affecting subsequent rendering operations.",
+      "side_effects": "Sets the active texture unit and binds the texture array to it.",
       "calls": [
         "this.gl.activeTexture",
         "this.gl.bindTexture"
@@ -106,11 +118,11 @@
       "name": "TextureArray.destroy",
       "parent": "TextureArray",
       "signature": "destroy(): void",
-      "description": "Releases the underlying WebGL resources associated with the texture array. It deletes the texture object from the GPU and sets the internal reference to null to prevent memory leaks.",
+      "description": "Releases the underlying WebGLTexture resource from the GPU memory to prevent memory leaks. It checks if the texture exists before calling gl.deleteTexture.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Deletes the WebGLTexture resource from the GPU.",
+      "side_effects": "Deletes the GPU texture resource.",
       "calls": [
         "this.gl.deleteTexture"
       ],

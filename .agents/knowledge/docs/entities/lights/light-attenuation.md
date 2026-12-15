@@ -1,37 +1,33 @@
 # LightAttenuation (`entities/lights/light-attenuation.ts`)
 
-This file defines the `LightAttenuation` class, which encapsulates the parameters controlling how light intensity decreases as distance increases.
+This file defines the `LightAttenuation` class, which encapsulates the coefficients used to calculate how light intensity decreases based on distance.
 
 ## Look here to
 - modify the default constant, linear, or quadratic attenuation values
-- understand how `LightAttenuation` objects are serialized to and deserialized from JSON
-- find the default falloff behavior for light intensity calculation
+- implement custom serialization/deserialization logic for `LightAttenuation`
+- understand the structure of light attenuation parameters for a light source
+- change the base class used for serialization (`JsonSerializable`)
 
 ## Not here
-- The definition of `JsonSerializable` or `JsonSerializedData` ([core](/ai/core.md), [interfaces](/ai/interfaces.md)).
-- Logic for applying the attenuation values to a light source.
+- The core logic for calculating light intensity falloff (this class only holds the coefficients)
+- Definitions for `JsonSerializable` or `JsonSerializedData` (these are imported from `../../core` and `../../interfaces`)
 
 ## How it works
-### Instantiating LightAttenuation
-1. A new `LightAttenuation` instance is created, calling the constructor which sets the type identifier to 'LightAttenuation'.
-2. The instance initializes with default values: `constant` = 0.2, `linear` = 0.01, and `quadratic` = 0.001.
+### Instantiation
+1. An instance of `LightAttenuation` is created via `new LightAttenuation()`, which calls the parent constructor `super('LightAttenuation')`.
 
-### Serializing to JSON
-1. Calling `toJsonObject()` invokes `serializeAutomatically()` from the base class to produce a `JsonSerializedData` object containing the current state of the instance.
-
-### Deserializing from JSON
-1. Calling `fromJson(jsonObject)` first calls `super.fromJson(jsonObject)` to handle base class deserialization.
-2. It then calls `deserializeAutomatically(jsonObject)` to populate the instance's properties (`constant`, `linear`, `quadratic`) from the provided JSON data.
+### Serialization
+1. To serialize, `toJsonObject()` is called, which delegates the process to `this.serializeAutomatically()`.
+2. To deserialize, `fromJson(jsonObject)` is called, which first calls `super.fromJson(jsonObject)` and then delegates the data population to `this.deserializeAutomatically(jsonObject)`.
 
 ## Changing it
-### Adjusting Default Attenuation Curves
-1. Modify the initial values of `public constant`, `public linear`, or `public quadratic` within the `LightAttenuation` class definition.
-2. No other files need to change unless these defaults are consumed by a specific configuration loader.
+### Adjusting Default Attenuation Coefficients
+1. Modify the `public constant`, `public linear`, or `public quadratic` properties in the class body to set new default values.
+2. No other files need modification as these are instance defaults.
 
 ## Contracts & pitfalls
-- The `constant`, `linear`, and `quadratic` properties must be numeric types for correct serialization/deserialization.
-- The default value for `linear` (0.01) implies a non-strict physical falloff unless explicitly set to 0.0.
-- The default value for `quadratic` (0.001) implies a non-strict physical falloff unless explicitly set to 1.0.
+- The class relies on `JsonSerializable` and `JsonSerializedData` being correctly implemented by the parent classes for serialization to function.
+- The default values for `linear` (0.01) and `quadratic` (0.001) are set to specific non-zero values, which implies a specific falloff behavior unless overridden.
 
 ## Configuration
 No configuration.

@@ -7,11 +7,41 @@
       "name": "IRendererBehaviour",
       "parent": "",
       "signature": "export interface IRendererBehaviour { _gl: WebGL2RenderingContext; setGl(gl: WebGL2RenderingContext): void; }",
-      "description": "Defines the contract for any object that manages and interacts with a WebGL2 rendering context. It mandates the presence of a private GL context property and requires an implementation of the setGl method to inject that context.",
+      "description": "Defines the contract for any object that implements rendering behavior using a WebGL2 context. It ensures standardized access to the GL context by requiring implementations to expose an internal GL context property and provide a method to set it.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "interfaces/renderer-behaviour.ts#IRendererBehaviour._gl",
+      "label": "Property",
+      "name": "IRendererBehaviour._gl",
+      "parent": "IRendererBehaviour",
+      "signature": "_gl: WebGL2RenderingContext;",
+      "description": "Holds the underlying WebGL2 rendering context instance for the renderer behaviour implementation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "interfaces/renderer-behaviour.ts#IRendererBehaviour.setGl",
+      "label": "Method",
+      "name": "IRendererBehaviour.setGl",
+      "parent": "IRendererBehaviour",
+      "signature": "setGl(gl: WebGL2RenderingContext): void;",
+      "description": "Assigns the provided WebGL2RenderingContext to the internal _gl property of the behaviour implementation.",
+      "params": {
+        "gl": "The WebGL2RenderingContext to assign"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal _gl property of the implementing object",
       "calls": [],
       "docstring_drift": ""
     }

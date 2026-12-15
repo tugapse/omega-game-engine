@@ -6,7 +6,8 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the serialization and GPU transfer of all active light entities (directional, point, spot) into a single WebGL Uniform Buffer Object (UBO). It defines the strict std140 layout for the light block, utilizing constants to cap the number of lights of each type. The primary function, `packLights`, aggregates light data from various entity types into a Float32Array, which the `LightsUBO` class then uploads to the GPU buffer via `gl.bufferSubData`."
+    "semantic_summary": "This component manages the serialization and GPU transfer of all scene light data (directional, point, spot) into a standardized Uniform Buffer Object (UBO). It calculates the necessary data layout based on predefined constants and packs light properties like position, color, and attenuation into a Float32Array. The primary class, LightsUBO, handles the WebGL buffer creation, data updating via gl.bufferSubData, and binding the buffer to a specific slot for rendering.",
+    "semantic_summary": "This component manages the serialization and GPU transfer of all scene light data (directional, point, spot) into a standardized Uniform Buffer Object (UBO). It calculates the necessary data layout based on predefined constants and packs light properties like position, color, and attenuation into a Float32Array. The primary class, LightsUBO, handles the WebGL buffer creation, data updating via gl.bufferSubData, and binding the buffer to a specific slot for rendering."
   },
   "graph_edges": [
     {

@@ -1,54 +1,51 @@
 # Vector Math Types (`src/core/vector.ts`)
 
-This file defines serializable classes for fixed-dimension mathematical vectors (Vector2, Vector3, Vector4) built upon the `gl-matrix` library.
+This file defines concrete, serializable classes for 2D, 3D, and 4D mathematical vectors, backed by `gl-matrix` types.
 
 ## Look here to
-- How to modify the serialization/deserialization logic for `Vector2` or `Vector3` when loading from JSON.
-- Change the underlying vector type or dimension (e.g., adding Vector5) by extending the appropriate base class.
-- Adjust the default values used when instantiating a vector (e.g., `Vector2(x, y)`).
-- Understand how `Vector3` inherits and overrides methods from `Vector2` for Z-component handling.
+- Implement a new vector dimension (e.g., Vector5) by extending the appropriate base class.
+- Modify how vector components are serialized or deserialized when saving/loading state.
+- Change the default initialization values for any vector type.
+- Adjust the underlying `gl-matrix` type used for a specific vector dimension.
 
 ## Not here
-- Vector operations (addition, dot product): These are handled by the underlying `gl-matrix` functions, accessed via the `.vector` getter.
-- Interface definitions: `JsonSerializedData` and `JsonSerializable` are imported from `../interfaces` and `./json-serializable` respectively.
+- Vector operations (addition, dot products, etc.): These are handled by the underlying `gl-matrix` library functions.
+- Core application routing logic: This file is purely for data structure definition.
 
 ## How it works
-### Instantiating Vector2
-1. A `Vector2` is created using `new Vector2(x, y)`, initializing the internal `_vec` using `vec2.fromValues(x, y)`.
-2. The constructor calls `super("Vector2")` to set the type identifier.
+### Creating Vector2
+1. An instance of `Vector2` is created, initializing `_vec` using `vec2.fromValues(x, y)`.
+2. The constructor calls `super("Vector2")` to initialize the base `JsonSerializable` state.
 
-### Serializing Vector2
-1. `toJsonObject()` is called, which constructs a JSON object containing `type`, `className`, `x`, and `y`.
+### Creating Vector3
+1. An instance of `Vector3` is created, calling `super(x, y)` (which initializes the base `Vector2` state).
+2. The constructor then initializes `_vec` using `vec3.fromValues(x, y, z)`.
 
-### Deserializing Vector2
-1. `fromJson(jsonObject)` is called, which first calls `super.fromJson(jsonObject)` and then explicitly sets `this.x` and `this.y` from the input object.
+### Creating Vector4
+1. An instance of `Vector4` is created, calling `super(x, y, z)` (which initializes the base `Vector3` state).
+2. The constructor then initializes `_vec` using `vec4.fromValues(x, y, z, w)`.
 
-### Instantiating Vector3
-1. A `Vector3` is created using `new Vector3(x, y, z)`, which calls `super(x, y)` (Vector2 constructor) and then initializes its specific `_vec` using `vec3.fromValues(x, y, z)`.
+### Serialization (toJSONObject)
+1. `Vector2.toJsonObject` creates a JSON object containing `type`, `className`, `x`, and `y`.
+2. `Vector3.toJsonObject` calls `super.toJsonObject()` to get the base structure, then overrides it by adding `className` and `z`.
+3. `Vector4.toJsonObject` calls `super.toJsonObject()` to get the base structure, then overrides it by adding `className` and `w`.
 
-### Serializing Vector3
-1. `toJsonObject()` calls `super.toJsonObject()` to get the base Vector2 serialization, then overrides the result to include `className: Vector3.className` and the `z` component.
-
-### Deserializing Vector3
-1. `fromJson(jsonObject)` calls `super.fromJson(jsonObject)` and then explicitly sets `this.z` from the input object.
-
-### Instantiating Vector4
-1. A `Vector4` is created using `new Vector4(x, y, z, w)`, which calls `super(x, y, z)` (Vector3 constructor) and initializes its specific `_vec` using `vec4.fromValues(x, y, z, w)`.
-
-### Serializing Vector4
-1. `toJsonObject()` calls `super.toJsonObject()` to get the base Vector3 serialization, then overrides the result to include `className: Vector4.className` and the `w` component.
+### Deserialization (fromJson)
+1. `Vector2.fromJson` calls `super.fromJson(jsonObject)` and then sets `this.x` and `this.y` from the input JSON.
+2. `Vector3.fromJson` calls `super.fromJson(jsonObject)` and then sets `this.z` from the input JSON.
+3. `Vector4.fromJson` calls `super.fromJson(jsonObject)` and then sets `this.x`, `this.y`, `this.z`, and `this.w` from the input JSON.
 
 ## Changing it
 ### Adding a Vector5 type
-1. Create a new class, `Vector5`, extending `Vector4`.
-2. Define `protected override _className = "Vector5"` and the internal `_vec: vec5` (assuming `vec5` exists in `gl-matrix`).
-3. Implement `constructor(x, y, z, w, v)` calling `super(x, y, z, w)` and initializing `_vec` with `vec5.fromValues(...)`.
+1. Create a new class `Vector5` extending `Vector4`.
+2. Define `protected override _className = "Vector5"` and `protected override _vec: vec5`.
+3. Implement `constructor` using `vec5.fromValues(x, y, z, w, v)`.
 4. Implement `fromJson` and `toJsonObject` to handle the fifth component (`v`).
 
 ## Contracts & pitfalls
-- Inheritance chain: `Vector4` relies on `Vector3` correctly handling its base components, and `Vector3` relies on `Vector2` for `x` and `y`.
-- Serialization consistency: `Vector3` and `Vector4` must correctly merge the results of `super.toJsonObject()` to ensure all parent components are present in the final JSON structure.
-- Component access: Accessing components via `x`, `y`, `z`, or `w` relies on the underlying `gl-matrix` array indexing (`[0]`, `[1]`, etc.) being consistent with the vector dimension.
+- Vector inheritance relies on `Vector2` providing the base structure for `Vector3`, and `Vector3` providing the base structure for `Vector4`.
+- `Vector3` and `Vector4` override methods (`fromJson`, `toJsonObject`, `set`) to correctly incorporate their extra dimensions while maintaining the base class's serialization structure.
+- The `fromJson` method relies on the input `JsonSerializedData` containing keys matching the vector's dimension (e.g., `jsonObject["z"]` for `Vector3`).
 
 ## Configuration
 No configuration.

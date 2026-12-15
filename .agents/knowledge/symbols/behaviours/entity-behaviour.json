@@ -2,12 +2,12 @@
   "source_path": "/behaviours/entity-behaviour.ts",
   "symbols": [
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour",
       "label": "Class",
       "name": "EntityBehaviour",
       "parent": "",
       "signature": "export class EntityBehaviour extends JsonSerializable {",
-      "description": "Service that provides the foundational structure for creating custom scripts attached to entities. It manages lifecycle hooks like initialization, per-frame updates, and resource cleanup, while also handling state serialization.",
+      "description": "Service that provides the foundational structure for creating custom scripts that can be attached to entities in the scene. It includes lifecycle methods such as initialize, update, and destroy, as well as serialization functions.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,28 +16,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.instanciate",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.instanciate",
       "label": "Method",
       "name": "EntityBehaviour.instanciate",
       "parent": "EntityBehaviour",
       "signature": "static instanciate(args?: any): EntityBehaviour",
-      "description": "Factory method that creates and returns a new instance of EntityBehaviour, optionally accepting arguments for instantiation.",
+      "description": "Factory method that creates a new instance of the behaviour. It is intended to be overridden by subclasses to provide a way to create instances of the specific behaviour type.",
       "params": {
         "args": "Optional arguments for instantiation"
       },
-      "returns": "A new instance of EntityBehaviour",
+      "returns": "a new EntityBehaviour instance",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.active",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.active",
       "label": "Property",
       "name": "EntityBehaviour.active",
       "parent": "EntityBehaviour",
       "signature": "public active: boolean = true;",
-      "description": "Indicates whether the behavior is currently active. If set to false, the update methods will not execute.",
+      "description": "Indicates whether the behaviour is currently active. An inactive behaviour will not have its update method called.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -46,12 +46,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.renderLayer",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.renderLayer",
       "label": "Property",
       "name": "EntityBehaviour.renderLayer",
       "parent": "EntityBehaviour",
       "signature": "public renderLayer: RenderLayer = RenderLayer.OPAQUE;",
-      "description": "Determines the rendering order of the entity by assigning it to a specific render layer.",
+      "description": "Determines the rendering order of the entity by specifying the layer this behaviour belongs to.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -60,12 +60,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.parent",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.parent",
       "label": "Property",
       "name": "EntityBehaviour.parent",
       "parent": "EntityBehaviour",
       "signature": "public parent!: SceneEntity;",
-      "description": "Holds a reference to the SceneEntity to which this behavior component is attached.",
+      "description": "Holds a reference to the parent entity to which this behaviour is attached.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -74,12 +74,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour._initialized",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour._initialized",
       "label": "Property",
       "name": "EntityBehaviour._initialized",
       "parent": "EntityBehaviour",
       "signature": "protected _initialized = false;",
-      "description": "A protected flag that tracks whether the behavior has undergone its initialization process.",
+      "description": "A protected flag indicating if the behaviour has been initialized. Relying on this state without calling initialize() is unsafe.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -88,54 +88,54 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.transform",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.transform",
       "label": "Property",
       "name": "EntityBehaviour.transform",
       "parent": "EntityBehaviour",
       "signature": "public get transform(): Transform {",
-      "description": "Retrieves the Transform component associated with the parent entity, allowing access to its position, rotation, and scale.",
+      "description": "Retrieves the transform component of the parent entity, providing access to its position, rotation, and scale.",
       "params": {},
-      "returns": "The Transform object of the parent entity",
+      "returns": "the parent entity's Transform component, or undefined if parent is missing",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour",
       "label": "Constructor",
       "name": "EntityBehaviour",
       "parent": "EntityBehaviour",
       "signature": "constructor() {",
-      "description": "Constructs a new EntityBehaviour instance, generating a unique UUID and registering internal state keys to be ignored during serialization.",
+      "description": "Creates a new instance of EntityBehaviour, assigning a unique UUID and registering internal keys for serialization exclusion.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Generates a unique UUID; modifies the internal _serializationIgnoreKeys list.",
+      "side_effects": "generates a unique UUID, modifies internal state by adding keys to _serializationIgnoreKeys",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.initialize",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.initialize",
       "label": "Method",
       "name": "EntityBehaviour.initialize",
       "parent": "EntityBehaviour",
       "signature": "public initialize(): boolean {",
-      "description": "Sets the internal initialized flag to true, marking the behavior as having completed its initial setup phase when attached to an entity.",
+      "description": "Initializes the behaviour, setting the internal _initialized flag to true. This method is called once when the behaviour is first added to an entity.",
       "params": {},
-      "returns": "True, indicating successful initialization",
+      "returns": "true if initialization is successful",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates the _initialized state",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.update",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.update",
       "label": "Method",
       "name": "EntityBehaviour.update",
       "parent": "EntityBehaviour",
       "signature": "public update(elapsed: number): void {}",
-      "description": "Executes the behavior's logic on every frame, provided the behavior is active. It takes the time elapsed since the previous frame as input.",
+      "description": "Executes the per-frame logic of the behaviour. This method is called on every frame for active behaviours.",
       "params": {
         "elapsed": "The time elapsed since the last frame in seconds"
       },
@@ -146,12 +146,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.updateEditor",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.updateEditor",
       "label": "Method",
       "name": "EntityBehaviour.updateEditor",
       "parent": "EntityBehaviour",
       "signature": "public updateEditor(elapsed: number): void {}",
-      "description": "Executes the behavior's logic specifically when the engine is running in editor mode, taking the time elapsed since the last frame.",
+      "description": "Executes the behaviour logic specifically when the engine is running in editor mode. This method is called on every frame in editor mode.",
       "params": {
         "elapsed": "The time elapsed since the last frame in seconds"
       },
@@ -162,12 +162,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.draw",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.draw",
       "label": "Method",
       "name": "EntityBehaviour.draw",
       "parent": "EntityBehaviour",
       "signature": "public draw(): void {}",
-      "description": "Provides a hook to draw any visual representation related to the behavior, such as debugging gizmos.",
+      "description": "Draws any visual representation of the behaviour, typically used for debugging purposes like drawing bounding boxes or gizmos.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -176,12 +176,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.destroy",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.destroy",
       "label": "Method",
       "name": "EntityBehaviour.destroy",
       "parent": "EntityBehaviour",
       "signature": "public destroy(): void {}",
-      "description": "Cleans up any resources held by the behavior component when it is being removed from an entity.",
+      "description": "Cleans up any resources utilized by the behaviour. This method is called when the behaviour is about to be destroyed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -190,14 +190,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.toJsonObject",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.toJsonObject",
       "label": "Method",
       "name": "EntityBehaviour.toJsonObject",
       "parent": "EntityBehaviour",
       "signature": "public override toJsonObject(): JsonSerializedData {",
-      "description": "Serializes the current state of the behavior into a JSON object. This process merges the base serialization with the current active status and UUID.",
+      "description": "Serializes the behaviour's current state into a JSON object format. This process merges the base serialization with the behaviour's active status and UUID.",
       "params": {},
-      "returns": "A JsonSerializedData object containing the serialized state",
+      "returns": "a JsonSerializedData object containing the serialized state",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -206,32 +206,32 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.fromJson",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.fromJson",
       "label": "Method",
       "name": "EntityBehaviour.fromJson",
       "parent": "EntityBehaviour",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void {",
-      "description": "Deserializes the behavior's state from a provided JSON object. It updates the behavior's active status and UUID from the input data.",
+      "description": "Deserializes the behaviour's state from a provided JSON object. This updates the active status and UUID from the loaded data.",
       "params": {
-        "jsonObject": "The JsonSerializedData object containing the state to load"
+        "jsonObject": "The JSON object containing the state to deserialize from"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates the instance state (active, _uuid)",
       "calls": [
         "JsonSerializable.fromJson"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/behaviours/entity-behaviour.ts#EntityBehaviour.clone",
+      "id": "/behaviours/entity-behaviour.ts#EntityBehaviour.clone",
       "label": "Method",
       "name": "EntityBehaviour.clone",
       "parent": "EntityBehaviour",
       "signature": "public clone(): EntityBehaviour | null {",
-      "description": "Creates a clone of the current behavior instance. This method is intended to be overridden by subclasses to implement deep cloning logic for scene duplication.",
+      "description": "Creates a clone of the behaviour instance. The base implementation returns null, requiring subclasses to override this for deep cloning.",
       "params": {},
-      "returns": "A new instance of EntityBehaviour, or null if the method is not overridden",
+      "returns": "a new instance of EntityBehaviour, or null if not implemented",
       "raises": [],
       "side_effects": "",
       "calls": [],

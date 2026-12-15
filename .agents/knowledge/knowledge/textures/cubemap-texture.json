@@ -6,17 +6,17 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the lifecycle of a cubemap texture, responsible for loading six individual face images or generating a procedural white fallback for WebGL use. It orchestrates asynchronous image fetching, URI resolution via external resources, and the final creation of the WebGL texture object. The class supports serialization and deserialization, ensuring state resets upon loading from JSON."
+    "semantic_summary": "This component manages the lifecycle of a cubemap texture, responsible for loading six individual face images or generating a procedural white fallback for WebGL use. It orchestrates asynchronous image fetching via URIs, resolving them through the Resources module before uploading the data to the GPU via WebGL context calls. It supports serialization/deserialization to maintain state across sessions."
   },
   "graph_edges": [
     {
       "source": "/textures/cubemap-texture.ts",
-      "target": "/core/resources/resources.ts",
+      "target": "/core/resources/resources.json",
       "relation": "imports"
     },
     {
       "source": "/textures/cubemap-texture.ts",
-      "target": "/textures/cubemap-texture.ts",
+      "target": "/textures/cubemap-texture.json",
       "relation": "depends_on"
     }
   ],
@@ -24,7 +24,7 @@
     "environment_variables": [],
     "external_dependencies": [
       "WebGL2RenderingContext",
-      "HTMLImageElement"
+      "Image"
     ],
     "has_side_effects": true
   }

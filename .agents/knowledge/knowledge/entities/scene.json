@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "scene",
+    "name": "Scene",
     "source_path": "/entities/scene.ts",
     "doc_path": "/entities/scene.json",
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Scene class serves as the central container and lifecycle manager for all entities within a 3D environment. It orchestrates the update and drawing pipelines, managing scene state persistence through serialization/deserialization methods. It handles configuration like rendering quality presets and manages resource lifecycles, ensuring proper cleanup upon scene destruction."
+    "semantic_summary": "The Scene class serves as the central orchestrator for the 3D world state, managing all contained entities and controlling the rendering pipeline's lifecycle. It handles scene initialization, updates the state based on elapsed time, and executes the draw sequence. Key responsibilities include managing entity collections, handling scene-level behaviors, and providing serialization/deserialization hooks for state persistence."
   },
   "graph_edges": [
     {

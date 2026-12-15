@@ -1,29 +1,30 @@
 # Prefab Index (`src/prefab/index.ts`)
 
-This file serves as a barrel export, aggregating exports from the `./prefab` and `./prefab-overrides` modules.
+This file acts as an entry point, aggregating and re-exporting all core and override functionality related to prefabs within the engine.
 
 ## Look here to
-- Access the primary prefab definitions from the main prefab module.
-- Include the prefab override definitions in the public API surface.
-- See what components are exposed when importing from the root prefab directory.
+- Access the main prefab functionality exposed by the module.
+- Include prefab override logic in the public API.
+- Find the canonical location for all prefab-related exports.
 
 ## Not here
-- The specific implementation details of the base prefab logic (see [prefab](/prefab/prefab.md)).
-- The specific implementation details of the override logic (see [prefab-overrides](/prefab/prefab-overrides.md)).
+- The specific implementation details of prefab creation or loading (see [prefab/prefab.md](/prefab/prefab.md)).
+- The core engine bootstrapping logic ([engine.md](/engine/engine.md)).
 
 ## How it works
-### Aggregating Exports
-1. The module uses `export * from './prefab'` to expose all symbols from the `./prefab` module.
-2. It then uses `export * from './prefab-overrides'` to expose all symbols from the `./prefab-overrides` module.
+### Re-exporting Prefab Core
+1. The module executes `export * from './prefab'`, making all public members of the `./prefab` module available at this index.
+2. The module executes `export * from './prefab-overrides'`, making all public members of the `./prefab-overrides` module available at this index.
 
 ## Changing it
-### Exposing a new prefab module
-1. Create the new prefab module file (e.g., `./new-prefab`).
-2. Add `export * from './new-prefab'` to `src/prefab/index.ts`.
+### Adding a new prefab feature
+1. Implement the new feature in a new file (e.g., `./prefab/new-feature.ts`).
+2. Add `export * from './new-feature'` to `src/prefab/index.ts`.
+3. Update any necessary consumers or documentation.
 
 ## Contracts & pitfalls
-- This file acts purely as an aggregation point; it contains no runtime logic or state.
-- Changes must be mirrored in the underlying modules (`./prefab` or `./prefab-overrides`) if the exported symbols are to be modified.
+- This file is purely a barrel export; it contains no runtime logic or state management.
+- Changes here affect the public API surface of the entire prefab subsystem.
 
 ## Configuration
 No configuration.

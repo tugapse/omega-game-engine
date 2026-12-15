@@ -6,8 +6,8 @@
       "label": "Enum",
       "name": "CullFace",
       "parent": "",
-      "signature": "export enum CullFace",
-      "description": "Enumeration that maps standard WebGL2 rendering context constants to specific face culling modes. It provides named constants for FRONT, BACK, and NONE culling.",
+      "signature": "export enum CullFace{",
+      "description": "Defines the possible face culling modes used in WebGL rendering. This enumeration maps logical states (FRONT, BACK, NONE) to their corresponding constants provided by the WebGL2RenderingContext.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -15,6 +15,54 @@
       "calls": [
         "WebGL2RenderingContext.FRONT",
         "WebGL2RenderingContext.BACK",
+        "WebGL2RenderingContext.NONE"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/gl/cull-face.enum.ts#CullFace.FRONT",
+      "label": "Enum Member",
+      "name": "CullFace.FRONT",
+      "parent": "CullFace",
+      "signature": "FRONT = WebGL2RenderingContext.FRONT",
+      "description": "Maps the logical FRONT face culling mode to the constant provided by WebGL2RenderingContext.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WebGL2RenderingContext.FRONT"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/gl/cull-face.enum.ts#CullFace.BACK",
+      "label": "Enum Member",
+      "name": "CullFace.BACK",
+      "parent": "CullFace",
+      "signature": "BACK = WebGL2RenderingContext.BACK",
+      "description": "Maps the logical BACK face culling mode to the constant provided by WebGL2RenderingContext.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WebGL2RenderingContext.BACK"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "enums/gl/cull-face.enum.ts#CullFace.NONE",
+      "label": "Enum Member",
+      "name": "CullFace.NONE",
+      "parent": "CullFace",
+      "signature": "NONE = WebGL2RenderingContext.NONE",
+      "description": "Maps the logical NONE face culling mode to the constant provided by WebGL2RenderingContext.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
         "WebGL2RenderingContext.NONE"
       ],
       "docstring_drift": ""

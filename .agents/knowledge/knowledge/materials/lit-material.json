@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the LitMaterial class, which extends UnlitMaterial to handle lighting interactions, including specular highlights and normal mapping. It manages material state serialization and deserialization, allowing persistence of properties like roughness and specular strength. Key logic involves asynchronously loading textures via the Resources system during deserialization and explicitly cleaning up texture resources upon destruction."
+    "semantic_summary": "The LitMaterial class extends UnlitMaterial to implement lighting-aware material properties, such as specular strength and roughness. It manages complex state serialization and deserialization, specifically handling the asynchronous loading of normal textures via the Resources service. The component ensures proper resource cleanup by calling destroy() on associated textures upon instance destruction."
   },
   "graph_edges": [
     {

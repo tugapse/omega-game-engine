@@ -5,17 +5,16 @@
       "id": "/entities/scene.ts#Scene",
       "label": "Class",
       "name": "Scene",
-      "parent": "",
+      "parent": "SceneEntity",
       "signature": "export class Scene extends SceneEntity {",
-      "description": "Represents a scene in the 3D world, acting as a container for entities and managing the main game loop operations like update and draw. It initializes core components like SceneFog and RenderPipeline and manages the lifecycle of all contained entities and behaviors.",
+      "description": "Service that acts as the primary container for all entities, manages the rendering pipeline, and controls the lifecycle (update/draw) of the 3D world state. It initializes itself with an empty object list, sets up a SceneFog, and instantiates a RenderPipeline.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Initializes internal state, creates SceneFog and RenderPipeline, and calls RenderPipeline.initialize(this).",
       "calls": [
-        "SceneFog.new",
-        "RenderPipeline.new",
-        "RenderPipeline.initialize"
+        "SceneFog",
+        "RenderPipeline"
       ],
       "docstring_drift": ""
     },
@@ -25,9 +24,9 @@
       "name": "Scene.shadowmap",
       "parent": "Scene",
       "signature": "public get shadowmap() {",
-      "description": "Provides read-only access to the shadow map managed by the scene's render pipeline.",
+      "description": "Gets the shadow map associated with the scene's render pipeline.",
       "params": {},
-      "returns": "the shadow map from the render pipeline",
+      "returns": "The shadow map object.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -39,9 +38,9 @@
       "name": "Scene.renderPipeline",
       "parent": "Scene",
       "signature": "public get renderPipeline() {",
-      "description": "Provides read-only access to the scene's primary rendering pipeline instance.",
+      "description": "Gets the render pipeline instance managing rendering operations for this scene.",
       "params": {},
-      "returns": "the RenderPipeline instance",
+      "returns": "The render pipeline instance.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -53,7 +52,7 @@
       "name": "Scene.sceneFog",
       "parent": "Scene",
       "signature": "public sceneFog: SceneFog;",
-      "description": "Holds the instance of SceneFog, which manages the scene's atmospheric fog settings.",
+      "description": "Holds the fog settings applied to the scene.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -67,7 +66,7 @@
       "name": "Scene._renderPipeline",
       "parent": "Scene",
       "signature": "protected _renderPipeline: RenderPipeline;",
-      "description": "Stores the instance of the RenderPipeline used for drawing the scene.",
+      "description": "Internal reference to the render pipeline instance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -81,7 +80,7 @@
       "name": "Scene.isRunning",
       "parent": "Scene",
       "signature": "public isRunning: boolean = false;",
-      "description": "A flag indicating whether the scene's update loop is currently running in runtime mode.",
+      "description": "A flag indicating whether the scene's update loop is running.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -95,7 +94,7 @@
       "name": "Scene.inEditMode",
       "parent": "Scene",
       "signature": "public inEditMode: boolean = false;",
-      "description": "A flag indicating whether the scene is currently being edited within the editor environment.",
+      "description": "A flag indicating whether the scene is currently in edit mode.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -109,7 +108,7 @@
       "name": "Scene.clearColor",
       "parent": "Scene",
       "signature": "public clearColor: Color = Colors.aliceBlue;",
-      "description": "Defines the background color of the scene, stored as an RGB color value.",
+      "description": "Stores the background color of the scene in RGB format.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -123,7 +122,7 @@
       "name": "Scene.tag",
       "parent": "Scene",
       "signature": "public override tag: string = 'Scene';",
-      "description": "Sets the specific tag identifying this entity as a Scene entity.",
+      "description": "Defines the tag for the scene entity, which is fixed to 'Scene'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -137,7 +136,7 @@
       "name": "Scene.behaviours",
       "parent": "Scene",
       "signature": "public override behaviours: SceneEntityBehaviour[];",
-      "description": "Maintains a collection of scene-specific behaviors that execute logic during the scene's lifecycle.",
+      "description": "Holds a collection of behaviors specific to the scene.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -151,7 +150,7 @@
       "name": "Scene.entityType",
       "parent": "Scene",
       "signature": "override entityType: number = EntityType.SCENE;",
-      "description": "Specifies the entity type, which is fixed to SCENE as defined in the entity type enumeration.",
+      "description": "Sets the type of the entity to SCENE as defined in the EntityType enum.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -165,7 +164,7 @@
       "name": "Scene._objects",
       "parent": "Scene",
       "signature": "protected _objects: SceneEntity[];",
-      "description": "Stores the internal array containing all SceneEntity instances managed by this scene.",
+      "description": "Internal array storing all entities contained within the scene.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -179,7 +178,7 @@
       "name": "Scene.gl",
       "parent": "Scene",
       "signature": "protected gl!: WebGL2RenderingContext;",
-      "description": "Holds the WebGL2 rendering context required for drawing operations within the scene.",
+      "description": "Stores the WebGL2 rendering context used by the scene and its behaviors.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -193,7 +192,7 @@
       "name": "Scene.ellapsedTime",
       "parent": "Scene",
       "signature": "protected ellapsedTime: number = 0;",
-      "description": "Tracks the total accumulated elapsed time since the scene was initialized.",
+      "description": "Tracks the total elapsed time since the scene began.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -207,9 +206,9 @@
       "name": "Scene.objects",
       "parent": "Scene",
       "signature": "public get objects(): SceneEntity[] {",
-      "description": "Returns a read-only array containing all SceneEntity objects currently present in the scene.",
+      "description": "Returns a read-only array containing all entities currently in the scene.",
       "params": {},
-      "returns": "an array of SceneEntity objects",
+      "returns": "An array of SceneEntity objects.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -221,9 +220,9 @@
       "name": "Scene.lights",
       "parent": "Scene",
       "signature": "public get lights(): Light[] {",
-      "description": "Filters the scene's objects to return a read-only array containing only Light entities.",
+      "description": "Returns a read-only array containing only the light entities present in the scene.",
       "params": {},
-      "returns": "an array of Light entities",
+      "returns": "An array of Light objects.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -235,15 +234,14 @@
       "name": "Scene.constructor",
       "parent": "Scene",
       "signature": "constructor() {",
-      "description": "Initializes a new Scene instance by setting up empty collections for objects and behaviors, and instantiating SceneFog and RenderPipeline.",
+      "description": "Creates a new Scene instance. It initializes internal state by setting _objects to an empty array, setting behaviours to empty, creating a SceneFog, and instantiating a RenderPipeline, which is then initialized with the scene context.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "initializes SceneFog and RenderPipeline, calls RenderPipeline.initialize",
+      "side_effects": "Initializes internal state, creates SceneFog and RenderPipeline, and calls RenderPipeline.initialize(this).",
       "calls": [
-        "SceneFog.new",
-        "RenderPipeline.new",
-        "RenderPipeline.initialize"
+        "SceneFog",
+        "RenderPipeline"
       ],
       "docstring_drift": ""
     },
@@ -253,16 +251,15 @@
       "name": "Scene.applyQuality",
       "parent": "Scene",
       "signature": "public applyQuality(quality: RenderQuality): TerrainQuality {",
-      "description": "Applies a specified render quality preset to the entire scene. This involves applying the quality to the render pipeline settings and subsequently applying the resulting terrain quality to all behaviors that support it.",
+      "description": "Applies a specified quality preset across the entire scene. It first applies the quality to the render pipeline settings and then iterates over all entities to apply the resulting terrain quality to any behaviors that support it.",
       "params": {
-        "quality": "the RenderQuality preset to apply"
+        "quality": "The quality preset to apply."
       },
-      "returns": "the resulting TerrainQuality",
+      "returns": "The resulting terrain quality settings.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the render pipeline settings and applies terrain quality to entity behaviors.",
       "calls": [
-        "RenderPipeline.settings.applyQuality",
-        "Scene.applyTerrainQuality"
+        "RenderPipeline.settings.applyQuality"
       ],
       "docstring_drift": ""
     },
@@ -272,13 +269,13 @@
       "name": "Scene.applyTerrainQuality",
       "parent": "Scene",
       "signature": "public applyTerrainQuality(terrain: TerrainQuality): void {",
-      "description": "Iterates over all entities in the scene and applies the provided terrain quality to any behavior attached to those entities that implements the applyTerrainQuality method.",
+      "description": "Iterates through all objects in the scene and, for each entity, iterates through its behaviors. It attempts to cast each behavior to one that has an applyTerrainQuality method and executes it with the provided terrain quality.",
       "params": {
-        "terrain": "the TerrainQuality to apply"
+        "terrain": "The terrain quality settings to apply."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the state of entity behaviors by calling applyTerrainQuality on them.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -288,11 +285,11 @@
       "name": "Scene.initialize",
       "parent": "Scene",
       "signature": "public override initialize(): void {",
-      "description": "Initializes every entity contained within the scene by calling the initialize method on each object.",
+      "description": "Initializes all entities within the scene by calling the initialize method on every object in the scene's internal object list. It also calls the parent class's initialize method.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls initialize on all objects",
+      "side_effects": "Calls initialize() on all contained entities.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -302,19 +299,17 @@
       "name": "Scene.update",
       "parent": "Scene",
       "signature": "public override update(ellapsed: number): void {",
-      "description": "Updates the state of the scene and its entities based on the current operational mode. If not destroyed, it first updates the main camera. It executes editor-mode updates if not running but in edit mode, or runtime updates (incrementing elapsed time and updating active entities/behaviors) if running.",
+      "description": "Updates the scene state. It first checks if the scene is destroyed. If the main camera exists, it updates the camera. It then executes beforeUpdate on all scene behaviors. If the scene is not running but is in edit mode and has objects, it updates editor-specific entities and scene behaviors. If the scene is running, it increments the elapsed time and updates all active entities, followed by calling afterUpdate on all scene behaviors.",
       "params": {
-        "ellapsed": "the elapsed time in seconds since the last update"
+        "ellapsed": "The elapsed time in seconds since the last update."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates ellapsedTime, calls update on entities and behaviors",
+      "side_effects": "Updates the state of the camera, executes lifecycle methods on behaviors and entities, and increments ellapsedTime.",
       "calls": [
         "Camera.mainCamera.update",
         "behaviour.beforeUpdate",
-        "entity.update",
         "behaviour.update",
-        "object.update",
         "behaviour.afterUpdate"
       ],
       "docstring_drift": ""
@@ -325,13 +320,13 @@
       "name": "Scene.draw",
       "parent": "Scene",
       "signature": "public override draw(): void {",
-      "description": "Draws the scene by calling the render pipeline's draw method, provided the scene is not destroyed, has a valid GL context, and a main camera exists.",
+      "description": "Draws the scene by first checking for destruction, the presence of a GL context, and the main camera. If all checks pass, it executes the rendering sequence via the render pipeline.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Executes the rendering sequence via the render pipeline.",
       "calls": [
-        "RenderPipeline.draw"
+        "this._renderPipeline.draw"
       ],
       "docstring_drift": ""
     },
@@ -341,16 +336,14 @@
       "name": "Scene.addEntity",
       "parent": "Scene",
       "signature": "public addEntity(entity: SceneEntity): void {",
-      "description": "Adds a new entity to the scene's internal list if the scene is not destroyed. It sets the scene reference on the entity and initializes it.",
+      "description": "Adds a new entity to the scene, provided the scene is not destroyed. It sets the scene reference on the entity, pushes it to the internal objects array, and immediately calls the entity's initialize method.",
       "params": {
-        "entity": "the SceneEntity to add"
+        "entity": "The entity to add."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates _objects, sets entity.scene",
-      "calls": [
-        "entity.initialize"
-      ],
+      "side_effects": "Mutates the internal _objects array and calls entity.initialize().",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -359,16 +352,14 @@
       "name": "Scene.removeEntity",
       "parent": "Scene",
       "signature": "public removeEntity(entity: SceneEntity): void {",
-      "description": "Removes a specified entity from the scene if it exists. If found, it removes it from the internal list and calls the entity's destroy method.",
+      "description": "Removes a specified entity from the scene if it exists. If found, it removes the entity from the internal list and calls the entity's destroy method.",
       "params": {
-        "entity": "the SceneEntity to remove"
+        "entity": "The entity to remove."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates _objects, calls entity.destroy",
-      "calls": [
-        "entity.destroy"
-      ],
+      "side_effects": "Mutates the internal _objects array and calls entity.destroy().",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -376,17 +367,15 @@
       "label": "Method",
       "name": "Scene.addBehaviour",
       "parent": "Scene",
-      "signature": "override addBehaviour(behaviour: SceneEntityBehaviour): void {",
-      "description": "Adds a new scene-specific behavior to the scene. It sets the scene as the behavior's parent, adds it to the list, and initializes the behavior.",
+      "signature": "public override addBehaviour(behaviour: SceneEntityBehaviour): void {",
+      "description": "Adds a new scene-specific behavior to the scene. It sets the scene as the behavior's parent, pushes it to the behaviors array, and initializes the behavior.",
       "params": {
-        "behaviour": "the SceneEntityBehaviour to add"
+        "behaviour": "The behavior to add."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates behaviours, calls behaviour.initialize",
-      "calls": [
-        "behaviour.initialize"
-      ],
+      "side_effects": "Mutates the internal behaviours array and calls behavior.initialize().",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -395,17 +384,31 @@
       "name": "Scene.setGlRenderingContext",
       "parent": "Scene",
       "signature": "public setGlRenderingContext(gl: WebGL2RenderingContext): void {",
-      "description": "Sets the WebGL2 rendering context for the scene. It stores the context and then notifies all attached behaviors and the render pipeline about the new context.",
+      "description": "Sets the WebGL2 rendering context for the scene. It stores the context internally, then calls setGl on all registered behaviors and passes the context to the render pipeline.",
       "params": {
-        "gl": "the WebGL2 rendering context"
+        "gl": "The WebGL2 rendering context."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates gl, calls setGl on behaviors, calls RenderPipeline.setGlRenderingContext",
+      "side_effects": "Mutates the internal gl context and calls setGl on behaviors and RenderPipeline.",
       "calls": [
         "behaviour['setGl']",
-        "RenderPipeline.setGlRenderingContext"
+        "this._renderPipeline.setGlRenderingContext"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/scene.ts#Scene.resourceHandles",
+      "label": "Property",
+      "name": "Scene.resourceHandles",
+      "parent": "Scene",
+      "signature": "private resourceHandles: ResourceHandle<unknown>[] = [];",
+      "description": "Internal array used to track resource handles that this scene holds, ensuring they are released upon destruction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -414,13 +417,13 @@
       "name": "Scene.holdResource",
       "parent": "Scene",
       "signature": "public holdResource(handle: ResourceHandle<unknown>): void {",
-      "description": "Registers a resource handle with the scene, ensuring that the resource remains alive as long as the scene exists.",
+      "description": "Keeps a specific resource alive for as long as the scene exists by adding its handle to the internal resourceHandles array.",
       "params": {
-        "handle": "the ResourceHandle to hold"
+        "handle": "The resource handle to keep alive."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates resourceHandles",
+      "side_effects": "Mutates the internal resourceHandles array.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -430,15 +433,15 @@
       "name": "Scene.destroy",
       "parent": "Scene",
       "signature": "public override destroy(): void {",
-      "description": "Destroys the scene by iterating over all contained objects and calling their destroy method. It then releases all held resources, clears internal collections, destroys the render pipeline, and finally calls the superclass destroy method.",
+      "description": "Destroys the scene and all its contained entities and behaviors. It iterates over all objects to call their destroy method, clears the object list, releases all held resource handles, destroys the render pipeline, and calls the parent class's destroy method.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls destroy on all objects, releases resourceHandles, calls RenderPipeline.destroy, mutates _objects",
+      "side_effects": "Calls destroy() on all entities and behaviors, releases resources, and destroys the render pipeline.",
       "calls": [
         "child.destroy",
         "handle.release",
-        "RenderPipeline.destroy"
+        "this._renderPipeline.destroy"
       ],
       "docstring_drift": ""
     },
@@ -448,19 +451,18 @@
       "name": "Scene.fromJson",
       "parent": "Scene",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void {",
-      "description": "Deserializes the scene's state from a provided JSON object. It reconstructs the render pipeline, initializes the scene fog, and iterates through the objects in the JSON to add them to the scene.",
+      "description": "Reconstructs the scene's state from a provided JSON object. It instantiates or retrieves the RenderPipeline, deserializes the scene fog, iterates over the objects in the JSON, and adds each entity to the scene.",
       "params": {
-        "jsonObject": "the JSON object containing serialized scene data"
+        "jsonObject": "The JSON object to deserialize from."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates _renderPipeline, calls addEntity",
+      "side_effects": "Mutates the scene state by reconstructing the render pipeline, scene fog, and adding entities.",
       "calls": [
         "ObjectInstanciator.instanciateObjectFromJsonData",
-        "RenderPipeline.fromJson",
-        "RenderPipeline.initialize",
-        "SceneFog.fromJson",
-        "Scene.addEntity"
+        "this._renderPipeline.fromJson",
+        "this.sceneFog.fromJson",
+        "this.addEntity"
       ],
       "docstring_drift": ""
     },
@@ -470,16 +472,16 @@
       "name": "Scene.toJsonObject",
       "parent": "Scene",
       "signature": "public override toJsonObject(): JsonSerializedData {",
-      "description": "Serializes the scene's current state into a JSON object. It gathers mesh data from renderers, collects texture maps used by renderers, and serializes the render pipeline, scene fog, and all non-transient objects.",
+      "description": "Serializes the scene's entire state into a JSON object. It collects texture maps from all renderer behaviors, iterates through objects to serialize non-transient entities, and serializes the render pipeline and scene fog.",
       "params": {},
-      "returns": "the JsonSerializedData object representation",
+      "returns": "The JSON object representation of the scene state.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Generates a complex JSON structure containing serialized data for objects, pipeline, and textures.",
       "calls": [
-        "this.getBaseJsonInfo",
-        "RenderPipeline.toJsonObject",
-        "SceneFog.toJsonObject",
-        "textureMapsOf"
+        "textureMapsOf",
+        "this._renderPipeline.toJsonObject",
+        "this.sceneFog.toJsonObject",
+        "o.toJsonObject"
       ],
       "docstring_drift": ""
     },
@@ -489,11 +491,11 @@
       "name": "Scene.getEntitieByName",
       "parent": "Scene",
       "signature": "public getEntitieByName(name: string): SceneEntity | undefined {",
-      "description": "Searches the scene's objects and returns the first entity whose name matches the provided string.",
+      "description": "Finds and returns an entity within the scene that matches the provided name.",
       "params": {
-        "name": "the name of the entity to find"
+        "name": "The name of the entity to find."
       },
-      "returns": "the found SceneEntity, or undefined if no match is found",
+      "returns": "The found entity, or undefined.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -505,11 +507,11 @@
       "name": "Scene.getEntitieClassByName",
       "parent": "Scene",
       "signature": "public getEntitieClassByName(className: string): SceneEntity | undefined {",
-      "description": "Searches the scene's objects and returns the first entity whose class name matches the provided string.",
+      "description": "Finds and returns an entity within the scene whose class name matches the provided string.",
       "params": {
-        "className": "the name of the entity class to find"
+        "className": "The name of the entity class to find."
       },
-      "returns": "the found SceneEntity, or undefined if no match is found",
+      "returns": "The found entity, or undefined.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -521,11 +523,11 @@
       "name": "Scene.getEntitiesClassByName",
       "parent": "Scene",
       "signature": "public getEntitiesClassByName(className: string): SceneEntity[] {",
-      "description": "Filters the scene's objects to return an array containing all entities matching the specified class name.",
+      "description": "Filters the scene's objects to return an array of all entities matching the specified class name.",
       "params": {
-        "className": "the name of the entity class to find"
+        "className": "The name of the entity class to find."
       },
-      "returns": "an array of SceneEntity objects matching the class name",
+      "returns": "An array of entities matching the class name.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -539,9 +541,9 @@
       "signature": "public getEntitieByUuid(uuid: string): SceneEntity | undefined {",
       "description": "Searches the scene's objects and returns the entity whose unique identifier matches the provided UUID.",
       "params": {
-        "uuid": "the UUID of the entity to find"
+        "uuid": "The UUID of the entity to find."
       },
-      "returns": "the found SceneEntity, or undefined if no match is found",
+      "returns": "The found entity, or undefined.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -553,11 +555,11 @@
       "name": "Scene.getEntitiesByTag",
       "parent": "Scene",
       "signature": "public getEntitiesByTag(tag: string): SceneEntity[] {",
-      "description": "Filters the scene's objects to return an array containing all entities that possess the specified tag.",
+      "description": "Filters the scene's objects to return an array of all entities that possess the specified tag.",
       "params": {
-        "tag": "the tag to filter by"
+        "tag": "The tag to filter by."
       },
-      "returns": "an array of SceneEntity objects with the given tag",
+      "returns": "An array of entities matching the tag.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -569,11 +571,27 @@
       "name": "Scene.getEntities",
       "parent": "Scene",
       "signature": "public getEntities<T extends SceneEntity>(constructor: new (...args: any[]) => T): T[] {",
-      "description": "Filters the scene's internal objects to return an array of entities that match the provided constructor type. This method uses type narrowing to ensure the returned array contains only instances of T.",
+      "description": "Filters the scene's objects to return an array containing only entities that are instances of the provided constructor type.",
       "params": {
-        "constructor": "the constructor function of the type to filter by"
+        "constructor": "The constructor function of the type to filter by."
       },
-      "returns": "an array of entities of the specified type T",
+      "returns": "An array of entities of the specified type.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/scene.ts#textureMapsOf",
+      "label": "Function",
+      "name": "textureMapsOf",
+      "parent": "",
+      "signature": "export function textureMapsOf(renderers: (RendererBehaviour | undefined)[]): { [key: string]: JsonSerializedData } {",
+      "description": "Generates a map of texture data serialized for JSON storage. It iterates over an array of renderer behaviors, extracts texture information from their materials, and returns a map keyed by texture URI or name.",
+      "params": {
+        "renderers": "An array of renderer behaviours."
+      },
+      "returns": "A map where keys are texture identifiers and values are serialized JSON data.",
       "raises": [],
       "side_effects": "",
       "calls": [],

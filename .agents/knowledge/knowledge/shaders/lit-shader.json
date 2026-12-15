@@ -6,37 +6,37 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements LitShader, a specialized Shader class responsible for handling physically based rendering materials. It manages the loading and binding of multiple texture uniforms, including main, normal, specular, roughness, AO, and emissive maps. It integrates material properties like color and strength into shader uniforms and handles serialization/deserialization of custom texture maps during state saving and loading."
+    "semantic_summary": "This component implements the shader logic for Physically-Based Rendering (PBR) materials, managing the binding and loading of various texture maps such as color, normal, specular, and roughness. It reads material properties like color and roughness from an associated LitMaterial and sets them as uniforms on the shader program. The component handles asynchronous texture loading, falling back to predefined built-in textures if material textures are missing, and provides serialization methods for state persistence."
   },
   "graph_edges": [
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/materials/lit-material.json",
+      "target": "/materials/lit-material.ts",
       "relation": "depends_on"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/textures/texture.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/shaders/lit-shader.ts",
-      "target": "/core/resources/resources.json",
+      "target": "/core/resources/resources.ts",
       "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/core/resources/builtin-textures.json",
+      "target": "/core/resources/builtin-textures.ts",
       "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/entities/camera.json",
+      "target": "/entities/camera.ts",
       "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/enums/shader-uniforms.enum.json",
+      "target": "/enums/shader-uniforms.enum.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/textures/texture.ts",
       "relation": "imports"
     }
   ],

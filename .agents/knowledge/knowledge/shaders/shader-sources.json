@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as a static registry for shader asset paths, specifically housing read-only objects for fragment and vertex shaders. It centralizes the file paths needed by the rendering system, such as 'entity_picker' or 'skybox'. Its sole responsibility is path definition, deliberately excluding any shader compilation or runtime loading logic."
+    "semantic_summary": "This component serves as a centralized registry for static mappings between named shader identifiers and their corresponding relative asset file paths. It defines two read-only objects, 'frag' and 'vertex', which hold these path references for fragment and vertex shaders, respectively. Its primary role is to decouple shader usage logic from hardcoded asset paths within the rendering engine. It contains no runtime execution logic, only configuration data."
   },
   "graph_edges": [
     {

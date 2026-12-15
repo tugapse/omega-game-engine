@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the SkyboxShader class, which specializes a base Shader to handle cubemap-based skybox rendering. It manages atmospheric parameters such as sun, moon, clouds, and stars, loading necessary textures and setting numerous uniforms via its loadDataIntoShader method. It relies on a CubemapMaterial to provide the primary texture and configuration data for the rendering pipeline."
+    "semantic_summary": "This component defines SkyboxShader, a specialized shader class responsible for rendering skyboxes using a cubemap texture. It manages complex atmospheric effects including sun, moon, clouds, and stars by setting numerous uniforms. Initialization involves setting specific vertex and fragment shader sources, and data loading requires asynchronous texture acquisition and uniform population from associated material properties."
   },
   "graph_edges": [
     {

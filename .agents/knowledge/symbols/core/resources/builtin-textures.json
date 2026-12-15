@@ -2,12 +2,12 @@
   "source_path": "/core/resources/builtin-textures.ts",
   "symbols": [
     {
-      "id": "core/resources/builtin-textures.ts#WHITE",
+      "id": "src/core/resources/builtin-textures.ts#WHITE",
       "label": "Constant",
       "name": "WHITE",
       "parent": "",
       "signature": "const WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4////fwAJ+wP99djxmgAAAABJRU5ErkJggg=='",
-      "description": "Stores the base64 data URL for the default white 1x1 PNG texture provided by the engine.",
+      "description": "Holds the base64 data URL string for the engine's white texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "core/resources/builtin-textures.ts#BLACK",
+      "id": "src/core/resources/builtin-textures.ts#BLACK",
       "label": "Constant",
       "name": "BLACK",
       "parent": "",
       "signature": "const BLACK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGD4DwABBAEAgLvRWwAAAABJRU5ErkJggg=='",
-      "description": "Stores the base64 data URL for the default black 1x1 PNG texture provided by the engine.",
+      "description": "Holds the base64 data URL string for the engine's black texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "core/resources/builtin-textures.ts#NORMAL",
+      "id": "src/core/resources/builtin-textures.ts#NORMAL",
       "label": "Constant",
       "name": "NORMAL",
       "parent": "",
       "signature": "const NORMAL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNoaPj/HwAGggL/bOBDIwAAAABJRU5ErkJggg=='",
-      "description": "Stores the base64 data URL for the default normal 1x1 PNG texture provided by the engine.",
+      "description": "Holds the base64 data URL string for the engine's normal texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "core/resources/builtin-textures.ts#MISSING",
+      "id": "src/core/resources/builtin-textures.ts#MISSING",
       "label": "Constant",
       "name": "MISSING",
       "parent": "",
       "signature": "const MISSING = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z/D/PwAG/gL+0yubzgAAAABJRU5ErkJggg=='",
-      "description": "Stores the base64 data URL for the default missing 1x1 PNG texture provided by the engine.",
+      "description": "Holds the base64 data URL string for the engine's missing texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "core/resources/builtin-textures.ts#BuiltinTextures",
-      "label": "Constant",
+      "id": "src/core/resources/builtin-textures.ts#BuiltinTextures",
+      "label": "Type",
+      "name": "BuiltinTextures",
+      "parent": "",
+      "signature": "@typedef {object} BuiltinTextures\n * @property {string} white - The URI identifier for the white texture.\n * @property {string} black - The URI identifier for the black texture.\n * @property {string} normal - The URI identifier for the normal texture.\n * @property {string} missing - The URI identifier for the missing texture (magenta).",
+      "description": "Defines the structure for a collection of predefined texture identifiers used internally by the engine.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/resources/builtin-textures.ts#BuiltinTextures",
+      "label": "Variable",
       "name": "BuiltinTextures",
       "parent": "",
       "signature": "export const BuiltinTextures = { white: 'builtin://white', black: 'builtin://black', normal: 'builtin://normal', missing: 'builtin://missing' } as const;",
-      "description": "Exposes a map of symbolic identifiers for engine-provided textures, allowing internal referencing without external fetching.",
+      "description": "Provides a collection of predefined texture identifiers (URIs) used internally by the engine for built-in assets.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "core/resources/builtin-textures.ts#BUILTIN_URLS",
-      "label": "Constant",
+      "id": "src/core/resources/builtin-textures.ts#BUILTIN_URLS",
+      "label": "Variable",
       "name": "BUILTIN_URLS",
       "parent": "",
       "signature": "const BUILTIN_URLS: { readonly [uri: string]: string } = { [BuiltinTextures.white]: WHITE, [BuiltinTextures.black]: BLACK, [BuiltinTextures.normal]: NORMAL, [BuiltinTextures.missing]: MISSING };",
-      "description": "Maintains a read-only map linking the symbolic texture URIs (from BuiltinTextures) to their actual base64 data URL strings.",
+      "description": "Maps the built-in texture URIs to their corresponding hardcoded base64 data URL strings for quick lookup.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,16 +100,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "core/resources/builtin-textures.ts#builtinTextureUrl",
+      "id": "src/core/resources/builtin-textures.ts#builtinTextureUrl",
       "label": "Function",
       "name": "builtinTextureUrl",
       "parent": "",
       "signature": "export function builtinTextureUrl(uri: string): string | undefined",
-      "description": "Retrieves the base64 data URL corresponding to a given built-in texture URI. It looks up the URI in the BUILTIN_URLS map and returns the associated data URL string if found, or undefined otherwise.",
+      "description": "Retrieves the base64 data URL associated with a given built-in texture URI by looking it up in the BUILTIN_URLS map. Returns undefined if the URI is not found.",
       "params": {
-        "uri": "The texture URI string to look up"
+        "uri": "The built-in texture URI (e.g., 'builtin://white')."
       },
-      "returns": "the corresponding base64 data URL string, or undefined if the URI is not defined in BUILTIN_URLS",
+      "returns": "The base64 data URL string if the URI exists in the map, or undefined otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],

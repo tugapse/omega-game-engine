@@ -4,37 +4,39 @@ This file defines the `PointLight` class, which represents a light source that e
 
 ## Look here to
 - How to instantiate a `PointLight` with a specific name or transform.
-- Where the default color and attenuation properties for a new `PointLight` are set.
-- How to ensure the `PointLight` correctly serializes and deserializes to/from JSON data.
-- What the default `range` value is for a `PointLight`.
+- What properties define the light's range and attenuation.
+- How to ensure the `PointLight` object correctly serializes to JSON.
+- Where the `EntityType.LIGHT_POINT` is explicitly set for this entity.
 
 ## Not here
-- The base definition of a generic `Light` entity ([./light.md](/src/entities/lights/light.md)).
-- The definition of `LightAttenuation` properties ([./light-attenuation.md](/src/entities/lights/light-attenuation.md)).
-- The definition of `Color` or `Transform` structures ([../../core.md](/src/core/core.md)).
+- The definition of `Light` or its base functionality ([./light.md](/src/entities/lights/light.md)).
+- The structure of `LightAttenuation` ([./light-attenuation.md](/src/entities/lights/light-attenuation.md)).
+- The definition of `Color` or `Transform` ([../../core.md](/src/core.md)).
 
 ## How it works
 ### Instantiating a PointLight
 1. Call `PointLight.instanciate(name, transform)` to create a new instance.
-2. The constructor initializes the base `Light` properties and sets `entityType` to `EntityType.LIGHT_POINT`.
-3. It sets the default `color` to an incandescent light bulb approximation (1.0, 0.85, 0.57, 1.0).
-4. It initializes `attenuation` using `new LightAttenuation()`.
+2. If no name is provided, it defaults to 'Light'.
+3. The constructor initializes the base `Light` properties and sets `entityType` to `EntityType.LIGHT_POINT`.
+4. It sets a default color (incandescent light bulb approximation) and initializes `attenuation` using `new LightAttenuation()`.
 
 ### Serialization/Deserialization
-1. To serialize, call `pointLightInstance.toJsonObject()`, which calls `serializeAutomatically()` on the base class.
-2. To deserialize, call `pointLightInstance.fromJson(jsonObject)`, which calls `super.fromJson(jsonObject)` followed by `deserializeAutomatically(jsonObject)`.
+1. To serialize, call `pointLightInstance.toJsonObject()`, which uses `this.serializeAutomatically()` to generate `JsonSerializedData`.
+2. To deserialize, call `pointLightInstance.fromJson(jsonObject)`, which first calls `super.fromJson(jsonObject)` and then `this.deserializeAutomatically(jsonObject)`.
 
 ## Changing it
-### Modifying the default light color
-1. Change the hardcoded `new Color(1.0, 0.85, 0.57, 1.0)` within the `PointLight` constructor.
+### Adjusting Default Light Color
+1. Modify the hardcoded `new Color(1.0, 0.85, 0.57, 1.0)` within the `constructor`.
+2. Ensure any consuming systems that rely on the default color are updated if the change affects expected visual output.
 
-### Changing the default range
-1. Modify the `public range = 25;` property declaration.
+### Changing the Default Range
+1. Modify the `range` property initialization: `public range = 25;`.
+2. Verify that any rendering or culling logic relying on this default value correctly handles the new range.
 
 ## Contracts & pitfalls
-- The `entityType` must be explicitly set to `EntityType.LIGHT_POINT` upon construction.
+- The `entityType` must remain `EntityType.LIGHT_POINT` for correct entity identification.
 - The `attenuation` property must be initialized via `new LightAttenuation()` in the constructor.
-- `toJsonObject` relies on `serializeAutomatically()` from the base class to handle serialization.
+- The `range` property acts as both the shadow's far plane and the culling cut-off; changes here affect rendering visibility.
 
 ## Configuration
 No configuration.

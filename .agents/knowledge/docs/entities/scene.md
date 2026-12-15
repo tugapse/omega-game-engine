@@ -1,62 +1,60 @@
 # Scene (`src/entities/scene.ts`)
 
-This file defines the `Scene` class, which acts as the primary container for all entities, managing the scene's lifecycle, rendering pipeline, and state serialization.
+This file defines the `Scene` class, which acts as the primary container for all entities, manages the rendering pipeline, and controls the lifecycle (update/draw) of the 3D world state.
 
 ## Look here to
-- How do I modify the scene's update loop when it is running versus when it is in edit mode?
-- Where is the logic to apply rendering quality presets across all entities and their behaviours?
-- How should I ensure resources are properly released when the scene is destroyed?
-- How do I serialize or deserialize the entire scene state, including entities and render pipeline data?
-- How can I retrieve entities based on their name, UUID, or class type?
+- How to apply a quality preset across the entire scene, affecting terrain settings?
+- Where is the main entry point for scene updates and drawing logic?
+- How do I serialize or deserialize the entire state of a scene, including its entities?
+- What methods are available to query entities by tag, UUID, or class name?
+- How should I manage resource handles to prevent memory leaks when destroying a scene?
 
 ## Not here
-- The definition of individual entities: handled by [./entity.ts](/src/entities/scene.ts).
-- Specific rendering logic: managed by the `RenderPipeline` ([../core/render.md](/src/core/render.ts)).
-- Behaviour definitions: managed by [interfaces/scene-behaviour.ts](/src/interfaces/scene-behaviour.ts).
-- Resource handling details: managed by [core/resources/resource-cache.ts](/src/core/resources/resource-cache.ts).
+- The specific implementation details of rendering behaviors are in [behaviours/renderer/renderer-behaviour.md](/behaviours/renderer/renderer-behaviour.md).
+- The structure of quality presets is defined in [core/render/engine-quality.ts](/core/render/engine-quality.ts).
+- The definition of various entity types is in [enums/entity-type.enum.ts](/enums/entity-type.enum.ts).
+- The structure for JSON data serialization is defined in [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.ts).
 
 ## How it works
 ### Scene Initialization
-1. The `Scene` constructor initializes an empty list of objects (`_objects`) and behaviours.
-2. It creates a `SceneFog` instance and a `RenderPipeline` instance.
-3. The `_renderPipeline` is initialized using `this` scene instance.
+1. The `constructor` initializes `_objects` as an empty array, sets `behaviours` to empty, creates a `SceneFog`, and instantiates `RenderPipeline`.
+2. `_renderPipeline.initialize(this)` is called to set up the pipeline with the scene context.
 
-### Scene Update Flow (Editor Mode)
-1. If `isRunning` is false AND `inEditMode` is true AND `objects` has elements:
-    a. Entities marked with `updateInEditor` are updated via `entity.update(ellapsed)`.
-    b. All scene behaviours are updated via `behaviour.update(ellapsed)`.
+### Scene Update Flow
+1. The `update(ellapsed: number)` method first checks if the scene is destroyed.
+2. If `Camera.mainCamera` exists, `Camera.mainCamera.update(ellapsed)` is called.
+3. All scene `behaviours` execute `beforeUpdate(ellapsed)`.
+4. If `isRunning` is false AND `inEditMode` is true AND `objects` has elements, entities marked with `updateInEditor` are updated, followed by all scene `behaviours` executing `update(ellapsed)`.
+5. If `isRunning` is false, the update loop exits early.
+6. If `isRunning` is true, `ellapsedTime` is incremented by `ellapsed`.
+7. All active entities (`e.active`) iterate and call `object.update(ellapsed)`.
+8. All scene `behaviours` execute `afterUpdate()`.
 
-### Scene Update Flow (Runtime Mode)
-1. If `isRunning` is true:
-    a. `ellapsedTime` is incremented by `ellapsed`.
-    b. All active entities (`e.active`) are updated via `object.update(ellapsed)`.
-    c. All scene behaviours execute `afterUpdate()`.
+### Scene Draw Flow
+1. The `draw()` method checks if the scene is destroyed, if `gl` is set, and if `Camera.mainCamera` exists.
+2. If checks pass, `this._renderPipeline.draw()` is called to execute the rendering sequence.
 
-### Scene Drawing Flow
-1. If the scene is not destroyed, has a `gl` context, and `Camera.mainCamera` exists:
-    a. `this._renderPipeline.draw()` is called.
-
-### Scene Destruction Flow
-1. Iterate over all `objects` and call `child.destroy()`.
-2. Clear and release all resources held in `resourceHandles`.
-3. Call `this._renderPipeline.destroy()`.
-4. Call `super.destroy()`.
+### Scene Serialization/Deserialization
+1. `toJsonObject()` iterates through objects, filters out transient ones, and maps mesh data using `textureMapsOf` to collect texture data.
+2. It serializes `_renderPipeline` and `sceneFog` using their respective `toJsonObject()` methods.
+3. `fromJson(jsonObject)` reconstructs the scene by instantiating `RenderPipeline` (using `ObjectInstanciator` if available), deserializing `sceneFog`, and calling `addEntity` for every object in `jsonObject['objects']`.
 
 ## Changing it
-### Modifying Entity Retrieval Logic
-1. Change the filtering logic within `getEntitieByName`, `getEntitieClassByName`, or `getEntitieByUuid` if a different search criteria is needed.
-2. Ensure any downstream code relying on the return type (`SceneEntity | undefined` or `SceneEntity[]`) is updated accordingly.
+### Adding a new entity type to the scene
+1. Define the new entity class inheriting from `SceneEntity`.
+2. Ensure the new entity implements necessary lifecycle methods (`initialize`, `update`, `destroy`).
+3. Update the logic in `toJsonObject()` if the new entity requires special serialization handling (e.g., mesh data).
 
-### Altering Scene State Persistence
-1. Modify the logic inside `fromJson` to handle new or different structures within `jsonObject['renderPipeline']` or `jsonObject['objects']`.
-2. If adding new serializable data, ensure the corresponding `toJsonObject` method is implemented on the relevant entity/component.
+### Modifying scene update logic for editor mode
+1. Locate the conditional block in `update(ellapsed: number)` that checks `!this.isRunning && this.inEditMode && this.objects?.length`.
+2. Adjust the filtering logic (`this.objects.filter((ob) => ob.updateInEditor)`) or the execution order of `behaviours` within this block.
 
 ## Contracts & pitfalls
-- The `_renderPipeline` must be initialized with `this` scene instance in the constructor.
-- `applyTerrainQuality` relies on behaviours implementing a specific optional function signature: `applyTerrainQuality?: (q: TerrainQuality) => void`.
-- `update` logic has a specific branching condition: runtime update only occurs if `isRunning` is true, while editor update runs if `isRunning` is false and `inEditMode` is true.
-- `toJSONObject` filters out transient entities (`!o.transient`) when serializing the `objects` array.
-- `textureMapsOf` requires renderers to have a `shader.material` property containing instances of `CubemapTexture` or `Texture` to populate texture maps.
+- The `_renderPipeline` must be initialized via `_renderPipeline.initialize(this)` after construction, and its state must be managed via `fromJson` and `toJsonObject`.
+- `addEntity` requires calling `entity.initialize()` immediately upon addition.
+- `destroy()` must be called to release resources; this method iterates over `_objects` and releases resources held in `resourceHandles`.
+- `applyTerrainQuality` relies on entities having a `behaviours` array where some behaviours can be cast to `{ applyTerrainQuality?: (q: TerrainQuality) => void }`.
+- `textureMapsOf` relies on `RendererBehaviour` having a `shader` property containing a `material` object that holds `CubemapTexture` or `Texture` instances.
 
 ## Configuration
 No configuration.

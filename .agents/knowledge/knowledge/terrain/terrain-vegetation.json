@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the procedural scattering, rendering, and lifecycle of vegetation (trees and plants) across terrain chunks. It recalculates vegetation placement when terrain properties like height or painting change, using an instanced rendering approach for efficiency. It handles spatial queries, such as pushing entities out of tree trunks to prevent clipping, and manages the rendering state based on engine quality settings."
+    "semantic_summary": "This component manages the dynamic scattering, rendering, and lifecycle of vegetation (trees and props) across terrain chunks. It calculates plant placement based on terrain data, density settings, and species definitions, rebuilding chunks when terrain state changes. It handles visual representation via instanced meshes and manages collision avoidance for player movement within the vegetation."
   },
   "graph_edges": [
     {
@@ -41,6 +41,11 @@
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
+      "target": "/entities/camera.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
       "target": "/entities/entity.json",
       "relation": "depends_on"
     },
@@ -66,27 +71,12 @@
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
+      "target": "/props/prop-set.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
       "target": "/shaders/lit-shader.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/terrain-behaviour.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/terrain-biomes.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/terrain-data.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain-scatter.ts",
       "relation": "depends_on"
     }
   ],

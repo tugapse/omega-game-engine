@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The GeometryPass class implements the IRenderPass interface, serving as the core rendering mechanism for drawing all scene entities. It is responsible for iterating over and drawing opaque, skybox, and transparent entities in a defined sequence. It relies on a CameraUBO to manage view and projection matrices provided by the RenderContext during execution."
+    "semantic_summary": "GeometryPass is a core rendering component responsible for executing the scene's drawing sequence according to a predefined order: opaque, skybox, and transparent. It manages the rendering context, updating the CameraUBO with view and projection matrices before iterating over entity lists provided in the RenderContext. It enforces strict rendering pipeline stages and handles context updates via the setGl method."
   },
   "graph_edges": [
     {
@@ -17,7 +17,15 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "JsonSerializable",
+      "CameraUBO",
+      "Scene",
+      "JsonSerializedData",
+      "IRenderPass",
+      "RenderContext",
+      "WebGL2RenderingContext"
+    ],
     "has_side_effects": true
   }
 }

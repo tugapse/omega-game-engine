@@ -1,55 +1,54 @@
 # AnimationClip (`src/animation/animation-clip.ts`)
 
-This file defines the structure and logic for representing and sampling skeletal animation data, including keyframes, interpolation methods, and calculating the final animated property values at a given time.
+This file defines the structure and logic for representing and sampling skeletal animation data, including keyframe interpolation methods.
 
 ## Look here to
-- how to calculate the total duration of an `AnimationClip` given its channels
-- what the difference is between 'STEP', 'LINEAR', and 'CUBICSPLINE' interpolation for animation properties
-- how to find the correct keyframe index (`findKey`) for a specific time `t`
-- how to sample a single `AnimationChannel` at time `t` using `sampleChannel`
-- what the structure of an `AnimationChannel` is, specifically regarding `times` and `values` arrays
-- how to determine if a property requires 3 or 4 components (`componentCount`)
+- How do I calculate the total duration of an `AnimationClip` given its channels?
+- Where is the logic to find the correct keyframe index for a given time `t`?
+- How is the interpolated value calculated for a specific `AnimatedProperty` (translation, rotation, scale)?
+- What is the difference in calculation between 'LINEAR' and 'CUBICSPLINE' interpolation?
+- How do I determine the size (3 or 4 components) of a property being animated?
 
 ## Not here
-- the overall system that uses these clips to drive an animator (see [index.md](/index.md)).
-- the definition of the bone entity names used for targeting channels.
+- The overall animation system orchestration: handled by the main index ([index.md](/index.md)).
+- The specific implementation details of quaternion math: relies on `gl-matrix` utilities.
 
 ## How it works
-### Calculating AnimationClip Duration
-1. Call `AnimationClip.durationOf(channels)`: Iterate through all `AnimationChannel`s.
+### Calculating Clip Duration
+1. Iterate over all `AnimationChannel`s in the input array.
 2. For each channel, check if `c.times` has elements.
-3. Update the maximum duration `d` with the last element of `c.times`.
-4. Return the maximum duration found.
+3. Update the maximum duration `d` by comparing it with the last element of `c.times`.
+4. Return the final maximum duration `d`.
 
 ### Sampling a Channel Value
-1. Call `sampleChannel(channel, t, out, hint)`:
-2. Determine `size` using `componentCount(channel.property)` (3 for translation/scale, 4 for rotation).
-3. Determine if `cubic` interpolation is active based on `channel.interpolation`.
-4. Find the key index `i` using `findKey(times, t, hint)`.
-5. **If interpolation is 'STEP' or `i` is out of bounds:** Copy the value from key `i` into `out` and return `i`.
-6. **If 'CUBICSPLINE':**
-    a. Calculate interpolation parameters $s, s^2, s^3$.
-    b. Calculate Hermite spline coefficients ($h00, h10, h01, h11$).
-    c. For each component $k$, calculate the interpolated value using the formula involving $p0, m0, p1, m1$.
-    d. If `size` is 4 (rotation), call `normalize4(out)`.
-    e. Return `i`.
-7. **If 'LINEAR' (and not 'CUBICSPLINE'):**
-    a. Calculate the linear interpolation factor $s$.
-    b. If `size` is 4 (rotation), use `quat.slerp` between the quaternions at keys $i$ and $i+1$, and copy the result to `out`.
-    c. If `size` is 3 (translation/scale), perform linear interpolation between values at keys $i$ and $i+1$.
+1. Call `findKey(times, t, hint)` to determine the key index `i` at or before time `t`, using the provided `hint` for optimization.
+2. Check if `interpolation` is 'STEP' or if `i` is at the end/start of the times array; if so, copy the value from key `i` to `out` and return `i`.
+3. If interpolation is 'CUBICSPLINE':
+    a. Calculate normalized time `s` between key `i` and key `i+1`.
+    b. Apply Hermite spline formulas using values and tangents derived from the channel data.
+    c. If the property is 'rotation' (size 4), call `normalize4(out)`.
+    d. Return `i`.
+4. If interpolation is 'LINEAR':
+    a. Calculate normalized time `s` between key `i` and key `i+1`.
+    b. If property is 'rotation' (size 4), use `quat.slerp` between the quaternions at keys `i` and `i+1` using `s`, and store the result in `out`.
+    c. If property is not 'rotation', perform linear interpolation between the values at keys `i` and `i+1` using `s`.
     d. Return `i`.
 
 ## Changing it
-### Changing the interpolation method for a property
-1. Modify the `interpolation` field in an `AnimationChannel` instance to use 'STEP', 'LINEAR', or 'CUBICSPLINE'.
-2. If changing to 'CUBICSPLINE', ensure the `values` array for that channel contains the necessary tangent data (in-tangent, value, out-tangent) as expected by the Hermite spline calculation in `sampleChannel`.
-3. If changing to 'LINEAR', ensure the `values` array contains only the positional/rotational values (not tangents).
+### Adjusting Interpolation Logic
+1. Modify the logic inside `sampleChannel` where `interpolation === 'CUBICSPLINE'` is true to change the spline calculation.
+2. If changing the spline, ensure the input data structure (`AnimationChannel`) correctly provides the necessary tangent data (in-tangent, value, out-tangent).
+3. If changing the linear interpolation, modify the calculation within the `else` block of the `if (cubic)` check in `sampleChannel`.
+
+### Changing Property Component Size
+1. Modify the `componentCount` function to return a different value for a specific `AnimatedProperty`.
+2. If changing the component size, verify that `sampleChannel` correctly adjusts `size`, `stride`, and `offset` calculations.
 
 ## Contracts & pitfalls
-- `findKey` relies on the `times` array being sorted ascendingly.
-- `sampleChannel` assumes that if `interpolation` is 'CUBICSPLINE', the `values` array is structured to support tangents (stride calculation).
-- For 'CUBICSPLINE' rotation sampling (`size === 4`), the output quaternion must be normalized by `normalize4` after calculation.
-- The `hint` parameter in `findKey` is designed for O(1) forward progression; resetting it to 0 will force a binary search (O(log N)) on the next frame.
+- `findKey` relies on `times` being sorted ascendingly.
+- `sampleChannel` assumes that if `interpolation` is 'CUBICSPLINE', the `values` array contains tangents structured as `[P0, M0, P1, M1, ...]`.
+- Quaternion interpolation (`slerp`) in `sampleChannel` assumes the input quaternions are valid and that the result must be normalized if the property is 'rotation'.
+- The `hint` parameter in `findKey` and `sampleChannel` is intended for O(1) lookups on subsequent frames; incorrect usage can degrade performance to O(N).
 
 ## Configuration
 No configuration.

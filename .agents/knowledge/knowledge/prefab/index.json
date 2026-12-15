@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a barrel export, aggregating the public API surface by re-exporting all symbols from two internal modules: './prefab' and './prefab-overrides'. Its primary architectural role is to consolidate access points for prefab definitions and their corresponding overrides. It contains no runtime logic, serving purely as a navigational aggregation point for consumers importing from the root prefab directory."
+    "semantic_summary": "This module functions as a barrel export, aggregating and re-exporting the public API surface for the entire prefab subsystem. It consolidates functionality from the core prefab implementation and any defined overrides. Its role is purely structural, providing a single canonical entry point for consumers to access all prefab-related features within the engine architecture."
   },
   "graph_edges": [
     {

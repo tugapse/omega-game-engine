@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central orchestrator for the entire application engine, managing the application lifecycle from initialization to shutdown. It is responsible for coordinating core systems like dependency resolution, event handling, and scene management. The Engine dictates the runtime loop by calling update and render methods on the currently loaded scene. It maintains state regarding focus and tab activity, integrating tightly with browser visibility APIs."
+    "semantic_summary": "The Engine class acts as the primary orchestrator for the application lifecycle, managing state, scene transitions, and core dependencies. It initializes the DependencyManager and EngineEventManager upon construction. Its main responsibilities include driving the runtime loop via update and render methods, handling focus state changes, and coordinating scene lifecycle events like initialization and destruction."
   },
   "graph_edges": [
     {
@@ -21,39 +21,20 @@
     },
     {
       "source": "/engine.ts",
-      "target": "/src/entities.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/engine.ts",
-      "target": "/engine.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/engine.ts",
-      "target": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resources.json",
       "relation": "imports"
     },
     {
       "source": "/engine.ts",
       "target": "/core/resources/resource-manager.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/engine.ts",
-      "target": "/core/resources/resources.ts",
       "relation": "imports"
-    },
-    {
-      "source": "/engine.ts",
-      "target": "/core/resources/resources.json",
-      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "HTMLCanvasElement"
+      "HTMLCanvasElement",
+      "document"
     ],
     "has_side_effects": true
   }

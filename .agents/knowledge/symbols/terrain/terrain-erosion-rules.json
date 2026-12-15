@@ -2,12 +2,12 @@
   "source_path": "/terrain/terrain-erosion-rules.ts",
   "symbols": [
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#ErosionRules",
+      "id": "/terrain/terrain-erosion-rules.ts#ErosionRules",
       "label": "Interface",
       "name": "ErosionRules",
       "parent": "",
       "signature": "export interface ErosionRules { seed: number; drops: number; strength: number; thermal: number; talus: number; slope: [number, number]; heights: [number, number]; layers: number[]; biomes: number[]; fade: number; }",
-      "description": "Defines the configuration structure for erosion rules, controlling parameters for both hydraulic and thermal erosion effects on terrain data.",
+      "description": "Defines the parameters and constraints for terrain erosion simulation. It dictates how hydraulic and thermal erosion should behave based on terrain characteristics.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#DEFAULT_EROSION_RULES",
+      "id": "/terrain/terrain-erosion-rules.ts#DEFAULT_EROSION_RULES",
       "label": "Constant",
       "name": "DEFAULT_EROSION_RULES",
       "parent": "",
       "signature": "export const DEFAULT_EROSION_RULES: ErosionRules = { seed: 1, drops: 0.6, strength: 1, thermal: 6, talus: 40, slope: [0, 90], heights: [-10000, 10000], layers: [], biomes: [], fade: 4, };",
-      "description": "Provides a default set of parameters for erosion rules, used as a baseline configuration when specific rules are not provided.",
+      "description": "Provides a set of default parameters for terrain erosion rules, used as a baseline configuration when custom rules are not supplied.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#ErosionGround",
+      "id": "/terrain/terrain-erosion-rules.ts#ErosionGround",
       "label": "Interface",
       "name": "ErosionGround",
       "parent": "",
       "signature": "export interface ErosionGround { grid: TerrainGrid; layerWeightsAt?(x: number, z: number, out: Float32Array): Float32Array; biomeWeightsAt?(x: number, z: number, out?: Float32Array): Float32Array | null; }",
-      "description": "Represents the ground state necessary for erosion calculations, providing access to the terrain grid and optional weight calculation methods.",
+      "description": "Provides the necessary terrain data context for calculating erosion weights at a specific point. It includes access to the terrain grid and optional functions to retrieve layer and biome weights.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,37 +44,37 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#smoothstep",
+      "id": "/terrain/terrain-erosion-rules.ts#smoothstep",
       "label": "Function",
       "name": "smoothstep",
       "parent": "",
       "signature": "const smoothstep = (a: number, b: number, x: number) => { ... }",
-      "description": "Calculates a smooth transition value between 0 and 1 based on an input value x relative to bounds a and b.",
+      "description": "Calculates a smooth step function, returning a value between 0 and 1 based on where the input value falls between two bounds.",
       "params": {
-        "a": "Lower bound of the transition",
-        "b": "Upper bound of the transition",
-        "x": "Input value"
+        "a": "The lower bound.",
+        "b": "The upper bound.",
+        "x": "The value to evaluate."
       },
-      "returns": "a value between 0 and 1",
+      "returns": "The smoothed value between 0 and 1.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#band",
+      "id": "/terrain/terrain-erosion-rules.ts#band",
       "label": "Function",
       "name": "band",
       "parent": "",
       "signature": "const band = (v: number, lo: number, hi: number, fade: number) => smoothstep(lo - fade, lo + fade, v) * (1 - smoothstep(hi - fade, hi + fade, v));",
-      "description": "Calculates a band function, returning a value that is 1 within the specified range (lo to hi) and smoothly fades to 0 outside this range.",
+      "description": "Creates a band function that smoothly transitions between 0 and 1 based on a value within a specified range, fading out near the defined edges.",
       "params": {
-        "v": "The value being tested",
-        "lo": "Lower bound of the band",
-        "hi": "Upper bound of the band",
-        "fade": "Width of the soft edge"
+        "v": "The value to test.",
+        "lo": "The lower bound of the active range.",
+        "hi": "The upper bound of the active range.",
+        "fade": "The width of the soft edge."
       },
-      "returns": "a value between 0 and 1",
+      "returns": "A weight value between 0 and 1.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -83,22 +83,22 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#ruleWeight",
+      "id": "/terrain/terrain-erosion-rules.ts#ruleWeight",
       "label": "Function",
       "name": "ruleWeight",
       "parent": "",
       "signature": "export function ruleWeight(ground: ErosionGround, rules: ErosionRules, x: number, z: number, scratch = { normal: vec3.create(), layers: new Float32Array(MAX_TERRAIN_LAYERS), biomes: new Float32Array(4) }): number",
-      "description": "Determines the influence of erosion rules at a specific terrain point (x, z) by combining slope and height checks, and optionally factoring in layer and biome weights.",
+      "description": "Calculates the weight of erosion action at a specific terrain point by combining slope and height band calculations, and optionally applying layer and biome weight modifiers.",
       "params": {
-        "ground": "The ground state containing grid and weight accessors",
-        "rules": "The erosion rules configuration",
-        "x": "The X coordinate of the point",
-        "z": "The Z coordinate of the point",
-        "scratch": "Scratch object used to store temporary normal and weight data"
+        "ground": "The terrain context containing grid and weight accessors.",
+        "rules": "The erosion rules to apply.",
+        "x": "The X coordinate in terrain space.",
+        "z": "The Z coordinate in terrain space.",
+        "scratch": "A scratch object to hold temporary data like normal vectors and weights."
       },
-      "returns": "a weight factor between 0 and 1",
+      "returns": "The calculated erosion weight (0 to 1).",
       "raises": [],
-      "side_effects": "reads terrain height and normal from ground.grid",
+      "side_effects": "Reads terrain data (height, normal) from the grid.",
       "calls": [
         "ground.grid.heightAt",
         "ground.grid.normalAt"
@@ -106,59 +106,59 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#thermalErosion",
+      "id": "/terrain/terrain-erosion-rules.ts#thermalErosion",
       "label": "Function",
       "name": "thermalErosion",
       "parent": "",
       "signature": "export function thermalErosion(grid: TerrainGrid, chunks: TerrainChunkData[], rounds: number, talus: number): void",
-      "description": "Simulates earth sliding across a defined area over several rounds, moving height from steeper vertices to lower neighbors until the slope angle is less than the specified talus angle.",
+      "description": "Simulates earth sliding (thermal erosion) over a specified area by iteratively moving half of the excess height from vertices steeper than the talus angle to their lowest neighbor.",
       "params": {
-        "grid": "The terrain grid being modified",
-        "chunks": "The chunks defining the area of erosion",
-        "rounds": "The number of simulation rounds to run",
-        "talus": "The maximum slope angle (in degrees) earth stays on"
+        "grid": "The terrain grid to modify.",
+        "chunks": "The chunks involved in the erosion calculation.",
+        "rounds": "The number of simulation rounds to run.",
+        "talus": "The maximum slope angle (in degrees) for earth to remain stable."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the grid's vertex heights",
-      "calls": [
-        "grid.vertexHeight",
-        "grid.setVertexHeight"
-      ],
+      "side_effects": "Mutates vertex heights in the grid.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#erodeByRules",
+      "id": "/terrain/terrain-erosion-rules.ts#erodeByRules",
       "label": "Function",
       "name": "erodeByRules",
       "parent": "",
       "signature": "export function erodeByRules(ground: ErosionGround, rules: Partial<ErosionRules> = {}, only?: TerrainChunkData[]): boolean",
-      "description": "Applies erosion by merging default and provided rules, calculating weights across target and neighboring chunks, running hydraulic and thermal erosion, and blending the results back into the original heights.",
+      "description": "Erodes specified chunks by applying hydraulic and thermal simulation based on provided rules. It calculates weights, runs erosion simulations, and blends the results back into the original heights.",
       "params": {
-        "ground": "The ground state containing grid and weight accessors",
-        "rules": "Optional partial erosion rules to override defaults",
-        "only": "Optional array of chunks to apply erosion to"
+        "ground": "The terrain context providing grid and weight access.",
+        "rules": "Optional partial set of erosion rules to override defaults.",
+        "only": "Optional array of chunks to apply erosion to."
       },
-      "returns": "true if any height changed, false otherwise",
+      "returns": "True if any height change occurred, false otherwise.",
       "raises": [],
-      "side_effects": "mutates chunk heights and increments heightVersion on the grid",
+      "side_effects": "Mutates terrain heights in the grid; calls `erode` and `thermalErosion`.",
       "calls": [
         "ruleWeight",
+        "smoothstep",
+        "toOthers",
         "erode",
         "thermalErosion",
-        "ground.all",
         "grid.all",
+        "grid.setVertexHeight",
+        "grid.heightVersion++",
         "touchAround"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour",
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour",
       "label": "Class",
       "name": "TerrainErosionBehaviour",
-      "parent": "EntityBehaviour",
+      "parent": "",
       "signature": "export class TerrainErosionBehaviour extends EntityBehaviour { ... }",
-      "description": "Service that manages and applies terrain erosion effects based on defined rules, allowing erosion to be triggered after generation or upon chunk growth.",
+      "description": "Implements the erosion logic as a behavior attached to a Terrain entity. It manages the erosion rules and applies the simulation when triggered.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -167,72 +167,46 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.rules",
-      "label": "Property",
-      "name": "TerrainErosionBehaviour.rules",
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.instanciate",
+      "label": "Method",
+      "name": "TerrainErosionBehaviour.instanciate",
       "parent": "TerrainErosionBehaviour",
-      "signature": "rules: ErosionRules = structuredClone(DEFAULT_EROSION_RULES);",
-      "description": "Holds the specific erosion rules configuration for this behaviour instance, initialized with default values.",
-      "params": {},
-      "returns": "",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): TerrainErosionBehaviour",
+      "description": "Factory method used to create a new instance of TerrainErosionBehaviour, requiring a WebGL2RenderingContext for initialization.",
+      "params": {
+        "gl": "The WebGL2RenderingContext required for initialization."
+      },
+      "returns": "A new instance of the behaviour.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.afterGenerate",
-      "label": "Property",
-      "name": "TerrainErosionBehaviour.afterGenerate",
-      "parent": "TerrainErosionBehaviour",
-      "signature": "afterGenerate = false;",
-      "description": "A boolean flag that, when true, triggers erosion immediately after the relief generator has run.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.onGrow",
-      "label": "Property",
-      "name": "TerrainErosionBehaviour.onGrow",
-      "parent": "TerrainErosionBehaviour",
-      "signature": "onGrow = false;",
-      "description": "A boolean flag that, when true, triggers erosion whenever a new terrain chunk is grown.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.constructor",
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.constructor",
       "label": "Constructor",
       "name": "TerrainErosionBehaviour.constructor",
       "parent": "TerrainErosionBehaviour",
       "signature": "constructor(public gl: WebGL2RenderingContext) { ... }",
-      "description": "Constructs a TerrainErosionBehaviour instance, requiring a WebGL2RenderingContext for initialization.",
+      "description": "Constructs a new TerrainErosionBehaviour instance, storing the required WebGL2RenderingContext.",
       "params": {
-        "gl": "The WebGL2RenderingContext used by the behaviour"
+        "gl": "The WebGL2RenderingContext."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "stores the gl context and adds 'gl' and 'rules' to serialization ignore keys",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.terrain",
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.terrain",
       "label": "Property",
       "name": "TerrainErosionBehaviour.terrain",
       "parent": "TerrainErosionBehaviour",
-      "signature": "get terrain(): TerrainBehaviour | undefined { return this.parent?.getBehaviour(TerrainBehaviour) ?? undefined; }",
+      "signature": "get terrain(): TerrainBehaviour | undefined { ... }",
       "description": "Retrieves the associated TerrainBehaviour instance from the parent entity, if one exists.",
       "params": {},
-      "returns": "the TerrainBehaviour instance, or undefined",
+      "returns": "The terrain behaviour object, or undefined if not found.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -241,51 +215,55 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.toJsonObject",
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.toJsonObject",
       "label": "Method",
       "name": "TerrainErosionBehaviour.toJsonObject",
       "parent": "TerrainErosionBehaviour",
       "signature": "override toJsonObject(): JsonSerializedData { ... }",
-      "description": "Serializes the behaviour instance into a JSON structure, including its current erosion rules.",
+      "description": "Serializes the behaviour's state into a JSON structure, ensuring that the current erosion rules are included in the serialization.",
       "params": {},
-      "returns": "a JsonSerializedData object",
+      "returns": "The serialized data object.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "super.toJsonObject",
+        "this.serializeAutomatically"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.fromJson",
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.fromJson",
       "label": "Method",
       "name": "TerrainErosionBehaviour.fromJson",
       "parent": "TerrainErosionBehaviour",
       "signature": "override fromJson(jsonObject: JsonSerializedData): void { ... }",
-      "description": "Deserializes the behaviour instance from a JSON object, allowing custom erosion rules to be loaded.",
+      "description": "Deserializes the behaviour's state from a JSON object, specifically restoring the erosion rules from the provided data.",
       "params": {
-        "jsonObject": "The JSON data containing the behaviour state"
+        "jsonObject": "The JSON data containing the behaviour state."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the instance state by applying loaded rules",
+      "side_effects": "",
       "calls": [
+        "super.fromJson",
         "this.deserializeAutomatically"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.apply",
+      "id": "/terrain/terrain-erosion-rules.ts#TerrainErosionBehaviour.apply",
       "label": "Method",
       "name": "TerrainErosionBehaviour.apply",
       "parent": "TerrainErosionBehaviour",
       "signature": "apply(chunks?: TerrainChunkData[], inStroke = false): boolean",
-      "description": "Applies the erosion process to the terrain, either for a specific set of chunks or all chunks, managing undo steps and saving neighboring chunks' states to preserve borders.",
+      "description": "Executes the erosion simulation on the terrain. It first saves the state of neighboring chunks, then calls `erodeByRules` to perform the simulation, and finally restores the stroke state if it wasn't an ongoing stroke.",
       "params": {
-        "chunks": "Optional array of chunks to target for erosion",
-        "inStroke": "Boolean indicating if the erosion should occur within an active undo stroke"
+        "chunks": "Optional array of chunks to target. If omitted, all chunks are processed.",
+        "inStroke": "Flag indicating if the operation is part of an ongoing user stroke."
       },
-      "returns": "true if any terrain height was changed during the process, false otherwise",
+      "returns": "True if the terrain heights were modified, false otherwise.",
       "raises": [],
-      "side_effects": "mutates terrain heights, calls t.beginStroke/t.endStroke, and saves neighboring chunk states to history",
+      "side_effects": "Mutates terrain heights via `erodeByRules`; calls `t.beginStroke` and `t.endStroke`.",
       "calls": [
         "this.terrain.beginStroke",
         "this.terrain.history.save",

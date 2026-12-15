@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as an export barrel, aggregating all core rendering components and interfaces from the core/render directory. It provides unified access points to the primary rendering pipeline logic, frame data structures, and various rendering passes. Its role is purely organizational, aggregating exports from several related sub-modules without containing runtime flow logic itself."
+    "semantic_summary": "This module functions as the primary export barrel for the core rendering system of the Omega Engine. It aggregates and re-exports various essential rendering components, including render pipelines, render passes, targets, and post-effects. Its architectural role is to provide a unified, high-level API entry point for consuming rendering structures across the application. It strictly defines available interfaces without containing runtime implementation logic."
   },
   "graph_edges": [
     {

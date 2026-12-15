@@ -6,7 +6,7 @@
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the BlendingMode interface, serving as a contract for specifying blending operations within the system. It mandates the inclusion of two specific types: BlendingSourceFactor and BlendingDestinationFactor. Its role is purely structural, defining the required parameters for blending logic without containing any implementation details. It acts as a dependency definition layer for consuming modules."
+    "semantic_summary": "This component defines the BlendingMode interface, which serves as a structural contract for rendering blending operations. It mandates the inclusion of two specific properties: `sourcefactor` and `destfactor`. These properties must adhere to types defined in the external blend enumeration file. The file's role is purely structural, defining parameters rather than implementing the actual blending logic."
   },
   "graph_edges": [
     {

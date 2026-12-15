@@ -2,12 +2,12 @@
   "source_path": "/managers/engine-event-manager.ts",
   "symbols": [
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager",
       "label": "Class",
       "name": "EngineEventManager",
       "parent": "",
       "signature": "export class EngineEventManager {",
-      "description": "Manages all input events (mouse, keyboard, gamepad, pointer) and engine state changes by attaching listeners to the canvas and global document/window objects.",
+      "description": "Service that manages all input events (mouse, keyboard, pointer, gamepad) by binding listeners to the canvas and global document/window. It collects and updates input states for the current frame.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,15 +16,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.constructor",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.constructor",
       "label": "Constructor",
       "name": "EngineEventManager.constructor",
       "parent": "EngineEventManager",
-      "signature": "constructor(engine: Engine, canvas: HTMLCanvasElement)",
-      "description": "Initializes the event manager by storing references to the provided Engine instance and HTMLCanvasElement.",
+      "signature": "constructor(engine: Engine, canvas: HTMLCanvasElement):",
+      "description": "Constructs the event manager by storing references to the main engine instance and the target HTMLCanvasElement.",
       "params": {
-        "engine": "The Engine instance to manage events for",
-        "canvas": "The HTMLCanvasElement to attach canvas-specific listeners to"
+        "engine": "The main game engine instance.",
+        "canvas": "The HTMLCanvasElement where input events are primarily captured."
       },
       "returns": "",
       "raises": [],
@@ -33,114 +33,115 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.initialize",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.initialize",
       "label": "Method",
       "name": "EngineEventManager.initialize",
       "parent": "EngineEventManager",
       "signature": "public initialize(): void",
-      "description": "Sets up the event manager by making the canvas focusable and attaching numerous event listeners to both the canvas and global document/window objects.",
+      "description": "Initializes the input handling infrastructure by setting the canvas to be focusable and attaching numerous event listeners to both the canvas and global document/window objects.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Attaches multiple event listeners to this.canvas, document, and window.",
+      "side_effects": "Attaches multiple event listeners to canvas and document/window.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.pointerXY",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.pointerXY",
       "label": "Method",
       "name": "EngineEventManager.pointerXY",
       "parent": "EngineEventManager",
       "signature": "private pointerXY(event: PointerEvent): [number, number]",
-      "description": "Calculates the coordinates of a pointer event relative to the canvas element's top-left corner.",
+      "description": "Calculates the coordinates of a given pointer event relative to the boundaries of the canvas element by subtracting the canvas's top-left position from the event's client coordinates.",
       "params": {
-        "event": "The PointerEvent containing coordinates"
+        "event": "The PointerEvent containing client coordinates."
       },
-      "returns": "an array containing [x, y] coordinates relative to the canvas",
+      "returns": "A tuple containing [x, y] coordinates relative to the canvas.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onPointerDown",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onPointerDown",
       "label": "Method",
       "name": "EngineEventManager.onPointerDown",
       "parent": "EngineEventManager",
       "signature": "private onPointerDown = (event: PointerEvent): void => {",
-      "description": "Captures the pointer ID on the canvas and calls Pointer._down with calculated canvas-relative coordinates, ensuring pointer tracking is maintained.",
+      "description": "Handles pointer down events by attempting to capture the pointer ID on the canvas and subsequently calling Pointer._down with the event details and canvas-relative coordinates.",
       "params": {
-        "event": "The PointerEvent that triggered the down event"
+        "event": "The PointerEvent that occurred on pointer down."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls this.canvas.setPointerCapture?.(event.pointerId) and calls Pointer._down.",
+      "side_effects": "Calls this.canvas.setPointerCapture, and calls Pointer._down.",
       "calls": [
         "Pointer._down"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onPointerMove",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onPointerMove",
       "label": "Method",
       "name": "EngineEventManager.onPointerMove",
       "parent": "EngineEventManager",
       "signature": "private onPointerMove = (event: PointerEvent): void => {",
-      "description": "Checks if the pointer is active; if so, it iterates over coalesced events (if present) and calls Pointer._move for each, using canvas-relative coordinates.",
+      "description": "Handles pointer move events by first checking if the pointer is currently active via Pointer.active. If active, it iterates over coalesced events (or the single event) and calls Pointer._move for each, using canvas-relative coordinates.",
       "params": {
-        "event": "The PointerEvent that triggered the move event"
+        "event": "The PointerEvent that occurred during movement."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls Pointer._move for each coalesced event.",
+      "side_effects": "",
       "calls": [
+        "Pointer.active.has",
         "Pointer._move"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onPointerUp",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onPointerUp",
       "label": "Method",
       "name": "EngineEventManager.onPointerUp",
       "parent": "EngineEventManager",
       "signature": "private onPointerUp = (event: PointerEvent): void => {",
-      "description": "Calls Pointer._up using canvas-relative coordinates when a pointer is released.",
+      "description": "Registers the end of pointer interaction by calling Pointer._up with the pointer ID, canvas-relative coordinates, and the event timestamp.",
       "params": {
-        "event": "The PointerEvent that triggered the up event"
+        "event": "The PointerEvent that occurred on pointer up."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls Pointer._up.",
+      "side_effects": "",
       "calls": [
         "Pointer._up"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.update",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.update",
       "label": "Method",
       "name": "EngineEventManager.update",
       "parent": "EngineEventManager",
       "signature": "public update(): void",
-      "description": "Resets movement and key state variables in Mouse and Keybord objects to zero/empty, and then updates the GamepadManager.",
+      "description": "Updates the state of input managers for the current frame by resetting transient input states, specifically clearing mouse movement deltas and resetting key up/press flags. It also calls GamepadManager.update to refresh gamepad states.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Mouse and Keybord state variables.",
+      "side_effects": "Mutates Mouse.mouseMovement, Mouse.wheelX/Y, Keybord.keyUp/keyPress, and calls GamepadManager.update.",
       "calls": [
         "GamepadManager.update"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineContextMenu",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineContextMenu",
       "label": "Method",
       "name": "EngineEventManager.onEngineContextMenu",
       "parent": "EngineEventManager",
       "signature": "private onEngineContextMenu = (event: MouseEvent): void => {",
-      "description": "Prevents the default browser context menu from appearing when a mouse right-clicks on the canvas.",
+      "description": "Prevents the browser's default context menu from appearing when a right-click event occurs on the canvas.",
       "params": {
-        "event": "The MouseEvent"
+        "event": "The MouseEvent for the context menu."
       },
       "returns": "",
       "raises": [],
@@ -149,46 +150,46 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineKeyDown",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineKeyDown",
       "label": "Method",
       "name": "EngineEventManager.onEngineKeyDown",
       "parent": "EngineEventManager",
       "signature": "private onEngineKeyDown = (event: KeyboardEvent): void => {",
-      "description": "Registers a key as currently pressed down in the Keybord state when a key is pressed.",
+      "description": "Registers a key press event by setting the corresponding key in the Keybord.keyDown map to true, using the lowercase version of the key.",
       "params": {
-        "event": "The KeyboardEvent"
+        "event": "The KeyboardEvent for the key down action."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Keybord.keyDown state.",
+      "side_effects": "Mutates Keybord.keyDown.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineKeyUp",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineKeyUp",
       "label": "Method",
       "name": "EngineEventManager.onEngineKeyUp",
       "parent": "EngineEventManager",
       "signature": "private onEngineKeyUp = (event: KeyboardEvent): void => {",
-      "description": "Registers a key as released in the Keybord state if it was previously marked as pressed down, and updates both keyUp and keyPress states.",
+      "description": "Registers a key release event; if the key was previously marked as pressed in Keybord.keyDown, it sets both Keybord.keyUp and Keybord.keyPress to true for that key before setting Keybord.keyDown to false.",
       "params": {
-        "event": "The KeyboardEvent"
+        "event": "The KeyboardEvent for the key up action."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Keybord.keyUp, Keybord.keyPress, and Keybord.keyDown states.",
+      "side_effects": "Mutates Keybord.keyUp, Keybord.keyPress, and Keybord.keyDown.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseMove",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseMove",
       "label": "Method",
       "name": "EngineEventManager.onEngineMouseMove",
       "parent": "EngineEventManager",
       "signature": "private onEngineMouseMove = (event: MouseEvent): void => {",
-      "description": "Calculates canvas-relative coordinates from clientX/Y and updates Mouse.mousePosition, while also setting Mouse.mouseMovement based on event.movementX/Y.",
+      "description": "Updates the mouse position by calculating coordinates relative to the canvas bounds and sets the movement deltas (movementX/Y) from the event.",
       "params": {
-        "event": "The MouseEvent"
+        "event": "The MouseEvent containing movement data."
       },
       "returns": "",
       "raises": [],
@@ -197,58 +198,58 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseDown",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseDown",
       "label": "Method",
       "name": "EngineEventManager.onEngineMouseDown",
       "parent": "EngineEventManager",
       "signature": "private onEngineMouseDown = (event: MouseEvent): void => {",
-      "description": "Registers a mouse button as pressed down in the Mouse state, but only if the engine is currently focused.",
+      "description": "Registers a mouse button press event by setting the corresponding button index in Mouse.mouseButtonDown to true, but only if the engine instance is currently focused.",
       "params": {
-        "event": "The MouseEvent"
+        "event": "The MouseEvent for the button down action."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Mouse.mouseButtonDown state, and prevents default action if engine is focused.",
+      "side_effects": "Mutates Mouse.mouseButtonDown.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseUp",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseUp",
       "label": "Method",
       "name": "EngineEventManager.onEngineMouseUp",
       "parent": "EngineEventManager",
       "signature": "private onEngineMouseUp = (event: MouseEvent): void => {",
-      "description": "Registers a mouse button as released in the Mouse state.",
+      "description": "Registers a mouse button release event by setting the corresponding button index in Mouse.mouseButtonDown to false.",
       "params": {
-        "event": "The MouseEvent"
+        "event": "The MouseEvent for the button up action."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Mouse.mouseButtonDown state.",
+      "side_effects": "Mutates Mouse.mouseButtonDown.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseLeave",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseLeave",
       "label": "Method",
       "name": "EngineEventManager.onEngineMouseLeave",
       "parent": "EngineEventManager",
       "signature": "private onEngineMouseLeave = (): void => {",
-      "description": "Resets all mouse button states to false when the mouse leaves the canvas area.",
+      "description": "Clears all currently pressed mouse buttons tracked in Mouse.mouseButtonDown by iterating over all recorded buttons and setting their state to false.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Mouse.mouseButtonDown state.",
+      "side_effects": "Mutates Mouse.mouseButtonDown.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineFocus",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineFocus",
       "label": "Method",
       "name": "EngineEventManager.onEngineFocus",
       "parent": "EngineEventManager",
       "signature": "private onEngineFocus = (): void => {",
-      "description": "Sets the engine's focused state to true when the canvas gains focus.",
+      "description": "Sets the engine's internal focused state to true when the canvas element gains focus.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -257,12 +258,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineBlur",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineBlur",
       "label": "Method",
       "name": "EngineEventManager.onEngineBlur",
       "parent": "EngineEventManager",
       "signature": "private onEngineBlur = (): void => {",
-      "description": "Sets the engine's focused state to false when the canvas loses focus.",
+      "description": "Sets the engine's internal focused state to false when the canvas element loses focus.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -271,14 +272,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseScroll",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineMouseScroll",
       "label": "Method",
       "name": "EngineEventManager.onEngineMouseScroll",
       "parent": "EngineEventManager",
       "signature": "private onEngineMouseScroll = (event: WheelEvent): void => {",
-      "description": "Updates Mouse.wheelY and Mouse.wheelX with delta values from the wheel event, but only if the engine is currently focused.",
+      "description": "Captures scroll wheel movement data from the event, updating Mouse.wheelY and Mouse.wheelX only if the engine is currently focused.",
       "params": {
-        "event": "The WheelEvent"
+        "event": "The WheelEvent containing delta values."
       },
       "returns": "",
       "raises": [],
@@ -287,12 +288,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineVisibilityChange",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineVisibilityChange",
       "label": "Method",
       "name": "EngineEventManager.onEngineVisibilityChange",
       "parent": "EngineEventManager",
       "signature": "private onEngineVisibilityChange = (): void => {",
-      "description": "Updates the engine's tab active state based on whether the document is currently hidden.",
+      "description": "Updates the engine's tab active state based on whether the document is currently visible, setting it to true if not hidden.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -301,12 +302,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineWindowFocus",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineWindowFocus",
       "label": "Method",
       "name": "EngineEventManager.onEngineWindowFocus",
       "parent": "EngineEventManager",
       "signature": "private onEngineWindowFocus = (): void => {",
-      "description": "Sets the engine's window focused state to true when the window gains focus.",
+      "description": "Sets the engine's window focused state to true when the browser window gains focus.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -315,12 +316,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/managers/engine-event-manager.ts#EngineEventManager.onEngineWindowBlur",
+      "id": "/managers/engine-event-manager.ts#EngineEventManager.onEngineWindowBlur",
       "label": "Method",
       "name": "EngineEventManager.onEngineWindowBlur",
       "parent": "EngineEventManager",
       "signature": "private onEngineWindowBlur = (): void => {",
-      "description": "Sets the engine's window focused state to false when the window loses focus.",
+      "description": "Sets the engine's window focused state to false when the browser window loses focus.",
       "params": {},
       "returns": "",
       "raises": [],

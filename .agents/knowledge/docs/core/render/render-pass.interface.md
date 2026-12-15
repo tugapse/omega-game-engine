@@ -1,35 +1,40 @@
 # RenderPassInterface (`core/render/render-pass.interface.ts`)
 
-This file defines the contracts (`IRenderPass` and `RenderContext`) that all rendering passes must adhere to when executing within the rendering pipeline.
+This file defines the contracts (`IRenderPass` and `RenderContext`) that any concrete rendering pass must adhere to when interacting with the rendering engine.
 
 ## Look here to
-- What methods must a custom rendering pass implement?
-- How does a rendering pass receive the current frame data and GL context?
-- Where is the interface for setting up a rendering pass with a WebGL2RenderingContext?
-- What is the structure of the data passed into `execute` for a rendering pass?
+- What methods must a custom rendering pass implement to be recognized by the engine?
+- How does a rendering pass access the WebGL context, frame data, and output targets?
+- Where is the lifecycle hook for resizing a rendering pass defined?
+- What data is available to a pass during execution (`execute`)?
 
 ## Not here
-- The concrete implementation details of any specific rendering pass.
-- The definition of `Scene` or `FrameData` (see `../../entities` and `./frame-data`).
-- The specific logic for binding or drawing to a `RenderTarget` (see `./render-target`).
+- The concrete implementation details of a rendering pass (e.g., shaders, draw calls).
+- The definition of `Scene` itself, other than its usage in `IRenderPass.execute`.
+- The specific logic for `FrameData` or `RenderTarget` manipulation.
 
 ## How it works
 ### Defining the Rendering Context
-The `RenderContext` interface dictates the inputs available to a rendering pass during execution, including the `WebGL2RenderingContext` (`gl`), the current frame data (`frame`), the drawing destination (`target`), and an optional input source (`source`).
+The `RenderContext` interface bundles necessary runtime data: it provides the `gl` context, the current frame state via `frame: FrameData`, the primary output destination (`target: RenderTarget`), and optionally the input source (`source?: RenderTarget`) for full-screen passes.
 
-### Defining the Render Pass Contract
-The `IRenderPass` interface establishes the lifecycle methods for any rendering pass: `initialize` (setup with GL), `execute` (the main drawing logic), `cleanup` (teardown), `resize` (handling viewport changes), and `setGl` (setting the GL context).
+### Defining the Rendering Pass Lifecycle
+A concrete pass must implement `IRenderPass`, which dictates a lifecycle:
+1. `initialize(gl: WebGL2RenderingContext)`: Sets up the pass using the provided GL context.
+2. `execute(scene: Scene, ctx?: RenderContext)`: Runs the rendering logic using the scene data and optional context.
+3. `cleanup()`: Releases resources held by the pass.
+4. `resize(width: number, height: number)`: Handles viewport dimension changes.
+5. `setGl(gl: WebGL2RenderingContext)`: Allows the GL context to be swapped or set post-initialization.
 
 ## Changing it
-### Modifying the execution context data
-Update the `RenderContext` interface to include new data points needed by rendering passes, ensuring any consuming passes are updated to handle the new optional or required fields.
-### Altering the rendering pass lifecycle
-Modify the `IRenderPass` interface by adding or changing methods like `execute` or `resize` to alter the required interaction points for rendering passes.
+### Adding a new required context parameter to execution
+1. Modify `IRenderPass.execute` signature to accept the new parameter.
+2. Update all concrete implementations of `IRenderPass` to handle the new parameter in their `execute` method.
+3. Update any calling code that constructs `RenderContext` to provide the new data.
 
 ## Contracts & pitfalls
-- Any implementing class must provide concrete implementations for all methods defined in `IRenderPass`.
-- The `execute` method may receive a `RenderContext` which includes an optional `source` target, which must be handled if the pass requires reading previous frame results.
-- The `target` within `RenderContext` is assumed to be already bound for scene passes.
+- Any concrete implementation of `IRenderPass` must correctly implement all methods defined in the interface.
+- `IRenderPass.execute` may be called with `ctx` being undefined, meaning the pass must handle rendering without frame/target context if it chooses to.
+- The `source` property in `RenderContext` is optional and is intended for passes reading previous results (e.g., post-processing).
 
 ## Configuration
 No configuration.

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the central asset manager for a single WebGL context, responsible for caching and providing access to various resources like textures, meshes, models, and shaders. It utilizes specialized ResourceCaches for different asset types, managing loading logic, fallback mechanisms, and resource lifecycle via acquire/release handles. It integrates various parsers and loaders to handle different file formats, ensuring resources are loaded only once and shared across the application context."
+    "semantic_summary": "ResourceManager is the central asset management system for a WebGL context, responsible for loading, caching, and lifecycle management of all core assets like textures, meshes, models, and shaders. It orchestrates loading flows for various formats (FBX, COLLADA) and handles resource sharing via acquisition/release mechanisms. It maintains separate caches for different resource types and manages render texture lifetimes independently."
   },
   "graph_edges": [
     {
@@ -36,32 +36,7 @@
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-cache.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-loader.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/builtin-textures.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/shaders/embedded-shaders.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/core/model/model-data.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/fbx/fbx-parser.json",
+      "target": "/core/resources/resource-manager.json",
       "relation": "imports"
     },
     {
@@ -71,7 +46,22 @@
     },
     {
       "source": "/core/resources/resource-manager.ts",
+      "target": "/parsers/fbx/fbx-parser.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
       "target": "/parsers/fbx/fbx-reader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/props/prop-set.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/shaders/embedded-shaders.json",
       "relation": "imports"
     }
   ],
@@ -79,7 +69,10 @@
     "environment_variables": [],
     "external_dependencies": [
       "fetch",
-      "TextDecoder"
+      "TextDecoder",
+      "URL",
+      "Blob",
+      "createImageBitmap"
     ],
     "has_side_effects": true
   }

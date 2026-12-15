@@ -6,12 +6,12 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module functions as an export barrel for the Collada parser functionality. Its sole responsibility is to re-export all contents from the './collada-parser' implementation file. It serves as the primary public entry point for accessing the core Collada parsing logic within the repository structure."
+    "semantic_summary": "This module acts as the public entry point for all Collada parsing functionality within the repository. Its primary role is to re-export the core parsing logic from the dedicated './collada-parser' file. It defines the interface for consumers to access Collada parsing capabilities without exposing internal implementation details. It serves as a clean facade for the parsing subsystem."
   },
   "graph_edges": [
     {
       "source": "/parsers/collada/index.ts",
-      "target": "/parsers/collada/index.ts",
+      "target": "/parsers/collada/collada-parser.ts",
       "relation": "imports"
     }
   ],

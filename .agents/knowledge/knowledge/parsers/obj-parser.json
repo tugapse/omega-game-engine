@@ -6,13 +6,19 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The ObjParser class is a dedicated utility responsible for ingesting raw Wavefront .obj file content (as a string) and transforming it into a structured, WebGL-ready MeshData object. It manages the complex process of parsing raw vertex, UV, and normal data, followed by a critical consolidation phase. This consolidation step ensures that geometry sharing is correctly handled by creating unique indexed entries for every combination of position, UV, and normal data across all faces, effectively triangulating N-gons."
+    "semantic_summary": "This component, ObjParser, is a dedicated parser responsible for ingesting raw text content from Wavefront .obj files. Its primary role is to transform unstructured OBJ data into a structured, WebGL-ready MeshData object. It manages temporary storage for vertices, UVs, and normals before consolidating them into unique, indexed buffers. The parser handles complex tasks like triangulating N-gons and ensuring correct index mapping for rendering.",
+    "semantic_summary": "This component, ObjParser, is a dedicated parser responsible for ingesting raw text content from Wavefront .obj files. Its primary role is to transform unstructured OBJ data into a structured, WebGL-ready MeshData object. It manages temporary storage for vertices, UVs, and normals before consolidating them into unique, indexed buffers. The parser handles complex tasks like triangulating N-gons and ensuring correct index mapping for rendering."
   },
   "graph_edges": [
     {
       "source": "/parsers/obj-parser.ts",
       "target": "/core/mesh.json",
       "relation": "depends_on"
+    },
+    {
+      "source": "/parsers/obj-parser.ts",
+      "target": "/parsers/obj-parser.json",
+      "relation": "imports"
     }
   ],
   "metadata": {

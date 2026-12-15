@@ -6,13 +6,18 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, AudioEngineDiagnostics, serves as a comprehensive testing harness for the entire audio engine stack. It orchestrates a sequence of tests covering core initialization, audio cache registration, synthesizer voice triggering, sampler playback, and sequencer clock accuracy. Its primary role is to validate the functional integrity of interconnected audio subsystems by executing predefined diagnostic procedures."
+    "semantic_summary": "This component serves as a comprehensive diagnostic suite for the entire audio engine stack. It orchestrates tests covering core audio context initialization, memory caching of procedural buffers, synthesizer voice routing, sampler pitch-shifting accuracy, and the precision of the sequencer clock. Its primary role is to validate the integrity and functionality of interconnected audio subsystems before deployment."
   },
   "graph_edges": [
     {
       "source": "/audio/audio-diagnostics.ts",
       "target": "/audio/audio-diagnostics.json",
       "relation": "imports"
+    },
+    {
+      "source": "/audio/audio-diagnostics.ts",
+      "target": "/audio/audio-diagnostics.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

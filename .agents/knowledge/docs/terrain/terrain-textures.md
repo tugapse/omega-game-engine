@@ -1,44 +1,47 @@
-# Terrain Textures (`src/terrain/terrain-textures.ts`)
+# Terrain Textures Generation (`src/terrain/terrain-textures.ts`)
 
-This file defines the procedural generation recipes and the function to create concrete `GroundTexture` assets for various terrain types like grass, dirt, and rock.
+This file is responsible for procedurally generating ground texture assets (albedo and normal maps) for various terrain types using noise functions.
 
 ## Look here to
-- How to define or modify the procedural noise functions used for terrain height and color generation?
-- What parameters control the visual characteristics (roughness, bumpiness) of a specific `GroundKind`?
-- How to generate a `GroundTexture` of a specific `size` using a provided `seed`?
-- Where are the definitions for `GroundKind` and the available types of terrain?
+- generate a texture for a specific ground type like 'grass' or 'rock'
+- understand how the height map influences the final albedo and normal map values
+- modify the procedural generation parameters (like roughness or bumpiness) for a specific `GroundKind`
+- change the default texture size or noise seed used during generation
 
 ## Not here
-- The implementation of the noise function itself: handled by `./terrain-noise`.
-- The overall terrain generation pipeline: likely orchestrated by `index.ts`.
+- The definition of the underlying noise function: handled by `./terrain-noise`.
+- The main application routing logic: handled by [index.md](/index.md).
 
 ## How it works
 ### Generating a Ground Texture
-1. The `groundTexture` function is called with a `kind` (e.g., 'grass'), an optional `size`, and a `seed`.
-2. It retrieves the specific `Recipe` for the given `kind` from `RECIPES`.
-3. A `Noise2D` instance is initialized using the `seed` and the index of the `kind` within `GROUND_KINDS`.
-4. A function `f` is created to wrap `noise.get`, allowing it to query noise values based on texture coordinates and a specified cell count (`cells`).
-5. A loop iterates over every texel (`x`, `y`) in the target `size` to calculate the height using `recipe.height(f, x / size, y / size)` and stores it in `heights`.
-6. Another loop iterates over every texel to calculate the color using `recipe.color(h, f, x / size, y / size)` and simultaneously calculates the normal map using height differences (`dx`, `dy`) and the `recipe.bump` factor.
-7. The resulting `GroundTexture` object containing `size`, `albedo`, and `normal` is returned.
+1. Select the `recipe` corresponding to the input `kind` from `RECIPES`.
+2. Initialize a `Noise2D` instance using a seed derived from the input `seed` and `kind`.
+3. Define a noise wrapper function `f` that calls `noise.get` using the specified `cells` count.
+4. Iterate over all pixels (x, y) in the target `size` to calculate the height value using `recipe.height(f, x/size, y/size)` and store it in `heights`.
+5. Initialize `albedo` and `normal` buffers.
+6. Iterate over all pixels (x, y) again:
+    a. Calculate the color using `recipe.color(h, f, x/size, y/size)` where `h` is the height.
+    b. Populate the `albedo` buffer using the RGB color and the height value (scaled to 0-255) for alpha.
+    c. Calculate the normal vector components (`dx`, `dy`) based on height differences between neighboring pixels, scaled by `k` (derived from `recipe.bump` and `size`).
+    d. Populate the `normal` buffer using the calculated vector components and `recipe.roughness` for alpha.
+7. Return the final `GroundTexture` object.
 
 ## Changing it
-### Adjusting the Grass Texture Appearance
-1. Locate the `grass` entry within the `RECIPES` object.
-2. Modify the `height` function to alter the influence of the noise functions (`f(u, v, 64)` or `f(u, v, 16)`).
-3. Adjust the `color` function's mixing weights or base colors to change the hue.
-4. Change `roughness` or `bump` to affect the material properties.
+### Adjusting Grass Texture Appearance
+1. Locate the `grass` entry within the `RECIPES` constant.
+2. Modify the `color` function to change the color mixing logic or the base colors used in `mix`.
+3. Adjust `roughness` or `bump` values if the surface detail needs to be altered.
 
-### Implementing a New Ground Kind
-1. Define a new string literal for the new kind (e.g., 'lava') and add it to `GroundKind` and `GROUND_KINDS`.
-2. Create a new entry in the `RECIPES` object for the new kind.
-3. Implement the required `height`, `color`, `roughness`, and `bump` functions/values for this new recipe.
+### Changing Dirt Height Generation
+1. Locate the `dirt` entry within the `RECIPES` constant.
+2. Modify the `height` function to change the combination of noise functions (`f(u, v, ...)`) or the constants used in the calculation.
+3. If the height profile needs to be globally shifted, modify the constant offset within the `height` function.
 
 ## Contracts & pitfalls
-- The `size` parameter in `groundTexture` is expected to be a power of two, or at least 64 or more, as implied by the texture generation logic.
-- The `albedo` and `normal` arrays are expected to be 4-component RGBA data, where the alpha channel in `albedo` stores height (0-255) and the alpha channel in `normal` stores roughness (0-255).
-- The normal calculation relies on sampling neighbors (`at(x+1, y)`, `at(x-1, y)`, etc.) and assumes the texture coordinates wrap correctly via the modulo operator (`% size`).
-- The noise seed calculation `seed * 101 + GROUND_KINDS.indexOf(kind) * 7` must remain consistent if the same visual output is required across different calls.
+- The `size` parameter passed to `groundTexture` must be a power of two and greater than or equal to 64, as required by the `GroundTexture` interface.
+- The `albedo` alpha channel must represent height (0-255), and the `normal` alpha channel must represent roughness (0-255).
+- The normal calculation relies on sampling neighbors (`at(x+1, y)`, etc.); ensure the texture boundaries are handled correctly by the modulo arithmetic in `at`.
+- The noise seed calculation `seed * 101 + GROUND_KINDS.indexOf(kind) * 7` dictates the deterministic nature of the output; changing this relationship will change the texture output for the same inputs.
 
 ## Configuration
 No configuration.

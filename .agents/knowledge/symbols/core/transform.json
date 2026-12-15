@@ -7,12 +7,12 @@
       "name": "matrixRotation",
       "parent": "",
       "signature": "export function matrixRotation(out: quat, m: mat4): quat",
-      "description": "Calculates the rotation quaternion from a transformation matrix, specifically handling cases where scale is non-uniform. It computes the scale factors for each axis and checks the matrix determinant to determine if the matrix is mirrored, adjusting the rotation accordingly.",
+      "description": "Calculates the normalized quaternion representing the rotation component of a transformation matrix, handling non-uniform scaling and potential matrix mirroring. It normalizes the resulting quaternion to ensure it is a unit quaternion.",
       "params": {
-        "out": "The output quaternion to store the result",
-        "m": "The input transformation matrix"
+        "out": "The output quaternion where the result is stored",
+        "m": "The input transformation matrix (mat4)"
       },
-      "returns": "The normalized rotation quaternion derived from the matrix",
+      "returns": "The normalized quaternion representing the rotation",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -24,9 +24,9 @@
       "name": "toEuler",
       "parent": "",
       "signature": "function toEuler(out: vec3, q: quat): void",
-      "description": "Converts a quaternion representation of rotation into Euler angles in radians. The resulting angles follow the 'zyx' order convention used by gl-matrix.",
+      "description": "Converts a given quaternion into Euler angles represented in radians. It calculates pitch, yaw, and roll using trigonometric functions based on the quaternion components.",
       "params": {
-        "out": "The output vector to store the Euler angles",
+        "out": "The output vector to store Euler angles (in radians)",
         "q": "The input quaternion"
       },
       "returns": "",
@@ -40,8 +40,8 @@
       "label": "Class",
       "name": "Transform",
       "parent": "JsonSerializable",
-      "signature": "export class Transform extends JsonSerializable {",
-      "description": "Manages the position, rotation, and scale of an entity in 3D space, handling both local and world-space coordinate transformations. It maintains a hierarchy through parent/child relationships and updates its model matrix when its state changes.",
+      "signature": "export class Transform extends JsonSerializable",
+      "description": "Service that manages the position, rotation, and scale of an entity within a scene graph. It handles both local and world-space transformations and implements serialization for persistence.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -55,7 +55,7 @@
       "name": "Transform.className",
       "parent": "Transform",
       "signature": "public static get className(): string",
-      "description": "Returns the string identifier for the Transform class.",
+      "description": "Returns the string identifier 'Transform' for the class.",
       "params": {},
       "returns": "The string 'Transform'",
       "raises": [],
@@ -64,156 +64,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/transform.ts#Transform._position",
-      "label": "Property",
-      "name": "Transform._position",
-      "parent": "Transform",
-      "signature": "private _position: vec3;",
-      "description": "Stores the local position of the transform in 3D space.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform._rotationInDegrees",
-      "label": "Property",
-      "name": "Transform._rotationInDegrees",
-      "parent": "Transform",
-      "signature": "private _rotationInDegrees: vec3;",
-      "description": "Stores the local rotation in degrees.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform._rotation",
-      "label": "Property",
-      "name": "Transform._rotation",
-      "parent": "Transform",
-      "signature": "private _rotation: quat;",
-      "description": "Stores the local rotation as a quaternion.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform._scale",
-      "label": "Property",
-      "name": "Transform._scale",
-      "parent": "Transform",
-      "signature": "private _scale: vec3;",
-      "description": "Stores the local scale of the transform.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform._modelMatrix",
-      "label": "Property",
-      "name": "Transform._modelMatrix",
-      "parent": "Transform",
-      "signature": "private _modelMatrix: mat4;",
-      "description": "Stores the final world-space model matrix, which is calculated based on local transformations and parent transformations.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform._localMatrix",
-      "label": "Property",
-      "name": "Transform._localMatrix",
-      "parent": "Transform",
-      "signature": "private _localMatrix: mat4;",
-      "description": "Stores the local transformation matrix derived from the transform's position, rotation, and scale.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform._parent",
-      "label": "Property",
-      "name": "Transform._parent",
-      "parent": "Transform",
-      "signature": "private _parent: Transform | null = null;",
-      "description": "References the parent Transform in the scene hierarchy.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform._children",
-      "label": "Property",
-      "name": "Transform._children",
-      "parent": "Transform",
-      "signature": "private _children: Transform[] = [];",
-      "description": "Stores an array of child Transform instances.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform._dirty",
-      "label": "Property",
-      "name": "Transform._dirty",
-      "parent": "Transform",
-      "signature": "private _dirty: boolean = true;",
-      "description": "A flag indicating whether the transform's matrices need to be recalculated.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform.parentEntity",
-      "label": "Property",
-      "name": "Transform.parentEntity",
-      "parent": "Transform",
-      "signature": "public parentEntity: SceneEntity | null = null;",
-      "description": "A reference to the entity associated with this transform.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/core/transform.ts#Transform",
+      "id": "/src/core/transform.ts#Transform.constructor",
       "label": "Constructor",
-      "name": "Transform",
+      "name": "Transform.constructor",
       "parent": "Transform",
       "signature": "constructor()",
-      "description": "Initializes a new Transform instance by setting default local position, identity rotation, and unit scale. It also generates a unique UUID and sets the initial dirty flag to true.",
+      "description": "Constructs a new Transform instance, initializing internal state variables such as position, rotation, scale, and generating a unique UUID. It sets the initial dirty state to true.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes internal state variables and generates a UUID.",
+      "side_effects": "Initializes internal state vectors and matrices, generates a UUID.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -223,25 +83,25 @@
       "name": "Transform.modelMatrix",
       "parent": "Transform",
       "signature": "public get modelMatrix(): mat4",
-      "description": "Retrieves the current model matrix. It triggers the internal updateMatrices method if the transform state has changed since the last update.",
+      "description": "Retrieves the current model matrix of the transform. Accessing this property triggers a recalculation of the matrix if the internal state (_dirty) has changed.",
       "params": {},
-      "returns": "The current world-space model matrix (mat4)",
+      "returns": "The current model matrix (mat4)",
       "raises": [],
-      "side_effects": "May call updateMatrices() if _dirty is true.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
       "id": "/src/core/transform.ts#Transform.current",
-      "label": "Method",
+      "label": "Property",
       "name": "Transform.current",
       "parent": "Transform",
       "signature": "private get current(): mat4",
-      "description": "Provides access to the model matrix. It checks the _dirty flag; if true, it calls updateMatrices() to ensure the matrix reflects the latest local transformations before returning the cached _modelMatrix.",
+      "description": "Provides the current model matrix. If the internal state is marked as dirty, it calls updateMatrices() before returning the matrix.",
       "params": {},
       "returns": "The current model matrix (mat4)",
       "raises": [],
-      "side_effects": "May call updateMatrices() if _dirty is true.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -251,7 +111,7 @@
       "name": "Transform.localPosition",
       "parent": "Transform",
       "signature": "public get localPosition(): vec3",
-      "description": "Returns the transform's position relative to its parent in local space.",
+      "description": "Returns the transform's position relative to its immediate parent in local space.",
       "params": {},
       "returns": "The local position vector (vec3)",
       "raises": [],
@@ -265,9 +125,9 @@
       "name": "Transform.localRotation",
       "parent": "Transform",
       "signature": "public get localRotation(): vec3",
-      "description": "Returns the transform's rotation expressed in local Euler angles (degrees).",
+      "description": "Returns the transform's rotation represented as Euler angles in degrees, relative to its parent.",
       "params": {},
-      "returns": "The local rotation vector (vec3)",
+      "returns": "The local rotation in degrees (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -279,7 +139,7 @@
       "name": "Transform.localRotationQuat",
       "parent": "Transform",
       "signature": "public get localRotationQuat(): quat",
-      "description": "Returns the transform's rotation as a quaternion in local space.",
+      "description": "Returns the transform's rotation as a quaternion, representing the local orientation relative to its parent.",
       "params": {},
       "returns": "The local rotation quaternion (quat)",
       "raises": [],
@@ -293,7 +153,7 @@
       "name": "Transform.localScale",
       "parent": "Transform",
       "signature": "public get localScale(): vec3",
-      "description": "Returns the transform's scale relative to its parent in local space.",
+      "description": "Returns the transform's scale vector relative to its parent.",
       "params": {},
       "returns": "The local scale vector (vec3)",
       "raises": [],
@@ -307,9 +167,9 @@
       "name": "Transform.worldPosition",
       "parent": "Transform",
       "signature": "public get worldPosition(): vec3",
-      "description": "Retrieves the transform's position in world space by extracting the translation component from the current model matrix.",
+      "description": "Retrieves the world position of the transform by extracting the translation component from the current model matrix.",
       "params": {},
-      "returns": "The world position vector (vec3)",
+      "returns": "The world position (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -317,17 +177,17 @@
     },
     {
       "id": "/src/core/transform.ts#Transform.worldPosition",
-      "label": "Method",
+      "label": "Property",
       "name": "Transform.worldPosition",
       "parent": "Transform",
       "signature": "public set worldPosition(newWorldPosition: vec3)",
-      "description": "Sets the transform's position in world space. If a parent exists, the new world position is transformed into the parent's local space using the parent's inverse world matrix. Otherwise, the local position is directly updated.",
+      "description": "Sets the world position of the transform. If a parent exists, it calculates the new local position by transforming the world position into the parent's local space using the parent's inverse model matrix. If no parent exists, it sets the local position directly.",
       "params": {
-        "newWorldPosition": "The desired world position vector"
+        "newWorldPosition": "The desired world position (vec3)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _position if no parent; sets _dirty to true.",
+      "side_effects": "Mutates the internal position state and sets _dirty to true.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -337,7 +197,7 @@
       "name": "Transform.worldRotationQuat",
       "parent": "Transform",
       "signature": "public get worldRotationQuat(): quat",
-      "description": "Calculates and returns the transform's rotation quaternion in world space by applying the matrixRotation function to the current model matrix.",
+      "description": "Retrieves the world rotation as a quaternion by calculating the rotation component from the current model matrix.",
       "params": {},
       "returns": "The world rotation quaternion (quat)",
       "raises": [],
@@ -349,23 +209,18 @@
     },
     {
       "id": "/src/core/transform.ts#Transform.worldRotationQuat",
-      "label": "Method",
+      "label": "Property",
       "name": "Transform.worldRotationQuat",
       "parent": "Transform",
       "signature": "public set worldRotationQuat(newWorldRotation: quat)",
-      "description": "Sets the transform's rotation in world space. If a parent exists, it calculates the inverse of the parent's world rotation and multiplies it by the new world rotation to find the local rotation. It then normalizes the result, updates the Euler angles, and sets the dirty flag.",
+      "description": "Sets the world rotation as a quaternion. If a parent exists, it calculates the new local rotation by multiplying the inverse of the parent's world rotation by the new world rotation. If no parent exists, it sets the local rotation directly, normalizes it, updates Euler angles, and marks the transform as dirty.",
       "params": {
-        "newWorldRotation": "The desired world rotation quaternion"
+        "newWorldRotation": "The desired world rotation quaternion (quat)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _rotation and _rotationInDegrees; sets _dirty to true.",
-      "calls": [
-        "quat.invert",
-        "quat.multiply",
-        "quat.normalize",
-        "updateEulerFromQuat"
-      ],
+      "side_effects": "Mutates the internal rotation state and sets _dirty to true.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -374,9 +229,9 @@
       "name": "Transform.worldRotation",
       "parent": "Transform",
       "signature": "public get worldRotation(): vec3",
-      "description": "Retrieves the transform's rotation in world space, expressed as Euler angles in degrees. It converts the world rotation quaternion to Euler angles and scales them from radians to degrees.",
+      "description": "Retrieves the world rotation as Euler angles in degrees by converting the world rotation quaternion to Euler angles and scaling the result by 180/PI.",
       "params": {},
-      "returns": "The world rotation vector (vec3) in degrees",
+      "returns": "The world rotation in degrees (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -386,20 +241,18 @@
     },
     {
       "id": "/src/core/transform.ts#Transform.worldRotation",
-      "label": "Method",
+      "label": "Property",
       "name": "Transform.worldRotation",
       "parent": "Transform",
       "signature": "public set worldRotation(newWorldRotation: vec3)",
-      "description": "Sets the transform's rotation in world space using Euler angles (degrees). It converts these degrees into a quaternion and then sets the worldRotationQuat property.",
+      "description": "Sets the world rotation using Euler angles in degrees. It converts the input degrees to a quaternion using quat.fromEuler and then sets the internal world rotation quaternion, which triggers the worldRotationQuat setter.",
       "params": {
-        "newWorldRotation": "The desired world rotation vector (degrees)"
+        "newWorldRotation": "The desired world rotation in degrees (vec3)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls worldRotationQuat setter, which updates internal state.",
-      "calls": [
-        "quat.fromEuler"
-      ],
+      "side_effects": "Triggers the worldRotationQuat setter.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -408,9 +261,9 @@
       "name": "Transform.worldScale",
       "parent": "Transform",
       "signature": "public get worldScale(): vec3",
-      "description": "Retrieves the transform's scale in world space by extracting the scaling components from the current model matrix.",
+      "description": "Retrieves the world scale vector by extracting the scaling component from the current model matrix.",
       "params": {},
-      "returns": "The world scale vector (vec3)",
+      "returns": "The world scale (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -418,18 +271,20 @@
     },
     {
       "id": "/src/core/transform.ts#Transform.worldScale",
-      "label": "Method",
+      "label": "Property",
       "name": "Transform.worldScale",
       "parent": "Transform",
       "signature": "public set worldScale(newWorldScale: vec3)",
-      "description": "Sets the transform's scale in world space. If a parent exists, the local scale components are calculated by dividing the new world scale components by the parent's world scale components. Otherwise, the local scale is directly copied.",
+      "description": "Sets the world scale. If a parent exists, it calculates the new local scale by dividing the desired world scale components by the parent's world scale components. If no parent exists, it sets the local scale directly and marks the transform as dirty.",
       "params": {
-        "newWorldScale": "The desired world scale vector"
+        "newWorldScale": "The desired world scale (vec3)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _scale; sets _dirty to true.",
-      "calls": [],
+      "side_effects": "Mutates the internal scale state and sets _dirty to true.",
+      "calls": [
+        "Transform.worldScale"
+      ],
       "docstring_drift": ""
     },
     {
@@ -438,9 +293,9 @@
       "name": "Transform.parent",
       "parent": "Transform",
       "signature": "public get parent(): Transform | null",
-      "description": "Returns the parent Transform instance in the scene hierarchy.",
+      "description": "Returns the parent Transform object, or null if the transform is a root element.",
       "params": {},
-      "returns": "The parent Transform object or null",
+      "returns": "The parent Transform, or null",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -452,9 +307,9 @@
       "name": "Transform.children",
       "parent": "Transform",
       "signature": "public get children(): readonly Transform[]",
-      "description": "Returns a read-only array containing all child Transform instances.",
+      "description": "Returns a read-only array containing all child Transform objects. Modifying this collection should be done via setParent.",
       "params": {},
-      "returns": "An array of child Transform objects",
+      "returns": "A read-only array of child Transforms",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -466,15 +321,15 @@
       "name": "Transform.setLocalPosition",
       "parent": "Transform",
       "signature": "public setLocalPosition(x = 0, y = 0, z = 0): void",
-      "description": "Sets the transform's local position by directly setting the internal _position vector and marks the transform as dirty.",
+      "description": "Sets the transform's local position by directly setting the internal _position vector. This action marks the transform as dirty, ensuring matrices are recalculated on next access.",
       "params": {
-        "x": "The new X coordinate (default 0)",
-        "y": "The new Y coordinate (default 0)",
-        "z": "The new Z coordinate (default 0)"
+        "x": "The new X coordinate",
+        "y": "The new Y coordinate",
+        "z": "The new Z coordinate"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _position; sets _dirty to true.",
+      "side_effects": "Mutates the internal position state and sets _dirty to true.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -484,18 +339,16 @@
       "name": "Transform.setLocalRotation",
       "parent": "Transform",
       "signature": "public setLocalRotation(xDegrees = 0, yDegrees = 0, zDegrees = 0): void",
-      "description": "Sets the transform's local rotation by setting the _rotationInDegrees and updating the internal _rotation quaternion. It then marks the transform as dirty.",
+      "description": "Sets the local rotation using Euler angles in degrees. It updates the internal _rotationInDegrees state and converts these degrees into the internal quaternion representation, marking the transform as dirty.",
       "params": {
-        "xDegrees": "The new X rotation in degrees (default 0)",
-        "yDegrees": "The new Y rotation in degrees (default 0)",
-        "zDegrees": "The new Z rotation in degrees (default 0)"
+        "xDegrees": "The rotation around X axis in degrees",
+        "yDegrees": "The rotation around Y axis in degrees",
+        "zDegrees": "The rotation around Z axis in degrees"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _rotationInDegrees and _rotation; sets _dirty to true.",
-      "calls": [
-        "quat.fromEuler"
-      ],
+      "side_effects": "Mutates the internal rotation state and sets _dirty to true.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -504,15 +357,15 @@
       "name": "Transform.setLocalScale",
       "parent": "Transform",
       "signature": "public setLocalScale(x = 1, y = 1, z = 1): void",
-      "description": "Sets the transform's local scale by directly setting the internal _scale vector and marks the transform as dirty.",
+      "description": "Sets the transform's local scale by directly setting the internal _scale vector. This action marks the transform as dirty, triggering matrix recalculation.",
       "params": {
-        "x": "The new X scale (default 1)",
-        "y": "The new Y scale (default 1)",
-        "z": "The new Z scale (default 1)"
+        "x": "The new X scale factor",
+        "y": "The new Y scale factor",
+        "z": "The new Z scale factor"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _scale; sets _dirty to true.",
+      "side_effects": "Mutates the internal scale state and sets _dirty to true.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -522,16 +375,18 @@
       "name": "Transform.setWorldPosition",
       "parent": "Transform",
       "signature": "public setWorldPosition(x = 0, y = 0, z = 0): void",
-      "description": "Sets the world position by calling the worldPosition setter with the provided coordinates, which handles parent transformation logic.",
+      "description": "Sets the world position by calling the worldPosition setter property. It constructs a vec3 from the input coordinates and assigns it to the worldPosition setter, which handles parent-relative calculations.",
       "params": {
-        "x": "The desired world X coordinate (default 0)",
-        "y": "The desired world Y coordinate (default 0)",
-        "z": "The desired world Z coordinate (default 0)"
+        "x": "The desired world X coordinate",
+        "y": "The desired world Y coordinate",
+        "z": "The desired world Z coordinate"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls worldPosition setter, which updates internal state.",
-      "calls": [],
+      "side_effects": "Calls Transform.worldPosition setter.",
+      "calls": [
+        "Transform.worldPosition"
+      ],
       "docstring_drift": ""
     },
     {
@@ -540,16 +395,18 @@
       "name": "Transform.setWorldRotation",
       "parent": "Transform",
       "signature": "public setWorldRotation(xDegrees = 0, yDegrees = 0, zDegrees = 0): void",
-      "description": "Sets the world rotation by calling the worldRotation setter with the provided Euler angles.",
+      "description": "Sets the world rotation using Euler angles in degrees. It constructs a vec3 from the input coordinates and assigns it to the worldRotation setter, which handles parent-relative calculations.",
       "params": {
-        "xDegrees": "The desired world X rotation in degrees (default 0)",
-        "yDegrees": "The desired world Y rotation in degrees (default 0)",
-        "zDegrees": "The desired world Z rotation in degrees (default 0)"
+        "xDegrees": "The desired world rotation around X axis in degrees",
+        "yDegrees": "The desired world rotation around Y axis in degrees",
+        "zDegrees": "The desired world rotation around Z axis in degrees"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls worldRotation setter, which updates internal state.",
-      "calls": [],
+      "side_effects": "Calls Transform.worldRotation setter.",
+      "calls": [
+        "Transform.worldRotation"
+      ],
       "docstring_drift": ""
     },
     {
@@ -558,16 +415,18 @@
       "name": "Transform.setWorldScale",
       "parent": "Transform",
       "signature": "public setWorldScale(x = 1, y = 1, z = 1): void",
-      "description": "Sets the world scale by calling the worldScale setter with the provided coordinates, which handles parent transformation logic.",
+      "description": "Sets the world scale by calling the worldScale setter property. It constructs a vec3 from the input coordinates and assigns it to the worldScale setter, which handles parent-relative calculations.",
       "params": {
-        "x": "The desired world X scale (default 1)",
-        "y": "The desired world Y scale (default 1)",
-        "z": "The desired world Z scale (default 1)"
+        "x": "The desired world X scale factor",
+        "y": "The desired world Y scale factor",
+        "z": "The desired world Z scale factor"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls worldScale setter, which updates internal state.",
-      "calls": [],
+      "side_effects": "Calls Transform.worldScale setter.",
+      "calls": [
+        "Transform.worldScale"
+      ],
       "docstring_drift": ""
     },
     {
@@ -576,15 +435,15 @@
       "name": "Transform.translate",
       "parent": "Transform",
       "signature": "public translate(x = 0, y = 0, z = 0): void",
-      "description": "Translates the transform by adding the provided vector to its current local position, marking the transform as dirty.",
+      "description": "Translates the transform in its local space by adding the specified vector to the current local position. This mutation marks the transform as dirty.",
       "params": {
-        "x": "The translation amount on the X axis (default 0)",
-        "y": "The translation amount on the Y axis (default 0)",
-        "z": "The translation amount on the Z axis (default 0)"
+        "x": "The translation amount on X",
+        "y": "The translation amount on Y",
+        "z": "The translation amount on Z"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _position; sets _dirty to true.",
+      "side_effects": "Mutates the internal position state and sets _dirty to true.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -594,21 +453,16 @@
       "name": "Transform.rotate",
       "parent": "Transform",
       "signature": "public rotate(xDegrees = 0, yDegrees = 0, zDegrees = 0): void",
-      "description": "Rotates the transform in local space by the specified Euler angles (degrees). It creates a rotation quaternion, multiplies it into the current rotation, normalizes the result, updates the stored Euler angles, and marks the transform as dirty.",
+      "description": "Rotates the transform in local space by applying a rotation quaternion derived from the input Euler angles to the current rotation quaternion. It updates the internal rotation state, normalizes it, recalculates Euler angles, and marks the transform as dirty.",
       "params": {
-        "xDegrees": "The rotation amount on the X axis (default 0)",
-        "yDegrees": "The rotation amount on the Y axis (default 0)",
-        "zDegrees": "The rotation amount on the Z axis (default 0)"
+        "xDegrees": "The rotation amount around X axis in degrees",
+        "yDegrees": "The rotation amount around Y axis in degrees",
+        "zDegrees": "The rotation amount around Z axis in degrees"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _rotation and _rotationInDegrees; sets _dirty to true.",
-      "calls": [
-        "quat.fromEuler",
-        "quat.multiply",
-        "quat.normalize",
-        "updateEulerFromQuat"
-      ],
+      "side_effects": "Mutates the internal rotation state and sets _dirty to true.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -617,15 +471,15 @@
       "name": "Transform.scale",
       "parent": "Transform",
       "signature": "public scale(x = 1, y = 1, z = 1): void",
-      "description": "Scales the transform by multiplying its current local scale vector by the provided scale factors. It marks the transform as dirty.",
+      "description": "Scales the transform in its local space by multiplying the current local scale vector by the input scaling factors. This mutation marks the transform as dirty.",
       "params": {
-        "x": "The scaling factor on the X axis (default 1)",
-        "y": "The scaling factor on the Y axis (default 1)",
-        "z": "The scaling factor on the Z axis (default 1)"
+        "x": "The scaling factor on X",
+        "y": "The scaling factor on Y",
+        "z": "The scaling factor on Z"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _scale; sets _dirty to true.",
+      "side_effects": "Mutates the internal scale state and sets _dirty to true.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -635,11 +489,11 @@
       "name": "Transform.updateMatrices",
       "parent": "Transform",
       "signature": "public updateMatrices(): void",
-      "description": "Recalculates the local and model matrices if the transform is marked as dirty. It first computes the local matrix from position, rotation, and scale. If a parent exists, the model matrix is calculated as parent.current * localMatrix. Finally, it recursively calls updateMatrices on all children, propagating the dirty state.",
+      "description": "Recalculates the local and model matrices based on the current position, rotation, and scale. If the transform is dirty, it computes the local matrix using mat4.fromRotationTranslationScale. If a parent exists, the model matrix is calculated as parent.current * localMatrix. It then propagates the dirty state to all children.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _localMatrix and _modelMatrix; recursively calls setDirty and updateMatrices on children.",
+      "side_effects": "Mutates _localMatrix and _modelMatrix, and recursively calls updateMatrices on children.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -649,13 +503,13 @@
       "name": "Transform.setParent",
       "parent": "Transform",
       "signature": "public setParent(parent: Transform | null): void",
-      "description": "Changes the parent of the transform. If it currently has a parent, it removes itself from the old parent's children list. It then sets the new parent and adds itself to the new parent's children list, marking the transform as dirty.",
+      "description": "Changes the parent of the transform. It first removes itself from its existing parent's children list (if one exists), then sets the new parent, and adds itself to the new parent's children list. This operation always marks the transform as dirty.",
       "params": {
-        "parent": "The new parent Transform object or null"
+        "parent": "The new parent Transform, or null to become root"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates _parent and _children arrays; sets _dirty to true.",
+      "side_effects": "Mutates the internal parent and children lists, sets _dirty to true.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -665,9 +519,9 @@
       "name": "Transform.right",
       "parent": "Transform",
       "signature": "public get right(): vec3",
-      "description": "Returns the right direction vector derived from the current model matrix.",
+      "description": "Calculates and returns the right direction vector derived from the current model matrix.",
       "params": {},
-      "returns": "The right direction vector (vec3)",
+      "returns": "The right vector (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -679,9 +533,9 @@
       "name": "Transform.left",
       "parent": "Transform",
       "signature": "public get left(): vec3",
-      "description": "Returns the left direction vector, which is the negation of the right vector.",
+      "description": "Calculates and returns the left direction vector by negating the right vector derived from the model matrix.",
       "params": {},
-      "returns": "The left direction vector (vec3)",
+      "returns": "The left vector (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -693,9 +547,9 @@
       "name": "Transform.up",
       "parent": "Transform",
       "signature": "public get up(): vec3",
-      "description": "Returns the up direction vector derived from the current model matrix.",
+      "description": "Calculates and returns the up direction vector derived from the current model matrix.",
       "params": {},
-      "returns": "The up direction vector (vec3)",
+      "returns": "The up vector (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -707,9 +561,9 @@
       "name": "Transform.down",
       "parent": "Transform",
       "signature": "public get down(): vec3",
-      "description": "Returns the down direction vector, which is the negation of the up vector.",
+      "description": "Calculates and returns the down direction vector by negating the up vector derived from the model matrix.",
       "params": {},
-      "returns": "The down direction vector (vec3)",
+      "returns": "The down vector (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -721,9 +575,9 @@
       "name": "Transform.forward",
       "parent": "Transform",
       "signature": "public get forward(): vec3",
-      "description": "Returns the forward direction vector derived from the current model matrix.",
+      "description": "Calculates and returns the forward direction vector derived from the current model matrix.",
       "params": {},
-      "returns": "The forward direction vector (vec3)",
+      "returns": "The forward vector (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -735,9 +589,9 @@
       "name": "Transform.back",
       "parent": "Transform",
       "signature": "public get back(): vec3",
-      "description": "Returns the back direction vector, which is the negation of the forward vector.",
+      "description": "Calculates and returns the back direction vector by negating the forward vector derived from the model matrix.",
       "params": {},
-      "returns": "The back direction vector (vec3)",
+      "returns": "The back vector (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -749,23 +603,141 @@
       "name": "Transform.lookAt",
       "parent": "Transform",
       "signature": "public lookAt(target: vec3 | Vector3, worldUp?: vec3 | Vector3): void",
-      "description": "Calculates the necessary rotation to point the transform towards a target point, optionally using a specified world up vector. It constructs a look-at matrix, extracts the rotation quaternion from it, and sets the worldRotationQuat, marking the transform as dirty.",
+      "description": "Calculates the rotation required to point the transform from its current world position towards a specified target point, respecting a given world up vector. It sets the worldRotationQuat and marks the transform as dirty.",
       "params": {
         "target": "The target position (vec3 or Vector3)",
         "worldUp": "The world up vector (vec3 or Vector3), defaults to [0, 1, 0]"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates worldRotationQuat and sets _dirty to true.",
+      "side_effects": "Mutates the worldRotationQuat state and sets _dirty to true.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/transform.ts#Transform.toJsonObject",
+      "label": "Method",
+      "name": "Transform.toJsonObject",
+      "parent": "Transform",
+      "signature": "public override toJsonObject(): JsonSerializedData",
+      "description": "Converts the current transform state into a serializable JSON object. It gathers the UUID, parent UUID, and the local position, rotation (in degrees), and scale into a JsonSerializedData structure.",
+      "params": {},
+      "returns": "A JsonSerializedData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/transform.ts#Transform.fromJson",
+      "label": "Method",
+      "name": "Transform.fromJson",
+      "parent": "Transform",
+      "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Populates the transform state from a provided JsonSerializedData object. It uses setLocalPosition, setLocalRotation, and setLocalScale to apply the loaded values and sets the dirty flag to true.",
+      "params": {
+        "jsonObject": "The JsonSerializedData object to load from"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state based on input object and sets _dirty to true.",
       "calls": [
-        "vec3.normalize",
-        "vec3.sub",
-        "vec3.cross",
-        "mat4.fromValues",
-        "quat.create",
-        "mat4.getRotation"
+        "Transform.setLocalPosition",
+        "Transform.setLocalRotation",
+        "Transform.setLocalScale"
       ],
       "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/transform.ts#Transform.rotateByQuat",
+      "label": "Method",
+      "name": "Transform.rotateByQuat",
+      "parent": "Transform",
+      "signature": "public rotateByQuat(q: quat): void",
+      "description": "Applies a rotation defined by an input quaternion relative to the transform's current local rotation. It multiplies the current rotation by the input quaternion, normalizes the result, updates Euler angles, and marks the transform as dirty.",
+      "params": {
+        "q": "The quaternion representing the rotation to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal rotation state and sets _dirty to true.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/transform.ts#Transform.setDirty",
+      "label": "Method",
+      "name": "Transform.setDirty",
+      "parent": "Transform",
+      "signature": "public setDirty(dirty: boolean): void",
+      "description": "Manually forces the transform to be marked as dirty. This ensures that the model matrix will be recalculated the next time it is accessed.",
+      "params": {
+        "dirty": "Whether the transform state has changed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal _dirty flag.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/transform.ts#Transform.setLocalRotationQuat",
+      "label": "Method",
+      "name": "Transform.setLocalRotationQuat",
+      "parent": "Transform",
+      "signature": "public setLocalRotationQuat(newRotation: quat): void",
+      "description": "Sets the local rotation directly using a quaternion. It copies the input quaternion, normalizes it, updates the internal Euler angle representation, and marks the transform as dirty.",
+      "params": {
+        "newRotation": "The new rotation quaternion"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal rotation state and sets _dirty to true.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/transform.ts#Transform.updateEulerFromQuat",
+      "label": "Method",
+      "name": "Transform.updateEulerFromQuat",
+      "parent": "Transform",
+      "signature": "private updateEulerFromQuat(): void",
+      "description": "Converts the internal rotation quaternion into Euler angles (degrees) and updates the internal _rotationInDegrees state accordingly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal _rotationInDegrees state.",
+      "calls": [
+        "toEuler"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/transform.ts#Transform.getEulerFromQuat",
+      "label": "Method",
+      "name": "Transform.getEulerFromQuat",
+      "parent": "Transform",
+      "signature": "public getEulerFromQuat(q: quat): vec3",
+      "description": "Converts an external quaternion into Euler angles in degrees. It uses toEuler to get radians and then scales the result by 180/PI.",
+      "params": {
+        "q": "The input quaternion"
+      },
+      "returns": "The Euler angles in degrees (vec3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "toEuler"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/transform.ts#Transform.position",
+      "label": "Property",
+      "name": "Transform.position",
+      "parent": "Transform",
+      "signature": "Object.defineProperty(Transform.prototype, 'position', { get: function () { return this.localPosition; } })",
+      "description": "Provides read-only access to the local position of the transform, aliasing the localPosition getter.",
+      "params": {}
     }
   ]
 }

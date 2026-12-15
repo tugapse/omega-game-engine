@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the configuration structure for terrain erosion rules, including hydraulic and thermal parameters like drops, strength, and talus angle. It contains core logic functions, such as ruleWeight, which determines erosion influence based on terrain features, and thermalErosion, which simulates earth sliding. The primary class, TerrainErosionBehaviour, encapsulates these rules and applies the erosion process via its apply method, managing undo steps for terrain modification."
+    "semantic_summary": "This module defines the core parameters and logic for simulating terrain erosion, encompassing both hydraulic (water drop) and thermal (earth slide) effects. It provides functions like `ruleWeight` to calculate erosion influence based on slope and height bands, and `thermalErosion` to simulate slope instability. The primary class, `TerrainErosionBehaviour`, encapsulates these rules, allowing erosion to be applied either immediately after terrain generation or iteratively during chunk growth."
   },
   "graph_edges": [
     {
@@ -22,11 +22,6 @@
     {
       "source": "/terrain/terrain-erosion-rules.ts",
       "target": "/interfaces/json-serialized-data.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-erosion-rules.ts",
-      "target": "/terrain/terrain-erosion-rules.json",
       "relation": "imports"
     }
   ],

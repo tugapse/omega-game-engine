@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines TypeScript enums, BlendingSourceFactor and BlendingDestinationFactor, which serve as wrappers for WebGL2RenderingContext constants. Its sole responsibility is to provide strongly-typed mappings for controlling source and destination blending factors in WebGL rendering operations. It contains no runtime logic, focusing purely on constant definition for graphics pipeline configuration."
+    "semantic_summary": "This component serves as a definition module for numerical constants governing blending factors within a WebGL rendering pipeline. It exports two enumerations, BlendingSourceFactor and BlendingDestinationFactor, which map specific blending factor names to their corresponding numerical values from WebGL2RenderingContext. Its primary role is to centralize and provide access to these critical constants for configuration. The file contains no runtime logic, focusing purely on static definitions."
   },
   "graph_edges": [
     {

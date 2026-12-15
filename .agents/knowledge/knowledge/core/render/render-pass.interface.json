@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "render-pass.interface",
+    "name": "render-pass.interface.ts",
     "source_path": "/core/render/render-pass.interface.ts",
     "doc_path": "/core/render/render-pass.interface.json",
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the core contracts for the rendering pipeline, establishing the `IRenderPass` interface and the `RenderContext` structure. It dictates the lifecycle methods (initialize, execute, cleanup, resize) that any rendering pass must implement. The context provides necessary resources like the WebGL2RenderingContext, frame data, and rendering targets for execution."
+    "semantic_summary": "This component defines the core contracts for rendering passes within the engine, establishing the `IRenderPass` interface and the `RenderContext` structure. It dictates the lifecycle methods—initialization, execution, cleanup, and resizing—that any concrete rendering pass must implement. It serves as the architectural blueprint for decoupling rendering logic from the engine's core execution loop by providing standardized access to the WebGL context, scene data, and frame targets."
   },
   "graph_edges": [
     {
@@ -17,9 +17,7 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext"
-    ],
+    "external_dependencies": [],
     "has_side_effects": false
   }
 }

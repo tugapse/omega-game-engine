@@ -1,43 +1,45 @@
 # NumberRange (`src/core/range.ts`)
 
-This class encapsulates a numeric value, enforcing constraints defined by minimum, maximum, and step boundaries, and supports serialization/deserialization.
+This class encapsulates a numeric value, enforcing constraints via defined minimum, maximum, and step boundaries.
 
 ## Look here to
-- How to ensure the `_value` stays within `_min` and `_max` when it is set.
-- Where to find the logic for adjusting `_max` when `_min` is changed.
-- How to serialize a `NumberRange` instance into a JSON structure.
-- What happens to `_value` when `_min` or `_max` bounds are modified.
+- How to ensure a value stays within the defined min/max bounds when setting it.
+- Where to modify the logic for adjusting `max` when `min` is changed.
+- How to serialize or deserialize the range state to/from JSON.
+- What happens to the internal value when `min` or `max` bounds are adjusted.
 
 ## Not here
-- The definition of `JsonSerializable` is in `./json-serializable`.
-- The specific logic for JSON serialization/deserialization is handled by `toJsonObject()` and `fromJson()`.
+- Logic for determining the initial default values for `_min`, `_max`, and `_step` (handled in constructor signature).
+- The definition of `JsonSerializable` (handled by the base class).
 
 ## How it works
 ### Initialization
-1. An instance is created by passing an initial `_value`, and optional `_min`, `_max`, and `_step` defaults (0).
-2. The constructor calls `super('Range')` to initialize the base `JsonSerializable` state.
+1. An instance is created using `constructor` with an initial `_value`, and optional `_min`, `_max`, and `_step` defaults.
 
-### Setting Value
-1. When `value` is set, the input `value` is clamped using `Math.max(this._min, Math.min(this._max, value))`, ensuring it stays within the current bounds.
+### Value Setting
+1. Setting `value` uses `Math.max(this._min, Math.min(this._max, value))` to clamp the input value between the current `_min` and `_max`.
 
-### Setting Bounds
-1. When `min` is set, `_min` is updated. If the new `_min` is greater than `_max`, `_max` is forcibly set to match the new `_min`. The current `value` is then re-clamped.
-2. When `max` is set, `_max` is updated. If the new `_max` is less than `_min`, `_min` is forcibly set to match the new `_max`. The current `value` is then re-clamped.
+### Bound Modification
+1. Setting `min` updates `_min`; if the new `_min` exceeds `_max`, `_max` is set to equal `_min`, and `this.value` is re-clamped.
+2. Setting `max` updates `_max`; if the new `_max` is less than `_min`, `_min` is set to equal `_max`, and `this.value` is re-clamped.
+
+### Serialization/Deserialization
+1. `toJsonObject()` returns an object containing `min`, `max`, `step`, and `value` alongside the base `JsonSerializable` properties.
+2. `fromJson(jsonObject)` populates the instance fields (`min`, `max`, `step`, `value`) from the provided JSON object.
 
 ## Changing it
-### Modifying the clamping logic on value set
-1. Change the implementation of the `set value` accessor in `src/core/range.ts`.
-2. Verify that the change does not break serialization/deserialization contracts.
+### Changing the clamping logic on value set
+1. Modify the implementation of the `set value` accessor in `src/core/range.ts`.
+2. Verify that the new logic still respects the constraints imposed by `min` and `max` setters.
 
-### Changing bound interaction logic
-1. Modify the `set min` or `set max` accessor in `src/core/range.ts`.
-2. Ensure that the subsequent call to `this.value = this._value` correctly re-clamps the value after the bound adjustment.
+### Adjusting bound interaction on min change
+1. Modify the `set min` accessor in `src/core/range.ts`.
+2. Ensure that if `this._min > this._max`, the fallback `this._max = this._min` correctly triggers the re-clamping of `this.value`.
 
 ## Contracts & pitfalls
-- Setting `min` or `max` automatically triggers a re-clamp of the current `value` using the existing `_value` state.
-- If `_min` is set higher than `_max`, `_max` becomes equal to `_min`.
-- If `_max` is set lower than `_min`, `_min` becomes equal to `_max`.
-- The `value` setter strictly enforces the current `_min` and `_max` bounds.
+- Setting `min` or `max` automatically calls `this.value = this._value`, which re-clamps the current value to ensure it remains valid after a bound change.
+- The `value` setter strictly enforces `_min` and `_max` bounds using `Math.max` and `Math.min`.
+- `fromJson` assumes the input `jsonObject` contains the keys `min`, `max`, `step`, and `value`.
 
 ## Configuration
 No configuration.

@@ -2,12 +2,12 @@
   "source_path": "/primitives/skybox-primitive.ts",
   "symbols": [
     {
-      "id": "/primitives/skybox-primitive.ts#SkyboxPrimitive",
+      "id": "primitives/skybox-primitive.ts#SkyboxPrimitive",
       "label": "Class",
       "name": "SkyboxPrimitive",
       "parent": "",
       "signature": "export class SkyboxPrimitive extends CubePrimitive {",
-      "description": "Represents a cube primitive specifically used for a skybox. It extends the base CubePrimitive class and is typically used with a different shader and rendering state, such as culling the inside faces.",
+      "description": "Class that represents a cube primitive specifically used for a skybox. It extends CubePrimitive and is intended for rendering skyboxes, often requiring specific rendering state changes like face culling.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,31 +16,31 @@
       "docstring_drift": ""
     },
     {
-      "id": "/primitives/skybox-primitive.ts#SkyboxPrimitive.instanciate",
+      "id": "primitives/skybox-primitive.ts#SkyboxPrimitive.instanciate",
       "label": "Method",
       "name": "SkyboxPrimitive.instanciate",
       "parent": "SkyboxPrimitive",
       "signature": "public static override instanciate(vertices?: vec3[], normals?: vec3[], uvs?: vec2[], indices?: number[]): CubePrimitive",
-      "description": "Returns a new instance of SkyboxPrimitive. This static method currently ignores any optional arguments passed to it and always returns a default instance.",
+      "description": "Creates a new SkyboxPrimitive instance by calling the constructor without arguments. It ignores any provided vertices, normals, UVs, or indices.",
       "params": {
         "vertices": "Optional initial vertices",
         "normals": "Optional initial normals",
         "uvs": "Optional initial UVs",
         "indices": "Optional initial indices"
       },
-      "returns": "A new SkyboxPrimitive instance, cast as CubePrimitive",
+      "returns": "A new SkyboxPrimitive instance (as CubePrimitive)",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/primitives/skybox-primitive.ts#SkyboxPrimitive.constructor",
+      "id": "primitives/skybox-primitive.ts#SkyboxPrimitive.constructor",
       "label": "Constructor",
       "name": "SkyboxPrimitive.constructor",
       "parent": "SkyboxPrimitive",
       "signature": "constructor(size: number = 2.0)",
-      "description": "Creates an instance of SkyboxPrimitive, initializing the inherited CubePrimitive with the specified size. It defaults to a size of 2.0 if no size is provided.",
+      "description": "Creates an instance of SkyboxPrimitive, initializing the base CubePrimitive with the specified size. It defaults to a size of 2.0 if no size is provided.",
       "params": {
         "size": "The size of the skybox cube, defaults to 2.0"
       },

@@ -7,11 +7,11 @@
       "name": "isCollada",
       "parent": "",
       "signature": "export function isCollada(buffer: ArrayBuffer): boolean",
-      "description": "Determines if a given byte buffer contains data formatted as a COLLADA (.dae) document by checking for the '<COLLADA' tag in the initial bytes.",
+      "description": "Checks if the provided byte buffer contains data that resembles a COLLADA (.dae) document by checking for the '<COLLADA' tag in the initial bytes.",
       "params": {
         "buffer": "The byte buffer to inspect"
       },
-      "returns": "true if the buffer appears to be a COLLADA document, false otherwise",
+      "returns": "true if the buffer contains a COLLADA document signature, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -23,11 +23,11 @@
       "name": "parseCollada",
       "parent": "",
       "signature": "export function parseCollada(text: string): ModelData",
-      "description": "Parses a raw COLLADA 1.4 document string into a structured ModelData object. It initializes a ColladaConverter with the parsed XML and executes the conversion process.",
+      "description": "Parses the XML content of a COLLADA file string into a structured ModelData object. It initializes a ColladaConverter with the parsed XML and executes the conversion process.",
       "params": {
-        "text": "The raw string content of the COLLADA document"
+        "text": "The XML content of the COLLADA file"
       },
-      "returns": "A fully populated ModelData object",
+      "returns": "The fully populated ModelData structure",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -41,7 +41,7 @@
       "name": "Primitive",
       "parent": "",
       "signature": "interface Primitive { mesh: MeshData; material: string; positionOf: number[]; }",
-      "description": "Represents a primitive list converted into a mesh structure before skinning is applied. It holds the resulting MeshData, the associated material symbol, and an array mapping vertex positions to their index in the geometry.",
+      "description": "Represents a primitive list from a COLLADA mesh, containing the processed MeshData, the associated material symbol, and an array mapping each vertex to its position index within the geometry data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -55,7 +55,7 @@
       "name": "ColladaConverter",
       "parent": "",
       "signature": "class ColladaConverter {",
-      "description": "Service responsible for traversing the parsed COLLADA XML structure and converting it into the structured ModelData format. It manages caches, indices, and pending skin operations during the conversion process.",
+      "description": "Converts a parsed COLLADA XML document into a structured ModelData object. It manages the parsing state, including node indexing, geometry caching, and pending skin definitions.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -68,10 +68,10 @@
       "label": "Constructor",
       "name": "ColladaConverter.constructor",
       "parent": "ColladaConverter",
-      "signature": "constructor(document: XmlElement)",
-      "description": "Initializes the converter by setting the root COLLADA element and populating internal lookup maps (ids, nodeIndex) by recursively indexing all elements within the document.",
+      "signature": "constructor(document: XmlElement):",
+      "description": "Initializes the converter by setting the root COLLADA element and indexing all elements within the document by their IDs.",
       "params": {
-        "document": "The root XmlElement of the COLLADA document"
+        "document": "The root XML element of the COLLADA file"
       },
       "returns": "",
       "raises": [],
@@ -85,11 +85,11 @@
       "name": "ColladaConverter.convert",
       "parent": "ColladaConverter",
       "signature": "convert(): ModelData",
-      "description": "Executes the full conversion pipeline. It reads asset properties like unit scale and up axis, locates the scene, iterates over nodes to build the hierarchy, processes pending skins, and finally reads animation data to construct and return the complete ModelData object.",
+      "description": "Executes the full conversion pipeline by reading asset metadata (like unit scale), locating the scene, iterating over all nodes, processing pending skins, and finally extracting animation clips to build the ModelData.",
       "params": {},
-      "returns": "The resulting ModelData object",
+      "returns": "The fully populated ModelData object",
       "raises": [],
-      "side_effects": "Reads asset properties from XML, populates model state.",
+      "side_effects": "",
       "calls": [
         "ColladaConverter.readNode",
         "ColladaConverter.readSkin",
@@ -103,14 +103,14 @@
       "name": "ColladaConverter.readNode",
       "parent": "ColladaConverter",
       "signature": "private readNode(el: XmlElement, parent: number): void",
-      "description": "Processes a single XML node element to construct a ModelNode. It calculates the node's local transformation matrix, indexes the node, attaches associated geometry primitives, queues skin controllers, and recursively calls itself for all child nodes.",
+      "description": "Reads a single COLLADA node element, calculating its local transformation matrix. It registers the node, checks for attached geometry (calling readGeometry), and checks for controllers (pushing to pendingSkins), before recursively reading its children.",
       "params": {
-        "el": "The current XmlElement representing the node",
+        "el": "The XML element representing the node",
         "parent": "The index of the parent node"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.model.nodes, this.nodeIndex, and this.pendingSkins.",
+      "side_effects": "",
       "calls": [
         "ColladaConverter.localMatrix",
         "ColladaConverter.readGeometry",
@@ -125,11 +125,11 @@
       "name": "ColladaConverter.localMatrix",
       "parent": "ColladaConverter",
       "signature": "private localMatrix(el: XmlElement): mat4",
-      "description": "Calculates the local transformation matrix (mat4) for a given XML element by sequentially applying matrix, translation, rotation, and scale transformations found within its children.",
+      "description": "Calculates the local transformation matrix for a node by iterating over its children. It composes the matrix by sequentially applying transformations found in 'matrix', 'translate', 'rotate', or 'scale' tags.",
       "params": {
-        "el": "The XmlElement containing transformation data"
+        "el": "The node element containing transformation data"
       },
-      "returns": "The resulting 4x4 transformation matrix",
+      "returns": "The resulting 4x4 transformation matrix (mat4)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -141,11 +141,11 @@
       "name": "ColladaConverter.materialBindings",
       "parent": "ColladaConverter",
       "signature": "private materialBindings(inst: XmlElement): Map<string, string>",
-      "description": "Extracts material bindings from an instance element by traversing all descendants and collecting pairs of material symbols and their target IDs from 'instance_material' tags.",
+      "description": "Extracts material bindings from an instance element. It iterates over all descendant 'instance_material' tags and maps the material symbol to its target material ID.",
       "params": {
-        "inst": "The XmlElement representing the instance"
+        "inst": "The instance element"
       },
-      "returns": "A Map where keys are material symbols and values are target material IDs",
+      "returns": "A Map where keys are material symbols and values are target material IDs (without '#')",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -157,16 +157,16 @@
       "name": "ColladaConverter.attachPrimitives",
       "parent": "ColladaConverter",
       "signature": "private attachPrimitives(nodeIndex: number, primitives: Primitive[], bindings: Map<string, string>, skin?: number): void",
-      "description": "Attaches one or more primitives to the model structure. It adds the first primitive to the specified node, and subsequent primitives are attached to newly created child nodes, ensuring each primitive gets a unique mesh entry and material reference.",
+      "description": "Attaches primitives (meshes) to the appropriate node structure. It adds the first primitive to the specified node, while subsequent primitives create new child nodes to hold them, updating the model's mesh and node lists.",
       "params": {
-        "nodeIndex": "The index of the node to attach the first primitive to",
+        "nodeIndex": "The index of the node receiving the primitives",
         "primitives": "An array of Primitive objects",
-        "bindings": "A map defining material symbol to material ID",
-        "skin": "Optional skin index if the primitive is skinned"
+        "bindings": "The material bindings for the instance",
+        "skin": "Optional index of the skin this geometry belongs to"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.model.nodes and this.model.meshes.",
+      "side_effects": "",
       "calls": [
         "ColladaConverter.readMaterial"
       ],
@@ -178,13 +178,13 @@
       "name": "ColladaConverter.readGeometry",
       "parent": "ColladaConverter",
       "signature": "private readGeometry(geometry: XmlElement): Primitive[]",
-      "description": "Reads geometry data associated with a given XML geometry element. It checks a cache first; if not found, it iterates over all mesh children, calls readPrimitive for each primitive list, and caches the resulting array of Primitive objects.",
+      "description": "Reads all primitives associated with a given geometry element. It first checks the geometryCache using the geometry's ID; if not cached, it iterates over mesh primitives (triangles, polylist, polygons) and calls readPrimitive for each.",
       "params": {
-        "geometry": "The XmlElement representing the geometry"
+        "geometry": "The XML element representing the geometry"
       },
       "returns": "An array of Primitive objects",
       "raises": [],
-      "side_effects": "Mutates this.geometryCache.",
+      "side_effects": "",
       "calls": [
         "ColladaConverter.readPrimitive"
       ],
@@ -196,12 +196,12 @@
       "name": "ColladaConverter.readPrimitive",
       "parent": "ColladaConverter",
       "signature": "private readPrimitive(mesh: XmlElement, list: XmlElement): Primitive",
-      "description": "Processes a single primitive list (e.g., triangles, polylist) to construct a MeshData object. It resolves input sources for position, normal, and texture coordinates, then builds unique vertices based on position/normal/UV keys, calculating the final vertex indices and populating the positionOf array for skinning.",
+      "description": "Reads a single primitive list from a mesh element. It gathers input data (position, normal, texcoord) by resolving source references, deduplicates vertices using a key derived from position/normal/UV, and constructs a MeshData object, returning it along with the vertex position mapping.",
       "params": {
-        "mesh": "The XmlElement containing mesh definitions",
-        "list": "The XmlElement representing the primitive list"
+        "mesh": "The parent mesh element",
+        "list": "The specific primitive list element"
       },
-      "returns": "A Primitive object containing the MeshData, material, and positionOf array",
+      "returns": "A Primitive object containing the MeshData and vertex position mapping",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -215,16 +215,16 @@
       "name": "ColladaConverter.readSkin",
       "parent": "ColladaConverter",
       "signature": "private readSkin(entry: { node: number; controller: XmlElement; skeleton?: string; bindings: Map<string, string> }): void",
-      "description": "Processes a pending skin controller entry. It reads the bind shape matrix and joint information, resolves inverse bind matrices, parses vertex weights and joint influences from vertex_weights, and finally calls readGeometry and attaches the resulting skinned primitives to the model.",
+      "description": "Processes a pending skin entry. It resolves the geometry source, reads joint names and inverse bind matrices, calculates the ModelSkin structure by applying the bind shape matrix, parses vertex weights, and finally calls readGeometry to create and attach the skinned mesh.",
       "params": {
-        "entry": "The pending skin entry containing node index, controller element, and bindings"
+        "entry": "The skin processing entry containing node, controller, and bindings"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.model.skins and calls attachPrimitives.",
+      "side_effects": "",
       "calls": [
         "ColladaConverter.readGeometry",
-        "ColladaConverter.attachPrimitives"
+        "ColladaConverter.readNames"
       ],
       "docstring_drift": ""
     },
@@ -234,13 +234,13 @@
       "name": "ColladaConverter.readMaterial",
       "parent": "ColladaConverter",
       "signature": "private readMaterial(id: string): number | undefined",
-      "description": "Looks up a material by its ID. It resolves the effect URL, parses parameters within the profile_COMMON, and resolves texture references (diffuse, specular, normal) by calling readImage. It stores the resulting ModelMaterial in the model's materials array.",
+      "description": "Reads and parses a material definition from its ID. It resolves the material's effect URL, parses parameters within profile_COMMON, looks up texture sources (like diffuse, specular), and populates a ModelMaterial, returning its index in the model.",
       "params": {
         "id": "The material ID string"
       },
-      "returns": "The index of the material in the model's materials array, or undefined if not found",
+      "returns": "The index of the material in the model, or undefined if not found",
       "raises": [],
-      "side_effects": "Mutates this.model.materials and this.materialIndexById.",
+      "side_effects": "",
       "calls": [
         "ColladaConverter.readImage"
       ],
@@ -252,13 +252,13 @@
       "name": "ColladaConverter.readImage",
       "parent": "ColladaConverter",
       "signature": "private readImage(id: string): number | undefined",
-      "description": "Resolves an image ID by looking up the corresponding XML element. It extracts the path from the 'init_from' tag, decodes it, and registers the image in the model's image list, returning its index.",
+      "description": "Reads an image definition from its ID. It resolves the path from the 'init_from' tag, decodes the name, and creates an Image object in the model if it is new, returning its index.",
       "params": {
         "id": "The image ID string"
       },
-      "returns": "The index of the image in the model's images array, or undefined if not found",
+      "returns": "The index of the image in the model, or undefined if not found",
       "raises": [],
-      "side_effects": "Mutates this.model.images and this.imageIndexById.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -268,11 +268,11 @@
       "name": "ColladaConverter.readAnimations",
       "parent": "ColladaConverter",
       "signature": "private readAnimations(): void",
-      "description": "Scans the library_animations element for all animation definitions. For each channel, it reads the time and output data, checks if the output is a full 16-element matrix, and if so, calls matrixChannels to decompose the data into translation, rotation, and scale channels, storing them in the model's clips.",
+      "description": "Scans the COLLADA file for all animation clips within 'library_animations'. For each channel, it resolves the node and sampler, reads time and output matrix data, and calls matrixChannels to decompose full matrices into translation, rotation, and scale AnimationChannels, aggregating them into a new AnimationClip.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.model.clips.",
+      "side_effects": "",
       "calls": [
         "matrixChannels"
       ],
@@ -284,11 +284,11 @@
       "name": "ColladaConverter.ref",
       "parent": "ColladaConverter",
       "signature": "private ref(url: string | undefined): XmlElement | undefined",
-      "description": "Resolves a reference URL (which may start with '#') against the internal ID map to retrieve the corresponding XmlElement.",
+      "description": "Resolves a reference URL (like '#id') to an actual XmlElement object by looking up the ID in the internal ids map.",
       "params": {
-        "url": "The reference URL string"
+        "url": "The reference string"
       },
-      "returns": "The referenced XmlElement, or undefined if not found",
+      "returns": "The corresponding XmlElement, or undefined if not found",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -300,9 +300,9 @@
       "name": "ColladaConverter.readSource",
       "parent": "ColladaConverter",
       "signature": "private readSource(source: XmlElement | undefined): { data: Float64Array; stride: number }",
-      "description": "Reads numerical data from a source element. It extracts the text content, converts it into a Float64Array, and determines the stride from the associated accessor element.",
+      "description": "Reads numerical data from a source element, typically a float_array. It extracts the text content, converts it to a Float64Array, and determines the stride from the associated accessor.",
       "params": {
-        "source": "The XmlElement containing the array data"
+        "source": "The element containing the data source"
       },
       "returns": "{ data: Float64Array; stride: number }",
       "raises": [],
@@ -316,11 +316,11 @@
       "name": "ColladaConverter.readNames",
       "parent": "ColladaConverter",
       "signature": "private readNames(source: XmlElement | undefined): string[]",
-      "description": "Extracts a list of names from a source element, checking for either 'Name_array' or 'IDREF_array' tags and splitting the text content by whitespace.",
+      "description": "Reads a list of names from a source element, checking for either 'Name_array' or 'IDREF_array' tags, and returns them as an array of trimmed strings.",
       "params": {
-        "source": "The XmlElement containing the array of names/IDs"
+        "source": "The element containing the names"
       },
-      "returns": "An array of strings representing the names or IDs",
+      "returns": "An array of string names",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -332,7 +332,7 @@
       "name": "numbers",
       "parent": "",
       "signature": "function numbers(text: string): number[]",
-      "description": "Parses a string containing whitespace-separated numbers and returns them as a standard JavaScript array of numbers.",
+      "description": "Converts a string containing whitespace-separated values into an array of numbers by splitting the string and parsing each token.",
       "params": {
         "text": "The string containing numbers"
       },
@@ -348,9 +348,9 @@
       "name": "rowMajor",
       "parent": "",
       "signature": "function rowMajor(v: ArrayLike<number>): mat4",
-      "description": "Converts an array-like structure of numbers, assumed to be in row-major order, into a gl-matrix mat4 object, which expects column-major storage.",
+      "description": "Converts an array-like structure of numbers, which is assumed to be in row-major order, into a gl-matrix mat4 object, which expects column-major storage.",
       "params": {
-        "v": "The array-like input containing matrix values in row-major order"
+        "v": "The array-like input containing matrix values"
       },
       "returns": "A mat4 object",
       "raises": [],
@@ -364,10 +364,10 @@
       "name": "toSkinned",
       "parent": "",
       "signature": "function toSkinned(primitive: Primitive, influences: [number, number][][]): SkinnedMeshData",
-      "description": "Transforms a standard Primitive into a SkinnedMeshData structure. It maps vertex positions to their influences, sorts these influences by weight, and normalizes weights to populate the joints and weights arrays for the resulting mesh.",
+      "description": "Transforms a non-skinned primitive into a SkinnedMeshData structure. It selects the top 4 joint influences for each vertex, normalizes the weights by the sum of those influences, and populates the joints and weights arrays.",
       "params": {
-        "primitive": "The input Primitive object",
-        "influences": "A 3D array where each element lists [joint_index, weight] for a vertex position"
+        "primitive": "The Primitive object containing mesh data and position mapping",
+        "influences": "A 3D array where each element is an array of [joint_index, weight] pairs for a vertex"
       },
       "returns": "A SkinnedMeshData object",
       "raises": [],
@@ -381,22 +381,16 @@
       "name": "matrixChannels",
       "parent": "",
       "signature": "function matrixChannels(target: string, times: Float64Array, matrices: Float64Array): AnimationChannel[]",
-      "description": "Decomposes a sequence of 4x4 transformation matrices into separate translation, rotation (quaternion), and scale channels. It iterates through the matrices, extracts the components using gl-matrix functions, and returns an array of AnimationChannel objects.",
+      "description": "Decomposes a series of 4x4 transformation matrices into separate translation, rotation, and scale AnimationChannel arrays. It iterates through the matrices, extracts the translation vector, calculates the quaternion rotation, and derives the scaling vector for each time step.",
       "params": {
         "target": "The name of the node being animated",
         "times": "Float64Array containing the time stamps for each keyframe",
-        "matrices": "Float64Array containing the sequential 4x4 matrix values"
+        "matrices": "Float64Array containing the sequence of 4x4 matrices"
       },
       "returns": "An array of AnimationChannel objects",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "mat4.getTranslation",
-        "mat4.getRotation",
-        "mat4.getScaling",
-        "quat.normalize",
-        "quat.scale"
-      ],
+      "calls": [],
       "docstring_drift": ""
     }
   ]

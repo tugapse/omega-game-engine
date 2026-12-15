@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as a centralized dependency injection and object instantiation manager for the application. It maintains static maps to register class constructors or factory functions using string identifiers. Its primary roles include runtime object creation based on registered names and retrieving associated metadata, which can be filtered by defined class types. It enforces a pattern where dependencies are resolved via string keys, centralizing object lifecycle management."
+    "semantic_summary": "This component serves as a centralized dependency injection container responsible for managing the registration and subsequent instantiation of various classes within the application. It maintains internal maps for storing factory functions and associated metadata keyed by class name. The core functionality allows for object creation either by invoking a registered factory with provided arguments or by retrieving metadata filtered by specific class types."
   },
   "graph_edges": [
     {

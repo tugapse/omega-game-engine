@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a barrel export, consolidating all OpenGL-related enumeration types from several submodules into one unified entry point. Its primary architectural role is to simplify API consumption by providing a single import path for all GL enums. It strictly aggregates definitions without containing any runtime logic or specific enum value implementations."
+    "semantic_summary": "This module functions as a central export index for various enumeration types critical to the OpenGL rendering pipeline. It aggregates and re-exports definitions from several specific GL enumeration files. Its role is purely organizational, providing a single point of access for all GL enum types used across the system. It contains no runtime logic, focusing solely on module aggregation."
   },
   "graph_edges": [
     {

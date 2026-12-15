@@ -1,47 +1,48 @@
 # RenderTexture (`src/textures/render-texture.ts`)
 
-This file defines `RenderTexture`, a specialized `Texture` class used to hold the output of a camera's rendering, allowing materials to sample the rendered image via a specific URI scheme.
+This file defines `RenderTexture`, a specialized texture class that manages two color targets and swaps between them during rendering to prevent feedback loops when a camera renders into itself.
 
 ## Look here to
-- How to generate the specific URI format (`rendertexture://<name>`) for a render texture.
-- Where to find the `RenderTarget` object to draw into for a specific render texture.
-- How to switch between the two internal color targets after a camera finishes rendering.
-- What to do when disposing of a `RenderTexture` instance.
+- How to create a new `RenderTexture` instance for a specific camera target.
+- How to get the `RenderTarget` ready for drawing in the current frame using `beginWrite`.
+- What to call after drawing is complete to make the result available for reading in the next frame (`endWrite`).
+- How to retrieve the texture data that was rendered in the last completed frame via `glTexture`.
 
 ## Not here
 - The definition of `RenderTarget` itself: see [core/render/render-target.md](/core/render/render-target.md).
 - The base `Texture` class implementation: see [textures/texture.md](/textures/texture.md).
 
 ## How it works
-### Creating a RenderTexture
-1. Instantiate `RenderTexture` with a `WebGL2RenderingContext` and a base name string.
-2. The constructor calls `renderTextureUri(uri)` to ensure the URI conforms to the `rendertexture://` scheme.
-3. The texture is initialized with `isLoaded = true` and its `name` is set to its `textureName`.
+### Creating and Initializing
+1. Instantiate `RenderTexture` by providing a `WebGL2RenderingContext` and a base `uri`.
+2. The constructor sets `isLoaded` to true and initializes the internal `targets` array to hold two `RenderTarget` objects (initially null).
 
-### Reading the Rendered Output
-1. To get the texture data for materials, access `glTexture`.
-2. `glTexture` returns the color texture from the `targets` array at `this.readIndex` only if `this.written` is true; otherwise, it returns `null`.
+### Rendering Cycle (Writing)
+1. Call `beginWrite(width, height)` to get the target for the current frame.
+2. This method calculates the alternate target index (`1 - this.readIndex`) to ensure writing occurs to the buffer not currently being read.
+3. If the alternate target is null, a new `RenderTarget` is created and stored in `this.targets`.
+4. The target is resized to the specified `width` and `height`.
+5. Call `endWrite()` after rendering is complete. This flips `readIndex` to point to the newly written target and sets `written` to true.
 
-### Writing to a RenderTexture
-1. Call `beginWrite(width, height)` to get a `RenderTarget`.
-2. This method calculates the target index (`1 - this.readIndex`) to ensure writing occurs to the buffer not currently being read.
-3. If the target does not exist, a new `RenderTarget` is created and resized.
-4. After rendering is complete, call `endWrite()` to flip `this.readIndex` and set `this.written = true`.
+### Reading Cycle (Accessing)
+1. Accessing `glTexture` returns the texture from the `readIndex` target only if `this.written` is true.
+2. The texture is bound using `bind()`, which uses the value returned by `glTexture`.
 
 ## Changing it
-### Modifying the URI Scheme
-1. Change the constant `RENDER_TEXTURE_SCHEME` in `src/textures/render-texture.ts`.
-2. Update `isRenderTextureUri` and `renderTextureUri` accordingly to maintain correct URI parsing and generation.
+### Modifying the Render Target Format
+1. Locate `beginWrite` in `src/textures/render-texture.ts`.
+2. Change the default configuration object passed to `new RenderTarget(...)` (e.g., change `'rgba8'` or `depth: null`).
+3. Ensure any consuming code that relies on the default format is updated.
 
-### Changing Target Initialization
-1. Modify the `RenderTarget` creation logic inside `beginWrite` in `src/textures/render-texture.ts`.
-2. This requires ensuring the `RenderTarget` constructor accepts the desired configuration (e.g., changing `'rgba8'` or `depth: null`).
+### Changing the Target Swapping Logic
+1. Modify the state update in `endWrite()` in `src/textures/render-texture.ts`.
+2. If a different swapping mechanism is required, update how `readIndex` and `written` are manipulated.
 
 ## Contracts & pitfalls
-- `glTexture` returns `null` if `this.written` is false, meaning materials must not attempt to read before `endWrite()` is called.
-- The internal state relies on `readIndex` and `written` being correctly managed by `beginWrite` and `endWrite` to prevent reading the texture currently being drawn into.
-- `load()` always resolves immediately (`Promise.resolve()`) as the texture data is generated dynamically by the camera, not loaded from a file.
-- `setTextureParameters()` is overridden to do nothing, implying fixed filtering/mipmapping settings.
+- The texture relies on the `RenderTarget` being correctly initialized and resized before `endWrite()` is called.
+- The `glTexture` getter returns null if `written` is false, meaning reading the texture before the first render will yield nothing.
+- The internal state relies on `readIndex` and `written` being correctly managed across frames; failure to call `endWrite()` after rendering will result in stale or null texture reads.
+- The `textureName` property extracts the name by slicing off `RENDER_TEXTURE_SCHEME`; ensure this scheme is consistent if renaming the prefix.
 
 ## Configuration
 No configuration.

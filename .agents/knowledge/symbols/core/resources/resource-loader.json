@@ -7,7 +7,7 @@
       "name": "LoadedImage",
       "parent": "",
       "signature": "export type LoadedImage = (HTMLImageElement | ImageBitmap) & { width: number; height: number };",
-      "description": "Represents an image asset that is ready for GPU upload, containing its dimensions.",
+      "description": "Represents an image that the GPU can upload, containing the image element or bitmap along with its dimensions.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "ResourceLoader",
       "parent": "",
       "signature": "export interface ResourceLoader { loadText(uri: string): Promise<string>; loadImage(uri: string): Promise<LoadedImage>; loadBinary?(uri: string): Promise<ArrayBuffer>; }",
-      "description": "Defines the contract for fetching external assets such as text, images, and binary data. Implementations allow hosts to customize asset fetching mechanisms.",
+      "description": "Defines the contract for how the engine fetches various types of assets (text, images, binary) based on a resource URI. Implementations can customize fetching logic.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,11 +35,11 @@
       "name": "UriResolver",
       "parent": "",
       "signature": "export type UriResolver = (uri: string) => string | Promise<string>;",
-      "description": "A function that transforms a stored URI into a loadable URL. It can synchronously return the URL or return a Promise resolving to it.",
+      "description": "A callback function that translates a resource URI into a loadable URL. It can return the URL synchronously or asynchronously.",
       "params": {
-        "uri": "The stored URI to be resolved"
+        "uri": "The original resource URI."
       },
-      "returns": "the resolved URL string or a Promise resolving to it",
+      "returns": "A string representing the final URL, or a Promise resolving to that URL.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -51,9 +51,25 @@
       "name": "DefaultResourceLoader",
       "parent": "",
       "signature": "export class DefaultResourceLoader implements ResourceLoader { constructor(private readonly resolve: (uri: string) => Promise<string>) {} }",
-      "description": "Provides the default implementation for resource loading using the browser's native fetch API for text and an HTML Image element for images. It relies on a provided URI resolver for URL transformation.",
+      "description": "Provides the default implementation for resource loading, utilizing the global `fetch` API for text and binary, and the browser's `Image` element for images, all mediated by a provided URI resolver.",
       "params": {
-        "resolve": "A function that resolves a URI to a loadable URL"
+        "resolve": "A function that resolves the resource URI to a loadable URL."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/resources/resource-loader.ts#DefaultResourceLoader.constructor",
+      "label": "Constructor",
+      "name": "DefaultResourceLoader.constructor",
+      "parent": "DefaultResourceLoader",
+      "signature": "constructor(private readonly resolve: (uri: string) => Promise<string>)",
+      "description": "Constructs the DefaultResourceLoader instance, requiring a resolver function to translate resource URIs into loadable URLs.",
+      "params": {
+        "resolve": "A function that resolves the resource URI to a loadable URL."
       },
       "returns": "",
       "raises": [],
@@ -67,15 +83,15 @@
       "name": "DefaultResourceLoader.loadText",
       "parent": "DefaultResourceLoader",
       "signature": "async loadText(uri: string): Promise<string>",
-      "description": "Loads text resources by first resolving the URI to a URL, then fetching the resource. It returns the response body as text, throwing an error if the HTTP status is not successful.",
+      "description": "Loads text content from a specified URI by first resolving the URI to a loadable URL, then fetching the content. It throws an Error if the HTTP response status is not OK.",
       "params": {
-        "uri": "The URI of the text file to load"
+        "uri": "The URI of the text resource."
       },
-      "returns": "the response body as a string",
+      "returns": "A promise that resolves with the text content.",
       "raises": [
-        "Error when the HTTP response status is not ok"
+        "Error if the HTTP response status is not OK."
       ],
-      "side_effects": "",
+      "side_effects": "Performs network I/O via fetch.",
       "calls": [
         "this.resolve"
       ],
@@ -87,15 +103,15 @@
       "name": "DefaultResourceLoader.loadBinary",
       "parent": "DefaultResourceLoader",
       "signature": "async loadBinary(uri: string): Promise<ArrayBuffer>",
-      "description": "Loads binary resources by resolving the URI to a URL and fetching the resource. It returns the response body as an ArrayBuffer, throwing an error if the HTTP status is not successful.",
+      "description": "Loads binary content from a specified URI by first resolving the URI to a loadable URL, then fetching the content. It throws an Error if the HTTP response status is not OK.",
       "params": {
-        "uri": "The URI of the binary file to load"
+        "uri": "The URI of the binary resource."
       },
-      "returns": "the response body as an ArrayBuffer",
+      "returns": "A promise that resolves with the content as an ArrayBuffer.",
       "raises": [
-        "Error when the HTTP response status is not ok"
+        "Error if the HTTP response status is not OK."
       ],
-      "side_effects": "",
+      "side_effects": "Performs network I/O via fetch.",
       "calls": [
         "this.resolve"
       ],
@@ -107,15 +123,15 @@
       "name": "DefaultResourceLoader.loadImage",
       "parent": "DefaultResourceLoader",
       "signature": "async loadImage(uri: string): Promise<LoadedImage>",
-      "description": "Loads image resources by resolving the URI to a URL and creating a new Image element. It resolves the promise upon successful load and rejects it if the image fails to load, referencing the original URI.",
+      "description": "Loads an image resource by resolving the URI to a loadable URL and then creating a standard HTML Image element. The promise resolves upon image load or rejects upon image error.",
       "params": {
-        "uri": "The URI of the image file to load"
+        "uri": "The URI of the image resource."
       },
-      "returns": "a promise that resolves to the loaded image object",
+      "returns": "A promise that resolves with the loaded image object, including dimensions.",
       "raises": [
-        "Error when the image fails to load"
+        "Error if the image fails to load."
       ],
-      "side_effects": "",
+      "side_effects": "Mutates the DOM by creating and setting the src of an Image element.",
       "calls": [
         "this.resolve"
       ],

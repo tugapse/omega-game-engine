@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the central orchestrator for scene management, handling the complete lifecycle from loading raw JSON data to creating a serializable snapshot. It manages the instantiation of scene entities, meshes, and associated behaviors by coordinating various core services. Key responsibilities include loading textures, preparing entity hierarchies via transform linking, and ensuring scene state integrity during serialization."
+    "semantic_summary": "This component serves as the central manager for the entire scene lifecycle within the application. Its primary responsibilities include loading complex scene structures from serialized JSON data, instantiating all constituent entities, meshes, and associated behaviors. It orchestrates the loading of necessary resources like textures and cubemaps, establishes parent-child relationships between entities, and provides functionality to generate serializable snapshots of the current scene state."
   },
   "graph_edges": [
     {

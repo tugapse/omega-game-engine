@@ -1,14 +1,20 @@
 {
   "component": {
-    "name": "RenderLayer",
+    "name": "render-layer",
     "source_path": "/enums/render-layer.enum.ts",
     "doc_path": "/enums/render-layer.enum.json",
-    "type": "enum"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the RenderLayer enumeration, which dictates the strict rendering order for graphical elements within the application. It establishes five discrete, ordered integer constants: PRE_SCENE (1), OPAQUE (2), TRANSPARENT (3), POST_SCENE (4), and SKYBOX (5). Its sole responsibility is to provide fixed, ordered constants used by rendering logic to control visual sequencing."
+    "semantic_summary": "This component defines the fixed numerical ordering for various rendering layers within the engine pipeline. It establishes constants such as PRE_SCENE (1), OPAQUE (2), TRANSPARENT (3), POST_SCENE (4), and SKYBOX (5). Its primary role is to dictate the drawing sequence of graphical elements, ensuring correct visual layering in the rendering process. It contains no runtime logic, serving purely as a configuration constant definition."
   },
-  "graph_edges": [],
+  "graph_edges": [
+    {
+      "source": "/enums/render-layer.enum.ts",
+      "target": "/enums/render-layer.enum.json",
+      "relation": "imports"
+    }
+  ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],

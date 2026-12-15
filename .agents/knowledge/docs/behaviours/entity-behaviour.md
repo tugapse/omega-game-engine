@@ -3,48 +3,48 @@
 This file defines the base class for all components that dictate the behavior of a scene entity, providing lifecycle hooks and serialization capabilities.
 
 ## Look here to
-- How do I implement a custom script that runs on an entity?
-- Where do I set the rendering order for a specific behavior?
-- What methods must I override to handle saving and loading entity behavior state?
-- How can I access the parent entity's position and scale from within a behavior?
+- How do I implement a custom behavior script for an entity?
+- Where is the base structure for entity behavior components defined?
+- How should I handle the lifecycle (initialize, update, destroy) of a behavior?
+- What properties must I manage when serializing/deserializing a behavior?
 
 ## Not here
-- The specific logic for rendering gizmos is handled by the `draw()` method, which should be implemented by subclasses.
-- The core entity structure and its attachment points are defined in [entities/entity.ts](/entities/entity.md).
-- The mechanism for saving/loading the overall scene state is managed by the serialization contract in [core/json-serializable.ts](/core/json-serializable.md).
+- The specific implementation of entity logic: this is the base class; custom logic resides in subclasses.
+- The definition of the entity itself: refer to [entities/entity.md](/entities/entity.md).
+- The structure of the data being saved: refer to [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.md).
+- The rendering order logic: this class sets `renderLayer`, but rendering is handled elsewhere.
 
 ## How it works
-### Instantiating the Base Behaviour
-1. Call `EntityBehaviour.instanciate(args)` to create a new instance.
-2. The constructor executes, generating a unique `_uuid` and setting up serialization ignore keys.
-3. The instance is ready to be attached to a `SceneEntity`.
+### Instantiating a Behaviour
+1. Call `EntityBehaviour.instanciate(args?)` to create a new instance.
+2. The constructor runs, assigning a unique `_uuid` and registering internal keys for serialization exclusion.
 
 ### Lifecycle Execution
-1. When attached, the behavior is initialized by calling `initialize()`, which sets `_initialized` to true.
-2. On every frame, if `active` is true, the `update(elapsed)` method is called.
-3. If the engine is in editor mode, `updateEditor(elapsed)` is called alongside `update()`.
-4. When the entity is removed, `destroy()` is called to clean up resources.
+1. When attached, the behavior is initialized via `initialize()`, setting `_initialized` to true.
+2. On each frame, if `active` is true, the `update(elapsed)` method is called.
+3. If the engine is in editor mode, `updateEditor(elapsed)` is called alongside `update`.
+4. When removed, `destroy()` is called to clean up resources.
 
 ### Serialization Flow
-1. To save state, call `toJsonObject()`, which merges the base serialization with the current `active` status and `uuid`.
-2. To load state, call `fromJson(jsonObject)`, which updates `active` and `_uuid` from the provided data.
+1. To save state, `toJsonObject()` is called, which merges the base serialization with `active` status and the behavior's `uuid`.
+2. To load state, `fromJson(jsonObject)` is called, which updates `active` status and `_uuid` from the provided data.
 
 ## Changing it
-### Implementing a Custom Behavior Script
+### Implementing a New Custom Behavior
 1. Extend `EntityBehaviour` to create the new behavior class.
 2. Override `initialize()` to set up initial state specific to the new behavior.
-3. Override `update(elapsed)` to define the per-frame logic for the new behavior.
-4. Override `toJsonObject()` and `fromJson()` if the behavior requires custom state persistence beyond the base properties.
+3. Override `update(elapsed)` to implement the per-frame logic.
+4. Override `toJsonObject()` and `fromJson()` if the new behavior requires custom state serialization beyond the base fields.
 
-### Changing Rendering Order
-1. Set the `renderLayer` property on the instance to a value from `RenderLayer`.
-2. Ensure the value used is one defined in the `RenderLayer` enum.
+### Modifying Serialization Behavior
+1. Override `toJsonObject()` to include or modify specific state fields.
+2. Override `fromJson(jsonObject)` to correctly parse and set those custom fields upon loading.
 
 ## Contracts & pitfalls
-- The `parent` property must be set by the system before `initialize()` is called, as it is used by the `transform` getter.
-- Subclasses must override `clone()` if deep cloning of the behavior state is required for scene duplication.
-- The `_serializationIgnoreKeys` list must be updated if any internal state variables are added that should not be saved/loaded.
-- The `active` flag controls execution; if set to false, `update` methods will not run.
+- The `parent` property must be set externally by the system attaching the behavior to a `SceneEntity`.
+- `_initialized` is a protected flag; relying on its state without calling `initialize()` is unsafe.
+- Subclasses must override `clone()` if deep cloning of the behavior state is required; the base implementation returns `null`.
+- The `transform` getter relies on `this.parent` existing; accessing it before attachment may result in `undefined` access.
 
 ## Configuration
 No configuration.

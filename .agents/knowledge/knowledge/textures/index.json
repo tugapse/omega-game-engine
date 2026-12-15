@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a barrel export for the textures directory, aggregating and re-exporting all texture-related components. Its primary role is to provide a single, unified entry point for consuming various texture implementations like Texture, CubemapTexture, and RenderTexture. It defines the public API surface for texture assets within the application structure."
+    "semantic_summary": "This module acts as a central aggregation point for the omega-engine's texture components. It re-exports all public symbols from specific texture implementation files, including texture, cubemap-texture, render-texture, and texture-array. Its role is purely organizational, providing a single, unified entry point for consuming texture types within the engine architecture."
   },
   "graph_edges": [
     {

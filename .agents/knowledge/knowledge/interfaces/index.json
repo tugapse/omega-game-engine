@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a central barrel export for the entire interfaces directory. Its primary role is to aggregate and re-export various interface definitions from specific submodules like cubemap, meshData, and scene-behaviour. It strictly provides contract definitions without containing any runtime logic or implementation details. It acts as a single point of access for consuming system interfaces."
+    "semantic_summary": "This module functions as a central barrel export for the Omega Engine, aggregating and exposing all core data structures and interfaces. It defines the public contract for the engine's data types by re-exporting definitions from several domain-specific interface modules. Its role is purely structural, providing a single point of access for consumers to find globally available engine contracts without containing implementation logic."
   },
   "graph_edges": [
     {

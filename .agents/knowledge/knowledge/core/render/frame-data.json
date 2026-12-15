@@ -1,22 +1,17 @@
 {
   "component": {
-    "name": "frame-data.ts",
+    "name": "frame-data",
     "source_path": "/core/render/frame-data.ts",
     "doc_path": "/core/render/frame-data.json",
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the FrameData interface and the buildFrameData function, which is responsible for aggregating all necessary state for a single rendering pass. It calculates the view-projection matrix and frustum planes to determine visible entities. The function sorts opaque entities nearest-first and transparent entities farthest-first, while also collecting shadow casters based on specific rendering layer criteria."
+    "semantic_summary": "This module is responsible for aggregating all necessary data structures required to execute a single rendering frame. It calculates the view-projection matrix and frustum planes from the camera to determine visibility. The core function, buildFrameData, filters scene objects based on activity, renderer presence, and frustum culling, then sorts opaque and transparent entities according to specific rendering requirements (nearest-first and farthest-first, respectively). It outputs a comprehensive FrameData object containing sorted entities, active lights, and shadow casters."
   },
   "graph_edges": [
     {
       "source": "/core/render/frame-data.ts",
-      "target": "/core/render/frame-data.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/render/frame-data.ts",
-      "target": "/entities/lights/light.json",
+      "target": "/entities/lights/light.ts",
       "relation": "imports"
     }
   ],
