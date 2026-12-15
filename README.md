@@ -391,6 +391,16 @@ engine.loadScene(restored);
 - **Classes.** Every class in the file must be registered: the engine's own come from `registerDependencies()`, and yours from `ObjectInstanciator.addDependency`.
 - **GPU objects** are always rebuilt from the saved settings.
 
+A script changes the running scene by its name:
+
+```ts
+import { Scenes } from 'omega-game-engine';
+
+await Scenes.load('Level 2');   // Scenes.names lists them, Scenes.current is the one running
+```
+
+Games exported by the Omega Editor and the editor's Play already know their scenes. In your own page, tell the engine how to load them with `Scenes.setHost(host)` (see `SceneHost`).
+
 ## Playground
 
 ```bash

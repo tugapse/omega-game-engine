@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Changing scenes by name**: `Scenes.load('Level 2')` from a script loads a scene and changes to it between two frames; `Scenes.names` and `Scenes.current` list them. What runs the game says where the scenes are with `Scenes.setHost` (`SceneHost`: `names`, `prepare`, `activate`, `failed`). A later request replaces one still loading.
+- `ResourceManager.loadImage(uri)`: an image through the same loaders as textures (built-in, inside a model, or the host's).
+
+### Fixed
+
+- Terrain layers with their own images load them through the resource loader, so `asset://` URIs work there as on any material. An image that arrives after the layers changed is dropped.
+
 ## 6.11.0 (2026-12-15)
 
 ### Added

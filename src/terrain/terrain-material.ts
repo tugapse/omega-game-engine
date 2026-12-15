@@ -2,6 +2,8 @@
 // One material is shared by every chunk; its textures live in two texture
 // arrays (colours and normals), made once per WebGL context.
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
+import type { LoadedImage } from '../core/resources/resource-loader';
+import { Resources } from '../core/resources/resources';
 import { LitMaterial } from '../materials/lit-material';
 import { TextureArray } from '../textures/texture-array';
 import { MAX_TERRAIN_LAYERS } from './terrain-data';
@@ -139,8 +141,8 @@ export class TerrainMaterial extends LitMaterial {
       const g = cachedGroundTexture(layer.ground, size);
       albedo.setLayer(i, g.albedo);
       normal.setLayer(i, g.normal);
-      if (layer.albedoUri) void loadInto(albedo, i, layer.albedoUri);
-      if (layer.normalUri) void loadInto(normal, i, layer.normalUri);
+      if (layer.albedoUri) void loadInto(gl, albedo, i, layer.albedoUri);
+      if (layer.normalUri) void loadInto(gl, normal, i, layer.normalUri);
     });
     albedo.generateMipmaps();
     normal.generateMipmaps();
@@ -183,21 +185,27 @@ export class TerrainMaterial extends LitMaterial {
 
 /**
  * Loads an image from a URI into a specific layer of a TextureArray, resizing it to the array's size.
+ * It goes through the context's resource loader, so `asset://` URIs work wherever textures do.
+ * @param {WebGL2RenderingContext} gl The WebGL context of the array.
  * @param {TextureArray} array The target texture array.
  * @param {number} layer The index of the layer to populate.
  * @param {string} uri The URI of the image to load.
  * @returns {Promise<void>} A promise that resolves when the image is loaded and set.
  */
-async function loadInto(array: TextureArray, layer: number, uri: string): Promise<void> {
+async function loadInto(gl: WebGL2RenderingContext, array: TextureArray, layer: number, uri: string): Promise<void> {
   if (typeof document === 'undefined') return;
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.src = uri;
-  try { await img.decode(); } catch { console.warn(`Terrain: could not load ${uri}`); return; }
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = array.size;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  ctx.drawImage(img, 0, 0, array.size, array.size);
-  array.setLayer(layer, ctx.getImageData(0, 0, array.size, array.size).data);
-  array.generateMipmaps();
+  let img: LoadedImage;
+  try { img = await Resources.for(gl).loadImage(uri); } catch (error) { console.warn(`Terrain: could not load ${uri}`, error); return; }
+  try {
+    // The layers changed while it loaded: new arrays took this one's place.
+    if (!array.glTexture) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = array.size;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0, array.size, array.size);
+    array.setLayer(layer, ctx.getImageData(0, 0, array.size, array.size).data);
+    array.generateMipmaps();
+  } finally {
+    if ('close' in img) img.close();
+  }
 }
