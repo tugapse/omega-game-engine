@@ -25,6 +25,17 @@ describe('prop renderers', () => {
     expect(r.shader!.defines).toEqual(['INSTANCED', 'WIND', 'PROP', 'ALPHA_CUT']);
   });
 
+  it('compile with PROP_NORMAL for props with a normal map only', () => {
+    const r = new InstancedMeshRendererBehaviour(fakeGl().gl);
+    r.propNormalMap = true;
+    r.shader = stubShader() as never;
+    (r as unknown as { initializeShader(): void }).initializeShader();
+    expect(r.shader!.defines).toEqual(['INSTANCED']);
+    r.prop = true;
+    (r as unknown as { initializeShader(): void }).initializeShader();
+    expect(r.shader!.defines).toEqual(['INSTANCED', 'PROP', 'PROP_NORMAL']);
+  });
+
   it('plain instances get neither', () => {
     const r = new InstancedMeshRendererBehaviour(fakeGl().gl);
     r.shader = stubShader() as never;

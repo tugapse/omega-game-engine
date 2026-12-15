@@ -1,10 +1,10 @@
 /** Baked props read into meshes ready to draw, and loaded through Resources. */
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { PackedMeshData, PropBinError, propLodAt, propMesh, propSetFromBin, readPropBin, ResourceManager } from '../src';
+import { loadPropSet, PackedMeshData, PropBinError, propLodAt, propMesh, propSetFromBin, readPropBin, ResourceManager } from '../src';
 import { boxMesh, propBinBytes } from './prop-bin-fixture';
 import { fakeGl } from './fake-gl';
 
@@ -43,6 +43,28 @@ describe('PropSet', () => {
 
   it('refuses bytes that are not a baked prop', () => {
     expect(() => readPropBin(new Uint8Array(40))).toThrow(PropBinError);
+  });
+});
+
+describe('prop textures', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('loads the albedo and the normal map onto the material', async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close() {} }));
+    // The fake context has no textures: any call it lacks does nothing.
+    const gl = new Proxy(fakeGl().gl, { get: (t, k) => Reflect.get(t, k) ?? (() => ({})) });
+    const set = await loadPropSet(gl, propBinBytes({ png: new Uint8Array([1, 2, 3]), normal: new Uint8Array([4, 5, 6, 7, 8]) }), 'asset://1');
+    expect(set.material.mainTex).toBe(set.texture);
+    expect(set.normal).toBeTruthy();
+    expect(set.material.normalTex).toBe(set.normal);
+    const plain = await loadPropSet(gl, propBinBytes({ png: new Uint8Array([1]) }), 'asset://2');
+    expect(plain.normal).toBeNull();
+  });
+
+  it('reads the normal map bytes from where the header says', () => {
+    const bin = readPropBin(propBinBytes({ png: new Uint8Array([1, 2, 3]), normal: new Uint8Array([4, 5]) }));
+    expect([...bin.texture('normal')!]).toEqual([4, 5]);
+    expect([...bin.texture('albedo')!]).toEqual([1, 2, 3]);
   });
 });
 
