@@ -6,6 +6,9 @@ import { TerrainGrassBehaviour } from '../terrain/terrain-grass';
 import { TerrainPebblesBehaviour } from '../terrain/terrain-pebbles';
 import { TerrainOutcropsBehaviour } from '../terrain/terrain-outcrops';
 import { TerrainErosionBehaviour } from '../terrain/terrain-erosion-rules';
+import { AudioEmitterBehaviour } from '../audio/audio-emitter-behaviour';
+import { AudioListenerBehaviour } from '../audio/audio-listener-behaviour';
+import { registerAudioFilters } from '../audio/filters/register';
 import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mesh-renderer-behaviour';
 import { Animator } from '../animation/animator';
 import {
@@ -324,6 +327,19 @@ export class DependencyManager {
       path: 'Behaviours/Physics',
       description: 'A collision shape (box, sphere, capsule, cylinder) for the body on this entity or above it; without a body, a fixed collider.',
     });
+    ObjectInstanciator.addDependency('AudioEmitterBehaviour', AudioEmitterBehaviour.instanciate, {
+      name: 'AudioEmitterBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Audio',
+      description: 'Plays audio files where its entity is: from its side, quieter with the distance, through filters.',
+    });
+    ObjectInstanciator.addDependency('AudioListenerBehaviour', AudioListenerBehaviour.instanciate, {
+      name: 'AudioListenerBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Audio',
+      description: 'Where the game is heard from, with filters over everything. Without one, the main camera listens.',
+    });
+    registerAudioFilters();
     ObjectInstanciator.addDependency('Animator', Animator.instanciate, {
       name: 'Animator',
       type: ClassType.EntityBehaviour,

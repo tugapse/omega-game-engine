@@ -4,6 +4,12 @@
  * Configured for early-load graph construction with deferred gesture activation.
  */
 
+import { glide } from './audio-param';
+import { reverbImpulse } from './impulse';
+
+/** The categories of sound with a volume of their own. */
+export type AudioBus = 'synth' | 'sfx' | 'music';
+
 /**
  * @interface AudioEngineConfig
  * @description Configuration options for the AudioEngine.
@@ -19,6 +25,12 @@ export interface AudioEngineConfig {
    * @type {AudioContextLatencyCategory}
    */
   latencyHint?: AudioContextLatencyCategory;
+  /** A context to use instead of making one (an OfflineAudioContext to render to a buffer). */
+  context?: BaseAudioContext;
+  /** The overall volume to start with, 0 to 1. Default 0.8. */
+  masterVolume?: number;
+  /** Settings of the compressor on the output. The default one squeezes a lot, for synthesized music. */
+  compressor?: Partial<Record<'threshold' | 'knee' | 'ratio' | 'attack' | 'release', number>>;
 }
 
 /**
@@ -40,6 +52,11 @@ export class AudioEngine {
   private sfxSubBus!: GainNode;
   private musicSubBus!: GainNode;
 
+  /** Where the buses and the effect returns meet, before the master. */
+  private mixBus!: GainNode;
+  /** What the mix goes through on its way to the master, if anything. */
+  private mixInsert: { input: AudioNode; output: AudioNode } | null = null;
+
   // Global Return FX Buses
   private reverbReturnBus!: ConvolverNode;
   private delayReturnBus!: DelayNode;
@@ -60,7 +77,8 @@ export class AudioEngine {
       options.sampleRate = this.config.sampleRate;
     }
 
-    this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)(options);
+    this.ctx = (this.config.context as AudioContext | undefined)
+      ?? new (window.AudioContext || (window as any).webkitAudioContext)(options);
     
     // Construct the permanent routing topology so components can bind safely on load
     this.buildMasterGraph();
@@ -106,14 +124,15 @@ export class AudioEngine {
    */
   private buildMasterGraph(): void {
     this.masterVolumeNode = this.ctx.createGain();
-    this.masterVolumeNode.gain.setValueAtTime(0.8, this.ctx.currentTime);
+    this.masterVolumeNode.gain.setValueAtTime(this.config.masterVolume ?? 0.8, this.ctx.currentTime);
 
+    const compressor = this.config.compressor;
     this.dynamicsCompressor = this.ctx.createDynamicsCompressor();
-    this.dynamicsCompressor.threshold.setValueAtTime(-12, this.ctx.currentTime);
-    this.dynamicsCompressor.knee.setValueAtTime(30, this.ctx.currentTime);
-    this.dynamicsCompressor.ratio.setValueAtTime(12, this.ctx.currentTime);
-    this.dynamicsCompressor.attack.setValueAtTime(0.003, this.ctx.currentTime);
-    this.dynamicsCompressor.release.setValueAtTime(0.25, this.ctx.currentTime);
+    this.dynamicsCompressor.threshold.setValueAtTime(compressor?.threshold ?? -12, this.ctx.currentTime);
+    this.dynamicsCompressor.knee.setValueAtTime(compressor?.knee ?? 30, this.ctx.currentTime);
+    this.dynamicsCompressor.ratio.setValueAtTime(compressor?.ratio ?? 12, this.ctx.currentTime);
+    this.dynamicsCompressor.attack.setValueAtTime(compressor?.attack ?? 0.003, this.ctx.currentTime);
+    this.dynamicsCompressor.release.setValueAtTime(compressor?.release ?? 0.25, this.ctx.currentTime);
 
     this.masterAnalyser = this.ctx.createAnalyser();
     this.masterAnalyser.fftSize = 1024;
@@ -121,6 +140,9 @@ export class AudioEngine {
     this.masterVolumeNode.connect(this.dynamicsCompressor);
     this.dynamicsCompressor.connect(this.masterAnalyser);
     this.masterAnalyser.connect(this.ctx.destination);
+
+    this.mixBus = this.ctx.createGain();
+    this.mixBus.connect(this.masterVolumeNode);
   }
 
   /**
@@ -129,11 +151,11 @@ export class AudioEngine {
    * @private
    */
   private buildFXReturnBuses(): void {
-    const masterDest = this.masterVolumeNode;
+    const masterDest = this.mixBus;
 
     // Reverb Return Bus
     this.reverbReturnBus = this.ctx.createConvolver();
-    this.reverbReturnBus.buffer = this.generateSyntheticImpulseResponse(2.0, 2.0);
+    this.reverbReturnBus.buffer = reverbImpulse(this.ctx, 2.0, 2.0);
     this.reverbReturnBus.connect(masterDest);
 
     // Feedback Delay Return Bus
@@ -153,7 +175,7 @@ export class AudioEngine {
    * @private
    */
   private buildSubMixBuses(): void {
-    const masterDest = this.masterVolumeNode;
+    const masterDest = this.mixBus;
 
     this.synthSubBus = this.ctx.createGain();
     this.synthSubBus.gain.setValueAtTime(1.0, this.ctx.currentTime);
@@ -166,31 +188,6 @@ export class AudioEngine {
     this.musicSubBus = this.ctx.createGain();
     this.musicSubBus.gain.setValueAtTime(1.0, this.ctx.currentTime);
     this.musicSubBus.connect(masterDest);
-  }
-
-  /**
-   * Generates a procedurally synthesized stereo impulse response buffer for the reverb unit.
-   * Note: Eliminates the need to load large external impulse WAV files on startup.
-   * @param {number} duration - The desired duration of the impulse response in seconds.
-   * @param {number} decay - The decay rate of the impulse response.
-   * @returns {AudioBuffer} The generated impulse response buffer.
-   * @private
-   */
-  private generateSyntheticImpulseResponse(duration: number, decay: number): AudioBuffer {
-    const sampleRate = this.ctx.sampleRate;
-    const length = sampleRate * duration;
-    const impulseBuffer = this.ctx.createBuffer(2, length, sampleRate);
-
-    const left = impulseBuffer.getChannelData(0);
-    const right = impulseBuffer.getChannelData(1);
-
-    for (let i = 0; i < length; i++) {
-      const decayEnvelope = Math.pow(1 - i / length, decay);
-      left[i] = (Math.random() * 2 - 1) * decayEnvelope;
-      right[i] = (Math.random() * 2 - 1) * decayEnvelope;
-    }
-
-    return impulseBuffer;
   }
 
   // --- Utility Getters for Graph Routing ---
@@ -244,6 +241,28 @@ export class AudioEngine {
     return this.delayReturnBus;
   }
 
+  /** The sub-mix bus of a category. */
+  public getBus(category: AudioBus): GainNode {
+    return category === 'synth' ? this.synthSubBus : category === 'music' ? this.musicSubBus : this.sfxSubBus;
+  }
+
+  /**
+   * Sends everything heard through an effect before the master volume, in
+   * place of the one before; null for none.
+   */
+  public setMixInsert(insert: { input: AudioNode; output: AudioNode } | null): void {
+    this.mixBus.disconnect();
+    this.mixInsert?.output.disconnect();
+    this.mixInsert = insert;
+    this.mixBus.connect(insert ? insert.input : this.masterVolumeNode);
+    insert?.output.connect(this.masterVolumeNode);
+  }
+
+  /** The effect set with {@link setMixInsert}, or null. */
+  public getMixInsert(): { input: AudioNode; output: AudioNode } | null {
+    return this.mixInsert;
+  }
+
   // --- Dynamic Level Controls ---
 
   /**
@@ -251,7 +270,7 @@ export class AudioEngine {
    * @param {number} value - The volume level, clamped between 0 and 1.
    */
   public setMasterVolume(value: number): void {
-    this.masterVolumeNode.gain.setValueAtTime(Math.max(0, Math.min(1, value)), this.ctx.currentTime);
+    glide(this.masterVolumeNode.gain, Math.max(0, Math.min(1, value)), this.ctx.currentTime);
   }
 
   /**
@@ -259,8 +278,7 @@ export class AudioEngine {
    * @param {'synth' | 'sfx' | 'music'} category - The category of the bus to adjust.
    * @param {number} value - The volume level, clamped between 0 and 2.
    */
-  public setBusVolume(category: 'synth' | 'sfx' | 'music', value: number): void {
-    const targetNode = category === 'synth' ? this.synthSubBus : category === 'sfx' ? this.sfxSubBus : this.musicSubBus;
-    targetNode.gain.setValueAtTime(Math.max(0, Math.min(2, value)), this.ctx.currentTime);
+  public setBusVolume(category: AudioBus, value: number): void {
+    glide(this.getBus(category).gain, Math.max(0, Math.min(2, value)), this.ctx.currentTime);
   }
 }
