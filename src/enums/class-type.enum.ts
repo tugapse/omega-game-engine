@@ -13,5 +13,7 @@ export enum ClassType {
   Entity = "Entity",
   Scene = "Scene",
   Transform = "Transform",
-  Mesh = "Mesh"
+  Mesh = "Mesh",
+  /** A step of an emitter's or listener's filter list. */
+  AudioFilter = "AudioFilter"
 }
