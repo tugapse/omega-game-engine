@@ -533,6 +533,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
       e.transform.setParent(this.transform);
       const r = new InstancedMeshRendererBehaviour(this.gl);
       r.mesh = new Mesh();
+      kind.mesh.sharesBuffers = true;
       r.mesh.meshData = kind.mesh;
       const shader = new LitShader(this.gl, kind.material);
       // Every tile of a kind uses one program: compiled once, not per tile.

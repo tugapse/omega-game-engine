@@ -406,6 +406,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
       e.transform.setParent(this.transform);
       const r = new InstancedMeshRendererBehaviour(this.gl);
       r.mesh = new Mesh();
+      this.meshes[k].sharesBuffers = true;
       r.mesh.meshData = this.meshes[k];
       const shader = new LitShader(this.gl, this.material!);
       shader.shareProgram = true;

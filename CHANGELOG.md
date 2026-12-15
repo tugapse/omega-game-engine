@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Packed meshes and shared GPU buffers** (for baked props from the editor).
+  - `PackedMeshData.fromInterleaved(vertices, indices, layout?)`: a mesh drawn straight from an interleaved `Float32Array` and `Uint16Array`/`Uint32Array` indices (views into a file are fine), no `vec3` per vertex and no conversion at upload. `PROP_VERTEX_LAYOUT` is the props' format: position, normal, uv, then a vec4 `a_extra` (tint, wind level, wind phase, AO). The bounding sphere is worked out once.
+  - `MeshData.sharesBuffers`: every renderer drawing the mesh uses one set of GPU buffers per context (`src/core/render/mesh-buffers.ts`: `sharedMeshBuffers`, `releaseSharedBuffers`, `sharedBufferStats`); `Shader.destroy` leaves them. Packed meshes always share.
+  - `MeshData.indexCount`; `RendererBehaviour.indexCount` reads it.
+  - `Shader.bindBuffers` binds interleaved attributes with their stride and offsets, and `a_extra`; the shadow pass reads the position with the stride.
+
+### Changed
+
+- Trees, grass and pebbles upload each mesh once and share it between every chunk or tile (before, each renderer uploaded its own copy).
+
 ## 6.10.2 (2026-12-13)
 
 ### Docs

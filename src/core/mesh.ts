@@ -61,6 +61,12 @@ export class MeshData extends JsonSerializable implements IMeshData {
    */
   public providedNormals = false;
   /**
+    True when every renderer drawing this mesh may share one set of GPU
+    buffers (uploaded once per context and never deleted by a renderer). For
+    meshes that do not change once drawn, such as plants drawn on every chunk.
+   */
+  public sharesBuffers = false;
+  /**
     The unique identifier for the mesh data.
    * @type {string}
    */
@@ -78,6 +84,11 @@ export class MeshData extends JsonSerializable implements IMeshData {
     this.normals = normals;
     this.uvs = uvs;
     this.indices = indices;
+  }
+
+  /** How many indices a draw of the whole mesh uses. */
+  public get indexCount(): number {
+    return this.indices?.length ?? 0;
   }
 
   /**

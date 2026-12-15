@@ -370,6 +370,8 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
       e.transform.setParent(this.transform);
       const r = new InstancedMeshRendererBehaviour(this.gl);
       r.mesh = new Mesh();
+      // Every chunk draws the same part: one upload, shared.
+      g.mesh.sharesBuffers = true;
       r.mesh.meshData = g.mesh;
       const shader = new LitShader(this.gl, g.material);
       // One program for every chunk's renderer of a part: compiled once.
