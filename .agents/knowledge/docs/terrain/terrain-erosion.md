@@ -1,52 +1,50 @@
-# Terrain Erosion (`src/terrain/terrain-erosion.ts`)
+# Terrain Erosion Simulation (`src/terrain/terrain-erosion.ts`)
 
-This file implements hydraulic erosion simulation, modeling how water droplets move across terrain to cut gullies and fill hollows based on terrain height differences.
+This file implements the hydraulic erosion simulation, modeling how water droplets move across terrain to carve gullies and fill depressions within a specified brush area.
 
 ## Look here to
-- How to adjust the physical parameters of water droplet erosion (e.g., `inertia`, `capacity`, `gravity`).
-- Implement a new erosion effect by modifying the `EROSION` constants or the core logic within `erode`.
-- Determine the area of terrain affected by an erosion pass given a brush and drop count.
-- Understand the process of applying height changes back to the `TerrainGrid` after simulation.
+- How do I modify the simulation parameters like `inertia` or `capacity` for erosion?
+- Where is the logic for simulating a single water droplet's path through the terrain?
+- How can I change the area of influence for erosion, specifically the `radius` or `maxDrops`?
+- What is the process for writing the modified heights back to the `TerrainGrid`?
 
 ## Not here
 - The definition of the terrain data structure itself: `TerrainGrid` ([./terrain-data.md](/src/terrain/terrain-data.md)).
 - The brush shape and falloff calculation: `brushFalloff` and `BrushSettings` ([./terrain-brush.md](/src/terrain/terrain-brush.md)).
-- The mechanism for ensuring terrain stability around the modified area: `touchAround` ([./terrain-brush.md](/src/terrain/terrain-brush.md)).
+- The bounding box expansion logic after erosion: `touchAround` ([./terrain-brush.md](/src/terrain/terrain-brush.md)).
 
 ## How it works
-### Hydraulic Erosion Simulation Flow
-1. Initialization: The function calculates the necessary padded buffer size (`W`, `H`) around the brush area based on `EROSION.radius` and the grid resolution.
-2. Data Copying: Heights from the `TerrainGrid` are copied into local arrays (`hs`, `has`, `dirty`) for isolated modification.
-3. Drop Iteration: The code loops `drops` times, simulating each water droplet.
-4. Drop Start: For each drop, a starting position (`px`, `pz`) is randomly chosen within the brush area, constrained by `brushFalloff`.
-5. Droplet Path Simulation: The droplet follows a path for up to `E.steps`:
-    a. Calculate local terrain height (`here.h`) and gradient (`here.gx`, `here.gz`) at the current position using bilinear interpolation (`at`).
-    b. Update velocity (`dx`, `dz`) using inertia and current gradient.
-    c. Determine the next point (`nx`, `nz`) and its height (`next.h`).
-    d. Calculate capacity based on height difference (`dh`) and droplet properties.
-    e. **Erosion/Deposition Decision**:
-        - If sediment exceeds capacity or terrain is rising (`dh > 0`), sediment is deposited using `deposit` (spreading material based on bilinear weights).
-        - Otherwise, material is eroded using `take` (removing material based on the `KERNEL` weights).
-    f. Update speed (accounting for gravity) and water level (accounting for evaporation).
-6. Result Application: After all drops, the local height changes in `hs` are written back to the `TerrainGrid` using `grid.setVertexHeight` for all marked dirty vertices.
-7. Output: A `VertexRect` defining the bounds of changes is returned, which is then processed by `touchAround`.
+### Simulating Erosion Drops
+1. The function `erode` initializes a padded simulation area (`hs`, `has`, `dirty`) around the brush center (`cx`, `cz`) based on `EROSION.radius`.
+2. It iterates `drops` times, where each iteration simulates one water droplet.
+3. For each drop, a starting point (`px`, `pz`) is determined randomly within the brush area, constrained by `brushFalloff`.
+4. The simulation proceeds in steps (up to `E.steps`):
+    a. The current height and gradient are retrieved at the continuous point (`px`, `pz`) using `at`.
+    b. The droplet's velocity (`dx`, `dz`) is updated using inertia and the terrain gradient.
+    c. The next point (`nx`, `nz`) is calculated, and if it exceeds the reach, the step breaks.
+    d. The capacity is checked against the height difference (`dh`) between the current and next point.
+    e. If sediment needs to be deposited (capacity exceeded or uphill), `deposit` is called, modifying heights in the local array (`hs`) and marking vertices as dirty.
+    f. If sediment needs to be eroded (capacity not met or downhill), `take` is called, removing sediment based on the `KERNEL` weights.
+    g. Speed and water volume are updated based on gravity and evaporation.
+5. After all drops, the function iterates over the `dirty` array, calling `grid.setVertexHeight` for every changed vertex, and determines the bounding box (`rect`).
+6. The bounding box is passed to `touchAround` before being returned.
 
 ## Changing it
-### Tuning Erosion Physics
-1. Modify values within the `EROSION` object (e.g., changing `E.gravity` or `E.inertia`).
-2. If the change requires a different kernel shape, update the `KERNEL` calculation logic, ensuring the new kernel sums to 1.
-3. If the simulation needs to stop earlier or later, adjust `E.steps` or the break conditions inside the droplet loop.
+### Adjusting Erosion Intensity
+1. Modify the constants within the `EROSION` object (e.g., change `erode` or `deposit` values).
+2. If the change affects the simulation physics, ensure `E.steps` is adequate to observe the effect.
+3. Test the change by calling `erode` with a small number of drops to verify the immediate height changes.
 
-### Altering Erosion Kernel Influence
-1. Modify the `KERNEL` calculation loop to change the spatial influence or weighting of the erosion kernel.
-2. If the kernel needs to be non-uniform, adjust how `w` is calculated within the `KERNEL` IIFE.
-3. Ensure that any modification to the kernel maintains the property that the sum of weights equals 1.
+### Changing the Erosion Kernel Shape
+1. Modify the calculation within the `KERNEL` IIFE to alter the influence radius or weighting function.
+2. Recalculate the `KERNEL` array to ensure the weights still sum correctly (though the current logic handles normalization).
+3. Verify that the `take` function correctly applies the new weights when called within the main loop.
 
 ## Contracts & pitfalls
-- The simulation operates on a copy of heights; changes are only committed to `TerrainGrid` at the end of the `erode` function.
-- The `KERNEL` is fixed based on `EROSION.radius` and must be recalculated if `EROSION.radius` is changed.
-- The droplet simulation relies on `brushFalloff` to determine if a starting point is valid; if `brushFalloff` changes its output behavior, the initial drop placement will change.
-- The `at` function assumes that all four surrounding vertices required for bilinear interpolation are defined (`h00`, `h10`, `h01`, `h11` must not be `undefined`).
+- The simulation relies on `TerrainGrid` providing valid height data for the initial area; if `grid.vertexHeight` returns `undefined` for any required neighbor, the simulation for that drop breaks early.
+- The simulation uses a local, padded copy of heights (`hs`) which is only written back to the main `grid` at the end via `grid.setVertexHeight`.
+- The `KERNEL` is static and pre-calculated based on `EROSION.radius`; changing `EROSION.radius` requires recalculating `KERNEL`.
+- The droplet simulation stops if the droplet moves outside the `reachV` boundary, which is defined relative to the brush radius.
 
 ## Configuration
 No configuration.

@@ -1,3 +1,9 @@
+/**
+ * @file terrain-scatter.ts
+ * @description This module handles the procedural scattering of plant species across a terrain chunk.
+ * It determines where plants should grow based on terrain features like layer coverage, height, slope,
+ * and noise patterns, ensuring consistent results for a given seed.
+ */
 // Where plants grow on a chunk: one candidate per cell of a jittered grid,
 // kept as much as the ground suits a species (the layers it grows on, as the
 // rules and the painting lay them; its heights; its slope) and as a large noise
@@ -8,6 +14,10 @@ import { vec3 } from 'gl-matrix';
 import { paintedFit, TerrainChunkData, TerrainGrid } from './terrain-data';
 import { Noise2D, seededRandom } from './terrain-noise';
 
+/**
+ * @interface ScatterSpecies
+ * @description Defines the criteria and properties for a specific plant species.
+ */
 export interface ScatterSpecies {
   /** The layers (indices) it grows on: it grows as much as they cover the ground. */
   layers: number[];
@@ -24,6 +34,10 @@ export interface ScatterSpecies {
   variants?: number;
 }
 
+/**
+ * @interface ScatterOptions
+ * @description Configuration options for the scattering process.
+ */
 export interface ScatterOptions {
   seed: number;
   /** 0 none to 1 the most. */
@@ -42,8 +56,16 @@ export interface ScatterOptions {
   fill: boolean;
 }
 
+/**
+ * @constant DEFAULT_SCATTER
+ * @description Default configuration settings for scattering plants.
+ */
 export const DEFAULT_SCATTER: ScatterOptions = { seed: 1, density: 0.5, cell: 6, water: null, shore: 0.6, woods: 110, open: 0.12, fill: true };
 
+/**
+ * @interface ScatterItem
+ * @description Represents a single instance of a plant placed on the terrain.
+ */
 export interface ScatterItem {
   /** Terrain space: where it stands on the ground. */
   x: number; y: number; z: number;
@@ -56,15 +78,38 @@ export interface ScatterItem {
   variant: number;
 }
 
-/** Each layer's weight (0 to 1) at a terrain-space point: what the ground is there. */
+/**
+ * @type {LayerCover}
+ * @description A function type that calculates the coverage of terrain layers at a specific point.
+ * @param {number} x The X coordinate.
+ * @param {number} z The Z coordinate.
+ * @param {Float32Array} out The array to store the resulting layer cover values.
+ * @returns {Float32Array} The calculated layer cover values.
+ */
 export type LayerCover = (x: number, z: number, out: Float32Array) => Float32Array;
 
+/**
+ * @function smoothstep
+ * @description Calculates a smooth interpolation factor between 0 and 1 based on input values.
+ * @param {number} a The start value.
+ * @param {number} b The end value.
+ * @param {number} x The input value.
+ * @returns {number} The smoothed value between 0 and 1.
+ */
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
 };
 
-/** How well a species fits a point, 0 to 1. */
+/**
+ * @function speciesFit
+ * @description Calculates how well a given species fits the terrain conditions at a point.
+ * @param {ScatterSpecies} s The species definition.
+ * @param {Float32Array} cover The terrain layer coverage data.
+ * @param {number} h The terrain height.
+ * @param {number} slope The terrain slope in degrees.
+ * @returns {number} The fit score, clamped between 0 and 1.
+ */
 export function speciesFit(s: ScatterSpecies, cover: Float32Array, h: number, slope: number): number {
   let fit = 0;
   for (const l of s.layers) fit += cover[l] ?? 0;
@@ -76,7 +121,16 @@ export function speciesFit(s: ScatterSpecies, cover: Float32Array, h: number, sl
   return Math.min(fit, 1);
 }
 
-/** The plants of one chunk, in terrain space. */
+/**
+ * @function scatter
+ * @description Generates an array of plant instances scattered across a terrain chunk based on defined species and options.
+ * @param {TerrainGrid} grid The global terrain grid structure.
+ * @param {TerrainChunkData} c The data specific to the current terrain chunk.
+ * @param {ScatterSpecies[]} species An array of all available species definitions.
+ * @param {LayerCover} cover A function to retrieve layer coverage at any point.
+ * @param {Partial<ScatterOptions>} [options={}] Optional overrides for default scattering options.
+ * @returns {ScatterItem[]} An array of placed plant items.
+ */
 export function scatter(grid: TerrainGrid, c: TerrainChunkData, species: ScatterSpecies[], cover: LayerCover, options: Partial<ScatterOptions> = {}): ScatterItem[] {
   const o = { ...DEFAULT_SCATTER, ...options };
   const items: ScatterItem[] = [];

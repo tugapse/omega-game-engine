@@ -1,55 +1,55 @@
 # TextureArray (`src/textures/texture-array.ts`)
 
-This class manages a WebGL2 2D texture array, allowing multiple layers of the same size to be stored in a single texture object for rendering.
+This file implements the `TextureArray` class, which manages a WebGL2 `TEXTURE_2D_ARRAY` resource, allowing multiple layers of texture data to be stored and accessed via layer indexing in shaders.
 
 ## Look here to
-- How to initialize a new `TextureArray` given a WebGL2 context, size, and layer count.
-- Where to write data for a specific layer into the texture array using `setLayer`.
-- How to ensure mipmaps are generated for the texture array after all layers are populated.
-- How to bind the texture array to a specific texture unit for use in shaders.
-- How to release the underlying WebGL resources when the texture array is no longer needed.
+- How to initialize a `TextureArray` with specific dimensions and layer counts.
+- Where to write RGBA data into a specific layer of the texture array using `setLayer`.
+- How to ensure mipmaps are generated across all layers after data population.
+- How to bind the texture array to a specific texture unit for shader use.
+- How to properly release the GPU resources using `destroy`.
 
 ## Not here
-- The overall application routing or component lifecycle management ([index.md](/index.md)).
-- Specific shader logic that consumes the bound texture array.
+- The overall application routing logic: handled by [index.md](/index.md).
+- Specific shader code that consumes the texture array: this class only provides the binding mechanism.
 
 ## How it works
-### TextureArray Construction
-1. A `WebGLTexture` is created using `gl.createTexture()`.
-2. The texture is bound to `gl.TEXTURE_2D_ARRAY`.
-3. `gl.texStorage3D` allocates storage for the texture, determining the number of mipmap levels based on `size` and setting the layer count.
-4. Texture parameters (`gl.REPEAT`, `gl.LINEAR_MIPMAP_LINEAR`, `gl.LINEAR`) are set, and anisotropic filtering is optionally enabled via `EXT_texture_filter_anisotropic`.
-5. The texture is unbound.
+### Initialization Flow
+1. A `TextureArray` instance is created, taking a `WebGL2RenderingContext` (`gl`), `size` (width/height), and `layers`.
+2. `gl.createTexture()` creates the underlying `WebGLTexture`.
+3. `gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex)` binds the new texture.
+4. `gl.texStorage3D` allocates storage for the texture, specifying `levels` based on `size`, format as `gl.RGBA8`, and dimensions (`size`, `size`, `layers`).
+5. Texture parameters (`gl.REPEAT`, `gl.LINEAR_MIPMAP_LINEAR`, etc.) are set.
+6. Anisotropic filtering is optionally enabled if `EXT_texture_filter_anisotropic` is available.
+7. `gl.bindTexture(gl.TEXTURE_2D_ARRAY, null)` unbinds the texture.
 
-### Setting a Layer
-1. The texture is bound to `gl.TEXTURE_2D_ARRAY`.
-2. Pixel unpacking alignment is set to 1.
-3. `gl.texSubImage3D` uploads the RGBA data from the provided `rgba` buffer into the specified layer index (layer 0 is used for the first call).
-4. The texture is unbound.
+### Data Setting Flow
+1. `setLayer` is called with a `layer` index and an RGBA data buffer.
+2. `gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.glTexture)` binds the texture.
+3. `gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)` sets byte alignment.
+4. `gl.texSubImage3D` uploads the data to the specified `layer` index.
+5. `gl.bindTexture(gl.TEXTURE_2D_ARRAY, null)` unbinds the texture.
 
-### Generating Mipmaps
-1. The texture is bound to `gl.TEXTURE_2D_ARRAY`.
-2. `gl.generateMipmap(gl.TEXTURE_2D_ARRAY)` is called to generate mipmaps across all layers.
-3. The texture is unbound.
-
-### Binding the Texture
-1. The active texture unit is set using `this.gl.activeTexture(this.gl.TEXTURE0 + unit)`.
-2. The `glTexture` is bound to the active texture unit.
+### Mipmap Generation Flow
+1. `generateMipmaps` is called.
+2. `gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.glTexture)` binds the texture.
+3. `gl.generateMipmap(gl.TEXTURE_2D_ARRAY)` computes the mipmaps for all layers.
+4. `gl.bindTexture(gl.TEXTURE_2D_ARRAY, null)` unbinds the texture.
 
 ## Changing it
-### Changing Texture Filtering Behavior
-1. Modify the `gl.texParameteri` calls within the constructor to change `gl.TEXTURE_MIN_FILTER` or `gl.TEXTURE_MAG_FILTER`.
-2. If anisotropic filtering needs to be disabled or changed, modify the conditional block checking for `EXT_texture_filter_anisotropic` in the constructor.
+### Adjusting Texture Filtering
+1. Modify the texture parameters set in the constructor, specifically `gl.TEXTURE_MIN_FILTER` or `gl.TEXTURE_MAG_FILTER`.
+2. Ensure the `size` passed to the constructor remains a power of two if mipmapping is required.
 
-### Changing Data Format or Alignment
-1. Modify the `gl.texStorage3D` call in the constructor to change the internal format (e.g., from `gl.RGBA8`).
-2. Modify the `gl.pixelStorei` call in `setLayer` if the expected byte alignment changes.
+### Changing Layer Data Upload Format
+1. Modify the `gl.texSubImage3D` call within `setLayer` to change the internal format (`gl.RGBA`) or the data type (`gl.UNSIGNED_BYTE`).
+2. Update the expected input type for the `rgba` parameter if the data type changes.
 
 ## Contracts & pitfalls
-- The `setLayer` method expects the `rgba` input to be either a `Uint8Array` or a `Uint8ClampedArray`; if a `Uint8ClampedArray` is provided, it is copied into a `Uint8Array` before upload.
-- `generateMipmaps` must be called after the final layer has been set for the texture to display correctly with mipmaps.
-- The texture array is initialized with a fixed number of layers (`layers`) and size (`size`) upon construction; these cannot be changed later.
-- The `destroy` method must be called to prevent WebGL resource leaks.
+- The `size` parameter passed to the constructor must be a power of two if mipmapping (`gl.LINEAR_MIPMAP_LINEAR`) is used.
+- The `layer` index in `setLayer` must be between 0 and `layers - 1`.
+- The `setLayer` method assumes the input `rgba` buffer matches the dimensions (`size` x `size`) and format (`gl.RGBA`, `gl.UNSIGNED_BYTE`) established during construction.
+- The `destroy` method must be called explicitly to release the `glTexture` resource.
 
 ## Configuration
 No configuration.

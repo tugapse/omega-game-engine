@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The NumberRange class encapsulates a numeric value, strictly enforcing constraints defined by minimum, maximum, and step boundaries. It manages value clamping upon setting, ensuring the internal value never violates the current min/max bounds. The class implements serialization and deserialization methods to persist its state to and from JSON structures, maintaining boundary integrity during data transfer."
+    "semantic_summary": "This component, NumberRange, is a class designed to encapsulate a numeric value while strictly enforcing boundaries defined by minimum, maximum, and step constraints. It provides methods for serialization and deserialization, ensuring that any set value is automatically clamped between the current min and max. Modifying the bounds (min or max) triggers automatic re-clamping of the internal value to maintain range integrity."
   },
   "graph_edges": [
     {

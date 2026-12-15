@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "TerrainShader is a specialized shader class responsible for rendering terrain chunks, managing complex rendering variants based on features like triplanar mapping, splat texturing, and cave rendering. It handles the initialization and compilation of specific WebGL programs based on runtime defines. The class manages the upload of material data, chunk-specific biome and splat textures, and camera positioning to the active shader program."
+    "semantic_summary": "This component manages the WebGL program for rendering terrain chunks, dynamically compiling variants based on material properties like triplanar shading or cave geometry. It handles the loading of chunk-specific data, such as splat and biome textures, into the GPU uniforms during rendering setup. It acts as the primary interface between terrain chunk data and the rendering pipeline, managing shader state transitions and resource updates."
   },
   "graph_edges": [
     {

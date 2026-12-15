@@ -2,7 +2,7 @@ import { vec2, vec3 } from "gl-matrix";
 import { MeshData } from "../core/mesh";
 
 /**
-  Represents a procedurally generated plane primitive composed of a grid of vertices.
+ * Represents a procedurally generated plane primitive composed of a grid of vertices.
  * @augments {MeshData}
  */
 export class PlanePrimitive extends MeshData {

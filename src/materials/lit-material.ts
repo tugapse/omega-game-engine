@@ -4,30 +4,30 @@ import { Texture } from "../textures/texture";
 import { UnlitMaterial } from "./unlit-material";
 
 /**
-  Represents a material that responds to lighting, including properties for specular highlights and normal mapping.
+ * Represents a material that responds to lighting, including properties for specular highlights and normal mapping.
  * @augments {UnlitMaterial}
  */
 export class LitMaterial extends UnlitMaterial {
   protected override _className = "LitMaterial";
 
   /**
-    The strength of specular highlights.
+   * The strength of specular highlights.
    * @type {number}
    */
   public specularStrength: number = 0.5;
   /**
-    The roughness of the material's surface, affecting the size of specular highlights.
+   * The roughness of the material's surface, affecting the size of specular highlights.
    * @type {number}
    */
   public roughness: number = 0.01;
 
   /**
-    The intensity of the normal map effect.
+   * The intensity of the normal map effect.
    * @type {number}
    */
   public normalMapStrength: number = 0.1;
   /**
-    The normal map texture object.
+   * The normal map texture object.
    * @type {Texture}
    */
   public normalTex?: Texture;
@@ -44,7 +44,7 @@ export class LitMaterial extends UnlitMaterial {
 
 
   /**
-    Serializes the material's state to a JSON object.
+   * Serializes the material's state to a JSON object.
    * @override
    * @returns {JsonSerializedData} - The JSON object representation.
    */
@@ -59,10 +59,10 @@ export class LitMaterial extends UnlitMaterial {
   }
 
   /**
-    Deserializes the material's state from a JSON object.
+   * Deserializes the material's state from a JSON object.
    * @override
    * @param {JsonSerializedData} jsonObject - The JSON object to deserialize from.
-   * @returns {void}
+   * @returns {Promise<void>}
    */
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
     await super.fromJson(jsonObject);
@@ -76,8 +76,7 @@ export class LitMaterial extends UnlitMaterial {
   }
 
   /**
-    Creates a new instance of LitMaterial.
-
+   * Creates a new instance of LitMaterial.
    * @override
    * @returns {LitMaterial} - A new LitMaterial instance.
    */
@@ -85,6 +84,9 @@ export class LitMaterial extends UnlitMaterial {
     return new LitMaterial();
   }
 
+  /**
+   * Cleans up resources associated with the material, such as textures.
+   */
   public override destroy(): void {
     super.destroy();
     if (this.normalTex) {

@@ -2,7 +2,8 @@ import { vec2, vec3 } from "gl-matrix";
 import { MeshData } from "../core/mesh";
 
 /**
-  Represents a procedurally generated quad (square) primitive with positions, normals, and UV coordinates.
+ * Represents a procedurally generated quad (square) primitive with positions, normals, and UV coordinates.
+ * Augments the base MeshData class to provide a specific implementation for a square plane.
  * @augments {MeshData}
  */
 export class QuadPrimitive extends MeshData {

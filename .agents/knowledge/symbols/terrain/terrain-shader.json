@@ -2,12 +2,12 @@
   "source_path": "/terrain/terrain-shader.ts",
   "symbols": [
     {
-      "id": "/src/terrain/terrain-shader.ts#TERRAIN_UNITS",
+      "id": "/terrain/terrain-shader.ts#TERRAIN_UNITS",
       "label": "Constant",
       "name": "TERRAIN_UNITS",
       "parent": "",
       "signature": "export const TERRAIN_UNITS = { albedo: 7, normal: 8, splat0: 9, splat1: 10, biome: 11 };",
-      "description": "Defines the texture unit indices used for binding terrain textures, including albedo, normal, splat maps, and biome map.",
+      "description": "Defines the texture unit indices used for binding terrain textures, including albedo, normal, and the two splat and biome maps.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#NO_BIOME_MASKS",
-      "label": "Constant",
+      "id": "/terrain/terrain-shader.ts#NO_BIOME_MASKS",
+      "label": "Variable",
       "name": "NO_BIOME_MASKS",
       "parent": "",
       "signature": "const NO_BIOME_MASKS = new Float32Array(8 * 4).fill(1);",
-      "description": "A constant Float32Array initialized to ones, used as a fallback for biome layer masks when no biome map is available or when caves are active.",
+      "description": "A constant array of floats used as a default biome mask when chunk biome data is unavailable or when rendering caves.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#CaveShapeUniforms",
+      "id": "/terrain/terrain-shader.ts#CaveShapeUniforms",
       "label": "Interface",
       "name": "CaveShapeUniforms",
       "parent": "",
       "signature": "export interface CaveShapeUniforms { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number }",
-      "description": "Defines the structure holding uniform data for caves near a terrain chunk, including arrays for shape data and a count.",
+      "description": "Defines the structure for uniform data related to cave shapes, containing arrays for geometry and noise parameters.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#programs",
+      "id": "/terrain/terrain-shader.ts#programs",
       "label": "Variable",
       "name": "programs",
       "parent": "",
       "signature": "const programs = new Map<WebGL2RenderingContext, Map<string, Promise<WebGLProgram | null>>>();",
-      "description": "A map storing compiled shader programs, keyed first by the WebGL2RenderingContext and then by a string representation of the shader defines, ensuring programs are shared across chunks using the same variant.",
+      "description": "A global map storing compiled shader programs, keyed first by the WebGL2RenderingContext and then by a string representing the shader variant defines.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader",
+      "id": "/terrain/terrain-shader.ts#TerrainShader",
       "label": "Class",
       "name": "TerrainShader",
       "parent": "",
       "signature": "export class TerrainShader extends LitShader {",
-      "description": "Service that renders terrain chunks by managing specialized shader programs. It handles variant selection based on features like triplanar mapping, splat texturing, biome mapping, and cave rendering.",
+      "description": "Service that manages the WebGL program for rendering terrain chunks. It handles different shader variants based on material properties like triplanar shading or the presence of cave geometry, and manages the loading of chunk-specific data into the GPU.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,14 +72,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.detailDistance",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.detailDistance",
       "label": "Property",
       "name": "TerrainShader.detailDistance",
       "parent": "TerrainShader",
       "signature": "public static get detailDistance(): number { return EngineQuality.terrainDetailDistance; }",
-      "description": "Retrieves the terrain detail distance currently in use by the engine.",
+      "description": "Provides read access to the current terrain detail distance, which is sourced from the global EngineQuality settings.",
       "params": {},
-      "returns": "the current terrain detail distance",
+      "returns": "the current terrain detail distance (number)",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -88,14 +88,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.detailDistance",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.detailDistance",
       "label": "Property",
       "name": "TerrainShader.detailDistance",
       "parent": "TerrainShader",
       "signature": "public static set detailDistance(metres: number) { EngineQuality.host.terrainDetailDistance = metres; }",
-      "description": "Sets the host's terrain detail distance, which affects the shader program's behavior.",
+      "description": "Sets the host's terrain detail distance, modifying the global rendering quality setting.",
       "params": {
-        "metres": "the new terrain detail distance value"
+        "metres": "The new detail distance in meters."
       },
       "returns": "",
       "raises": [],
@@ -106,12 +106,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.baseY",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.baseY",
       "label": "Property",
       "name": "TerrainShader.baseY",
       "parent": "TerrainShader",
       "signature": "public baseY = 0;",
-      "description": "Stores the world height of the terrain's origin, from which height calculations are relative.",
+      "description": "Stores the world height of the terrain's origin, which serves as the reference point for height calculations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -120,12 +120,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.caveDarkDepth",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.caveDarkDepth",
       "label": "Property",
       "name": "TerrainShader.caveDarkDepth",
       "parent": "TerrainShader",
       "signature": "public caveDarkDepth = 14;",
-      "description": "Specifies the depth below the ground at which the cave becomes darkest.",
+      "description": "Defines the depth below the ground at which the cave rendering effect reaches its darkest state.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -134,12 +134,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.caveDarkness",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.caveDarkness",
       "label": "Property",
       "name": "TerrainShader.caveDarkness",
       "parent": "TerrainShader",
       "signature": "public caveDarkness = 0.9;",
-      "description": "Controls the darkness level of the cave at the specified depth.",
+      "description": "Sets the intensity of the darkness within the cave rendering effect, ranging from 0 to 1.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -148,44 +148,44 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.caveShapes",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.caveShapes",
       "label": "Property",
       "name": "TerrainShader.caveShapes",
       "parent": "TerrainShader",
       "signature": "public get caveShapes(): CaveShapeUniforms | null { return this._caveShapes; }",
-      "description": "Provides access to the cave shape uniform data for the chunk, which dictates where holes are cut in the terrain.",
+      "description": "Returns the cave shape uniform data associated with the chunk, or null if no cave shapes are defined.",
       "params": {},
-      "returns": "the cave shapes data, or null if none are present",
+      "returns": "the cave shape uniforms, or null if none exist",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.caveShapes",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.caveShapes",
       "label": "Property",
       "name": "TerrainShader.caveShapes",
       "parent": "TerrainShader",
       "signature": "public set caveShapes(shapes: CaveShapeUniforms | null) { const had = !!this._caveShapes?.count, has = !!shapes?.count; this._caveShapes = shapes; if (had !== has && this._initialized) this.recompile(); }",
-      "description": "Sets the cave shape uniform data. If the presence of cave shapes changes and the shader is initialized, it triggers a recompile to update the shader variant.",
+      "description": "Sets the cave shape uniform data; if the presence of shapes changes and the shader is initialized, it triggers a recompile of the shader program.",
       "params": {
-        "shapes": "the cave shape uniform data"
+        "shapes": "The cave shape data to set."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this._caveShapes, potentially calls recompile()",
+      "side_effects": "mutates this._caveShapes, potentially triggers TerrainShader.recompile()",
       "calls": [
         "TerrainShader.recompile"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.terrainMatrix",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.terrainMatrix",
       "label": "Property",
       "name": "TerrainShader.terrainMatrix",
       "parent": "TerrainShader",
       "signature": "public terrainMatrix: ArrayLike<number> | null = null;",
-      "description": "Stores the terrain's model matrix, which is used in terrain space when passing cave shape data to the shader.",
+      "description": "Stores the terrain's model matrix, which is used in terrain space calculations, particularly for cave shapes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -194,12 +194,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.compiledTriplanar",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.compiledTriplanar",
       "label": "Property",
       "name": "TerrainShader.compiledTriplanar",
       "parent": "TerrainShader",
       "signature": "private compiledTriplanar = false;",
-      "description": "Internal flag tracking whether the currently active shader program variant includes the TRIPLANAR define.",
+      "description": "A private flag tracking whether the currently compiled shader variant includes the triplanar shading define.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -208,12 +208,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.splatTextures",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.splatTextures",
       "label": "Property",
       "name": "TerrainShader.splatTextures",
       "parent": "TerrainShader",
       "signature": "private splatTextures: [WebGLTexture | null, WebGLTexture | null] = [null, null];",
-      "description": "Holds the two WebGLTexture objects used to store the chunk's splat map data.",
+      "description": "Holds the two WebGLTexture handles used to store the terrain's splat map data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -222,12 +222,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.splatVersion",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.splatVersion",
       "label": "Property",
       "name": "TerrainShader.splatVersion",
       "parent": "TerrainShader",
       "signature": "private splatVersion = -1;",
-      "description": "Internal version tracker for the splat textures to determine if an update is necessary.",
+      "description": "Tracks the version of the splat data loaded for the chunk to determine if an update is necessary.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -236,12 +236,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.biomeTexture",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.biomeTexture",
       "label": "Property",
       "name": "TerrainShader.biomeTexture",
       "parent": "TerrainShader",
       "signature": "private biomeTexture: WebGLTexture | null = null;",
-      "description": "The WebGLTexture object used to store the chunk's biome map data.",
+      "description": "Holds the WebGLTexture handle for the chunk's biome map.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -250,12 +250,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.biomeVersion",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.biomeVersion",
       "label": "Property",
       "name": "TerrainShader.biomeVersion",
       "parent": "TerrainShader",
       "signature": "private biomeVersion = -1;",
-      "description": "Internal version tracker for the biome texture to determine if an update is necessary.",
+      "description": "Tracks the version of the biome data loaded for the chunk to prevent unnecessary texture uploads.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -264,12 +264,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.biomeSize",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.biomeSize",
       "label": "Property",
       "name": "TerrainShader.biomeSize",
       "parent": "TerrainShader",
       "signature": "private biomeSize = 1;",
-      "description": "Stores the calculated size (in texels) of the biome map texture.",
+      "description": "Stores the calculated size (resolution) of the biome texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -278,17 +278,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader",
+      "id": "/terrain/terrain-shader.ts#TerrainShader",
       "label": "Constructor",
       "name": "TerrainShader",
       "parent": "TerrainShader",
       "signature": "constructor(gl: WebGL2RenderingContext, public override material: TerrainMaterial, public chunk?: TerrainChunkData, public readonly cave = false)",
-      "description": "Initializes the TerrainShader instance, setting the fragment and vertex shader URIs to terrain-specific sources. It accepts the rendering context, material, optional chunk data, and a boolean indicating if cave rendering is active.",
+      "description": "Creates a new TerrainShader instance. It initializes the shader's fragment and vertex URIs to point to terrain-specific sources.",
       "params": {
-        "gl": "the WebGL2RenderingContext",
-        "material": "the TerrainMaterial instance associated with this shader",
-        "chunk": "optional TerrainChunkData for the chunk",
-        "cave": "boolean indicating if cave rendering is enabled"
+        "gl": "The WebGL2 rendering context.",
+        "material": "The material defining the terrain properties.",
+        "chunk": "Optional data specific to this terrain chunk.",
+        "cave": "A boolean indicating if this chunk should render cave geometry."
       },
       "returns": "",
       "raises": [],
@@ -297,30 +297,30 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.initialize",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.initialize",
       "label": "Method",
       "name": "TerrainShader.initialize",
       "parent": "TerrainShader",
       "signature": "override async initialize(): Promise<boolean>",
-      "description": "Checks if the shader is already initialized. If not, it determines the required shader variant based on INSTANCED, TRIPLANAR, CAVE, and CAVE_CUT defines. It then retrieves or asynchronously compiles the correct WebGLProgram using a shared map keyed by context and defines, storing the result in _shaderProgram.",
+      "description": "Initializes the shader program by determining the required variant defines (INSTANCED, TRIPLANAR, CAVE, CAVE_CUT). It uses a shared program map to find or compile the correct variant, ensuring that compilation is only performed once per context and variant.",
       "params": {},
       "returns": "a promise resolving to true if initialization succeeded, false otherwise",
       "raises": [],
-      "side_effects": "mutates this._shaderProgram and this._initialized",
+      "side_effects": "potentially compiles and stores a new WebGLProgram in the shared 'programs' map",
       "calls": [
         "super.initialize"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.triplanar",
-      "label": "Property",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.triplanar",
+      "label": "Method",
       "name": "TerrainShader.triplanar",
       "parent": "TerrainShader",
       "signature": "get triplanar(): boolean { return EngineQuality.pick(this.material.triplanar, 'triplanar'); }",
-      "description": "Determines the material's triplanar status by consulting EngineQuality, potentially overriding the material's setting.",
+      "description": "Returns the material's triplanar setting, which is potentially overridden by the engine quality settings.",
       "params": {},
-      "returns": "the effective triplanar boolean value",
+      "returns": "the boolean value of the triplanar setting",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -329,90 +329,89 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.recompile",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.recompile",
       "label": "Method",
       "name": "TerrainShader.recompile",
       "parent": "TerrainShader",
       "signature": "override recompile(): void",
-      "description": "Forces a recompilation of the shader program by setting the initialized state to false and asynchronously calling initialize(). This is typically triggered when the material's triplanar setting changes.",
+      "description": "Forces a recompile of the shader program by setting the initialized state to false and asynchronously calling initialize().",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this._initialized",
+      "side_effects": "sets this._initialized to false, initiates TerrainShader.initialize()",
       "calls": [
         "TerrainShader.initialize"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.use",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.use",
       "label": "Method",
       "name": "TerrainShader.use",
       "parent": "TerrainShader",
       "signature": "override use(): void",
-      "description": "Activates the currently loaded shader program on the rendering context if one has been successfully loaded.",
+      "description": "Activates the shader program for rendering by calling gl.useProgram() on the currently bound shader program, ensuring rendering continuity even during compilation.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls gl.useProgram() on the WebGL2RenderingContext",
+      "side_effects": "changes the active shader program on the WebGL context",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.loadDataIntoShader",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.loadDataIntoShader",
       "label": "Method",
       "name": "TerrainShader.loadDataIntoShader",
       "parent": "TerrainShader",
       "signature": "override loadDataIntoShader(): void",
-      "description": "Uploads all necessary material and chunk-specific data (uniforms, textures) to the active shader program. It checks for changes in triplanar status to trigger a recompile, uploads material uniforms, handles cave shape data if applicable, and updates splat and biome textures.",
+      "description": "Uploads all necessary data for the current frame to the active shader program. It updates material uniforms, binds texture arrays for albedo and normal, and calls updateSplat() and updateBiome() to ensure chunk-specific textures are current.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates GL state by binding textures and setting uniforms",
+      "side_effects": "mutates the state of the WebGL context by setting uniforms and binding textures",
       "calls": [
         "TerrainShader.recompile",
         "Shader.prototype.loadDataIntoShader",
-        "Camera.mainCamera.transform.worldPosition",
-        "TerrainShader.updateSplat",
-        "TerrainShader.updateBiome"
+        "this.updateSplat",
+        "this.updateBiome"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.updateBiome",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.updateBiome",
       "label": "Method",
       "name": "TerrainShader.updateBiome",
       "parent": "TerrainShader",
       "signature": "private updateBiome(): void",
-      "description": "Handles the biome map texture. If the texture does not exist, it creates and configures it. It checks if the chunk's biome version matches the stored version; if not, it calculates the required size and uploads the chunk's biomeMap data or a red fallback texture.",
+      "description": "Uploads the chunk's biome map texture if its version has changed. It creates the texture if it doesn't exist, calculates the size from the map length, and uploads the data using gl.texImage2D.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "creates or updates the biomeTexture on the GL context",
+      "side_effects": "creates or updates the biomeTexture on the GPU",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.updateSplat",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.updateSplat",
       "label": "Method",
       "name": "TerrainShader.updateSplat",
       "parent": "TerrainShader",
       "signature": "private updateSplat(): void",
-      "description": "Handles the splat map textures. If the textures are null, it creates and configures two textures based on the chunk's splat resolution. It then checks the chunk's splat version and uploads the chunk's splat[0] and splat[1] data to the respective textures.",
+      "description": "Uploads the chunk's splat textures if their version has changed. It creates the textures if they don't exist, using the chunk's splat resolution, and uploads the data using gl.texSubImage2D.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "creates or updates the splatTextures on the GL context",
+      "side_effects": "creates or updates the splatTextures on the GPU",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.release",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.release",
       "label": "Method",
       "name": "TerrainShader.release",
       "parent": "TerrainShader",
       "signature": "override release(): void",
-      "description": "Performs a release operation, although the implementation is empty.",
+      "description": "Releases resources associated with the shader; currently, no specific cleanup logic is implemented in this method.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -421,30 +420,30 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#TerrainShader.destroy",
+      "id": "/terrain/terrain-shader.ts#TerrainShader.destroy",
       "label": "Method",
       "name": "TerrainShader.destroy",
       "parent": "TerrainShader",
       "signature": "override destroy(): void",
-      "description": "Cleans up resources associated with the shader, specifically deleting the splat and biome textures from the GL context and resetting the shader program reference.",
+      "description": "Cleans up all associated GPU resources, including both splat and biome textures, and resets the internal shader program reference.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "deletes textures from the GL context",
+      "side_effects": "deletes textures from the GPU context",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-shader.ts#caveLayers",
+      "id": "/terrain/terrain-shader.ts#caveLayers",
       "label": "Function",
       "name": "caveLayers",
       "parent": "",
       "signature": "export function caveLayers(m: TerrainMaterial): [number, number]",
-      "description": "Determines the appropriate material layer indices for cave rendering. It finds the index of the first 'rock' layer for the wall and the first 'dirt' or 'gravel' layer for the floor, defaulting to the wall index if the floor layer is not found.",
+      "description": "Determines the appropriate layer indices for cave rendering. It finds the index of the 'rock' layer for walls and searches for 'dirt' or 'gravel' for floors, defaulting to 'rock' for both if specific layers are missing.",
       "params": {
-        "m": "the TerrainMaterial instance"
+        "m": "The terrain material containing layer definitions."
       },
-      "returns": "a tuple containing [wall_layer_index, floor_layer_index]",
+      "returns": "a tuple containing [wallLayerIndex, floorLayerIndex]",
       "raises": [],
       "side_effects": "",
       "calls": [],

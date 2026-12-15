@@ -6,13 +6,13 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the core Web Audio API engine, responsible for constructing and managing the entire audio signal graph. It initializes the AudioContext, builds master output chains including gain, compression, and analysis, and sets up parallel return buses for global effects like reverb and delay. It provides methods to control context state (resume/suspend) and dynamically adjust routing volumes for categorized sub-mix buses (synth, sfx, music)."
+    "semantic_summary": "This component implements the core Web Audio API engine, responsible for constructing the entire audio processing graph. It manages master output, routing signals into distinct sub-mix buses for synth, SFX, and music categories, and incorporates parallel return effects like reverb and delay. Initialization is deferred until a user gesture, ensuring compliance with browser autoplay policies."
   },
   "graph_edges": [
     {
       "source": "/audio/audio-engine.ts",
-      "target": "/audio/audio-engine.json",
-      "relation": "imports"
+      "target": "/engine.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
@@ -24,8 +24,7 @@
       "AnalyserNode",
       "ConvolverNode",
       "DelayNode",
-      "AudioBuffer",
-      "AudioContextOptions"
+      "AudioBuffer"
     ],
     "has_side_effects": true
   }

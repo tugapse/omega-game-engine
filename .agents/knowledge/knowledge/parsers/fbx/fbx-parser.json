@@ -6,7 +6,7 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary parser for FBX files, responsible for ingesting complex binary or ASCII FBX structures into a standardized ModelData object. It orchestrates the reading of nodes, connections, meshes, materials, and animations by coordinating several internal conversion steps. Its core role is transforming proprietary FBX data into a structured, usable format for downstream rendering or processing systems."
+    "semantic_summary": "This component serves as the primary parser for FBX file buffers, converting proprietary FBX node structures into a standardized ModelData format. It orchestrates the entire pipeline, including reading global settings, building the node hierarchy, processing meshes with skinning, and extracting animation clips. It handles complex tasks like triangulating polygons and resampling animation curves to a fixed frame rate."
   },
   "graph_edges": [
     {

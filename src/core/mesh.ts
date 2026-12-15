@@ -61,6 +61,12 @@ export class MeshData extends JsonSerializable implements IMeshData {
    */
   public providedNormals = false;
   /**
+    True when every renderer drawing this mesh may share one set of GPU
+    buffers (uploaded once per context and never deleted by a renderer). For
+    meshes that do not change once drawn, such as plants drawn on every chunk.
+   */
+  public sharesBuffers = false;
+  /**
     The unique identifier for the mesh data.
    * @type {string}
    */
@@ -78,6 +84,11 @@ export class MeshData extends JsonSerializable implements IMeshData {
     this.normals = normals;
     this.uvs = uvs;
     this.indices = indices;
+  }
+
+  /** How many indices a draw of the whole mesh uses. */
+  public get indexCount(): number {
+    return this.indices?.length ?? 0;
   }
 
   /**
@@ -144,10 +155,10 @@ export class MeshData extends JsonSerializable implements IMeshData {
   }
 
   /**
- * Calculates the bounding box for this mesh using its internal vertices.
- *
- * @returns A BoundingBox object, or null if the mesh has no vertices.
- */
+   * Calculates the bounding box for this mesh using its internal vertices.
+   *
+   * @returns A BoundingBox object, or null if the mesh has no vertices.
+   */
   static getBoundingBox(vertices: vec3[]): BoundingBox | null {
     if (vertices.length === 0) {
       return null;
@@ -237,7 +248,7 @@ export class MeshData extends JsonSerializable implements IMeshData {
   }
 
   /**
-    Calculates tangents and bitangents for the mesh and populates the instance's arrays.
+   * Calculates tangents and bitangents for the mesh and populates the instance's arrays.
    * This method should be called after the mesh's vertices, normals, UVs, and indices are set.
    * @returns {void}
    */
@@ -365,6 +376,11 @@ export class Mesh extends JsonSerializable {
    */
   public meshData!: MeshData;
 
+  /**
+   * Serializes the Mesh object, including its associated MeshData.
+   * @override
+   * @returns {JsonSerializedData} - The JSON object representation.
+   */
   override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(),
@@ -372,6 +388,11 @@ export class Mesh extends JsonSerializable {
     }
   }
 
+  /**
+   * Deserializes the Mesh object from a JSON object.
+   * @override
+   * @param {JsonSerializedData} jsonObject - The JSON object to deserialize from.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.meshData = new MeshData([]);

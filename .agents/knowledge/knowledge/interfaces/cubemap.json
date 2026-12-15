@@ -6,7 +6,7 @@
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the ICubemapSides interface, which serves as a structural contract for representing the six distinct directional faces of a cubemap. It mandates that any implementing structure must possess six specific string properties: right, left, up, bottom, front, and back. Its role is purely definitional, establishing a rigid data shape without containing any runtime logic or execution flow."
+    "semantic_summary": "This component defines the ICubemapSides interface, which serves as a strict contract for specifying texture paths for a cubemap. It mandates the presence of six string properties: right, left, up, bottom, front, and back. Its role is purely structural, ensuring data integrity for directional texture references without implementing any runtime logic or external dependencies."
   },
   "graph_edges": [],
   "metadata": {

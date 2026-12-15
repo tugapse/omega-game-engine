@@ -1,68 +1,56 @@
 # PhysicsWorld (`src/physics/physics-world.ts`)
 
-This file manages the entire physics simulation loop, integrating rigid bodies and colliders into a backend physics engine and exposing simulation control and event hooks.
+This file implements the `PhysicsWorld` class, which manages the entire physics simulation lifecycle, including stepping, collision detection, and event dispatching, using an injected `PhysicsBackend`.
 
 ## Look here to
-- How to configure the simulation's gravity, fixed time step, or interpolation behavior.
-- Where to register listeners for contact events or contact forces.
-- How to manually advance the simulation using `step(elapsed)` or `stepOnce()`.
-- How to add or remove bodies and colliders dynamically during the simulation cycle.
-- How to perform a raycast query against the current physics world state.
+- How do I configure the simulation step rate or gravity for `PhysicsWorld`?
+- Where do I register callbacks for contact events or force events in the physics world?
+- How should I ensure bodies and colliders are correctly synchronized with the physics backend before a step?
+- What is the correct flow for calling `step()` versus relying on `beforeUpdate()`?
+- How can I perform a raycast query against the current physics simulation state?
 
 ## Not here
-- The definition of individual rigid bodies or colliders: these are managed by `RigidBodyBehaviour` and `ColliderBehaviour`.
-- The implementation details of the underlying physics engine: this is abstracted by the `PhysicsBackend` interface.
-- The definition of scene entities: entities are managed via `SceneEntity` and `EntityBehaviour` ([behaviours/entity-behaviour.md](/behaviours/entity-behaviour.md)).
+- The definition of `PhysicsBackend` or its concrete implementations: See `physics/physics-backend.md` (implied by usage).
+- The definition of `RigidBodyBehaviour` or `ColliderBehaviour`: These are used as inputs/state, see related behaviour files.
+- The specific logic for how a body finds its nearest ancestor: Handled by the `findBody` helper function.
 
 ## How it works
 ### Simulation Step Flow
-1. The simulation advances via `step(elapsed)`: The `accumulator` is updated by `elapsed` multiplied by `timeScale`.
-2. A `while` loop runs as long as `accumulator` is greater than or equal to `fixedTimeStep` and `maxSubSteps` has not been reached.
-3. Inside the loop, `stepOnce()` is called:
-    a. `flush()` is called to create pending bodies and colliders in the world.
-    b. `stepListeners` are notified with `fixedTimeStep`.
-    c. Kinematic bodies are set as targets in the backend world.
-    d. `world.step(this.fixedTimeStep)` advances the physics simulation.
-    e. Dynamic bodies' previous positions/rotations are saved, and current poses are retrieved from the world.
-    f. `dispatchEvents()` fires contact and force events.
-    g. `writeTransforms(1)` updates entity transforms to the new state.
-    h. The `accumulator` is reduced by `fixedTimeStep`.
-4. After the loop, if `maxSubSteps` was hit, the `accumulator` is capped at `fixedTimeStep`.
-5. `writeTransforms()` is called using the interpolation factor (`accumulator / dt`) to smooth motion between steps.
+1. The simulation time is accumulated by adding `elapsed * timeScale` to `accumulator` within `step(elapsed)`.
+2. A `while` loop executes `stepOnce()` as long as `accumulator` is greater than or equal to `fixedTimeStep` and `maxSubSteps` has not been reached.
+3. Inside the loop, `stepOnce()` is called, which first calls `flush()` to synchronize pending changes.
+4. `stepOnce()` executes the backend step (`this.world.step(this.fixedTimeStep)`), then updates dynamic body poses from the backend, and finally calls `dispatchEvents()`.
+5. After the loop, `writeTransforms()` is called, using the remaining `accumulator` to calculate interpolation factor (`alpha`) for smooth rendering.
 
-### Single Step Flow
-1. `stepOnce()` is called:
-    a. `flush()` creates pending bodies and colliders.
-    b. `stepListeners` are notified with `fixedTimeStep`.
-    c. Kinematic bodies are set as targets in the backend world.
-    d. `world.step(this.fixedTimeStep)` advances the physics simulation.
-    e. Dynamic bodies' previous positions/rotations are saved, and current poses are retrieved from the world.
-    f. `dispatchEvents()` fires contact and force events.
-    g. `writeTransforms(1)` updates entity transforms to the new state.
+### Scene Update Flow
+1. When the scene updates, `beforeUpdate(elapsed)` is called.
+2. If `paused` is false, `step(elapsed)` is called, initiating the simulation step flow.
+3. After the scene updates, `afterUpdate()` is called.
 
-### Entity Update Flow
-1. `beforeUpdate(elapsed)` is called: If `paused` is false, `step(elapsed)` is executed.
+### Body/Collider Synchronization Flow (Flush)
+1. `flush()` iterates over `pendingBodies` and calls `createBody()` for each.
+2. It then groups `pendingColliders` by their associated body handle.
+3. For each group, it calls `createCollider()`, passing the associated body and a calculated mass share.
 
 ## Changing it
-### Adjusting Simulation Timing and Interpolation
-1. Modify `fixedTimeStep` or `maxSubSteps` in the constructor options to change simulation granularity or stability limits.
-2. Change the `interpolate` flag in options to disable smooth motion interpolation between steps.
-3. Adjust `timeScale` to control the speed of the simulation relative to real time.
+### Adjusting Physics Step Timing
+1. Modify `fixedTimeStep` or `maxSubSteps` within `PhysicsWorldOptions` passed to the constructor.
+2. If changing `fixedTimeStep`, ensure any dependent systems relying on the old rate are updated.
+3. If changing `maxSubSteps`, be aware that very slow frames might still cause simulation lag if the new limit is too low.
 
-### Modifying Body/Collider Creation Logic
-1. To change how mass is shared among colliders attached to the same body, modify the mass calculation within `createCollider` when `body` is present.
-2. To change how a body is initialized, modify the parameters passed to `this.world.createBody` inside `createBody`.
+### Modifying Body Creation Logic
+1. Change the logic inside `createBody(body: RigidBodyBehaviour)` to alter how `this.world.createBody` is called.
+2. Ensure that if `body.transform` is null, the body is not created, as this is a required input for the backend call.
+
+### Customizing Collider Shape Scaling
+1. Modify the `scaleShape(shape: ColliderShape, s: vec3)` helper function.
+2. Be careful when modifying the `heightfield` case, as it specifically checks `sy === 1` for height array scaling.
 
 ## Contracts & pitfalls
-- Bodies and colliders are created at the start of the *next* step (or via `flush`); transforms must be set *before* the step call.
-- `stepOnce()` assumes no interpolation and forces a full state update (`writeTransforms(1)`).
-- `flush()` groups pending colliders by their associated body handle; if a collider has no associated body, it is grouped under `null`.
-- The `raycast` function queries the world state *as of the last step*; newly added colliders are not visible until the next step.
-- `destroy()` must be called to free the backend world; calling it multiple times is safe due to the `gone` flag.
+- Bodies and colliders must be set up *before* the next call to `step()` or `flush()`; setting transforms after this point will not affect the current step.
+- `PhysicsWorld.main` must be set correctly in the constructor; if multiple instances are created, only the first one will be registered as `main`.
+- When creating a collider, if the associated `RigidBodyBehaviour` has `mass <= 0`, the collider mass defaults to `shareOfMass` (which is calculated based on the number of colliders sharing the body).
+- The `step()` function caps the accumulator if `maxSubSteps` is reached, preventing infinite catch-up loops at the cost of simulation accuracy for that frame.
 
 ## Configuration
-gravity: Controls the gravitational acceleration vector applied to the world. Default: [0, -9.81, 0].
-fixedTimeStep: Determines the duration of each fixed physics simulation step. Default: 1/60.
-maxSubSteps: Limits the maximum number of physics steps taken in a single frame update. Default: 5.
-interpolate: Determines if smooth motion interpolation should be used when writing back transforms. Default: true.
-timeScale: Multiplies the time input to `step()`, controlling simulation speed. Default: 1.
+No configuration.

@@ -1,6 +1,16 @@
-// Growing the terrain: a new chunk beside the others, with the same relief as
-// the rest (a height function goes on past the edge), bent near its borders
-// so it meets what is there now, which may have been sculpted.
+/**
+ * Fills a terrain chunk by blending a provided relief function with existing border heights.
+ * This function ensures that the new chunk seamlessly meets its neighbors, even if
+ * the underlying relief function differs near the edges.
+ *
+ * @param grid The TerrainGrid containing the chunk and its neighbors.
+ * @param cx The X coordinate of the chunk to fill.
+ * @param cz The Z coordinate of the chunk to fill.
+ * @param relief A function mapping terrain coordinates (x, z) to a height value.
+ * @param blend The blending distance in meters near the borders.
+ * @returns The updated TerrainChunkData for the specified chunk.
+ * @throws {Error} If no chunk exists at the given coordinates.
+ */
 import { TerrainChunkData, TerrainGrid } from './terrain-data';
 
 /**
@@ -8,6 +18,12 @@ import { TerrainChunkData, TerrainGrid } from './terrain-data';
  * neighbours' border heights), from `relief` (terrain-space x, z → height).
  * Within `blend` metres of a border it shares, the relief is shifted so it
  * meets that border; the shared vertices keep their heights exactly.
+ * @param grid The TerrainGrid instance.
+ * @param cx The chunk X index.
+ * @param cz The chunk Z index.
+ * @param relief The height function to apply to the chunk.
+ * @param blend The blending distance in meters.
+ * @returns {TerrainChunkData} The modified chunk data.
  */
 export function fillChunk(grid: TerrainGrid, cx: number, cz: number, relief: (x: number, z: number) => number, blend = 32): TerrainChunkData {
   const c = grid.get(cx, cz);

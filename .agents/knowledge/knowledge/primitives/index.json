@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a barrel export, aggregating and re-exporting all geometric primitive shape definitions from various submodules within the primitives package. Its primary architectural role is to provide a single, unified entry point for consumers to access all available primitive types. It abstracts away the internal structure of individual primitive implementations, focusing solely on aggregation."
+    "semantic_summary": "This module acts as a barrel export aggregator for all geometric primitive definitions within the omega-engine. Its sole responsibility is to re-export types from specific primitive implementation files, such as cube, sphere, and triangle primitives. It defines the public interface for accessing geometric shapes without containing any runtime logic itself. It serves as a central registry point for primitive types across the engine."
   },
   "graph_edges": [
     {

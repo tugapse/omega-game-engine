@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "src/terrain/terrain-rules.ts#TerrainLayer",
-      "label": "Type",
+      "label": "Interface",
       "name": "TerrainLayer",
       "parent": "",
       "signature": "export interface TerrainLayer { name: string; ground: GroundKind; albedoUri?: string; normalUri?: string; tiling: number; normalStrength: number; roughness: number; tint: [number, number, number]; auto: boolean; height: [number, number]; heightBlend: number; slope: [number, number]; slopeBlend: number; noise: number; }",
-      "description": "Defines the structure for a single terrain layer, holding properties like texture references, tiling factors, height/slope coverage ranges, and noise influence.",
+      "description": "Defines the properties and rules for a single layer of terrain, specifying its visual appearance, placement criteria, and blending behavior.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,13 +21,13 @@
       "name": "makeLayer",
       "parent": "",
       "signature": "export function makeLayer(name: string, ground: GroundKind, rules: Partial<TerrainLayer> = {}): TerrainLayer",
-      "description": "Constructs a new TerrainLayer object, applying default values for properties like tiling, strength, and blending, and then overriding them with any provided rules.",
+      "description": "Creates a new TerrainLayer instance, applying a set of default values for all properties and allowing specific rules to override these defaults.",
       "params": {
-        "name": "The name of the layer",
-        "ground": "The ground kind associated with the layer",
-        "rules": "Partial overrides for the layer's properties, defaults to empty object"
+        "name": "The name of the terrain layer.",
+        "ground": "The ground texture kind for this layer.",
+        "rules": "Optional partial object containing specific layer rules to override defaults."
       },
-      "returns": "A fully initialized TerrainLayer object",
+      "returns": "A fully configured TerrainLayer object.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -39,9 +39,9 @@
       "name": "defaultLayers",
       "parent": "",
       "signature": "export function defaultLayers(): TerrainLayer[]",
-      "description": "Generates and returns a predefined array of TerrainLayer objects, establishing the default set of terrain types (Relva, Terra, Rocha, Neve) used in the system.",
+      "description": "Defines and returns the standard, ordered set of terrain layers used for landscape generation, starting from the base layer to the top.",
       "params": {},
-      "returns": "An array of TerrainLayer objects",
+      "returns": "An array of configured TerrainLayer objects.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -55,11 +55,11 @@
       "name": "fract",
       "parent": "",
       "signature": "const fract = (x: number) => x - Math.floor(x);",
-      "description": "Calculates the fractional part of a number, effectively returning the remainder after integer division.",
+      "description": "Calculates the fractional part of a given input number by subtracting its floor value.",
       "params": {
-        "x": "The input number"
+        "x": "The input number."
       },
-      "returns": "The fractional part of x",
+      "returns": "The fractional part of x.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -71,13 +71,13 @@
       "name": "hash3D",
       "parent": "",
       "signature": "function hash3D(x: number, y: number, z: number): number",
-      "description": "Computes a pseudo-random hash value based on three integer coordinates (x, y, z) using fractional parts and fixed constants.",
+      "description": "Generates a pseudo-random hash value based on three integer coordinates by using fractional parts and specific mathematical combinations.",
       "params": {
-        "x": "X coordinate",
-        "y": "Y coordinate",
-        "z": "Z coordinate"
+        "x": "The x coordinate.",
+        "y": "The y coordinate.",
+        "z": "The z coordinate."
       },
-      "returns": "A pseudo-random number between 0 and 1",
+      "returns": "A pseudo-random number between 0 and 1.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -89,13 +89,13 @@
       "name": "noise3D",
       "parent": "",
       "signature": "export function noise3D(x: number, y: number, z: number): number",
-      "description": "Generates a Perlin-like noise value at a given 3D coordinate (x, y, z) by interpolating hash values across the surrounding grid cells.",
+      "description": "Computes a 3D Perlin-like noise value at a specified world point by interpolating hash values across the grid.",
       "params": {
-        "x": "X coordinate",
-        "y": "Y coordinate",
-        "z": "Z coordinate"
+        "x": "The world x coordinate.",
+        "y": "The world y coordinate.",
+        "z": "The world z coordinate."
       },
-      "returns": "A noise value between -1 and 1 (or similar range based on implementation)",
+      "returns": "A noise value between -1 and 1 (approximately).",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -109,13 +109,13 @@
       "name": "smoothstep",
       "parent": "",
       "signature": "const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };",
-      "description": "Calculates a smooth transition value between 0 and 1 for a given input x, based on the range defined by a and b.",
+      "description": "Smoothly interpolates a value between 0 and 1 by clamping the input to the [a, b] range and applying a cubic curve.",
       "params": {
-        "a": "The lower bound of the transition range",
-        "b": "The upper bound of the transition range",
-        "x": "The input value to evaluate"
+        "a": "The lower bound of the range.",
+        "b": "The upper bound of the range.",
+        "x": "The input value to evaluate."
       },
-      "returns": "A smoothly interpolated value between 0 and 1",
+      "returns": "The smoothed interpolation factor (0 to 1).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -127,14 +127,14 @@
       "name": "band",
       "parent": "",
       "signature": "function band(x: number, lo: number, hi: number, blend: number): number",
-      "description": "Determines a weight based on whether the input value x falls within a specified height or slope range [lo, hi], using a smooth transition defined by the blend factor.",
+      "description": "Calculates a blending factor between 0 and 1 by combining two smoothstep functions: one for the lower threshold and one for the upper threshold.",
       "params": {
-        "x": "The value being tested (e.g., height or slope)",
-        "lo": "The lower boundary of the range",
-        "hi": "The upper boundary of the range",
-        "blend": "The fade width around the boundaries"
+        "x": "The input value.",
+        "lo": "The lower threshold of the transition.",
+        "hi": "The upper threshold of the transition.",
+        "blend": "The width of the blend zone."
       },
-      "returns": "A weight value between 0 and 1",
+      "returns": "A blending factor between 0 and 1.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -148,13 +148,13 @@
       "name": "ruleNoise",
       "parent": "",
       "signature": "export function ruleNoise(x: number, y: number, z: number): number",
-      "description": "Calculates a composite noise value used by the terrain placement rules by combining two scaled versions of the 3D noise function.",
+      "description": "Computes a shared noise value for terrain placement rules by linearly combining two different frequency noise samples derived from noise3D.",
       "params": {
-        "x": "X coordinate",
-        "y": "Y coordinate",
-        "z": "Z coordinate"
+        "x": "The world x coordinate.",
+        "y": "The world y coordinate.",
+        "z": "The world z coordinate."
       },
-      "returns": "A composite noise value",
+      "returns": "A combined noise value used for rule evaluation.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -168,22 +168,20 @@
       "name": "terrainAutoWeights",
       "parent": "",
       "signature": "export function terrainAutoWeights(layers: TerrainLayer[], height: number, slope: number, n: number, out: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS), biomes?: ArrayLike<number>, biomeLayers?: ArrayLike<number>): Float32Array",
-      "description": "Calculates the weight for each terrain layer at a specific world point by evaluating height and slope criteria, and optionally modulating these weights based on biome data.",
+      "description": "Calculates the placement weight for every terrain layer at a specific point by evaluating height and slope against layer thresholds, modulated by noise and optional biome data.",
       "params": {
-        "layers": "The array of TerrainLayer definitions",
-        "height": "The height of the point above terrain origin (m)",
-        "slope": "The slope of the point in degrees",
-        "n": "The noise value derived from ruleNoise",
-        "out": "The output buffer to store calculated weights, defaults to a new Float32Array of size MAX_TERRAIN_LAYERS",
-        "biomes": "Optional array representing biome data",
-        "biomeLayers": "Optional array representing biome layer multipliers"
+        "layers": "An array of TerrainLayer definitions.",
+        "height": "The current height above the terrain origin (m).",
+        "slope": "The current slope angle (degrees).",
+        "n": "The shared noise value from ruleNoise.",
+        "out": "An array to store the resulting layer weights (must be pre-allocated to MAX_TERRAIN_LAYERS).",
+        "biomes": "Optional array representing biome presence (used for biome-specific placement).",
+        "biomeLayers": "Optional array containing biome-specific layer weights."
       },
-      "returns": "A Float32Array containing the calculated weights for each layer",
+      "returns": "The Float32Array containing the calculated weights for each layer.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "band"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -192,11 +190,11 @@
       "name": "packLayerUniforms",
       "parent": "",
       "signature": "export function packLayerUniforms(layers: TerrainLayer[]): { tiling: Float32Array; height: Float32Array; slope: Float32Array; tint: Float32Array }",
-      "description": "Serializes the properties of the provided terrain layers into four separate Float32Array buffers, preparing them to be passed as uniforms to a shader.",
+      "description": "Packs the properties from an array of TerrainLayer objects into four separate Float32Array buffers, structuring them for efficient consumption by a shader.",
       "params": {
-        "layers": "The array of TerrainLayer objects to be packed"
+        "layers": "An array of TerrainLayer objects."
       },
-      "returns": "An object containing four Float32Array buffers: tiling, height, slope, and tint",
+      "returns": "An object containing four Float32Arrays: tiling, height, slope, and tint, ready for shader uniforms.",
       "raises": [],
       "side_effects": "",
       "calls": [],

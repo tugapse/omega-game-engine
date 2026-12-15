@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Implements hydraulic erosion simulation for terrain modification.
+ * This module calculates how water droplets move across the terrain,
+ * eroding material where they gain speed and depositing it where they slow down,
+ * effectively carving gullies and filling depressions within a specified brush area.
+ */
 // Hydraulic erosion under a brush: drops of water run downhill, picking up
 // earth where they speed up and leaving it where they slow down, which cuts
 // gullies and fills hollows. Worked on a copy of the heights around the brush,
@@ -5,6 +11,21 @@
 import { brushFalloff, BrushSettings, touchAround, VertexRect } from './terrain-brush';
 import { TerrainGrid } from './terrain-data';
 
+/**
+ * @typedef {object} EROSION
+ * @property {number} inertia - The inertia factor for water droplet movement.
+ * @property {number} capacity - The maximum sediment capacity of the water.
+ * @property {number} minCapacity - The minimum sediment capacity threshold.
+ * @property {number} deposit - The rate at which sediment is deposited.
+ * @property {number} erode - The rate at which sediment is eroded.
+ * @property {number} evaporate - The rate of water evaporation.
+ * @property {number} gravity - The gravitational constant applied to the simulation.
+ * @property {number} steps - The number of simulation steps per drop.
+ * @property {number} maxChange - The maximum height change allowed per single step.
+ * @property {number} radius - The radius defining the area affected by erosion (in vertices).
+ * @property {number} rate - A scaling factor related to brush size for drop rate.
+ * @property {number} maxDrops - The maximum number of drops simulated per call.
+ */
 /** How the water drops behave (the usual droplet erosion). */
 export const EROSION = {
   inertia: 0.08,
@@ -25,7 +46,15 @@ export const EROSION = {
   maxDrops: 250,
 };
 
-/** The vertices within EROSION.radius of (0, 0) with their weights (summing to 1). */
+/**
+ * @typedef {[number, number, number]} KernelWeight
+ * @description A weight triplet: [di, dj, w] representing the offset and weight for a kernel point.
+ */
+/**
+ * The vertices within EROSION.radius of (0, 0) with their weights (summing to 1).
+ * This kernel defines how material is taken from a point during erosion.
+ * @type {KernelWeight[]}
+ */
 const KERNEL = (() => {
   const out: [number, number, number][] = [];
   const r = EROSION.radius, n = Math.ceil(r);
@@ -42,6 +71,14 @@ const KERNEL = (() => {
  * run downhill picking up earth where they speed up and leaving it where they
  * slow down, which cuts gullies and fills hollows. Drops stop 1.5 radii out.
  * `random` gives 0 to 1 (seeded for tests). Returns the vertices changed.
+ *
+ * @param {TerrainGrid} grid - The terrain data structure to modify.
+ * @param {number} x - The X coordinate of the brush center.
+ * @param {number} z - The Z coordinate of the brush center.
+ * @param {BrushSettings} brush - The settings defining the brush shape and strength.
+ * @param {number} drops - The number of water drops to simulate.
+ * @param {() => number} [random=Math.random] - A function returning a random float [0, 1].
+ * @returns {VertexRect | null} The bounding box of changed vertices, or null if no changes occurred.
  */
 export function erode(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, drops: number, random: () => number = Math.random): VertexRect | null {
   const s = grid.settings.size / grid.settings.resolution;
@@ -59,10 +96,22 @@ export function erode(grid: TerrainGrid, x: number, z: number, brush: BrushSetti
     const h = grid.vertexHeight(gi0 + i, gj0 + j);
     if (h !== undefined) { hs[j * W + i] = h; has[j * W + i] = 1; }
   }
+  /**
+   * Retrieves the height at a given vertex coordinate within the padded simulation area.
+   * @param {number} i - The column index (local).
+   * @param {number} j - The row index (local).
+   * @returns {number | undefined} The height, or undefined if out of bounds or not initialized.
+   */
   const get = (i: number, j: number) => {
     const li = i - gi0, lj = j - gj0;
     return li < 0 || lj < 0 || li >= W || lj >= H || !has[lj * W + li] ? undefined : hs[lj * W + li];
   };
+  /**
+   * Calculates the height and gradient at a specific continuous point (px, pz) using bilinear interpolation.
+   * @param {number} px - The continuous X coordinate.
+   * @param {number} pz - The continuous Z coordinate.
+   * @returns {{ix: number, iz: number, fx: number, fz: number, h: number, gx: number, gz: number} | undefined} Interpolated data or undefined if neighbors are missing.
+   */
   const at = (px: number, pz: number) => {
     const ix = Math.floor(px), iz = Math.floor(pz);
     const h00 = get(ix, iz), h10 = get(ix + 1, iz), h01 = get(ix, iz + 1), h11 = get(ix + 1, iz + 1);
@@ -75,20 +124,38 @@ export function erode(grid: TerrainGrid, x: number, z: number, brush: BrushSetti
       gz: ((h01 - h00) * (1 - fx) + (h11 - h10) * fx) / s,
     };
   };
+  /**
+   * Adds a specified amount to the height at a local vertex coordinate, marking it as dirty.
+   * @param {number} i - The column index (local).
+   * @param {number} j - The row index (local).
+   * @param {number} amount - The height change amount.
+   */
   const add = (i: number, j: number, amount: number) => {
     const li = i - gi0, lj = j - gj0;
     if (li < 0 || lj < 0 || li >= W || lj >= H || !has[lj * W + li]) return;
     hs[lj * W + li] += amount;
     dirty[lj * W + li] = 1;
   };
-  /** Leaves `amount` (m) on the four vertices around a point, by their bilinear weights. */
+  /**
+   * Deposits a specified amount of sediment onto the four vertices surrounding a point, weighted by bilinear interpolation.
+   * @param {number} ix - The base X vertex index.
+   * @param {number} iz - The base Z vertex index.
+   * @param {number} fx - The fractional X coordinate.
+   * @param {number} fz - The fractional Z coordinate.
+   * @param {number} amount - The amount of sediment to deposit.
+   */
   const deposit = (ix: number, iz: number, fx: number, fz: number, amount: number) => {
     add(ix, iz, amount * (1 - fx) * (1 - fz));
     add(ix + 1, iz, amount * fx * (1 - fz));
     add(ix, iz + 1, amount * (1 - fx) * fz);
     add(ix + 1, iz + 1, amount * fx * fz);
   };
-  /** Takes `amount` (m) from the vertices round a point (the kernel). */
+  /**
+   * Removes a specified amount of sediment from the vertices surrounding a point according to the erosion kernel weights.
+   * @param {number} ix - The base X vertex index.
+   * @param {number} iz - The base Z vertex index.
+   * @param {number} amount - The amount of sediment to remove.
+   */
   const take = (ix: number, iz: number, amount: number) => {
     for (const [di, dj, w] of KERNEL) add(ix + di, iz + dj, -amount * w);
   };

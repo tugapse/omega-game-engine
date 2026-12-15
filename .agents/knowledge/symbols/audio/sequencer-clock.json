@@ -2,12 +2,12 @@
   "source_path": "/audio/sequencer-clock.ts",
   "symbols": [
     {
-      "id": "/src/audio/sequencer-clock.ts#ClockConfig",
+      "id": "/audio/sequencer-clock.ts#ClockConfig",
       "label": "Type",
       "name": "ClockConfig",
       "parent": "",
       "signature": "export interface ClockConfig { bpm: number; ticksPerBeat: number; lookaheadMs: number; overlapMs: number; }",
-      "description": "Defines the configuration parameters for the SequencerClock, including tempo, timing resolution, and lookahead buffer size.",
+      "description": "Defines the configuration parameters for the SequencerClock, including tempo (BPM), step resolution (ticksPerBeat), and timing window sizes (lookaheadMs and overlapMs).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock",
+      "id": "/audio/sequencer-clock.ts#SequencerClock",
       "label": "Class",
       "name": "SequencerClock",
       "parent": "",
       "signature": "export class SequencerClock {",
-      "description": "Service that manages audio event timing and scheduling using a dedicated Web Worker to maintain a consistent clock rate based on BPM settings.",
+      "description": "Manages the precise timing and scheduling of audio events by utilizing a dedicated Web Worker to drive a periodic timing loop synchronized with the Web Audio API's clock.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,15 +30,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.constructor",
+      "id": "/audio/sequencer-clock.ts#SequencerClock.constructor",
       "label": "Constructor",
       "name": "SequencerClock.constructor",
       "parent": "SequencerClock",
       "signature": "constructor(private audioContext: AudioContext, private config: ClockConfig = { bpm: 120, ticksPerBeat: 4, lookaheadMs: 150.0, overlapMs: 35.0 })",
-      "description": "Initializes the clock instance, requiring a valid AudioContext and accepting a configuration object with default timing parameters.",
+      "description": "Creates a new instance of SequencerClock, initializing it with an operational AudioContext and a configuration object defining timing parameters.",
       "params": {
-        "audioContext": "The initialized AudioContext instance used for timing references.",
-        "config": "The configuration object defining BPM, ticks per beat, lookahead, and overlap."
+        "audioContext": "The AudioContext instance used for timing synchronization",
+        "config": "Configuration object defining timing parameters, defaults to { bpm: 120, ticksPerBeat: 4, lookaheadMs: 150.0, overlapMs: 35.0 }"
       },
       "returns": "",
       "raises": [],
@@ -47,18 +47,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.start",
+      "id": "/audio/sequencer-clock.ts#SequencerClock.start",
       "label": "Method",
       "name": "SequencerClock.start",
       "parent": "SequencerClock",
       "signature": "public start(callback: (tick: number, time: number, stepDuration: number) => void): void",
-      "description": "Starts the clock mechanism, setting internal state, scheduling the initial lookahead window, and spawning the background Web Worker to generate periodic ticks.",
+      "description": "Initiates the sequencer clock, setting the internal state to running, initializing the tick counter, and scheduling the first lookahead window. It then spawns the Web Worker and signals it to begin sending periodic 'tick' messages.",
       "params": {
-        "callback": "A function executed on every scheduled tick, receiving the current tick count, time, and step duration."
+        "callback": "The function executed on every scheduled tick, receiving tick number, scheduled time, and step duration"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "sets isRunning to true, initializes currentTick and nextTickTime, spawns and starts the worker.",
+      "side_effects": "Sets isRunning to true; calls spawnWorker()",
       "calls": [
         "SequencerClock.scheduleAhead",
         "SequencerClock.spawnWorker"
@@ -66,121 +66,119 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.stop",
+      "id": "/audio/sequencer-clock.ts#SequencerClock.stop",
       "label": "Method",
       "name": "SequencerClock.stop",
       "parent": "SequencerClock",
       "signature": "public stop(): void",
-      "description": "Stops the clock by sending a 'stop' message to the associated Web Worker and terminating the worker instance, resetting the running state.",
+      "description": "Halts the sequencer clock by sending a 'stop' message to the associated Web Worker, terminating the worker thread, and setting the internal running state to false.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "sends 'stop' message to worker, terminates worker, sets isRunning to false.",
+      "side_effects": "Sends 'stop' message to worker; terminates worker; sets isRunning to false",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.setBpm",
+      "id": "/audio/sequencer-clock.ts#SequencerClock.setBpm",
       "label": "Method",
       "name": "SequencerClock.setBpm",
       "parent": "SequencerClock",
       "signature": "public setBpm(newBpm: number): void",
-      "description": "Dynamically adjusts the BPM of the sequencer, ensuring the new value is clamped between 20 and 300 to maintain valid timing.",
+      "description": "Updates the sequencer's tempo by setting the BPM value in the configuration. It ensures the new value is clamped between a minimum of 20 and a maximum of 300.",
       "params": {
-        "newBpm": "The desired new BPM value."
+        "newBpm": "The desired new BPM value"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal config object by updating bpm.",
+      "side_effects": "Mutates the internal config object",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.getBpm",
+      "id": "/audio/sequencer-clock.ts#SequencerClock.getBpm",
       "label": "Method",
       "name": "SequencerClock.getBpm",
       "parent": "SequencerClock",
       "signature": "public getBpm(): number",
-      "description": "Returns the currently configured BPM value.",
+      "description": "Returns the current Beats Per Minute (BPM) setting of the sequencer.",
       "params": {},
-      "returns": "the current BPM number",
+      "returns": "The current BPM value",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.getTick",
+      "id": "/audio/sequencer-clock.ts#SequencerClock.getTick",
       "label": "Method",
       "name": "SequencerClock.getTick",
       "parent": "SequencerClock",
       "signature": "public getTick(): number",
-      "description": "Retrieves the current count of the sequencer tick.",
+      "description": "Retrieves the current count of the sequencer's internal tick.",
       "params": {},
-      "returns": "the current tick count",
+      "returns": "The current tick number",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.getStepDuration",
+      "id": "/audio/sequencer-clock.ts#SequencerClock._getStepDuration",
       "label": "Method",
-      "name": "SequencerClock.getStepDuration",
+      "name": "SequencerClock._getStepDuration",
       "parent": "SequencerClock",
       "signature": "private getStepDuration(): number",
-      "description": "Calculates the duration of a single tick in seconds based on the current BPM and ticks per beat configuration.",
+      "description": "Calculates the duration of a single step (tick) in seconds based on the configured BPM and ticks per beat.",
       "params": {},
-      "returns": "the duration of one tick in seconds",
+      "returns": "The step duration in seconds",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.scheduleAhead",
+      "id": "/audio/sequencer-clock.ts#SequencerClock._scheduleAhead",
       "label": "Method",
-      "name": "SequencerClock.scheduleAhead",
+      "name": "SequencerClock._scheduleAhead",
       "parent": "SequencerClock",
       "signature": "private scheduleAhead(): void",
-      "description": "Calculates and schedules upcoming audio events within the lookahead window. It first checks for and skips any stale ticks if the main thread has lagged, then iteratively calls the callback for all ticks within the lookahead period.",
+      "description": "Calculates and schedules future ticks within the defined lookahead window. It checks for timing drift; if the current time is significantly ahead of the next scheduled tick time, it skips stale ticks to prevent scheduling bursts.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates currentTick and nextTickTime, executes onScheduleCallback.",
+      "side_effects": "Mutates currentTick and nextTickTime",
       "calls": [
-        "SequencerClock.getStepDuration",
+        "SequencerClock._getStepDuration",
         "SequencerClock.advanceTick"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.advanceTick",
+      "id": "/audio/sequencer-clock.ts#SequencerClock._advanceTick",
       "label": "Method",
-      "name": "SequencerClock.advanceTick",
+      "name": "SequencerClock._advanceTick",
       "parent": "SequencerClock",
       "signature": "private advanceTick(): void",
-      "description": "Increments the internal tick counter and advances the next scheduled tick time by the calculated step duration.",
+      "description": "Increments the internal clock state by advancing both the next tick time and the current tick count by one step duration.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates currentTick and nextTickTime.",
-      "calls": [
-        "SequencerClock.getStepDuration"
-      ],
+      "side_effects": "Mutates nextTickTime and currentTick",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/sequencer-clock.ts#SequencerClock.spawnWorker",
+      "id": "/audio/sequencer-clock.ts#SequencerClock._spawnWorker",
       "label": "Method",
-      "name": "SequencerClock.spawnWorker",
+      "name": "SequencerClock._spawnWorker",
       "parent": "SequencerClock",
       "signature": "private spawnWorker(): void",
-      "description": "Creates and initializes a dedicated Web Worker to handle periodic 'tick' messages. It constructs the worker code dynamically using a Blob and sets up the message handler to call scheduleAhead upon receiving a 'tick'.",
+      "description": "Creates and initializes a Web Worker instance to handle periodic timing messages, isolating the timing loop from the main thread. It constructs the worker code dynamically using a Blob.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "creates and starts a new Worker instance, attaches event listeners.",
+      "side_effects": "Creates and initializes a Worker instance; revokes the object URL",
       "calls": [],
       "docstring_drift": ""
     }

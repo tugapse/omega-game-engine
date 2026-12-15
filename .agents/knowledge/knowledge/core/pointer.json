@@ -6,18 +6,13 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the state and event dispatching for all active input pointers (mouse, touch, pen) within the application canvas. It maintains a history of positional samples for each active pointer to facilitate gesture analysis, such as calculating velocity. The class exposes static methods for handling pointer down, move, and up events, relying on a configurable history retention time to prune old data."
+    "semantic_summary": "This component, Pointer, serves as the central state manager for all input interactions (mouse, touch, pen) within the application. It tracks the state of multiple concurrent pointers, maintaining a history of positions to enable gesture detection and velocity calculation. It exposes methods for registering event listeners for down, move, and up events, acting as the primary interface for input stream consumption by other parts of the system."
   },
   "graph_edges": [
     {
       "source": "/core/pointer.ts",
       "target": "/core/pointer.json",
       "relation": "imports"
-    },
-    {
-      "source": "/core/pointer.ts",
-      "target": "/engine.json",
-      "relation": "depends_on"
     }
   ],
   "metadata": {

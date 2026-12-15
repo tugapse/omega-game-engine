@@ -194,6 +194,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   protected initializeShader(): void {
     if (!this.shader) return;
     this.shader.initialize();
+    // Shared meshes bring their own buffers (mesh-buffers.ts).
+    if (this.mesh?.meshData?.sharesBuffers) return;
     this.shader.buffers.position = this._gl.createBuffer();
     this.shader.buffers.uv = this._gl.createBuffer();
     this.shader.buffers.indices = this._gl.createBuffer();
@@ -478,7 +480,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * pass draws the same count.
    */
   public get indexCount(): number {
-    return this.mesh?.meshData?.indices?.length ?? 0;
+    return this.mesh?.meshData?.indexCount ?? 0;
   }
 
   /**
@@ -490,6 +492,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   /**
    * The world bounding sphere of what this renderer draws, written to `out`,
    * for frustum culling. False when unknown (never culled).
+   * @param {Sphere} out - The sphere object to write the world bounds into.
+   * @returns {boolean} True if bounds were calculated, false otherwise.
    */
   public worldBounds(out: Sphere): boolean {
     const local = localBoundingSphere(this.mesh?.meshData);
@@ -501,6 +505,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   /**
    * Changes whenever the drawn shape changes without the transform moving
    * (skinned meshes posing): the shadow pass redraws cached views then.
+   * @returns {number} The deformation version number.
    */
   public get deformationVersion(): number {
     return 0;
@@ -508,6 +513,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
 
   /** Instanced renderers: their instance buffer and how many to draw (null for one copy). */
   public get instancing(): { buffer: WebGLBuffer; count: number } | null {
+    return null;
+  }
+
+  /**
+   * Renderers whose texture is cut out by its alpha (leaf cards): the texture
+   * and the cutoff, so their shadows are cut out too (null otherwise).
+   */
+  public get alphaCut(): { texture: WebGLTexture; cutoff: number } | null {
     return null;
   }
 

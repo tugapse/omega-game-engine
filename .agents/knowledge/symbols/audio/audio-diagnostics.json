@@ -2,12 +2,12 @@
   "source_path": "/audio/audio-diagnostics.ts",
   "symbols": [
     {
-      "id": "/src/audio/audio-diagnostics.ts#AudioEngineDiagnostics",
+      "id": "src/audio/audio-diagnostics.ts#AudioEngineDiagnostics",
       "label": "Class",
       "name": "AudioEngineDiagnostics",
       "parent": "",
       "signature": "export class AudioEngineDiagnostics {",
-      "description": "Service that orchestrates a battery of tests to verify the functionality of the audio engine, cache, voice factory, and sequencer clock. It manages the sequence of diagnostic checks.",
+      "description": "Service that provides a comprehensive suite of tests to verify the functionality and integrity of the entire audio engine stack, including hardware initialization, memory caching, synthesizer routing, sampler pitch-shifting, and sequencer clock precision.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,17 +16,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.constructor",
+      "id": "src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.constructor",
       "label": "Constructor",
       "name": "AudioEngineDiagnostics.constructor",
       "parent": "AudioEngineDiagnostics",
       "signature": "constructor(private engine: AudioEngine, private cache: AudioCache, private clock: SequencerClock, private factory: VoiceFactory)",
-      "description": "Constructs an instance of AudioEngineDiagnostics by injecting necessary dependencies: the audio engine, cache, clock, and voice factory.",
+      "description": "Constructs the diagnostics suite by injecting necessary dependencies: the core audio engine, the audio sample cache, the sequencer clock, and the voice factory.",
       "params": {
-        "engine": "The core audio engine instance",
-        "cache": "The audio buffer cache instance",
-        "clock": "The sequencer clock instance",
-        "factory": "The voice factory instance"
+        "engine": "The core audio engine instance.",
+        "cache": "The audio sample cache manager.",
+        "clock": "The sequencer clock responsible for timing events.",
+        "factory": "The factory responsible for triggering synthesized voices."
       },
       "returns": "",
       "raises": [],
@@ -35,16 +35,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.runDiagnosticSuite",
+      "id": "src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.runDiagnosticSuite",
       "label": "Method",
       "name": "AudioEngineDiagnostics.runDiagnosticSuite",
       "parent": "AudioEngineDiagnostics",
       "signature": "public async runDiagnosticSuite(): Promise<void>",
-      "description": "Executes a complete diagnostic battery by sequentially running core initialization, cache registration, synth voice triggering, sampler voice triggering, and clock accuracy tests. It catches any errors during the process and logs the failure.",
+      "description": "Executes a complete diagnostic battery by sequentially running tests for core initialization, cache registration, synth triggers, sampler triggers, and clock accuracy. It logs the start of the battery and catches any errors during execution.",
       "params": {},
-      "returns": "A Promise that resolves when all tests complete or rejects if an error occurs",
+      "returns": "A promise that resolves when all tests are complete or rejects upon failure.",
       "raises": [],
-      "side_effects": "Logs start and failure messages to the console",
+      "side_effects": "Logs diagnostic start and failure messages to the console.",
       "calls": [
         "AudioEngineDiagnostics.testCoreInitialization",
         "AudioEngineDiagnostics.testProceduralCacheRegistration",
@@ -55,18 +55,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testCoreInitialization",
+      "id": "src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testCoreInitialization",
       "label": "Method",
       "name": "AudioEngineDiagnostics.testCoreInitialization",
       "parent": "AudioEngineDiagnostics",
       "signature": "private async testCoreInitialization(): Promise<void>",
-      "description": "Verifies the core audio graph initialization by calling the engine's initialize method. It retrieves the AudioContext, throws an error if it fails to instantiate, logs the sample rate, and sets the master volume to 0.9.",
+      "description": "Tests the fundamental setup of the audio context and engine state. It initializes the engine, verifies that an AudioContext object is available, and sets the master volume to 0.9.",
       "params": {},
-      "returns": "A Promise that resolves when initialization and volume setting are complete",
+      "returns": "A promise that resolves if initialization is successful.",
       "raises": [
-        "Error when AudioContext fails to instantiate"
+        "Error if the AudioContext fails to instantiate."
       ],
-      "side_effects": "Logs status messages to the console; modifies the engine's master volume",
+      "side_effects": "Logs initialization status to the console; mutates the engine's master volume.",
       "calls": [
         "AudioEngine.initialize",
         "AudioEngine.getContext",
@@ -75,18 +75,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testProceduralCacheRegistration",
+      "id": "src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testProceduralCacheRegistration",
       "label": "Method",
       "name": "AudioEngineDiagnostics.testProceduralCacheRegistration",
       "parent": "AudioEngineDiagnostics",
       "signature": "private testProceduralCacheRegistration(): void",
-      "description": "Tests the memory cache by generating a 0.5-second procedural sine wave buffer. It registers this buffer under the key 'diag_synth_click' and verifies its successful registration and retrieval from the cache.",
+      "description": "Tests the cache's ability to register and retrieve a procedurally generated audio buffer. It generates a 0.5s sine wave, registers it under 'diag_synth_click', and verifies its presence and length in the cache.",
       "params": {},
       "returns": "",
       "raises": [
-        "Error if cache fails to register the procedural buffer"
+        "Error if the cache fails to register the procedural buffer."
       ],
-      "side_effects": "Creates and stores a sine wave buffer in the cache",
+      "side_effects": "Generates and stores a buffer in the AudioCache state.",
       "calls": [
         "AudioEngine.getContext",
         "AudioCache.register",
@@ -96,16 +96,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testSynthVoiceTriggers",
+      "id": "src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testSynthVoiceTriggers",
       "label": "Method",
       "name": "AudioEngineDiagnostics.testSynthVoiceTriggers",
       "parent": "AudioEngineDiagnostics",
       "signature": "private testSynthVoiceTriggers(): void",
-      "description": "Tests the synthesizer voice factory by scheduling two voice triggers. It immediately triggers a 'sine' voice and schedules a 'sawtooth' voice 0.25 seconds in the future, applying specific delay and reverb parameters to the latter.",
+      "description": "Tests the scheduling and routing of both synthesized (dry) and processed (wet) voice triggers. It schedules one instant dry note and one delayed wet note using the factory.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Schedules audio events via the voice factory",
+      "side_effects": "Schedules voice events in the audio engine timeline.",
       "calls": [
         "AudioEngine.getContext",
         "VoiceFactory.triggerSynthVoice"
@@ -113,16 +113,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testSamplerVoiceTriggers",
+      "id": "src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testSamplerVoiceTriggers",
       "label": "Method",
       "name": "AudioEngineDiagnostics.testSamplerVoiceTriggers",
       "parent": "AudioEngineDiagnostics",
       "signature": "private testSamplerVoiceTriggers(): void",
-      "description": "Tests the sampler voice factory by triggering the cached 'diag_synth_click' sample twice. The first trigger uses the native pitch, and the second triggers the sample pitched up by one octave.",
+      "description": "Tests the sampler's ability to correctly apply pitch-shifting parameters during playback. It triggers two instances of the 'diag_synth_click' sample, one at native pitch and one pitched up one octave.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Schedules audio events via the voice factory",
+      "side_effects": "Schedules voice events in the audio engine timeline.",
       "calls": [
         "AudioEngine.getContext",
         "VoiceFactory.triggerSamplerVoice"
@@ -130,16 +130,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testSequencerClockAccuracy",
+      "id": "src/audio/audio-diagnostics.ts#AudioEngineDiagnostics.testSequencerClockAccuracy",
       "label": "Method",
       "name": "AudioEngineDiagnostics.testSequencerClockAccuracy",
       "parent": "AudioEngineDiagnostics",
       "signature": "private testSequencerClockAccuracy(): Promise<void>",
-      "description": "Tests the accuracy of the background Web Worker clock by starting it and allowing it to tick four times. On each tick, it triggers a triangle wave via the voice factory, and resolves the promise only after the clock is stopped.",
+      "description": "Tests the precision and timing accuracy of the background sequencer clock. It starts the clock, which triggers a synthetic voice on each tick, and resolves the promise once the clock reaches 4 ticks.",
       "params": {},
-      "returns": "A Promise that resolves after four clock ticks",
+      "returns": "A promise that resolves when the clock sequence completes successfully.",
       "raises": [],
-      "side_effects": "Starts and stops the sequencer clock; triggers audio events",
+      "side_effects": "Starts and stops the SequencerClock; triggers synthetic voices during ticks.",
       "calls": [
         "SequencerClock.start",
         "VoiceFactory.triggerSynthVoice",

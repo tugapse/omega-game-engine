@@ -13,13 +13,20 @@ import { parseFbx } from '../../parsers/fbx/fbx-parser';
 import { isCollada, parseCollada } from '../../parsers/collada/collada-parser';
 import { isFbx } from '../../parsers/fbx/fbx-reader';
 import type { LoadedImage } from './resource-loader';
+// Loaded when a prop is first asked for: the props module pulls in materials and GL enums.
+import type { PropSet } from '../../props/prop-set';
 
+/**
+ * @interface ResourceManagerStats
+ * @description Statistics structure detailing the usage counts for various resource types.
+ */
 export interface ResourceManagerStats {
   textures: ResourceCacheStats;
   cubemaps: ResourceCacheStats;
   meshes: ResourceCacheStats;
   shaders: ResourceCacheStats;
   models: ResourceCacheStats;
+  props: ResourceCacheStats;
 }
 
 /**
@@ -29,6 +36,7 @@ export interface ResourceManagerStats {
  * GL objects belong to the context that created them, so each context has
  * its own manager (see `Resources.for`). Everything is loaded
  * through one replaceable ResourceLoader.
+ * @class ResourceManager
  */
 export class ResourceManager {
   readonly textures: ResourceCache<Texture>;
@@ -37,6 +45,8 @@ export class ResourceManager {
   readonly shaders: ResourceCache<string>;
   /** Imported model files (FBX), parsed once and shared by every copy placed. */
   readonly models: ResourceCache<ModelData>;
+  /** Baked props (.prop.bin from the editor): meshes, atlas and numbers, shared by every terrain entry using one. */
+  readonly props: ResourceCache<PropSet>;
 
   private readonly objParser = new ObjParser();
   /** Textures cameras render into, by URI. They live until `dispose()`. */
@@ -46,6 +56,11 @@ export class ResourceManager {
   /** Loads the magenta "missing" image whatever the URI. */
   private readonly missingLoader = new DefaultResourceLoader(async () => builtinTextureUrl(BuiltinTextures.missing)!);
 
+  /**
+   * Creates an instance of ResourceManager.
+   * @param {WebGL2RenderingContext | null} gl - The WebGL 2 rendering context for this manager.
+   * @param {ResourceLoader} loader - The primary resource loader implementation.
+   */
   constructor(
     readonly gl: WebGL2RenderingContext | null,
     private loader: ResourceLoader,
@@ -90,13 +105,26 @@ export class ResourceManager {
         throw new Error(`${uri} is not a model format the engine reads (FBX 7.x, COLLADA).`);
       },
     });
+    this.props = new ResourceCache<PropSet>({
+      load: async (uri) => {
+        const { loadPropSet } = await import('../../props/prop-set');
+        return loadPropSet(this.requireGl(uri), await this.loadBinary(uri), uri);
+      },
+      dispose: (set) => {
+        if (this.gl) void import('../../props/prop-set').then(({ disposePropSet }) => disposePropSet(this.gl!, set));
+      },
+    });
     this.shaders = new ResourceCache<string>({
       // The engine's own shaders are embedded; anything else is loaded.
       load: async (uri) => EMBEDDED_SHADERS[uri] ?? this.loader.loadText(uri),
     });
   }
 
-  /** The cache key of a cubemap: its six face URIs. */
+  /**
+   * The cache key of a cubemap: its six face URIs.
+   * @param {ICubemapSides} sides - An object containing the URIs for the six cubemap faces.
+   * @returns {string} A string key composed of the six face URIs joined by '|'.
+   */
   static cubemapKey(sides: ICubemapSides): string {
     const { right, left, up, bottom, front, back } = sides;
     return [right, left, up, bottom, front, back].join('|');
@@ -106,11 +134,18 @@ export class ResourceManager {
    * Shortcuts that load (or reuse) a resource without holding it: it stays
    * shared and cached until `trim()`/`dispose()`. Hold a handle from the
    * caches (`textures.acquire`) when you own a resource.
+   * @param {string} uri - The URI of the texture to retrieve.
+   * @returns {Promise<Texture>} A promise that resolves to the shared Texture instance.
    */
   async getTexture(uri: string): Promise<Texture> {
     return ResourceManager.peekValue(await this.textures.acquire(uri));
   }
 
+  /**
+   * Retrieves a shared Cubemap resource.
+   * @param {ICubemapSides} sides - The sides defining the cubemap faces.
+   * @returns {Promise<CubemapTexture>} A promise that resolves to the shared CubemapTexture instance.
+   */
   async getCubemap(sides: ICubemapSides): Promise<CubemapTexture> {
     return ResourceManager.peekValue(await this.cubemaps.acquire(ResourceManager.cubemapKey(sides)));
   }
@@ -119,6 +154,8 @@ export class ResourceManager {
    * The render texture called `name` (or with that `rendertexture://` URI),
    * created empty the first time. Cameras render into it; materials load it
    * like any texture.
+   * @param {string} name - The logical name of the render texture.
+   * @returns {RenderTexture} The existing or newly created RenderTexture instance.
    */
   getRenderTexture(name: string): RenderTexture {
     const uri = renderTextureUri(name);
@@ -130,22 +167,47 @@ export class ResourceManager {
     return texture;
   }
 
-  /** A cubemap with the built-in white texture on all six faces. */
+  /**
+   * A cubemap with the built-in white texture on all six faces.
+   * @returns {Promise<CubemapTexture>} A promise that resolves to the white cubemap.
+   */
   getWhiteCubemap(): Promise<CubemapTexture> {
     const w = BuiltinTextures.white;
     return this.getCubemap({ right: w, left: w, up: w, bottom: w, front: w, back: w });
   }
 
+  /**
+   * Retrieves a shared MeshData resource.
+   * @param {string} uri - The URI of the mesh data to retrieve.
+   * @returns {Promise<MeshData>} A promise that resolves to the shared MeshData instance.
+   */
   async getMesh(uri: string): Promise<MeshData> {
     return ResourceManager.peekValue(await this.meshes.acquire(uri));
   }
 
-  /** The model file at `uri` (without a `#part` fragment), loaded and parsed once. */
+  /**
+   * The model file at `uri` (without a `#part` fragment), loaded and parsed once.
+   * @param {string} uri - The URI of the model file.
+   * @returns {Promise<ModelData>} A promise that resolves to the shared ModelData instance.
+   */
   async getModel(uri: string): Promise<ModelData> {
     return ResourceManager.peekValue(await this.models.acquire(uri.split('#')[0]));
   }
 
-  /** Loads a binary file through the loader (or `fetch` when the loader has no `loadBinary`). */
+  /**
+   * Loads (or reuses) a baked prop.
+   * @param {string} uri - The URI of the .prop.bin file (e.g. `asset://<id>`).
+   * @returns {Promise<PropSet>} A promise that resolves to the shared prop.
+   */
+  async getProp(uri: string): Promise<PropSet> {
+    return ResourceManager.peekValue(await this.props.acquire(uri));
+  }
+
+  /**
+   * Loads a binary file through the loader (or `fetch` when the loader has no `loadBinary`).
+   * @param {string} uri - The URI of the binary file.
+   * @returns {Promise<ArrayBuffer>} A promise that resolves to the file content as an ArrayBuffer.
+   */
   async loadBinary(uri: string): Promise<ArrayBuffer> {
     if (this.loader.loadBinary) return this.loader.loadBinary(uri);
     const response = await fetch(uri);
@@ -153,7 +215,11 @@ export class ResourceManager {
     return response.arrayBuffer();
   }
 
-  /** Serves `<model>#image/N` textures from the images embedded in a model file. */
+  /**
+   * Serves `<model>#image/N` textures from the images embedded in a model file.
+   * @private
+   * @type {ResourceLoader}
+   */
   private readonly modelImageLoader: ResourceLoader = {
     loadText: (uri) => this.loader.loadText(uri),
     loadImage: async (uri): Promise<LoadedImage> => {
@@ -169,24 +235,47 @@ export class ResourceManager {
     },
   };
 
+  /**
+   * Retrieves a shared shader source string.
+   * @param {string} uri - The URI of the shader source.
+   * @returns {Promise<string>} A promise that resolves to the shader source code.
+   */
   async getShader(uri: string): Promise<string> {
     return ResourceManager.peekValue(await this.shaders.acquire(uri));
   }
 
+  /**
+   * Retrieves the value from a resource handle and releases the handle.
+   * @template V
+   * @param {{ value: V; release(): void }} handle - The resource handle acquired from a cache.
+   * @returns {V} The stored resource value.
+   * @private
+   */
   private static peekValue<V>(handle: { value: V; release(): void }): V {
     handle.release();
     return handle.value;
   }
 
-  /** Replaces the loader for resources loaded from now on. */
+  /**
+   * Replaces the loader for resources loaded from now on.
+   * @param {ResourceLoader} loader - The new resource loader implementation.
+   */
   setLoader(loader: ResourceLoader): void {
     this.loader = loader;
   }
 
+  /**
+   * Gets the currently active resource loader.
+   * @returns {ResourceLoader} The current resource loader.
+   */
   getLoader(): ResourceLoader {
     return this.loader;
   }
 
+  /**
+   * Retrieves the current statistics for all managed resources.
+   * @returns {ResourceManagerStats} An object containing the usage statistics for all resource types.
+   */
   stats(): ResourceManagerStats {
     return {
       textures: this.textures.stats(),
@@ -194,25 +283,38 @@ export class ResourceManager {
       meshes: this.meshes.stats(),
       shaders: this.shaders.stats(),
       models: this.models.stats(),
+      props: this.props.stats(),
     };
   }
 
-  /** Disposes every resource nobody holds. Returns how many were freed. */
+  /**
+   * Disposes every resource nobody holds. Returns how many were freed.
+   * @returns {number} The total count of resources that were successfully freed.
+   */
   trim(): number {
-    return this.textures.trim() + this.cubemaps.trim() + this.meshes.trim() + this.shaders.trim() + this.models.trim();
+    return this.textures.trim() + this.cubemaps.trim() + this.meshes.trim() + this.shaders.trim() + this.models.trim() + this.props.trim();
   }
 
-  /** Disposes everything (e.g. when the context goes away). */
+  /**
+   * Disposes everything (e.g. when the context goes away). Clears all caches and render textures.
+   */
   dispose(): void {
     this.textures.clear();
     this.cubemaps.clear();
     this.meshes.clear();
     this.shaders.clear();
     this.models.clear();
+    this.props.clear();
     for (const texture of this.renderTextures.values()) texture.destroy();
     this.renderTextures.clear();
   }
 
+  /**
+   * Ensures a WebGL context is available before attempting to load a resource requiring GL objects.
+   * @param {string} what - A descriptive string of the resource being loaded.
+   * @returns {WebGL2RenderingContext} The known WebGL context.
+   * @throws {Error} If no WebGL context has been provided to the manager.
+   */
   private requireGl(what: string): WebGL2RenderingContext {
     if (!this.gl) {
       throw new Error(`Cannot load ${what}: no WebGL context is known yet.`);

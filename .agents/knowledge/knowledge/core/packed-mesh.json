@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "packed-mesh",
+    "source_path": "/core/packed-mesh.ts",
+    "doc_path": "/core/packed-mesh.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines PackedMeshData, a specialized structure for storing mesh data using interleaved Float32Arrays, optimized for direct GPU buffer upload across multiple renderers. It implements logic to calculate a bounding sphere for the mesh from its interleaved vertex data. The component relies on external definitions for MeshData and Sphere, focusing purely on data packing and geometric bounding."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/packed-mesh.ts",
+      "target": "/core/mesh.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/packed-mesh.ts",
+      "target": "/core/render/culling.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

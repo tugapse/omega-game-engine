@@ -4,7 +4,7 @@
 //
 // Vertex (i, j) of the grid is number j·(N+1) + i. The skirt follows: side 0
 // (j = 0), side 1 (i = N), side 2 (j = N), side 3 (i = 0), N+1 vertices each,
-// k along the side, so skirt vertex k of side s is (N+1)² + s·(N+1) + k.
+// k along the side, so skirt vertex k of side s is (N+1)2 + s·(N+1) + k.
 // Chunks drawn at different levels of detail leave cracks along their shared
 // border; the skirts hang down into them and hide them.
 import { TerrainChunkData, TerrainGrid } from './terrain-data';
@@ -12,12 +12,22 @@ import { TerrainChunkData, TerrainGrid } from './terrain-data';
 /** Levels of detail: level L draws every 2^L-th vertex. */
 export const TERRAIN_LODS = 4;
 
-/** Vertices of a chunk mesh: the grid and the skirt. */
+/**
+ * Vertices of a chunk mesh: the grid and the skirt.
+ * @param n The resolution of the terrain chunk (N).
+ * @returns The total number of vertices in the chunk mesh.
+ */
 export function chunkVertexCount(n: number): number {
   return (n + 1) * (n + 1) + 4 * (n + 1);
 }
 
-/** The grid vertex under skirt vertex k of side s. */
+/**
+ * The grid vertex under skirt vertex k of side s.
+ * @param n The resolution of the terrain chunk (N).
+ * @param side The side of the skirt (0=bottom, 1=right, 2=top, 3=left).
+ * @param k The index along the side.
+ * @returns A tuple [i, j] representing the grid coordinates.
+ */
 export function skirtSource(n: number, side: number, k: number): [number, number] {
   switch (side) {
     case 0: return [k, 0];
@@ -32,11 +42,16 @@ export function skirtSource(n: number, side: number, k: number): [number, number
  * diagonal as heightAt), then the skirt walls, both ways round so they show
  * from either side whatever the culling.
  *
- * With `holes` (a chunk's mask, N² cells), a cell of the level is left out
+ * With `holes` (a chunk's mask, N2 cells), a cell of the level is left out
  * when every cell of level 0 under it is open (1; edges, 2, are drawn): up close the holes are
  * exact, and far away a small hole closes rather than grows (a hole drawn
  * bigger than it is would show the void beside a cave). The skirt is left out
  * along a cell that is left out.
+ *
+ * @param n The resolution of the terrain chunk.
+ * @param lod The level of detail to use.
+ * @param holes Optional mask indicating which cells are holes.
+ * @returns A Uint32Array containing the indices for the mesh triangles.
  */
 export function chunkIndices(n: number, lod: number, holes: Uint8Array | null = null): Uint32Array {
   const st = Math.min(1 << lod, n);
@@ -94,6 +109,9 @@ export function chunkIndices(n: number, lod: number, holes: Uint8Array | null = 
  * space (its corner at the origin), without its holes, edges included (the
  * edges' ground is in the caves' meshes, which collide too): what a chunk with
  * holes collides with, since a heightfield collider cannot have any.
+ *
+ * @param c The terrain chunk data containing heights and hole information.
+ * @returns An object containing the vertices (flat array) and indices (flat array) for the collision mesh.
  */
 export function chunkCollisionMesh(c: TerrainChunkData): { vertices: number[]; indices: number[] } {
   const n = c.resolution, w = n + 1, s = c.spacing;
@@ -121,6 +139,13 @@ export function chunkCollisionMesh(c: TerrainChunkData): { vertices: number[]; i
  * Writes a chunk's vertices: positions in the chunk's own space (its corner
  * at the origin), smooth normals read across the borders, and UVs 0 to 1 over
  * the chunk (for its splat). The skirt hangs `skirtDepth` m below the border.
+ *
+ * @param grid The global terrain grid structure used for normal lookups.
+ * @param c The terrain chunk data.
+ * @param skirtDepth The depth the skirt should hang below the border.
+ * @param positions A Float32Array to store vertex positions (x, y, z).
+ * @param normals A Float32Array to store vertex normals (nx, ny, nz).
+ * @param uvs A Float32Array to store texture coordinates (u, v).
  */
 export function fillChunkVertices(
   grid: TerrainGrid, c: TerrainChunkData, skirtDepth: number,
@@ -159,6 +184,10 @@ export function fillChunkVertices(
 /**
  * The level of detail for a chunk `distance` m away (from the camera to the
  * nearest point of its box): level L up to distances[L], the last beyond.
+ *
+ * @param distance The distance from the camera to the chunk.
+ * @param distances An array defining the distance thresholds for each LOD level.
+ * @returns The appropriate LOD level (0 to TERRAIN_LODS - 1).
  */
 export function chooseLod(distance: number, distances: number[]): number {
   for (let l = 0; l < distances.length; l++) if (distance < distances[l]) return l;

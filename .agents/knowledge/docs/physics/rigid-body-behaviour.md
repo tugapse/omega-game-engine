@@ -1,50 +1,48 @@
 # RigidBodyBehaviour (`src/physics/rigid-body-behaviour.ts`)
 
-This file implements the `RigidBodyBehaviour`, which integrates an entity into a physics simulation world, allowing it to behave as a dynamic, kinematic, or fixed physical object.
+This file manages an entity's behavior as a rigid body within a physics simulation, handling initialization, state synchronization, and interaction with the physics world.
 
 ## Look here to
-- How do I change the default physics behavior (Dynamic, Kinematic, Fixed) for an entity?
-- Where do I set the mass or damping properties for a rigid body?
-- How do I apply an external force or impulse to the body during simulation?
-- What is the correct way to move the body instantly without interpolation using `teleport`?
-- How do I ensure the body is correctly registered with the `PhysicsWorld` upon initialization?
+- How do I change the default `RigidBodyType` (Dynamic, Kinematic, Fixed) for this body?
+- Where do I modify the damping or mass properties of the rigid body?
+- How can I force the body to become active in the simulation using `wakeUp()`?
+- What is the correct flow for setting the body's position and rotation instantly using `teleport()`?
+- How do I ensure the body is properly removed from the physics world when the entity is destroyed?
 
 ## Not here
-- The definition of the physics world itself: managed by `PhysicsWorld` ([./physics-world.md]).
-- The base behavior structure: defined in `EntityBehaviour` ([./behaviours/entity-behaviour.md]).
-- The structure for saving/loading state: defined in `JsonSerializedData` ([./interfaces/json-serialized-data.md]).
+- The base behavior implementation: defined in [behaviours/entity-behaviour.md](/behaviours/entity-behaviour.md).
+- The structure for saving/loading state: defined in [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.md).
+- The definition of the physics world itself: referenced via `PhysicsWorld` in [src/physics/physics-world.ts](/src/physics/physics-world.ts).
 
 ## How it works
-### Initialization and World Joining
-1. `initialize()` is called: The `world` property is set to `PhysicsWorld.main` if null.
-2. A check warns if no `PhysicsWorld` exists when the scene is running.
-3. `this.world?._addBody(this)` registers the entity's body with the physics world.
-4. `super.initialize()` completes the base entity setup.
+### Initialization Flow
+1. `initialize()` is called: The instance attempts to set `this.world` to `PhysicsWorld.main` if it is null.
+2. If a world is available, `this.world?._addBody(this)` registers the body with the physics world.
+3. `super.initialize()` is called to complete the base entity initialization.
 
-### Simulation Interaction (State Retrieval/Modification)
-1. To get the backend physics handle, `backend()` checks if `this.world` is set and calls `this.world.flush()` if the handle (`_handle`) is invalid.
-2. Velocity and force modifications (`setLinearVelocity`, `addForce`, etc.) call the corresponding methods on the returned backend world using `this._handle`.
-3. `teleport()` updates the entity's transform and then calls `world.setBodyPose(this._handle, position, rotation)` on the backend, followed by `_resetPose()` to update internal tracking variables.
+### Destruction Flow
+1. `destroy()` is called: The instance calls `this.world?._removeBody(this)` to deregister the body from the physics world.
 
-### Serialization
-1. `toJsonObject()` merges the base serialization with data from `serializeAutomatically()`.
-2. `fromJson()` calls `super.fromJson()` followed by `deserializeAutomatically(jsonObject)` to restore state.
+### State Retrieval/Modification Flow
+1. To get velocity: Call `getLinearVelocity()` or `getAngularVelocity()`, which delegates to `this.backend()?.get...()` on the physics backend, falling back to zero vectors if the backend is unavailable.
+2. To apply forces: Call `addForce(force)` to accumulate a force for the current step, followed by `resetForces()` to clear accumulated forces.
+3. To move instantly: Call `teleport(position, rotation)`, which updates the entity's transform and then calls `world.setBodyPose()` on the backend, followed by `_resetPose()` to update internal caches.
 
 ## Changing it
-### Changing Body Type and Mass
-1. Modify `bodyType` (e.g., from `RigidBodyType.Dynamic` to `RigidBodyType.Kinematic`).
-2. Adjust `mass` or `linearDamping` before the body is created/initialized.
-3. Note: Later changes to these properties require creating a new body.
+### Changing Body Type and Physical Properties
+1. Modify `bodyType` (e.g., from `RigidBodyType.Dynamic` to `RigidBodyType.Kinematic`) directly on the instance.
+2. Adjust properties like `mass`, `linearDamping`, or `ccd` before the body is initialized via `initialize()`.
+3. Note that changing these properties after initialization requires creating a new body.
 
-### Modifying Damping or CCD
-1. Change `angularDamping` or `ccd` properties directly on the instance.
-2. These changes are reflected in the simulation when the body is active.
+### Modifying Velocity or Forces
+1. To set velocity: Call `setLinearVelocity(velocity)` or `setAngularVelocity(velocity)`, which calls the corresponding method on the backend.
+2. To apply impulse: Call `applyImpulse(impulse, point)` or `applyTorqueImpulse(impulse)` to apply instantaneous changes.
 
 ## Contracts & pitfalls
-- Changes to `bodyType` or `mass` must occur before the body is created/joined to the `PhysicsWorld`.
-- `teleport()` requires the `world` to be established; if `world` is null, it defaults to `PhysicsWorld.main` upon `initialize()`.
-- The `backend()` method ensures the physics world is flushed (`this.world.flush()`) if the body handle (`_handle`) is invalid before attempting to access backend methods.
-- `_serializationIgnoreKeys` explicitly prevents `world`, `_handle`, and internal state vectors from being serialized/deserialized automatically.
+- Changes to physical properties (`mass`, `bodyType`, etc.) must occur *before* `initialize()` is called, as later changes require creating a new body.
+- `teleport()` preserves current velocities; if you need a different velocity upon teleport, you must set it manually via `setLinearVelocity()`/`setAngularVelocity()` afterward.
+- The `backend()` method flushes pending body additions (`this.world.flush()`) if `_handle` is invalid, which is a critical synchronization point.
+- The `_resetPose` method updates both the internal cached pose and sets the entity's transform, ensuring consistency between the simulation and the entity state.
 
 ## Configuration
 No configuration.

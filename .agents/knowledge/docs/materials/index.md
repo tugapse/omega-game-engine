@@ -1,29 +1,30 @@
 # Material Index (`src/materials/index.ts`)
 
-This file serves as the public entry point for exporting all defined material types within the materials module.
+This file serves as a central export hub, aggregating and making specific material definitions available across the application.
 
 ## Look here to
-- How do I access the `color-material` or `lit-material` from the main application?
-- Where are all the material definitions consolidated for use across the project?
-- Which specific material types are available for export from the `materials` package?
+- access the `ColorMaterial` definition from the main application code
+- import `LitMaterial` for standard shaded surfaces
+- find the entry point for `SkyboxMaterial` definitions
+- ensure all material types are correctly exposed from the materials module
 
 ## Not here
-- The internal implementation details of `color-material` or `lit-material` ([materials/color-material.md](/src/materials/color-material.md)).
-- How a specific material is initialized or used in a rendering pipeline.
+- The detailed implementation logic for `ColorMaterial` ([./color-material.md](/src/materials/color-material.md))
+- How the rendering engine consumes these materials ([engine.md](/engine.md))
+- The top-level application entry point ([index.md](/index.md))
 
 ## How it works
-### Exporting Materials
-1. The module imports all definitions from `./color-material`, `./lit-material`, `./unlit-material`, `./cubemap-material`, and `./skybox-material`.
-2. It then re-exports all members from these source files, making them available under the `materials` namespace.
+Definitions only: no runtime flow. This file exports all public symbols from `./color-material`, `./lit-material`, `./unlit-material`, `./cubemap-material`, and `./skybox-material`.
 
 ## Changing it
 ### Adding a new material type
-1. Create the new material file (e.g., `new-material.ts`) in the `src/materials/` directory.
+1. Create the new material definition file (e.g., `new-material.ts`).
 2. Add `export * from './new-material'` to `src/materials/index.ts`.
+3. Update any necessary consumers to use the new exported symbol.
 
 ## Contracts & pitfalls
-- This file acts purely as an aggregation point; it imposes no runtime logic or state management.
-- Changes here directly affect the public API surface of the `materials` module.
+- This file relies on the existence and correct export structure of all referenced material files.
+- Changes to the exported symbols in any sub-module will immediately affect all consumers of this index.
 
 ## Configuration
 No configuration.

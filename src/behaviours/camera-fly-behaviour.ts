@@ -150,6 +150,10 @@ export class CameraFlyBehaviour extends EntityBehaviour {
     this._className = "CameraFlyBehaviour";
   }
 
+  /**
+   * Initializes the behaviour by calculating initial yaw and pitch from the entity's forward vector.
+   * @returns {boolean} True if initialization was successful, false otherwise.
+   */
   override initialize(): boolean {
     // From the view direction, not the Euler angles: the same rotation has
     // several Euler forms (yaw 180 can read as x 180, z 180).
@@ -361,6 +365,10 @@ export class CameraFlyBehaviour extends EntityBehaviour {
   }
   
 
+  /**
+   * Creates a deep clone of this behaviour instance, populating it with current state data.
+   * @returns {EntityBehaviour | null} A clone of the behaviour, or null if cloning fails.
+   */
   override clone(): EntityBehaviour | null {
     const clone = new CameraFlyBehaviour();
     clone.fromJson(this.toJsonObject());

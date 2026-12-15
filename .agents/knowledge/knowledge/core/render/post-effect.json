@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the abstract base class PostEffect for managing full-screen rendering effects within a post-processing pipeline. It enforces a rendering contract where subclasses must define a fragment shader URI and implement uniform setting logic. The concrete RetroEffect class implements a specific CRT visual effect by overriding uniform setters to inject time and distortion parameters into the rendering program."
+    "semantic_summary": "This component defines the abstract base class PostEffect for implementing full-screen rendering effects in a post-processing pipeline. It manages the lifecycle of a rendering program, handling initialization, execution via the render method, and resource cleanup via dispose. The concrete RetroEffect class extends this base, providing specific parameters like distortion and aberration for a CRT visual style."
   },
   "graph_edges": [
     {
@@ -16,17 +16,17 @@
     },
     {
       "source": "/core/render/post-effect.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/post-effect.ts",
       "target": "/core/render/fullscreen-program.ts",
       "relation": "imports"
     },
     {
       "source": "/core/render/post-effect.ts",
-      "target": "/core/render/render-pass.interface.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/render/post-effect.ts",
-      "target": "/shaders/shader-sources.ts",
+      "target": "/core/render/render-pass.interface.json",
       "relation": "imports"
     }
   ],

@@ -1,65 +1,65 @@
 # Model Instantiator (`src/model/model-instantiator.ts`)
 
-This file is responsible for taking raw model data from a URI and constructing a complete, usable scene graph structure composed of `SceneEntity` objects, complete with associated rendering and physics behaviours.
+This file is responsible for taking raw model data from a URI and constructing a complete, runnable hierarchy of `SceneEntity` objects within a scene, including rendering and physics components.
 
 ## Look here to
-- How to pass a custom function to resolve external texture paths during model loading?
-- Where is the logic to determine if a model requires an `Animator` component?
-- How to specify a custom collider type ('box' or 'convexHull') for the root entity?
-- What is the process for creating materials when the model data does not specify them?
-- How are the entity transforms (position, rotation, scale) applied from the model nodes?
+- How do I instantiate a model into an existing scene using `InstantiateModelOptions`?
+- Where is the logic for calculating the bounding box or convex hull collider for a model?
+- How can I customize texture loading for a model by providing a custom `resolveImage` function?
+- What is the process for attaching an `Animator` if the model contains animation clips?
+- How are the world matrices calculated for every node in the model hierarchy?
 
 ## Not here
 - The definition of the model structure itself: found in [core/model/model-data.md](/core/model/model-data.md).
-- The implementation details of rendering or physics: found in [behaviours/renderer/mesh-renderer-behaviour.md](/behaviours/renderer/mesh-renderer-behaviour.md) and [physics/collider-behaviour.md](/physics/collider-behaviour.md).
-- The definition of the scene graph structure: found in [entities/scene.ts](/entities/scene.md).
+- The implementation details of the rendering components: [behaviours/renderer/mesh-renderer-behaviour.ts](/behaviours/renderer/mesh-renderer-behaviour.md) and [behaviours/renderer/skinned-mesh-renderer-behaviour.ts](/behaviours/renderer/skinned-mesh-renderer-behaviour.md).
+- The definition of the scene structure: [entities/scene.ts](/entities/scene.md).
 
 ## How it works
-### Instantiating the Model Graph
-1. `instantiateModel` calls `Resources.for(gl).getModel(modelUri)` to load the raw `ModelData`.
-2. A root `SceneEntity` is created using `SceneEntity.instanciate` with the provided name or default "Model".
-3. The root entity's scale is set based on `model.unitScale` multiplied by `options.scale`.
-4. All `model.nodes` are iterated over, and a corresponding `SceneEntity` is created for each node, setting its local transform based on `node.translation`, `node.rotation`, and `node.scale`.
-5. Node parents are established by iterating through `model.nodes` and calling `setParent` on the entity transforms.
-6. Materials are processed by calling `createMaterial` for all materials listed in `model.materials`, collecting them into a promise array.
-7. The nodes are iterated again:
-    a. If `node.mesh` is missing, the node is skipped.
-    b. A renderer is chosen: `SkinnedMeshRendererBehaviour` if `node.skin` exists, otherwise `MeshRendererBehaviour`.
-    c. For skinned meshes, bone IDs are mapped using `nodes[j].uuid` from the skin joints.
-    d. The renderer is configured with the appropriate mesh data/URI and a `LitShader` using the resolved material.
-    e. The renderer is added to the node entity using `nodes[i].addBehaviour(renderer)`.
-8. If `model.clips` exist, an `Animator` is created and added to the root entity.
-9. If `options.collider` is specified and not 'none', `fitCollider` is called to generate and add the appropriate `ColliderBehaviour` to the root.
-10. Finally, the root and all nodes are added to `options.scene` if provided, and the `InstantiatedModel` structure is returned.
+### Instantiating a Model
+1. `instantiateModel` is called with a `WebGL2RenderingContext`, `modelUri`, and optional `options`.
+2. `Resources.for(gl).getModel(modelUri)` fetches the `ModelData`.
+3. A root `SceneEntity` is created using `SceneEntity.instanciate` with the provided name or default "Model".
+4. The root entity's local scale is set based on `model.unitScale` multiplied by `options.scale` (default 1).
+5. All nodes in `model.nodes` are iterated over, creating a `SceneEntity` for each using `SceneEntity.instanciate`, setting its local transform (position, rotation, scale).
+6. Node parents are established by iterating through `model.nodes` and setting the parent transform based on `node.parent`.
+7. Materials are created by mapping over `model.materials` and calling `createMaterial` for each, collecting results via `Promise.all`.
+8. Meshes are processed: for each node, if `node.mesh` exists, a renderer is created. If `node.skin` exists, a `SkinnedMeshRendererBehaviour` is used; otherwise, a `MeshRendererBehaviour` is used.
+9. The appropriate material is assigned, and the renderer is added to the node.
+10. If `model.clips` exist, an `Animator` is created, its `clipUris` are populated using `modelPartUri`, and it is added to the root.
+11. If `options.collider` is set and not 'none', `fitCollider` is called to generate a `ColliderBehaviour` and add it to the root.
+12. The resulting `root` and all `nodes` are collected into `entities`. If `options.scene` is provided, all entities are added to it.
+13. The final `InstantiatedModel` structure is returned.
 
-### Creating a Material
-1. `createMaterial` initializes a `LitMaterial`.
-2. The base color is set from `source?.color` or defaults to white.
-3. Texture loading is handled by an inner async function `image`:
-    a. If the texture index is provided, it attempts to retrieve it from `model.images`.
-    b. If data is present, it uses `resources.getTexture`.
-    c. If not, it attempts to use `options.resolveImage` with `img.path`.
-    d. If `resolveImage` fails or is not provided, the path is logged as missing, and `undefined` is returned.
-4. Textures for `mainTex`, `normalTex`, `specularTex`, and `emissiveTex` are loaded sequentially using the `image` function.
-5. The material's roughness is hardcoded to 0.6.
+### Calculating Node Matrices
+1. `nodeMatrices` is called, which uses a recursive helper function `matrixOf(i)`.
+2. `matrixOf(i)` checks a cache (`out[i]`). If present, it returns the cached matrix.
+3. It calculates the node's local transformation matrix using `mat4.fromRotationTranslationScale` from its node data.
+4. It determines the world matrix by multiplying the local matrix with the parent's world matrix (recursively calling `matrixOf(node.parent)`), or using the local matrix if it has no parent.
+5. The resulting world matrix is stored in the cache and returned.
+
+### Extracting Model Points
+1. `modelPoints` first calls `nodeMatrices(model)` to get the world matrices for all nodes.
+2. It iterates through `model.nodes`. If a node has a mesh, it retrieves the vertices.
+3. For each vertex, it transforms the vertex from local space to world space using the corresponding node's matrix from the `matrices` array, applying the sampling `step`.
+4. The transformed points are collected into the result array.
 
 ## Changing it
 ### Changing Collider Calculation Method
-1. Modify the `fitCollider` function to change the logic for calculating the bounding volume.
-2. If changing the 'convexHull' sampling rate, update the `MAX_HULL_POINTS` constant.
-3. Ensure that any external system relying on the collider's output (e.g., physics engine integration) is updated to handle the new collider type or data structure if the return type changes.
+1. Modify the logic within `fitCollider` to change how `points` are generated (e.g., sampling differently or using a different geometric primitive).
+2. If changing the sampling logic, ensure the `step` calculation in `fitCollider` remains robust, potentially adjusting `MAX_HULL_POINTS`.
+3. If changing the output structure, update the `ColliderBehaviour` initialization within `fitCollider`.
 
-### Modifying Texture Resolution Logic
-1. Adjust the logic within the `image` async function inside `createMaterial` to change how `resolveImage` is invoked or how missing paths are recorded.
-2. If the fallback texture (`BuiltinTextures.white`) needs to change, update the call in `createMaterial`.
-3. If the logging behavior for missing textures needs to change, modify the `console.warn` call.
+### Modifying Material Texture Resolution
+1. Update the `InstantiateModelOptions` interface to accept a new texture resolution strategy if the current `resolveImage` signature is insufficient.
+2. Modify the `createMaterial` function to incorporate the new resolution logic when processing `source?.albedo`, `source?.normal`, etc.
+3. Ensure that the `missing` array accumulation logic in `createMaterial` correctly handles the new resolution path.
 
 ## Contracts & pitfalls
-- The `instantiateModel` function assumes that `model.nodes` array order corresponds directly to the indices used for `nodes` array access when setting parents and accessing materials/renderers.
-- `modelPoints` relies on `nodeMatrices` correctly calculating the world matrix for every node based on its parent's matrix.
-- `createMaterial` relies on `Resources.for(gl)` being correctly initialized with the WebGL context.
-- The `fitCollider` function assumes that if `total` vertices is zero, no collider should be returned (`null`).
-- The `InstantiateModelOptions.resolveImage` callback must handle the case where the path cannot be found by returning `undefined` to correctly populate `missingTextures`.
+- The `instantiateModel` function assumes that `model.nodes` and `model.meshes` indices align correctly when setting up parent/child relationships.
+- `fitCollider` relies on `modelPoints` correctly transforming vertices into the root's space; if node transformations are incorrect, the collider will be wrong.
+- `createMaterial` relies on `Resources.for(gl)` successfully retrieving textures via `modelPartUri` or the provided `resolveImage` function.
+- The `nodeMatrices` function uses memoization (`out` array); if the model structure changes dynamically during calculation, this cache could become stale.
+- `MAX_HULL_POINTS` dictates the fidelity of the convex hull; reducing this value increases performance but decreases accuracy.
 
 ## Configuration
 No configuration.

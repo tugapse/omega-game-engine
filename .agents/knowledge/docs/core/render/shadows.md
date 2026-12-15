@@ -1,57 +1,56 @@
 # Shadow Atlas Planning (`src/core/render/shadows.ts`)
 
-This file manages the planning, layout, and matrix generation for all shadow maps used in the rendering pipeline, determining which lights cast shadows and where their depth views reside within a shared atlas.
+This file defines the structures and logic for planning which lights cast shadows, where their depth views are placed within a shadow atlas, and calculates the necessary matrices for rendering.
 
 ## Look here to
-- determine the maximum number of shadowed lights allowed per type (directional, spot, point)
-- find the function to generate the projection matrix for a directional light, ensuring texel snapping
-- understand how the atlas layout is calculated based on `SHADOW_ATLAS_SIZE`
-- see how the `ShadowPlan` structure is populated from a list of active lights
-- find the constants defining the fixed tile layout for the default shadow atlas
-- learn how to pack the final `ShadowPlan` data into the `ShadowsBlock` UBO format
+- determine the maximum number of shadow views allowed by the current configuration
+- find the function to calculate the orthographic matrix for a directional light, ensuring texel snapping
+- see how the shadow atlas layout (`ATLAS_TILES`) is scaled based on `atlasSize`
+- understand the flow for selecting the nearest lights for directional, spot, and point light shadows
+- find the `ShadowPlanOptions` required to configure the shadow planning process
+- locate the `packShadows` function to see how the plan is converted into GPU buffer data
 
 ## Not here
-- The actual drawing of the depth views into the atlas: handled by the ShadowAtlasPass.
-- The definition of light properties like `shadowStrength` or `shadowDepthBias`: found in [entities/lights/light.md](/entities/lights/light.md).
-- The specific geometry or entity casting shadows: determined by checking `l.castShadows` on the `Light` entity.
-- The camera position used for projection: passed in as the `eye` vector to `planShadows`.
+- The actual rendering pass that uses the generated shadow views and matrices is handled by the ShadowAtlasPass.
+- The definition of light properties like `shadowStrength` or `shadowDepthBias` resides in the light entity definitions ([entities/lights/light.md](/entities/lights/light.md)).
+- The specific geometry or rendering pipeline that consumes the `ShadowPlan` is external to this module.
 
 ## How it works
-### Planning Shadow Views
-1. `planShadows` filters all input `lights` to find those where `l.castShadows` is true.
-2. It selects the required number of lights for each type (directional, spot, point) using `nearest`, which prioritizes lights closest to the `eye` but maintains scene order.
-3. For each selected light, the appropriate matrix function is called:
-    - Directional lights use `directionalMatrix` to generate an orthographic projection matrix, which is then scaled to the atlas tile size.
-    - Spot lights use `spotMatrix` to generate a perspective matrix based on the light's cone and range.
-    - Point lights use `pointMatrices` to generate six separate perspective matrices, one for each cube face, using `CUBE_FACES`.
-4. The `addSlot` helper function records the light, its view count, and its view matrices into the `ShadowPlan` structure, mapping the light to its slot index via `plan.slotOf`.
-5. Finally, `packShadows` takes the resulting `ShadowPlan` and serializes all matrices and metadata into a `Float32Array` matching the `SHADOWS_LAYOUT` structure for GPU consumption.
+### Planning Shadows
+1. `planShadows` is called with scene lights, camera position (`eye`), and `options`.
+2. It filters lights to find `casters` (those with `l.castShadows`).
+3. It uses `nearest` helper functions to select the top N lights for each type (Directional, Spot, Point), prioritizing nearest lights but maintaining scene order.
+4. For each selected light type:
+    a. A tile rectangle is retrieved from `ATLAS_TILES` and scaled using `scaledTile` based on `options.atlasSize`.
+    b. The appropriate matrix is calculated: `directionalMatrix` for directional lights, `spotMatrix` for spot lights, or `pointMatrices` for point lights (which generates 6 matrices).
+    c. `addSlot` is called to register the light, its views, and its placement in the `ShadowPlan` structure.
+5. The resulting `ShadowPlan` is returned.
 
-### Generating Directional Matrix
-1. `directionalMatrix` calculates the view matrix using `mat4.lookAt` centered on the `eye` position, looking along the light's `direction`.
-2. It generates an orthographic projection matrix using `mat4.ortho`.
-3. The resulting matrix is adjusted by a translation derived from the world origin's position relative to the tile size (`tileSize`) to ensure shadow edges align with texel corners (snapping).
-
-### Generating Point Light Matrices
-1. `pointMatrices` iterates over the predefined `CUBE_FACES`.
-2. For each face, it calculates a target direction and generates a perspective matrix using `mat4.lookAt` and `mat4.perspective` with a fixed FOV (`POINT_FACE_FOV_DEGREES`).
+### Packing Shadow Data
+1. `packShadows` takes a `ShadowPlan` and an `enabled` flag.
+2. It initializes a `Float32Array` buffer according to the `SHADOWS_LAYOUT` structure.
+3. It iterates through `plan.views`, setting the light matrices and atlas UV coordinates (`rect`) into the buffer.
+4. It iterates through `plan.slots`, setting light-specific parameters like `texelSize`, `perspective`, and biases into the buffer.
+5. Finally, it sets global atlas parameters (size inverse, filter, enabled state) in the buffer.
 
 ## Changing it
-### Adjusting Shadow Budget Limits
-1. Modify the constants `SHADOW_BUDGET` or `SHADOW_ATLAS_SIZE` in `src/core/render/shadows.ts`.
-2. If changing `SHADOW_ATLAS_SIZE`, ensure `ATLAS_TILES` definitions are consistent or update the scaling logic in `scaledTile`.
-3. If changing budgets, update the logic within `planShadows` where `spotBudget` and `pointBudget` are calculated, ensuring they respect `SHADOW_BUDGET`.
+### Adjusting the Shadow Atlas Size
+1. Modify the `SHADOW_ATLAS_SIZE` constant or pass a different value via `ShadowPlanOptions.atlasSize`.
+2. If changing the size, ensure that the `ATLAS_TILES` definitions are correctly interpreted by `scaledTile` to maintain intended relative placement.
 
-### Changing Directional Light Projection Behavior
-1. Modify `directionalMatrix` to change the projection type (e.g., from orthographic to perspective) or alter the snapping logic.
-2. If changing the projection, verify that `directionalDepthRange` provides a sensible far plane for the new projection type.
-3. Update the texel size calculation in `planShadows` for directional lights if the projection changes.
+### Changing Shadow Budget Limits
+1. Modify the `SHADOW_BUDGET` constant to change the default number of shadowed lights per type.
+2. If overriding budget per frame, adjust the `options.budget` object passed to `planShadows`.
+
+### Modifying Point Light Face Rendering
+1. Change the `POINT_FACE_FOV_DEGREES` constant to alter the FOV used for point light shadow views.
+2. This affects the calculation within `pointMatrices` and the `texelSize` calculation in `planShadows`.
 
 ## Contracts & pitfalls
-- The `ATLAS_TILES` layout is fixed for the default `SHADOW_ATLAS_SIZE` (4096x4096); changing this requires updating all tile definitions and potentially the scaling logic.
-- The `packShadows` function relies heavily on the `SHADOWS_LAYOUT` constants; any change to the underlying GPU buffer structure requires updating this layout definition.
-- The `nearest` function sorts by distance to the camera (`eye`) but then re-sorts by the original index in the `lights` array, meaning the final order in the plan is determined by scene/light registration order, not distance.
-- The `texelSize` calculation in `planShadows` assumes specific geometric relationships between the light's range/FOV and the tile size; incorrect assumptions here lead to shadow artifacts.
+- The `ATLAS_TILES` layout is fixed and assumes a specific arrangement of directional, spot, and point light slots; changing the budget requires careful re-mapping of these tiles.
+- `directionalMatrix` performs a snap operation to ensure world origin aligns with texel corners, which is critical for preventing shadow shimmering.
+- `planShadows` sorts lights by scene index (`lights.indexOf(a.l)`) after determining nearest lights, meaning the order in the final `ShadowPlan` is scene order, not distance order.
+- The `SHADOWS_LAYOUT` defines the exact memory layout for the GPU buffer; changes here require corresponding updates in `packShadows`.
 
 ## Configuration
 No configuration.

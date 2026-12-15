@@ -13,6 +13,10 @@ import type { Scene } from '../entities/scene';
 import { LitMaterial } from '../materials/lit-material';
 import { LitShader } from '../shaders/lit-shader';
 
+/**
+ * @interface InstantiateModelOptions
+ * @description Options governing how a model file is instantiated into a scene.
+ */
 export interface InstantiateModelOptions {
   /** Name of the root entity. Default: "Model". */
   name?: string;
@@ -22,6 +26,9 @@ export interface InstantiateModelOptions {
    * The texture URI of an image that is a separate file (COLLADA), from its
    * path relative to the model (e.g. "textures/body.png"). Return undefined
    * when it can't be found: the material then has no such texture.
+   * @param path The relative path to the texture.
+   * @param image The model image data associated with the texture.
+   * @returns The resolved texture URI or undefined.
    */
   resolveImage?: (path: string, image: ModelImage) => string | undefined;
   /** Multiplies the model's own unit scale (1 = as the file says, in metres). */
@@ -29,20 +36,33 @@ export interface InstantiateModelOptions {
   /**
    * A collider on the root that fits the model (in its bind pose): a box
    * around it, or the convex hull of its vertices. Default: none.
+   * @type {ModelColliderKind}
    */
   collider?: ModelColliderKind;
 }
 
+/**
+ * @type {ModelColliderKind}
+ * @description Defines the type of collider to attach to the model root.
+ */
 export type ModelColliderKind = 'none' | 'box' | 'convexHull';
 
+/**
+ * @interface InstantiatedModel
+ * @description Contains all necessary components after a model has been successfully instantiated.
+ */
 export interface InstantiatedModel {
+  /** The root entity of the instantiated model hierarchy. */
   root: SceneEntity;
   /** Every entity created, root first, in parent order. */
   entities: SceneEntity[];
   /** Paths of separate texture files (COLLADA) that resolveImage could not find. */
   missingTextures: string[];
+  /** Total number of meshes loaded from the model data. */
   meshCount: number;
+  /** Total number of materials loaded from the model data. */
   materialCount: number;
+  /** Total number of animation clips loaded from the model data. */
   clipCount: number;
 }
 
@@ -58,8 +78,10 @@ const MAX_HULL_POINTS = 1024;
  * references (`meshUri`, `boneIds`, `clipUris`), never the vertices: static
  * and skinned meshes alike are read from the model file.
  *
- * Returns the root and every entity created (root first, in parent order),
- * and what was imported (see modelToPrefab for a saved version).
+ * @param gl The WebGL2 rendering context.
+ * @param modelUri The URI pointing to the model file.
+ * @param options Configuration options for instantiation.
+ * @returns A promise that resolves to the InstantiatedModel structure.
  */
 export async function instantiateModel(
   gl: WebGL2RenderingContext,
@@ -132,7 +154,12 @@ export async function instantiateModel(
   };
 }
 
-/** Each node's matrix in the root's space (before the unit scale), from the node hierarchy. */
+/**
+ * @function nodeMatrices
+ * @description Calculates the transformation matrix for every node in the model hierarchy relative to the root.
+ * @param model The ModelData containing the node structure.
+ * @returns An array of mat4 representing the world matrix for each node.
+ */
 function nodeMatrices(model: ModelData): mat4[] {
   const out: (mat4 | undefined)[] = [];
   const matrixOf = (i: number): mat4 => {
@@ -152,7 +179,13 @@ function nodeMatrices(model: ModelData): mat4[] {
   return model.nodes.map((_, i) => matrixOf(i));
 }
 
-/** The model's vertices in the root's space (bind pose), every `step`-th one. */
+/**
+ * @function modelPoints
+ * @description Extracts sampled vertices from all meshes, transformed into the root's space (bind pose).
+ * @param model The ModelData containing the mesh and node structure.
+ * @param step The sampling step size for vertices. Defaults to 1.
+ * @returns An array of vec3 representing the transformed points.
+ */
 function modelPoints(model: ModelData, step = 1): vec3[] {
   const matrices = nodeMatrices(model);
   const points: vec3[] = [];
@@ -167,7 +200,13 @@ function modelPoints(model: ModelData, step = 1): vec3[] {
   return points;
 }
 
-/** A box or convex hull collider around the model, in the root's local units. */
+/**
+ * @function fitCollider
+ * @description Calculates a bounding box or convex hull collider around the model in its root's local units.
+ * @param model The ModelData containing the geometry.
+ * @param kind The desired type of collider ('box' or 'convexHull').
+ * @returns A ColliderBehaviour instance if a collider can be created, otherwise null.
+ */
 export function fitCollider(model: ModelData, kind: Exclude<ModelColliderKind, 'none'>): ColliderBehaviour | null {
   const total = model.nodes.reduce((n, node) => n + (node.mesh !== undefined ? model.meshes[node.mesh]?.vertices.length ?? 0 : 0), 0);
   if (!total) return null;
@@ -188,6 +227,18 @@ export function fitCollider(model: ModelData, kind: Exclude<ModelColliderKind, '
   return collider;
 }
 
+/**
+ * @async
+ * @function createMaterial
+ * @description Creates a LitMaterial instance by loading textures based on the model data and options.
+ * @param gl The WebGL2 rendering context.
+ * @param modelUri The URI of the model file.
+ * @param model The ModelData object.
+ * @param source Optional ModelMaterial data from the model file.
+ * @param resolveImage Optional function to resolve external texture paths.
+ * @param missing Array to accumulate paths of missing textures.
+ * @returns A promise that resolves to the configured LitMaterial.
+ */
 async function createMaterial(
   gl: WebGL2RenderingContext,
   modelUri: string,

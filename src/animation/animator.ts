@@ -20,10 +20,19 @@ function boneAlias(name: string): string {
 /** A minimal typed event: `subscribe` returns a function that unsubscribes. */
 export class AnimationEvent<T> {
   private listeners: ((value: T) => void)[] = [];
+  /**
+   * Subscribes a listener function to the event.
+   * @param listener The function to call when the event is emitted.
+   * @returns A function that, when called, unsubscribes the listener.
+   */
   subscribe(listener: (value: T) => void): () => void {
     this.listeners.push(listener);
     return () => { this.listeners = this.listeners.filter((l) => l !== listener); };
   }
+  /**
+   * Emits the event with the given value, notifying all subscribed listeners.
+   * @param value The data associated with the event.
+   */
   emit(value: T): void {
     for (const l of [...this.listeners]) l(value);
   }
@@ -59,6 +68,10 @@ interface PlayState {
  * ```
  */
 export class Animator extends EntityBehaviour {
+  /**
+   * Creates a new instance of Animator.
+   * @returns {Animator} A new Animator instance.
+   */
   static override instanciate(): Animator {
     return new Animator();
   }
@@ -105,20 +118,33 @@ export class Animator extends EntityBehaviour {
     this._serializationIgnoreKeys.push('onFinished', 'onLoop', 'clips', 'codeClips', 'current', 'previous', 'fadeDuration', 'fadeTime', 'bonesByName', 'loading', 'value', 'blendA', 'q1', 'q2');
   }
 
-  /** The loaded clips. */
+  /**
+   * Gets the list of all loaded animation clips.
+   * @returns {readonly AnimationClip[]} The array of available clips.
+   */
   get clipList(): readonly AnimationClip[] {
     return this.clips;
   }
 
-  /** The clip playing (the one fading in during a crossfade). */
+  /**
+   * Gets the currently playing animation clip (the one fading in during a crossfade).
+   * @returns {AnimationClip | null} The current clip, or null if none is playing.
+   */
   get currentClip(): AnimationClip | null {
     return this.current?.clip ?? null;
   }
 
-  /** Time in seconds in the current clip. Setting it jumps there. */
+  /**
+   * Gets the current playback time in seconds of the active clip.
+   * @returns {number} The current time.
+   */
   get time(): number {
     return this.current?.time ?? 0;
   }
+  /**
+   * Sets the playback time, jumping the animation to the specified time.
+   * @param {number} seconds The time in seconds to jump to.
+   */
   set time(seconds: number) {
     if (!this.current) return;
     this.current.time = seconds;
@@ -126,11 +152,18 @@ export class Animator extends EntityBehaviour {
     this.apply();
   }
 
-  /** Resolves when the clips are loaded. */
+  /**
+   * Returns a promise that resolves when all animation clips have been loaded.
+   * @returns {Promise<void>} A promise that resolves upon loading completion.
+   */
   whenLoaded(): Promise<void> {
     return this.loading ?? Promise.resolve();
   }
 
+  /**
+   * Initializes the animator, loading clips if configured.
+   * @returns {boolean} True if initialization was successful.
+   */
   override initialize(): boolean {
     const ok = super.initialize();
     // The scene only updates entities flagged for it while editing.
@@ -139,6 +172,10 @@ export class Animator extends EntityBehaviour {
     return ok;
   }
 
+  /**
+   * Loads all animation clips specified in `clipUris` from the resources.
+   * @returns {Promise<void>} A promise that resolves when all clips are loaded.
+   */
   private async loadClips(): Promise<void> {
     const clips: AnimationClip[] = [];
     for (const uri of this.clipUris) {
@@ -152,18 +189,31 @@ export class Animator extends EntityBehaviour {
     if (this.playOnStart && clips.length && !this.current) this.play(this.defaultClip || clips[0].name);
   }
 
-  /** Adds a clip at run time (e.g. one built in code). */
+  /**
+   * Adds a clip to be played at runtime, bypassing URI loading.
+   * @param {AnimationClip} clip The animation clip to add.
+   */
   addClip(clip: AnimationClip): void {
     this.codeClips.push(clip);
     this.clips.push(clip);
   }
 
-  /** Finds a loaded clip by name, or by index. */
+  /**
+   * Finds a loaded clip by name or index.
+   * @param {string | number} nameOrIndex The name or index of the clip.
+   * @returns {AnimationClip | undefined} The found clip, or undefined if not found.
+   */
   getClip(nameOrIndex: string | number): AnimationClip | undefined {
     return typeof nameOrIndex === 'number' ? this.clips[nameOrIndex] : this.clips.find((c) => c.name === nameOrIndex);
   }
 
-  /** Starts a clip from the beginning, cutting whatever was playing. */
+  /**
+   * Starts a clip from the beginning, immediately stopping any currently playing animation.
+   * @param {string | number} nameOrIndex The name or index of the clip to play.
+   * @param {object} [options={}] Playback options, including loop state.
+   * @param {boolean} [options.loop=this.loop] Whether the clip should loop.
+   * @returns {boolean} True if the clip was successfully started, false otherwise.
+   */
   play(nameOrIndex: string | number, options: { loop?: boolean } = {}): boolean {
     const clip = this.getClip(nameOrIndex);
     if (!clip) { console.warn(`Animator: no clip "${nameOrIndex}"`); return false; }
@@ -174,7 +224,14 @@ export class Animator extends EntityBehaviour {
     return true;
   }
 
-  /** Blends from the current clip to another over `duration` seconds. */
+  /**
+   * Blends smoothly from the current clip to a new clip over a specified duration.
+   * @param {string | number} nameOrIndex The name or index of the target clip.
+   * @param {number} [duration=0.25] The duration of the crossfade in seconds.
+   * @param {object} [options={}] Playback options, including loop state.
+   * @param {boolean} [options.loop=this.loop] Whether the target clip should loop.
+   * @returns {boolean} True if the crossfade was initiated, false otherwise.
+   */
   crossFade(nameOrIndex: string | number, duration = 0.25, options: { loop?: boolean } = {}): boolean {
     const clip = this.getClip(nameOrIndex);
     if (!clip) { console.warn(`Animator: no clip "${nameOrIndex}"`); return false; }
@@ -187,25 +244,38 @@ export class Animator extends EntityBehaviour {
     return true;
   }
 
-  /** Stops playback; the bones keep the current pose. */
+  /**
+   * Stops all animation playback, freezing the bones in their current pose.
+   */
   stop(): void {
     this.current = null;
     this.previous = null;
   }
 
-  /** Whether `name` (or any clip, without a name) is playing. */
+  /**
+   * Checks if any animation is currently playing, optionally filtering by clip name.
+   * @param {string} [name] Optional name of the clip to check for.
+   * @returns {boolean} True if an animation is playing, false otherwise.
+   */
   isPlaying(name?: string): boolean {
     if (!this.current || this.current.finished) return false;
     return !name || this.current.clip.name === name;
   }
 
+  /**
+   * Updates the animator state based on elapsed time.
+   * @param {number} elapsed The time elapsed since the last update in seconds.
+   */
   override update(elapsed: number): void {
     // While editing, only animate when asked to (playInEditor).
     if (!this.parent?.scene?.isRunning && !this.playInEditor) return;
     this.advance(elapsed);
   }
 
-  /** Moves time forward by `elapsed` seconds and poses the bones. */
+  /**
+   * Advances the animation time and updates the bone poses based on elapsed time.
+   * @param {number} elapsed The time elapsed since the last update in seconds.
+   */
   advance(elapsed: number): void {
     if (!this.current) return;
     for (const state of [this.current, this.previous]) {
@@ -220,6 +290,11 @@ export class Animator extends EntityBehaviour {
     this.apply();
   }
 
+  /**
+   * Steps a single animation state forward by a given delta time.
+   * @param {PlayState} state The state to advance.
+   * @param {number} dt The delta time to advance by.
+   */
   private step(state: PlayState, dt: number): void {
     if (state.finished) return;
     const d = state.clip.duration;
@@ -237,6 +312,12 @@ export class Animator extends EntityBehaviour {
     }
   }
 
+  /**
+   * Determines the necessary targets and initial state for a given clip.
+   * @param {AnimationClip} clip The clip to prepare the state for.
+   * @param {boolean} loop Whether the clip should loop.
+   * @returns {PlayState} The initialized state for the clip.
+   */
   private stateFor(clip: AnimationClip, loop: boolean): PlayState {
     if (!this.bonesByName.size) this.collectBones();
     let targets = clip.channels.map((c) => this.bonesByName.get(c.target) ?? this.bonesByName.get(boneAlias(c.target)) ?? null);
@@ -253,6 +334,9 @@ export class Animator extends EntityBehaviour {
     return { clip, time: this.speed < 0 ? clip.duration : 0, weight: 1, hints: clip.channels.map(() => 0), targets, loop, finished: false, rootChannel };
   }
 
+  /**
+   * Scans the entity hierarchy starting from the parent to map all relevant transforms (bones) by name.
+   */
   private collectBones(): void {
     this.bonesByName.clear();
     const visit = (t: Transform) => {
@@ -266,7 +350,9 @@ export class Animator extends EntityBehaviour {
     if (this.parent) visit(this.parent.transform);
   }
 
-  /** Samples the playing clips and writes the bones' local transforms. */
+  /**
+   * Samples the playing clips, blends them if necessary, and applies the resulting transforms to the bones.
+   */
   private apply(): void {
     const current = this.current;
     if (!current) return;
@@ -303,6 +389,13 @@ export class Animator extends EntityBehaviour {
     });
   }
 
+  /**
+   * Mixes the transformation data from a previous state (`from`) into the current state (`to`) based on the weight.
+   * @param {AnimationChannel} channel The channel being processed.
+   * @param {Float32Array} from The transformation data from the previous clip.
+   * @param {Float32Array} to The transformation data being written to (current clip's result).
+   * @param {number} w The blend weight (0 to 1).
+   */
   private mix(channel: AnimationChannel, from: Float32Array, to: Float32Array, w: number): void {
     if (channel.property === 'rotation') {
       quat.set(this.q1, from[0], from[1], from[2], from[3]);
@@ -314,12 +407,22 @@ export class Animator extends EntityBehaviour {
     }
   }
 
+  /**
+   * Writes the calculated transformation values into the local transform of the target bone.
+   * @param {Transform} bone The bone whose transform needs updating.
+   * @param {AnimationChannel} channel The channel defining the property being set.
+   * @param {Float32Array} v The calculated transformation vector (position, scale, or quaternion components).
+   */
   private write(bone: Transform, channel: AnimationChannel, v: Float32Array): void {
     if (channel.property === 'translation') bone.setLocalPosition(v[0], v[1], v[2]);
     else if (channel.property === 'scale') bone.setLocalScale(v[0], v[1], v[2]);
     else bone.setLocalRotationQuat(quat.set(this.q1, v[0], v[1], v[2], v[3]));
   }
 
+  /**
+   * Serializes the animator's state into a JSON object for persistence.
+   * @returns {JsonSerializedData} The serialized data structure.
+   */
   override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(),
@@ -333,6 +436,10 @@ export class Animator extends EntityBehaviour {
     };
   }
 
+  /**
+   * Deserializes the animator's state from a JSON object.
+   * @param {JsonSerializedData} jsonObject The data structure to load from.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.clipUris = [...(jsonObject['clipUris'] ?? [])];
@@ -344,4 +451,3 @@ export class Animator extends EntityBehaviour {
     this.inPlace = jsonObject['inPlace'] ?? false;
   }
 }
-

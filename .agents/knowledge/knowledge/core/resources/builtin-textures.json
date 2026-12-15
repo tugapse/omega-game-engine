@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a centralized registry for hardcoded, engine-provided texture assets, storing them as base64 data URLs. It exposes a lookup function, `builtinTextureUrl`, which resolves a given texture URI string against a predefined map of built-in resources. Its primary role is to allow internal engine components to reference default textures without incurring external network overhead. The data is static and immutable once defined."
+    "semantic_summary": "This module serves as a centralized registry for hardcoded, default texture assets used throughout the engine. It defines constant identifiers (URIs) for standard textures like white, black, and missing, alongside a map linking these URIs to their embedded base64 data URLs. Its primary function is to provide a reliable, static lookup mechanism for texture resources without requiring external file loading during runtime initialization."
   },
   "graph_edges": [
     {

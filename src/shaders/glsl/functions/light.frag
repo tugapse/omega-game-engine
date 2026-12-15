@@ -124,8 +124,30 @@ float shadowFactor(float slotF, vec3 normal, vec3 toLight, vec3 lightPos, bool i
     return mix(1.0, lit, extra.x);
 }
 
+#ifdef PROP_NORMAL
+// Baked props carry no tangents: the frame comes from how the position and the
+// uv change across the screen. Their images are stored first row at v = 0, so
+// "up" in the normal map (green) is towards smaller v.
+vec3 propNormal(vec3 n, vec2 uv) {
+    vec3 m = texture(u_normalMap, uv).rgb * 2.0 - 1.0;
+    vec3 dp1 = dFdx(v_position), dp2 = dFdy(v_position);
+    vec2 duv1 = dFdx(uv), duv2 = dFdy(uv);
+    vec3 p2 = cross(dp2, n), p1 = cross(n, dp1);
+    vec3 t = p2 * duv1.x + p1 * duv2.x;
+    vec3 b = p2 * duv1.y + p1 * duv2.y;
+    float l = max(dot(t, t), dot(b, b));
+    if (l <= 0.0) return n;
+    // The frame turns round when the normal points away from the camera (backs of leaves).
+    float k = inversesqrt(l) * (dot(dp1, p2) < 0.0 ? -1.0 : 1.0);
+    return normalize(t * (k * m.x) - b * (k * m.y) + n * m.z);
+}
+#endif
+
 vec3 getFinalNormal(vec2 uv) {
     vec3 n = normalize(v_normal);
+#ifdef PROP_NORMAL
+    return propNormal(n, uv);
+#endif
     
     if (u_normalMapStrength > 0.0) {
         if (length(v_tangent) > 0.0001 && length(v_bitangent) > 0.0001) {

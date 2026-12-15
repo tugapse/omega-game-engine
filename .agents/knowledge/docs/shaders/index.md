@@ -1,26 +1,27 @@
-# Shaders Index (`src/shaders/index.ts`)
+# Shader Index (`src/shaders/index.ts`)
 
-This file acts as a barrel export, aggregating exports from various specific shader definition files within the shaders directory.
+This file acts as a barrel export, centralizing access to various shader definitions and source files within the engine.
 
 ## Look here to
-- access the main shader definitions from the index
+- access the main shader definitions
 - import the unlit shader implementation
-- import the lit shader implementation
-- import the skybox shader definition
-- access the shader source definitions
+- find the lit shader definitions
+- get the skybox shader source
+- import the raw shader source files
 
 ## Not here
-- specific logic for shader compilation or rendering pipeline execution
-- detailed implementation of `shader` or `lit-shader`
+- runtime shader compilation logic: handled by other modules.
+- engine initialization flow: see [engine.md](/engine.md).
 
 ## How it works
-Definitions only: no runtime flow. This file exports all public members from `./shader`, `./unlit-shader`, `./lit-shader`, `./skybox-shader`, and `./shader-sources`.
+Definitions only: no runtime flow. This file aggregates exports from `./shader`, `./unlit-shader`, `./lit-shader`, `./skybox-shader`, and `./shader-sources`.
 
 ## Changing it
 No extension points: change the code directly.
+- To expose a new shader type, add `export * from './new-shader'` to this file.
 
 ## Contracts & pitfalls
-No special contracts.
+- This file relies on the existence and correct export structure of all referenced files (`./shader`, `./unlit-shader`, etc.).
 
 ## Configuration
 No configuration.

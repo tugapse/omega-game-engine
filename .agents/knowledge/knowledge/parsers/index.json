@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a barrel export, aggregating and exposing all specific parser implementations available within the parsers directory. It consolidates exports from various format-specific parsers like MTL, FBX, and Collada, providing a unified entry point for the system. Its primary role is to simplify imports by abstracting the underlying directory structure of individual parser modules."
+    "semantic_summary": "This module functions as a barrel export, serving as the central aggregation point for all parser implementations within the omega-engine. It re-exports symbols from specific format parsers such as MTL, OBJ, FBX, Collada, and XML. Its primary architectural role is to provide a unified entry point for consumers needing access to the engine's diverse parsing capabilities."
   },
   "graph_edges": [
     {

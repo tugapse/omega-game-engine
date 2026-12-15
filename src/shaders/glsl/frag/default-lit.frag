@@ -22,6 +22,14 @@ out vec4 fragColor;
 #ifdef INSTANCED
 in float v_tint;
 #endif
+#ifdef PROP
+// Baked tint (0.5 = as is) and AO.
+in vec2 v_prop;
+#endif
+#ifdef ALPHA_CUT
+// Texels with less alpha are not drawn (leaf cards); the rest are opaque.
+uniform float u_alphaCutoff;
+#endif
 #ifdef GRASS
 // How dark the foot is beside the tip (uv v from 0 at the foot to 1 at the tip).
 uniform float u_tipShade;
@@ -35,6 +43,10 @@ uniform vec4 u_tipColor;
 void main() {
     vec2 uv = (v_uv * u_uvScale) + u_uvOffset;
     vec4 sampledTexColor = texture(u_mainTex, uv);
+#ifdef ALPHA_CUT
+    if (sampledTexColor.a < u_alphaCutoff) discard;
+    sampledTexColor.a = 1.0;
+#endif
     
     // We add a tiny offset (0.0001) to avoid pow(0, ...) undefined behavior in some older drivers
     vec3 linearTexColor = pow(sampledTexColor.rgb + 0.0001, vec3(2.2));
@@ -43,6 +55,9 @@ void main() {
     vec4 baseColor = vec4(linearTexColor * linearMatColor, (u_matColor.a * sampledTexColor.a));
 #ifdef INSTANCED
     baseColor.rgb *= 0.7 + 0.6 * v_tint;
+#endif
+#ifdef PROP
+    baseColor.rgb *= v_prop.x * 2.0 * v_prop.y;
 #endif
 #ifdef GRASS
     baseColor.rgb *= mix(1.0 - u_tipShade, 1.0, v_uv.y);

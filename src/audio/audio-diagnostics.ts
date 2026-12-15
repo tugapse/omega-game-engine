@@ -4,7 +4,19 @@ import { SequencerClock } from "./sequencer-clock";
 import { VoiceFactory } from "./voice-factory";
 
 
+/**
+ * @class AudioEngineDiagnostics
+ * @description Provides a comprehensive suite of tests to verify the functionality and integrity
+ * of the entire audio engine stack, including hardware initialization, memory caching,
+ * synthesizer routing, sampler pitch-shifting, and sequencer clock precision.
+ */
 export class AudioEngineDiagnostics {
+  /**
+   * @param {AudioEngine} engine - The core audio engine instance.
+   * @param {AudioCache} cache - The audio sample cache manager.
+   * @param {SequencerClock} clock - The sequencer clock responsible for timing events.
+   * @param {VoiceFactory} factory - The factory responsible for triggering synthesized voices.
+   */
   constructor(
     private engine: AudioEngine,
     private cache: AudioCache,
@@ -15,6 +27,7 @@ export class AudioEngineDiagnostics {
   /**
    * Executes a complete diagnostic battery.
    * Must be called in response to a user gesture (e.g. click) to pass browser audio constraints.
+   * @returns {Promise<void>} A promise that resolves when all tests are complete or rejects upon failure.
    */
   public async runDiagnosticSuite(): Promise<void> {
     console.log('=== STARTING JARVIS AUDIO ENGINE DIAGNOSTIC BATTERY ===');
@@ -40,6 +53,12 @@ export class AudioEngineDiagnostics {
     }
   }
 
+  /**
+   * Tests the fundamental setup of the audio context and engine state.
+   * @private
+   * @returns {Promise<void>} A promise that resolves if initialization is successful.
+   * @throws {Error} If the AudioContext fails to instantiate.
+   */
   private async testCoreInitialization(): Promise<void> {
     console.log('Testing Core Initialization...');
     await this.engine.initialize();
@@ -53,6 +72,10 @@ export class AudioEngineDiagnostics {
     console.log('✅ Master gain configured to 50%');
   }
 
+  /**
+   * Tests the ability of the cache to register and retrieve a procedurally generated audio buffer.
+   * @private
+   */
   private testProceduralCacheRegistration(): void {
     console.log('Testing Memory Cache registration...');
     const ctx = this.engine.getContext()!;
@@ -75,6 +98,10 @@ export class AudioEngineDiagnostics {
     console.log(`✅ Cached buffer successfully verified (${retrieved.length} samples)`);
   }
 
+  /**
+   * Tests the scheduling and routing of both synthesized (dry) and processed (wet) voice triggers.
+   * @private
+   */
   private testSynthVoiceTriggers(): void {
     console.log('Testing procedural voice factory pathways...');
     const ctx = this.engine.getContext()!;
@@ -103,6 +130,10 @@ export class AudioEngineDiagnostics {
     console.log('✅ Dry/Wet synth voice trigger messages successfully scheduled');
   }
 
+  /**
+   * Tests the sampler's ability to correctly apply pitch-shifting parameters during playback.
+   * @private
+   */
   private testSamplerVoiceTriggers(): void {
     console.log('Testing Sampler pitch-shifting playback metrics...');
     const ctx = this.engine.getContext()!;
@@ -127,6 +158,12 @@ export class AudioEngineDiagnostics {
     console.log('✅ Sampler pitch-shift parameters successfully applied and triggered');
   }
 
+  /**
+   * Tests the precision and timing accuracy of the background sequencer clock,
+   * verifying that scheduled events fire at the expected timeline points.
+   * @private
+   * @returns {Promise<void>} A promise that resolves when the clock sequence completes successfully.
+   */
   private testSequencerClockAccuracy(): Promise<void> {
     return new Promise((resolve) => {
       console.log('Testing high-precision Web Worker background clock (4 ticks)...');

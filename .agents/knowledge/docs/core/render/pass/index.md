@@ -1,23 +1,21 @@
 # Render Pass Index (`core/render/pass/index.ts`)
 
-This file serves as an aggregation point, exporting the specific render pass implementations available in the `core/render/pass` directory.
+This file aggregates and exports specific rendering pass implementations, such as the shadow atlas and geometry passes, serving as the entry point for rendering pipeline components.
 
 ## Look here to
-- find all available render pass implementations for use in the rendering pipeline
-- see which specific pass types are exposed by the `core/render/pass` module
-- determine the entry points for geometry and shadow atlas rendering passes
+- find all available rendering passes to use in the pipeline
+- import the shadow atlas pass implementation
+- import the geometry pass implementation
 
 ## Not here
-- the detailed implementation logic for `shadow-atlas-pass` ([core/render/pass/shadow-atlas-pass.md](/core/render/pass/shadow-atlas-pass.md))
-- the detailed implementation logic for `geometry` ([core/render/pass/geometry.md](/core/render/pass/geometry.md))
+- The specific logic of the shadow atlas pass ([core/render/pass/shadow-atlas-pass.md]).
+- The specific logic of the geometry pass ([core/render/pass/geometry.md]).
 
 ## How it works
-Definitions only: no runtime flow. This file exports all contents from `./shadow-atlas-pass` and `./geometry`.
+Definitions only: no runtime flow. This file acts as an aggregation point, exporting all contents from `./shadow-atlas-pass` and `./geometry`.
 
 ## Changing it
-### Adding a new render pass implementation
-1. Create the new pass file (e.g., `new-pass.ts`) in `core/render/pass/`.
-2. Add `export * from './new-pass';` to `core/render/pass/index.ts`.
+No extension points: change the code directly.
 
 ## Contracts & pitfalls
 No special contracts.

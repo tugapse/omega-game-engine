@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "Camera",
+    "name": "camera",
     "source_path": "/entities/camera.ts",
     "doc_path": "/entities/camera.json",
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the Camera entity, which is responsible for managing the view and projection matrices essential for 3D rendering. It handles coordinate space transformations, including converting world positions to screen coordinates and vice versa for raycasting. The class supports both Perspective and Orthographic projection types and provides static methods to locate the primary camera within a scene."
+    "semantic_summary": "This component defines the Camera entity, responsible for managing the view and projection matrices essential for 3D rendering. It handles both perspective and orthographic projections, providing methods to transform coordinates between world space and 2D screen space. It maintains static state for a scene's main camera and manages serialization/deserialization of its rendering parameters."
   },
   "graph_edges": [
     {
@@ -17,17 +17,17 @@
     {
       "source": "/entities/camera.ts",
       "target": "/core/transform.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/entities/camera.ts",
       "target": "/enums/entity-type.enum.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/entities/camera.ts",
       "target": "/interfaces/json-serialized-data.json",
-      "relation": "imports"
+      "relation": "depends_on"
     }
   ],
   "metadata": {

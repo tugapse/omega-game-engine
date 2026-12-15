@@ -11,20 +11,27 @@ import { SpotLight } from "../../entities/lights/spot-light";
  * ShadowAtlasPass draws the views and the ShadowsUBO uploads the result.
  */
 
+/** The total size of the shadow atlas in pixels (e.g., 4096x4096). */
 export const SHADOW_ATLAS_SIZE = 4096;
 /** Default budget: shadowed lights per frame by type. */
 export const SHADOW_BUDGET = { directional: 1, spot: 4, point: 2 } as const;
+/** Maximum number of shadow slots across all light types. */
 export const MAX_SHADOW_SLOTS = SHADOW_BUDGET.directional + SHADOW_BUDGET.spot + SHADOW_BUDGET.point;
+/** Maximum number of shadow views (faces/slices) across all light types. */
 export const MAX_SHADOW_VIEWS = SHADOW_BUDGET.directional + SHADOW_BUDGET.spot + 6 * SHADOW_BUDGET.point;
 /** Point-light faces render a little wider than 90° so the PCF has margin at the edges. */
 export const POINT_FACE_FOV_DEGREES = 95;
 
 /** A rectangle in atlas pixels, origin bottom-left (GL viewport convention). */
-export interface AtlasRect { x: number; y: number; size: number; }
+export interface AtlasRect {
+  x: number;
+  y: number;
+  size: number;
+}
 
 /**
  * Fixed tile layout for the default budget, in pixels:
- * directional 2048² bottom-left, 4 spot 1024² to its right, 12 point 512²
+ * directional 20482 bottom-left, 4 spot 10242 to its right, 12 point 5122
  * above it; the top-right quadrant is left free (cascades later).
  */
 export const ATLAS_TILES = {
@@ -54,6 +61,7 @@ export interface ShadowSlot {
   perspective: boolean;
 }
 
+/** The complete plan for shadow rendering for the current frame. */
 export interface ShadowPlan {
   /** Side of the atlas the rectangles are in, in pixels. */
   atlasSize: number;
@@ -63,6 +71,7 @@ export interface ShadowPlan {
   slotOf: Map<Light, number>;
 }
 
+/** Options used to configure the shadow planning process. */
 export interface ShadowPlanOptions {
   /** Half-size of the directional light's orthographic box, in world units. */
   directionalDistance: number;
@@ -72,7 +81,12 @@ export interface ShadowPlanOptions {
   budget?: { spot?: number; point?: number };
 }
 
-/** The default tile layout scaled to an atlas of `atlasSize` pixels. */
+/**
+ * The default tile layout scaled to an atlas of `atlasSize` pixels.
+ * @param rect The original tile rectangle definition.
+ * @param atlasSize The target size of the atlas.
+ * @returns The scaled AtlasRect.
+ */
 function scaledTile(rect: AtlasRect, atlasSize: number): AtlasRect {
   if (atlasSize === SHADOW_ATLAS_SIZE) return rect;
   const k = atlasSize / SHADOW_ATLAS_SIZE;
@@ -82,6 +96,10 @@ function scaledTile(rect: AtlasRect, atlasSize: number): AtlasRect {
 /**
  * Picks the shadowed lights (castShadows, active, within budget, the nearest
  * to the camera) and lays their views out in the atlas in scene order.
+ * @param lights Array of all lights in the scene.
+ * @param eye The camera position (eye vector).
+ * @param options Configuration options for shadow planning.
+ * @returns A ShadowPlan containing the layout data.
  */
 export function planShadows(lights: Light[], eye: vec3, options: ShadowPlanOptions): ShadowPlan {
   const casters = lights.filter((l) => l.castShadows);
@@ -126,6 +144,11 @@ export function planShadows(lights: Light[], eye: vec3, options: ShadowPlanOptio
 /**
  * Orthographic light matrix centred on the camera, `distance` units each way,
  * snapped to whole texels so shadow edges don't shimmer as the camera moves.
+ * @param direction The direction vector of the light.
+ * @param eye The camera position.
+ * @param distance The half-size of the orthographic box.
+ * @param tileSize The size of the atlas tile in pixels.
+ * @returns The calculated orthographic projection matrix.
  */
 export function directionalMatrix(direction: vec3, eye: vec3, distance: number, tileSize: number): mat4 {
   const dir = vec3.normalize(vec3.create(), direction);
@@ -143,17 +166,29 @@ export function directionalMatrix(direction: vec3, eye: vec3, distance: number, 
   return mat4.multiply(mat4.create(), mat4.fromTranslation(mat4.create(), [dx, dy, 0]), m);
 }
 
-/** Far plane of the directional light's box: the light sits `distance` behind the camera. */
+/**
+ * Far plane of the directional light's box: the light sits `distance` behind the camera.
+ * @param distance The half-size of the orthographic box.
+ * @returns The far clipping plane distance.
+ */
 export function directionalDepthRange(distance: number): number {
   return distance * 3;
 }
 
-/** Field of view (radians) of the spot light's shadow view: its outer cone plus a margin. */
+/**
+ * Field of view (radians) of the spot light's shadow view: its outer cone plus a margin.
+ * @param light The spot light instance.
+ * @returns The effective FOV in radians.
+ */
 export function spotFov(light: SpotLight): number {
   return Math.min(170, light.coneAngles.outer * 2 + 2) * (Math.PI / 180);
 }
 
-/** Perspective matrix from the spot light, covering its outer cone out to its range. */
+/**
+ * Perspective matrix from the spot light, covering its outer cone out to its range.
+ * @param light The spot light instance.
+ * @returns The combined projection and view matrix.
+ */
 export function spotMatrix(light: SpotLight): mat4 {
   const position = light.transform.worldPosition;
   const dir = vec3.normalize(vec3.create(), light.toLightDirection);
@@ -173,7 +208,11 @@ export const CUBE_FACES: { dir: vec3; up: vec3 }[] = [
   { dir: [0, 0, -1], up: [0, -1, 0] },
 ];
 
-/** The face the shader samples for a direction from the light (same rule as light.frag). */
+/**
+ * The face the shader samples for a direction from the light (same rule as light.frag).
+ * @param v The normalized direction vector from the light source.
+ * @returns The index corresponding to the cube face.
+ */
 export function cubeFaceFor(v: vec3): number {
   const [ax, ay, az] = [Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])];
   if (ax >= ay && ax >= az) return v[0] > 0 ? 0 : 1;
@@ -181,7 +220,11 @@ export function cubeFaceFor(v: vec3): number {
   return v[2] > 0 ? 4 : 5;
 }
 
-/** Six perspective matrices from the point light, one per cube face. */
+/**
+ * Six perspective matrices from the point light, one per cube face.
+ * @param light The point light instance.
+ * @returns An array of six view matrices.
+ */
 export function pointMatrices(light: PointLight): mat4[] {
   const position = light.transform.worldPosition;
   const proj = mat4.perspective(mat4.create(), POINT_FACE_FOV_DEGREES * (Math.PI / 180), 1, 0.05, Math.max(0.1, light.range));
@@ -208,7 +251,14 @@ export enum ShadowFilter {
   Softer = 16,
 }
 
-/** Packs a plan into the std140 floats of ShadowsBlock. */
+/**
+ * Packs a plan into the std140 floats of ShadowsBlock.
+ * @param plan The calculated ShadowPlan.
+ * @param enabled Whether shadow mapping is enabled globally.
+ * @param out Optional Float32Array buffer to write data into.
+ * @param filter The PCF filter to use (e.g., Soft, Softer).
+ * @returns The populated Float32Array representing the ShadowsBlock data.
+ */
 export function packShadows(plan: ShadowPlan, enabled: boolean, out?: Float32Array, filter = ShadowFilter.Softer): Float32Array {
   const atlasSize = plan.atlasSize ?? SHADOW_ATLAS_SIZE;
   const S = SHADOWS_LAYOUT;

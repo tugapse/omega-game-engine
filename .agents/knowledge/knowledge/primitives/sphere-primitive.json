@@ -6,12 +6,12 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the SpherePrimitive class, which is responsible for procedurally generating all necessary geometric data (vertices, normals, UVs, and indices) for a sphere mesh. It utilizes spherical coordinates derived from user-defined radius, slices, and stacks to construct the mesh data. The class inherits from MeshData and handles the complex logic of generating triangle indices to ensure correct counter-clockwise winding order for rendering."
+    "semantic_summary": "This component defines the SpherePrimitive class, which is responsible for procedurally generating the geometric data (vertices, normals, UVs, and indices) required to render a sphere mesh. It utilizes spherical coordinate mathematics to map a grid structure onto a sphere surface, allowing for customizable resolution via slice and stack parameters. The generated data is then passed to the parent MeshData class for storage and rendering pipeline integration."
   },
   "graph_edges": [
     {
       "source": "/primitives/sphere-primitive.ts",
-      "target": "/core/mesh.ts",
+      "target": "/core/mesh.json",
       "relation": "depends_on"
     }
   ],

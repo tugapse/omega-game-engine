@@ -2,28 +2,26 @@
   "source_path": "/physics/physics-backend.ts",
   "symbols": [
     {
-      "id": "src/physics/physics-backend.ts#PhysicsBackend",
+      "id": "physics/physics-backend.ts#PhysicsBackend",
       "label": "Interface",
       "name": "PhysicsBackend",
       "parent": "",
       "signature": "export interface PhysicsBackend { readonly name: string; createWorld(gravity: vec3): PhysicsBackendWorld; }",
-      "description": "Defines the contract between the core simulation logic and a specific physics engine implementation. It dictates how to create a simulation world and identifies the backend implementation.",
-      "params": {
-        "gravity": "The gravitational vector applied to the simulation world."
-      },
-      "returns": "An instance of PhysicsBackendWorld, which serves as the handle to the active simulation.",
+      "description": "Defines the contract between the application's physics API and a specific physics engine implementation. It allows the underlying engine (like Rapier) to be swapped out by implementing this interface.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/physics-backend.ts#RigidBodyType",
+      "id": "physics/physics-backend.ts#RigidBodyType",
       "label": "Enum",
       "name": "RigidBodyType",
       "parent": "",
       "signature": "export enum RigidBodyType { Dynamic = 'dynamic', Fixed = 'fixed', Kinematic = 'kinematic', }",
-      "description": "Specifies the physical behavior of a rigid body within the simulation.",
+      "description": "Specifies the physical behavior of a rigid body in the simulation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -32,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/physics-backend.ts#ColliderShape",
+      "id": "physics/physics-backend.ts#ColliderShape",
       "label": "Type",
       "name": "ColliderShape",
       "parent": "",
       "signature": "export type ColliderShape = | { type: 'sphere'; radius: number } | { type: 'box'; halfExtents: [number, number, number] } | { type: 'capsule'; halfHeight: number; radius: number } | { type: 'cylinder'; halfHeight: number; radius: number } | { type: 'convexHull'; points: number[] } | { type: 'trimesh'; vertices: number[]; indices: number[] } | { type: 'heightfield'; rows: number; cols: number; heights: ArrayLike<number>; size: [number, number] };",
-      "description": "Represents the geometric shape of a collider, defined relative to the collider's own coordinate system.",
+      "description": "Represents the geometric shape of a collider, defined relative to the collider's own space. It supports various primitives like spheres, boxes, capsules, and complex meshes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -46,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/physics-backend.ts#BackendBodyDesc",
+      "id": "physics/physics-backend.ts#BackendBodyDesc",
       "label": "Interface",
       "name": "BackendBodyDesc",
       "parent": "",
       "signature": "export interface BackendBodyDesc { type: RigidBodyType; position: vec3; rotation: quat; linearDamping: number; angularDamping: number; ccd: boolean; gravityScale: number; canSleep: boolean; }",
-      "description": "Describes the properties required to create a rigid body in the physics world.",
+      "description": "Provides the necessary parameters to describe and create a rigid body within the physics world.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -60,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/physics-backend.ts#BackendColliderDesc",
+      "id": "physics/physics-backend.ts#BackendColliderDesc",
       "label": "Interface",
       "name": "BackendColliderDesc",
       "parent": "",
       "signature": "export interface BackendColliderDesc { shape: ColliderShape; position: vec3; rotation: quat; friction: number; restitution: number; density: number; mass: number; sensor: boolean; contactEvents: boolean; contactForceThreshold: number; }",
-      "description": "Describes the properties required to create a collider, including its shape and physical interaction parameters.",
+      "description": "Defines the properties required to create a collider in the physics world, including its shape, physical properties, and event reporting settings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -74,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/physics-backend.ts#BackendRaycastHit",
+      "id": "physics/physics-backend.ts#BackendRaycastHit",
       "label": "Interface",
       "name": "BackendRaycastHit",
       "parent": "",
       "signature": "export interface BackendRaycastHit { collider: number; distance: number; point: vec3; normal: vec3; }",
-      "description": "Holds the data returned when a raycast successfully intersects with a collider.",
+      "description": "Represents the result of a single raycast query, containing details about the collision point and the surface normal.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -88,18 +86,401 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/physics-backend.ts#PhysicsBackendWorld",
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld",
       "label": "Interface",
       "name": "PhysicsBackendWorld",
       "parent": "",
       "signature": "export interface PhysicsBackendWorld { setGravity(gravity: vec3): void; step(dt: number): void; createBody(desc: BackendBodyDesc): number; removeBody(body: number): void; createCollider(desc: BackendColliderDesc, body: number | null): number; removeCollider(collider: number): void; getBodyPose(body: number, position: vec3, rotation: quat): void; setBodyPose(body: number, position: vec3, rotation: quat): void; setKinematicTarget(body: number, position: vec3, rotation: quat): void; getLinearVelocity(body: number, out: vec3): vec3; setLinearVelocity(body: number, velocity: vec3): void; getAngularVelocity(body: number, out: vec3): vec3; setAngularVelocity(body: number, velocity: vec3): void; applyImpulse(body: number, impulse: vec3, point?: vec3): void; applyTorqueImpulse(body: number, impulse: vec3): void; addForce(body: number, force: vec3): void; resetForces(body: number): void; isSleeping(body: number): boolean; wakeUp(body: number): void; raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean): BackendRaycastHit | null; drainEvents(onContact: (colliderA: number, colliderB: number, started: boolean) => void, onContactForce: (colliderA: number, colliderB: number, force: number) => void): void; destroy(): void; }",
-      "description": "Represents a single, active simulated world managed by a physics backend. It provides methods to advance the simulation, create/destroy entities, and query world state.",
+      "description": "Represents an active, simulated physics world instance. It provides methods to configure gravity, advance the simulation step, and manage bodies and colliders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackend.createWorld",
+      "label": "Method",
+      "name": "PhysicsBackend.createWorld",
+      "parent": "PhysicsBackend",
+      "signature": "createWorld(gravity: vec3): PhysicsBackendWorld",
+      "description": "Creates a new physics simulation world instance, initializing it with the specified gravitational acceleration vector.",
       "params": {
-        "gravity": "The gravitational vector to set for the world."
+        "gravity": "The gravitational acceleration vector."
+      },
+      "returns": "An instance of PhysicsBackendWorld representing the new simulation world.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.setGravity",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.setGravity",
+      "parent": "PhysicsBackendWorld",
+      "signature": "setGravity(gravity: vec3): void",
+      "description": "Sets the global gravitational acceleration vector for the entire simulation world.",
+      "params": {
+        "gravity": "The gravity vector."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal state of the simulation world by advancing time, applying forces, and processing events.",
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.step",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.step",
+      "parent": "PhysicsBackendWorld",
+      "signature": "step(dt: number): void",
+      "description": "Advances the simulation state forward by the specified time duration (dt).",
+      "params": {
+        "dt": "The time step duration."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.createBody",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.createBody",
+      "parent": "PhysicsBackendWorld",
+      "signature": "createBody(desc: BackendBodyDesc): number",
+      "description": "Creates a new rigid body within the simulation world based on the provided description, returning a unique numeric handle.",
+      "params": {
+        "desc": "The description of the body to create."
+      },
+      "returns": "A numeric handle identifying the newly created body.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.removeBody",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.removeBody",
+      "parent": "PhysicsBackendWorld",
+      "signature": "removeBody(body: number): void",
+      "description": "Removes a specified rigid body from the simulation world using its numeric handle.",
+      "params": {
+        "body": "The numeric handle of the body to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.createCollider",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.createCollider",
+      "parent": "PhysicsBackendWorld",
+      "signature": "createCollider(desc: BackendColliderDesc, body: number | null): number",
+      "description": "Creates a new collider in the simulation world. It associates the collider with a specific body handle, or creates it as a world-level collider if no body is provided.",
+      "params": {
+        "desc": "The description of the collider.",
+        "body": "The numeric handle of the body this collider belongs to, or null if it's a fixed world collider."
+      },
+      "returns": "A numeric handle identifying the newly created collider.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.removeCollider",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.removeCollider",
+      "parent": "PhysicsBackendWorld",
+      "signature": "removeCollider(collider: number): void",
+      "description": "Removes a specified collider from the simulation world using its numeric handle.",
+      "params": {
+        "collider": "The numeric handle of the collider to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.getBodyPose",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.getBodyPose",
+      "parent": "PhysicsBackendWorld",
+      "signature": "getBodyPose(body: number, position: vec3, rotation: quat): void",
+      "description": "Retrieves the current spatial pose (position and rotation) of a specified body, writing the results into the provided output vectors.",
+      "params": {
+        "body": "The numeric handle of the body.",
+        "position": "Output vector for the body's position.",
+        "rotation": "Output quaternion for the body's rotation."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.setBodyPose",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.setBodyPose",
+      "parent": "PhysicsBackendWorld",
+      "signature": "setBodyPose(body: number, position: vec3, rotation: quat): void",
+      "description": "Instantly moves a body to a target position and rotation, effectively teleporting it within the simulation.",
+      "params": {
+        "body": "The numeric handle of the body.",
+        "position": "The target position vector.",
+        "rotation": "The target rotation quaternion."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.setKinematicTarget",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.setKinematicTarget",
+      "parent": "PhysicsBackendWorld",
+      "signature": "setKinematicTarget(body: number, position: vec3, rotation: quat): void",
+      "description": "Sets the desired target pose for a kinematic body, which the simulation will attempt to reach in the next step.",
+      "params": {
+        "body": "The numeric handle of the kinematic body.",
+        "position": "The target position vector.",
+        "rotation": "The target rotation quaternion."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.getLinearVelocity",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.getLinearVelocity",
+      "parent": "PhysicsBackendWorld",
+      "signature": "getLinearVelocity(body: number, out: vec3): vec3",
+      "description": "Retrieves the current linear velocity of a body, storing the result in the provided output vector.",
+      "params": {
+        "body": "The numeric handle of the body.",
+        "out": "Output vector to store the linear velocity."
+      },
+      "returns": "The linear velocity vector.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.setLinearVelocity",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.setLinearVelocity",
+      "parent": "PhysicsBackendWorld",
+      "signature": "setLinearVelocity(body: number, velocity: vec3): void",
+      "description": "Sets the linear velocity of a body to a specified new vector.",
+      "params": {
+        "body": "The numeric handle of the body.",
+        "velocity": "The new linear velocity vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.getAngularVelocity",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.getAngularVelocity",
+      "parent": "PhysicsBackendWorld",
+      "signature": "getAngularVelocity(body: number, out: vec3): vec3",
+      "description": "Retrieves the current angular velocity of a body, storing the result in the provided output vector.",
+      "params": {
+        "body": "The numeric handle of the body.",
+        "out": "Output vector to store the angular velocity."
+      },
+      "returns": "The angular velocity vector.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.setAngularVelocity",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.setAngularVelocity",
+      "parent": "PhysicsBackendWorld",
+      "signature": "setAngularVelocity(body: number, velocity: vec3): void",
+      "description": "Sets the angular velocity of a body to a specified new vector.",
+      "params": {
+        "body": "The numeric handle of the body.",
+        "velocity": "The new angular velocity vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.applyImpulse",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.applyImpulse",
+      "parent": "PhysicsBackendWorld",
+      "signature": "applyImpulse(body: number, impulse: vec3, point?: vec3): void",
+      "description": "Applies an instantaneous change of momentum (impulse) to a body. Optionally, it can specify a point where the impulse is applied, defaulting to the center of mass.",
+      "params": {
+        "body": "The numeric handle of the body.",
+        "impulse": "The impulse vector.",
+        "point": "Optional world point where the impulse is applied (defaults to center of mass)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.applyTorqueImpulse",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.applyTorqueImpulse",
+      "parent": "PhysicsBackendWorld",
+      "signature": "applyTorqueImpulse(body: number, impulse: vec3): void",
+      "description": "Applies an instantaneous change of angular momentum (torque impulse) to a body.",
+      "params": {
+        "body": "The numeric handle of the body.",
+        "impulse": "The torque impulse vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.addForce",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.addForce",
+      "parent": "PhysicsBackendWorld",
+      "signature": "addForce(body: number, force: vec3): void",
+      "description": "Applies a continuous force to a body. This force accumulates and persists until the resetForces method is called for that body.",
+      "params": {
+        "body": "The numeric handle of the body.",
+        "force": "The force vector to apply."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.resetForces",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.resetForces",
+      "parent": "PhysicsBackendWorld",
+      "signature": "resetForces(body: number): void",
+      "description": "Resets all accumulated forces acting on a specified body, preparing it for the next simulation step.",
+      "params": {
+        "body": "The numeric handle of the body."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.isSleeping",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.isSleeping",
+      "parent": "PhysicsBackendWorld",
+      "signature": "isSleeping(body: number): boolean",
+      "description": "Checks the current state of a body to determine if it is currently inactive or 'sleeping' within the simulation.",
+      "params": {
+        "body": "The numeric handle of the body."
+      },
+      "returns": "True if the body is sleeping, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.wakeUp",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.wakeUp",
+      "parent": "PhysicsBackendWorld",
+      "signature": "wakeUp(body: number): void",
+      "description": "Activates a body that is currently sleeping, making it participate actively in the simulation.",
+      "params": {
+        "body": "The numeric handle of the body."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.raycast",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.raycast",
+      "parent": "PhysicsBackendWorld",
+      "signature": "raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean): BackendRaycastHit | null",
+      "description": "Performs a raycast query against the physics world, checking for intersections along a specified direction up to a maximum distance. It returns the first hit result or null if no collision occurs.",
+      "params": {
+        "origin": "The starting point of the ray.",
+        "direction": "The direction vector of the ray (does not need to be normalized).",
+        "maxDistance": "The maximum distance to check along the ray.",
+        "solid": "If true, only checks against solid colliders."
+      },
+      "returns": "The first hit result (BackendRaycastHit), or null if no collision occurred within maxDistance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.drainEvents",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.drainEvents",
+      "parent": "PhysicsBackendWorld",
+      "signature": "drainEvents(onContact: (colliderA: number, colliderB: number, started: boolean) => void, onContactForce: (colliderA: number, colliderB: number, force: number) => void): void",
+      "description": "Processes and clears all contact events accumulated during the last simulation step. It invokes callbacks for contact start/end and for contact force magnitude.",
+      "params": {
+        "onContact": "Callback executed when a contact starts or ends.",
+        "onContactForce": "Callback executed for every contact, providing the contact force magnitude."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/physics-backend.ts#PhysicsBackendWorld.destroy",
+      "label": "Method",
+      "name": "PhysicsBackendWorld.destroy",
+      "parent": "PhysicsBackendWorld",
+      "signature": "destroy(): void",
+      "description": "Cleans up and completely destroys the entire physics simulation world and its associated resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     }

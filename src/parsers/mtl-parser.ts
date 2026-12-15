@@ -3,8 +3,8 @@ import { MtlMaterial, ParsedMtlData } from "./interfaces";
 
 /**
   A class for parsing the contents of a Wavefront .mtl (Material Template Library) file.
- * It converts the material definitions into a structured object format.
- */
+  It converts the material definitions into a structured object format suitable for rendering engines.
+*/
 export class MtlParser {
   /**
     An object to store all the parsed materials, keyed by their `newmtl` name.

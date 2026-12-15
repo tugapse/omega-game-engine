@@ -5,6 +5,7 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
  * behaviours are named by their **prefab** ids (stable when the prefab is
  * edited); values are in the instance's id space (a reference to another
  * entity of the instance holds that entity's instance id).
+ * @interface
  */
 export interface PrefabOverrideSet {
   /** A value changed on an entity: `path` inside its JSON; behaviours as `['behaviours', <prefab behaviour id>, ...]`. `value` undefined: the key was removed. */
@@ -19,10 +20,19 @@ export interface PrefabOverrideSet {
   removedBehaviours: { target: string; id: string }[];
 }
 
+/**
+ * Creates an empty set of prefab overrides.
+ * @returns {PrefabOverrideSet} An empty override set.
+ */
 export function emptyOverrides(): PrefabOverrideSet {
   return { changes: [], added: [], addedBehaviours: [], removed: [], removedBehaviours: [] };
 }
 
+/**
+ * Calculates the total number of overrides present in a PrefabOverrideSet.
+ * @param {PrefabOverrideSet | null | undefined} o The override set to count.
+ * @returns {number} The total count of changes, additions, removals, etc.
+ */
 export function overrideCount(o: PrefabOverrideSet | null | undefined): number {
   if (!o) return 0;
   return o.changes.length + o.added.length + o.addedBehaviours.length + o.removed.length + o.removedBehaviours.length;
@@ -32,14 +42,30 @@ export function overrideCount(o: PrefabOverrideSet | null | undefined): number {
 const ENTITY_SKIP = new Set(['uuid', '_uuid', 'behaviours', 'prefabUri', 'prefabIds', 'prefabOverrides', 'prefabHash']);
 const BEHAVIOUR_SKIP = new Set(['uuid', '_uuid']);
 
+/**
+ * Retrieves the unique identifier (UUID or _UUID) from a serialized JSON object.
+ * @param {any} json The JSON object to inspect.
+ * @returns {string | undefined} The ID string if found, otherwise undefined.
+ */
 export function idOf(json: any): string | undefined {
   return typeof json?.uuid === 'string' ? json.uuid : typeof json?._uuid === 'string' ? json._uuid : undefined;
 }
 
+/**
+ * Checks if a given value is a plain JavaScript object (and not an array or null).
+ * @param {unknown} v The value to check.
+ * @returns {v is Record<string, unknown>} True if the value is a plain object.
+ */
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === 'object' && !Array.isArray(v);
 }
 
+/**
+ * Performs a deep equality check between two values. Handles primitive types, arrays, and plain objects.
+ * @param {unknown} a The first value.
+ * @param {unknown} b The second value.
+ * @returns {boolean} True if the values are deeply equal.
+ */
 function equal(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-6;
@@ -52,7 +78,15 @@ function equal(a: unknown, b: unknown): boolean {
   return false;
 }
 
-/** Leaf differences between two JSON objects (arrays compare as a whole). */
+/**
+ * Recursively calculates the differences between a base object (prefab) and an instance object.
+ * Differences are recorded in the 'out' array.
+ * @param {Record<string, unknown>} base The base (prefab) object.
+ * @param {Record<string, unknown>} inst The instance object.
+ * @param {string[]} path The current path in the object structure.
+ * @param {Set<string>} skip A set of keys to ignore during comparison.
+ * @param {{ path: string[]; value?: unknown }[]} out The array to push differences into.
+ */
 function diffObject(base: Record<string, unknown>, inst: Record<string, unknown>, path: string[], skip: Set<string>, out: { path: string[]; value?: unknown }[]): void {
   const keys = new Set([...Object.keys(base), ...Object.keys(inst)]);
   for (const key of keys) {
@@ -65,11 +99,13 @@ function diffObject(base: Record<string, unknown>, inst: Record<string, unknown>
 }
 
 /**
- * The overrides of an instance: `prefabObjects` are the prefab's objects
- * already remapped to the instance's ids (so references compare equal),
- * `instanceObjects` the instance subtree's JSON (root first), `toPrefabId`
- * maps an instance id back to its prefab id. The root's parent is not an
- * override (where the instance sits is the scene's business).
+ * Computes the set of overrides required to transform a prefab structure into an instance structure.
+ * @param {JsonSerializedData[]} prefabObjects The list of objects defining the prefab.
+ * @param {JsonSerializedData[]} instanceObjects The list of objects defining the instance.
+ * @param {(instanceId: string) => string | undefined} toPrefabId A function mapping an instance ID back to its prefab ID.
+ * @param {string} rootInstanceId The ID of the root entity in the instance.
+ * @param {{ ignoreTransformOf?: Set<string> }} options Configuration options, such as ignoring transform data for certain entities.
+ * @returns {PrefabOverrideSet} The calculated set of overrides.
  */
 export function computeOverrides(
   prefabObjects: JsonSerializedData[],
@@ -130,6 +166,14 @@ export function computeOverrides(
   return result;
 }
 
+/**
+ * Sets a value within a nested object structure based on a provided path.
+ * Special handling is included for modifying behaviours within the 'behaviours' array.
+ * @param {any} obj The object to modify.
+ * @param {string[]} path The path to the target key(s).
+ * @param {unknown} value The value to set (or undefined to delete).
+ * @param {(prefabId: string) => string} mapId A function to map prefab IDs to instance IDs.
+ */
 function setPath(obj: any, path: string[], value: unknown, mapId: (prefabId: string) => string): void {
   let node = obj;
   for (let i = 0; i < path.length - 1; i++) {
@@ -150,10 +194,11 @@ function setPath(obj: any, path: string[], value: unknown, mapId: (prefabId: str
 }
 
 /**
- * Applies overrides to a prefab's objects that are already remapped to the
- * instance's ids (`mapId` gives the instance id of a prefab id). Overrides
- * whose entity or behaviour is gone from the prefab are dropped. Added
- * entities whose parent is gone are put under `rootId`'s transform.
+ * Applies the computed overrides to the base prefab objects, transforming them into instance-specific objects.
+ * @param {JsonSerializedData[]} objects The base prefab objects.
+ * @param {PrefabOverrideSet | null | undefined} overrides The computed override set.
+ * @param {(prefabId: string) => string} mapId A function mapping prefab IDs to instance IDs.
+ * @returns {JsonSerializedData[]} The resulting list of instance-specific objects.
  */
 export function applyOverrides(
   objects: JsonSerializedData[],

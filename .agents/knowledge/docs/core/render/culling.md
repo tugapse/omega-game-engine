@@ -1,51 +1,63 @@
-# Culling Logic (`src/core/render/culling.ts`)
+# Bounding Sphere Culling (`core/render/culling.ts`)
 
-This file provides mathematical utilities for determining if 3D objects, represented by bounding spheres, are visible within a camera's view frustum or how they scale when transformed.
+This file provides geometric utilities for calculating, transforming, and testing bounding spheres against the view frustum, which is essential for rendering optimization.
 
 ## Look here to
-- How to calculate the six planes defining the view-projection frustum from a `mat4`.
-- What the `localBoundingSphere` function does for a given `MeshData`.
-- How to check if a sphere is entirely inside the view frustum using `sphereInFrustum`.
-- How to transform a local bounding sphere into world space using a transformation matrix.
+- how to calculate the bounding sphere for a mesh given its vertices in local space
+- what the `frustumPlanes` function expects for the view-projection matrix `m`
+- how to check if a sphere is entirely inside the view frustum defined by the planes
+- how to transform a local bounding sphere into world space using a transformation matrix
 
 ## Not here
-- Mesh data structure definition: `MeshData` is imported from [../mesh.md](/src/core/render/mesh.md).
-- Matrix and vector math primitives: Functions like `vec3.create()` and `mat4` are imported from `gl-matrix`.
+- Mesh data structure definition: `MeshData` is imported from `../mesh`.
+- Matrix/Vector math implementations: `mat4` and `vec3` are imported from `gl-matrix`.
 
 ## How it works
-### Calculating Frustum Planes
-1. Call `frustumPlanes(m)` with the view-projection matrix `m`.
-2. The function iterates six times (for left, right, bottom, top, near, far).
-3. For each plane, it calculates coefficients (a, b, c, d) by combining rows of the matrix `m` and applies a sign based on the plane index.
-4. The resulting coefficients are normalized by their length (`len`) and stored in the output `Float32Array`.
+### Calculating Local Bounding Sphere
+1. Check if `meshData` has a pre-calculated `localSphere` (e.g., from packed meshes). If present and radius > 0, return it.
+2. If not packed, retrieve `vertices` from `meshData`. If no vertices exist, return `null`.
+3. Check the `localSpheres` WeakMap cache using the `vertices` array reference. If found, return the cached sphere.
+4. Initialize `min` and `max` vectors to extreme values.
+5. Iterate over all `vertices`, updating `min` and `max` using `vec3.min` and `vec3.max`.
+6. Calculate the `center` as the midpoint between `min` and `max` using `vec3.lerp`.
+7. Calculate the squared radius (`r2`) by finding the maximum squared distance from the `center` to any vertex.
+8. Create the sphere using the calculated `center` and $\sqrt{r2}$.
+9. Store the resulting sphere in `localSpheres` using the `vertices` array as the key.
+10. Return the new sphere.
 
-### Bounding Sphere Calculation
-1. Call `localBoundingSphere(meshData)` with the mesh data.
-2. It first checks the `localSpheres` WeakMap cache using the mesh's vertex array as the key.
-3. If not cached, it finds the minimum and maximum coordinates (`min`, `max`) across all vertices.
-4. The center is calculated as the midpoint between `min` and `max` using `vec3.lerp`.
-5. The radius squared (`r2`) is determined by finding the maximum squared distance from the center to any vertex.
-6. The sphere is created, cached, and returned.
+### Transforming Sphere to World Space
+1. Call `maxScale(m)` to determine the maximum scale factor of the transformation matrix `m`.
+2. Use `vec3.transformMat4` to transform the `local.center` into the `out.center` using matrix `m`.
+3. Set `out.radius` by multiplying `local.radius` by the result of `maxScale(m)`.
+4. Return the modified `out` sphere.
 
-### Sphere Transformation
-1. Call `transformSphere(out, local, m)` to transform a sphere.
-2. The sphere's center is transformed from local space to world space using `vec3.transformMat4(out.center, local.center, m)`.
-3. The radius is scaled by multiplying the local radius by the `maxScale(m)` of the transformation matrix.
+### Checking Sphere Against Frustum
+1. Iterate through the 6 planes stored in the `planes` array, stepping by 4 floats per plane.
+2. For each plane, calculate the signed distance from the sphere's `center` to the plane: $a \cdot center_x + b \cdot center_y + c \cdot center_z + d$.
+3. If this distance is less than $-\text{radius}$, the sphere is entirely outside the frustum, and the function immediately returns `false`.
+4. If all 6 planes are checked and the condition is never met, the sphere is inside or intersecting, and the function returns `true`.
+
+### Generating Frustum Planes
+1. Iterate 6 times (for 6 planes).
+2. Determine the plane index $p$ and the corresponding axis $r$ (0-2) and sign ($\pm 1$).
+3. Extract the four components $(a, b, c, d)$ for the plane by accessing specific elements of the input matrix $m$ using the `row` helper function, applying the sign correction.
+4. Normalize the plane coefficients by dividing by the length ($\text{Math.hypot}(a, b, c)$).
+5. Store the normalized coefficients $(a, b, c, d)$ sequentially into the output array `out` at position $p \times 4$.
 
 ## Changing it
-### Adjusting Frustum Plane Calculation
-1. Modify the logic inside `frustumPlanes(m)` to change how the plane coefficients (a, b, c, d) are derived from the input matrix `m`.
-2. Ensure the normalization step (`const len = Math.hypot(a, b, c) || 1;`) remains robust against zero-length vectors.
+### Adjusting Sphere Caching Logic
+1. Modify the `localSpheres` WeakMap usage in `localBoundingSphere` if the caching key needs to change from `vertices` array reference to something else (e.g., a hash of the vertex data).
+2. Ensure any consuming code that relies on the cache invalidation behavior is updated.
 
-### Modifying Sphere Caching Behavior
-1. Change the implementation of `localSpheres` (currently a `WeakMap`) if the caching mechanism needs to change (e.g., to a standard `Map` or if caching should be disabled).
-2. Update the logic in `localBoundingSphere` to handle the cache miss scenario differently.
+### Changing Frustum Plane Calculation
+1. Modify the logic inside `frustumPlanes` if the definition of "inside" (i.e., the sign convention for the plane normal) needs to change.
+2. Update the corresponding usage in `sphereInFrustum` if the plane normal convention changes, as `sphereInFrustum` relies on the normal pointing *inside* the volume.
 
 ## Contracts & pitfalls
-- The `frustumPlanes` function assumes the input matrix `m` is a valid view-projection matrix.
-- `sphereInFrustum` relies on the 24-element `Float32Array` structure produced by `frustumPlanes`, where each plane occupies 4 consecutive slots.
-- `localBoundingSphere` relies on the input `MeshData` having a `vertices` array; if `vertices` is null or empty, it returns `null`.
-- The `localSpheres` WeakMap uses the vertex array reference as the key; modifying the vertex array after caching will not invalidate the sphere.
+- The `frustumPlanes` function assumes the input matrix $m$ is a valid view-projection matrix.
+- The plane coefficients generated by `frustumPlanes` must have their normals pointing *inside* the frustum volume for `sphereInFrustum` to work correctly.
+- `localBoundingSphere` relies on the `vertices` array reference remaining stable for caching to function correctly.
+- `transformSphere` assumes that the transformation matrix $m$ is not a pure shear transformation, as `maxScale` is designed for scaling/rotation.
 
 ## Configuration
 No configuration.

@@ -1,39 +1,40 @@
 # SpherePrimitive (`src/primitives/sphere-primitive.ts`)
 
-This file defines the `SpherePrimitive` class, which extends `MeshData` to procedurally generate the vertex, normal, UV, and index data for a sphere mesh.
+This file defines the `SpherePrimitive` class, which extends `MeshData` to procedurally generate the vertex, normal, UV, and index data for a sphere mesh based on specified radius, slices, and stacks.
 
 ## Look here to
-- How to change the resolution (slices/stacks) of the generated sphere mesh
-- Where to modify the radius of the sphere primitive
-- How the spherical coordinates are mapped to vertices and normals
-- How the triangle indices are generated to ensure correct winding order
+- How do I adjust the resolution (slices/stacks) of the sphere mesh?
+- Where is the logic for generating the sphere's vertices and normals?
+- How can I modify the sphere's radius during instantiation?
+- What is the structure of the generated triangle indices for the sphere?
 
 ## Not here
-- The base structure for mesh data: defined in `core/mesh.ts`.
-- The underlying vector math utilities: imported from `gl-matrix`.
+- The base structure for mesh data storage: defined in `core/mesh.ts`.
+- The mathematical vector operations used during generation: provided by `gl-matrix`.
 
 ## How it works
 ### Constructing the Sphere Mesh
-1. The constructor initializes arrays for vertices, normals, UVs, and indices.
-2. Nested loops iterate based on `stacks` (latitude) and `slices` (longitude) to calculate spherical coordinates (x, y, z) for each point.
-3. For each point, the vertex position, normalized normal vector, and UV coordinates (u, v) are calculated and pushed to their respective arrays.
-4. A second set of nested loops iterates over the grid to generate triangle indices, forming quads from two triangles each, ensuring counter-clockwise winding order.
-5. Finally, `super(vertices, normals, uvs, indices)` is called to initialize the parent `MeshData`.
+1. Initialize empty arrays for `vertices`, `normals`, `uvs`, and `indices`.
+2. Loop through `stacks` (latitude lines, controlling $\phi$) and `slices` (longitude lines, controlling $\theta$).
+3. Inside the loops, calculate Cartesian coordinates $(x, y, z)$ using spherical coordinates based on the input `radius`, $\phi$, and $\theta$.
+4. Push the calculated vertex, the normalized normal vector derived from the vertex, and the corresponding UV coordinate $(u, v)$ to their respective arrays.
+5. After generating all points, loop through `stacks` and `slices` again to generate triangle indices.
+6. For each grid cell, two triangles are formed to create a quad, ensuring counter-clockwise winding order by pushing indices: `(first, first + 1, second)` and `(first + 1, second + 1, second)`.
+7. Finally, call `super(vertices, normals, uvs, indices)` to initialize the parent `MeshData`.
 
 ## Changing it
-### Adjusting Sphere Resolution
-1. Modify the `slices` parameter in the `SpherePrimitive` constructor to change the number of vertical segments.
-2. Modify the `stacks` parameter in the `SpherePrimitive` constructor to change the number of horizontal segments.
-3. Verify that the index generation loops correctly handle the new dimensions.
+### Changing Sphere Resolution
+1. Modify the default values for `slices` (default 32) or `stacks` (default 16) in the `constructor` signature.
+2. If changing defaults is insufficient, modify the input parameters passed when instantiating `SpherePrimitive`.
 
-### Changing Sphere Size
-1. Modify the `radius` parameter passed to the `SpherePrimitive` constructor.
-2. Ensure that the resulting `MeshData` is used correctly by downstream rendering systems.
+### Adjusting Sphere Geometry
+1. Modify the calculation of $x, y, z$ within the nested loops in the `constructor` to alter the geometric shape (e.g., changing the projection or scaling factor).
+2. Adjust the logic for generating `indices` if a different winding order or triangulation pattern is required.
 
 ## Contracts & pitfalls
-- The index generation relies on the assumption that `slices` and `stacks` are non-negative integers.
-- The winding order is explicitly set to counter-clockwise for triangles; altering this requires changing the index pushing logic.
-- The generated normals are derived directly from the vertex positions and must be normalized, as implemented.
+- The constructor relies on `gl-matrix` functions (`vec3.normalize`, `vec3.fromValues`) being available and functioning correctly.
+- The index generation assumes a grid structure where `slices + 1` points exist along the longitude lines for any given latitude line.
+- The winding order is strictly enforced as counter-clockwise for the resulting triangles.
 
 ## Configuration
 No configuration.

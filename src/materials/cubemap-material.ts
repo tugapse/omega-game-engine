@@ -4,24 +4,24 @@ import { CubemapTexture } from "../textures/cubemap-texture";
 import { ColorMaterial } from "./color-material";
 
 /**
-  Represents a material that uses a cube map texture for skyboxes or reflections.
+ * Represents a material that uses a cube map texture for skyboxes or reflections.
  * @augments {ColorMaterial}
  */
 export class CubemapMaterial extends ColorMaterial {
 
   protected override _className = "CubemapMaterial";
   /**
-    The cube map texture.
+   * The cube map texture.
    * @type {CubemapTexture}
    */
   public mainTex!: CubemapTexture;
 
   /**
-    Deserializes the material's state from a JSON object.
+   * Deserializes the material's state from a JSON object.
    * Note: This implementation currently does not deserialize properties.
    * @override
    * @param {JsonSerializedData} jsonObject - The JSON object to deserialize from.
-   * @returns {void}
+   * @returns {Promise<void>}
    */
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
     super.fromJson(jsonObject);
@@ -36,7 +36,7 @@ export class CubemapMaterial extends ColorMaterial {
   }
 
   /**
-    Serializes the material's state to a JSON object.
+   * Serializes the material's state to a JSON object.
    * @override
    * @returns {JsonSerializedData} - The JSON object representation.
    */
@@ -48,8 +48,7 @@ export class CubemapMaterial extends ColorMaterial {
   }
 
   /**
-    Creates a new instance of CubemapMaterial.
-
+   * Creates a new instance of CubemapMaterial.
    * @override
    * @returns {CubemapMaterial} - A new CubemapMaterial instance.
    */

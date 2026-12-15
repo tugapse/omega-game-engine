@@ -2,7 +2,7 @@ import { vec2, vec3 } from "gl-matrix";
 import { CubePrimitive } from "./cube-primitive";
 
 /**
-  Represents a cube primitive specifically used for a skybox.
+ * Represents a cube primitive specifically used for a skybox.
  * It extends the base CubePrimitive class but is typically used with a different shader and rendering state (e.g., culling the inside faces).
  * @augments {CubePrimitive}
  */

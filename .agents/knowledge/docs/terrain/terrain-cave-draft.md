@@ -1,71 +1,67 @@
-# CaveDraft (`src/terrain/terrain-cave-draft.ts`)
+# Cave Draft Editor (`src/terrain/terrain-cave-draft.ts`)
 
-This file defines the data structures and logic for representing a cave as a draft—a set of nodes and connections that can be modified before being finalized into a permanent `TerrainCave`.
+This file defines the structures and logic for creating, modifying, and finalizing a draft representation of a cave before it is permanently applied to the terrain.
 
 ## Look here to
-- How do I start a new, empty cave draft?
-- What is the process for converting an existing `TerrainCave` into an editable `CaveDraft`?
-- How should I add a new node to the draft, ensuring it connects correctly to the selected node?
-- Where is the logic for calculating the path points between two nodes that follow the terrain?
-- How do I modify the type of a node within the draft, such as changing a tunnel to an entrance?
-- How is a draft linked to an already existing `TerrainCave`?
+- How do I create a new, empty cave draft?
+- What are the rules for adding a new node to the draft, especially regarding depth and type?
+- How should I convert an existing `TerrainCave` into an editable `CaveDraft`?
+- Where is the logic for generating intermediate path points between two tunnel endpoints?
+- How do I merge this draft with existing caves via `CaveDraftLink`?
+- What is the difference between `caveRoofOpens` and the default node behavior?
 
 ## Not here
-- The final, applied cave structure: this is handled by `draftToCave` which produces a `TerrainCave` structure.
-- The definition of the final cave structure: `TerrainCave` is imported from `./terrain-cave`.
-- The general entry point for cave operations: this file provides the core logic, but the overall system flow is in `index.ts` ([index.md](/index.md)).
+- The final, applied cave structure: defined in `terrain/terrain-cave.md`.
+- The overall system entry point or routing: handled by `index.md`.
+- The definition of `TerrainCave` itself: imported from `./terrain-cave`.
 
 ## How it works
 ### Creating an empty draft
-1. Call `emptyCaveDraft()` to initialize a `CaveDraft` with empty arrays and default roughness/seed values.
+1. Call `emptyCaveDraft(rough, seed)` to initialize a `CaveDraft` with empty arrays and specified generation parameters.
 
 ### Adding a new node
-1. Call `addCaveNode(d, x, z)` using the current draft `d`.
-2. If `d.selected` is invalid, a new node is created as an 'entrance' at the given world coordinates.
-3. Otherwise, the new node is created as a 'tunnel', calculating its depth based on the selected node's depth plus `CAVE_STEP_DOWN`, and its radius based on the selected node's radius or `CAVE_KIND_DEFAULTS.tunnel.r`.
-4. The new node is pushed to `d.nodes`, and an edge is added connecting the old selected node to the new node.
+1. Call `addCaveNode(d, x, z)` using the current draft state.
+2. If `d.selected` is invalid, the new node is created as an 'entrance' at the given world coordinates.
+3. Otherwise, the new node is created as a 'tunnel', calculating its depth based on the selected node's depth plus `CAVE_STEP_DOWN`, and ensuring it meets `CAVE_MIN_COVER`.
+4. The new node index is added to `d.nodes`, and an edge is created connecting the previous selected node to the new node.
 5. `d.selected` is updated to the index of the newly added node.
 
-### Converting Draft to Cave
-1. Call `draftToCave(d, space)` to generate a `{ cave: TerrainCave, replaces: TerrainCave[] }`.
-2. The primary `TerrainCave` nodes are created by mapping `d.nodes` and converting their world coordinates using `space.toLocal` from their calculated world positions via `caveNodeWorld`.
-3. Edges are created by iterating over `d.edges` and calling `join(a, d.nodes[a], b, d.nodes[b])`.
-4. The `join` function iterates over `cavePathBetween` for each edge, creating intermediate 'path' nodes and connecting them sequentially to form the tunnel segments in the resulting `TerrainCave`.
-5. If `d.editing` is present, the draft's links (`d.links`) are processed:
-    a. For each linked `TerrainCave`, if it hasn't been processed, it is added to the resulting cave, and its nodes/edges are offset by a calculated index (`at`).
-    b. A new tunnel is created by calling `join` between the draft's selected node and the linked cave's node, using the terrain space to find the connection points.
+### Converting Draft to Final Cave
+1. Call `draftToCave(d, space)` to finalize the structure.
+2. Nodes in the draft are mapped to `TerrainCave` nodes, converting world coordinates to local terrain space using `space.toLocal` after calculating the world position via `caveNodeWorld`.
+3. Edges are processed: for each edge `[a, b]`, `cavePathBetween` generates intermediate `PathEnd` points based on `d.rough` and `d.seed`.
+4. Each intermediate point is converted to a 'path' node and added to `cave.nodes`.
+5. The `join` helper function connects the start node, all intermediate path nodes, and the end node to form the final edges in `cave.edges`.
+6. If `d.editing` is set, the draft is linked to the existing cave, and `d.links` are processed to merge nodes and edges into the resulting `cave`.
 
 ### Converting Cave to Draft
-1. Call `caveToDraft(cave, space)` to generate a `CaveDraft`.
-2. Nodes in the input `TerrainCave` that are not 'path' nodes are retained and mapped into the draft's nodes.
-3. The draft's nodes are positioned by converting the input cave's world coordinates back into the draft's local coordinate system using `space.toWorld`.
-4. The node kind is inferred: if present and not 'path', it is kept; otherwise, it is guessed as 'entrance', 'chamber', or 'tunnel' based on depth relative to radius and a minimum radius (`narrow`).
-5. Edges are reconstructed by traversing the input cave's edges. For each edge, the function traces the path through the 'path' nodes using the adjacency list (`around`) and adds the corresponding edge to the draft's `d.edges`.
+1. Call `caveToDraft(cave, space)` to initialize an editable draft.
+2. Nodes in the existing `TerrainCave` are filtered to exclude 'path' nodes and mapped into `CaveDraftNode`s, calculating their world position and depth using `space.toWorld` and `space.ground`.
+3. Node kinds are inferred: if the original kind is present, it is used; otherwise, it is guessed based on depth relative to node radius or the minimum radius found (`narrow`).
+4. Edges are reconstructed by traversing the path segments between nodes using the adjacency list derived from `cave.edges`, ensuring tunnels are correctly represented as edges between the primary nodes in the draft.
 
 ## Changing it
-### Modifying the path interpolation between two nodes
-1. Modify the `cavePathBetween` function in `src/terrain/terrain-cave-draft.ts`.
-2. Adjust the calculation for `side` or `up` within the loop to change the wandering behavior.
-3. If the path step size needs changing, update the constant `CAVE_PATH_STEP`.
-4. If the minimum rock cover needs adjustment, update `CAVE_MIN_COVER`.
+### Modifying node type and size
+1. Call `setCaveNodeKind(d, i, kind)` on the draft.
+2. If changing to 'entrance', set the node's depth to 0.
+3. If changing to 'chamber', ensure the node's radius is at least `CAVE_KIND_DEFAULTS.chamber.r`.
+4. Ensure the node's depth is at least `n.r + CAVE_MIN_COVER` unless it is an 'entrance'.
 
-### Changing how a new node is initialized
-1. Modify the logic inside `addCaveNode` in `src/terrain/terrain-cave-draft.ts`.
-2. Change the conditional logic to determine if the new node is an 'entrance' or 'tunnel' based on `d.nodes.length`.
-3. Adjust the default radius or depth calculation when the new node is created from an existing node.
+### Adding a new tunnel segment
+1. Call `addCaveNode(d, x, z)` to place a new node.
+2. If the new node is not the first, the edge connecting the previous node (`d.selected`) to the new node is automatically added to `d.edges`.
+3. To finalize this segment, call `draftToCave` which uses `cavePathBetween` to generate path points and edges.
 
-### Altering the conversion from Cave to Draft
-1. Modify the node kind inference logic within `caveToDraft` in `src/terrain/terrain-cave-draft.ts`.
-2. Change the conditions used to assign 'entrance', 'chamber', or 'tunnel' based on `depth` and `r` relative to `narrow`.
-3. If the method of tracing tunnels needs to change (e.g., prioritizing one direction over another), modify the traversal logic in `caveToDraft` using `around`.
+### Linking draft to existing cave
+1. Call `linkCaveDraft(d, cave, node)` to establish a connection.
+2. This requires the draft's selected node (`d.selected`) to not be the `d.editing` cave.
+3. The link is recorded in `d.links`, and during `draftToCave`, the existing cave's nodes and edges are appended to the new cave structure, offset by the starting index determined by `offsets`.
 
 ## Contracts & pitfalls
-- `CaveDraftNode.depth` is defined as meters below ground (0 for mouth), which must be respected by `caveRoofOpens` and `caveNodeWorld`.
-- `d.selected` must be a valid index into `d.nodes` for `addCaveNode` to function correctly as a continuation.
-- When calling `removeCaveNode`, the index `i` must be valid, as subsequent indices in `d.edges` and `d.links` are shifted.
-- `cavePathBetween` relies on `d.rough` and `d.seed` to generate deterministic path wandering; changing these will alter the tunnel shape.
-- `caveToDraft` assumes that if a node kind is missing, the depth relative to radius is a sufficient heuristic to guess the kind.
-- `linkCaveDraft` prevents linking to the cave currently being edited (`d.editing`).
+- `CaveDraftNode.depth` must be $\ge$ `CAVE_MIN_COVER` unless `kind` is 'entrance' (where depth is 0).
+- `cavePathBetween` relies on `CAVE_PATH_STEP` for segment length; changing this affects path fidelity.
+- When converting to draft (`caveToDraft`), the node kind inference logic (`depth < n.r * 0.5 ? 'entrance' : n.r >= narrow * 2 ? 'chamber' : 'tunnel'`) is heuristic and may not perfectly match the original intent.
+- When merging links in `draftToCave`, the `offsets` map ensures that nodes from linked caves are appended sequentially without index collision.
 
 ## Configuration
 No configuration.

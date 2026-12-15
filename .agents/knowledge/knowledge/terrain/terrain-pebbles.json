@@ -6,14 +6,9 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the procedural generation and rendering of small, instanced rock meshes (pebbles) scattered across the terrain surface, primarily near the camera. It calculates tile visibility and density based on terrain properties like slope, layer suitability, and distance from the camera. The behavior relies on terrain grid data and instanced mesh rendering to efficiently display these decorative elements."
+    "semantic_summary": "This component, TerrainPebblesBehaviour, manages the procedural generation, rendering, and dynamic updating of small, non-colliding stone pebbles across a terrain surface near the camera. It calculates pebble placement based on terrain suitability (layers, slope, water level) and camera distance, using instanced rendering for performance. The system supports both built-in pebble generation and custom prop placement via a configurable library, dynamically synchronizing collision spheres for placed props when required."
   },
   "graph_edges": [
-    {
-      "source": "/terrain/terrain-pebbles.ts",
-      "target": "/terrain/terrain-pebbles.json",
-      "relation": "imports"
-    },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/behaviours/entity-behaviour.json",
@@ -66,13 +61,25 @@
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
-      "target": "/shaders/lit-shader.json",
+      "target": "/physics/collider-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/physics/physics-world.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-pebbles.ts",
+      "target": "/props/prop-set.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
     "has_side_effects": true
   }
 }

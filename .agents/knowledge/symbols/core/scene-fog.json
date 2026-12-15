@@ -2,12 +2,12 @@
   "source_path": "/core/scene-fog.ts",
   "symbols": [
     {
-      "id": "src/core/scene-fog.ts#FogType",
+      "id": "/core/scene-fog.ts#FogType",
       "label": "Enum",
       "name": "FogType",
       "parent": "",
-      "signature": "export enum FogType { LINEAR = 0, EXPONENTIAL = 1, EXPONEMTIAL_SQUARED = 2, }",
-      "description": "Defines the possible types of fog that can be applied to a scene, allowing for different mathematical models of atmospheric density.",
+      "signature": "export enum FogType { LINEAR = 0, EXPONENTIAL = 1, EXPONEMTIAL_SQUARED = 2 }",
+      "description": "Defines the available types of fog effects that can be applied to a scene, controlling how atmospheric density is calculated.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/scene-fog.ts#SceneFog",
+      "id": "/core/scene-fog.ts#SceneFog",
       "label": "Class",
       "name": "SceneFog",
       "parent": "",
       "signature": "export class SceneFog extends JsonSerializable { enabled: boolean = true; fogType: number = FogType.LINEAR; distance: number = 0.01; density: number = 0.001; heightFalloff: number = 0.0; baseHeight: number = 0.0; color: Color = Colors.grey; }",
-      "description": "Class that encapsulates parameters controlling atmospheric fog effects within a scene, managing properties like type, density, and color.",
+      "description": "Service that encapsulates all properties controlling atmospheric density and fog effects within a scene. It implements JsonSerializable to allow for state persistence via serialization and deserialization.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,14 +30,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/scene-fog.ts#SceneFog.constructor",
+      "id": "/core/scene-fog.ts#SceneFog.constructor",
       "label": "Constructor",
       "name": "SceneFog.constructor",
       "parent": "SceneFog",
       "signature": "constructor(public override name = 'Scene Fog')",
-      "description": "Constructs a new SceneFog instance, setting the name property to 'Scene Fog' by default unless otherwise specified.",
+      "description": "Creates a new instance of SceneFog, optionally assigning it a specific name identifier.",
       "params": {
-        "name": "The name of the fog instance, defaults to 'Scene Fog'"
+        "name": "The name identifier for this fog instance."
       },
       "returns": "",
       "raises": [],
@@ -46,14 +46,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/scene-fog.ts#SceneFog.toJsonObject",
+      "id": "/core/scene-fog.ts#SceneFog.toJsonObject",
       "label": "Method",
       "name": "SceneFog.toJsonObject",
       "parent": "SceneFog",
       "signature": "public override toJsonObject(): JsonSerializedData",
-      "description": "Converts the current state of the SceneFog instance into a JsonSerializedData object by invoking its internal serialization mechanism.",
+      "description": "Serializes the current state of the SceneFog object into a JSON-serializable data structure by delegating the process to its automatic serialization mechanism.",
       "params": {},
-      "returns": "a JsonSerializedData object containing the current state",
+      "returns": "The serialized data representation (JsonSerializedData)",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -62,14 +62,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/scene-fog.ts#SceneFog.fromJson",
+      "id": "/core/scene-fog.ts#SceneFog.fromJson",
       "label": "Method",
       "name": "SceneFog.fromJson",
       "parent": "SceneFog",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Populates the SceneFog instance from a provided JsonSerializedData object. It first calls the parent's fromJson method and then deserializes the data automatically.",
+      "description": "Deserializes the SceneFog object from a provided JSON structure. It first handles base deserialization via the parent class and then populates specific SceneFog properties using automatic deserialization.",
       "params": {
-        "jsonObject": "The data object from which to deserialize the instance"
+        "jsonObject": "The data structure containing fog properties (JsonSerializedData)"
       },
       "returns": "",
       "raises": [],

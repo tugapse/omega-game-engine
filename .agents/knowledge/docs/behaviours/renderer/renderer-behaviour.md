@@ -1,58 +1,65 @@
 # RendererBehaviour (`src/behaviours/renderer/renderer-behaviour.ts`)
 
-This file defines the base class for all rendering behaviors, managing WebGL state, shaders, and the drawing of meshes to a canvas or off-screen texture.
+This file defines the base class for all renderer behaviours, managing the core WebGL state, shader interaction, and drawing logic for meshes onto a canvas or off-screen texture.
 
 ## Look here to
-- How to change the default rendering primitive type (e.g., from lines to triangles).
-- Where to configure depth testing, face culling, or blending modes for rendering.
-- How to implement custom drawing methods like `drawPoint` or `drawLine`.
-- How to set up an off-screen render target using `setRenderTarget`.
-- Where to hook into the rendering cycle before the main geometry pass (`beforeRender`).
-- How to serialize or deserialize the renderer's state for saving/loading.
+- How to configure WebGL state like depth testing, blending, or face culling for rendering.
+- How to set up and manage off-screen rendering targets using `setRenderTarget` and `clearRenderTarget`.
+- What parameters control the geometry being drawn, such as `drawPrimitiveType` or `mesh`.
+- How to serialize or deserialize the renderer's state, including its associated shader and mesh.
+- How to draw single points or lines using the renderer's context.
 
 ## Not here
-- The definition of the `Mesh` data structure itself ([core/mesh.md]).
-- The logic for creating or managing the `Shader` program ([shaders/shader.md]).
-- The specific implementation of matrix math operations (e.g., `mat4.multiply`) ([gl-matrix]).
-- The logic for instanced rendering setup ([core/object-instanciator.ts]).
+- The definition of the `Mesh` object itself: see [core/mesh.md](/core/mesh.md).
+- The specific implementation of shader loading and uniform setting: see [shaders/shader.md](/shaders/shader.md).
+- The definition of camera matrices used in rendering: see [entities/camera.md](/entities/camera.md) (implied by `Camera.mainCamera`).
+- The logic for instancing or alpha cutout rendering: check the `instancing` and `alphaCut` getters.
 
 ## How it works
-### Initialization Flow
-1. Call `instanciate(gl)` to create the instance, passing the `WebGL2RenderingContext`.
-2. Call `initialize()` which first calls `setGlSettings()` to configure WebGL states (depth, blend, cull face).
-3. `initializeShader()` creates necessary WebGL buffers for the shader.
-4. `update(elapsed)` increments the internal `_time` counter.
+### Initializing the Renderer
+1. An instance is created via `RendererBehaviour.instanciate(gl)` passing a `WebGL2RenderingContext`.
+2. `initialize()` is called, which first calls `setGlSettings()` to configure WebGL states based on public properties.
+3. `initializeShader()` is called to initialize the shader and create necessary buffers if the mesh does not share buffers.
 
-### Rendering Pass Flow (Off-Screen)
-1. Call `startPass(texture, width, height, clearColor)`: This calls `setRenderTarget`, which creates/binds the `_framebuffer` and `_depthRenderbuffer`, attaches the target texture, and sets the viewport. It then clears the color and depth buffers.
-2. Draw operations occur (e.g., `draw()`).
-3. Call `endPass()`: This calls `clearRenderTarget`, unbinding the framebuffer and restoring the main canvas viewport.
+### Rendering a Mesh
+1. The `draw()` method is called, which first checks for the presence of `mesh` and `shader`.
+2. `shader.use()` is called, followed by `shader.bindBuffers()`.
+3. `issueDraw()` is called, which executes `this._gl.drawElements` using `this.drawPrimitiveType`, `this.indexCount`, and the shader's index type.
+4. `shader.release()` is called to clean up the shader state.
 
-### Mesh Drawing Flow
-1. Call `draw()`: Checks for `mesh` and `shader` existence. It calls `shader.use()`, binds buffers, calls `issueDraw()`, and releases the shader.
-2. `issueDraw()`: Executes `this._gl.drawElements` using the configured `drawPrimitiveType` and `indexCount`.
-3. `setShaderVariables()`: Called before drawing, this sets GL settings, calculates and sets camera matrices (`setCameraMatrices`), calculates and sets world matrices (`setModelWorldMatrices`), and uploads time/resolution uniforms.
+### Setting Up an Off-Screen Pass
+1. `startPass()` calls `setRenderTarget(texture, width, height)` to create or bind the necessary FBO and depth renderbuffer.
+2. `setRenderTarget` configures the FBO to attach the provided `texture` and sets up the depth buffer storage.
+3. `startPass` then clears the color and depth buffers on the newly bound render target.
+4. `endPass()` calls `clearRenderTarget()` to unbind the FBO and restore the main canvas viewport.
+
+### Drawing a Single Point
+1. `drawPoint()` checks for initialization readiness.
+2. `this.drawPrimitiveType` is set to `GLPrimitiveType.POINTS`.
+3. `setShaderVariables()` is called to update matrices and time.
+4. The point's data is uploaded to the position vertex buffer using `_gl.bufferData`.
+5. The attribute is enabled and pointed, and `_gl.drawArrays(this._gl.POINTS, 0, 1)` is executed.
 
 ## Changing it
-### Modifying Default Culling Behavior
-1. Change the `enableCullFace` boolean property to control if culling is active.
-2. Change the `cullFace` property to select the specific culling mode (e.g., `CullFace.FRONT`).
-3. Ensure `setGlSettings()` is called during initialization or state changes to apply the new setting.
+### Modifying Default WebGL State
+1. Change the boolean properties (`enableCullFace`, `enableDephTest`, `enableBlend`, `writeToDephBuffer`) to alter default state behavior.
+2. Change the `cullFace` or `dephMode` properties to select different GL enums.
+3. The `setGlSettings()` method automatically applies these changes during `initialize()`.
 
-### Changing Render Target Dimensions
-1. Modify the `width` and `height` arguments passed to `setRenderTarget`.
-2. If the target texture size changes, the underlying `_depthRenderbuffer` must be recreated/resized within `setRenderTarget` to match the new dimensions.
+### Changing the Render Target Behavior
+1. To change how the render target is cleared, modify the `clearColor` default in `startPass()`.
+2. To alter the viewport size used when returning to the main canvas, modify the hardcoded values in `clearRenderTarget()` or ensure `CanvasViewport` is updated correctly.
 
-### Implementing Custom Geometry Drawing
-1. Use `drawPoint(point, pointSize, shader)` or `drawLine(start, end)` for single-element drawing.
-2. For custom mesh drawing, ensure `mesh` is populated and `draw()` is called, or implement custom logic within `draw()` that bypasses the standard mesh drawing path.
+### Customizing Mesh Drawing
+1. To change the geometry type drawn, modify the `drawPrimitiveType` property (e.g., from `GLPrimitiveType.LINES` to `GLPrimitiveType.TRIANGLES`).
+2. To change the number of elements drawn, modify the `indexCount` getter logic, potentially by checking `this.mesh?.meshData?.indexCount`.
 
 ## Contracts & pitfalls
-- The `mesh` property must be set before `draw()` is called, otherwise rendering is skipped.
-- `setRenderTarget` must be called before any drawing occurs to an off-screen buffer; subsequent draws rely on the established FBO.
-- `clearRenderTarget` must be called after drawing to an off-screen buffer to return rendering to the main canvas.
-- `_worldMatrixUniformLocation` and `_worldInverseTransposeMatrixUniformLocation` must be populated via shader setup before `setModelWorldMatrices` is called.
-- The `indexCount` relies on `this.mesh?.meshData?.indices?.length`, so if `meshData` is incomplete, `indexCount` defaults to 0.
+- The `mesh` property must be populated before `draw()` is called for geometry rendering to occur.
+- `setShaderVariables()` relies on `Camera.mainCamera` being available and correctly configured for matrix calculations.
+- `setRenderTarget` assumes the provided `texture` is valid for attachment; failure results in a console error regarding framebuffer status.
+- `drawPoint` and `drawLine` require the shader to be initialized and the position buffer to exist on the shader.
+- `_time` accumulates elapsed time via `update(elapsed)`, so external time synchronization must be handled correctly.
 
 ## Configuration
 No configuration.

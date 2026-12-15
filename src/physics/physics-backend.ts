@@ -9,6 +9,11 @@ import { quat, vec3 } from 'gl-matrix';
 export interface PhysicsBackend {
   /** A short name, e.g. "rapier". */
   readonly name: string;
+  /**
+   * Creates a new physics simulation world with the specified gravity.
+   * @param gravity The gravitational acceleration vector.
+   * @returns An instance of PhysicsBackendWorld representing the new simulation world.
+   */
   createWorld(gravity: vec3): PhysicsBackendWorld;
 }
 
@@ -42,6 +47,7 @@ export type ColliderShape =
    */
   | { type: 'heightfield'; rows: number; cols: number; heights: ArrayLike<number>; size: [number, number] };
 
+/** Description for creating a rigid body in the physics world. */
 export interface BackendBodyDesc {
   type: RigidBodyType;
   position: vec3;
@@ -54,6 +60,7 @@ export interface BackendBodyDesc {
   canSleep: boolean;
 }
 
+/** Description for creating a collider in the physics world. */
 export interface BackendColliderDesc {
   shape: ColliderShape;
   /** Relative to the body, or in world space when the collider has no body. */
@@ -71,6 +78,7 @@ export interface BackendColliderDesc {
   contactForceThreshold: number;
 }
 
+/** Represents a single hit result from a raycast operation. */
 export interface BackendRaycastHit {
   collider: number;
   distance: number;
@@ -80,41 +88,145 @@ export interface BackendRaycastHit {
 
 /** One simulated world inside a backend. */
 export interface PhysicsBackendWorld {
+  /**
+   * Sets the global gravity vector for the simulation world.
+   * @param gravity The gravity vector.
+   */
   setGravity(gravity: vec3): void;
-  /** Advances the simulation by dt seconds. */
+  /**
+   * Advances the simulation by dt seconds.
+   * @param dt The time step duration.
+   */
   step(dt: number): void;
 
+  /**
+   * Creates a new rigid body in the simulation world.
+   * @param desc The description of the body to create.
+   * @returns A numeric handle identifying the newly created body.
+   */
   createBody(desc: BackendBodyDesc): number;
+  /**
+   * Removes a rigid body from the simulation world.
+   * @param body The numeric handle of the body to remove.
+   */
   removeBody(body: number): void;
-  /** `body` null = a fixed collider placed in world space. */
+  /**
+   * Creates a collider in the simulation world.
+   * @param desc The description of the collider.
+   * @param body The numeric handle of the body this collider belongs to, or null if it's a fixed world collider.
+   * @returns A numeric handle identifying the newly created collider.
+   */
   createCollider(desc: BackendColliderDesc, body: number | null): number;
+  /**
+   * Removes a collider from the simulation world.
+   * @param collider The numeric handle of the collider to remove.
+   */
   removeCollider(collider: number): void;
 
+  /**
+   * Retrieves the current pose (position and rotation) of a body.
+   * @param body The numeric handle of the body.
+   * @param position Output vector for the body's position.
+   * @param rotation Output quaternion for the body's rotation.
+   */
   getBodyPose(body: number, position: vec3, rotation: quat): void;
-  /** Moves the body at once (a teleport). */
+  /**
+   * Moves the body instantaneously (a teleport).
+   * @param body The numeric handle of the body.
+   * @param position The target position.
+   * @param rotation The target rotation.
+   */
   setBodyPose(body: number, position: vec3, rotation: quat): void;
-  /** For kinematic bodies: where the body must be at the end of the next step. */
+  /**
+   * Sets the target pose for kinematic bodies for the next simulation step.
+   * @param body The numeric handle of the kinematic body.
+   * @param position The target position.
+   * @param rotation The target rotation.
+   */
   setKinematicTarget(body: number, position: vec3, rotation: quat): void;
 
+  /**
+   * Gets the current linear velocity of a body.
+   * @param body The numeric handle of the body.
+   * @param out Output vector to store the linear velocity.
+   * @returns The linear velocity vector.
+   */
   getLinearVelocity(body: number, out: vec3): vec3;
+  /**
+   * Sets the linear velocity of a body.
+   * @param body The numeric handle of the body.
+   * @param velocity The new linear velocity vector.
+   */
   setLinearVelocity(body: number, velocity: vec3): void;
+  /**
+   * Gets the current angular velocity of a body.
+   * @param body The numeric handle of the body.
+   * @param out Output vector to store the angular velocity.
+   * @returns The angular velocity vector.
+   */
   getAngularVelocity(body: number, out: vec3): vec3;
+  /**
+   * Sets the angular velocity of a body.
+   * @param body The numeric handle of the body.
+   * @param velocity The new angular velocity vector.
+   */
   setAngularVelocity(body: number, velocity: vec3): void;
-  /** An instant change of momentum, at the centre of mass or at a world point. */
+  /**
+   * Applies an instantaneous change of momentum (impulse) to a body.
+   * @param body The numeric handle of the body.
+   * @param impulse The impulse vector.
+   * @param point Optional world point where the impulse is applied (defaults to center of mass).
+   */
   applyImpulse(body: number, impulse: vec3, point?: vec3): void;
+  /**
+   * Applies an instantaneous change of angular momentum (torque impulse) to a body.
+   * @param body The numeric handle of the body.
+   * @param impulse The torque impulse vector.
+   */
   applyTorqueImpulse(body: number, impulse: vec3): void;
-  /** A force kept until resetForces. */
+  /**
+   * Applies a continuous force to a body, which persists until resetForces is called.
+   * @param body The numeric handle of the body.
+   * @param force The force vector to apply.
+   */
   addForce(body: number, force: vec3): void;
+  /**
+   * Resets all accumulated forces on a body for the next simulation step.
+   * @param body The numeric handle of the body.
+   */
   resetForces(body: number): void;
+  /**
+   * Checks if a body is currently sleeping (inactive).
+   * @param body The numeric handle of the body.
+   * @returns True if the body is sleeping, false otherwise.
+   */
   isSleeping(body: number): boolean;
+  /**
+   * Wakes up a sleeping body, making it active in the simulation.
+   * @param body The numeric handle of the body.
+   */
   wakeUp(body: number): void;
 
-  /** The nearest hit along a ray; `direction` need not be normalised. */
+  /**
+   * Performs a raycast query against the physics world.
+   * @param origin The starting point of the ray.
+   * @param direction The direction vector of the ray (does not need to be normalized).
+   * @param maxDistance The maximum distance to check along the ray.
+   * @param solid If true, only checks against solid colliders.
+   * @returns The first hit result, or null if no collision occurred within maxDistance.
+   */
   raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean): BackendRaycastHit | null;
-  /** Hands over the events of the last step, then forgets them. */
+  /**
+   * Processes and clears all contact events that occurred during the last simulation step.
+   * @param onContact Callback executed when a contact starts or ends.
+   * @param onContactForce Callback executed for every contact, providing the contact force magnitude.
+   */
   drainEvents(
     onContact: (colliderA: number, colliderB: number, started: boolean) => void,
     onContactForce: (colliderA: number, colliderB: number, force: number) => void,
   ): void;
+  /**
+   * Cleans up and destroys the entire physics simulation world.
+   */
   destroy(): void;
 }

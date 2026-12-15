@@ -20,7 +20,7 @@ export class SceneManager {
    * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
    * @param {JsonSerializedData} jsonData - The JSON data representing the scene.
    * @param {Scene} [scene] - An optional existing Scene instance to load into.
-   * @returns {Scene} - The loaded or newly created Scene instance.
+   * @returns {Promise<Scene>} - The loaded or newly created Scene instance.
    */
   public static async loadScene(
     gl: WebGL2RenderingContext,

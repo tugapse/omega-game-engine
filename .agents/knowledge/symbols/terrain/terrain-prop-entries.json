@@ -1,0 +1,347 @@
+{
+  "source_path": "/terrain/terrain-prop-entries.ts",
+  "symbols": [
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#TerrainPropEntry",
+      "label": "Type",
+      "name": "TerrainPropEntry",
+      "parent": "",
+      "signature": "export interface TerrainPropEntry { asset: string; weight: number; layers: number[]; heights?: [number, number]; slope?: number; size: [number, number]; enabled: boolean; }",
+      "description": "Represents a single prop within a terrain behaviour's library. It defines the asset to use, its relative frequency, the terrain layers it grows on, and its size range.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#BUILTIN_PROP",
+      "label": "Constant",
+      "name": "BUILTIN_PROP",
+      "parent": "",
+      "signature": "export const BUILTIN_PROP = 'builtin:';",
+      "description": "A string prefix used to identify entries that refer to a behaviour's own built-in look rather than an external asset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#MAX_PROP_ENTRIES",
+      "label": "Constant",
+      "name": "MAX_PROP_ENTRIES",
+      "parent": "",
+      "signature": "export const MAX_PROP_ENTRIES = 8;",
+      "description": "Defines the maximum number of prop entries that a library will process and hold.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#ENTRY_VARIANTS",
+      "label": "Constant",
+      "name": "ENTRY_VARIANTS",
+      "parent": "",
+      "signature": "export const ENTRY_VARIANTS = 8;",
+      "description": "Specifies the number of variants a scattered item may pick, which is used to ensure loading one prop does not affect the others.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#PROP_METRES",
+      "label": "Constant",
+      "name": "PROP_METRES",
+      "parent": "",
+      "signature": "export const PROP_METRES = { tree: 9, stone: 0.25 };",
+      "description": "Stores reference sizes in meters for different prop categories, which are used as multipliers for an entry's defined size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#propUnit",
+      "label": "Function",
+      "name": "propUnit",
+      "parent": "",
+      "signature": "export function propUnit(set: PropSet | null | undefined, metres: number, by: 'height' | 'width'): number",
+      "description": "Calculates the scaling factor for a prop unit based on its loaded dimensions. It returns 1 if the prop's footprint is missing or has zero dimensions.",
+      "params": {
+        "set": "The loaded prop set, if available.",
+        "metres": "The reference size in meters.",
+        "by": "Specifies whether to measure the prop's height or its width."
+      },
+      "returns": "The calculated unit factor.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#scaledEntry",
+      "label": "Function",
+      "name": "scaledEntry",
+      "parent": "",
+      "signature": "export function scaledEntry(entry: TerrainPropEntry, unit: number): TerrainPropEntry",
+      "description": "Creates a new TerrainPropEntry instance, scaling its size range by the provided unit factor if the unit is not 1.",
+      "params": {
+        "entry": "The original terrain prop entry.",
+        "unit": "The scaling factor."
+      },
+      "returns": "A new TerrainPropEntry with scaled size.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#propEntry",
+      "label": "Function",
+      "name": "propEntry",
+      "parent": "",
+      "signature": "export function propEntry(asset: string, rest: Partial<TerrainPropEntry> = {}): TerrainPropEntry",
+      "description": "Constructs a new TerrainPropEntry object, initializing default values for weight, layers, size, and enabled status, and overriding them with provided partial data.",
+      "params": {
+        "asset": "The prop asset identifier or built-in name.",
+        "rest": "Partial data to override default entry properties."
+      },
+      "returns": "A new TerrainPropEntry.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#readPropEntries",
+      "label": "Function",
+      "name": "readPropEntries",
+      "parent": "",
+      "signature": "export function readPropEntries(raw: unknown): TerrainPropEntry[]",
+      "description": "Parses raw, unknown data into an array of validated TerrainPropEntry objects. It filters entries to ensure layers are valid (0-7), clamps weights to be non-negative, and stops processing after MAX_PROP_ENTRIES.",
+      "params": {
+        "raw": "The raw data structure from a scene."
+      },
+      "returns": "An array of validated TerrainPropEntry objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#writePropEntries",
+      "label": "Function",
+      "name": "writePropEntries",
+      "parent": "",
+      "signature": "export function writePropEntries(entries: TerrainPropEntry[]): TerrainPropEntry[]",
+      "description": "Serializes an array of TerrainPropEntry objects by creating deep clones of each entry, ensuring the saved data is independent of the original library state.",
+      "params": {
+        "entries": "The array of TerrainPropEntry objects to save."
+      },
+      "returns": "A new array containing deep copies of the input entries.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#smoothstep",
+      "label": "Function",
+      "name": "smoothstep",
+      "parent": "",
+      "signature": "const smoothstep = (a: number, b: number, x: number) => { ... }",
+      "description": "Calculates a smooth interpolation factor between 0 and 1 based on an input value 'x' relative to a range [a, b].",
+      "params": {
+        "a": "The start of the range.",
+        "b": "The end of the range.",
+        "x": "The input value to interpolate."
+      },
+      "returns": "The interpolated value between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#entryFit",
+      "label": "Function",
+      "name": "entryFit",
+      "parent": "",
+      "signature": "export function entryFit(entry: TerrainPropEntry, cover: Float32Array, fallback: readonly number[], h: number, slope = 0): number",
+      "description": "Determines how suitable a terrain location is for a specific prop entry. It sums layer cover weights, then multiplies the result by factors derived from ground height and slope, clamping the final result to a maximum of 1.",
+      "params": {
+        "entry": "The prop entry being evaluated.",
+        "cover": "An array containing the layer weights at the candidate location.",
+        "fallback": "The terrain behaviour's default layer weights.",
+        "h": "The ground height at the location.",
+        "slope": "The ground slope in degrees (defaults to 0)."
+      },
+      "returns": "A suitability score between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "smoothstep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#pickEntry",
+      "label": "Function",
+      "name": "pickEntry",
+      "parent": "",
+      "signature": "export function pickEntry(fits: ArrayLike<number>, entries: readonly TerrainPropEntry[], r: number): number",
+      "description": "Selects a specific prop entry based on a weighted random selection process. It calculates the total weighted suitability and iteratively subtracts weighted shares from a random pick value until the index is found.",
+      "params": {
+        "fits": "An array containing the calculated fit score for each entry.",
+        "entries": "The array of terrain prop entries, used for their weights.",
+        "r": "A random number between 0 and 1."
+      },
+      "returns": "The index of the chosen entry, or -1 if no entry has a positive weighted fit.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#PropLibrary",
+      "label": "Class",
+      "name": "PropLibrary",
+      "parent": "",
+      "signature": "export class PropLibrary { constructor(private readonly gl: WebGL2RenderingContext) { } }",
+      "description": "Manages the loading and caching of prop assets for a terrain behaviour. It tracks which assets are loaded, maintains a version counter that increments upon any successful or failed load, and provides a getter for assets.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for resource operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal maps (`sets`, `loading`) and increments `version` upon asset loading completion.",
+      "calls": [
+        "Resources.for(this.gl).getProp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#PropLibrary.get",
+      "label": "Method",
+      "name": "PropLibrary.get",
+      "parent": "PropLibrary",
+      "signature": "get(asset: string): PropSet | null",
+      "description": "Retrieves a loaded prop set for a given asset. If the asset is not cached, it initiates an asynchronous loading process via Resources. If loading is in progress, it returns null immediately.",
+      "params": {
+        "asset": "The asset identifier, which can be an asset:// ID or a URL."
+      },
+      "returns": "The loaded PropSet, or null if it is currently loading or if loading has failed.",
+      "raises": [],
+      "side_effects": "Initiates network/resource loading and updates the internal version counter upon completion.",
+      "calls": [
+        "Resources.for(this.gl).getProp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#PropLibrary.ready",
+      "label": "Method",
+      "name": "PropLibrary.ready",
+      "parent": "PropLibrary",
+      "signature": "async ready(assets: string[]): Promise<void>",
+      "description": "Preloads a specified list of assets. It calls get() for all non-builtin assets and then waits for all initiated loading promises to resolve.",
+      "params": {
+        "assets": "An array of asset identifiers to load."
+      },
+      "returns": "A promise that resolves when all requested assets have finished loading or have been skipped.",
+      "raises": [],
+      "side_effects": "Initiates resource loading for the provided assets.",
+      "calls": [
+        "PropLibrary.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#PropDraw",
+      "label": "Interface",
+      "name": "PropDraw",
+      "parent": "",
+      "signature": "export interface PropDraw { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; set: PropSet; variant: number; lod: number; count: number; }",
+      "description": "A structure representing a single prop instance ready for drawing. It encapsulates the entity, the renderer responsible for drawing it, the loaded prop set, its variant, and its current Level of Detail.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#PropDrawOptions",
+      "label": "Interface",
+      "name": "PropDrawOptions",
+      "parent": "",
+      "signature": "export interface PropDrawOptions { name: string; wind: [number, number, number, number] | null; shadows: boolean; lod: number; }",
+      "description": "Defines the parameters required to configure how a prop should be drawn by the rendering system, including wind settings, shadow casting, and LOD.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#makePropDraw",
+      "label": "Function",
+      "name": "makePropDraw",
+      "parent": "",
+      "signature": "export function makePropDraw(gl: WebGL2RenderingContext, parent: SceneEntity, set: PropSet, variant: number, data: Float32Array, count: number, o: PropDrawOptions): PropDraw",
+      "description": "Creates a transient SceneEntity configured to draw a specific prop variant using an InstancedMeshRendererBehaviour. It configures the renderer with the prop's mesh data, material, and shadow settings, and returns the resulting PropDraw structure.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "parent": "The entity whose space the instances will be placed within.",
+        "set": "The loaded PropSet for the prop.",
+        "variant": "The specific variant index of the prop.",
+        "data": "Packed instance data for rendering.",
+        "count": "The number of instances to draw.",
+        "o": "The drawing options configuration."
+      },
+      "returns": "A PropDraw structure containing the newly created entity and renderer.",
+      "raises": [],
+      "side_effects": "Creates and configures new SceneEntity and InstancedMeshRendererBehaviour instances.",
+      "calls": [
+        "new SceneEntity",
+        "new InstancedMeshRendererBehaviour",
+        "propMesh",
+        "new LitShader"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-entries.ts#setPropLod",
+      "label": "Function",
+      "name": "setPropLod",
+      "parent": "",
+      "signature": "export function setPropLod(gl: WebGL2RenderingContext, draw: PropDraw, distance: number): boolean",
+      "description": "Updates the Level of Detail (LOD) for a given prop draw instance based on its distance from the camera. If the calculated LOD differs from the current one, it updates the renderer's mesh data and re-initializes the shader buffers if necessary.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "draw": "The PropDraw instance to modify.",
+        "distance": "The distance from the camera to the prop's area in meters."
+      },
+      "returns": "True if the LOD was changed, false otherwise.",
+      "raises": [],
+      "side_effects": "Mutates the `lod` property of the PropDraw and updates the renderer's mesh data.",
+      "calls": [
+        "propLodAt",
+        "propMesh"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -19,8 +19,14 @@ import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
  * Each frame, before the shadow and geometry passes, the joint matrices
  * `inverse(meshWorld) * boneWorld * inverseBind` are written into a float
  * texture (4 RGBA texels per joint) that the `SKINNED` shaders read.
+ * @extends MeshRendererBehaviour
  */
 export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
+  /**
+   * Creates an instance of SkinnedMeshRendererBehaviour.
+   * @param {WebGL2RenderingContext} gl The WebGL2 rendering context.
+   * @returns {SkinnedMeshRendererBehaviour} A new instance of the renderer behaviour.
+   */
   static override instanciate(gl: WebGL2RenderingContext): SkinnedMeshRendererBehaviour {
     return new SkinnedMeshRendererBehaviour(gl);
   }
@@ -44,25 +50,42 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
   private jointReach: Float32Array = new Float32Array(0);
   private _deformationVersion = 0;
 
+  /**
+   * Creates an instance of SkinnedMeshRendererBehaviour.
+   * @param {WebGL2RenderingContext} gl The WebGL2 rendering context.
+   */
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
     this._serializationIgnoreKeys.push('bones', 'inverseBindMatrices', '_jointTexture', 'jointData', 'loaded', 'loading', 'scratch', 'meshInverse', 'jointReach', '_deformationVersion');
   }
 
+  /**
+   * Gets the joint texture if the behaviour is loaded.
+   * @returns {WebGLTexture | null} The joint texture or null if not loaded.
+   */
   override get jointTexture(): WebGLTexture | null {
     return this.loaded ? this._jointTexture : null;
   }
 
-  /** The mesh lives in the model file, not in the scene. */
+  /**
+   * Determines if the mesh data is serialized within the model file.
+   * @returns {boolean} Always false for this behaviour.
+   */
   override get serializesMesh(): boolean {
     return false;
   }
 
-  /** Resolves when the mesh and skin are loaded (or failed to). */
+  /**
+   * Resolves when the mesh and skin are loaded (or failed to).
+   * @returns {Promise<void>} A promise that resolves when loading is complete.
+   */
   whenLoaded(): Promise<void> {
     return this.loading ?? Promise.resolve();
   }
 
+  /**
+   * Initializes the shader, sets the SKINNED define, and starts the loading process.
+   */
   protected override initializeShader(): void {
     if (!this.shader) return;
     if (!this.shader.defines.includes('SKINNED')) this.shader.defines.push('SKINNED');
@@ -70,6 +93,11 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     this.loading = this.load().catch((error) => console.error(`SkinnedMeshRenderer: cannot load ${this.meshUri}`, error));
   }
 
+  /**
+   * Loads the mesh data and skin data from the model resources.
+   * @returns {Promise<void>} A promise that resolves upon successful loading.
+   * @throws {Error} If the meshUri is invalid or data cannot be found.
+   */
   private async load(): Promise<void> {
     const meshPart = parseModelPartUri(this.meshUri);
     if (!meshPart || meshPart.kind !== 'mesh') throw new Error(`meshUri "${this.meshUri}" is not <model>#mesh/<n>`);
@@ -90,8 +118,11 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
   }
 
   /**
-   * For each joint, the farthest bind-pose distance from it to a vertex it
-   * moves most: the posed mesh stays within those spheres around the bones.
+   * Calculates the maximum distance any vertex associated with a joint reaches from that joint's bind pose position.
+   * This defines the sphere of influence for skinning.
+   * @param {SkinnedMeshData} meshData The mesh data containing vertex information.
+   * @param {mat4[]} inverseBinds The inverse bind matrices for each joint.
+   * @returns {Float32Array} An array where each element is the joint's reach distance.
    */
   private static jointReach(meshData: SkinnedMeshData, inverseBinds: mat4[]): Float32Array {
     const reach = new Float32Array(inverseBinds.length).fill(-1);
@@ -108,7 +139,11 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     return reach;
   }
 
-  /** The sphere around the posed bones, grown by each joint's reach. */
+  /**
+   * Calculates the world-space bounding sphere for the skinned mesh based on the current bone poses.
+   * @param {Sphere} out The sphere object to populate with the bounds.
+   * @returns {boolean} True if the bounds were successfully calculated, false otherwise.
+   */
   override worldBounds(out: Sphere): boolean {
     if (!this.loaded || !this.parent) return false;
     if (this.bones.length !== this.boneIds.length || this.bones.some((b) => !b)) this.resolveBones();
@@ -130,10 +165,18 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     return true;
   }
 
+  /**
+   * Gets the current deformation version number, used for rendering optimization.
+   * @returns {number} The current deformation version.
+   */
   override get deformationVersion(): number {
     return this._deformationVersion;
   }
 
+  /**
+   * Creates and initializes the WebGL texture used to store the joint transformation matrices.
+   * @param {number} joints The total number of joints in the skin.
+   */
   private createJointTexture(joints: number): void {
     const gl = this._gl;
     this.jointData = new Float32Array(joints * 16);
@@ -148,14 +191,20 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     gl.bindTexture(gl.TEXTURE_2D, null);
   }
 
-  /** The bone transforms, found by uuid in the scene (bones load after this renderer). */
+  /**
+   * Resolves the actual Transform objects for the bone IDs listed in `boneIds` by querying the scene.
+   * This is called when the bones might have moved or not yet been resolved.
+   */
   private resolveBones(): void {
     const scene = this.parent?.scene;
     if (!scene) return;
     this.bones = this.boneIds.map((id) => scene.getEntitieByUuid(id)?.transform ?? null);
   }
 
-  /** Writes this frame's joint matrices into the joint texture. */
+  /**
+   * Updates the joint texture with the current frame's calculated joint matrices.
+   * This is executed before rendering the geometry pass.
+   */
   override beforeRender(): void {
     if (!this.loaded || !this._jointTexture) return;
     if (this.bones.length !== this.boneIds.length || this.bones.some((b) => !b)) this.resolveBones();
@@ -186,6 +235,9 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     gl.bindTexture(gl.TEXTURE_2D, null);
   }
 
+  /**
+   * Renders the skinned mesh, binding the joint texture to the shader.
+   */
   override draw(): void {
     if (!this.loaded || !this.shader?._shaderProgram) return;
     const gl = this._gl;
@@ -199,6 +251,9 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     ShadowAtlasPass.disableSkinAttributes(gl, this.shader._shaderProgram);
   }
 
+  /**
+   * Cleans up resources, specifically the joint texture, when the behaviour is destroyed.
+   */
   override destroy(): void {
     super.destroy();
     if (this._jointTexture) this._gl.deleteTexture(this._jointTexture);
@@ -206,11 +261,19 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     this.loaded = false;
   }
 
+  /**
+   * Serializes the behaviour state into a JSON object.
+   * @returns {JsonSerializedData} The serialized data.
+   */
   override toJsonObject(): JsonSerializedData {
     const { mesh: _mesh, ...rest } = super.toJsonObject();
     return { ...rest, meshUri: this.meshUri, skinUri: this.skinUri, boneIds: [...this.boneIds] };
   }
 
+  /**
+   * Deserializes the behaviour state from a JSON object.
+   * @param {JsonSerializedData} jsonObject The object containing serialized data.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.meshUri = jsonObject['meshUri'] ?? '';

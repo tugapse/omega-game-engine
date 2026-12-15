@@ -1,20 +1,21 @@
-# Audio Component (`src/audio/index.ts`)
+# Audio Module Entry Point (`src/audio/index.ts`)
 
-This file serves as the primary barrel export for the audio subsystem, aggregating exports from specific audio modules.
+This file acts as the central aggregation point for the audio module, re-exporting core functionalities like caching, the processing engine, sequencing logic, voice creation, and diagnostics.
 
 ## Look here to
-- Access the audio caching mechanism.
-- Use the core audio processing engine.
-- Interact with the sequencer clock timing logic.
-- Instantiate or manage voice objects via the factory.
-- Utilize audio diagnostics features.
+- access the primary audio processing engine components
+- use the audio caching mechanism
+- integrate audio sequencing logic
+- find the factory responsible for creating audio voices
+- utilize audio diagnostics tools
 
 ## Not here
-- Detailed implementation of the audio engine logic ([engine.ts](/src/audio/engine.md)).
-- Specifics of the audio cache implementation ([audio-cache.ts](/src/audio/audio-cache.md)).
+- detailed implementation of the audio processing engine ([engine.ts](/src/audio/audio-engine.md)).
+- specific logic for audio caching ([audio-cache](/src/audio/audio-cache.md)).
+- the specific timing mechanism of the sequencer ([sequencer-clock](/src/audio/sequencer-clock.md)).
 
 ## How it works
-Definitions only: no runtime flow. This file aggregates exports from `./audio-cache`, `./audio-engine`, `./sequencer-clock`, `./voice-factory`, and `./audio-diagnostics`.
+Definitions only: no runtime flow. This file simply aggregates and exposes the public interfaces from its submodules.
 
 ## Changing it
 No extension points: change the code directly.

@@ -6,20 +6,28 @@ import { EntityType } from '../enums/entity-type.enum';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 
 /**
-  The base class for all entities within the engine. It manages a transform, a collection of behaviours, and the entity's state within a scene.
+ * The base class for all entities within the engine. It manages a transform, a collection of behaviours, and the entity's state within a scene.
  * @augments {JsonSerializable}
  */
 export class SceneEntity extends JsonSerializable {
+  /**
+   * Gets the type name of the entity, derived from its class name.
+   * @returns {string} The name of the entity class.
+   */
   public get type(): string {
     return this.constructor.name;
   }
+  /**
+   * Gets the static class name identifier for serialization and identification.
+   * @returns {string} The static class name.
+   */
   public static get className() {
     return 'SceneEntity';
   }
 
   /**
-    Creates a new SceneEntity instance with a given name and an optional transform.
-
+   * Creates a new SceneEntity instance with a given name and an optional transform.
+   *
    * @param {string} [name="Entity"] - The name of the new entity.
    * @param {Transform} [transform] - The transform for the entity. A new one is created if none is provided.
    * @returns {SceneEntity} - The newly created SceneEntity instance.
@@ -37,51 +45,51 @@ export class SceneEntity extends JsonSerializable {
   [key: string]: any;
 
   /**
-    A flag indicating if the entity has been destroyed.
+   * A flag indicating if the entity has been destroyed.
    * @protected
    * @type {boolean}
    */
   protected destroyed: boolean = false;
   /**
-    The scene to which this entity belongs.
+   * The scene to which this entity belongs.
    * @type {import("./scene").Scene}
    */
   public scene!: import('./scene').Scene;
   /**
-    A flag indicating if the entity is active and should be updated.
+   * A flag indicating if the entity is active and should be updated.
    * @type {boolean}
    */
   public active: boolean = true;
   /**
-    A flag indicating if the entity should be rendered.
+   * A flag indicating if the entity should be rendered.
    * @type {boolean}
    */
   public show: boolean = true;
   /**
-    A tag used for identifying or grouping entities.
+   * A tag used for identifying or grouping entities.
    * @type {string}
    */
   public tag: string = 'Entity';
   /**
-    A flag to determine if the entity should update in the editor.
+   * A flag to determine if the entity should update in the editor.
    * @type {boolean}
    */
   public updateInEditor: boolean = false;
   /**
-    Made at run time by another entity's behaviour (a terrain's chunks): left
-    out of the saved scene and of the editor's hierarchy, since its owner
-    makes it again.
+   * Made at run time by another entity's behaviour (a terrain's chunks): left
+   * out of the saved scene and of the editor's hierarchy, since its owner
+   * makes it again.
    */
   public transient: boolean = false;
   /**
-    Set on the root of entities placed from a prefab: the prefab's URI
-    (`asset://<id>`). Empty for anything else.
+   * Set on the root of entities placed from a prefab: the prefab's URI
+   * (`asset://<id>`). Empty for anything else.
    */
   public prefabUri: string = '';
   /**
-    On the root of a linked prefab instance: prefab id → id in this scene,
-    for its entities, transforms and behaviours (so ids stay the same when
-    the instance is rebuilt from a changed prefab).
+   * On the root of a linked prefab instance: prefab id → id in this scene,
+   * for its entities, transforms and behaviours (so ids stay the same when
+   * the instance is rebuilt from a changed prefab).
    */
   public prefabIds: { [prefabId: string]: string } = {};
   /** On the root of a linked prefab instance: what differs from the prefab (see `prefabOverrides`). */
@@ -89,31 +97,31 @@ export class SceneEntity extends JsonSerializable {
   /** On the root of a linked prefab instance: hash of the prefab it was last built from. */
   public prefabHash: string = '';
   /**
-    A collection of behaviours attached to the entity.
+   * A collection of behaviours attached to the entity.
    * @protected
    * @type {EntityBehaviour[]}
    */
   public behaviours: EntityBehaviour[] = [];
   /**
-    The unique identifier for the entity.
+   * The unique identifier for the entity.
    * @protected
    * @type {string}
    */
 
   /**
-    The type of the entity (e.g., STATIC, DYNAMIC).
+   * The type of the entity (e.g., STATIC, DYNAMIC).
    * @type {EntityType | number}
    */
   public entityType: EntityType | number = EntityType.STATIC;
 
   /**
-    The transform component of the entity.
+   * The transform component of the entity.
    * @type {Transform}
    */
   public transform: Transform;
 
   /**
-    Creates an instance of SceneEntity.
+   * Creates an instance of SceneEntity.
    * @param {string} name - The name of the entity.
    * @param {Transform} [transform=new Transform()] - The transform component.
    */
@@ -125,7 +133,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Initializes the entity and all of its behaviours.
+   * Initializes the entity and all of its behaviours.
    * @returns {void}
    */
   public initialize(): void {
@@ -137,7 +145,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Updates the entity and its behaviours.
+   * Updates the entity and its behaviours.
    * @param {number} ellapsed - The elapsed time in seconds since the last update.
    * @returns {void}
    */
@@ -150,7 +158,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Draws the entity.
+   * Draws the entity.
    * @returns {void}
    */
   public draw(): void {
@@ -161,7 +169,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Destroys the entity, cleaning up all attached behaviours.
+   * Destroys the entity, cleaning up all attached behaviours.
    * @returns {void}
    */
   public destroy(): void {
@@ -172,7 +180,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Adds a new behaviour to the entity.
+   * Adds a new behaviour to the entity.
    * @param {EntityBehaviour} behaviour - The behaviour to add.
    * @returns {void}
    */
@@ -183,7 +191,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Removes a behaviour from the entity.
+   * Removes a behaviour from the entity.
    * @param {EntityBehaviour} behaviour - The behaviour to remove.
    * @returns {void}
    */
@@ -196,7 +204,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Retrieves all behaviours of a specific type from the collection.
+   * Retrieves all behaviours of a specific type from the collection.
    * @template T
    * @param {new (...args: any[]) => T} constructor - The constructor function of the type to filter by.
    * @returns {T[]} - An array of behaviours of the specified type.
@@ -208,7 +216,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Retrieves the first behaviour of a specific type from the collection.
+   * Retrieves the first behaviour of a specific type from the collection.
    * @template T
    * @param {new (...args: any[]) => T} constructor - The constructor function of the type to filter by.
    * @returns {T | undefined} - The first behaviour found of the specified type, or undefined if none is found.
@@ -220,7 +228,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Deserializes the entity's state from a JSON object.
+   * Deserializes the entity's state from a JSON object.
    * @override
    * @param {JsonSerializedData} jsonObject - The JSON object to deserialize from.
    * @returns {void}
@@ -234,7 +242,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Serializes the entity's state to a JSON object.
+   * Serializes the entity's state to a JSON object.
    * @override
    * @returns {JsonSerializedData} - The JSON object representation.
    */
@@ -252,7 +260,7 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
-    Creates a deep copy of the current SceneEntity instance.
+   * Creates a deep copy of the current SceneEntity instance.
    * @returns {SceneEntity} - A new SceneEntity instance that is a clone of the original.
    */
   public clone(): SceneEntity {

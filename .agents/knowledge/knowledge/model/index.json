@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as the central aggregation point for the model subsystem, consolidating exports from related components. It specifically re-exports all symbols found in the model data definitions and the model instantiation logic. Its role is purely structural, providing a unified public interface for consuming model-related definitions and functionality across the application."
+    "semantic_summary": "This module acts as the primary aggregation point for model-related components within the engine. It centralizes access by re-exporting core model data definitions from '../core/model/model-data' and model instantiation logic from './model-instantiator'. Its role is to provide a unified entry point for consumers needing model structures or instantiation capabilities across the system."
   },
   "graph_edges": [
     {
@@ -16,7 +16,7 @@
     },
     {
       "source": "/model/index.ts",
-      "target": "/model/index.ts",
+      "target": "/model/model-instantiator.ts",
       "relation": "imports"
     }
   ],

@@ -6,33 +6,25 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central facade for managing all engine resources across multiple WebGL rendering contexts. It provides mechanisms to obtain context-specific resource managers, resolve URIs through custom or built-in resolvers, and control the lifecycle of resources by releasing contexts or globally clearing caches. It acts as the primary entry point for resource acquisition and management within the application's rendering pipeline."
+    "semantic_summary": "This component acts as the central registry and access point for all engine resources, managing context-specific resource managers tied to WebGL contexts. It provides static methods to retrieve, configure, and clean up resources across multiple active contexts. Key functionalities include URI resolution, custom loader injection, and global resource lifecycle management via methods like trim and clear."
   },
   "graph_edges": [
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resources.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-loader.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resources.ts",
-      "target": "/core/resources/builtin-textures.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resources.ts",
-      "target": "/textures/texture.ts",
-      "relation": "imports"
+      "target": "/core/resources/resources.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
     "has_side_effects": true
   }
 }

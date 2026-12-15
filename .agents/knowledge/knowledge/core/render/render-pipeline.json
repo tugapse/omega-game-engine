@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This component orchestrates the entire forward rendering pipeline, managing the sequence from shadow map generation to final tone-mapped output to the canvas. It handles dynamic resolution adjustments based on frame timing and manages various rendering passes and post-processing effects. It acts as the central coordinator for all visual output stages of the application."
+    "semantic_summary": "This component manages the entire forward rendering pipeline, orchestrating the sequence of rendering operations from shadow map generation through scene rendering and final post-processing effects. It is responsible for initializing GPU resources, managing view targets, and dynamically adjusting rendering resolution based on frame time performance. It acts as the central coordinator for all rendering passes and settings application."
   },
   "graph_edges": [
     {
@@ -39,6 +39,8 @@
     "environment_variables": [],
     "external_dependencies": [
       "WebGL2RenderingContext",
+      "Navigator",
+      "matchMedia",
       "performance"
     ],
     "has_side_effects": true

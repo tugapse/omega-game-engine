@@ -1,11 +1,41 @@
 # Changelog
 
-## Unreleased
+## 6.11.0 (2026-12-15)
+
+### Added
+
+- **Packed meshes and shared GPU buffers** (for baked props from the editor).
+  - `PackedMeshData.fromInterleaved(vertices, indices, layout?)`: a mesh drawn straight from an interleaved `Float32Array` and `Uint16Array`/`Uint32Array` indices (views into a file are fine), no `vec3` per vertex and no conversion at upload. `PROP_VERTEX_LAYOUT` is the props' format: position, normal, uv, then a vec4 `a_extra` (tint, wind level, wind phase, AO). The bounding sphere is worked out once.
+  - `MeshData.sharesBuffers`: every renderer drawing the mesh uses one set of GPU buffers per context (`src/core/render/mesh-buffers.ts`: `sharedMeshBuffers`, `releaseSharedBuffers`, `sharedBufferStats`); `Shader.destroy` leaves them. Packed meshes always share.
+  - `MeshData.indexCount`; `RendererBehaviour.indexCount` reads it.
+  - `Shader.bindBuffers` binds interleaved attributes with their stride and offsets, and `a_extra`; the shadow pass reads the position with the stride.
+
+- **Prop shader variants**: `InstancedMeshRendererBehaviour.prop` compiles LitShader with `PROP` (per-vertex tint, baked AO, and with `wind` a sway by each vertex's wind level and phase instead of the uv's v²), and `alphaCutoff` above 0 with `ALPHA_CUT` (texels with less alpha are discarded and the rest drawn opaque). The shadow pass draws cut-out casters with their texture too (`RendererBehaviour.alphaCut`, a new `INSTANCED + ALPHA_CUT` caster program).
+
+- **Baked props** (`src/props/`): `readPropBin` reads the editor's `.prop.bin` (a copy of the editor's reader: header JSON, interleaved vertices, indices, the atlas PNG). `propSetFromBin` / `loadPropSet` make a `PropSet`: packed meshes by variant and level of detail viewing the file's bytes (`propMesh(set, variant, lod)`, a missing level falls back to a finer one), the atlas as a texture (not flipped, clamped) on a shared white `LitMaterial`, and the header (footprint, collision, wind, shadows, doubleSided, alphaCutoff, lod distances; `propLodAt`). `Resources.for(gl).getProp(uri)` loads each file once through the resource loader (`ResourceManager.props`).
+
+- **Normal maps on baked props**: a `.prop.bin` may hold a second image, `textures.normal` (tangent space, green up, same uvs as the albedo). `loadPropSet` puts it on the material (`PropSet.normal`), and `InstancedMeshRendererBehaviour.propNormalMap` compiles `PROP_NORMAL`: the tangent frame comes from screen derivatives, so the vertex format is unchanged and older files draw as before.
+
+- **Terrain libraries of props** (`src/terrain/terrain-prop-entries.ts`, `terrain-prop-tiles.ts`): `TerrainVegetationBehaviour`, `TerrainGrassBehaviour`, `TerrainPebblesBehaviour` and `TerrainOutcropsBehaviour` take `entries: TerrainPropEntry[]` (`{ asset, weight, layers, heights?, slope?, size, enabled }`, saved with the scene by reference to the `.prop.bin`). When any entry is enabled it replaces the behaviour's built-in look; an empty library keeps it (older scenes). `builtin:pine`, `builtin:broadleaf`, `builtin:<grass kind>`, `builtin:pebble` and `builtin:outcrop` name the built-in looks as entries.
+  - Each entry grows on its own layers (`[]`: the behaviour's own), heights and slope (`entryFit`), picked by fit × weight (`pickEntry`); the layer cover is read once per candidate. Grass and stones: `entryTile` / `splitVariants`.
+  - Props load through `Resources.getProp` (`PropLibrary`); the chunks or tiles are built again as they arrive. A prop that fails to load is left out with a warning.
+  - Drawn with the PROP shader variant, one renderer per chunk or tile × entry × variant sharing the prop's GPU meshes (`makePropDraw`); the level of detail is chosen per chunk or tile by its distance (`setPropLod`). Outcrop props use level 0.
+  - An entry's `size` multiplies a size in metres per category, as it multiplies the built-in look's own: props are baked in prop units (a tree 1 high, a model 1 across), so a prop tree is `PROP_METRES.tree` (9 m) high at size 1, a grass prop as high as the behaviour's `height`, a stone prop and the built-in stones `PROP_METRES.stone` (0.25 m) across (`propUnit`, `scaledEntry`); outcrop props follow the rocks' own width.
+  - Trees from props push out by their footprint's trunk radius; `TerrainVegetationBehaviour.wind` sways props baked with wind.
+
+- **Stones that collide**: stones from props whose header collision is a sphere, at least `collision.minSize` across, get static sphere colliders (radius × the instance's scale) in `PhysicsWorld.main`, on the pebble tiles near enough to be drawn whole; they go with the tile (`TerrainPebblesBehaviour.colliders`, `stoneSpheres`).
+
+### Changed
+
+- Trees, grass and pebbles upload each mesh once and share it between every chunk or tile (before, each renderer uploaded its own copy).
+
+## 6.10.2 (2026-12-13)
 
 ### Docs
 
 - `npm run build-docs` builds the TypeDoc API reference into `docs/` again, from `typedoc.json` (TypeDoc 0.28 no longer takes `--navigationLinks` on the command line). The Knowledge Viewer moved to `docs/knowledge/`: every TypeDoc page links to it in the toolbar, and `scripts/docs-postbuild.mjs` adds a banner to `docs/index.html` and removes stale viewer bundles.
-- README: new Documentation section (Knowledge Viewer, API reference, editor docs).
+- Updated `.agents/knowledge/` docs and Knowledge Viewer bundle in `docs/knowledge/`.
+- README: new Documentation section (Knowledge Viewer, API reference, editor docs), plus guides and internals for prefabs, audio, terrain biomes, caves, plant painting, stones/outcrops/erosion rules, model collider/scale options and `Camera.isMain`.
 
 ## 6.10.1 (2026-12-12)
 

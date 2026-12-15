@@ -1,34 +1,35 @@
-# Physics Module Aggregator (`src/physics/index.ts`)
+# Physics Module Entry Point (`physics/index.ts`)
 
-This file aggregates and re-exports all core physics components, including backend implementations, world simulation logic, and specific body/collider behaviors.
+This file aggregates and re-exports the core components for physics simulation, world management, rigid body behavior, collision handling, and the Rapier backend.
 
 ## Look here to
-- access the primary physics simulation entry points
-- use the `rapier-backend` implementation for physics calculations
-- import specific behaviors like `rigid-body-behaviour` or `collider-behaviour`
-- find the main `physics-world` simulation context
+- access the main physics simulation components from the module
+- find the entry point for world management within the physics system
+- locate the specific implementations for rigid body or collider behavior
+- see which backend library is being used for physics calculations
 
 ## Not here
-- detailed implementation logic for physics calculations (found in `./physics-backend` or `./rapier-backend`)
-- specific configuration settings for the physics engine (check related configuration files)
+- detailed implementation logic for collision detection (see `./collider-behaviour`)
+- configuration settings for the physics engine (see `./physics-backend`)
+- the specific definition of a rigid body (see `./rigid-body-behaviour`)
 
 ## How it works
-### Aggregating Physics Exports
-1. The file acts as a central export point, re-exporting all public symbols from `./physics-backend`.
-2. It re-exports all public symbols from `./physics-world`.
-3. It re-exports all public symbols from `./rigid-body-behaviour`.
-4. It re-exports all public symbols from `./collider-behaviour`.
-5. It re-exports all public symbols from `./rapier-backend`.
+### Re-exporting Physics Components
+1. The module imports and re-exports all public interfaces from `./physics-backend`.
+2. It re-exports all public interfaces from `./physics-world`.
+3. It re-exports all public interfaces from `./rigid-body-behaviour`.
+4. It re-exports all public interfaces from `./collider-behaviour`.
+5. It re-exports all public interfaces from `./rapier-backend`.
 
 ## Changing it
 ### Adding a new physics subsystem
-1. Create the new physics module file (e.g., `new-module.ts`).
-2. Add `export * from './new-module'` to `src/physics/index.ts`.
-3. Update documentation or consumers to reflect the new exported symbols.
+1. Create the new subsystem file (e.g., `./new-system`).
+2. Add `export * from './new-system'` to `physics/index.ts`.
+3. Update any consuming code to use the newly exported symbols.
 
 ## Contracts & pitfalls
-- This file is purely an aggregation layer; it imposes no runtime logic or contracts itself.
-- Changes require updating consumers that rely on the specific re-exported symbols from the underlying modules.
+- This file acts purely as an aggregation layer; it imposes no runtime contracts itself.
+- Changes to the internal APIs of `./physics-backend`, `./physics-world`, etc., will require updating consumers of this index file.
 
 ## Configuration
 No configuration.

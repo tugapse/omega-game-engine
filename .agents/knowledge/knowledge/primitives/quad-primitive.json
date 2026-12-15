@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the QuadPrimitive class, which serves as a concrete implementation of MeshData for representing a square plane mesh. It procedurally generates geometry centered at the origin, lying on the XY-plane. The constructor calculates geometry based on a specified size, populating vertices, normals, UVs, and indices for a single front face. It inherits core mesh structure from MeshData."
+    "semantic_summary": "This component implements QuadPrimitive, a specialized class inheriting from MeshData, responsible for generating a square plane mesh centered at the origin. It constructs the geometry by defining vertices, normals, and UV coordinates for a quad lying on the XY-plane. The constructor accepts an optional size parameter to scale the primitive, finalizing the mesh data via the parent MeshData constructor."
   },
   "graph_edges": [
     {

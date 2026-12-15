@@ -6,53 +6,53 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the entire terrain system, responsible for chunk rendering, terrain modification via sculpting and painting, cave generation, and data persistence. It orchestrates the terrain update cycle by refreshing biomes, caves, and collision meshes based on underlying grid changes. It provides methods for world-space interaction, such as raycasting and applying edits like stamping or ramping, while maintaining a history for undo/redo operations."
+    "semantic_summary": "This component serves as the central manager for the entire terrain system, orchestrating chunk rendering, heightmap manipulation, biome generation, cave carving, and physics collision. It manages the lifecycle of terrain data, supporting complex world editing operations like sculpting, painting, and digging via a robust history system. It handles serialization/deserialization of the entire terrain state, including chunks, caves, and material properties."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-behaviour.ts",
       "target": "/behaviours/entity-behaviour.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
       "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
       "target": "/core/mesh.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
       "target": "/core/render/engine-quality.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
       "target": "/entities/entity.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
       "target": "/interfaces/json-serialized-data.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
       "target": "/physics/collider-behaviour.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
       "target": "/physics/physics-world.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-behaviour.ts",
       "target": "/shaders/shader.json",
-      "relation": "imports"
+      "relation": "depends_on"
     }
   ],
   "metadata": {

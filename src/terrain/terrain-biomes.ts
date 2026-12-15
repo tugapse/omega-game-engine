@@ -13,6 +13,10 @@ export const MAX_BIOMES = 4;
 /** Texels a side of a chunk's biome map (its corners on the chunk's corners). */
 export const BIOME_MAP_SIZE = 17;
 
+/**
+ * @interface TerrainBiome
+ * @description Defines the properties of a specific biome type.
+ */
 export interface TerrainBiome {
   name: string;
   /** Where it ends on the base (0 lowest to 1 highest). The last one goes to 1 whatever it says. */
@@ -26,6 +30,10 @@ export interface TerrainBiome {
   color?: [number, number, number];
 }
 
+/**
+ * @interface BiomeOptions
+ * @description Configuration options for generating terrain biomes.
+ */
 export interface BiomeOptions {
   /** Metres across the height noise's large regions. */
   scale: number;
@@ -40,11 +48,23 @@ export interface BiomeOptions {
   biomes: TerrainBiome[];
 }
 
+/**
+ * @function makeBiome
+ * @description Creates a new TerrainBiome instance with default values, allowing overrides.
+ * @param {string} name - The name of the biome.
+ * @param {number} upTo - The height threshold where this biome ends (0 to 1).
+ * @param {Partial<TerrainBiome>} [rules={}] - Optional rules to override default biome properties.
+ * @returns {TerrainBiome} The constructed biome object.
+ */
 export function makeBiome(name: string, upTo: number, rules: Partial<TerrainBiome> = {}): TerrainBiome {
   return { name, upTo, trees: 1, grass: 1, ...rules };
 }
 
-/** Low plains, hills, mountains and peaks, from the lowest regions of the height noise to the highest. */
+/**
+ * @function defaultBiomes
+ * @description Provides a standard set of biomes ranging from lowlands to peaks based on height noise.
+ * @returns {BiomeOptions} The default biome configuration.
+ */
 export function defaultBiomes(): BiomeOptions {
   return {
     scale: 1600, height: 40, offset: 0, blend: 0.07, spread: 48,
@@ -57,27 +77,56 @@ export function defaultBiomes(): BiomeOptions {
   };
 }
 
+/**
+ * @function smoothstep
+ * @description Calculates a smooth interpolation factor between 0 and 1 based on input x relative to range [a, b].
+ * @param {number} a - The start of the range.
+ * @param {number} b - The end of the range.
+ * @param {number} x - The input value.
+ * @returns {number} The smoothed value between 0 and 1.
+ */
 const smoothstep = (a: number, b: number, x: number) => {
   if (b <= a) return x < a ? 0 : 1;
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
 };
 
-/** A smooth fractal noise (three octaves, `size` m across), about -0.5 to 0.5 and never clamped. */
+/**
+ * @function softNoise
+ * @description Generates a smooth fractal noise value using three octaves. The result is normalized and never clamped.
+ * @param {Noise2D} noise - The underlying 2D noise generator.
+ * @param {number} x - The X coordinate input.
+ * @param {number} z - The Z coordinate input.
+ * @param {number} size - The scale parameter for the noise.
+ * @param {number} [shift=0] - An optional shift value for the noise.
+ * @returns {number} The calculated smooth noise value.
+ */
 export function softNoise(noise: Noise2D, x: number, z: number, size: number, shift = 0): number {
   const f = 1 / Math.max(size, 1);
   const n = noise.get(x * f + 11.3 + shift, z * f - 7.1) + 0.5 * noise.get(x * f * 2 - 3.7, z * f * 2 + 9.2 + shift) + 0.25 * noise.get(x * f * 4 + 1.9, z * f * 4 + 4.4);
   return (n / 1.75) * 0.9;
 }
 
-/** The height noise read as 0 (lowest) to 1 (highest) at a point: what picks the biome. */
+/**
+ * @function baseValue
+ * @description Calculates the normalized height value (0 to 1) at a given point using soft noise. This value determines the biome.
+ * @param {Noise2D} noise - The underlying 2D noise generator.
+ * @param {number} x - The X coordinate input.
+ * @param {number} z - The Z coordinate input.
+ * @param {number} scale - The scale parameter for the noise.
+ * @returns {number} The height value clamped between 0 and 1.
+ */
 export function baseValue(noise: Noise2D, x: number, z: number, scale: number): number {
   return Math.min(Math.max(softNoise(noise, x, z, scale) + 0.5, 0), 1);
 }
 
 /**
- * Each biome's weight for a base value: bands between the `upTo`s, each fade
- * `blend` wide, summing to 1. `out` has MAX_BIOMES entries (the unused 0).
+ * @function biomeWeightsFromBase
+ * @description Calculates the weight for each biome based on the base height value, applying blending between defined biome boundaries.
+ * @param {BiomeOptions} o - The biome configuration options.
+ * @param {number} base - The normalized height value (0 to 1).
+ * @param {Float32Array} [out=new Float32Array(MAX_BIOMES)] - The array to store the resulting biome weights.
+ * @returns {Float32Array} The array containing the biome weights.
  */
 export function biomeWeightsFromBase(o: BiomeOptions, base: number, out: Float32Array = new Float32Array(MAX_BIOMES)): Float32Array {
   out.fill(0);
@@ -94,13 +143,21 @@ export function biomeWeightsFromBase(o: BiomeOptions, base: number, out: Float32
   return out;
 }
 
-/** A chunk with a biome of its own: its box in terrain space and the biome. */
+/**
+ * @interface BiomeOverride
+ * @description Defines a specific area within a chunk that overrides the noise-based biome.
+ */
 export interface BiomeOverride { x0: number; z0: number; x1: number; z1: number; biome: number }
 
 /**
- * Lays the chunks' own biomes over weights from the noise: each fills its
- * box and fades out `spread` m around it. Where several reach, they share by
- * how strongly each does.
+ * @function applyBiomeOverrides
+ * @description Modifies the noise-derived biome weights by blending in the influence of local biome overrides.
+ * @param {Float32Array} weights - The initial weights derived from noise.
+ * @param {number} x - The X coordinate of the point being evaluated.
+ * @param {number} z - The Z coordinate of the point being evaluated.
+ * @param {BiomeOverride[]} overrides - An array of biome overrides for the chunk.
+ * @param {number} spread - The distance over which the override fades.
+ * @returns {Float32Array} The final weights after applying overrides.
  */
 export function applyBiomeOverrides(weights: Float32Array, x: number, z: number, overrides: BiomeOverride[], spread: number): Float32Array {
   if (!overrides.length) return weights;
@@ -121,18 +178,40 @@ export function applyBiomeOverrides(weights: Float32Array, x: number, z: number,
   return weights;
 }
 
-/** A relief's height noise: what it adds to the ground, and the biomes that read it. */
+/**
+ * @interface BiomeField
+ * @description Defines the interface for a terrain field that calculates height and biome weights at a point.
+ */
 export interface BiomeField {
-  /** Metres the height noise adds to the relief at (px, pz), the warped point. */
+  /**
+   * @method add
+   * @description Calculates the height offset added by the noise at a warped point.
+   * @param {number} px - The warped X coordinate.
+   * @param {number} pz - The warped Z coordinate.
+   * @returns {number} The height offset.
+   */
   add(px: number, pz: number): number;
   /**
-   * Fills `out` with the biomes' weights: read from the height noise at the
-   * warped point (px, pz), then the chunks' own biomes at the real one (x, z).
+   * @method weights
+   * @description Calculates the biome weights at a point, combining noise-derived weights and chunk overrides.
+   * @param {number} px - The warped X coordinate.
+   * @param {number} pz - The warped Z coordinate.
+   * @param {number} x - The real X coordinate of the chunk.
+   * @param {number} z - The real Z coordinate of the chunk.
+   * @param {Float32Array} out - The array to store the resulting biome weights.
+   * @returns {Float32Array} The array containing the biome weights.
    */
   weights(px: number, pz: number, x: number, z: number, out: Float32Array): Float32Array;
 }
 
-/** Makes a relief's height noise and biomes for a seed (the relief's), with chunks' own biomes. */
+/**
+ * @function biomeField
+ * @description Creates a BiomeField instance, encapsulating the noise generation and biome calculation logic for a given seed and overrides.
+ * @param {BiomeOptions} o - The biome configuration options.
+ * @param {number} seed - The seed used for noise generation.
+ * @param {BiomeOverride[]} [overrides=[]] - Optional biome overrides for the terrain.
+ * @returns {BiomeField} An object implementing the BiomeField interface.
+ */
 export function biomeField(o: BiomeOptions, seed: number, overrides: BiomeOverride[] = []): BiomeField {
   const noise = new Noise2D(seed + 7919);
   return {
@@ -144,7 +223,12 @@ export function biomeField(o: BiomeOptions, seed: number, overrides: BiomeOverri
   };
 }
 
-/** What a terrain's biome settings are when read back from a save (any bad number or entry is dropped). */
+/**
+ * @function readBiomeOptions
+ * @description Parses raw data (e.g., from a save file) into a structured BiomeOptions object, applying defaults for missing or invalid data.
+ * @param {unknown} j - The raw data object to parse.
+ * @returns {BiomeOptions | null} The parsed BiomeOptions, or null if the input is invalid.
+ */
 export function readBiomeOptions(j: unknown): BiomeOptions | null {
   if (!j || typeof j !== 'object') return null;
   const s = j as Record<string, unknown>;
@@ -166,7 +250,12 @@ export function readBiomeOptions(j: unknown): BiomeOptions | null {
   };
 }
 
-/** A deep copy of biome settings (for saving and for history). */
+/**
+ * @function cloneBiomeOptions
+ * @description Creates a deep copy of the BiomeOptions structure, ensuring mutable nested arrays (like layers and colors) are duplicated.
+ * @param {BiomeOptions} o - The biome options to clone.
+ * @returns {BiomeOptions} A deep copy of the input options.
+ */
 export function cloneBiomeOptions(o: BiomeOptions): BiomeOptions {
   return {
     ...o,
@@ -175,8 +264,12 @@ export function cloneBiomeOptions(o: BiomeOptions): BiomeOptions {
 }
 
 /**
- * The biome masks of the layers for the shader: per layer a vec4, 1 where a
- * biome lets the rules place it. All 1 without biomes.
+ * @function packBiomeLayers
+ * @description Converts biome layer inclusion rules into a packed array format suitable for shader consumption.
+ * @param {BiomeOptions | null | undefined} o - The biome options to pack.
+ * @param {number} layerCount - The total number of layers available in the terrain.
+ * @param {Float32Array} [out=new Float32Array(8 * 4)] - The output array to store the packed weights.
+ * @returns {Float32Array} The packed biome layer mask array.
  */
 export function packBiomeLayers(o: BiomeOptions | null | undefined, layerCount: number, out: Float32Array = new Float32Array(8 * 4)): Float32Array {
   out.fill(1);
@@ -191,15 +284,40 @@ export function packBiomeLayers(o: BiomeOptions | null | undefined, layerCount: 
   return out;
 }
 
-/** What biomeCover reads from a terrain (TerrainBehaviour has both). */
+/**
+ * @interface BiomeCoverSource
+ * @description Defines the interface for any terrain object that can provide biome-related data (weights and plant density) at a point.
+ */
 export interface BiomeCoverSource {
+  /**
+   * @method layerWeightsAt
+   * @description Retrieves the layer weights at a specific point.
+   * @param {number} x - The X coordinate.
+   * @param {number} z - The Z coordinate.
+   * @param {Float32Array} out - The array to store the resulting weights.
+   * @returns {Float32Array} The weights array.
+   */
   layerWeightsAt(x: number, z: number, out: Float32Array): Float32Array;
+  /**
+   * @method plantDensityAt
+   * @description Retrieves the density factor for a specific plant type at a point.
+   * @param {number} x - The X coordinate.
+   * @param {number} z - The Z coordinate.
+   * @param {'trees' | 'grass'} channel - The plant type to query.
+   * @returns {number} The density factor (0 to 1).
+   */
   plantDensityAt(x: number, z: number, channel: 'trees' | 'grass'): number;
 }
 
 /**
- * The layers' weights at a point, thinned by how thick the biomes there let
- * trees or grass grow: what the plants grow by.
+ * @function biomeCover
+ * @description Calculates the final plant growth factors by multiplying the layer weights by the density factor for the specified plant type.
+ * @param {BiomeCoverSource} terrain - The terrain source providing biome data.
+ * @param {number} x - The X coordinate.
+ * @param {number} z - The Z coordinate.
+ * @param {Float32Array} out - The array to store the resulting biome weights (modified by density).
+ * @param {'trees' | 'grass'} channel - The plant type whose density should be applied.
+ * @returns {Float32Array} The modified weights array.
  */
 export function biomeCover(terrain: BiomeCoverSource, x: number, z: number, out: Float32Array, channel: 'trees' | 'grass'): Float32Array {
   terrain.layerWeightsAt(x, z, out);

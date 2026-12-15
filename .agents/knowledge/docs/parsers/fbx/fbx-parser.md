@@ -1,62 +1,67 @@
 # FBX Parser (`src/parsers/fbx/fbx-parser.ts`)
 
-This file is responsible for reading binary or ASCII FBX files and converting the complex FBX structure into a standardized `ModelData` object containing nodes, meshes, materials, and animations.
+This file is responsible for reading raw FBX file buffers and converting the proprietary FBX node structure into the structured `ModelData` format used by the system.
 
 ## Look here to
-- How to configure the animation frame rate when parsing an FBX file?
-- Where is the logic to build a `SkinnedMeshData` from FBX geometry and deformers?
-- How to adjust the `unitScale` applied to the final `ModelData`?
-- What are the assumptions made regarding the FBX node hierarchy traversal?
-- How is the quaternion rotation derived from Euler angles in FBX?
+- How to configure the target FPS when parsing an FBX file using `parseFbx`.
+- Where to find the logic for building the node hierarchy from FBX connections.
+- How to modify the unit scale applied to the resulting `ModelData` based on FBX settings.
+- How to implement custom logic when skinning data is present during mesh creation.
+- Where the animation resampling logic is defined for converting FBX curves to `AnimationClip`.
 
 ## Not here
-- The definition of `FbxNode`, `FbxProp`, or the low-level FBX reading functions ([./fbx-reader.md](/parsers/fbx/fbx-reader.md)).
-- The structure of the resulting `ModelData` or `ModelMaterial` ([core/model/model-data.md](/core/model/model-data.md)).
-- The animation clip structure ([animation/animation-clip.md](/animation/animation-clip.md)).
+- The definition of the core data structures like `ModelData` or `AnimationClip` ([core/model/model-data.md](/core/model/model-data.md), [animation/animation-clip.md](/animation/animation-clip.md)).
+- The low-level FBX file reading mechanism itself, which is handled by `readFbx` ([./fbx-reader.ts](/parsers/fbx/fbx-reader.ts)).
+- The specific implementation of geometric data indexing, which is abstracted by the `LayerReader` interface.
 
 ## How it works
-### Parsing the FBX File
-1. `parseFbx` calls `readFbx` to get the raw FBX nodes from the buffer.
-2. An instance of `FbxConverter` is created, initialized with the root nodes and the specified `fps`.
-3. `FbxConverter.convert()` is called, which sequentially executes:
-    a. `readSettings()`: Extracts `UnitScaleFactor` and checks `UpAxis` from `GlobalSettings`.
-    b. Object identification: Iterates through 'Objects' children to populate `objects` map (ID, name, kind, type).
-    c. Connection mapping: Iterates through 'Connections' children to build the `connections` array.
-    d. `readNodes()`: Traverses the hierarchy based on 'OO' connections to build the node tree in `this.model.nodes`, mapping IDs to array indices.
-    e. `readMeshes()`: Iterates over 'Model' objects, finds associated 'Geometry' and 'Deformer'/'Skin' objects, and builds `MeshData` or `SkinnedMeshData`.
-    f. `readAnimations()`: Iterates over 'AnimationStack' objects, calling `readStack` for each to generate `AnimationClip`s.
-4. The final `this.model` is returned.
+### Parsing an FBX file
+1. `parseFbx` calls `readFbx` to obtain raw FBX node data.
+2. It instantiates `FbxConverter`, passing the root nodes and the target FPS.
+3. `FbxConverter.convert()` is called, which executes the pipeline:
+    a. `readSettings()`: Extracts `UnitScaleFactor` and `UpAxis` from `GlobalSettings`.
+    b. Iterates through root nodes to populate `objects` (all `FbxObject` instances) and `connections`.
+    c. `readNodes()`: Traverses `Model` objects and `OO` connections to build the node hierarchy, assigning indices via `nodeIndexById`.
+    d. `readMeshes()`: Iterates through `Model` objects of type `Mesh`, finds associated `Geometry` and `Skin` deformers, and calls `buildMesh` to create `MeshData` or `SkinnedMeshData`.
+    e. `readAnimations()`: Scans for `AnimationStack` nodes, calling `readStack` for each to generate `AnimationClip`s.
+4. The final `ModelData` object is returned.
 
-### Reading a Single Animation Clip
-1. `readAnimations` finds all 'AnimationStack' objects and calls `readStack`.
-2. `readStack` iterates through 'AnimationLayer's and 'AnimationCurveNode's.
-3. For each curve node, it finds the target 'Model' object via 'OP' connections to determine if the curve controls Translation ('T'), Rotation ('R'), or Scaling ('S').
-4. Key times and values are extracted from 'AnimationCurve' nodes.
-5. The time range is calculated, and the number of frames is determined based on `fps` and `TICKS_PER_SECOND`.
-6. For each frame, `evaluate` is used to sample the curve values.
-7. Rotation values are converted from Euler angles to Quaternions using `eulerToQuat` and adjusted for hemisphere consistency.
-8. An `AnimationClip` is constructed and added to `this.model.clips`.
+### Reading a single AnimationStack
+1. `readStack` iterates through `AnimationLayer`s and `AnimationCurveNode`s.
+2. It uses `connections` to find the target `Model` object and the specific property ('T', 'R', or 'S').
+3. It extracts keyframe data (`times`, `values`) from `AnimationCurve` objects.
+4. It determines the frame range based on the earliest and latest key times.
+5. It generates `AnimationChannel`s by evaluating the curves at fixed time steps (`tick(f)`).
+6. Rotation channels apply pre/post rotations and hemisphere checks before creating the `AnimationClip`.
+
+### Building MeshData
+1. `buildMesh` retrieves vertices, polygons, and layer data (Normals/UVs) from the `Geometry` node.
+2. It processes skin cluster data to build influence arrays.
+3. `addVertex` ensures uniqueness by keying on (Control Point, Normal Index, UV Index).
+4. Polygons are triangulated using a fan method based on the polygon vertex indices.
+5. If skinning is present, `joints` and `weights` are populated, and warnings are issued if weights sum to zero.
 
 ## Changing it
-### Adjusting FBX Unit Scaling
-1. Modify the logic within `FbxConverter.readSettings()` to change how `UnitScaleFactor` is interpreted or applied to `this.model.unitScale`.
-2. Ensure the check for `typeof unit === 'number' && unit > 0` remains if conditional scaling is desired.
+### Adjusting Animation Resampling Rate
+1. Modify the default value in `parseFbx` for `options.fps ?? 30`.
+2. If you need to change the calculation of `TICKS_PER_SECOND`, modify the constant at the top of the file.
+3. Ensure that any consumer of `ModelData` is aware of the fixed frame rate used by `AnimationClip`.
 
-### Changing Mesh Vertex Generation Logic
-1. Modify `buildMesh` to alter how vertices are created in `addVertex`. This involves changing the key generation (`key = \`${cp}/${ni}/${ui}\``) or how `mesh.vertices` are populated.
-2. If changing vertex creation affects skinning, review the logic in `addVertex` to ensure `influences` array population remains consistent with the new vertex structure.
+### Changing how FBX names are sanitized
+1. Modify the logic within `cleanName` to handle new namespace patterns or character encodings.
+2. If changing this affects how `FbxObject` names are derived, ensure `readNodes` uses the updated `cleanName`.
 
-### Modifying Animation Interpolation
-1. In `FbxConverter.readStack`, change the hardcoded interpolation string `'LINEAR'` when creating `AnimationChannel` objects.
-2. If changing interpolation requires different sampling logic, modify the `evaluate` function or the loop structure within `readStack`.
+### Altering Mesh Vertex Uniqueness Logic
+1. Modify the `addVertex` function within `buildMesh`.
+2. If you need to include a new geometric attribute (e.g., tangent), update the `key` generation logic (`const key = \`${cp}/${ni}/${ui}\`;`) and update the vertex/normal/UV population logic accordingly.
+3. If the new attribute is required for skinning, update the influence calculation in `addVertex`.
 
 ## Contracts & pitfalls
-- The FBX parser assumes that the hierarchy can be resolved by traversing 'OO' connections between 'Model' objects.
-- The `readMeshes` logic relies on finding a corresponding 'Geometry' object for every 'Model' object that has mesh data.
-- Rotation handling relies on `eulerToQuat` correctly interpreting the `RotationOrder` property from the FBX node.
-- `readMaterial` assumes that texture connections are identified by properties starting with 'Diffuse', 'Normal', etc.
-- The `globalMatrix` calculation recursively traverses the node tree; circular dependencies in the hierarchy will lead to stack overflow or incorrect results.
-- FBX transformations involving pivots are explicitly ignored and logged as warnings in `localTransform`.
+- **Transform Ignored:** The code explicitly ignores rotation/scaling pivots and offsets, as noted in `localTransform`.
+- **Animation Interpolation:** Animations are always resampled into `LINEAR` interpolation clips.
+- **Skinning Fallback:** If a skinned vertex has no weights, it is bound to the first bone (`k === 0 ? 1 : 0` logic in `addVertex`).
+- **FBX Name Parsing:** `cleanName` assumes specific patterns for null terminators (`\u0000`) or namespace separators (`::`).
+- **Unit Scale Default:** The default `unitScale` in `ModelData` is set to `0.01` if `UnitScaleFactor` is not found or invalid.
 
 ## Configuration
 No configuration.

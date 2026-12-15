@@ -2,12 +2,12 @@
   "source_path": "/parsers/fbx/index.ts",
   "symbols": [
     {
-      "id": "/parsers/fbx/index.ts#*fbx-reader",
-      "label": "Module",
-      "name": "*fbx-reader",
+      "id": "/parsers/fbx/index.ts#",
+      "label": "Variable",
+      "name": "fbx-reader",
       "parent": "",
       "signature": "export * from './fbx-reader'",
-      "description": "Exports all symbols from the './fbx-reader' module, making its contents available at the top level of this module.",
+      "description": "Exports all symbols from the './fbx-reader' module, making them available at the top level of this module.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/index.ts#*fbx-parser",
-      "label": "Module",
-      "name": "*fbx-parser",
+      "id": "/parsers/fbx/index.ts#",
+      "label": "Variable",
+      "name": "fbx-parser",
       "parent": "",
       "signature": "export * from './fbx-parser'",
-      "description": "Exports all symbols from the './fbx-parser' module, making its contents available at the top level of this module.",
+      "description": "Exports all symbols from the './fbx-parser' module, making them available at the top level of this module.",
       "params": {},
       "returns": "",
       "raises": [],

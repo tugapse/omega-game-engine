@@ -6,12 +6,26 @@
 import { brushFalloff, BrushSettings, touchAround, VertexRect } from './terrain-brush';
 import { TerrainGrid } from './terrain-data';
 
-/** The vertices within `r` of terrain-space (x, z), clipped to nothing when empty. */
+/**
+ * The vertices within `r` of terrain-space (x, z), clipped to nothing when empty.
+ * @param grid The terrain grid context.
+ * @param x The center x coordinate in terrain space.
+ * @param z The center z coordinate in terrain space.
+ * @param r The radius of the area to check.
+ * @returns An object containing the bounding box coordinates (s, i0, i1, j0, j1) in grid indices.
+ */
 function around(grid: TerrainGrid, x: number, z: number, r: number): VertexRect & { s: number } {
   const s = grid.settings.size / grid.settings.resolution;
   return { s, i0: Math.ceil((x - r) / s), i1: Math.floor((x + r) / s), j0: Math.ceil((z - r) / s), j1: Math.floor((z + r) / s) };
 }
 
+/**
+ * Calculates a smooth step function value.
+ * @param a The start value.
+ * @param b The end value.
+ * @param t The input value.
+ * @returns The smooth step value between 0 and 1.
+ */
 const smoothstep = (a: number, b: number, t: number) => {
   const k = Math.min(Math.max((t - a) / (b - a), 0), 1);
   return k * k * (3 - 2 * k);
@@ -19,15 +33,28 @@ const smoothstep = (a: number, b: number, t: number) => {
 
 // ---- Terraces ----
 
-/** The terraced height for `h`: flat steps `step` metres apart with short, steep risers between. */
+/**
+ * Calculates the terraced height for a given height `h`.
+ * This creates flat steps separated by `step` metres, with short, steep risers between.
+ * @param h The current height.
+ * @param step The distance between flat steps.
+ * @returns The calculated terraced height.
+ */
 export function terraceHeight(h: number, step: number): number {
   const q = h / step, base = Math.floor(q);
   return (base + smoothstep(0.38, 0.62, q - base)) * step;
 }
 
 /**
- * One step of the terrace brush: heights move towards flat steps `step`
- * metres apart, as fast as `strength` (0 to 1) pulls, less towards the edge.
+ * Applies a terrace modification to the terrain at a specific point.
+ * Heights move towards flat steps `step` metres apart, modulated by `strength` and falloff.
+ * @param grid The terrain grid to modify.
+ * @param x The center x coordinate in terrain space.
+ * @param z The center z coordinate in terrain space.
+ * @param brush Settings defining the brush characteristics (radius, hardness, strength).
+ * @param dt The time delta for the simulation step.
+ * @param step The spacing between the flat terrace steps.
+ * @returns A VertexRect describing the affected area, or null if no changes were made.
  */
 export function terrace(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, dt: number, step: number): VertexRect | null {
   const r = Math.max(brush.radius, 0.5);
@@ -52,9 +79,15 @@ export function terrace(grid: TerrainGrid, x: number, z: number, brush: BrushSet
 
 // ---- Stamps ----
 
+/** Defines the shape profile for terrain stamping. */
 export type StampShape = 'hill' | 'crater' | 'plateau' | 'volcano';
 
-/** A stamp's height at t = distance / radius (0 at the middle to 1 at the edge), for a height of 1. Zero from t = 1 on. */
+/**
+ * Calculates the normalized height profile for a given stamp shape at a normalized distance `t`.
+ * @param shape The type of stamp ('hill', 'crater', 'plateau', 'volcano').
+ * @param t The normalized distance from the center (0 at center, 1 at edge).
+ * @returns The height multiplier (0 to 1).
+ */
 export function stampProfile(shape: StampShape, t: number): number {
   if (t >= 1) return 0;
   switch (shape) {
@@ -73,7 +106,16 @@ export function stampProfile(shape: StampShape, t: number): number {
   }
 }
 
-/** Adds a stamp `height` metres high (negative digs it in) of `radius` at terrain-space (x, z). */
+/**
+ * Adds a stamp modification to the terrain at a specific location.
+ * @param grid The terrain grid to modify.
+ * @param shape The shape profile to use ('hill', 'crater', etc.).
+ * @param x The center x coordinate in terrain space.
+ * @param z The center z coordinate in terrain space.
+ * @param radius The radius of the stamp effect.
+ * @param height The height change applied (positive for raising, negative for digging).
+ * @returns A VertexRect describing the affected area, or null if no changes were made.
+ */
 export function stamp(grid: TerrainGrid, shape: StampShape, x: number, z: number, radius: number, height: number): VertexRect | null {
   const r = Math.max(radius, 0.5);
   const { s, i0, i1, j0, j1 } = around(grid, x, z, r);
@@ -94,14 +136,24 @@ export function stamp(grid: TerrainGrid, shape: StampShape, x: number, z: number
 
 // ---- Ramps ----
 
-/** A point in terrain space: x, z and the height there. */
+/**
+ * A point in terrain space, defined by its coordinates and height.
+ * @interface RampEnd
+ * @property {number} x The x coordinate.
+ * @property {number} z The z coordinate.
+ * @property {number} h The height at that point.
+ */
 export interface RampEnd { x: number; z: number; h: number }
 
 /**
- * Lays a straight ramp from `a` to `b` in terrain space: each vertex within
- * `width` of the segment moves towards the height along it (a's at a, b's at
- * b), fully in the middle and less towards the edges by `hardness`, like a
- * brush. Past the ends the edge is round. Returns the vertices changed.
+ * Lays a straight ramp between two points in terrain space.
+ * Vertices near the segment are pulled towards the height profile defined by the two endpoints.
+ * @param grid The terrain grid to modify.
+ * @param a The starting point of the ramp.
+ * @param b The ending point of the ramp.
+ * @param width The effective width of the ramp brush.
+ * @param hardness Controls how sharply the effect falls off towards the edges.
+ * @returns A VertexRect describing the affected area, or null if no changes were made.
  */
 export function ramp(grid: TerrainGrid, a: RampEnd, b: RampEnd, width: number, hardness: number): VertexRect | null {
   const s = grid.settings.size / grid.settings.resolution;

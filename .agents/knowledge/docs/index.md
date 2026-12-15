@@ -1,27 +1,29 @@
-# Index (`src/index.ts`)
+# Omega Engine Entry Point (`src/index.ts`)
 
-This file serves as the primary barrel export, aggregating and exposing all major modules and components of the repository for external use.
+This file acts as the central aggregation point, re-exporting all core modules, components, and utilities of the Omega Engine from a single location.
 
 ## Look here to
-- find the entry point for all major system components
-- see which sub-modules are available for import
-- understand the high-level structure of the codebase
+- find the primary entry point for accessing any core engine component
+- see which sub-modules are exposed by the Omega Engine
+- determine the complete set of available engine features to import
 
 ## Not here
-- specific implementation details of any module (e.g., how `engine.ts` runs) ([engine.md](/engine.md))
-- definitions of individual classes or functions
+- detailed implementation logic for any specific module (e.g., physics, audio)
+- configuration settings for the engine (see relevant module documentation)
 
 ## How it works
-Definitions only: no runtime flow. This file exports all contents from the following modules: `./audio`, `./behaviours`, `./core`, `./entities`, `./enums`, `./interfaces`, `./managers`, `./materials`, `./parsers`, `./primitives`, `./shaders`, `./textures`, `./engine`, `./animation`, `./model`, `./prefab`, `./physics`, `./terrain`.
+### Aggregating Exports
+1. The file executes a series of `export * from './[module]'` statements.
+2. Each statement imports all public members from the specified sibling module (e.g., `./audio`, `./core`, `./engine`) and makes them available under the current scope.
 
 ## Changing it
-### Adding a new module export
+### Adding a new core module
 1. Create the new module file (e.g., `src/new_module.ts`).
 2. Add `export * from './new_module'` to `src/index.ts`.
-3. Update any consuming files that rely on the new module's public API.
 
 ## Contracts & pitfalls
-- This file acts purely as a namespace aggregator; changes to underlying modules must be reflected here if they change the public API surface.
+- This file relies entirely on the exported symbols of all imported modules being stable for consumers.
+- Changes to the internal structure of any module will require updating this export list if the symbol needs to be exposed.
 
 ## Configuration
 No configuration.

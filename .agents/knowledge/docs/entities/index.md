@@ -1,30 +1,26 @@
 # Entity Index (`src/entities/index.ts`)
 
-This file serves as a barrel export, aggregating and re-exporting core entity definitions from submodules within the entities directory.
+This file aggregates and re-exports core entity components, including definitions for lights, cameras, base entities, and scene structures from the entities module.
 
 ## Look here to
-- Access the main entry point for all entity types in the repository.
-- Find the definitive list of exported entity types like `Lights`, `Camera`, or `Scene`.
-- Understand which specific entity modules are bundled together for external use.
+- How do I access the main entity definitions from the entities module?
+- Where are the exports for `lights`, `camera`, and `scene` located?
+- Which core entity components are exposed by the `entities` module?
 
 ## Not here
-- The specific implementation details of `Lights`, `Camera`, or `Scene` entities (see their respective modules).
-- Logic for how these entities interact or are used in a larger system.
+- The specific implementation details of a `light` or `camera` entity ([./lights.md](/src/entities/lights.md), [./camera.md](/src/entities/camera.md)).
+- The overall engine execution flow ([engine.md](/engine.md)).
 
 ## How it works
-### Aggregating entity definitions
-1. The file uses `export * from './lights'` to make all exports from `src/entities/lights.ts` available at this path.
-2. It repeats this pattern for `./camera`, `./entity`, and `./scene`, consolidating them under the current export scope.
+Definitions only: no runtime flow. This file acts purely as an aggregation point, re-exporting all symbols from `./lights`, `./camera`, `./entity`, and `./scene`.
 
 ## Changing it
-### Adding a new entity type
-1. Create the new entity definition file (e.g., `src/entities/new_type.ts`).
-2. Add `export * from './new_type'` to `src/entities/index.ts`.
-3. Update any consuming modules that rely on the new entity type.
+### Re-exporting a new entity type
+1. Create the new entity definition file (e.g., `new_entity.ts`).
+2. Add `export * from './new_entity'` to `src/entities/index.ts`.
 
 ## Contracts & pitfalls
-- This file acts purely as a namespace aggregator; it introduces no runtime logic or state.
-- Changes here only affect the public API surface of the `entities` module.
+No special contracts.
 
 ## Configuration
 No configuration.

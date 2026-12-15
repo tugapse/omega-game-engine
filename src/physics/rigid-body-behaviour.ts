@@ -13,8 +13,13 @@ import { PhysicsWorld } from './physics-world';
  * - Fixed: placed once, never moves.
  *
  * Change the settings before the body is created (the next step); later changes need a new body.
+ * @extends EntityBehaviour
  */
 export class RigidBodyBehaviour extends EntityBehaviour {
+  /**
+   * Creates an instance of RigidBodyBehaviour.
+   * @returns {RigidBodyBehaviour} A new instance of RigidBodyBehaviour.
+   */
   static override instanciate(): RigidBodyBehaviour {
     return new RigidBodyBehaviour();
   }
@@ -32,17 +37,26 @@ export class RigidBodyBehaviour extends EntityBehaviour {
   /** The world to join; null = PhysicsWorld.main when initialised. */
   world: PhysicsWorld | null = null;
 
-  /** @internal */ _handle = -1;
-  /** @internal */ _position = vec3.create();
-  /** @internal */ _rotation = quat.create();
-  /** @internal */ _prevPosition = vec3.create();
-  /** @internal */ _prevRotation = quat.create();
+  /** @internal Handle assigned by the physics backend. */
+  _handle = -1;
+  /** @internal Cached world position of the body. */
+  _position = vec3.create();
+  /** @internal Cached world rotation of the body. */
+  _rotation = quat.create();
+  /** @internal Previous world position used for velocity calculation. */
+  _prevPosition = vec3.create();
+  /** @internal Previous world rotation used for velocity calculation. */
+  _prevRotation = quat.create();
 
   constructor() {
     super();
     this._serializationIgnoreKeys.push('world', '_handle', '_position', '_rotation', '_prevPosition', '_prevRotation');
   }
 
+  /**
+   * Initializes the rigid body by joining it to the physics world.
+   * @returns {boolean} True if initialization was successful.
+   */
   override initialize(): boolean {
     this.world ??= PhysicsWorld.main;
     // A scene being edited (not running, or not yet joined) has no world yet: it joins one when it runs.
@@ -51,59 +65,107 @@ export class RigidBodyBehaviour extends EntityBehaviour {
     return super.initialize();
   }
 
+  /**
+   * Removes the rigid body from the physics world upon destruction.
+   */
   override destroy(): void {
     this.world?._removeBody(this);
   }
 
-  /** True once the body exists in the simulation. */
+  /**
+   * Checks if the body has been successfully created and registered in the physics simulation.
+   * @returns {boolean} True if the body handle is valid.
+   */
   get created(): boolean {
     return this._handle >= 0;
   }
 
+  /**
+   * Checks if the physics body is currently sleeping (inactive).
+   * @returns {boolean} True if the body is sleeping.
+   */
   get isSleeping(): boolean {
     return this.backend() ? this.backend()!.isSleeping(this._handle) : false;
   }
 
+  /**
+   * Wakes up the physics body, forcing it to become active in the simulation.
+   */
   wakeUp(): void {
     this.backend()?.wakeUp(this._handle);
   }
 
+  /**
+   * Retrieves the linear velocity of the body.
+   * @param {vec3} out - The vector to store the resulting velocity.
+   * @returns {vec3} The linear velocity vector.
+   */
   getLinearVelocity(out = vec3.create()): vec3 {
     return this.backend()?.getLinearVelocity(this._handle, out) ?? vec3.zero(out);
   }
 
+  /**
+   * Sets the linear velocity of the body.
+   * @param {vec3} velocity - The desired linear velocity.
+   */
   setLinearVelocity(velocity: vec3): void {
     this.backend()?.setLinearVelocity(this._handle, velocity);
   }
 
+  /**
+   * Retrieves the angular velocity of the body.
+   * @param {vec3} out - The vector to store the resulting angular velocity.
+   * @returns {vec3} The angular velocity vector.
+   */
   getAngularVelocity(out = vec3.create()): vec3 {
     return this.backend()?.getAngularVelocity(this._handle, out) ?? vec3.zero(out);
   }
 
-  /** Radians per second around each world axis. */
+  /**
+   * Sets the angular velocity of the body.
+   * @param {vec3} velocity - The desired angular velocity in radians per second.
+   */
   setAngularVelocity(velocity: vec3): void {
     this.backend()?.setAngularVelocity(this._handle, velocity);
   }
 
-  /** Instant change of momentum (kg·m/s), at the centre of mass or at a world point. */
+  /**
+   * Applies an instantaneous impulse to the body.
+   * @param {vec3} impulse - The impulse vector (change in momentum).
+   * @param {vec3} [point] - Optional world point where the impulse is applied.
+   */
   applyImpulse(impulse: vec3, point?: vec3): void {
     this.backend()?.applyImpulse(this._handle, impulse, point);
   }
 
+  /**
+   * Applies an instantaneous torque impulse to the body.
+   * @param {vec3} impulse - The torque impulse vector.
+   */
   applyTorqueImpulse(impulse: vec3): void {
     this.backend()?.applyTorqueImpulse(this._handle, impulse);
   }
 
-  /** A force (newtons) applied every step until {@link resetForces}. */
+  /**
+   * Adds a continuous force (in Newtons) to be applied every physics step until forces are reset.
+   * @param {vec3} force - The force vector.
+   */
   addForce(force: vec3): void {
     this.backend()?.addForce(this._handle, force);
   }
 
+  /**
+   * Resets all accumulated forces applied to the body for the current physics step.
+   */
   resetForces(): void {
     this.backend()?.resetForces(this._handle);
   }
 
-  /** Moves the body and its entity at once, with no interpolation; velocities are kept. */
+  /**
+   * Moves the body and its entity instantly to a new position and rotation, preserving current velocities.
+   * @param {vec3} position - The target world position.
+   * @param {quat} [rotation] - The target world rotation quaternion. Defaults to the current rotation.
+   */
   teleport(position: vec3, rotation: quat = this.transform.worldRotationQuat): void {
     this.transform.worldPosition = position;
     this.transform.worldRotationQuat = rotation;
@@ -113,7 +175,12 @@ export class RigidBodyBehaviour extends EntityBehaviour {
     this._resetPose(position, rotation);
   }
 
-  /** @internal */
+  /**
+   * @internal Resets the internal cached pose variables (_position, _prevPosition, _rotation, _prevRotation)
+   * to match the provided world pose.
+   * @param {vec3} position - The new world position.
+   * @param {quat} rotation - The new world rotation.
+   */
   _resetPose(position: vec3, rotation: quat): void {
     vec3.copy(this._position, position);
     vec3.copy(this._prevPosition, position);
@@ -121,17 +188,29 @@ export class RigidBodyBehaviour extends EntityBehaviour {
     quat.copy(this._prevRotation, rotation);
   }
 
-  /** The backend world with this body created (flushing pending bodies first), or null. */
+  /**
+   * Retrieves the active physics backend instance associated with this body.
+   * Flushes pending body additions if the handle is invalid.
+   * @returns {PhysicsWorld['_backendWorld']} The backend world instance, or null if not initialized.
+   */
   private backend() {
     if (!this.world) return null;
     if (this._handle < 0) this.world.flush();
     return this._handle >= 0 ? this.world._backendWorld() : null;
   }
 
+  /**
+   * Serializes the rigid body state into a JSON structure.
+   * @returns {JsonSerializedData} The serialized data.
+   */
   override toJsonObject(): JsonSerializedData {
     return { ...super.toJsonObject(), ...this.serializeAutomatically() };
   }
 
+  /**
+   * Deserializes the rigid body state from a JSON structure.
+   * @param {JsonSerializedData} jsonObject - The data to load from.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.deserializeAutomatically(jsonObject);

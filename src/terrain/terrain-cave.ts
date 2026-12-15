@@ -24,6 +24,7 @@ export interface CaveNode {
   kind?: CaveNodeKind | 'path';
 }
 
+/** What a cave node is to an editor: a mouth, a bit of tunnel or a chamber. */
 export type CaveNodeKind = 'entrance' | 'tunnel' | 'chamber';
 
 /** A cave: its nodes, and the tunnels between them as pairs of node indices. */
@@ -65,6 +66,13 @@ export const CAVE_SURFACE_SINK = 0.04;
  * A pit: a shaft `radius` wide from above the ground at (x, z) down to a bowl
  * `depth` metres below `ground` (the ground's height there). `top` is the
  * highest ground around it, so the shaft opens on every side of a slope.
+ * @param x The X coordinate of the pit center.
+ * @param z The Z coordinate of the pit center.
+ * @param radius The radius of the pit shaft.
+ * @param depth The depth of the pit bowl below the ground.
+ * @param ground The ground height at (x, z).
+ * @param top The highest ground surrounding the pit (defaults to ground).
+ * @returns {TerrainCave} The generated pit cave structure.
  */
 export function pitCave(x: number, z: number, radius: number, depth: number, ground: number, top = ground): TerrainCave {
   const r = Math.max(radius, 0.5);
@@ -78,7 +86,11 @@ export function pitCave(x: number, z: number, radius: number, depth: number, gro
   };
 }
 
-/** The box around a cave's air. */
+/**
+ * Calculates the bounding box for a given cave.
+ * @param cave The cave structure to bound.
+ * @returns {CaveBox} The axis-aligned bounding box [minX, minY, minZ, maxX, maxY, maxZ].
+ */
 export function caveBounds(cave: TerrainCave): CaveBox {
   const b: CaveBox = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   const pad = roughness(cave) + mouthRoughness(cave);
@@ -90,15 +102,25 @@ export function caveBounds(cave: TerrainCave): CaveBox {
   return b;
 }
 
-/** Whether two boxes overlap in x and z (heights aside). */
+/**
+ * Checks if two cave bounding boxes overlap in the X and Z dimensions (ignoring Y/height).
+ * @param a The first cave box.
+ * @param b The second cave box.
+ * @returns {boolean} True if the boxes overlap in XZ plane.
+ */
 export function boxesMeetXZ(a: CaveBox, b: CaveBox): boolean {
   return a[0] <= b[3] && b[0] <= a[3] && a[2] <= b[5] && b[2] <= a[5];
 }
 
 /**
- * Distance from a point to a capsule from node a to node b, its radius going
- * from a's to b's, lower than wide (CAVE_SQUASH), its floor cut flat
- * CAVE_FLOOR of the radius below the axis.
+ * Calculates the distance from a point (x, y, z) to a capsule segment defined by two cave nodes.
+ * This distance is modified by squash and floor settings.
+ * @param a The starting node of the capsule.
+ * @param b The ending node of the capsule.
+ * @param x The X coordinate of the point.
+ * @param y The Y coordinate of the point.
+ * @param z The Z coordinate of the point.
+ * @returns {number} The modified distance.
  */
 function capsule(a: CaveNode, b: CaveNode, x: number, y: number, z: number): number {
   const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
@@ -110,7 +132,14 @@ function capsule(a: CaveNode, b: CaveNode, x: number, y: number, z: number): num
   return Math.max(Math.sqrt(qx * qx + qy * qy + qz * qz) - r, a.y + dy * t - CAVE_FLOOR * r - y);
 }
 
-/** Smooth value noise in 3D, -1 to 1, about one bump a metre. */
+/**
+ * Smooth value noise in 3D, returns a value between -1 and 1.
+ * @param x The X coordinate for noise sampling.
+ * @param y The Y coordinate for noise sampling.
+ * @param z The Z coordinate for noise sampling.
+ * @param seed The seed used for pseudo-random number generation.
+ * @returns {number} The noise value.
+ */
 function noise3(x: number, y: number, z: number, seed: number): number {
   const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
   const fx = x - xi, fy = y - yi, fz = z - zi;
@@ -128,7 +157,13 @@ function noise3(x: number, y: number, z: number, seed: number): number {
   );
 }
 
-/** The smooth minimum of two distances, blended within k. */
+/**
+ * Computes the smooth minimum of two distances, blending them based on a factor k.
+ * @param a The first distance.
+ * @param b The second distance.
+ * @param k The blending factor.
+ * @returns {number} The smoothed minimum distance.
+ */
 function smoothMin(a: number, b: number, k: number): number {
   if (k <= 0) return Math.min(a, b);
   const h = Math.max(k - Math.abs(a - b), 0) / k;
@@ -136,9 +171,14 @@ function smoothMin(a: number, b: number, k: number): number {
 }
 
 /**
- * Signed distance to the cave's air (roughly, where shapes blend or walls are
- * rough): negative inside it. Nodes without an edge are spheres. `depth` is
- * how far below the ground the point is: rough walls are smooth near it.
+ * Signed distance to the cave's air. Negative values are inside the air.
+ * This function incorporates roughness and mouth bumps based on depth.
+ * @param cave The cave structure.
+ * @param x The X coordinate.
+ * @param y The Y coordinate.
+ * @param z The Z coordinate.
+ * @param depth The depth below the ground (default is 0).
+ * @returns {number} The signed distance.
  */
 export function caveDistance(cave: TerrainCave, x: number, y: number, z: number, depth = 0): number {
   let d = Infinity;
@@ -169,16 +209,27 @@ export function caveDistance(cave: TerrainCave, x: number, y: number, z: number,
 
 /** The size of the mouth's bumps (m), and how far they move it at most, as a share of the narrowest radius. */
 export const MOUTH_SCALE = 3.6;
-/** How far the mouth's bumps move it at most, as a share of the narrowest radius: this much at the least roughness, up to MOUTH_SHARE[1] at 1. */
+/** How far a cave's mouth bumps move it at most, as a share of the narrowest radius: this much at the least roughness, up to MOUTH_SHARE[1] at 1. */
 const MOUTH_SHARE: [number, number] = [0.3, 0.65];
 
-/** The mouth's bumps, -1 to 1: big lumps and smaller ones on them. The same in terrain.frag (caveBumps). */
+/**
+ * Generates the noise pattern for the cave's mouth bumps.
+ * @param x The X coordinate.
+ * @param y The Y coordinate.
+ * @param z The Z coordinate.
+ * @param seed The seed for noise generation.
+ * @returns {number} The noise value (-1 to 1).
+ */
 function mouthNoise(x: number, y: number, z: number, seed: number): number {
   return noise3(x / MOUTH_SCALE, y / MOUTH_SCALE, z / MOUTH_SCALE, seed + 13) * 0.7
     + noise3(x / (MOUTH_SCALE * 0.4), y / (MOUTH_SCALE * 0.4), z / (MOUTH_SCALE * 0.4), seed + 29) * 0.3;
 }
 
-/** How far a cave's mouth bumps move it at most (m): none when smooth, then more the rougher. */
+/**
+ * Calculates the maximum displacement caused by mouth bumps for a cave.
+ * @param cave The cave structure.
+ * @returns {number} The maximum displacement distance.
+ */
 export function mouthRoughness(cave: TerrainCave): number {
   const rough = cave.rough ?? 0;
   if (rough <= 0 || !cave.nodes.length) return 0;
@@ -187,7 +238,11 @@ export function mouthRoughness(cave: TerrainCave): number {
   return (MOUTH_SHARE[0] + (MOUTH_SHARE[1] - MOUTH_SHARE[0]) * Math.min(rough, 1)) * narrow;
 }
 
-/** The most a cave's rough walls move below the ground (m). */
+/**
+ * Calculates the maximum displacement caused by rough walls below the ground for a cave.
+ * @param cave The cave structure.
+ * @returns {number} The maximum displacement distance.
+ */
 function roughness(cave: TerrainCave): number {
   const rough = cave.rough ?? 0;
   if (rough <= 0 || !cave.nodes.length) return 0;
@@ -205,11 +260,12 @@ export interface CaveMesh {
 }
 
 /**
- * The rock's surface around a cave, by surface nets on a grid `spacing` m
- * apart: the walls, floor and roof, clipped by the ground. Where the ground
- * itself is the surface (beside the mouth) it is kept only over holes and the
- * cells around them, sunk a few centimetres, so it fills the bits of the holes
- * the walls do not cover and hides under the ground elsewhere.
+ * Generates the mesh representing the rock surface surrounding a cave.
+ * This includes the walls, floor, and roof, clipped by the terrain.
+ * @param grid The terrain grid data.
+ * @param cave The cave structure.
+ * @param spacing The spacing between grid points for surface netting (default 0.5m).
+ * @returns {CaveMesh} The generated mesh data.
  */
 export function caveMesh(grid: TerrainGrid, cave: TerrainCave, spacing = 0.5): CaveMesh {
   const box = caveBounds(cave);
@@ -365,9 +421,12 @@ export function caveMesh(grid: TerrainGrid, cave: TerrainCave, spacing = 0.5): C
 }
 
 /**
- * The holes a set of caves makes in one chunk: open (1) where the ground at
- * a cell's centre and its four corners is all inside a cave's air, the edge
- * (2) where only some of it is. Null when there are none.
+ * Determines the holes a set of caves makes in a specific terrain chunk.
+ * @param grid The terrain grid.
+ * @param cx The chunk X index.
+ * @param cz The chunk Z index.
+ * @param caves An array of caves to check against.
+ * @returns {Uint8Array | null} A mask indicating hole types (1=fully in air, 2=partially in air), or null if no caves overlap.
  */
 export function caveHoles(grid: TerrainGrid, cx: number, cz: number, caves: TerrainCave[]): Uint8Array | null {
   const c = grid.get(cx, cz);
@@ -409,10 +468,11 @@ export function caveHoles(grid: TerrainGrid, cx: number, cz: number, caves: Terr
 export const MAX_CAVE_SHAPES = 16;
 
 /**
- * The shapes of the caves near a box, for the ground's shader to cut their
- * air out of the edges of holes: per shape the two ends of a capsule (x, y,
- * z, radius), which cave it belongs to (shapes of one cave blend, caves do
- * not) and its cave's mouth bumps (how far, seed). In the order caveDistance takes them, so both agree. At most `max`.
+ * Provides data necessary for the ground shader to cut out cave air from hole edges.
+ * @param caves An array of caves.
+ * @param box The bounding box of the area of interest.
+ * @param max The maximum number of shapes to return (default MAX_CAVE_SHAPES).
+ * @returns {{ a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number }} An object containing arrays of node data, group IDs, and noise parameters.
  */
 export function caveShapes(caves: TerrainCave[], box: CaveBox, max = MAX_CAVE_SHAPES): { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number } {
   const a = new Float32Array(max * 4), b = new Float32Array(max * 4), group = new Float32Array(max), noise = new Float32Array(max * 2);
@@ -439,7 +499,13 @@ export function caveShapes(caves: TerrainCave[], box: CaveBox, max = MAX_CAVE_SH
   return { a, b, group, noise, count };
 }
 
-/** A number that changes when the ground under a box changes (to know when a cave must be made again). */
+/**
+ * Generates a checksum based on the terrain height within a given bounding box.
+ * This value changes when the underlying terrain changes, signaling that the cave mesh needs recalculation.
+ * @param grid The terrain grid.
+ * @param box The bounding box to check.
+ * @returns {number} The calculated checksum value.
+ */
 export function groundChecksum(grid: TerrainGrid, box: CaveBox): number {
   const s = grid.settings.size / grid.settings.resolution;
   let sum = 0, k = 1;

@@ -4,11 +4,29 @@
  * Configured for early-load graph construction with deferred gesture activation.
  */
 
+/**
+ * @interface AudioEngineConfig
+ * @description Configuration options for the AudioEngine.
+ */
 export interface AudioEngineConfig {
+  /**
+   * Optional sample rate for the AudioContext.
+   * @type {number}
+   */
   sampleRate?: number;
+  /**
+   * Hint for the desired latency of the AudioContext.
+   * @type {AudioContextLatencyCategory}
+   */
   latencyHint?: AudioContextLatencyCategory;
 }
 
+/**
+ * @class AudioEngine
+ * @description Manages the entire Web Audio API graph, including master processing,
+ * sub-mix routing for different sound categories (synth, SFX, music), and
+ * parallel return effects like reverb and delay.
+ */
 export class AudioEngine {
   private ctx: AudioContext;
   
@@ -27,6 +45,10 @@ export class AudioEngine {
   private delayReturnBus!: DelayNode;
   private delayFeedbackGain!: GainNode;
 
+  /**
+   * Creates an instance of AudioEngine.
+   * @param {AudioEngineConfig} config - Configuration settings for the engine.
+   */
   constructor(private config: AudioEngineConfig = {}) {
     // Instantiate AudioContext immediately on class load.
     // The browser automatically initializes this in a "suspended" state
@@ -49,6 +71,7 @@ export class AudioEngine {
   /**
    * Activates the audio context. 
    * Must be called inside a user gesture handler to unmute the suspended audio thread.
+   * @returns {Promise<void>} A promise that resolves when the context is running.
    */
   public async initialize(): Promise<void> {
     if (this.ctx.state === 'suspended') {
@@ -58,6 +81,7 @@ export class AudioEngine {
 
   /**
    * Suspends the audio context thread to free up system CPU/audio hardware resources.
+   * @returns {Promise<void>} A promise that resolves when the context is suspended.
    */
   public async suspend(): Promise<void> {
     if (this.ctx.state === 'running') {
@@ -67,6 +91,7 @@ export class AudioEngine {
 
   /**
    * Resumes the suspended audio context thread.
+   * @returns {Promise<void>} A promise that resolves when the context is resumed.
    */
   public async resume(): Promise<void> {
     if (this.ctx.state === 'suspended') {
@@ -77,6 +102,7 @@ export class AudioEngine {
   /**
    * Builds the main master output block:
    * Master Gain -> Dynamics Compressor -> Analyser -> Physical Audio Output
+   * @private
    */
   private buildMasterGraph(): void {
     this.masterVolumeNode = this.ctx.createGain();
@@ -100,6 +126,7 @@ export class AudioEngine {
   /**
    * Configures shared Return FX buses (Reverb and Feedback Delay).
    * Note voices send percentages of their signals to these parallel chains.
+   * @private
    */
   private buildFXReturnBuses(): void {
     const masterDest = this.masterVolumeNode;
@@ -123,6 +150,7 @@ export class AudioEngine {
 
   /**
    * Constructs isolated summing channels for categorization.
+   * @private
    */
   private buildSubMixBuses(): void {
     const masterDest = this.masterVolumeNode;
@@ -143,6 +171,10 @@ export class AudioEngine {
   /**
    * Generates a procedurally synthesized stereo impulse response buffer for the reverb unit.
    * Note: Eliminates the need to load large external impulse WAV files on startup.
+   * @param {number} duration - The desired duration of the impulse response in seconds.
+   * @param {number} decay - The decay rate of the impulse response.
+   * @returns {AudioBuffer} The generated impulse response buffer.
+   * @private
    */
   private generateSyntheticImpulseResponse(duration: number, decay: number): AudioBuffer {
     const sampleRate = this.ctx.sampleRate;
@@ -163,40 +195,70 @@ export class AudioEngine {
 
   // --- Utility Getters for Graph Routing ---
 
+  /**
+   * @returns {AudioContext} The underlying Web Audio API context.
+   */
   public getContext(): AudioContext {
     return this.ctx;
   }
 
+  /**
+   * @returns {AnalyserNode} The master analyser node for frequency/time domain analysis.
+   */
   public getAnalyser(): AnalyserNode {
     return this.masterAnalyser;
   }
 
+  /**
+   * @returns {GainNode} The gain node for the synthesizer sub-mix bus.
+   */
   public getSynthBus(): GainNode {
     return this.synthSubBus;
   }
 
+  /**
+   * @returns {GainNode} The gain node for the sound effects sub-mix bus.
+   */
   public getSfxBus(): GainNode {
     return this.sfxSubBus;
   }
 
+  /**
+   * @returns {GainNode} The gain node for the music sub-mix bus.
+   */
   public getMusicBus(): GainNode {
     return this.musicSubBus;
   }
 
+  /**
+   * @returns {ConvolverNode} The convolver node used for the reverb return bus.
+   */
   public getReverbBus(): ConvolverNode {
     return this.reverbReturnBus;
   }
 
+  /**
+   * @returns {DelayNode} The delay node used for the feedback delay return bus.
+   */
   public getDelayBus(): DelayNode {
     return this.delayReturnBus;
   }
 
   // --- Dynamic Level Controls ---
 
+  /**
+   * Sets the overall master volume level.
+   * @param {number} value - The volume level, clamped between 0 and 1.
+   */
   public setMasterVolume(value: number): void {
     this.masterVolumeNode.gain.setValueAtTime(Math.max(0, Math.min(1, value)), this.ctx.currentTime);
   }
 
+  /**
+   * Sets the volume for a specific sound category sub-mix bus.
+   * @param {'synth' | 'sfx' | 'music'} category - The category of the bus to adjust.
+   * @param {number} value - The volume level, clamped between 0 and 2.
+   */
   public setBusVolume(category: 'synth' | 'sfx' | 'music', value: number): void {
     const targetNode = category === 'synth' ? this.synthSubBus : category === 'sfx' ? this.sfxSubBus : this.musicSubBus;
     targetNode.gain.setValueAtTime(Math.max(0, Math.min(2, value)), this.ctx.currentTime);

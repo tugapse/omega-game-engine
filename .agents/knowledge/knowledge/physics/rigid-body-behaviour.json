@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the RigidBodyBehaviour, responsible for integrating an entity into a physics simulation world, allowing it to behave as dynamic, kinematic, or fixed. It manages the entity's physical properties like mass, damping, and collision detection settings. Key methods allow for manipulating velocity, applying forces, and instantly teleporting the body within the managed PhysicsWorld."
+    "semantic_summary": "This component implements the RigidBodyBehaviour, managing an entity's physical representation within a simulation environment. It handles the lifecycle of the body, including registration with the PhysicsWorld upon initialization and deregistration upon destruction. It provides methods to control physical properties like mass, damping, and velocity, allowing for forces to be applied continuously or impulses to be applied instantaneously. The component interacts heavily with an underlying physics backend to manage state synchronization, including teleportation and pose resetting."
   },
   "graph_edges": [
     {
@@ -21,7 +21,7 @@
     },
     {
       "source": "/physics/rigid-body-behaviour.ts",
-      "target": "/physics/rigid-body-behaviour.json",
+      "target": "/physics/physics-world.ts",
       "relation": "imports"
     }
   ],

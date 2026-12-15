@@ -1,27 +1,32 @@
-# Managers Index (`src/managers/index.ts`)
+# Core Managers Index (`managers/index.ts`)
 
-This file serves as a barrel export, aggregating and exposing the core manager modules for the system.
+This file aggregates and re-exports the primary system managers—Event, Dependency, Input, and Scene—providing a unified entry point for the omega-engine components.
 
 ## Look here to
-- Access the `EngineEventManager` functionality.
-- Use the `DependencyManager` to handle component dependencies.
-- Interact with the `InputManager` for system inputs.
-- Utilize the `SceneManager` to manage scene state.
+- Access the main entry points for the engine's core services.
+- Find the consolidated list of available system managers.
+- Determine which manager handles event dispatching or scene state.
 
 ## Not here
-- Detailed logic for event handling: found in [managers/engine-event-manager.md](/src/managers/engine-event-manager.md).
-- Dependency resolution algorithms: found in [managers/dependency-manager.md](/src/managers/dependency-manager.md).
-- Specific input parsing rules: found in [managers/input-manager.md](/src/managers/input-manager.md).
-- Scene lifecycle methods: found in [managers/scene-manager.md](/src/managers/scene-manager.md).
+- The specific implementation details of the `EngineEventManager` ([managers/engine-event-manager.md](/managers/engine-event-manager.md)).
+- How dependencies are resolved ([managers/dependency-manager.md](/managers/dependency-manager.md)).
+- The logic for processing user input ([managers/input-manager.md](/managers/input-manager.md)).
+- The methods for manipulating the active scene ([managers/scene-manager.md](/managers/scene-manager.md)).
 
 ## How it works
-Definitions only: no runtime flow. This file exports all public members from `engine-event-manager`, `dependency-manager`, `input-manager`, and `scene-manager`.
+### Exporting Core Managers
+1. The file imports all exported symbols from `./engine-event-manager`, `./dependency-manager`, `./input-manager`, and `./scene-manager`.
+2. It re-exports these symbols, making them available under the root `managers` namespace.
 
 ## Changing it
-No extension points: change the code directly.
+### Adding a new core manager
+1. Create the new manager file (e.g., `new-manager.ts`) in the `managers` directory.
+2. Add `export * from './new-manager';` to `managers/index.ts`.
+3. Update any consumers that rely on the unified manager access point.
 
 ## Contracts & pitfalls
-No special contracts.
+- This file acts purely as an aggregation layer; it enforces no runtime contracts itself.
+- Changes to the exported symbols in any underlying manager file will immediately affect all consumers using this index.
 
 ## Configuration
 No configuration.

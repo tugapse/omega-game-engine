@@ -2,12 +2,12 @@
   "source_path": "/entities/lights/spot-light.ts",
   "symbols": [
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight",
+      "id": "entities/lights/spot-light.ts#SpotLight",
       "label": "Class",
       "name": "SpotLight",
       "parent": "",
       "signature": "export class SpotLight extends Light {",
-      "description": "Represents a spot light source that emits light in a defined cone shape. It extends the base Light class and initializes specific properties like cone angles and attenuation.",
+      "description": "Represents a spot light source that emits light in a cone shape, inheriting from the base Light class. It manages cone angles and attenuation properties specific to spotlight behavior.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight.entityType",
+      "id": "entities/lights/spot-light.ts#SpotLight.entityType",
       "label": "Property",
       "name": "SpotLight.entityType",
       "parent": "SpotLight",
       "signature": "public override entityType: EntityType = EntityType.LIGHT_SPOT;",
-      "description": "Sets the entity type of the light source to LIGHT_SPOT, identifying it as a spotlight entity.",
+      "description": "Sets the entity type specifically to LIGHT_SPOT, identifying this instance as a spotlight entity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight.coneAngles",
+      "id": "entities/lights/spot-light.ts#SpotLight.coneAngles",
       "label": "Property",
       "name": "SpotLight.coneAngles",
       "parent": "SpotLight",
       "signature": "public coneAngles: LightConeAngles = new LightConeAngles();",
-      "description": "Holds the cone angles that define the shape of the spotlight, initialized to default values.",
+      "description": "Holds the LightConeAngles object which defines the shape of the spotlight cone.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight.attenuation",
+      "id": "entities/lights/spot-light.ts#SpotLight.attenuation",
       "label": "Property",
       "name": "SpotLight.attenuation",
       "parent": "SpotLight",
       "signature": "public attenuation: LightAttenuation = new LightAttenuation();",
-      "description": "Stores the attenuation properties specific to this light source, initialized to default values.",
+      "description": "Stores the LightAttenuation properties governing how the light intensity diminishes over distance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight.range",
+      "id": "entities/lights/spot-light.ts#SpotLight.range",
       "label": "Property",
       "name": "SpotLight.range",
       "parent": "SpotLight",
       "signature": "public range = 25;",
-      "description": "Defines the maximum distance the light reaches in world units. This value is used for shadow far plane and culling calculations.",
+      "description": "Defines the maximum distance the light reaches in world units. This value serves as both the shadow's far plane and the culling cut-off.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,28 +72,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight.toLightDirection",
+      "id": "entities/lights/spot-light.ts#SpotLight.toLightDirection",
       "label": "Method",
       "name": "SpotLight.toLightDirection",
       "parent": "SpotLight",
       "signature": "public get toLightDirection(): vec3 {",
-      "description": "Retrieves the direction vector of the light. It reads the forward vector directly from the associated Transform object.",
+      "description": "Retrieves the direction vector of the light, which is directly sourced from the forward vector of the instance's transform.",
       "params": {},
-      "returns": "a vec3 representing the light direction",
+      "returns": "the vec3 vector representing the light direction",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight.constructor",
+      "id": "entities/lights/spot-light.ts#SpotLight.constructor",
       "label": "Constructor",
       "name": "SpotLight.constructor",
       "parent": "SpotLight",
       "signature": "constructor(name: string) {",
-      "description": "Creates a new SpotLight instance. It initializes the entity type to LIGHT_SPOT and sets the color to a default LED/Halogen value.",
+      "description": "Initializes a new SpotLight instance. It sets the entity type to LIGHT_SPOT and assigns a default LED/Halogen color (1.0, 0.96, 0.89, 1.0).",
       "params": {
-        "name": "The name of the light entity"
+        "name": "The name of the light entity."
       },
       "returns": "",
       "raises": [],
@@ -102,14 +102,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight.toJsonObject",
+      "id": "entities/lights/spot-light.ts#SpotLight.toJsonObject",
       "label": "Method",
       "name": "SpotLight.toJsonObject",
       "parent": "SpotLight",
       "signature": "public override toJsonObject(): JsonSerializedData {",
-      "description": "Serializes the current state of the SpotLight instance into a JsonSerializedData object by calling the base class's automatic serialization method.",
+      "description": "Serializes the current state of the SpotLight instance into a JsonSerializedData structure by calling the instance's automatic serialization method.",
       "params": {},
-      "returns": "a JsonSerializedData object",
+      "returns": "the JsonSerializedData object",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -118,14 +118,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight.fromJson",
+      "id": "entities/lights/spot-light.ts#SpotLight.fromJson",
       "label": "Method",
       "name": "SpotLight.fromJson",
       "parent": "SpotLight",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void {",
-      "description": "Populates the SpotLight instance from a JsonSerializedData object. It first calls the base class's fromJson method and then deserializes the object using its own automatic deserialization logic.",
+      "description": "Deserializes the SpotLight instance from a provided JsonSerializedData object. It first calls the parent's fromJson method before applying automatic deserialization.",
       "params": {
-        "jsonObject": "The data object containing serialized light information"
+        "jsonObject": "The JSON data structure to deserialize from."
       },
       "returns": "",
       "raises": [],
@@ -137,22 +137,20 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/lights/spot-light.ts#SpotLight.instanciate",
+      "id": "entities/lights/spot-light.ts#SpotLight.instanciate",
       "label": "Method",
       "name": "SpotLight.instanciate",
       "parent": "SpotLight",
       "signature": "static override instanciate(name?: string, transform?: Transform): SpotLight {",
-      "description": "Creates a new SpotLight instance. It defaults the name to 'Light' if not provided, and if a transform is provided, it is implicitly used by the constructor logic (though the provided code only passes the name to the constructor).",
+      "description": "Creates and returns a new instance of SpotLight. It defaults the name to 'Light' if none is provided.",
       "params": {
-        "name": "The name of the spot light (optional)",
-        "transform": "The transform for the spot light (optional)"
+        "name": "The name of the spot light (optional, defaults to 'Light').",
+        "transform": "The transform object for the spot light (optional)."
       },
-      "returns": "a new SpotLight instance",
+      "returns": "the newly created SpotLight instance",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "SpotLight.constructor"
-      ],
+      "calls": [],
       "docstring_drift": ""
     }
   ]

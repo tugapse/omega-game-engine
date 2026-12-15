@@ -7,12 +7,14 @@
       "name": "PlanePrimitive",
       "parent": "",
       "signature": "export class PlanePrimitive extends MeshData {",
-      "description": "Represents a procedurally generated plane primitive composed of a grid of vertices. It generates a square mesh lying on the XZ-plane, centered at the origin by default.",
+      "description": "Service that generates a procedurally defined, square plane mesh centered at the origin, lying on the XZ-plane. It constructs the mesh data by iterating over a grid defined by the resolution parameter, populating vertices, normals, UVs, and indices.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "MeshData.super"
+      ],
       "docstring_drift": ""
     },
     {
@@ -21,36 +23,36 @@
       "name": "PlanePrimitive.instanciate",
       "parent": "PlanePrimitive",
       "signature": "public static override instanciate(vertices?: vec3[], normals?: vec3[], uvs?: vec2[], indices?: number[]): PlanePrimitive",
-      "description": "Serves as a factory method, typically used by an ObjectInstanciator. It creates and returns a new PlanePrimitive instance, ignoring any provided mesh data arrays.",
+      "description": "Factory method used by ObjectInstanciator to create a new PlanePrimitive instance. It currently ignores any provided mesh data arrays and returns a default instance.",
       "params": {
-        "vertices": "Optional array of 3D vectors for vertices",
-        "normals": "Optional array of 3D vectors for normals",
-        "uvs": "Optional array of 2D vectors for texture coordinates",
-        "indices": "Optional array of numbers defining triangle indices"
+        "vertices": "optional array of vec3",
+        "normals": "optional array of vec3",
+        "uvs": "optional array of vec2",
+        "indices": "optional array of number"
       },
-      "returns": "A new PlanePrimitive instance",
+      "returns": "a new PlanePrimitive instance",
       "raises": [],
       "side_effects": "",
       "calls": [],
-      "docstring_drift": ""
+      "docstring_drift": "The documentation states it ignores provided mesh data, which is true, but it implies this is the intended behavior for data loading, which the documentation notes must be addressed."
     },
     {
-      "id": "src/primitives/plane-primitive.ts#PlanePrimitive",
+      "id": "src/primitives/plane-primitive.ts#PlanePrimitive.constructor",
       "label": "Constructor",
       "name": "PlanePrimitive",
       "parent": "PlanePrimitive",
       "signature": "constructor(resolution: number = 1)",
-      "description": "Creates a new instance of a PlanePrimitive, generating a square plane mesh. It calculates vertices, normals, and UVs based on the provided resolution, ensuring the resolution is an integer greater than or equal to 1. The plane is fixed at the origin on the XZ-plane.",
+      "description": "Constructs a new PlanePrimitive instance, generating a square plane mesh centered at the origin on the XZ-plane. It sanitizes the resolution to be an integer greater than or equal to 1 before populating arrays of vertices, normals, UVs, and indices based on the specified grid.",
       "params": {
-        "resolution": "The number of segments per side of the plane (default 1)"
+        "resolution": "The number of segments per side, defaulting to 1"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes internal arrays (vertices, normals, uvs, indices) and calls super() to finalize the mesh data structure.",
+      "side_effects": "creates arrays (vertices, normals, uvs, indices) and calls super to finalize mesh data",
       "calls": [
         "vec3.fromValues",
         "vec2.fromValues",
-        "super"
+        "MeshData.super"
       ],
       "docstring_drift": ""
     }

@@ -1,27 +1,27 @@
-# ClassType enum (`enums/class-type.enum.ts`)
+# ClassType Enum (`enums/class-type.enum.ts`)
 
-This file defines a set of string enumerations representing distinct types of classes within the application's domain model.
+This file defines the standardized string identifiers used across the Omega Engine to categorize various core components like Entities, Materials, and Shaders.
 
 ## Look here to
-- Add a new recognized class type to the system.
-- Determine the valid types for a component or asset.
-- Check if a given object conforms to a specific class type.
+- Add a new, specific component type identifier to the engine's classification system.
+- Determine the exact string identifier for a known component type (e.g., "Material").
+- Find the canonical list of all recognized component types used by the engine.
 
 ## Not here
-- Logic for how a class type is used or processed.
-- Definitions of the classes themselves (e.g., `Entity`, `Mesh`).
+- Logic for how these types are used or validated during runtime.
+- Definitions of the actual classes corresponding to these types.
 
 ## How it works
-Definitions only: no runtime flow. This file defines the fixed set of string constants available in `ClassType`.
+Definitions only: no runtime flow. This file exports a single enumeration, `ClassType`, which maps specific component types to fixed string values.
 
 ## Changing it
-### Adding a new class type
-1. Add the new type name and its corresponding string value to the `ClassType` enum in `enums/class-type.enum.ts`.
-2. Update any consuming logic or registries that rely on this enum to recognize the new type.
+### Adding a new component type
+1. Add a new member to the `ClassType` enum, using a descriptive name and its corresponding string value.
+2. Ensure any consuming systems that rely on this type are updated to handle the new identifier.
 
 ## Contracts & pitfalls
-- The string values defined in `ClassType` must match the expected string representations used by serialization or downstream systems.
-- Adding a new type requires updating all code paths that consume this enum to handle the new value.
+- The string values defined in `ClassType` are the canonical identifiers used throughout the engine; changing them requires updating all dependent code.
+- Consumers must use the exact string values defined here; typos will result in unrecognized component types.
 
 ## Configuration
 No configuration.

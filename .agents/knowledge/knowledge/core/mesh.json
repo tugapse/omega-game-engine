@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines core geometric structures for 3D rendering, specifically MeshData and Mesh. MeshData encapsulates raw vertex positions, normals, UVs, and indices, providing methods to compute derived properties like smooth normals, bounding boxes, and tangents. The Mesh class acts as a wrapper, referencing a specific MeshData instance for use in rendering pipelines."
+    "semantic_summary": "This module defines the core geometric data structure, MeshData, which encapsulates vertex positions, normals, UV coordinates, and indices for 3D rendering. It provides complex mathematical utilities for mesh processing, including calculating smooth normals, determining bounding boxes and spheres, and deriving tangent/bitangent vectors. The companion class, Mesh, acts as a reference wrapper around the immutable MeshData instance, handling serialization/deserialization for scene graph integration."
   },
   "graph_edges": [
     {

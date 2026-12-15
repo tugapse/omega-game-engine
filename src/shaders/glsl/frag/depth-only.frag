@@ -1,10 +1,16 @@
 #version 300 es
 precision highp float;
 
+#ifdef ALPHA_CUT
+// Leaf cards: texels with less alpha than the cutoff cast no shadow.
+uniform sampler2D u_mainTex;
+uniform float u_alphaCutoff;
+in vec2 v_uv;
+#endif
+
 void main() {
-    // The main purpose of this shader is to render the depth
-    // to the framebuffer. Since we are using a depth texture,
-    // we don't need to write anything to fragColor. The depth
-    // value is automatically stored by the GPU.
-    // So, this main function can be empty.
+    // Only the depth is written (to the depth texture): no colour output.
+#ifdef ALPHA_CUT
+    if (texture(u_mainTex, v_uv).a < u_alphaCutoff) discard;
+#endif
 }

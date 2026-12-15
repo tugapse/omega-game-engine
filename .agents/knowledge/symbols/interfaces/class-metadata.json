@@ -2,12 +2,12 @@
   "source_path": "/interfaces/class-metadata.ts",
   "symbols": [
     {
-      "id": "/interfaces/class-metadata.ts#ClassMetadata",
+      "id": "interfaces/class-metadata.ts#ClassMetadata",
       "label": "Interface",
       "name": "ClassMetadata",
       "parent": "",
       "signature": "export interface ClassMetadata { name: string; type: ClassType; path: string; description?: string; }",
-      "description": "Structures information about a class within the system. It holds essential metadata such as the class name, its type, its file path, and an optional description.",
+      "description": "Defines the standardized structure required to describe and locate a class within the engine. It mandates properties for the class's unique name, its enumerated type, and its file path.",
       "params": {},
       "returns": "",
       "raises": [],

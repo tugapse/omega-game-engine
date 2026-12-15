@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines core geometric data structures for 3D spatial representation, specifically BoundingBox and BoundingSphere. BoundingBox encapsulates spatial extent using min/max coordinates, providing computed properties for width, height, and depth. BoundingSphere defines a volume using a center point and a radius. Both classes inherit serialization capabilities from JsonSerializable, ensuring they can be persisted and retrieved correctly within the system's geometry handling pipeline."
+    "semantic_summary": "This component defines two core geometric data structures: BoundingBox and BoundingSphere, used to represent spatial volumes in 3D space. BoundingBox is constructed using six min/max coordinates and provides computed properties for width, height, and depth. BoundingSphere is defined by a center point and a radius. Both classes inherit serialization capabilities via JsonSerializable, making them suitable for data persistence."
   },
   "graph_edges": [
     {

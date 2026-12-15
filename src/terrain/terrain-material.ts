@@ -8,9 +8,19 @@ import { MAX_TERRAIN_LAYERS } from './terrain-data';
 import { defaultLayers, packLayerUniforms, TerrainLayer } from './terrain-rules';
 import { GroundTexture, groundTexture } from './terrain-textures';
 
+/**
+ * A map to cache generated ground textures, ensuring each unique texture combination
+ * (kind and size) is only created once.
+ * @type {Map<string, GroundTexture>}
+ */
 const generated = new Map<string, GroundTexture>();
 
-/** A ground texture made in code, kept so each kind is only made once. */
+/**
+ * Generates or retrieves a cached ground texture for a specific terrain layer kind and size.
+ * @param {TerrainLayer['ground']} kind The kind of ground texture to generate.
+ * @param {number} size The resolution size for the texture.
+ * @returns {GroundTexture} The cached or newly generated ground texture.
+ */
 export function cachedGroundTexture(kind: TerrainLayer['ground'], size: number): GroundTexture {
   const key = `${kind}:${size}`;
   let t = generated.get(key);
@@ -18,56 +28,104 @@ export function cachedGroundTexture(kind: TerrainLayer['ground'], size: number):
   return t;
 }
 
+/**
+ * Represents the material properties for terrain rendering, inheriting from LitMaterial.
+ * Manages layer definitions, blending parameters, and texture array generation for WebGL.
+ * @extends LitMaterial
+ */
 export class TerrainMaterial extends LitMaterial {
   protected override _className = 'TerrainMaterial';
 
+  /**
+   * Creates an instance of TerrainMaterial.
+   * @returns {TerrainMaterial} A new instance of TerrainMaterial.
+   */
   static override instanciate(): TerrainMaterial {
     return new TerrainMaterial();
   }
 
+  /**
+   * @property {TerrainLayer[]} layers The array defining the terrain layers, including rules and textures.
+   */
   public layers: TerrainLayer[] = defaultLayers();
-  /** How much the texture heights decide the blend between layers (0 a plain mix). */
+  /**
+   * @property {number} heightBlend Controls how much texture heights influence the blending between layers (0 is a plain mix).
+   */
   public heightBlend = 0.3;
-  /** Large patches lighter or darker, against visible tiling (0 to 1). */
+  /**
+   * @property {number} macroVariation Controls the variation of large patches (0 to 1), against visible tiling.
+   */
   public macroVariation = 0.3;
-  /** Projects the textures from the sides on steep slopes (off on slow devices). */
+  /**
+   * @property {boolean} triplanar If true, projects textures from the sides on steep slopes.
+   */
   public triplanar = true;
-  /** The editing brush drawn on the ground: world x, z, radius, shown (1/0). Not saved. */
+  /**
+   * @property {[number, number, number, number]} brush Defines the editing brush parameters: world x, z, radius, shown (1/0). This is not saved.
+   */
   public brush: [number, number, number, number] = [0, 0, 0, 0];
   /**
-   * Per layer a vec4: 1 where each of the terrain's biomes lets the rules
-   * place it (packBiomeLayers). Set by the terrain from its biomes; not saved.
+   * @property {Float32Array} biomeLayers A per-layer vec4 array indicating where each biome allows the rules to place it (packBiomeLayers). Set by terrain from its biomes; not saved.
    */
   public biomeLayers: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS * 4).fill(1);
-  /** Texels a side of each layer's textures. */
+  /**
+   * @property {number} textureSize The texel size for each layer's textures.
+   */
   public textureSize = 512;
 
-  /** Goes up whenever the layers' textures must be made again (call `changed`). */
+  /**
+   * @property {number} textureVersion Increments when the layer textures must be regenerated.
+   */
   public textureVersion = 0;
-  /** Goes up on any change (the packed rules follow it). */
+  /**
+   * @property {number} version Increments on any change to the material's rules or parameters.
+   */
   public version = 0;
 
+  /**
+   * Stores texture arrays per WebGL context to avoid redundant creation.
+   * @private
+   */
   private arrays = new Map<WebGL2RenderingContext, { version: number; albedo: TextureArray; normal: TextureArray }>();
+  /**
+   * Stores the packed uniform data for the shader, cached based on the material version.
+   * @private
+   */
   private packed: { version: number; data: ReturnType<typeof packLayerUniforms> } | null = null;
 
+  /**
+   * Initializes the TerrainMaterial.
+   * @constructor
+   */
   constructor() {
     super();
     this._serializationIgnoreKeys.push('arrays', 'packed', 'textureVersion', 'version', 'brush', 'biomeLayers');
   }
 
-  /** Call after changing the layers: `textures` true when their textures changed too. */
+  /**
+   * Called when material properties change. Increments the version counters.
+   * @param {boolean} [textures=false] True if the layer textures themselves have changed.
+   * @returns {void}
+   */
   changed(textures = false): void {
     this.version++;
     if (textures) this.textureVersion++;
   }
 
-  /** The rules packed for the shader. */
+  /**
+   * Retrieves the uniform data packed for the shader based on the current layer configuration.
+   * @returns {ReturnType<typeof packLayerUniforms>} The packed uniform data.
+   */
   uniforms(): ReturnType<typeof packLayerUniforms> {
     if (!this.packed || this.packed.version !== this.version) this.packed = { version: this.version, data: packLayerUniforms(this.layers) };
     return this.packed.data;
   }
 
-  /** The texture arrays for a context, made (or made again) as needed. */
+  /**
+   * Retrieves or generates the texture arrays for a given WebGL context.
+   * @param {WebGL2RenderingContext} gl The WebGL context.
+   * @returns {{ albedo: TextureArray; normal: TextureArray }} An object containing the albedo and normal texture arrays.
+   */
   textures(gl: WebGL2RenderingContext): { albedo: TextureArray; normal: TextureArray } {
     let t = this.arrays.get(gl);
     if (t && t.version === this.textureVersion) return t;
@@ -91,6 +149,10 @@ export class TerrainMaterial extends LitMaterial {
     return t;
   }
 
+  /**
+   * Serializes the material state into a JSON object.
+   * @returns {JsonSerializedData} The serialized material data.
+   */
   override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(),
@@ -102,6 +164,11 @@ export class TerrainMaterial extends LitMaterial {
     };
   }
 
+  /**
+   * Deserializes the material state from a JSON object.
+   * @param {JsonSerializedData} jsonObject The data to load from.
+   * @returns {Promise<void>} A promise that resolves when loading is complete.
+   */
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
     await super.fromJson(jsonObject);
     const j = jsonObject as any;
@@ -114,7 +181,13 @@ export class TerrainMaterial extends LitMaterial {
   }
 }
 
-/** Loads an image into one layer of an array (resized to it), in the browser. */
+/**
+ * Loads an image from a URI into a specific layer of a TextureArray, resizing it to the array's size.
+ * @param {TextureArray} array The target texture array.
+ * @param {number} layer The index of the layer to populate.
+ * @param {string} uri The URI of the image to load.
+ * @returns {Promise<void>} A promise that resolves when the image is loaded and set.
+ */
 async function loadInto(array: TextureArray, layer: number, uri: string): Promise<void> {
   if (typeof document === 'undefined') return;
   const img = new Image();

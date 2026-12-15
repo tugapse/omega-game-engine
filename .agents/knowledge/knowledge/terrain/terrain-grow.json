@@ -6,7 +6,7 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component, `fillChunk`, is responsible for finalizing the height data of a terrain chunk by blending its generated relief against the existing heights of adjacent, already-populated neighbors. It calculates height offsets at border vertices and then applies a weighted, faded average of these offsets to the internal vertices of the chunk. The process ensures smooth height transitions at chunk boundaries, maintaining continuity with the surrounding terrain structure."
+    "semantic_summary": "This component implements the core logic for filling a terrain chunk by blending a provided relief function against the height data of its neighboring chunks. It calculates weighted averages of height offsets near the borders, using an inverse distance weighting scheme modulated by a cubic fade factor. The function ensures seamless height transitions between adjacent terrain sections based on a configurable blending distance."
   },
   "graph_edges": [
     {

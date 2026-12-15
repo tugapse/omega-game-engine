@@ -1,3 +1,8 @@
+/**
+ * @fileoverview This index file serves as a central export hub for the terrain module within the omega-engine.
+ * It aggregates and exposes all related components for terrain generation, rendering, and modification.
+ * @module terrain
+ */
 export * from './terrain-data'
 export * from './terrain-noise'
 export * from './terrain-biomes'
@@ -13,6 +18,8 @@ export * from './terrain-shapes'
 export * from './terrain-erosion'
 export * from './terrain-grow'
 export * from './terrain-scatter'
+export * from './terrain-prop-entries'
+export * from './terrain-prop-tiles'
 export * from './terrain-vegetation'
 export * from './terrain-grass'
 export * from './terrain-rock-mesh'

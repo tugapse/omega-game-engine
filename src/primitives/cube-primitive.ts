@@ -2,7 +2,7 @@ import { vec2, vec3 } from "gl-matrix";
 import { MeshData } from "../core/mesh";
 
 /**
-  Represents a procedurally generated cube primitive with positions, normals, and UV coordinates.
+ * Represents a procedurally generated cube primitive with positions, normals, and UV coordinates.
  * @augments {MeshData}
  */
 export class CubePrimitive extends MeshData {

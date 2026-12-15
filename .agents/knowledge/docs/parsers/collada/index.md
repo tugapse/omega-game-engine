@@ -1,17 +1,17 @@
-# Collada Parser Index (`parsers/collada/index.ts`)
+# Collada Parser (`parsers/collada/index.ts`)
 
-This file acts as an export barrel, re-exporting functionality from the specific Collada parser implementation.
+This file serves as the public entry point for the Collada parsing functionality within the system.
 
 ## Look here to
-- Access the main Collada parsing logic.
-- Find the entry point for processing Collada files.
+- access the main Collada parsing implementation
+- import the core Collada parser logic
+- find the exported interface for Collada parsing
 
 ## Not here
-No relevant external dependencies or logic are referenced in this file.
+- detailed implementation logic of the Collada parser itself (see [parsers/collada/collada-parser.md](/parsers/collada/collada-parser.md))
 
 ## How it works
-### Exporting Collada Parser
-1. The file directly re-exports all contents from `./collada-parser`.
+Definitions only: no runtime flow. This file re-exports the functionality from `./collada-parser`.
 
 ## Changing it
 No extension points: change the code directly.

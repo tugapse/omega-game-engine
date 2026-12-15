@@ -33,7 +33,12 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
     this._className = "SkyboxRenderer";
     this.createDefaultSkybox();
   }
-  
+
+  /**
+   * Creates the default skybox geometry, material, and shader setup.
+   * @protected
+   * @returns {Promise<void>}
+   */
   protected async createDefaultSkybox(): Promise<void> {
     this.mesh.meshData = new CubePrimitive();
     const material = new SkyboxMaterial();
@@ -55,7 +60,11 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
     }
     return super.initialize()
   }
-  
+
+  /**
+   * Gets the material associated with the skybox shader.
+   * @returns {SkyboxMaterial | undefined}
+   */
   public get material():SkyboxMaterial {
     return this.shader?.material as SkyboxMaterial;
   }
@@ -97,6 +106,10 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
     this.shader.setMat4(ShaderUniformsEnum.U_MVP_MATRIX, mvpMatrix);
   }
 
+  /**
+   * Draws the skybox.
+   * @override
+   */
   override draw(): void {
     if (!this.shader?._shaderProgram) {
       return;

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the CubemapMaterial class, extending ColorMaterial to manage materials utilizing cube map textures for rendering effects like skyboxes. It handles the asynchronous deserialization of a cube map by extracting six texture URIs from a JSON object and loading them via the Resources service. Serialization involves merging base material data with the cube map's serialized state, and instantiation is managed via a static factory method."
+    "semantic_summary": "This component defines CubemapMaterial, a specialized material class that extends ColorMaterial to handle rendering using cubemap textures, typically for skyboxes or reflections. Its primary responsibility involves asynchronously loading the six faces of a cubemap texture from provided URIs during deserialization. It manages the serialization process by embedding the texture's state into the material's JSON representation."
   },
   "graph_edges": [
     {
@@ -16,28 +16,28 @@
     },
     {
       "source": "/materials/cubemap-material.ts",
-      "target": "/materials/color-material.ts",
+      "target": "/core/resources/resources.json",
       "relation": "imports"
     },
     {
       "source": "/materials/cubemap-material.ts",
-      "target": "/core/resources/resources.ts",
+      "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
     },
     {
       "source": "/materials/cubemap-material.ts",
-      "target": "/interfaces/json-serialized-data.ts",
+      "target": "/textures/cubemap-texture.json",
       "relation": "imports"
     },
     {
       "source": "/materials/cubemap-material.ts",
-      "target": "/textures/cubemap-texture.ts",
-      "relation": "imports"
+      "target": "/materials/cubemap-material.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": false
+    "has_side_effects": true
   }
 }

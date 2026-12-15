@@ -15,6 +15,9 @@ import { GeometryPass, ShadowAtlasPass } from "./pass";
 import { planShadows, ShadowFilter } from "./shadows";
 import { EngineQuality, PipelineQuality, qualityPreset, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
 
+/**
+ * @export { RenderQuality, ShadowMapSize } from "./engine-quality";
+ */
 export { RenderQuality, ShadowMapSize } from "./engine-quality";
 import { PostEffect, RetroEffect } from "./post-effect";
 import { IRenderPass, RenderContext } from "./render-pass.interface";
@@ -43,6 +46,7 @@ export enum ToneMapping {
 /**
  * What a scene saves about its rendering. GPU objects (targets, textures,
  * shaders) are never saved: they are rebuilt from these settings.
+ * @extends JsonSerializable
  */
 export class RenderPipelineSettings extends JsonSerializable {
   public shadowsEnabled = true;
@@ -89,6 +93,8 @@ export class RenderPipelineSettings extends JsonSerializable {
    * Sets the performance settings to a preset (`QUALITY_PRESETS`; colour
    * settings untouched) and returns the preset's terrain part, which lives on
    * the terrains' behaviours: `Scene.applyQuality` applies both.
+   * @param quality The desired RenderQuality preset.
+   * @returns {TerrainQuality} The terrain quality settings from the preset.
    */
   public applyQuality(quality: RenderQuality): TerrainQuality {
     const preset = qualityPreset(quality);
@@ -130,6 +136,8 @@ export class RenderPipelineSettings extends JsonSerializable {
    * High elsewhere. With `gl`, a mobile GPU (Mali, Adreno, PowerVR, Apple,
    * Xclipse) also counts, so a phone browser showing the desktop site is
    * still caught.
+   * @param gl Optional WebGL2RenderingContext for hardware detection.
+   * @returns {RenderQuality} The suggested quality preset.
    */
   public static suggestedQuality(gl?: WebGL2RenderingContext): RenderQuality {
     if (typeof navigator === "undefined") return RenderQuality.High;
@@ -166,8 +174,13 @@ export class RenderPipelineSettings extends JsonSerializable {
  * 3. the post effects, each reading the previous result (ping-pong),
  * 4. a tone-mapped copy to the canvas, depth included, so the host can keep
  *    drawing on top (editor grid, gizmos) with correct occlusion.
+ * @extends JsonSerializable
  */
 export class RenderPipeline extends JsonSerializable {
+  /**
+   * Creates a new instance of the RenderPipeline.
+   * @returns {RenderPipeline} A new RenderPipeline instance.
+   */
   static instanciate() {
     return new RenderPipeline();
   }
@@ -194,6 +207,10 @@ export class RenderPipeline extends JsonSerializable {
   private _frameTimes: number[] = [];
   private _lastAdjust = 0;
 
+  /**
+   * Creates an instance of the RenderPipeline.
+   * @param name The name of the pipeline.
+   */
   constructor(public override name: string = "Render Pipeline") {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
@@ -202,32 +219,52 @@ export class RenderPipeline extends JsonSerializable {
     );
   }
 
+  /**
+   * Gets the shadow map pass responsible for rendering shadow atlases.
+   * @returns {ShadowAtlasPass} The shadow map pass.
+   */
   public get shadowMap(): ShadowAtlasPass {
     return this._shadowmapPass;
   }
 
   /** @deprecated Use `EngineQuality.host.renderScale`. */
   public static get hostScale(): number { return EngineQuality.host.renderScale ?? 1; }
+  /** @deprecated Use `EngineQuality.host.renderScale`. */
   public static set hostScale(value: number) { EngineQuality.host.renderScale = value === 1 ? undefined : value; }
   /** @deprecated Use `EngineQuality.host.dynamicResolution`. */
   public static get hostDynamicResolution(): boolean | null { return EngineQuality.host.dynamicResolution ?? null; }
+  /** @deprecated Use `EngineQuality.host.dynamicResolution`. */
   public static set hostDynamicResolution(value: boolean | null) { EngineQuality.host.dynamicResolution = value ?? undefined; }
 
+  /**
+   * Gets the dynamic resolution setting, factoring in host settings.
+   * @returns {boolean} True if dynamic resolution is active.
+   */
   private get dynamicResolution(): boolean {
     return EngineQuality.pick(this.settings.dynamicResolution, "dynamicResolution");
   }
 
-  /** The scale the canvas view is drawn at now (render scale ⊕ host × dynamic resolution). */
+  /**
+   * The scale the canvas view is drawn at now (render scale ⊕ host × dynamic resolution).
+   * @returns {number} The current effective render scale.
+   */
   public get currentRenderScale(): number {
     const base = EngineQuality.scale(this.settings.renderScale.value, "renderScale");
     return this.dynamicResolution ? base * this._dynamicFactor : base;
   }
 
-  /** The off-screen target the scene is drawn into (colour + depth textures). */
+  /**
+   * Gets the off-screen target the scene is drawn into (colour + depth textures).
+   * @returns {RenderTarget | null} The scene target for the canvas view, or null if not initialized.
+   */
   public get sceneTarget(): RenderTarget | null {
     return this._views.get(CANVAS_VIEW)?.scene ?? null;
   }
 
+  /**
+   * Sets the WebGL2 rendering context, initializing all necessary GPU resources.
+   * @param gl The WebGL2RenderingContext.
+   */
   public setGlRenderingContext(gl: WebGL2RenderingContext): void {
     this._gl = gl;
     this.ubo = new CameraUBO(gl);
@@ -245,19 +282,25 @@ export class RenderPipeline extends JsonSerializable {
     for (const pass of this._passes) pass.initialize(gl);
   }
 
+  /**
+   * Initializes the pipeline with a specific scene.
+   * @param scene The scene object to render.
+   */
   public initialize(scene: Scene) {
     this.scene = scene;
   }
 
-  /** Adds a pass that runs after the scene is drawn, into the scene target. */
+  /**
+   * Adds a rendering pass that executes after the scene geometry is drawn into the scene target.
+   * @param pass The IRenderPass to add.
+   */
   public addPass(pass: IRenderPass): void {
     if (this._gl) pass.initialize(this._gl);
     this._passes.push(pass);
   }
 
   /**
-   * Draws the frame: first every camera with a `targetTexture` (other than
-   * the main one) into its render texture, then the main camera to the canvas.
+   * Draws the current frame. It renders texture cameras first, then the main camera to the canvas.
    */
   public draw(): void {
     const gl = this._gl;
@@ -299,6 +342,7 @@ export class RenderPipeline extends JsonSerializable {
    * Dynamic resolution: once a second, compares the average frame time with
    * the target and moves the factor down (by 0.1, to 0.5) or back up (by 0.05).
    * Gaps over 250 ms (hidden tab, breakpoint) are ignored.
+   * @param now The current time in milliseconds.
    */
   private adjustResolution(now: number): void {
     const dt = this._lastFrame ? now - this._lastFrame : 0;
@@ -318,7 +362,11 @@ export class RenderPipeline extends JsonSerializable {
     else if (average < budget * 0.8) this._dynamicFactor = Math.min(1, this._dynamicFactor + 0.05);
   }
 
-  /** The active cameras of the scene that draw into a texture, main camera excluded. */
+  /**
+   * The active cameras of the scene that draw into a texture, main camera excluded.
+   * @param main The main camera.
+   * @returns {Camera[]} An array of texture cameras.
+   */
   private textureCameras(main: Camera): Camera[] {
     return this.scene.objects.filter(
       (o): o is Camera => o instanceof Camera && o !== main && o.active && !!o.targetTexture,
@@ -328,6 +376,13 @@ export class RenderPipeline extends JsonSerializable {
   /**
    * One view: shadows, the scene into the view's target, passes, post effects
    * and the tone-mapped copy into `output` (null = the canvas).
+   * @param camera The camera for this view.
+   * @param key The unique key for this view.
+   * @param width The width of the view target.
+   * @param height The height of the view target.
+   * @param clearColor The color used to clear the target.
+   * @param time The current time in seconds.
+   * @param output The target to copy the final result to (null for canvas).
    */
   private renderView(
     camera: Camera,
@@ -385,6 +440,11 @@ export class RenderPipeline extends JsonSerializable {
     this.copyTo(output, source, target);
   }
 
+  /**
+   * Resizes all targets and passes within the pipeline based on new dimensions.
+   * @param width The new width.
+   * @param height The new height.
+   */
   public resize(width: number, height: number): void {
     const scale = this.currentRenderScale;
     width = Math.max(1, Math.floor(width * scale));
@@ -395,6 +455,9 @@ export class RenderPipeline extends JsonSerializable {
     for (const pass of this._passes) pass.resize(width, height);
   }
 
+  /**
+   * Cleans up all GPU resources associated with the pipeline.
+   */
   public destroy(): void {
     this.disposeTargets();
     this._copy?.dispose();
@@ -409,6 +472,9 @@ export class RenderPipeline extends JsonSerializable {
    * Writes `color`'s colour (tone mapped) and `depth`'s depth into `output`,
    * or into the canvas when it is null. Render textures have no depth, so
    * only the colour lands there.
+   * @param output The target to write the final result to (null for canvas).
+   * @param color The color render target.
+   * @param depth The depth render target.
    */
   private copyTo(output: RenderTarget | null, color: RenderTarget, depth: RenderTarget): void {
     const gl = this._gl;
@@ -439,6 +505,7 @@ export class RenderPipeline extends JsonSerializable {
    * Runs full-screen draws with blending, culling and depth testing off, then
    * restores them. Passes leave state behind (the shadow pass culls front
    * faces, which would cull the full-screen triangle).
+   * @param draw The function containing the full-screen drawing logic.
    */
   private withFullscreenState(draw: () => void): void {
     const gl = this._gl;
@@ -456,11 +523,21 @@ export class RenderPipeline extends JsonSerializable {
     if (depthTest) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST);
   }
 
+  /**
+   * Determines the appropriate color format for the render target based on HDR settings and GPU support.
+   * @returns {RenderTargetColor} The color format string.
+   */
   private colorFormat(): RenderTargetColor {
     return this.settings.hdr && RenderTarget.supportsFloatColor(this._gl) ? "rgba16f" : "rgba8";
   }
 
-  /** The targets of view `key` at this size and in the colour format the settings ask for. */
+  /**
+   * Retrieves or creates the necessary targets for a specific view key at the current size and format.
+   * @param key The view key.
+   * @param width The desired width.
+   * @param height The desired height.
+   * @returns {ViewTargets} The targets for the view.
+   */
   private ensureView(key: string, width: number, height: number): ViewTargets {
     let view = this._views.get(key);
     if (view && view.scene.color !== this.colorFormat()) {
@@ -478,7 +555,12 @@ export class RenderPipeline extends JsonSerializable {
     return view;
   }
 
-  /** Post target `i` (0 or 1) of a view, created on first use like its scene target, without depth. */
+  /**
+   * Gets or creates the post-effect target for a specific view and effect index.
+   * @param view The view targets.
+   * @param i The index of the post target (0 or 1).
+   * @returns {RenderTarget} The post target.
+   */
   private postTarget(view: ViewTargets, i: number): RenderTarget {
     const like = view.scene;
     let t = view.post[i];
@@ -490,16 +572,26 @@ export class RenderPipeline extends JsonSerializable {
     return t;
   }
 
+  /**
+   * Disposes of all targets associated with a specific view.
+   * @param view The view targets to dispose.
+   */
   private disposeView(view: ViewTargets): void {
     view.scene.dispose();
     for (const t of view.post) t.dispose();
   }
 
+  /**
+   * Disposes of all views currently managed by the pipeline.
+   */
   private disposeTargets(): void {
     for (const view of this._views.values()) this.disposeView(view);
     this._views.clear();
   }
 
+  /**
+   * Applies the current settings from `this.settings` to the pipeline components.
+   */
   private applySettings(): void {
     if (!this._shadowmapPass) return;
     this._shadowmapPass.enabled = EngineQuality.pick(this.settings.shadowsEnabled, "shadows");
@@ -508,12 +600,20 @@ export class RenderPipeline extends JsonSerializable {
     this._retro.enabled = this.settings.retroEffect;
   }
 
+  /**
+   * Loads the pipeline state from a JSON object.
+   * @param jsonObject The serialized data containing pipeline information.
+   */
   public override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     if (jsonObject["settings"]) this.settings.fromJson(jsonObject["settings"]);
     this.applySettings();
   }
 
+  /**
+   * Serializes the pipeline state into a JSON object.
+   * @returns {JsonSerializedData} The serialized pipeline state.
+   */
   public override toJsonObject(): JsonSerializedData {
     return { ...this.getBaseJsonInfo(), settings: this.settings.toJsonObject() };
   }

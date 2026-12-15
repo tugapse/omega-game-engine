@@ -2,7 +2,7 @@
 // it is tested in Node.
 //
 // A chunk at grid cell (cx, cz) covers x from cx·size to (cx+1)·size and z the
-// same, in the terrain's local space. It holds (N+1)² heights in metres, N the
+// same, in the terrain's local space. It holds (N+1)2 heights in metres, N the
 // resolution (a power of two), row by row along z: vertex (i, j) is at
 // x = cx·size + i·size/N, z = cz·size + j·size/N and is heights[j·(N+1) + i].
 // Neighbouring chunks share their border row: both keep a copy and every write
@@ -32,6 +32,7 @@ export interface TerrainSettings {
   splatResolution: number;
 }
 
+/** Default settings for terrain generation. */
 export const DEFAULT_TERRAIN_SETTINGS: TerrainSettings = {
   resolution: 128,
   size: 128,
@@ -51,22 +52,28 @@ export const PLANTS_NEUTRAL = 128;
 /** The plant mask's channels. */
 export type PlantChannel = 'trees' | 'grass' | 'stones' | 'rocks';
 export const PLANT_CHANNEL_NAMES: readonly PlantChannel[] = ['trees', 'grass', 'stones', 'rocks'];
+/** Gets the index of a plant channel. */
 export const plantChannelIndex = (c: PlantChannel): number => Math.max(0, PLANT_CHANNEL_NAMES.indexOf(c));
 
 /**
- * How much a plant grows where the layers give `fit` (0 to 1) and the hand
- * painted `paint` (-1 to 1): less towards -1, more towards 1.
+ * Calculates the resulting plant growth factor based on layer fit and hand-painted value.
+ * @param fit The automatic layer fit (0 to 1).
+ * @param paint The hand-painted value (-1 to 1).
+ * @returns The combined growth factor.
  */
 export function paintedFit(fit: number, paint: number): number {
   return paint < 0 ? fit * (1 + paint) : fit + (1 - fit) * paint;
 }
 
+/**
+ * Represents the data for a single chunk of the terrain.
+ */
 export class TerrainChunkData {
-  /** (N+1)² heights in metres, row by row along z. */
+  /** (N+1)2 heights in metres, row by row along z. */
   readonly heights: Float32Array;
   /**
    * The painted weights of the 8 layers: splat[0] holds layers 0–3 and
-   * splat[1] layers 4–7, RGBA8, splatResolution² texels each. Their sum (0 to
+   * splat[1] layers 4–7, RGBA8, splatResolution2 texels each. Their sum (0 to
    * 1) is how much the painting covers the automatic rules there.
    */
   readonly splat: [Uint8Array, Uint8Array];
@@ -75,7 +82,7 @@ export class TerrainChunkData {
   /** Goes up on every change to the splat. */
   splatVersion = 0;
   /**
-   * The holes: one byte per cell (N², row by row along z): 0 ground, 1 open
+   * The holes: one byte per cell (N2, row by row along z): 0 ground, 1 open
    * (no ground), 2 the edge of a hole (partly air). Null while the chunk has
    * none (most chunks).
    */
@@ -101,7 +108,7 @@ export class TerrainChunkData {
    */
   biome = -1;
   /**
-   * The biomes' weights over the chunk, BIOME_MAP_SIZE² RGBA8 texels (its
+   * The biomes' weights over the chunk, BIOME_MAP_SIZE2 RGBA8 texels (its
    * corners on the chunk's corners), made by the terrain from its biomes;
    * null without biomes. Not saved.
    */
@@ -109,6 +116,12 @@ export class TerrainChunkData {
   /** Goes up on every change to the biome map. */
   biomeVersion = 0;
 
+  /**
+   * Creates a new terrain chunk data structure.
+   * @param cx The chunk's X grid coordinate.
+   * @param cz The chunk's Z grid coordinate.
+   * @param settings The terrain settings to use for this chunk.
+   */
   constructor(readonly cx: number, readonly cz: number, readonly settings: TerrainSettings) {
     const n = settings.resolution + 1;
     this.heights = new Float32Array(n * n);
@@ -116,15 +129,23 @@ export class TerrainChunkData {
     this.splat = [new Uint8Array(s * s * 4), new Uint8Array(s * s * 4)];
   }
 
+  /** Gets the resolution (N) of the chunk. */
   get resolution(): number { return this.settings.resolution; }
+  /** Gets the side length of the chunk in metres. */
   get size(): number { return this.settings.size; }
   /** Metres between vertices. */
   get spacing(): number { return this.settings.size / this.settings.resolution; }
   /** The chunk's corner with the lowest x and z, in terrain space. */
   get originX(): number { return this.cx * this.settings.size; }
+  /** The chunk's corner with the lowest x and z, in terrain space. */
   get originZ(): number { return this.cz * this.settings.size; }
 
-  /** The height of vertex (i, j), clamped to the chunk. */
+  /**
+   * Retrieves the height of a vertex at local coordinates (i, j) within the chunk.
+   * @param i The vertex index along the X axis (0 to N).
+   * @param j The vertex index along the Z axis (0 to N).
+   * @returns The height in metres, clamped to the chunk boundaries.
+   */
   vertex(i: number, j: number): number {
     const n = this.settings.resolution;
     i = i < 0 ? 0 : i > n ? n : i;
@@ -132,21 +153,37 @@ export class TerrainChunkData {
     return this.heights[j * (n + 1) + i];
   }
 
-  /** Whether cell (i, j) is open: no ground at all, not drawn and not collided with. */
+  /**
+   * Checks if the cell at local coordinates (i, j) is completely open (a hole).
+   * @param i The cell index along the X axis (0 to N-1).
+   * @param j The cell index along the Z axis (0 to N-1).
+   * @returns True if the cell is open (value 1 in holes array), false otherwise.
+   */
   isOpen(i: number, j: number): boolean {
     const n = this.settings.resolution;
     if (!this.holes || i < 0 || j < 0 || i >= n || j >= n) return false;
     return this.holes[j * n + i] === 1;
   }
 
-  /** Whether cell (i, j) is a hole or on a hole's edge (false outside the chunk). */
+  /**
+   * Checks if the cell at local coordinates (i, j) is part of a hole or on its edge.
+   * @param i The cell index along the X axis (0 to N-1).
+   * @param j The cell index along the Z axis (0 to N-1).
+   * @returns True if the cell is a hole or edge (value 1 or 2), false otherwise.
+   */
   isHole(i: number, j: number): boolean {
     const n = this.settings.resolution;
     if (!this.holes || i < 0 || j < 0 || i >= n || j >= n) return false;
     return this.holes[j * n + i] !== 0;
   }
 
-  /** Whether there is a hole (or a hole's edge) at (u, v) metres from the chunk's corner. */
+  /**
+   * Checks if there is a hole or hole edge at a specific terrain-space coordinate (u, v)
+   * relative to the chunk's origin.
+   * @param u The local X coordinate in metres.
+   * @param v The local Z coordinate in metres.
+   * @returns True if a hole or edge exists at that location.
+   */
   holeAtLocal(u: number, v: number): boolean {
     if (!this.holes) return false;
     const n = this.settings.resolution;
@@ -156,9 +193,11 @@ export class TerrainChunkData {
   }
 
   /**
-   * Makes cell (i, j) open (a hole) or ground again. Returns whether it changed. The
-   * versions go up only when something changed; the mask is dropped once the
-   * last hole is filled.
+   * Sets the hole status for a cell (i, j).
+   * @param i The cell index along the X axis.
+   * @param j The cell index along the Z axis.
+   * @param hole True to make it open (hole), false to fill it with ground.
+   * @returns True if the state of the cell changed, false otherwise.
    */
   setHole(i: number, j: number, hole: boolean): boolean {
     const n = this.settings.resolution;
@@ -176,7 +215,10 @@ export class TerrainChunkData {
     return true;
   }
 
-  /** Replaces all the holes (null for none), as one change. */
+  /**
+   * Replaces the entire hole mask for the chunk.
+   * @param mask The new hole mask (Uint8Array or null).
+   */
   setHoles(mask: Uint8Array | null): void {
     const n = this.settings.resolution;
     if (mask && mask.length !== n * n) throw new Error(`a hole mask needs ${n * n} cells, got ${mask.length}`);
@@ -186,8 +228,11 @@ export class TerrainChunkData {
   }
 
   /**
-   * The painted plants of a channel (0 trees, 1 grass, 2 stones, 3 rocks) at (u, v) metres from
-   * the chunk's corner: -1 none, 0 as the layers say, 1 everywhere.
+   * Retrieves the painted plant value for a specific channel at local coordinates (u, v).
+   * @param u The local X coordinate in metres.
+   * @param v The local Z coordinate in metres.
+   * @param channel The index of the plant channel (0-3).
+   * @returns The normalized plant value (-1.0 to 1.0), or 0 if no plants are painted.
    */
   plantsAtLocal(u: number, v: number, channel: number): number {
     if (!this.plants) return 0;
@@ -198,7 +243,10 @@ export class TerrainChunkData {
     return b < PLANTS_NEUTRAL ? b / PLANTS_NEUTRAL - 1 : (b - PLANTS_NEUTRAL) / (255 - PLANTS_NEUTRAL);
   }
 
-  /** Replaces the painted plants (null for none), as one change. */
+  /**
+   * Replaces the entire plant mask for the chunk.
+   * @param mask The new plant mask (Uint8Array or null).
+   */
   setPlants(mask: Uint8Array | null): void {
     const s = this.settings.splatResolution;
     if (mask && mask.length !== s * s * PLANT_CHANNELS) throw new Error(`a plant mask needs ${s * s * PLANT_CHANNELS} bytes, got ${mask.length}`);
@@ -206,14 +254,22 @@ export class TerrainChunkData {
     this.plantsVersion++;
   }
 
-  /** The lowest and highest heights. */
+  /**
+   * Calculates the minimum and maximum height values stored in the chunk.
+   * @returns A tuple containing [lowest height, highest height].
+   */
   heightBounds(): [number, number] {
     let lo = Infinity, hi = -Infinity;
     for (const h of this.heights) { if (h < lo) lo = h; if (h > hi) hi = h; }
     return [lo, hi];
   }
 
-  /** The height of the surface at (u, v) metres from the chunk's corner. */
+  /**
+   * Calculates the height of the terrain surface at a local coordinate (u, v).
+   * @param u The local X coordinate in metres.
+   * @param v The local Z coordinate in metres.
+   * @returns The interpolated height in metres.
+   */
   heightAtLocal(u: number, v: number): number {
     const n = this.settings.resolution;
     const gx = Math.min(Math.max(u / this.spacing, 0), n);
@@ -225,8 +281,15 @@ export class TerrainChunkData {
 }
 
 /**
- * The height inside a cell at (fx, fz) in 0..1 from its corner: the two
- * triangles split along the diagonal from (0, 0) to (1, 1).
+ * Interpolates the height within a cell based on the heights of its four corners.
+ * The interpolation uses the diagonal split from (0, 0) to (1, 1).
+ * @param h00 Height at corner (0, 0).
+ * @param h10 Height at corner (1, 0).
+ * @param h01 Height at corner (0, 1).
+ * @param h11 Height at corner (1, 1).
+ * @param fx Fractional X coordinate within the cell (0 to 1).
+ * @param fz Fractional Z coordinate within the cell (0 to 1).
+ * @returns The interpolated height.
  */
 export function cellHeight(h00: number, h10: number, h01: number, h11: number, fx: number, fz: number): number {
   return fz > fx
@@ -234,7 +297,12 @@ export function cellHeight(h00: number, h10: number, h01: number, h11: number, f
     : h00 + fx * (h10 - h00) + fz * (h11 - h10);
 }
 
-/** Heights to 16 bits and back, inside a height range. */
+/**
+ * Encodes an array of heights from Float32 to Uint16, scaling them to fit within the specified range.
+ * @param heights The input array of heights (Float32Array).
+ * @param range The [min, max] height range for encoding.
+ * @returns The encoded height data (Uint16Array).
+ */
 export function encodeHeights(heights: Float32Array, range: [number, number]): Uint16Array {
   const [lo, hi] = range;
   const out = new Uint16Array(heights.length);
@@ -243,6 +311,13 @@ export function encodeHeights(heights: Float32Array, range: [number, number]): U
   return out;
 }
 
+/**
+ * Decodes an array of heights from Uint16 back to Float32, using the specified range.
+ * @param data The encoded height data (Uint16Array).
+ * @param range The [min, max] height range used for encoding.
+ * @param out Optional output array to store results; defaults to a new Float32Array.
+ * @returns The decoded height data (Float32Array).
+ */
 export function decodeHeights(data: Uint16Array, range: [number, number], out: Float32Array = new Float32Array(data.length)): Float32Array {
   const [lo, hi] = range;
   const k = (hi - lo) / 65535;
@@ -251,31 +326,57 @@ export function decodeHeights(data: Uint16Array, range: [number, number], out: F
 }
 
 /**
- * The chunks of a terrain, a sparse grid keyed by cell. Heights can be read
- * and written in terrain space or by global vertex (gi, gj), which a brush
- * uses: global vertex gi = cx·N + i, the same vertex for both chunks of a
- * shared border.
+ * Manages the collection of terrain chunks across a grid.
+ * Provides methods to query terrain properties in world space (terrain space)
+ * and at global vertex coordinates.
  */
 export class TerrainGrid {
   private readonly chunks = new Map<string, TerrainChunkData>();
 
+  /**
+   * Creates a new TerrainGrid.
+   * @param settings The terrain settings to use for all chunks in this grid.
+   */
   constructor(readonly settings: TerrainSettings = { ...DEFAULT_TERRAIN_SETTINGS }) {
     const n = settings.resolution;
     if (n < 2 || (n & (n - 1)) !== 0) throw new Error(`Terrain resolution must be a power of two, got ${n}`);
   }
 
+  /**
+   * Generates a unique string key for a chunk based on its grid coordinates.
+   * @param cx The X chunk coordinate.
+   * @param cz The Z chunk coordinate.
+   * @returns A string key.
+   */
   static key(cx: number, cz: number): string { return `${cx},${cz}`; }
 
+  /**
+   * Retrieves a chunk at the given grid coordinates.
+   * @param cx The X chunk coordinate.
+   * @param cz The Z chunk coordinate.
+   * @returns The TerrainChunkData instance, or undefined if it doesn't exist.
+   */
   get(cx: number, cz: number): TerrainChunkData | undefined { return this.chunks.get(TerrainGrid.key(cx, cz)); }
 
+  /**
+   * Returns an array of all currently loaded chunks.
+   * @returns An array of TerrainChunkData objects.
+   */
   all(): TerrainChunkData[] { return [...this.chunks.values()]; }
 
+  /**
+   * Gets the total number of chunks currently loaded in the grid.
+   * @returns The count of chunks.
+   */
   get count(): number { return this.chunks.size; }
 
   /**
-   * Adds a chunk at (cx, cz), flat at `height`, then copies the borders of
-   * the chunks already beside it so it starts joined to them. Returns the
-   * existing chunk if there is one.
+   * Adds a chunk at the specified grid location, initializing it to a flat height.
+   * It ensures border vertices match existing neighbors.
+   * @param cx The X chunk coordinate.
+   * @param cz The Z chunk coordinate.
+   * @param height The initial height for the chunk.
+   * @returns The existing chunk if one was found, or the newly created chunk.
    */
   add(cx: number, cz: number, height = 0): TerrainChunkData {
     const had = this.get(cx, cz);
@@ -294,9 +395,18 @@ export class TerrainGrid {
     return c;
   }
 
+  /**
+   * Removes a chunk from the grid at the specified coordinates.
+   * @param cx The X chunk coordinate.
+   * @param cz The Z chunk coordinate.
+   * @returns True if the chunk was found and removed, false otherwise.
+   */
   remove(cx: number, cz: number): boolean { return this.chunks.delete(TerrainGrid.key(cx, cz)); }
 
-  /** The free cells beside the chunks (where one could be added). */
+  /**
+   * Finds all adjacent grid cells that do not currently have a chunk loaded.
+   * @returns An array of [cx, cz] coordinates for free neighbours.
+   */
   freeNeighbours(): [number, number][] {
     const out = new Map<string, [number, number]>();
     for (const c of this.chunks.values()) {
@@ -308,26 +418,45 @@ export class TerrainGrid {
     return [...out.values()];
   }
 
-  /** The chunks with a biome of their own, as boxes for the relief (terrain-biomes). */
+  /**
+   * Retrieves a list of chunks that have custom biome overrides defined.
+   * @returns An array of objects describing the biome override regions.
+   */
   biomeOverrides(): BiomeOverride[] {
     const size = this.settings.size;
     return this.all().filter((c) => c.biome >= 0)
       .map((c) => ({ x0: c.cx * size, z0: c.cz * size, x1: (c.cx + 1) * size, z1: (c.cz + 1) * size, biome: c.biome }));
   }
 
-  /** The chunk cell holding a terrain-space point. */
+  /**
+   * Determines the grid cell coordinates (cx, cz) corresponding to a world-space point (x, z).
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @returns A tuple [cx, cz] representing the chunk coordinates.
+   */
   cellAt(x: number, z: number): [number, number] {
     return [Math.floor(x / this.settings.size), Math.floor(z / this.settings.size)];
   }
 
-  /** Whether there is a hole (or a hole's edge) at terrain-space (x, z) (false off the terrain). */
+  /**
+   * Checks if there is a hole or hole edge at a specific world-space coordinate (x, z).
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @returns True if a hole exists at that location, false otherwise.
+   */
   holeAt(x: number, z: number): boolean {
     const [cx, cz] = this.cellAt(x, z);
     const c = this.get(cx, cz);
     return !!c && c.holeAtLocal(x - c.originX, z - c.originZ);
   }
 
-  /** The painted plants of a channel (0 trees, 1 grass, 2 stones, 3 rocks) at terrain-space (x, z): -1 to 1, 0 off the terrain. */
+  /**
+   * Retrieves the painted plant value for a specific channel at a world-space coordinate (x, z).
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @param channel The index of the plant channel (0-3).
+   * @returns The normalized plant value (-1.0 to 1.0), or 0 if no chunk exists at that location.
+   */
   plantsAt(x: number, z: number, channel: number): number {
     const [cx, cz] = this.cellAt(x, z);
     const c = this.get(cx, cz);
@@ -335,8 +464,10 @@ export class TerrainGrid {
   }
 
   /**
-   * The height of the surface at terrain-space (x, z), or undefined off the
-   * terrain. Holes are ignored: this is where the ground would be.
+   * Retrieves the height of the terrain surface at a world-space coordinate (x, z).
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @returns The interpolated height in metres, or undefined if no chunk covers the point.
    */
   heightAt(x: number, z: number): number | undefined {
     const [cx, cz] = this.cellAt(x, z);
@@ -345,8 +476,11 @@ export class TerrainGrid {
   }
 
   /**
-   * The surface normal at terrain-space (x, z), smooth (from the vertex
-   * normals around it, as drawn). Undefined off the terrain.
+   * Calculates the surface normal at a world-space coordinate (x, z).
+   * @param x The world X coordinate.
+   * @param z The world Z coordinate.
+   * @param out An external vec3 object to store the result.
+   * @returns The normalized surface normal vector, or undefined if no chunk covers the point.
    */
   normalAt(x: number, z: number, out = vec3.create()): vec3 | undefined {
     const [cx, cz] = this.cellAt(x, z);
@@ -368,7 +502,13 @@ export class TerrainGrid {
 
   // ---- Global vertices (gi = cx·N + i) ----
 
-  /** The chunks holding global vertex (gi, gj): one, two on a border, four on a corner. */
+  /**
+   * Finds all chunks that contain the global vertex at (gi, gj).
+   * A vertex can be held by one, two (on an edge), or four (at a corner) chunks.
+   * @param gi The global X vertex index.
+   * @param gj The global Z vertex index.
+   * @returns An array of tuples: [ChunkData, local_i, local_j] for each holder.
+   */
   holders(gi: number, gj: number): [TerrainChunkData, number, number][] {
     const n = this.settings.resolution;
     const out: [TerrainChunkData, number, number][] = [];
@@ -383,7 +523,12 @@ export class TerrainGrid {
     return out;
   }
 
-  /** The height of global vertex (gi, gj), or undefined where there is no chunk. */
+  /**
+   * Retrieves the height of a vertex at global coordinates (gi, gj).
+   * @param gi The global X vertex index.
+   * @param gj The global Z vertex index.
+   * @returns The height in metres, or undefined if no chunk holds that vertex.
+   */
   vertexHeight(gi: number, gj: number): number | undefined {
     const h = this.holders(gi, gj)[0];
     if (!h) return undefined;
@@ -391,7 +536,12 @@ export class TerrainGrid {
     return c.heights[j * (this.settings.resolution + 1) + i];
   }
 
-  /** Sets global vertex (gi, gj) in every chunk that holds it. */
+  /**
+   * Sets the height of a global vertex (gi, gj) across all chunks that contain it.
+   * @param gi The global X vertex index.
+   * @param gj The global Z vertex index.
+   * @param height The new height value.
+   */
   setVertexHeight(gi: number, gj: number, height: number): void {
     const n1 = this.settings.resolution + 1;
     for (const [c, i, j] of this.holders(gi, gj)) {
@@ -401,9 +551,12 @@ export class TerrainGrid {
   }
 
   /**
-   * The normal at global vertex (gi, gj) from the heights around it, read
-   * across chunk borders so neighbours light their shared border the same.
-   * At the terrain's edge the missing side is taken as level with the vertex.
+   * Calculates the surface normal at a global vertex (gi, gj) by sampling heights
+   * from adjacent vertices across chunk borders.
+   * @param gi The global X vertex index.
+   * @param gj The global Z vertex index.
+   * @param out An external vec3 object to store the result.
+   * @returns The normalized surface normal vector.
    */
   vertexNormal(gi: number, gj: number, out = vec3.create()): vec3 {
     const s = this.settings.size / this.settings.resolution;
@@ -414,7 +567,13 @@ export class TerrainGrid {
     return vec3.normalize(out, out);
   }
 
-  /** The height a border vertex of `c` has in another chunk that holds it. */
+  /**
+   * Determines the height of a border vertex belonging to chunk 'c' that is also held by another chunk.
+   * @param c The chunk whose border vertex is being checked.
+   * @param i The local X index of the vertex.
+   * @param j The local Z index of the vertex.
+   * @returns The height of the shared vertex, or undefined if no other chunk holds it.
+   */
   private sharedHeight(c: TerrainChunkData, i: number, j: number): number | undefined {
     const n = this.settings.resolution;
     for (const [o, oi, oj] of this.holders(c.cx * n + i, c.cz * n + j)) {

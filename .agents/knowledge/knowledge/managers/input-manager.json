@@ -3,10 +3,10 @@
     "name": "InputManager",
     "source_path": "/managers/input-manager.ts",
     "doc_path": "/managers/input-manager.json",
-    "type": "service"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the central input handler, responsible for capturing and translating raw user interactions (keyboard, mouse, window events) into structured state updates for the core engine. It initializes by attaching numerous listeners to the canvas and document, ensuring that input events are processed relative to the canvas boundaries. Its primary role is mediating between low-level DOM events and the high-level state management of the application engine."
+    "semantic_summary": "This component, InputManager, is responsible for the comprehensive capture and management of all user input events, including keyboard, mouse, touch, and window focus changes. It initializes listeners on the canvas and document to translate raw browser events into structured state updates for global objects like Keybord and Mouse. Architecturally, it acts as the primary interface between the browser environment and the core engine state, ensuring input is processed correctly based on the engine's focused status."
   },
   "graph_edges": [
     {
@@ -22,14 +22,7 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "HTMLCanvasElement",
-      "KeyboardEvent",
-      "MouseEvent",
-      "WheelEvent",
-      "document",
-      "window"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

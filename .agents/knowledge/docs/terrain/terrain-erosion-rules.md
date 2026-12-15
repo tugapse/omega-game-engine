@@ -1,58 +1,76 @@
 # TerrainErosionRules (`src/terrain/terrain-erosion-rules.ts`)
 
-This file defines the configuration structure (`ErosionRules`) and the logic for applying hydraulic and thermal erosion effects to terrain data.
+This file defines the parameters, constraints, and core logic for simulating terrain erosion, including hydraulic and thermal effects, which can be applied to terrain entities.
 
 ## Look here to
-- How do I configure the hydraulic (`drops`, `strength`) or thermal (`thermal`, `talus`) erosion parameters?
-- Where is the `ErosionRules` interface defined and what are its fields?
-- How is the erosion applied to specific chunks or the entire terrain?
-- What is the difference between `apply()` when `inStroke` is true versus false?
-- How does the `ruleWeight` function determine if erosion should act at a specific point?
+- How do I configure the hydraulic (`drops`, `strength`) or thermal (`thermal`, `talus`) erosion simulation?
+- Where is the logic to calculate the erosion weight based on slope and height bands?
+- How do I apply erosion selectively to only a subset of terrain chunks?
+- What are the default parameters for erosion rules (`DEFAULT_EROSION_RULES`)?
+- How is the erosion applied when the behaviour is triggered after terrain generation (`afterGenerate`)?
 
 ## Not here
-- The definition of `TerrainGrid` or `TerrainChunkData` structures ([terrain/terrain-data.md]).
-- The implementation of the core water drop erosion (`erode` function) ([./terrain-erosion.ts]).
-- The implementation of the terrain's base behavior ([behaviours/entity-behaviour.md]).
+- The implementation of the core water drop simulation (`erode` is imported from `./terrain-erosion`).
+- The definition of the terrain entity itself or its grid structure (`TerrainGrid` is imported from `./terrain-data`).
+- The interface for entity behaviours (`EntityBehaviour` is imported from `../behaviours/entity-behaviour.ts`).
 
 ## How it works
-### Applying Erosion via `TerrainErosionBehaviour.apply()`
-1. The `apply` method is called, taking optional `chunks` and `inStroke` flags.
-2. If `inStroke` is false, `t.beginStroke('heights')` is called to start an undo step.
-3. Neighboring chunks around the target `chunks` are saved to `t.history.save()` to ensure borders are preserved.
-4. `erodeByRules` is called using the behaviour's `rules` and the provided `chunks`.
+### Calculating Erosion Weight
+1. `ruleWeight` is called for a point $(x, z)$ using `ground` context and `rules`.
+2. It retrieves the height $h$ and normal $n$ from `ground.grid`.
+3. It calculates the slope from $n$ and uses `band` function against `rules.slope`.
+4. It calculates the height band using `band` function against `rules.heights`.
+5. The initial weight $w$ is the product of the slope and height bands.
+6. If `rules.layers` are specified, it retrieves layer weights via `ground.layerWeightsAt` and multiplies $w$ by the sum of weights (capped at 1).
+7. If `rules.biomes` are specified, it retrieves biome weights via `ground.biomeWeightsAt` and multiplies $w$ by the sum of weights (capped at 1).
+8. The final weight $w$ is returned.
+
+### Thermal Erosion Simulation
+1. `thermalErosion` is called with the `grid`, target `chunks`, `rounds` (from `rules.thermal`), and `talus` angle.
+2. It determines the bounding box for the affected vertices based on `chunks`.
+3. It initializes height arrays (`hs`) and tracks affected vertices (`has`, `dirty`).
+4. It iterates for the specified number of `rounds`, alternating sweep direction (`flip`).
+5. In each iteration, it checks neighbors against the `talus` slope limit (converted to $\tan$).
+6. If a vertex is steeper than the limit, half the excess height is moved to the lowest neighbor, updating `hs` and marking vertices as `dirty`.
+7. Finally, it updates the `grid` vertex heights using the values in `hs` for all `dirty` vertices.
+
+### Erosion Application Flow (`erodeByRules`)
+1. The effective rules $r$ are created by merging `DEFAULT_EROSION_RULES` with provided `rules`.
+2. The function identifies `chunks` to process and calculates `others` (neighboring chunks that need boundary fading).
+3. For all relevant vertices, `ruleWeight` is called to determine the weight $w$.
+4. If `others` exist, $w$ is attenuated using `smoothstep` based on distance to `others` via `toOthers`.
+5. The initial heights and weights are saved in the `before` map for all affected chunks.
+6. If `r.drops > 0`, the `erode` function is called for each chunk, using a random seed derived from chunk coordinates.
+7. `thermalErosion` is called.
+8. Heights are blended: $c.heights[k] = b.heights[k] + (c.heights[k] - b.heights[k]) \times b.weights[k]$.
+9. All grid chunks increment `heightVersion`, and `touchAround` is called on the grid.
+
+### Behaviour Application Flow (`TerrainErosionBehaviour.apply`)
+1. The behaviour checks if an associated `TerrainBehaviour` (`t`) exists.
+2. If `inStroke` is false, `t.beginStroke('heights')` is called.
+3. It saves the state of all neighboring chunks (`saved`) by calling `t.history.save(o)`.
+4. `erodeByRules` is called using the behaviour's `this.rules`.
 5. If `inStroke` is false, `t.endStroke()` is called.
-6. `erodeByRules` calculates weights, runs hydraulic erosion (`erode`), runs thermal erosion (`thermalErosion`), and then blends the results back into the original heights.
-
-### Thermal Erosion Flow (`thermalErosion`)
-1. The function determines the bounding box (`gi0`, `gj0`, `gi1`, `gj1`) encompassing all provided `chunks` plus a margin.
-2. Initial heights are copied into `hs` array, and a `has` array marks valid vertices.
-3. The process iterates for the specified number of `rounds`.
-4. In each round, the sweep direction alternates (`flip = r % 2 === 1`).
-5. For each valid vertex, it checks neighbors to find the lowest neighbor (`low`) that is steeper than the `talus` angle.
-6. If a lower neighbor is found, the vertex moves half the excess height (`move = (drop - max) * 0.5`) to that neighbor, and both vertices are marked `dirty`.
-7. After all rounds, the heights in `hs` corresponding to `dirty` vertices are written back to the `grid` using `grid.setVertexHeight`.
-
-### Erosion Calculation Flow (`erodeByRules`)
-1. The function merges `DEFAULT_EROSION_RULES` with any provided `rules` to create `r`.
-2. It iterates over target `chunks` to calculate `ruleWeight` for every vertex, storing initial heights and weights in `before`.
-3. If `r.drops > 0`, hydraulic erosion is applied to each chunk using `erode`.
-4. Thermal erosion is applied using `thermalErosion`.
-5. Finally, for every chunk, the new height is calculated as: `b.heights[k] + (c.heights[k] - b.heights[k]) * b.weights[k]`.
 
 ## Changing it
-### Adjusting Erosion Parameters
-1. Modify the `rules` property on an instance of `TerrainErosionBehaviour` to change `drops`, `strength`, `thermal`, or `talus`.
-2. If you need a new default set of parameters, update `DEFAULT_EROSION_RULES`.
+### Adjusting Hydraulic Erosion Parameters
+1. Modify `DEFAULT_EROSION_RULES` within `src/terrain/terrain-erosion-rules.ts` to change `drops` or `strength`.
+2. If applying custom rules, pass a `Partial<ErosionRules>` object to `erodeByRules` when calling `TerrainErosionBehaviour.apply`.
 
-### Controlling Erosion Application Timing
-1. Set `afterGenerate = true` on `TerrainErosionBehaviour` to trigger erosion after the relief generator runs.
-2. Set `onGrow = true` on `TerrainErosionBehaviour` to trigger erosion when a new chunk is grown.
+### Modifying Thermal Erosion Stability
+1. Change the `talus` value in `DEFAULT_EROSION_RULES` to alter the maximum stable slope angle.
+2. If implementing a custom thermal simulation, modify the logic inside `thermalErosion` in `src/terrain/terrain-erosion-rules.ts`.
+
+### Changing Erosion Application Timing
+1. Set `this.afterGenerate = true` in `TerrainErosionBehaviour` to trigger erosion after terrain generation.
+2. Set `this.onGrow = true` in `TerrainErosionBehaviour` to trigger erosion on chunk growth.
 
 ## Contracts & pitfalls
-- `ruleWeight` relies on `ground.grid.heightAt(x, z)` and `ground.grid.normalAt(x, z, ...)` returning defined values for meaningful results.
-- When using `erodeByRules`, if `only` chunks are provided, the function automatically calculates and saves weights for neighboring chunks (`others`) to ensure erosion fades correctly at borders.
-- The blending in `erodeByRules` assumes that shared vertices between chunks have the same weight in both copies, which is guaranteed by the logic.
-- `TerrainErosionBehaviour.apply()` saves all neighbors of the target chunks to the history stack if `inStroke` is false.
+- The `ruleWeight` function relies on `ground.grid.heightAt(x, z)` returning a defined value; otherwise, it returns 0.
+- The `band` function uses `smoothstep` which assumes the range $[a, b]$ is valid; if $b \le a$, it defaults to a hard step function.
+- `erodeByRules` assumes that if `others` chunks exist, the boundary fading logic (`toOthers`) correctly identifies the nearest boundary distance.
+- `TerrainErosionBehaviour.apply` relies on the presence of an associated `TerrainBehaviour` (`t`) to execute the simulation.
+- The thermal erosion calculation uses a fixed neighbor set (`near`) and assumes grid coordinates map correctly to height arrays.
 
 ## Configuration
 No configuration.

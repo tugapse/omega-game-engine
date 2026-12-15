@@ -6,7 +6,7 @@
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the IRendererBehaviour interface, establishing a strict contract for any object responsible for managing a WebGL2 rendering context. It mandates that implementing classes must possess a private '_gl' property holding a WebGL2RenderingContext and must implement the setGl method. This interface serves purely as a structural definition, dictating how context injection must occur before rendering operations can proceed."
+    "semantic_summary": "This component defines the contract for any object intended to implement rendering behavior using a WebGL2 context. It mandates that implementing classes expose a private '_gl' property holding the WebGL2RenderingContext. The interface further requires the implementation of a 'setGl' method to correctly assign the provided context to this internal property, ensuring standardized context access across all renderer implementations."
   },
   "graph_edges": [
     {
@@ -17,9 +17,7 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext"
-    ],
+    "external_dependencies": [],
     "has_side_effects": false
   }
 }

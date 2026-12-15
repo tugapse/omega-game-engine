@@ -1,66 +1,65 @@
 # Animator (`src/animation/animator.ts`)
 
-This file manages the playback, blending, and application of animation clips across the bones of an entity, allowing for features like crossfading and looping.
+This file manages the playback, blending, and application of animation clips to the bones of an entity, acting as the primary animation controller for a model.
 
 ## Look here to
-- How do I start an animation clip from the beginning, overriding the current state?
-- Where is the logic to blend between two animation clips during a crossfade?
-- How can I ensure the model stays grounded during movement animations using `inPlace`?
-- What is the process for loading animation clips from model URIs defined in `clipUris`?
-- How do I register a custom animation clip programmatically at runtime?
+- How do I register animation clips either via model URIs or directly in code?
+- How do I initiate a smooth transition between two animation clips (crossfade)?
+- Where can I find the bone mapping used to drive the animation targets?
+- How is the animation state persisted when saving/loading the entity?
+- How can I modify the behavior when the model is animated in the editor without running the scene?
 
 ## Not here
-- The definition of an animation channel or clip sampling logic: found in `src/animation/animation-clip.ts`.
-- The base class implementation for entity behavior: `behaviours/entity-behaviour.md`.
-- The mechanism for loading model resources: `core/resources/resources.md`.
+- The definition of an `AnimationClip` or `AnimationChannel` is in `./animation-clip`.
+- The underlying bone structure and transform manipulation logic is in [core/transform.ts](/core/transform.md).
+- The resource loading mechanism for model parts is handled by [core/model/model-data.ts](/core/model/model-data.md).
 
 ## How it works
-### Loading Animation Clips
-1. `initialize()` calls `loadClips()`.
-2. `loadClips()` iterates over `this.clipUris`.
-3. For each URI, `parseModelPartUri()` extracts model and index information.
-4. `Resources.for().getModel(part.modelUri)` fetches the model resource.
-5. The corresponding `clip` is retrieved from `model.clips` and added to `this.clips`.
-6. If `playOnStart` is true and clips are loaded, `play()` is called with `defaultClip` or the first clip's name.
+### Initialization and Loading
+1. The `Animator` initializes by calling `super.initialize()` from [behaviours/entity-behaviour.ts](/behaviours/entity-behaviour.md).
+2. If `playInEditor` is true, the parent's `updateInEditor` flag is set.
+3. `loadClips()` is called, which iterates over `clipUris`.
+4. For each URI, `parseModelPartUri` extracts model and index information.
+5. `Resources.for().getModel(part.modelUri)` fetches the model data from [core/resources/resources.ts](/core/resources/resources.md).
+6. The clip is extracted from the model and added to `this.clips`.
+7. If `playOnStart` is true and clips are loaded, `play()` is called with `defaultClip` or the first clip.
 
-### Playing a Single Clip
-1. `play(nameOrIndex, options)` is called, retrieving the `clip` via `getClip()`.
-2. `this.current` is set using `stateFor(clip, options.loop ?? this.loop)`.
-3. `this.previous` is set to `null`, and `fadeDuration` is reset to 0.
-4. `apply()` is called to immediately pose the bones.
+### Animation Update Flow
+1. `update(elapsed)` is called, which calls `advance(elapsed)` unless the scene is not running and `playInEditor` is false.
+2. `advance(elapsed)` iterates over `this.current` and `this.previous` states, calling `step()` on each.
+3. `step(state, dt)` advances the clip's time (`state.time += dt`).
+4. If looping, time wraps around; if not looping, `state.finished` is set and `onFinished` is emitted.
+5. If `this.previous` exists, `fadeTime` is incremented, and the crossfade weight (`w`) is calculated.
+6. `apply()` is called to process the resulting states.
+7. `apply()` iterates over channels in `current.clip`.
+8. If `previous` exists, `sampleChannel` is used to calculate the previous state's influence (`from`), and `mix()` blends it into the current state's result (`to`) using `current.weight`.
+9. `write()` applies the final calculated transformation vector to the target bone's local transform in [core/transform.ts](/core/transform.md).
 
-### Crossfading Between Clips
-1. `crossFade(nameOrIndex, duration, options)` is called, retrieving the target `clip`.
-2. If a current clip exists and `duration > 0`, `this.previous` is set to `this.current`.
-3. `this.current` is set to the new state via `stateFor()`.
-4. `this.fadeDuration` and `this.fadeTime` are initialized.
-5. `advance(elapsed)` is called, which updates both `current` and `previous` states.
-6. In `advance()`, the weight `w` is calculated based on `fadeTime / fadeDuration`, and `this.current.weight` is set.
-7. `apply()` is called to blend the poses using `mix()`.
-
-### Advancing Time and Posing Bones
-1. `update(elapsed)` calls `advance(elapsed)` if the scene is running or `playInEditor` is true.
-2. `advance(elapsed)` iterates over `this.current` and `this.previous` (if fading), calling `step(state, dt)`.
-3. `step(state, dt)` increments `state.time`. If looping, it wraps time; if not looping, it sets `state.finished = true` and emits `onFinished`.
-4. `apply()` is called to calculate the final bone transforms.
-5. `apply()` samples channels using `sampleChannel()`, potentially blending from `previous` state if crossfading, and calls `write()` to set the bone's local transform.
+### Crossfade Flow
+1. `crossFade()` is called, setting `this.previous` to `this.current` and setting `this.current` to the new state.
+2. `fadeDuration` and `fadeTime` are initialized.
+3. `advance()` uses `fadeTime` to calculate the blend weight (`w`) between `previous` and `current` during subsequent updates.
 
 ## Changing it
-### Changing the crossfade duration or behavior
-1. Modify the `duration` parameter in `crossFade()` or adjust how `fadeDuration` is set in `crossFade()`.
-2. Ensure `advance()` correctly uses the new `fadeDuration` when calculating the weight `w`.
-3. If the blending logic needs adjustment, modify `mix()` to change how `Float32Array` values are combined.
+### Modifying how clips are loaded from URIs
+1. Change the logic inside `loadClips()` if the URI parsing needs to handle new model part structures.
+2. Ensure `parseModelPartUri` in [core/model/model-data.ts](/core/model/model-data.md) is updated if URI formats change.
+3. If the resource fetching needs to change, modify the call to `Resources.for().getModel()`.
 
-### Modifying how bones are identified during animation
-1. Update `boneAlias(name)` if new naming conventions (e.g., different delimiters) are introduced in imported model data.
-2. Modify `collectBones()` to include or exclude specific entity types when building the `bonesByName` map.
-3. Adjust the depth calculation logic within `stateFor()` if the definition of a "root bone" needs to change relative to the entity hierarchy.
+### Changing the crossfade behavior
+1. Adjust the default duration in `crossFade()` or modify the logic in `advance()` to change how `fadeTime` accumulates or how `w` is calculated.
+2. If the blend logic needs modification, alter the `mix()` method, specifically the quaternion interpolation (`quat.slerp`).
+
+### Changing the inPlace root bone logic
+1. Modify the condition checking for `rootChannel` within `stateFor()` to change which bone is considered the root.
+2. Update the logic in `apply()` to change how `this.value` or `this.blendA` is populated when `this.inPlace` is true.
 
 ## Contracts & pitfalls
-- `boneAlias()` assumes that FBX/COLLADA naming conventions are the only variations requiring replacement of `:` with `_`.
-- `stateFor()` relies on `this.bonesByName` being populated correctly via `collectBones()` before sampling channels. If bones are added or renamed between calls, `collectBones()` must be called again.
-- The `inPlace` logic in `apply()` relies on the root channel being correctly identified by depth comparison in `stateFor()`.
-- `crossFade` requires `duration > 0` to initiate blending; otherwise, it defaults to a hard `play()`.
+- Bone names must match exactly or be convertible via `boneAlias()` (replacing `:` with `_`) for mapping to work correctly.
+- The `inPlace` logic relies on finding the root bone via depth calculation relative to the entity's parent transform.
+- The `mix()` function assumes that if `channel.property` is 'rotation', the input vectors are valid quaternion components for `quat.slerp`.
+- When crossfading, the state of `this.previous` is discarded once `current.weight >= 1` in `advance()`.
+- `collectBones()` must be called before `stateFor()` if the bone hierarchy might have changed since the last animation setup.
 
 ## Configuration
 No configuration.

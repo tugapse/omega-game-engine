@@ -10,6 +10,10 @@ import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
  * `wind` sways the mesh by the square of its uv's v (0 at the foot, 1 at the
  * top), and `tipShade` darkens it towards the foot (grass). Both are fixed
  * once the renderer is initialised.
+ * For baked props (PackedMeshData) set `prop`: the mesh's extra values give
+ * each vertex its tint, AO and wind level and phase; and `alphaCutoff` above 0
+ * cuts out texels with less alpha (leaf cards), in its shadows too.
+ * @extends MeshRendererBehaviour
  */
 export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   protected override _className = 'InstancedMeshRendererBehaviour';
@@ -20,6 +24,12 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   tipShade = 0;
   /** With `tipShade`: a colour the top turns towards (r, g, b, how much 0 to 1), or null. */
   tipColor: [number, number, number, number] | null = null;
+  /** The mesh is a baked prop with a_extra (tint, wind level, wind phase, AO): set before initialising. */
+  prop = false;
+  /** Above 0: texels with less alpha are not drawn nor cast shadows. Set before initialising. */
+  alphaCutoff = 0;
+  /** With `prop`: light it with the material's normal map (no tangents needed). Set before initialising. */
+  propNormalMap = false;
   /** How many instances to draw (all when null). */
   drawCount: number | null = null;
 
@@ -31,12 +41,20 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   private readonly localBounds = createSphere();
   private hasBounds = false;
 
+  /**
+   * Creates an instance of InstancedMeshRendererBehaviour.
+   * @param gl The WebGL2RenderingContext.
+   */
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
     this._serializationIgnoreKeys.push('data', 'buffer', 'uploaded', 'localBounds');
   }
 
-  /** The instances, `INSTANCE_FLOATS` (8) floats each; kept, not copied. */
+  /**
+   * Sets the instance data for the renderer.
+   * @param data The Float32Array containing instance data.
+   * @param count The number of instances to process (defaults to calculated count).
+   */
   setInstances(data: Float32Array, count = Math.floor(data.length / INSTANCE_FLOATS)): void {
     this.data = data;
     this.total = Math.min(count, Math.floor(data.length / INSTANCE_FLOATS));
@@ -45,39 +63,78 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     this.hasBounds = !!mesh && instanceBounds(this.localBounds, data, this.total, mesh);
   }
 
+  /**
+   * Gets the total number of instances available for rendering.
+   * @returns The total instance count.
+   */
   get instanceTotal(): number { return this.total; }
 
-  /** How many are drawn now. */
+  /**
+   * Gets the number of instances that will be drawn in the current frame.
+   * @returns The effective draw count.
+   */
   get instancesDrawn(): number { return Math.max(0, Math.min(this.drawCount ?? this.total, this.total)); }
 
+  /**
+   * Gets the current deformation version number.
+   * @returns The version number.
+   */
   override get deformationVersion(): number { return this.version; }
 
-  /** The buffer and how many instances to draw, for passes that draw it themselves (shadows). */
+  /**
+   * Gets the WebGL buffer and the count of instances to draw, useful for passes like shadows.
+   * @returns An object containing the buffer and count, or null if no instances are present.
+   */
   override get instancing(): { buffer: WebGLBuffer; count: number } | null {
     const buffer = this.upload();
     return buffer ? { buffer, count: this.instancesDrawn } : null;
   }
 
+  /**
+   * The cut-out texture for the shadow pass, once the material's texture is loaded.
+   * @returns The texture and cutoff, or null.
+   */
+  override get alphaCut(): { texture: WebGLTexture; cutoff: number } | null {
+    if (this.alphaCutoff <= 0) return null;
+    const texture = (this.shader?.material as { mainTex?: { glTexture?: WebGLTexture | null } } | undefined)?.mainTex?.glTexture;
+    return texture ? { texture, cutoff: this.alphaCutoff } : null;
+  }
+
+  /**
+   * Calculates the world-space bounding sphere for all instances.
+   * @param out The Sphere object to populate with the world bounds.
+   * @returns True if bounds were successfully calculated, false otherwise.
+   */
   override worldBounds(out: Sphere): boolean {
     if (!this.hasBounds || !this.parent) return false;
     transformSphere(out, this.localBounds, this.parent.transform.modelMatrix);
     return true;
   }
 
+  /**
+   * Initializes shader defines based on the behaviour's properties (wind, tipShade).
+   */
   protected override initializeShader(): void {
     if (this.shader) {
       const add = (d: string) => { if (!this.shader!.defines.includes(d)) this.shader!.defines.push(d); };
       add('INSTANCED');
       if (this.wind) add('WIND');
       if (this.tipShade > 0) add('GRASS');
+      if (this.prop) add('PROP');
+      if (this.prop && this.propNormalMap) add('PROP_NORMAL');
+      if (this.alphaCutoff > 0) add('ALPHA_CUT');
     }
     super.initializeShader();
   }
 
+  /**
+   * Issues the draw call for the instanced mesh.
+   */
   protected override issueDraw(): void {
     const shader = this.shader, count = this.instancesDrawn, buffer = this.upload(), program = shader?._shaderProgram;
     if (!shader || !count || !buffer || !program) return;
     if (this.wind) shader.setVec4('u_wind', this.wind);
+    if (this.alphaCutoff > 0) shader.setFloat('u_alphaCutoff', this.alphaCutoff);
     if (this.tipShade > 0) {
       shader.setFloat('u_tipShade', this.tipShade);
       shader.setVec4('u_tipColor', this.tipColor ?? [0, 0, 0, 0]);
@@ -87,13 +144,19 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     unbindInstances(this._gl, locations);
   }
 
+  /**
+   * Cleans up GPU resources associated with this behaviour, specifically the instance buffer.
+   */
   override destroy(): void {
     if (this.buffer) this._gl.deleteBuffer(this.buffer);
     this.buffer = null;
     super.destroy();
   }
 
-  /** Sends the instances to the GPU when they changed; the buffer, or null with none. */
+  /**
+   * Sends the instance data to the GPU if it has changed.
+   * @returns The WebGLBuffer containing the instance data, or null if no instances exist.
+   */
   private upload(): WebGLBuffer | null {
     if (!this.total) return null;
     const gl = this._gl;

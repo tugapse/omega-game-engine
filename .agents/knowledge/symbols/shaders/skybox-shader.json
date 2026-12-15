@@ -2,12 +2,12 @@
   "source_path": "/shaders/skybox-shader.ts",
   "symbols": [
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader",
       "label": "Class",
       "name": "SkyboxShader",
       "parent": "",
       "signature": "export class SkyboxShader extends Shader {",
-      "description": "Service that specializes in rendering skyboxes using a cubemap texture, managing various atmospheric and celestial parameters like sun, moon, clouds, and stars.",
+      "description": "Shader designed specifically for rendering skyboxes using a cubemap texture. It manages various atmospheric effects like sun, moon, clouds, and stars by setting corresponding uniforms.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.instanciate",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader._className",
+      "label": "Property",
+      "name": "SkyboxShader._className",
+      "parent": "SkyboxShader",
+      "signature": "protected override _className = \"SkyboxShader\"",
+      "description": "Internal identifier used to name this specific shader implementation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.instanciate",
       "label": "Method",
       "name": "SkyboxShader.instanciate",
       "parent": "SkyboxShader",
       "signature": "public static override instanciate(gl: WebGL2RenderingContext, material: CubemapMaterial): SkyboxShader",
-      "description": "Creates a new instance of SkyboxShader by accepting the WebGL2 rendering context and the associated cubemap material.",
+      "description": "Creates a new instance of SkyboxShader by accepting the WebGL2 context and the associated cubemap material.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "material": "The cubemap material associated with this shader."
@@ -33,12 +47,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.material",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.material",
       "label": "Property",
       "name": "SkyboxShader.material",
       "parent": "SkyboxShader",
       "signature": "public declare material: SkyboxMaterial;",
-      "description": "The cubemap material object associated with this shader.",
+      "description": "Holds the cubemap material object that is associated with this shader instance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -47,12 +61,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.sun",
-      "label": "Variable",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.sun",
+      "label": "Property",
       "name": "SkyboxShader.sun",
       "parent": "SkyboxShader",
       "signature": "public sun = {",
-      "description": "Configuration object holding parameters for the sun, including its direction, color, and size.",
+      "description": "Configuration object containing parameters for rendering the sun effects in the skybox.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -61,12 +75,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.moon",
-      "label": "Variable",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.moon",
+      "label": "Property",
       "name": "SkyboxShader.moon",
       "parent": "SkyboxShader",
       "signature": "public moon = {",
-      "description": "Configuration object holding parameters for the moon, such as its direction, color, and phase.",
+      "description": "Configuration object containing parameters for rendering the moon effects in the skybox.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -75,12 +89,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.clouds",
-      "label": "Variable",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.clouds",
+      "label": "Property",
       "name": "SkyboxShader.clouds",
       "parent": "SkyboxShader",
-      "signature": "public clouds = {",
-      "description": "Configuration object managing parameters related to cloud rendering, including speed and sparsity.",
+      "signature": "clouds = {",
+      "description": "Configuration object containing parameters for rendering cloud effects in the skybox.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -89,12 +103,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.stars",
-      "label": "Variable",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.stars",
+      "label": "Property",
       "name": "SkyboxShader.stars",
       "parent": "SkyboxShader",
-      "signature": "public stars = {",
-      "description": "Configuration object defining parameters for star rendering, such as intensity and scale.",
+      "signature": "stars = {",
+      "description": "Configuration object containing parameters for rendering star effects in the skybox.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -103,52 +117,52 @@
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.initialize",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.initialize",
       "label": "Method",
       "name": "SkyboxShader.initialize",
       "parent": "SkyboxShader",
       "signature": "public override initialize(): Promise<boolean>",
-      "description": "Initializes the shader by setting its fragment and vertex shader source file URIs to specific skybox paths before invoking the parent class's initialization.",
+      "description": "Initializes the shader by setting the correct file paths for the vertex and fragment shaders before calling the parent initialize method.",
       "params": {},
-      "returns": "A promise that resolves to a boolean.",
+      "returns": "A promise that resolves when initialization is complete.",
       "raises": [],
       "side_effects": "",
       "calls": [
+        "ShaderSources.frag.skybox",
+        "ShaderSources.vertex.skybox",
         "Shader.initialize"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.loadDataIntoShader",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadDataIntoShader",
       "label": "Method",
       "name": "SkyboxShader.loadDataIntoShader",
       "parent": "SkyboxShader",
       "signature": "public override async loadDataIntoShader(): Promise<void>",
-      "description": "Loads material properties and celestial data into the shader's uniforms. It first checks for the material; if present, it ensures the main texture is loaded (awaiting if necessary) and binds it. It then sets uniforms for sun, moon, clouds, and stars before releasing resources.",
+      "description": "Loads the cubemap material's properties into the shader's uniforms. It first checks if the material exists; if the main texture is not loaded, it loads it; otherwise, it binds it. It then sets numerous uniforms based on the properties of the sun, moon, clouds, and stars objects before releasing resources.",
       "params": {},
-      "returns": "A promise that resolves to void.",
+      "returns": "A promise that resolves when all data has been loaded into the shader.",
       "raises": [],
-      "side_effects": "Mutates the shader's internal state by setting uniforms and calls release() which unbinds the texture.",
+      "side_effects": "Mutates the state of the material and shader uniforms; potentially performs file loading for textures.",
       "calls": [
         "this.setTexture",
         "this.material.mainTex.load",
-        "Shader.loadDataIntoShader",
         "this.setVec3",
         "this.setVec4",
         "this.setFloat",
         "this.setInt",
-        "this.material.mainTex.bind",
         "this.release"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.setTexture",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.setTexture",
       "label": "Method",
       "name": "SkyboxShader.setTexture",
       "parent": "SkyboxShader",
       "signature": "public override setTexture(name: string, texture: CubemapTexture, textureIndex: number): void",
-      "description": "Binds a specified cubemap texture to a given uniform location within the shader program. It activates the correct texture unit and sets the uniform sampler to the texture index.",
+      "description": "Binds a cubemap texture to a specified uniform location within the shader program. It retrieves the uniform location and activates the correct texture unit before binding the texture.",
       "params": {
         "name": "The name of the uniform.",
         "texture": "The cubemap texture object.",
@@ -156,22 +170,29 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Modifies the WebGL context state by activating a texture unit and setting a uniform.",
-      "calls": [],
+      "side_effects": "Modifies the WebGL state by activating a texture unit and setting a uniform.",
+      "calls": [
+        "this.gl.getUniformLocation",
+        "this.gl.activeTexture",
+        "texture.bind",
+        "this.gl.uniform1i"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/shaders/skybox-shader.ts#SkyboxShader.release",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.release",
       "label": "Method",
       "name": "SkyboxShader.release",
       "parent": "SkyboxShader",
       "signature": "override release(): void",
-      "description": "Releases resources associated with the shader, specifically by unbinding the main cubemap texture if it exists on the material.",
+      "description": "Releases resources associated with the shader, specifically by unbinding the main texture from the material.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Unbinds the material's main texture from the active texture unit.",
-      "calls": [],
+      "side_effects": "Unbinds the material's main texture.",
+      "calls": [
+        "this.material.mainTex.unBind"
+      ],
       "docstring_drift": ""
     }
   ]

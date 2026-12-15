@@ -7,12 +7,8 @@
       "name": "PointerSample",
       "parent": "",
       "signature": "export interface PointerSample { x: number; y: number; time: number; }",
-      "description": "Represents a single recorded position of a pointer, including its coordinates in CSS pixels relative to the canvas and the time this position was recorded.",
-      "params": {
-        "x": "The x-coordinate of the pointer sample.",
-        "y": "The y-coordinate of the pointer sample.",
-        "time": "The time (in ms) the sample was taken."
-      },
+      "description": "Represents a single recorded position of a pointer, including its coordinates in CSS pixels relative to the canvas and the timestamp of the event.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -25,17 +21,8 @@
       "name": "PointerState",
       "parent": "",
       "signature": "export interface PointerState { id: number; type: string; x: number; y: number; startX: number; startY: number; startTime: number; history: PointerSample[]; }",
-      "description": "Holds the complete state for an active pointer, tracking its identity, type, current position, starting point, and a history of recent positions for gesture analysis.",
-      "params": {
-        "id": "The unique identifier for the pointer.",
-        "type": "The type of the pointer ('mouse', 'touch', or 'pen').",
-        "x": "The current x-coordinate.",
-        "y": "The current y-coordinate.",
-        "startX": "The starting x-coordinate of the pointer down event.",
-        "startY": "The starting y-coordinate of the pointer down event.",
-        "startTime": "The time the pointer was initially pressed down.",
-        "history": "An array of PointerSample objects, ordered from oldest to newest."
-      },
+      "description": "Holds the complete state information for a single active input source, such as a finger, pen, or mouse button held on the canvas.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -48,9 +35,9 @@
       "name": "PointerListener",
       "parent": "",
       "signature": "export type PointerListener = (pointer: PointerState) => void;",
-      "description": "A function type used as a callback listener that accepts a PointerState object and executes a side effect based on the pointer's state.",
+      "description": "Defines the signature for a callback function that is executed when a pointer event (down, move, or up) occurs, receiving the current pointer state.",
       "params": {
-        "pointer": "The current state of the pointer being tracked."
+        "pointer": "The current state of the pointer."
       },
       "returns": "",
       "raises": [],
@@ -63,8 +50,8 @@
       "label": "Class",
       "name": "Pointer",
       "parent": "",
-      "signature": "export class Pointer {",
-      "description": "Manages the state and event dispatching for all active input pointers (mouse, touch, pen) across the canvas, providing historical position data for gesture analysis.",
+      "signature": "export class Pointer { ... }",
+      "description": "Manages the state, tracking, and event dispatching for all input sources (mouse, touch, pen) interacting with the canvas. It maintains a history of positions to allow for gesture detection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -78,7 +65,7 @@
       "name": "historyMs",
       "parent": "Pointer",
       "signature": "static historyMs = 250;",
-      "description": "Defines the maximum duration, in milliseconds, that historical position samples are retained for any given pointer state.",
+      "description": "Defines the duration, in milliseconds, that the pointer state history will retain position samples.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -92,7 +79,7 @@
       "name": "active",
       "parent": "Pointer",
       "signature": "static readonly active = new Map<number, PointerState>();",
-      "description": "Stores all currently active pointers, keyed by their unique identifier (id). Access to this map must be externally managed for concurrency.",
+      "description": "Stores all currently active pointer states, keyed by the unique pointer ID.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -101,12 +88,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/pointer.ts#Pointer.downListeners",
+      "id": "/src/core/pointer.ts#Pointer._downListeners",
       "label": "Variable",
       "name": "downListeners",
       "parent": "Pointer",
       "signature": "private static readonly downListeners = new Set<PointerListener>();",
-      "description": "A private set holding all registered listeners that should be invoked when a pointer begins a down event.",
+      "description": "Internal set holding all registered callback functions for when a pointer event begins.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -115,12 +102,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/pointer.ts#Pointer.moveListeners",
+      "id": "/src/core/pointer.ts#Pointer._moveListeners",
       "label": "Variable",
       "name": "moveListeners",
       "parent": "Pointer",
       "signature": "private static readonly moveListeners = new Set<PointerListener>();",
-      "description": "A private set holding all registered listeners that should be invoked when a pointer moves.",
+      "description": "Internal set holding all registered callback functions for when a pointer is moving.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -129,12 +116,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/pointer.ts#Pointer.upListeners",
+      "id": "/src/core/pointer.ts#Pointer._upListeners",
       "label": "Variable",
       "name": "upListeners",
       "parent": "Pointer",
       "signature": "private static readonly upListeners = new Set<PointerListener>();",
-      "description": "A private set holding all registered listeners that should be invoked when a pointer is lifted or cancelled.",
+      "description": "Internal set holding all registered callback functions for when a pointer is lifted or cancelled.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -147,10 +134,10 @@
       "label": "Property",
       "name": "primary",
       "parent": "Pointer",
-      "signature": "static get primary(): PointerState | undefined",
-      "description": "Returns the first pointer state found in the active map, which is dependent on the iteration order of the underlying Map structure.",
+      "signature": "static get primary(): PointerState | undefined { ... }",
+      "description": "Returns the state of the first active pointer found in the active map, which is considered the primary pointer.",
       "params": {},
-      "returns": "The PointerState of the first active pointer, or undefined if none are active.",
+      "returns": "the PointerState of the first active pointer, or undefined if no pointers are active.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -161,14 +148,14 @@
       "label": "Method",
       "name": "onDown",
       "parent": "Pointer",
-      "signature": "static onDown(listener: PointerListener): () => void",
-      "description": "Registers a callback function to be executed whenever any pointer begins a down event. It returns an unsubscribe function to allow the listener to be removed later.",
+      "signature": "static onDown(listener: PointerListener): () => void { ... }",
+      "description": "Registers a callback function to be executed when any pointer starts touching the canvas. It returns an unsubscribe function to allow for listener removal.",
       "params": {
-        "listener": "The callback function to execute upon pointer down."
+        "listener": "The callback function to execute on pointer down."
       },
-      "returns": "A function that, when called, unsubscribes the provided listener.",
+      "returns": "a function that unsubscribes the provided listener.",
       "raises": [],
-      "side_effects": "mutates the internal downListeners set.",
+      "side_effects": "mutates Pointer.downListeners by adding the listener.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -177,14 +164,14 @@
       "label": "Method",
       "name": "onMove",
       "parent": "Pointer",
-      "signature": "static onMove(listener: PointerListener): () => void",
-      "description": "Registers a callback function to be executed whenever any tracked pointer moves. It returns an unsubscribe function to allow the listener to be removed later.",
+      "signature": "static onMove(listener: PointerListener): () => void { ... }",
+      "description": "Registers a callback function to be executed when an active pointer moves across the canvas. It returns an unsubscribe function.",
       "params": {
-        "listener": "The callback function to execute upon pointer move."
+        "listener": "The callback function to execute on pointer move."
       },
-      "returns": "A function that, when called, unsubscribes the provided listener.",
+      "returns": "a function that unsubscribes the provided listener.",
       "raises": [],
-      "side_effects": "mutates the internal moveListeners set.",
+      "side_effects": "mutates Pointer.moveListeners by adding the listener.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -193,14 +180,14 @@
       "label": "Method",
       "name": "onUp",
       "parent": "Pointer",
-      "signature": "static onUp(listener: PointerListener): () => void",
-      "description": "Registers a callback function to be executed when a pointer is lifted or cancelled. It returns an unsubscribe function to allow the listener to be removed later.",
+      "signature": "static onUp(listener: PointerListener): () => void { ... }",
+      "description": "Registers a callback function to be executed when a pointer is lifted or cancelled. It returns an unsubscribe function.",
       "params": {
-        "listener": "The callback function to execute upon pointer up."
+        "listener": "The callback function to execute on pointer up."
       },
-      "returns": "A function that, when called, unsubscribes the provided listener.",
+      "returns": "a function that unsubscribes the provided listener.",
       "raises": [],
-      "side_effects": "mutates the internal upListeners set.",
+      "side_effects": "mutates Pointer.upListeners by adding the listener.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -210,12 +197,12 @@
       "name": "velocity",
       "parent": "Pointer",
       "signature": "static velocity(pointer: PointerState, windowMs = 100): { x: number; y: number }",
-      "description": "Calculates the velocity of a given pointer over a specified time window. It returns zero velocity if fewer than two samples are available or if the time difference is non-positive. Assumes Y increases downwards.",
+      "description": "Calculates the velocity vector (in CSS pixels per second) for a given pointer state over a specified time window. It returns {x: 0, y: 0} if fewer than two samples exist or if the time delta is zero or negative.",
       "params": {
-        "pointer": "The state of the pointer whose velocity is to be calculated.",
-        "windowMs": "The time window in milliseconds to consider for velocity calculation (default is 100ms)."
+        "pointer": "The pointer state for which velocity is being calculated.",
+        "windowMs": "The time window in milliseconds to consider for velocity calculation, defaulting to 100ms."
       },
-      "returns": "{ x: number; y: number }",
+      "returns": "an object containing the calculated velocity vector {x: number; y: number}.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -227,17 +214,17 @@
       "name": "_down",
       "parent": "Pointer",
       "signature": "static _down(id: number, type: string, x: number, y: number, time: number): void",
-      "description": "Internal method called by external sources (like InputManager) to register a new pointer down event. It creates a new PointerState, adds it to the active map, and invokes all registered down listeners.",
+      "description": "Initializes a new pointer state when an input event begins. It creates a new PointerState, stores it in the active map, and executes all registered 'down' listeners.",
       "params": {
-        "id": "The unique identifier of the pointer.",
+        "id": "Unique identifier for the pointer.",
         "type": "The type of the pointer ('mouse', 'touch', or 'pen').",
-        "x": "The initial x-coordinate of the pointer.",
-        "y": "The initial y-coordinate of the pointer.",
-        "time": "The time the pointer was pressed down."
+        "x": "The initial X coordinate.",
+        "y": "The initial Y coordinate.",
+        "time": "The time of the event."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates Pointer.active by adding a new state, and invokes downListeners.",
+      "side_effects": "mutates Pointer.active by adding a new state; executes down listeners.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -247,16 +234,16 @@
       "name": "_move",
       "parent": "Pointer",
       "signature": "static _move(id: number, x: number, y: number, time: number): void",
-      "description": "Internal method called to process a pointer movement event. It updates the pointer's current coordinates, pushes a new sample to its history, and prunes old samples if they exceed the configured history duration. It then invokes all registered move listeners.",
+      "description": "Updates the position of an existing active pointer. It updates the state's coordinates, pushes a new sample to its history, and prunes old samples exceeding the historyMs threshold before notifying 'move' listeners.",
       "params": {
-        "id": "The unique identifier of the pointer being moved.",
-        "x": "The new x-coordinate.",
-        "y": "The new y-coordinate.",
-        "time": "The time of the movement."
+        "id": "Unique identifier for the pointer.",
+        "x": "The new X coordinate.",
+        "y": "The new Y coordinate.",
+        "time": "The time of the event."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates PointerState history and coordinates, and invokes moveListeners.",
+      "side_effects": "mutates the state in Pointer.active; executes move listeners.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -266,16 +253,16 @@
       "name": "_up",
       "parent": "Pointer",
       "signature": "static _up(id: number, x: number, y: number, time: number): void",
-      "description": "Internal method called to process a pointer up event. It first calls _move to record the final position, then removes the pointer's state from the active map, and finally invokes all registered up listeners.",
+      "description": "Finalizes a pointer event by first recording the final position via _move, then removing the pointer from active tracking, and finally executing all 'up' listeners.",
       "params": {
-        "id": "The unique identifier of the pointer being lifted.",
-        "x": "The final x-coordinate.",
-        "y": "The final y-coordinate.",
-        "time": "The time the pointer was lifted."
+        "id": "Unique identifier for the pointer.",
+        "x": "The final X coordinate.",
+        "y": "The final Y coordinate.",
+        "time": "The time of the event."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates Pointer.active by deleting the state, and invokes upListeners.",
+      "side_effects": "mutates Pointer.active by deleting the state; executes up listeners.",
       "calls": [
         "Pointer._move"
       ],

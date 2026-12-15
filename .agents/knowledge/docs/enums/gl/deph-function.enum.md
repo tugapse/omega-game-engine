@@ -1,24 +1,25 @@
 # DephFunction (`enums/gl/deph-function.enum.ts`)
 
-This file defines an enumeration mapping standard depth testing comparison functions used in WebGL rendering contexts.
+This file defines an enumeration that maps standard WebGL depth testing constants to a TypeScript enumeration for use in rendering contexts.
 
 ## Look here to
-- What are the available depth comparison modes for WebGL rendering?
-- How do I specify that a fragment should always pass the depth test?
-- Which constant corresponds to "less than or equal to" in depth testing?
+- find the constant representing "less than" depth comparison for WebGL
+- determine the value for "always pass" depth testing in WebGL
+- see the mapping from TypeScript enum names to WebGL2RenderingContext values
 
 ## Not here
-- The actual implementation of WebGL rendering or context setup.
-- Logic for deciding which depth function to use; this file only provides the constants.
+- WebGL rendering pipeline execution logic: Handled elsewhere.
+- Specific WebGL context initialization: Handled elsewhere.
 
 ## How it works
-Definitions only: no runtime flow. This file defines the `DephFunction` enum, which maps named constants (e.g., `Less`, `Greater`) to corresponding constant values from `WebGL2RenderingContext`.
+Definitions only: no runtime flow. This file defines the `DephFunction` enum, which holds constants mirroring `WebGL2RenderingContext` values like `LESS`, `LEQUAL`, `GREATER`, `GEQUAL`, `EQUAL`, `ALWAYS`, and `NEVER`.
 
 ## Changing it
 No extension points: change the code directly.
 
 ## Contracts & pitfalls
-The values in this enum are directly tied to the constants exposed by `WebGL2RenderingContext`. Changing these mappings requires knowledge of the underlying WebGL specification.
+- The values in `DephFunction` must correspond exactly to the constants defined in `WebGL2RenderingContext`.
+- Changes to the underlying WebGL constants will require updating this enum.
 
 ## Configuration
 No configuration.

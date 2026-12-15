@@ -6,69 +6,79 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the procedural generation, rendering, and lifecycle of rock outcrops across a terrain surface. It calculates rock positions based on terrain data, camera proximity, and configured parameters like density and slope suitability. It handles rendering by generating MeshData and managing InstancedMeshRendererBehaviour instances, switching between terrain-integrated shaders and plain lit materials based on configuration."
+    "semantic_summary": "This component manages the procedural generation and rendering of rocky outcrops across a terrain surface. It calculates rock placement based on terrain features like slope, height, and biome cover within a camera-defined radius. The system dynamically updates by refreshing visible tiles, generating rock instances, and managing rendering via instanced meshes and property draw entities."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/terrain-outcrops.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
       "target": "/behaviours/entity-behaviour.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/core/color.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/core/mesh.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/core/render/engine-quality.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/core/render/instancing.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/entities/camera.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/entities/entity.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/interfaces/json-serialized-data.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/materials/lit-material.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/shaders/lit-shader.json",
-      "relation": "depends_on"
+      "target": "/props/prop-set.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "gl-matrix"
+      "gl-matrix",
+      "terrain-biomes",
+      "terrain-noise",
+      "terrain-data",
+      "terrain-rock-mesh",
+      "terrain-prop-entries"
     ],
     "has_side_effects": true
   }

@@ -6,8 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the base class for all rendering behaviors, encapsulating the core logic for drawing 3D geometry using WebGL. It manages the configuration of WebGL states such as depth testing, blending, and face culling. It handles the setup and execution of rendering passes, including off-screen rendering via Framebuffer Objects (FBOs), and provides methods for drawing primitives like points and lines.",
-    "semantic_summary": "This component serves as the base class for all rendering behaviors, encapsulating the core logic for drawing 3D geometry using WebGL. It manages the configuration of WebGL states such as depth testing, blending, and face culling. It handles the setup and execution of rendering passes, including off-screen rendering via Framebuffer Objects (FBOs), and provides methods for drawing primitives like points and lines."
+    "semantic_summary": "This component serves as the base class for all rendering behaviors, encapsulating the core logic for drawing 3D geometry using WebGL. It manages the entire rendering pipeline state, including configuring WebGL settings like depth testing and blending, and handling the setup of off-screen rendering targets (Framebuffers). It orchestrates the use of shaders, meshes, and camera matrices to execute draw calls for primitives, points, and lines."
   },
   "graph_edges": [
     {
@@ -73,11 +72,6 @@
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/shaders/shader.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/behaviours/renderer/entity-behaviour.ts",
       "relation": "depends_on"
     }
   ],

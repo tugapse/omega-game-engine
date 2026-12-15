@@ -8,10 +8,13 @@ import { ShaderSources } from "./shader-sources";
 
 /**
   A shader designed specifically for rendering skyboxes using a cubemap texture.
- * @augments {Shader}
- */
+  @augments {Shader}
+*/
 export class SkyboxShader extends Shader {
 
+  /**
+    The internal class name identifier for this shader.
+   */
   protected override _className = "SkyboxShader"
 
   /**
@@ -28,10 +31,13 @@ export class SkyboxShader extends Shader {
 
   /**
     The cubemap material associated with this shader.
-   * @type {CubemapMaterial}
+   * @type {SkyboxMaterial}
    */
   public declare material: SkyboxMaterial;
 
+  /**
+    Configuration object for the sun rendering effects.
+   */
   public sun = {
     useSun:false,
     sunDirection: new Vector3(0, 0.3, -10),
@@ -41,6 +47,9 @@ export class SkyboxShader extends Shader {
     
   }
 
+  /**
+    Configuration object for the moon rendering effects.
+   */
   public moon = {
     useMoon:false,
     moonDirection: new Vector3(0, -1, 0),
@@ -54,6 +63,9 @@ export class SkyboxShader extends Shader {
     moonRotationSpeed: 0.05,
   }
 
+  /**
+    Configuration object for cloud rendering effects.
+   */
   clouds = {
     useClouds:false,
     cloudSpeed: 0.1,
@@ -64,6 +76,9 @@ export class SkyboxShader extends Shader {
     wheatherCondition: 0.4,
   }
 
+  /**
+    Configuration object for star rendering effects.
+   */
   stars = {
     useStars:false,
     starIntensity: 3.0,
@@ -77,7 +92,7 @@ export class SkyboxShader extends Shader {
   /**
     Initializes the shader by setting the correct file paths for the vertex and fragment shaders before calling the parent initialize method.
    * @override
-   * @returns {Promise<void>}
+   * @returns {Promise<void>} A promise that resolves when initialization is complete.
    */
   public override initialize(): Promise<boolean> {
     this.fragUri = ShaderSources.frag.skybox;
@@ -89,7 +104,7 @@ export class SkyboxShader extends Shader {
     Loads the cubemap material's properties into the shader's uniforms.
    * This includes the base color and the cubemap texture.
    * @override
-   * @returns {void}
+   * @returns {Promise<void>} A promise that resolves when all data has been loaded into the shader.
    */
   public override async loadDataIntoShader(): Promise<void> {
     if (!this.material) return; // Material must be present
@@ -165,6 +180,9 @@ export class SkyboxShader extends Shader {
     }
   }
 
+  /**
+    Releases resources associated with the shader, specifically unbinding the main texture.
+   */
   override release(): void {
     this.material.mainTex?.unBind();
   }

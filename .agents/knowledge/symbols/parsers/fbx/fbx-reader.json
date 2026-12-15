@@ -2,7 +2,7 @@
   "source_path": "/parsers/fbx/fbx-reader.ts",
   "symbols": [
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#FbxNode",
+      "id": "/parsers/fbx/fbx-reader.ts#FbxNode",
       "label": "Type",
       "name": "FbxNode",
       "parent": "",
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#FbxProp",
+      "id": "/parsers/fbx/fbx-reader.ts#FbxProp",
       "label": "Type",
       "name": "FbxProp",
       "parent": "",
       "signature": "export type FbxProp = | number | boolean | string | Uint8Array | Int32Array | Float32Array | Float64Array | boolean[];",
-      "description": "A union type representing the various data types that properties within an FBX node can hold.",
+      "description": "Defines the possible data types for properties found within an FBX node, including primitives, typed arrays, and byte arrays.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#MAGIC",
+      "id": "/parsers/fbx/fbx-reader.ts#MAGIC",
       "label": "Constant",
       "name": "MAGIC",
       "parent": "",
       "signature": "const MAGIC = 'Kaydara FBX Binary  ';",
-      "description": "A constant string used as a signature to identify binary FBX files.",
+      "description": "The magic signature string used to identify a binary FBX file.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,28 +44,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#fbxVersion",
+      "id": "/parsers/fbx/fbx-reader.ts#fbxVersion",
       "label": "Function",
       "name": "fbxVersion",
       "parent": "",
       "signature": "export function fbxVersion(buffer: ArrayBuffer): number | null",
-      "description": "Checks if the provided buffer starts with the expected binary FBX magic string and extracts the FBX version number if it does.",
+      "description": "Determines the FBX version by checking the file's magic signature and reading the version number from the buffer header. Returns null if the buffer does not match the binary FBX signature.",
       "params": {
-        "buffer": "The ArrayBuffer to check for FBX signature and version"
+        "buffer": "The buffer containing the FBX file data."
       },
-      "returns": "The FBX version as a number, or null if the buffer does not match the magic signature.",
+      "returns": "The FBX version number (e.g., 7400) or null if the signature does not match.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#PendingArray",
+      "id": "/parsers/fbx/fbx-reader.ts#PendingArray",
       "label": "Interface",
       "name": "PendingArray",
       "parent": "",
       "signature": "interface PendingArray { props: FbxProp[]; index: number; type: string; length: number; bytes: Uint8Array; }",
-      "description": "An interface used to hold metadata for compressed arrays that have been read but not yet inflated.",
+      "description": "Represents an array property that was encountered while parsing but is compressed and requires subsequent decompression (inflation).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -74,16 +74,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#isFbx",
+      "id": "/parsers/fbx/fbx-reader.ts#isFbx",
       "label": "Function",
       "name": "isFbx",
       "parent": "",
       "signature": "export function isFbx(buffer: ArrayBuffer): boolean",
-      "description": "Determines if a given ArrayBuffer represents an FBX file by checking for either a binary signature or an ASCII FBX header.",
+      "description": "Checks if a given buffer is recognized as an FBX file by attempting to identify it as either binary or ASCII.",
       "params": {
-        "buffer": "The ArrayBuffer to check"
+        "buffer": "The buffer to check."
       },
-      "returns": "True if the buffer is identified as an FBX file, false otherwise.",
+      "returns": "True if the buffer is recognized as an FBX file, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -92,14 +92,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#isAsciiFbx",
+      "id": "/parsers/fbx/fbx-reader.ts#isAsciiFbx",
       "label": "Function",
       "name": "isAsciiFbx",
       "parent": "",
       "signature": "function isAsciiFbx(buffer: ArrayBuffer): boolean",
-      "description": "Checks if the buffer content suggests it is an ASCII FBX file by looking for specific header patterns in the initial bytes.",
+      "description": "Checks if the buffer contains an ASCII FBX file by inspecting the initial bytes for specific header patterns like '; FBX' or 'FBXHeaderExtension:'.",
       "params": {
-        "buffer": "The ArrayBuffer to inspect"
+        "buffer": "The buffer to inspect."
       },
       "returns": "True if the buffer appears to be an ASCII FBX file, false otherwise.",
       "raises": [],
@@ -108,33 +108,34 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#readFbx",
+      "id": "/parsers/fbx/fbx-reader.ts#readFbx",
       "label": "Function",
       "name": "readFbx",
       "parent": "",
       "signature": "export async function readFbx(buffer: ArrayBuffer): Promise<{ version: number; nodes: FbxNode[] }>",
-      "description": "Reads an FBX file, handling both binary and ASCII formats, and returns a standardized tree structure of FbxNode objects. If the buffer is ASCII, it calls readAsciiFbx; otherwise, it initializes a Reader and processes binary data, inflating compressed arrays asynchronously.",
+      "description": "Reads an FBX file, supporting both binary and ASCII formats, and returns the structured node tree. If binary, it instantiates a Reader, traverses nodes, and then inflates any pending compressed arrays using DecompressionStream. If ASCII, it decodes to string and calls readAsciiFbx.",
       "params": {
-        "buffer": "The ArrayBuffer containing the FBX file data"
+        "buffer": "The buffer containing the FBX file data."
       },
-      "returns": "A promise resolving to an object containing the file version and the array of parsed FbxNode objects.",
+      "returns": "A promise resolving to an object containing the FBX version and the parsed array of nodes.",
       "raises": [
-        "Error if the buffer is not identified as an FBX file.",
-        "Error if the FBX version is below 7000."
+        "Error if the file is not recognized as an FBX file.",
+        "Error if the FBX version is less than 7000."
       ],
-      "side_effects": "",
+      "side_effects": "May trigger network/browser APIs via DecompressionStream if the file is binary and contains compressed data.",
       "calls": [
-        "readAsciiFbx"
+        "Reader.readNodes",
+        "inflateInto"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#Reader",
+      "id": "/parsers/fbx/fbx-reader.ts#Reader",
       "label": "Class",
       "name": "Reader",
       "parent": "",
-      "signature": "class Reader { constructor(buffer: ArrayBuffer, private readonly wide: boolean) { ... } readNodes(start: number, end: number): FbxNode[] { ... } private readProps(start: number, count: number): FbxProp[] { ... } }",
-      "description": "A class responsible for parsing the structure and properties of a binary FBX file buffer. It manages reading node headers, recursively reading children, and parsing properties, queuing compressed data for later inflation.",
+      "signature": "class Reader { ... }",
+      "description": "Handles the parsing of binary FBX data structures. It maintains state regarding the raw buffer, the wide-type flag, and a list of pending compressed arrays.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -143,15 +144,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#Reader.constructor",
+      "id": "/parsers/fbx/fbx-reader.ts#Reader.constructor",
       "label": "Constructor",
       "name": "Reader.constructor",
       "parent": "Reader",
       "signature": "constructor(buffer: ArrayBuffer, private readonly wide: boolean)",
-      "description": "Initializes the Reader instance by setting up DataView and Uint8Array views over the provided buffer, and stores the wide-endian flag.",
+      "description": "Initializes the Reader with the raw buffer data and a flag indicating whether 64-bit (wide) data types should be used during parsing.",
       "params": {
-        "buffer": "The ArrayBuffer of the FBX file",
-        "wide": "A boolean indicating whether the FBX version requires 64-bit (wide) data reading."
+        "buffer": "The raw buffer data."
       },
       "returns": "",
       "raises": [],
@@ -160,110 +160,112 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#Reader.readNodes",
+      "id": "/parsers/fbx/fbx-reader.ts#Reader.readNodes",
       "label": "Method",
       "name": "Reader.readNodes",
       "parent": "Reader",
       "signature": "readNodes(start: number, end: number): FbxNode[]",
-      "description": "Iterates through the buffer segment defined by start and end offsets to extract a list of FbxNode objects. It reads node headers, determines child boundaries, and recursively calls itself for children, stopping when a null record is encountered.",
+      "description": "Recursively traverses the buffer segment defined by start and end offsets to construct the hierarchical node structure. It reads node headers, property counts, and child offsets, stopping when it encounters a zero-value end offset.",
       "params": {
-        "start": "The starting byte offset for reading nodes",
-        "end": "The ending byte offset for the current node structure"
+        "start": "The starting byte offset for reading nodes.",
+        "end": "The ending byte offset (exclusive) for reading nodes."
       },
-      "returns": "An array of FbxNode objects found within the specified segment.",
+      "returns": "An array of FbxNode objects found within the specified range.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "Reader.readNodes"
+        "Reader.readProps"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#Reader.readProps",
+      "id": "/parsers/fbx/fbx-reader.ts#Reader.readProps",
       "label": "Method",
       "name": "Reader.readProps",
       "parent": "Reader",
       "signature": "private readProps(start: number, count: number): FbxProp[]",
-      "description": "Parses a specified number of properties starting from a given byte offset. It reads the type code, determines the data size, and extracts the value, queuing compressed arrays for later processing.",
+      "description": "Reads the properties associated with a node based on a starting offset and a predefined count. It processes various FBX property types, queuing compressed arrays into the pending list if necessary.",
       "params": {
-        "start": "The starting byte offset for property data",
-        "count": "The number of properties to read"
+        "start": "The starting byte offset for properties.",
+        "count": "The number of properties to read."
       },
-      "returns": "An array of FbxProp objects representing the node's properties.",
+      "returns": "An array of parsed FbxProp objects.",
       "raises": [
         "Error if an unknown FBX property type is encountered."
       ],
-      "side_effects": "",
+      "side_effects": "Populates the Reader's 'pending' array when encountering compressed array types.",
       "calls": [
         "decodeArray"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#inflateInto",
+      "id": "/parsers/fbx/fbx-reader.ts#inflateInto",
       "label": "Function",
       "name": "inflateInto",
       "parent": "",
       "signature": "async function inflateInto(item: PendingArray): Promise<void>",
-      "description": "Decompresses a pending array item using a Deflate stream and replaces the placeholder in the corresponding FbxProp array with the decoded typed array.",
+      "description": "Decompresses a pending array item using a DecompressionStream configured for 'deflate'. It then calls decodeArray to convert the raw bytes into the final typed array and updates the corresponding property in the node structure.",
       "params": {
-        "item": "The PendingArray object containing compressed data and metadata"
+        "item": "The array item to inflate, containing compressed bytes."
       },
-      "returns": "A promise that resolves when the inflation is complete.",
+      "returns": "A promise that resolves when the inflation and decoding process is complete.",
       "raises": [],
-      "side_effects": "Mutates the item's props array by replacing a placeholder with decoded data.",
-      "calls": [],
+      "side_effects": "Reads and processes compressed byte data via browser/Node 18+ APIs.",
+      "calls": [
+        "decodeArray"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#decodeArray",
+      "id": "/parsers/fbx/fbx-reader.ts#decodeArray",
       "label": "Function",
       "name": "decodeArray",
       "parent": "",
       "signature": "function decodeArray(type: string, data: Uint8Array, length: number): FbxProp",
-      "description": "Copies raw byte data into an aligned typed array corresponding to the specified FBX property type. It handles conversion for float, double, int32, int64 (as float64), and boolean arrays.",
+      "description": "Copies raw byte data into an aligned typed array corresponding to the specified FBX type ('f', 'd', 'i', 'l', 'b'). It handles type casting, such as converting 64-bit integers to Float64Array elements.",
       "params": {
-        "type": "The FBX array type identifier ('f', 'd', 'i', 'l', 'b')",
-        "data": "The Uint8Array containing the raw byte data",
-        "length": "The number of elements in the array"
+        "type": "The type identifier ('f', 'd', 'l', 'i', 'b').",
+        "data": "The raw byte data.",
+        "length": "The expected number of elements."
       },
-      "returns": "The correctly typed array (FbxProp) containing the decoded values.",
+      "returns": "The decoded FbxProp (typed array or boolean array).",
       "raises": [
-        "Error if the provided type string is unknown."
+        "Error if the type is unknown."
       ],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#fbxChild",
+      "id": "/parsers/fbx/fbx-reader.ts#fbxChild",
       "label": "Function",
       "name": "fbxChild",
       "parent": "",
       "signature": "export function fbxChild(node: FbxNode | undefined, name: string): FbxNode | undefined",
-      "description": "Searches a given FbxNode's children array and returns the first child node whose name matches the provided string.",
+      "description": "Searches within a parent node's children array to find and return the first child node whose name exactly matches the provided name.",
       "params": {
-        "node": "The FbxNode from which to search, or undefined",
-        "name": "The name of the child node to find"
+        "node": "The parent node, which may be undefined.",
+        "name": "The name of the child node to find."
       },
-      "returns": "The matching FbxNode, or undefined if no child with that name exists.",
+      "returns": "The matching child node, or undefined if no child with that name exists.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#fbxValue",
+      "id": "/parsers/fbx/fbx-reader.ts#fbxValue",
       "label": "Function",
       "name": "fbxValue",
       "parent": "",
       "signature": "export function fbxValue<T extends FbxProp>(node: FbxNode | undefined, name: string): T | undefined",
-      "description": "Retrieves the first property value associated with a named child node. It first finds the child using fbxChild and then accesses the first element of that child's properties array.",
+      "description": "Retrieves the first property value from a specified child node. It first uses fbxChild to locate the node and then accesses the first element of its properties array.",
       "params": {
-        "node": "The parent FbxNode to search within, or undefined",
-        "name": "The name of the child node whose property is sought"
+        "node": "The parent node context, which may be undefined.",
+        "name": "The name of the child node whose property value is sought."
       },
-      "returns": "The first property value of the specified child, cast to type T, or undefined if the child or property does not exist.",
+      "returns": "The first property value of the child node, cast to type T, or undefined if the node or property does not exist.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -272,12 +274,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#INT_ARRAYS",
+      "id": "/parsers/fbx/fbx-reader.ts#INT_ARRAYS",
       "label": "Constant",
       "name": "INT_ARRAYS",
       "parent": "",
       "signature": "const INT_ARRAYS = /(Index|Indexes|Indices)$/;",
-      "description": "A regular expression used to identify node names that correspond to index arrays, which should be parsed as Int32Array.",
+      "description": "A regular expression used to identify node names that should be parsed as Int32Array, typically representing indices.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -286,33 +288,37 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#readAsciiFbx",
+      "id": "/parsers/fbx/fbx-reader.ts#readAsciiFbx",
       "label": "Function",
       "name": "readAsciiFbx",
       "parent": "",
       "signature": "export function readAsciiFbx(text: string): { version: number; nodes: FbxNode[] }",
-      "description": "Parses the text content of an ASCII FBX file into a standardized tree structure of FbxNode objects. It tokenizes the input, recursively parses nodes and properties, and extracts the FBX version from the 'FBXHeaderExtension' node.",
+      "description": "Parses an ASCII FBX file provided as a string into a structured node tree. It initializes an AsciiTokens stream, parses the nodes, and extracts the FBX version from the 'FBXHeaderExtension' node.",
       "params": {
-        "text": "The raw text content of the ASCII FBX file"
+        "text": "The full content of the ASCII FBX file as a string."
       },
-      "returns": "An object containing the file version and the array of parsed FbxNode objects.",
+      "returns": "An object containing the FBX version and the parsed array of nodes.",
       "raises": [
-        "Error if the extracted FBX version is below 7000."
+        "Error if the FBX version is not supported."
       ],
       "side_effects": "",
       "calls": [
+        "AsciiTokens.constructor",
+        "parseAsciiNodes",
         "fbxValue"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#AsciiTokens",
+      "id": "/parsers/fbx/fbx-reader.ts#AsciiTokens",
       "label": "Class",
       "name": "AsciiTokens",
       "parent": "",
-      "signature": "class AsciiTokens { constructor(private readonly s: string) { ... } peek(): AsciiToken | null { ... } next(): AsciiToken | null { ... } private read(): AsciiToken | null { ... } }",
-      "description": "A tokenizer class responsible for breaking down the raw ASCII FBX text into meaningful tokens (keys, strings, numbers, structural characters). It handles skipping comments and correctly parsing quoted strings.",
-      "params": {},
+      "signature": "class AsciiTokens { ... }",
+      "description": "A tokenizer responsible for breaking down the raw ASCII FBX text into discrete, meaningful tokens (keys, strings, numbers, etc.) by skipping whitespace and comments.",
+      "params": {
+        "s": "The source string to tokenize."
+      },
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -320,31 +326,59 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#AsciiToken",
-      "label": "Type",
-      "name": "AsciiToken",
-      "parent": "",
-      "signature": "type AsciiToken = { kind: 'key' | 'string' | 'number' | 'word' | 'count' | '{' | '}' | ','; value: string };",
-      "description": "A type definition representing a single token extracted from the ASCII FBX source text.",
+      "id": "/parsers/fbx/fbx-reader.ts#AsciiTokens.peek",
+      "label": "Method",
+      "name": "AsciiTokens.peek",
+      "parent": "AsciiTokens",
+      "signature": "peek(): AsciiToken | null",
+      "description": "Returns the next token without advancing the internal stream pointer, allowing for lookahead during parsing.",
       "params": {},
-      "returns": "",
+      "returns": "The next token, or null if the end of the stream is reached.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#parseAsciiNodes",
+      "id": "/parsers/fbx/fbx-reader.ts#AsciiTokens.next",
+      "label": "Method",
+      "name": "AsciiTokens.next",
+      "parent": "AsciiTokens",
+      "signature": "next(): AsciiToken | null",
+      "description": "Consumes the currently peeked token and returns it, advancing the internal stream state.",
+      "params": {},
+      "returns": "The consumed token, or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/fbx-reader.ts#AsciiTokens.read",
+      "label": "Method",
+      "name": "AsciiTokens.read",
+      "parent": "AsciiTokens",
+      "signature": "private read(): AsciiToken | null",
+      "description": "Reads the next token from the source string. It skips whitespace and comments (starting with ';'), and handles quoted strings, count markers ('*N'), and standard keys/values.",
+      "params": {},
+      "returns": "The newly read token, or null if the end of the stream is reached.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/fbx-reader.ts#parseAsciiNodes",
       "label": "Function",
       "name": "parseAsciiNodes",
       "parent": "",
       "signature": "function parseAsciiNodes(tokens: AsciiTokens, nested: boolean): FbxNode[]",
-      "description": "Initiates the parsing of a set of nodes from the token stream. It iterates through tokens, collecting all key-value pairs until a closing brace '}' is found (if nested is true).",
+      "description": "Iterates through the token stream, consuming tokens until the end of the stream or a closing brace '}' (if nested mode is active) is found. It collects all tokens identified as 'key' and passes them to parseAsciiNode.",
       "params": {
-        "tokens": "The AsciiTokens instance pointing to the input stream",
-        "nested": "A boolean indicating if this parsing call is nested within another node structure"
+        "tokens": "The token stream.",
+        "nested": "A boolean indicating if parsing should stop upon encountering a closing brace."
       },
-      "returns": "An array of FbxNode objects parsed from the current scope of tokens.",
+      "returns": "An array of parsed FbxNode objects.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -353,36 +387,36 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#parseAsciiNode",
+      "id": "/parsers/fbx/fbx-reader.ts#parseAsciiNode",
       "label": "Function",
       "name": "parseAsciiNode",
       "parent": "",
       "signature": "function parseAsciiNode(name: string, tokens: AsciiTokens): FbxNode",
-      "description": "Parses a single FBX node definition based on its name and the current token stream position. It reads properties until it encounters a child node start ('{') or the end of its definition, handling embedded base64 content for the 'Content' node.",
+      "description": "Parses a single FBX node definition by consuming tokens sequentially. It reads properties until it encounters a comma, a closing brace, or a nested opening brace. If a 'Content' node is found, it aggregates multiple base64 strings into a single byte array.",
       "params": {
-        "name": "The name of the node being parsed",
-        "tokens": "The AsciiTokens instance managing the input stream"
+        "name": "The name of the node.",
+        "tokens": "The token stream."
       },
-      "returns": "A fully constructed FbxNode object.",
+      "returns": "The fully constructed FbxNode object.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "parseAsciiNodes",
-        "parseAsciiArray"
+        "parseAsciiArray",
+        "decodeBase64"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#parseAsciiArray",
+      "id": "/parsers/fbx/fbx-reader.ts#parseAsciiArray",
       "label": "Function",
       "name": "parseAsciiArray",
       "parent": "",
       "signature": "function parseAsciiArray(name: string, count: number, tokens: AsciiTokens): FbxProp",
-      "description": "Parses a comma-separated list of numbers into a typed array. It checks the node name against INT_ARRAYS to decide whether to create an Int32Array or a Float64Array, reading values until the closing brace '}' is reached.",
+      "description": "Parses an array definition by determining the type based on the node name (using INT_ARRAYS regex). It either creates an Int32Array or a Float64Array and consumes subsequent number tokens until the array definition closes.",
       "params": {
-        "name": "The name of the array property",
-        "count": "The expected number of elements in the array",
-        "tokens": "The AsciiTokens instance to consume array values"
+        "name": "The name of the array (used to determine type).",
+        "count": "The expected number of elements.",
+        "tokens": "The token stream."
       },
       "returns": "The constructed typed array (FbxProp).",
       "raises": [],
@@ -391,16 +425,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/fbx/fbx-reader.ts#decodeBase64",
+      "id": "/parsers/fbx/fbx-reader.ts#decodeBase64",
       "label": "Function",
       "name": "decodeBase64",
       "parent": "",
       "signature": "function decodeBase64(base64: string): Uint8Array",
-      "description": "Decodes a base64 encoded string into its raw byte representation as a Uint8Array.",
+      "description": "Decodes a base64 encoded string into its raw binary representation as a Uint8Array.",
       "params": {
-        "base64": "The base64 encoded string"
+        "base64": "The base64 encoded string."
       },
-      "returns": "A Uint8Array containing the decoded binary data.",
+      "returns": "The decoded byte array (Uint8Array).",
       "raises": [],
       "side_effects": "",
       "calls": [],

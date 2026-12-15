@@ -3,46 +3,41 @@
 This file implements `SkyboxRenderer`, a specialized behaviour that renders a large cube using a cubemap texture to simulate a skybox environment.
 
 ## Look here to
-- How to change the default scale of the skybox cube (currently 1000, 1000, 1000).
-- Where to find the `SkyboxMaterial` instance for external access.
-- How to modify the rendering pipeline settings for the skybox (culling and depth function).
-- How to adjust the camera matrix calculation to affect the skybox projection.
+- How to change the default scale of the skybox geometry when initializing the renderer.
+- Where to modify the WebGL settings (culling, depth function) specifically for skybox rendering.
+- How to adjust the camera matrices used for the skybox projection to keep it centered.
+- What resource is used to provide the default white cubemap texture.
 
 ## Not here
-- The definition of the `CubePrimitive` geometry: found in `../../primitives`.
-- The logic for fetching the white cubemap texture: handled by `Resources.for(this._gl).getWhiteCubemap()` in `core/resources/resources.md`.
-- The implementation of the base `MeshRendererBehaviour` methods: see `MeshRendererBehaviour`.
+- The definition of the `CubePrimitive` geometry used by the skybox.
+- The implementation details of `MeshRendererBehaviour` or its base methods.
+- The specific shader logic within `SkyboxShader` or `SkyboxMaterial`.
 
 ## How it works
 ### Initialization Flow
-1. The `SkyboxRenderer` is instantiated, calling `createDefaultSkybox()`.
-2. `createDefaultSkybox()` sets `this.mesh.meshData` to a new `CubePrimitive`, initializes `SkyboxMaterial`, and sets up `SkyboxShader`.
-3. It sets `this.renderLayer` to `RenderLayer.SKYBOX`.
-4. It asynchronously fetches the white cubemap texture using `Resources.for(this._gl).getWhiteCubemap()` and assigns it to `material.mainTex`.
-5. `initialize()` is called, which sets the skybox transform's local position to (0, 0, 0) and local scale to (1000, 1000, 1000) if `this.transform` exists.
+1. `SkyboxRenderer.instanciate(gl)` is called to create the instance.
+2. The constructor calls `createDefaultSkybox()`, which sets the mesh to a `CubePrimitive`, creates a `SkyboxMaterial`, initializes `SkyboxShader`, sets `renderLayer` to `RenderLayer.SKYBOX`, and loads the white cubemap via `Resources.for(this._gl).getWhiteCubemap()`.
+3. `initialize()` is called, which sets the skybox transform's local position to (0, 0, 0) and local scale to (1000, 1000, 1000) if `this.transform` exists.
+4. `draw()` is called, which first calls `setGlSettings()` (culling front faces, setting depth to LEQUAL), then `setCameraMatrices()` (calculating MVP matrix without translation component from camera view), calls `setShaderVariables()`, and finally calls `super.draw()` before releasing the shader.
 
-### Drawing Flow
-1. `draw()` is called.
-2. `setGlSettings()` is called to set `gl.cullFace(gl.FRONT)` and `gl.depthFunc(gl.LEQUAL)`.
-3. `setCameraMatrices()` is called to calculate the MVP matrix, specifically removing translation from the camera's view matrix.
-4. `setShaderVariables()` is called, which in turn calls `setGlSettings()` and `setCameraMatrices()`.
-5. `super.draw()` executes the rendering.
-6. `this.shader?.release()` is called to clean up the shader resources.
+### Shader Variable Setup Flow
+1. `setShaderVariables()` is called, which first calls `super.setShaderVariables()`.
+2. It then calls `setGlSettings()` and `setCameraMatrices()` to ensure the rendering state and matrices are correct before drawing.
 
 ## Changing it
 ### Adjusting Skybox Scale
-1. Modify the hardcoded scale values within the `initialize()` method: `this.transform.setLocalScale(X, Y, Z)`.
-2. Ensure any dependent systems relying on the skybox size are updated, though this file does not show external dependency registration.
+1. Modify the hardcoded values in `SkyboxRenderer.initialize()`: `this.transform.setLocalScale(1000, 1000, 1000);`.
+2. If the scale needs to be dynamic, this logic must be moved into a method that accepts scale parameters, potentially requiring changes to the calling code that invokes `initialize()`.
 
-### Changing Rendering Depth Behavior
-1. Modify the `protected override setGlSettings()` method.
-2. Change `this._gl.cullFace(this._gl.FRONT)` or `this._gl.depthFunc(this._gl.LEQUAL)` to alter how the skybox interacts with depth testing.
+### Changing Default Cubemap Resource
+1. Modify the call within `createDefaultSkybox()`: `material.mainTex = await Resources.for(this._gl).getWhiteCubemap();`.
+2. If a different resource is needed, the `Resources` module in `core/resources/resources.ts` must be updated to provide the alternative texture.
 
 ## Contracts & pitfalls
-- The skybox rendering relies on the existence and correct setup of `Camera.mainCamera` within `setCameraMatrices()`.
-- The MVP matrix calculation in `setCameraMatrices()` explicitly zeroes out the translation components (indices 12, 13, 14) of the camera's view matrix to ensure the skybox remains centered relative to the camera's position.
-- The `draw()` method calls `this.shader?.release()` after drawing, implying the shader resource must be managed/released after each draw cycle.
-- The `material` getter relies on `this.shader` being initialized and having a `material` property accessible as `this.shader?.material as SkyboxMaterial`.
+- The skybox rendering relies on the `Camera.mainCamera` being available and having valid `viewMatrix` and `projectionMatrix` when `setCameraMatrices()` is called.
+- The `draw()` method explicitly calls `this.shader?.release()` after drawing, implying the shader program must be managed and released correctly to prevent resource leaks.
+- The skybox rendering assumes the scene structure allows `this.parent.transform.modelMatrix` to be correctly calculated for MVP matrix construction.
+- The `setGlSettings()` method strictly enforces `cullFace(FRONT)` and `depthFunc(LEQUAL)` for skybox rendering; altering these will change the visual effect.
 
 ## Configuration
 No configuration.

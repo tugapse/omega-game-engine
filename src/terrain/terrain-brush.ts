@@ -5,8 +5,14 @@
 import { MAX_TERRAIN_LAYERS, PLANT_CHANNELS, PLANTS_NEUTRAL, TerrainChunkData, TerrainGrid } from './terrain-data';
 import { Noise2D } from './terrain-noise';
 
+/**
+ * Defines the types of sculpting tools available for terrain modification.
+ */
 export type SculptTool = 'raise' | 'lower' | 'smooth' | 'flatten' | 'noise';
 
+/**
+ * Configuration settings for the terrain brush.
+ */
 export interface BrushSettings {
   /** Radius (m). */
   radius: number;
@@ -16,9 +22,18 @@ export interface BrushSettings {
   hardness: number;
 }
 
+/**
+ * Default settings for the terrain brush.
+ */
 export const DEFAULT_BRUSH: BrushSettings = { radius: 12, strength: 0.6, hardness: 0.3 };
 
-/** The brush's weight (0 to 1) at `t` = distance / radius. */
+/**
+ * Calculates the brush's weight (0 to 1) at a normalized distance `t` relative to the brush radius,
+ * considering the specified hardness.
+ * @param t The normalized distance (distance / radius).
+ * @param hardness The hardness factor (0 to 1).
+ * @returns The falloff weight.
+ */
 export function brushFalloff(t: number, hardness: number): number {
   if (t >= 1) return 0;
   const edge = Math.min(Math.max(hardness, 0), 0.99);
@@ -27,14 +42,24 @@ export function brushFalloff(t: number, hardness: number): number {
   return 0.5 + 0.5 * Math.cos(k * Math.PI);
 }
 
-/** A rectangle of global vertices (inclusive), the area a stroke changed. */
+/**
+ * Represents a rectangular area of global vertices (inclusive) that was affected by a stroke.
+ */
 export interface VertexRect { i0: number; j0: number; i1: number; j1: number }
 
 const noise = new Noise2D(1234);
 
 /**
  * One step of a sculpting tool at terrain-space (x, z) over `dt` seconds.
- * `target` is the height `flatten` pulls to. Returns the vertices changed.
+ * `target` is the height `flatten` pulls to. Returns the vertices changed, or null if none changed.
+ * @param grid The terrain grid to modify.
+ * @param tool The sculpting tool to use ('raise', 'lower', 'smooth', 'flatten', 'noise').
+ * @param x The global X coordinate of the brush center.
+ * @param z The global Z coordinate of the brush center.
+ * @param brush The brush settings.
+ * @param dt The time step duration.
+ * @param target The target height for flattening (defaults to 0).
+ * @returns A VertexRect describing the changed area, or null.
  */
 export function sculpt(grid: TerrainGrid, tool: SculptTool, x: number, z: number, brush: BrushSettings, dt: number, target = 0): VertexRect | null {
   const n = grid.settings.resolution;
@@ -87,6 +112,8 @@ export function sculpt(grid: TerrainGrid, tool: SculptTool, x: number, z: number
 /**
  * Marks every chunk within a vertex of a changed area as changed, so the
  * normals along its borders (which read the neighbours) are made again.
+ * @param grid The terrain grid.
+ * @param rect The rectangle of changed vertices.
  */
 export function touchAround(grid: TerrainGrid, rect: VertexRect): void {
   const n = grid.settings.resolution;
@@ -102,6 +129,14 @@ export function touchAround(grid: TerrainGrid, rect: VertexRect): void {
  * weight grows towards 1 and the others shrink, so the painting covers the
  * rules more. `erase` fades all painting instead, back to the rules.
  * Returns the chunks changed.
+ * @param grid The terrain grid.
+ * @param layer The layer index to paint.
+ * @param x The global X coordinate of the brush center.
+ * @param z The global Z coordinate of the brush center.
+ * @param brush The brush settings.
+ * @param dt The time step duration.
+ * @param erase If true, fades all painting instead of painting the layer.
+ * @returns An array of chunks that were modified.
  */
 export function paint(grid: TerrainGrid, layer: number, x: number, z: number, brush: BrushSettings, dt: number, erase = false): TerrainChunkData[] {
   const { size, splatResolution: S } = grid.settings;
@@ -142,6 +177,8 @@ export function paint(grid: TerrainGrid, layer: number, x: number, z: number, br
  * Writes weights into every splat texel of every chunk from `weightsAt`
  * (terrain-space x, z → 8 weights summing to 1): "apply the rules" bakes the
  * automatic layers this way, so they can be touched up by hand.
+ * @param grid The terrain grid.
+ * @param weightsAt A function that takes terrain-space coordinates (x, z) and returns the 8 weights as a Float32Array.
  */
 export function fillSplat(grid: TerrainGrid, weightsAt: (x: number, z: number, out: Float32Array) => Float32Array): void {
   const { size, splatResolution: S } = grid.settings;
@@ -168,13 +205,23 @@ export function fillSplat(grid: TerrainGrid, weightsAt: (x: number, z: number, o
   }
 }
 
-/** What the plant brush does: more plants, fewer, or back to what the layers say. */
+/**
+ * Defines how plant painting should interact with existing plant data.
+ */
 export type PlantPaintMode = 'draw' | 'erase' | 'restore';
 
 /**
  * One step of painting plants (channel 0 trees, 1 grass) at terrain-space
  * (x, z): `draw` moves the mask towards plants everywhere, `erase` towards
  * none and `restore` back to the layers. Returns the chunks changed.
+ * @param grid The terrain grid.
+ * @param channel The plant channel index (e.g., 0 for trees, 1 for grass).
+ * @param x The global X coordinate of the brush center.
+ * @param z The global Z coordinate of the brush center.
+ * @param brush The brush settings.
+ * @param dt The time step duration.
+ * @param mode The painting mode ('draw', 'erase', or 'restore').
+ * @returns An array of chunks that were modified.
  */
 export function paintPlants(grid: TerrainGrid, channel: number, x: number, z: number, brush: BrushSettings, dt: number, mode: PlantPaintMode): TerrainChunkData[] {
   const { size, splatResolution: S } = grid.settings;
@@ -214,7 +261,10 @@ export function paintPlants(grid: TerrainGrid, channel: number, x: number, z: nu
   return changed;
 }
 
-/** Clears all painting (back to the rules). */
+/**
+ * Clears all painting (back to the rules) across all chunks in the grid.
+ * @param grid The terrain grid.
+ */
 export function clearSplat(grid: TerrainGrid): void {
   for (const c of grid.all()) { c.splat[0].fill(0); c.splat[1].fill(0); c.splatVersion++; }
 }
@@ -222,6 +272,12 @@ export function clearSplat(grid: TerrainGrid): void {
 /**
  * Makes every cell whose centre is within `radius` of terrain-space (x, z) a
  * hole (or ground again with `hole` false). Returns the chunks changed.
+ * @param grid The terrain grid.
+ * @param x The global X coordinate of the center of the cut.
+ * @param z The global Z coordinate of the center of the cut.
+ * @param radius The radius of the cut.
+ * @param hole If true, creates a hole; if false, fills it back to ground.
+ * @returns An array of chunks that were modified.
  */
 export function cutHoles(grid: TerrainGrid, x: number, z: number, radius: number, hole = true): TerrainChunkData[] {
   const changed: TerrainChunkData[] = [];
@@ -241,31 +297,38 @@ export function cutHoles(grid: TerrainGrid, x: number, z: number, radius: number
   return changed;
 }
 
-interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array]; holes?: { mask: Uint8Array | null }; plants?: { mask: Uint8Array | null } }
-
-/** What a stroke changes: the heights, the painting, the holes or the painted plants. */
+/**
+ * Defines what a stroke modifies: heights, splat layers, holes, or painted plants.
+ */
 export type StrokeKind = 'heights' | 'splat' | 'holes' | 'plants';
 
 /**
- * Something outside the chunks a stroke can change and undo (such as the
- * terrain's caves): `get` returns a copy of it as it is, `set` puts a copy
- * back.
+ * A structure holding data that can be saved and restored for history tracking.
+ * @template T The type of the value being tracked.
  */
 export interface HistoryValue<T = unknown> {
+  /** Gets the current value. */
   get(): T;
+  /** Sets the value to a saved copy. */
   set(value: T): void;
 }
 
+/**
+ * Represents a single step in the terrain history, containing copies of affected chunks and values.
+ */
 interface Step {
   chunks: Map<TerrainChunkData, ChunkCopy>;
   values: Map<HistoryValue, unknown>;
 }
 
 /**
- * Undo and redo of whole strokes. `begin` before a stroke, `save(chunk)`
- * before each chunk's first change in it (cheap to call every step), and
- * `saveValue` before changing anything else it should undo; `end` after.
- * Keeps the last `limit` strokes.
+ * A structure used internally to copy the state of a TerrainChunkData for history saving.
+ */
+interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array]; holes?: { mask: Uint8Array | null }; plants?: { mask: Uint8Array | null } }
+
+/**
+ * Manages the undo and redo functionality for terrain modifications.
+ * It tracks changes to heights, splat layers, holes, and plants across chunks.
  */
 export class TerrainHistory {
   private undoStack: Step[] = [];
@@ -273,31 +336,63 @@ export class TerrainHistory {
   private open: Step | null = null;
   private kind: StrokeKind = 'heights';
 
+  /**
+   * Creates an instance of TerrainHistory.
+   * @param limit The maximum number of strokes to keep in the undo stack.
+   */
   constructor(public limit = 24) {}
 
-  /** A stroke is under way (begun, not yet ended). */
+  /**
+   * Checks if a stroke is currently in progress.
+   * @returns True if a stroke is open, false otherwise.
+   */
   get isOpen(): boolean { return this.open !== null; }
+  /**
+   * Checks if the undo operation is possible.
+   * @returns True if there are entries in the undo stack.
+   */
   get canUndo(): boolean { return this.undoStack.length > 0; }
+  /**
+   * Checks if the redo operation is possible.
+   * @returns True if there are entries in the redo stack.
+   */
   get canRedo(): boolean { return this.redoStack.length > 0; }
 
+  /**
+   * Begins tracking a new stroke, setting the kind of change being tracked.
+   * @param kind The type of stroke being performed ('heights', 'splat', 'holes', or 'plants').
+   */
   begin(kind: StrokeKind): void {
     this.open = { chunks: new Map(), values: new Map() };
     this.kind = kind;
   }
 
-  /** Keeps a copy of a chunk as it is, the first time the stroke touches it. */
+  /**
+   * Saves a copy of a chunk's state the first time the stroke touches it.
+   * @param chunk The chunk to save the state of.
+   */
   save(chunk: TerrainChunkData): void {
     if (!this.open || this.open.chunks.has(chunk)) return;
     this.open.chunks.set(chunk, copyOf(chunk, this.kind));
   }
 
-  /** Keeps a copy of a value as it is, the first time the stroke changes it. */
+  /**
+   * Saves a copy of a specific value the first time the stroke modifies it.
+   * @param value The history value object whose state should be saved.
+   */
   saveValue(value: HistoryValue): void {
     if (!this.open || this.open.values.has(value)) return;
     this.open.values.set(value, value.get());
   }
 
-  /** Saves every chunk overlapping a terrain-space circle (call before the step). */
+  /**
+   * Saves the state of all chunks overlapping a terrain-space circle around (x, z).
+   * This should be called before a modification step.
+   * @param grid The terrain grid.
+   * @param x The center X coordinate.
+   * @param z The center Z coordinate.
+   * @param radius The radius of the area to save.
+   */
   saveAround(grid: TerrainGrid, x: number, z: number, radius: number): void {
     if (!this.open) return;
     const size = grid.settings.size;
@@ -308,6 +403,10 @@ export class TerrainHistory {
     }
   }
 
+  /**
+   * Finalizes the current stroke, pushing the recorded state onto the undo stack.
+   * If the stroke was empty, nothing is pushed.
+   */
   end(): void {
     if (this.open && (this.open.chunks.size || this.open.values.size)) {
       this.undoStack.push(this.open);
@@ -317,12 +416,31 @@ export class TerrainHistory {
     this.open = null;
   }
 
-  /** Undoes the last stroke; with the grid, the neighbours' border normals follow. */
+  /**
+   * Undoes the last stroke.
+   * @param grid Optional terrain grid to apply boundary updates to.
+   * @returns True if an undo operation was successful, false otherwise.
+   */
   undo(grid?: TerrainGrid): boolean { return this.swap(this.undoStack, this.redoStack, grid); }
+  /**
+   * Redoes the last undone stroke.
+   * @param grid Optional terrain grid to apply boundary updates to.
+   * @returns True if a redo operation was successful, false otherwise.
+   */
   redo(grid?: TerrainGrid): boolean { return this.swap(this.redoStack, this.undoStack, grid); }
 
+  /**
+   * Clears both the undo and redo stacks, resetting the history.
+   */
   clear(): void { this.undoStack = []; this.redoStack = []; this.open = null; }
 
+  /**
+   * Helper function to swap states between the undo and redo stacks.
+   * @param from The stack to pop from (e.g., undoStack).
+   * @param to The stack to push onto (e.g., redoStack).
+   * @param grid Optional terrain grid for applying boundary updates during swap.
+   * @returns True if a state was successfully swapped and applied, false otherwise.
+   */
   private swap(from: Step[], to: Step[], grid?: TerrainGrid): boolean {
     const step = from.pop();
     if (!step) return false;
@@ -353,6 +471,12 @@ export class TerrainHistory {
   }
 }
 
+/**
+ * Creates a copy of a TerrainChunkData based on the kind of stroke being tracked.
+ * @param c The chunk to copy.
+ * @param kind The type of stroke ('heights', 'splat', 'holes', or 'plants').
+ * @returns A ChunkCopy object containing the necessary state slices.
+ */
 function copyOf(c: TerrainChunkData, kind: StrokeKind): ChunkCopy {
   if (kind === 'holes') return { holes: { mask: c.holes?.slice() ?? null } };
   if (kind === 'plants') return { plants: { mask: c.plants?.slice() ?? null } };

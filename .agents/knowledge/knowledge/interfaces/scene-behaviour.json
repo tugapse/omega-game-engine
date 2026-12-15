@@ -6,12 +6,12 @@
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the SceneEntityBehaviour interface, establishing a contract for entity behaviors that must participate in the full scene lifecycle. It extends EntityBehaviour and mandates the implementation of four specific lifecycle hooks: beforeUpdate, afterUpdate, beforeDraw, and afterDraw. These methods allow entities to hook into the scene's update and rendering phases, with beforeUpdate specifically requiring an elapsed time parameter."
+    "semantic_summary": "This component defines the SceneEntityBehaviour interface, which establishes a strict contract for behaviors attached to scene entities. It mandates the implementation of specific lifecycle hooks, including beforeUpdate, afterUpdate, beforeDraw, and afterDraw. By extending EntityBehaviour, it enforces a comprehensive set of lifecycle methods necessary for managing entity state across rendering and update cycles."
   },
   "graph_edges": [
     {
       "source": "/interfaces/scene-behaviour.ts",
-      "target": "/behaviours/entity-behaviour.json",
+      "target": "/behaviours/entity-behaviour.ts",
       "relation": "imports"
     }
   ],

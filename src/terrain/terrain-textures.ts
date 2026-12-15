@@ -4,11 +4,21 @@
 // blend) and a normal map (alpha = roughness). Pure TypeScript, tested in Node.
 import { Noise2D } from './terrain-noise';
 
+/** The kinds of ground a texture can be generated for. */
 export type GroundKind = 'grass' | 'dirt' | 'rock' | 'snow' | 'sand' | 'gravel';
 
+/**
+ * @type {GroundKind[]}
+ * @description List of all available ground texture kinds.
+ */
 export const GROUND_KINDS: GroundKind[] = ['grass', 'dirt', 'rock', 'snow', 'sand', 'gravel'];
 
+/**
+ * @interface GroundTexture
+ * @description Defines the structure for a generated ground texture asset.
+ */
 export interface GroundTexture {
+  /** The size of the texture in texels (must be a power of two, 64 or more). */
   size: number;
   /** RGBA: colour, alpha the height (0 to 255). */
   albedo: Uint8Array;
@@ -16,19 +26,56 @@ export interface GroundTexture {
   normal: Uint8Array;
 }
 
+/** An RGB colour, each channel 0 to 1. */
 type Rgb = [number, number, number];
 
+/**
+ * Linearly interpolates between two RGB colors.
+ * @param {Rgb} a The starting color.
+ * @param {Rgb} b The ending color.
+ * @param {number} t The interpolation factor (0 to 1).
+ * @returns {Rgb} The resulting mixed color.
+ */
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/**
+ * Clamps a numeric value between 0 and 1.
+ * @param {number} v The value to clamp.
+ * @returns {number} The clamped value.
+ */
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-/** A recipe: height (0 to 1) and colour at texel (u, v) in 0..1, plus roughness and bumpiness. */
+/**
+ * @interface Recipe
+ * @description Defines the procedural generation parameters for a specific ground kind.
+ */
 interface Recipe {
+  /**
+   * Calculates the height value at a given UV coordinate.
+   * @param {(x: number, z: number, cells: number) => number} f Noise function wrapper.
+   * @param {number} u The normalized U coordinate (0 to 1).
+   * @param {number} v The normalized V coordinate (0 to 1).
+   * @returns {number} The height value (0 to 1).
+   */
   height(f: (x: number, z: number, cells: number) => number, u: number, v: number): number;
+  /**
+   * Calculates the base color at a given UV coordinate based on height and noise.
+   * @param {number} h The height value (0 to 1).
+   * @param {(x: number, z: number, cells: number) => number} f Noise function wrapper.
+   * @param {number} u The normalized U coordinate (0 to 1).
+   * @param {number} v The normalized V coordinate (0 to 1).
+   * @returns {Rgb} The calculated color.
+   */
   color(h: number, f: (x: number, z: number, cells: number) => number, u: number, v: number): Rgb;
+  /** The roughness factor for the normal map. */
   roughness: number;
+  /** The bumpiness factor influencing normal map calculation. */
   bump: number;
 }
 
+/**
+ * @type {Record<GroundKind, Recipe>}
+ * @description A map containing the procedural generation recipes for each ground kind.
+ */
 const RECIPES: Record<GroundKind, Recipe> = {
   grass: {
     height: (f, u, v) => clamp01(0.5 + f(u, v, 64) * 0.5 + f(u, v, 16) * 0.25),
@@ -79,7 +126,13 @@ const RECIPES: Record<GroundKind, Recipe> = {
   },
 };
 
-/** Makes a ground texture of `size` texels a side (a power of two, 64 or more). */
+/**
+ * Generates a complete ground texture asset for a specified terrain kind.
+ * @param {GroundKind} kind The type of ground texture to generate (e.g., 'grass', 'rock').
+ * @param {number} [size=256] The resolution of the texture in texels. Must be a power of two >= 64.
+ * @param {number} [seed=1] The seed used for the underlying noise generation.
+ * @returns {GroundTexture} The generated texture object containing albedo and normal maps.
+ */
 export function groundTexture(kind: GroundKind, size = 256, seed = 1): GroundTexture {
   const recipe = RECIPES[kind];
   const noise = new Noise2D(seed * 101 + GROUND_KINDS.indexOf(kind) * 7);

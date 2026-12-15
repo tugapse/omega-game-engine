@@ -2,13 +2,14 @@ import { vec2, vec3 } from "gl-matrix";
 import { MeshData } from "../core/mesh";
 
 /**
-  Represents a simple, procedurally generated 2D triangle primitive.
+ * Represents a simple, procedurally generated 2D triangle primitive.
  * This triangle lies on the XY-plane and is centered at the origin.
  * @augments {MeshData}
  */
 export class TrianglePrimitive extends MeshData {
   /**
-    Creates a new instance of TrianglePrimitive.
+    * Creates a new instance of TrianglePrimitive.
+    * Initializes the vertex, normal, UV, and index data for a standard triangle.
    */
   constructor() {
     const vertices: vec3[] = [

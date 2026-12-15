@@ -6,7 +6,7 @@ import { Texture } from "../textures/texture";
 import { ColorMaterial } from "./color-material";
 
 /**
-  Represents a simple, unlit material that uses a color and a main texture.
+ * Represents a simple, unlit material that uses a color and a main texture.
  * @augments {ColorMaterial}
  */
 export class UnlitMaterial extends ColorMaterial {
@@ -14,23 +14,23 @@ export class UnlitMaterial extends ColorMaterial {
   protected override _className = "UnlitMaterial";
 
   /**
-    The UV scaling factor for the main texture.
+   * The UV scaling factor for the main texture.
    * @type {vec2}
    */
   public uvScale: Vector2 = new Vector2(1, 1);
   /**
-    The UV offset for the main texture.
+   * The UV offset for the main texture.
    * @type {vec2}
    */
   public uvOffset: Vector2 = new Vector2(0,0);
   /**
-    The main texture object.
+   * The main texture object.
    * @type {Texture}
    */
   public mainTex!: Texture;
 
   /**
-    Serializes the material's state to a JSON object.
+   * Serializes the material's state to a JSON object.
    * @override
    * @returns {JsonSerializedData} - The JSON object representation.
    */
@@ -44,10 +44,10 @@ export class UnlitMaterial extends ColorMaterial {
   }
 
   /**
-    Deserializes the material's state from a JSON object.
+   * Deserializes the material's state from a JSON object.
    * @override
    * @param {JsonSerializedData} jsonObject - The JSON object to deserialize from.
-   * @returns {void}
+   * @returns {Promise<void>}
    */
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
     super.fromJson(jsonObject);
@@ -59,8 +59,7 @@ export class UnlitMaterial extends ColorMaterial {
   }
 
   /**
-    Creates a new instance of UnlitMaterial.
-
+   * Creates a new instance of UnlitMaterial.
    * @override
    * @returns {UnlitMaterial} - A new UnlitMaterial instance.
    */
@@ -68,6 +67,9 @@ export class UnlitMaterial extends ColorMaterial {
     return new UnlitMaterial();
   }
 
+  /**
+   * Destroys the material and releases associated resources, specifically the main texture.
+   */
   public destroy(): void {
     if (this.mainTex) {
       this.mainTex.destroy();

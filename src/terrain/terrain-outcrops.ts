@@ -28,7 +28,15 @@ import { SceneEntity } from '../entities/entity';
 import { TerrainBehaviour } from './terrain-behaviour';
 import { TerrainShader } from './terrain-shader';
 import { rockMesh } from './terrain-rock-mesh';
+import {
+  BUILTIN_PROP, entryFit, makePropDraw, pickEntry, PropDraw, PropLibrary, readPropEntries, TerrainPropEntry, writePropEntries,
+} from './terrain-prop-entries';
+import { PropSet } from '../props/prop-set';
 
+/**
+ * @interface OutcropOptions
+ * @description Configuration options for generating terrain rock outcrops.
+ */
 export interface OutcropOptions {
   seed: number;
   /** 0 none to 1 an outcrop wherever the ground suits one. */
@@ -53,6 +61,10 @@ export interface OutcropOptions {
   fill: boolean;
 }
 
+/**
+ * @constant DEFAULT_OUTCROPS
+ * @description Default configuration settings for terrain outcrop generation.
+ */
 export const DEFAULT_OUTCROPS: OutcropOptions = {
   seed: 1, density: 0.35, cell: 40, size: [8, 30], slope: [18, 55], heights: [-1000, 1000], layers: [], clusters: 0.5, sink: 0.4, water: null, fill: false,
 };
@@ -61,32 +73,74 @@ export const DEFAULT_OUTCROPS: OutcropOptions = {
 export const ROCKS_CHANNEL = plantChannelIndex('rocks');
 
 /**
- * One rock of an outcrop: which mesh, where its foot is (terrain space), its
- * turn about y, and its width (across x and z) and height. The meshes are
- * already longer along x (`outcropMeshes`).
+ * @interface OutcropRock
+ * @description Defines a single rock instance within an outcrop.
  */
-export interface OutcropRock { variant: number; x: number; y: number; z: number; turn: number; width: number; height: number }
+export interface OutcropRock {
+  variant: number;
+  x: number;
+  y: number;
+  z: number;
+  turn: number;
+  width: number;
+  height: number;
+}
 
-/** What outcrops read from the terrain: the ground and what it is made of. */
+/**
+ * @interface OutcropGround
+ * @description Provides terrain data necessary for determining where outcrops can be placed.
+ */
 export interface OutcropGround {
   grid: TerrainGrid;
+  /**
+   * @param x X coordinate in terrain space.
+   * @param z Z coordinate in terrain space.
+   * @param out Output array to store cover data (e.g., biome/plant weights).
+   * @returns The output array.
+   */
   cover(x: number, z: number, out: Float32Array): Float32Array;
 }
 
+/**
+ * Smoothstep interpolation function.
+ * @param a Start value.
+ * @param b End value.
+ * @param x Input value.
+ * @returns The interpolated value between 0 and 1.
+ */
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
 };
-const band = (v: number, lo: number, hi: number, fade: number) => smoothstep(lo - fade, lo + fade, v) * (1 - smoothstep(hi - fade, hi + fade, v));
-
-/** A square of the terrain (terrain space): its corner and side. */
-export interface OutcropArea { x: number; z: number; size: number }
 
 /**
- * The rocks of the outcrops standing in an area (a tile, or a chunk), in
- * terrain space. Candidates on a jittered grid over the whole terrain (so they
- * do not depend on the tile or chunk borders), each kept as much as the
- * ground suits it. The same area and numbers always give the same rocks.
+ * Creates a band function using smoothstep for localized fading.
+ * @param v The value to check.
+ * @param lo Lower bound of the band.
+ * @param hi Upper bound of the band.
+ * @param fade The fade width around the bounds.
+ * @returns A value between 0 and 1 representing the band presence.
+ */
+const band = (v: number, lo: number, hi: number, fade: number) => smoothstep(lo - fade, lo + fade, v) * (1 - smoothstep(hi - fade, hi + fade, v));
+
+/**
+ * @interface OutcropArea
+ * @description Defines a rectangular area in terrain space for outcrop generation.
+ */
+export interface OutcropArea {
+  x: number;
+  z: number;
+  size: number;
+}
+
+/**
+ * @function outcropRocks
+ * @description Calculates the list of rock instances for a given area based on terrain suitability.
+ * @param ground Terrain data providing grid access and cover information.
+ * @param area The area (tile or chunk) to generate rocks within.
+ * @param variants The number of rock mesh variants available.
+ * @param options Configuration options overriding defaults.
+ * @returns An array of OutcropRock instances.
  */
 export function outcropRocks(ground: OutcropGround, area: OutcropArea | TerrainChunkData, variants: number, options: Partial<OutcropOptions> = {}): OutcropRock[] {
   const a: OutcropArea = 'originX' in area ? { x: area.originX, z: area.originZ, size: area.size } : area;
@@ -154,10 +208,11 @@ export function outcropRocks(ground: OutcropGround, area: OutcropArea | TerrainC
 }
 
 /**
- * The rock meshes outcrops are made of: faceted, each longer along x than
- * across (1.2 to 1.8 times), so a rock lies along the hillside with only a
- * width and a height per instance. `uvX` is written into every corner's u
- * (the cave shader reads it as depth: 3 is deep, its wall and floor layers only).
+ * @function outcropMeshes
+ * @description Generates MeshData arrays for all rock mesh variants.
+ * @param count The total number of rock variants to generate meshes for.
+ * @param uvX The UV coordinate to write into the corner of each mesh (used for cave shader depth).
+ * @returns An array of MeshData objects.
  */
 export function outcropMeshes(count: number, uvX = 3): MeshData[] {
   return Array.from({ length: Math.max(1, count) }, (_, k) => {
@@ -171,7 +226,13 @@ export function outcropMeshes(count: number, uvX = 3): MeshData[] {
   });
 }
 
-/** Rocks as instance lists, one per mesh (`packInstance`'s 8 floats each). */
+/**
+ * @function outcropInstances
+ * @description Packs individual rock instances into Float32Array buffers, grouped by mesh variant.
+ * @param rocks An array of OutcropRock instances.
+ * @param variants The total number of rock mesh variants.
+ * @returns An array of Float32Array buffers, one for each variant.
+ */
 export function outcropInstances(rocks: OutcropRock[], variants: number): Float32Array[] {
   const counts = new Array(variants).fill(0);
   for (const r of rocks) counts[r.variant]++;
@@ -181,15 +242,73 @@ export function outcropInstances(rocks: OutcropRock[], variants: number): Float3
   return out;
 }
 
-interface OutcropTile { key: string; parts: Float32Array[]; rocks: number }
+/**
+ * @interface OutcropTile
+ * @description Represents a single tile's data for rock outcrops.
+ */
+interface OutcropTile { key: string; parts: Float32Array[]; rocks: number; props: Map<string, Float32Array> }
+
+/** Outcrop entries that name no layers grow on any. */
+const ANY_LAYER = [0, 1, 2, 3, 4, 5, 6, 7];
+
+/**
+ * Gives each rock of an outcrop to a library entry, by how well its place
+ * suits each (layers, heights, slope) times its weight; a rock no entry suits
+ * is left out. Built-in entries keep the rock as it is (`props` null).
+ * @param rocks The rocks.
+ * @param entries The enabled entries.
+ * @param sets Each entry's prop (null for built-in ones or still loading).
+ * @param ground The terrain's chunks and cover.
+ * @param layers The behaviour's layers (entries naming none use them; none: any layer).
+ * @param sink How deep the behaviour sinks its rocks (a share of their height).
+ * @returns The built-in rocks, and the props' instances by entry and variant (`k:variant`).
+ */
+export function outcropEntryInstances(
+  rocks: OutcropRock[], entries: TerrainPropEntry[], sets: (PropSet | null)[], ground: OutcropGround, layers: number[], sink: number,
+): { builtin: OutcropRock[]; props: Map<string, Float32Array> } {
+  const builtin: OutcropRock[] = [], lists = new Map<string, number[]>();
+  const cover = new Float32Array(8), normal = vec3.create(), fits = new Float32Array(entries.length);
+  const fallback = layers.length ? layers : ANY_LAYER;
+  for (const r of rocks) {
+    const h = ground.grid.heightAt(r.x, r.z) ?? r.y;
+    const n = ground.grid.normalAt(r.x, r.z, normal as any);
+    const slope = n ? Math.acos(Math.min(Math.max(n[1], 0), 1)) * 180 / Math.PI : 0;
+    ground.cover(r.x, r.z, cover);
+    entries.forEach((e, k) => { fits[k] = entryFit(e, cover, fallback, h, slope); });
+    const hash = ((Math.sin(r.x * 12.9898 + r.z * 78.233) * 43758.5453) % 1 + 1) % 1;
+    const k = pickEntry(fits, entries, hash);
+    if (k < 0) continue;
+    const set = sets[k];
+    if (entries[k].asset.startsWith(BUILTIN_PROP)) { builtin.push(r); continue; }
+    if (!set?.lods.length) continue;
+    const f = set.header.footprint, [lo, hi] = entries[k].size;
+    const s = (r.width / Math.max(f.radius, 0.01)) * (lo + (hi - lo) * ((hash * 7.13) % 1));
+    const key = `${k}:${r.variant % set.lods.length}`;
+    let list = lists.get(key);
+    if (!list) lists.set(key, (list = []));
+    list.push(r.x, h - s * f.height * sink, r.z, r.turn, s, s, 0.5, 0);
+  }
+  const props = new Map<string, Float32Array>();
+  for (const [key, list] of lists) props.set(key, new Float32Array(list));
+  return { builtin, props };
+}
 
 /** How many rock meshes the outcrops are made of. */
 const VARIANTS = 6;
 
-/** Big rocky hills on the terrain of its entity (see the top of the file). */
+/**
+ * @class TerrainOutcropsBehaviour
+ * @description Manages the generation, rendering, and updating of rocky outcrops on the terrain.
+ * It dynamically generates rock instances based on terrain features near the camera.
+ */
 export class TerrainOutcropsBehaviour extends EntityBehaviour {
   protected override _className = 'TerrainOutcropsBehaviour';
 
+  /**
+   * @static
+   * @param gl The WebGL2RenderingContext.
+   * @returns A new instance of TerrainOutcropsBehaviour.
+   */
   static override instanciate(gl: WebGL2RenderingContext): TerrainOutcropsBehaviour {
     return new TerrainOutcropsBehaviour(gl);
   }
@@ -204,7 +323,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
   clusters = DEFAULT_OUTCROPS.clusters;
   sink = DEFAULT_OUTCROPS.sink;
   water: number | null = null;
-  /** Also over the whole terrain by the rules (true), or only where painted (false, as new). */
+  /** Also over the whole terrain by the rules (true), or only where painted (false). */
   autoFill = false;
   /** Drawn with the terrain's own rock and earth layers (true) or in a plain colour. */
   terrainTextures = true;
@@ -219,34 +338,65 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
   perFrame = 2;
   /** Waits for a stroke to end before making the tiles it changed. */
   holdDuringStrokes = true;
+  /**
+   * The library: baked props (and `builtin:outcrop` for the built-in rocks),
+   * each with its own layers, heights, slope, weight and size. When any is
+   * enabled each rock goes to one of them; empty keeps the built-in rocks.
+   */
+  entries: TerrainPropEntry[] = [];
 
   private readonly tiles = new Map<string, OutcropTile>();
+  private library: PropLibrary;
+  private readonly propDraws = new Map<string, PropDraw>();
+  private propsKey = '';
   private meshes: MeshData[] = [];
   private renderers: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour }[] = [];
   private looks = '';
   private dirty = false;
   private version = 0;
 
+  /**
+   * @constructor
+   * @param gl The WebGL2RenderingContext.
+   */
   constructor(public gl: WebGL2RenderingContext) {
     super();
-    this._serializationIgnoreKeys.push('gl', 'tiles', 'meshes', 'renderers', 'looks', 'dirty', 'version');
+    this.library = new PropLibrary(gl);
+    this._serializationIgnoreKeys.push('gl', 'tiles', 'meshes', 'renderers', 'looks', 'dirty', 'version', 'library', 'entries', 'propDraws', 'propsKey');
   }
 
+  /**
+   * @getter terrain
+   * @description Retrieves the parent TerrainBehaviour instance.
+   * @returns The TerrainBehaviour or undefined.
+   */
   get terrain(): TerrainBehaviour | undefined {
     return this.parent?.getBehaviour(TerrainBehaviour) ?? undefined;
   }
 
+  /**
+   * @override toJsonObject
+   * @description Serializes the behaviour state to a JSON object.
+   * @returns A JsonSerializedData object containing all serializable state.
+   */
   override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(), ...this.serializeAutomatically(),
       size: [...this.size], slope: [...this.slope], heights: [...this.heights], layers: [...this.layers], color: [...this.color],
+      entries: writePropEntries(this.entries),
     };
   }
 
+  /**
+   * @override fromJson
+   * @description Deserializes the behaviour state from a JSON object.
+   * @param jsonObject The serialized data object.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    const { size, slope, heights, layers, color, ...rest } = jsonObject as Record<string, any> & JsonSerializedData;
+    const { size, slope, heights, layers, color, entries, ...rest } = jsonObject as Record<string, any> & JsonSerializedData;
     this.deserializeAutomatically(rest);
+    this.entries = readPropEntries(entries);
     const pair = (v: unknown): [number, number] | null => (Array.isArray(v) && v.length === 2 ? [Number(v[0]), Number(v[1])] : null);
     this.size = pair(size) ?? this.size;
     this.slope = pair(slope) ?? this.slope;
@@ -255,26 +405,41 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
     if (Array.isArray(color) && color.length === 3) this.color = [color[0], color[1], color[2]];
   }
 
-  /** How many outcrop rocks there are now (in the tiles near the camera). */
+  /**
+   * @getter count
+   * @description Returns the total number of rock instances currently loaded in the tiles near the camera.
+   * @returns The total count of rocks.
+   */
   get count(): number {
     let n = 0;
     for (const t of this.tiles.values()) n += t.rocks;
     return n;
   }
 
-  /** Makes every tile again. */
+  /**
+   * @method rebuild
+   * @description Clears all existing tiles and marks the behaviour as dirty, forcing a regeneration on the next update.
+   */
   rebuild(): void {
     this.tiles.clear();
     this.dirty = true;
     this.version++;
   }
 
+  /**
+   * @override update
+   * @description Updates the behaviour, primarily by calling refresh to manage tile visibility and generation.
+   * @param elapsed The time elapsed since the last update.
+   */
   override update(elapsed: number): void {
     super.update(elapsed);
     this.refresh();
   }
 
-  /** Makes and drops tiles around the camera, `perFrame` a call (call it yourself when the entity is not updated). */
+  /**
+   * @method refresh
+   * @description Determines which tiles should be visible around the camera, generates new ones if necessary, and cleans up old ones.
+   */
   refresh(): void {
     const terrain = this.terrain, scene = this.parent?.scene;
     if (!terrain || !scene) return;
@@ -288,7 +453,13 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
     const reach = Math.sqrt(Math.max(0, radius * radius - above * above));
     const size = Math.max(this.tile, 16), hold = this.holdDuringStrokes && terrain.history.isOpen;
     const numbers = JSON.stringify([this.seed, this.density, this.cell, this.size, this.slope, this.heights, this.layers, this.clusters, this.sink,
-      this.water, this.autoFill, size, this.version]);
+      this.water, this.autoFill, size, this.version, this.libraryKey]);
+    // Other entries: the props' renderers are made again.
+    if (this.libraryKey !== this.propsKey) {
+      this.propsKey = this.libraryKey;
+      this.dropPropDraws();
+      this.dirty = true;
+    }
     const want = new Set<string>();
     let made = 0;
     if (this.density > 0 && reach > 0) {
@@ -312,24 +483,38 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
         if (old?.key === key || hold || made >= this.perFrame) continue;
         made++;
         this.tiles.set(id, this.make(terrain, { x: tx * size, z: tz * size, size }, key));
-        if (old?.rocks || this.tiles.get(id)!.rocks) this.dirty = true;
+        if (old?.rocks || this.tiles.get(id)!.rocks || old?.props.size || this.tiles.get(id)!.props.size) this.dirty = true;
       }
     }
     for (const [id, t] of this.tiles) {
       if (want.has(id)) continue;
-      if (t.rocks) this.dirty = true;
+      if (t.rocks || t.props.size) this.dirty = true;
       this.tiles.delete(id);
     }
     if (this.dirty) this.upload();
   }
 
+  /**
+   * @override destroy
+   * @description Cleans up all associated renderers and tiles when the behaviour is destroyed.
+   */
   override destroy(): void {
     this.dropRenderers();
+    this.dropPropDraws();
     this.tiles.clear();
     super.destroy();
   }
 
-  /** The height, splat, plants and biome versions of the chunks under a tile, or null when there are none. */
+  /**
+   * @private
+   * @method versions
+   * @description Generates a unique string key representing the terrain state within a tile area.
+   * @param grid The TerrainGrid instance.
+   * @param x The starting X coordinate of the area.
+   * @param z The starting Z coordinate of the area.
+   * @param size The side length of the area.
+   * @returns A string representing the terrain versions, or null if no chunks are found.
+   */
   private versions(grid: TerrainGrid, x: number, z: number, size: number): string | null {
     const [c0x, c0z] = grid.cellAt(x, z), [c1x, c1z] = grid.cellAt(x + size - 1e-6, z + size - 1e-6);
     let out = '';
@@ -342,15 +527,36 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
     return out || null;
   }
 
+  /**
+   * @private
+   * @method make
+   * @description Generates the rock instances for a specific tile area.
+   * @param terrain The parent TerrainBehaviour.
+   * @param area The area definition.
+   * @param key The unique key derived from terrain versions and configuration.
+   * @returns A new OutcropTile object.
+   */
   private make(terrain: TerrainBehaviour, area: OutcropArea, key: string): OutcropTile {
-    const rocks = outcropRocks({ grid: terrain.grid, cover: (x, z, out) => biomeCover(terrain, x, z, out, 'trees') }, area, VARIANTS, {
+    const ground: OutcropGround = { grid: terrain.grid, cover: (x, z, out) => biomeCover(terrain, x, z, out, 'trees') };
+    const enabled = this.entries.filter((e) => e.enabled);
+    // With a library, its entries say which layers suit: the rocks are placed over any.
+    const rocks = outcropRocks(ground, area, VARIANTS, {
       seed: this.seed, density: this.density, cell: this.cell, size: this.size, slope: this.slope, heights: this.heights,
-      layers: this.layers, clusters: this.clusters, sink: this.sink, water: this.water, fill: this.autoFill,
+      layers: enabled.length ? [] : this.layers, clusters: this.clusters, sink: this.sink, water: this.water, fill: this.autoFill,
     });
-    return { key, parts: rocks.length ? outcropInstances(rocks, VARIANTS) : [], rocks: rocks.length };
+    if (!enabled.length) return { key, parts: rocks.length ? outcropInstances(rocks, VARIANTS) : [], rocks: rocks.length, props: new Map() };
+    const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));
+    const { builtin, props } = outcropEntryInstances(rocks, enabled, sets, ground, this.layers, this.sink);
+    let count = builtin.length;
+    for (const p of props.values()) count += p.length / INSTANCE_FLOATS;
+    return { key, parts: builtin.length ? outcropInstances(builtin, VARIANTS) : [], rocks: count, props };
   }
 
-  /** Every tile's rocks into the renderers, one list per mesh. */
+  /**
+   * @private
+   * @method upload
+   * @description Aggregates all rock instances from all active tiles into single buffers and updates the renderers.
+   */
   private upload(): void {
     this.dirty = false;
     this.renderers.forEach(({ renderer }, k) => {
@@ -364,9 +570,59 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
       }
       renderer.setInstances(data, n / INSTANCE_FLOATS);
     });
+    this.uploadProps();
   }
 
-  /** The meshes and the renderers, made again when the textures, colour or shadows changed. */
+  /** The props' instances of every tile, one renderer per entry and variant for them all. */
+  private uploadProps(): void {
+    const totals = new Map<string, number>();
+    for (const t of this.tiles.values()) for (const [key, p] of t.props) totals.set(key, (totals.get(key) ?? 0) + p.length);
+    for (const [key, draw] of this.propDraws) {
+      if (totals.has(key)) continue;
+      this.parent?.scene?.removeEntity(draw.entity);
+      draw.entity.transform.setParent(null);
+      this.propDraws.delete(key);
+    }
+    const enabled = this.entries.filter((e) => e.enabled);
+    for (const [key, total] of totals) {
+      const data = new Float32Array(total);
+      let at = 0;
+      for (const t of this.tiles.values()) {
+        const p = t.props.get(key);
+        if (p) { data.set(p, at); at += p.length; }
+      }
+      let draw = this.propDraws.get(key);
+      if (!draw) {
+        const [k, variant] = key.split(':').map(Number);
+        const set = enabled[k] ? this.library.get(enabled[k].asset) : null;
+        if (!set) continue;
+        draw = makePropDraw(this.gl, this.parent!, set, variant, data, total / INSTANCE_FLOATS, { name: `Outcrops ${key}`, wind: null, shadows: this.castShadows, lod: 0 });
+        this.parent!.scene!.addEntity(draw.entity);
+        this.propDraws.set(key, draw);
+      } else draw.renderer.setInstances(data, total / INSTANCE_FLOATS);
+      draw.count = total / INSTANCE_FLOATS;
+    }
+  }
+
+  /** Changes with the entries and as their props load: the tiles are made again then. */
+  private get libraryKey(): string {
+    return this.entries.some((e) => e.enabled) ? `${JSON.stringify(this.entries)}:${this.library.version}` : '';
+  }
+
+  private dropPropDraws(): void {
+    for (const draw of this.propDraws.values()) {
+      this.parent?.scene?.removeEntity(draw.entity);
+      draw.entity.transform.setParent(null);
+    }
+    this.propDraws.clear();
+  }
+
+  /**
+   * @private
+   * @method resolveLooks
+   * @description Rebuilds the mesh data and associated renderers if rendering properties (textures, color, shadows) have changed.
+   * @param terrain The parent TerrainBehaviour.
+   */
   private resolveLooks(terrain: TerrainBehaviour): void {
     const key = JSON.stringify([this.terrainTextures, this.color, this.castShadows]);
     if (key === this.looks && this.renderers.length) return;
@@ -405,6 +661,11 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
     this.dirty = true;
   }
 
+  /**
+   * @private
+   * @method dropRenderers
+   * @description Removes all currently managed renderers and their associated entities from the scene.
+   */
   private dropRenderers(): void {
     for (const { entity } of this.renderers) {
       this.parent?.scene?.removeEntity(entity);

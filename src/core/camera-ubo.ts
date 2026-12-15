@@ -1,5 +1,10 @@
 import { mat4 } from "gl-matrix";
 
+/**
+ * @class CameraUBO
+ * @description Manages the Uniform Buffer Object (UBO) for camera data (view and projection matrices)
+ * to be shared across all shaders in the rendering pipeline.
+ */
 export class CameraUBO {
   private gl: WebGL2RenderingContext;
   private ubo: WebGLBuffer;
@@ -8,6 +13,10 @@ export class CameraUBO {
   // This is the global binding point. All shaders will look here for camera data.
   public readonly BINDING_POINT = 0; 
 
+  /**
+   * Creates an instance of CameraUBO, initializing the WebGL buffer.
+   * @param gl The WebGL2RenderingContext to use for buffer operations.
+   */
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
     this.ubo = gl.createBuffer()!;
@@ -27,6 +36,9 @@ export class CameraUBO {
 
   /**
    * Call this EXACTLY ONCE per frame in your main render loop.
+   * Updates the GPU buffer with the latest view and projection matrices.
+   * @param viewMatrix The camera's view matrix (mat4).
+   * @param projectionMatrix The camera's projection matrix (mat4).
    */
   public update(viewMatrix: mat4, projectionMatrix: mat4): void {
     // Pack the two matrices into our single Float32Array

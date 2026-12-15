@@ -2,12 +2,12 @@
   "source_path": "/audio/audio-cache.ts",
   "symbols": [
     {
-      "id": "src/audio/audio-cache.ts#CacheConfig",
-      "label": "Type",
+      "id": "/audio/audio-cache.ts#CacheConfig",
+      "label": "Interface",
       "name": "CacheConfig",
       "parent": "",
       "signature": "export interface CacheConfig { useLRU: boolean; maxCacheBytes: number; }",
-      "description": "Configuration interface used to control the behavior of the AudioCache. It specifies whether the Least Recently Used (LRU) eviction policy should be active and sets the maximum allowed memory ceiling for cached buffers.",
+      "description": "Configuration settings that dictate how the AudioCache operates, specifically controlling the use of LRU eviction and the maximum memory ceiling.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache",
+      "id": "/audio/audio-cache.ts#AudioCache",
       "label": "Class",
       "name": "AudioCache",
       "parent": "",
       "signature": "export class AudioCache {",
-      "description": "Service that manages the RAM caching of short audio assets and handles streaming long-form audio tracks. It utilizes an LRU eviction policy when configured and interacts with the Web Audio API for decoding and streaming.",
+      "description": "Service that manages the loading, caching, and streaming of audio assets using the Web Audio API. It implements Least Recently Used (LRU) eviction when configured to manage RAM usage.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,15 +30,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache.constructor",
+      "id": "/audio/audio-cache.ts#AudioCache.constructor",
       "label": "Constructor",
       "name": "AudioCache.constructor",
       "parent": "AudioCache",
       "signature": "constructor(private audioContext: AudioContext, private config: CacheConfig = { useLRU: true, maxCacheBytes: 50 * 1024 * 1024 })",
-      "description": "Initializes the AudioCache instance, requiring an AudioContext and an optional CacheConfig. It sets up internal state for caching and stream management.",
+      "description": "Initializes the cache instance by accepting the necessary Web Audio API context and an optional configuration object. It sets up internal state tracking for cache size and LRU order.",
       "params": {
-        "audioContext": "The Web Audio API AudioContext instance required for decoding.",
-        "config": "The configuration object defining cache behavior, defaulting to LRU enabled with a 50MB limit."
+        "audioContext": "The Web Audio API AudioContext instance required for audio processing.",
+        "config": "Configuration object for the cache, defaulting to LRU enabled with a 50MB limit."
       },
       "returns": "",
       "raises": [],
@@ -47,22 +47,22 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache.load",
+      "id": "/audio/audio-cache.ts#AudioCache.load",
       "label": "Method",
       "name": "AudioCache.load",
       "parent": "AudioCache",
       "signature": "public async load(id: string, relativeUrl: string): Promise<AudioBuffer>",
-      "description": "Fetches an audio asset from a relative URL, decodes it, and caches it in RAM if not already present. If cached, it updates the access time; otherwise, it fetches, decodes, checks capacity, and stores the buffer.",
+      "description": "Fetches an audio asset from a relative URL, decodes it into an AudioBuffer, and caches it if not already present. If the asset exists, it updates its access time and returns the cached buffer; otherwise, it fetches, decodes, and manages cache space before returning the new buffer.",
       "params": {
-        "id": "The unique identifier for the audio asset.",
-        "relativeUrl": "The relative URL pointing to the audio asset file."
+        "id": "A unique identifier for the asset.",
+        "relativeUrl": "The URL path to the audio file."
       },
-      "returns": "A Promise resolving to the loaded AudioBuffer.",
+      "returns": "A promise that resolves with the decoded AudioBuffer.",
       "raises": [
-        "Error if the fetch response is not OK.",
-        "Error if asset load fails for any reason."
+        "Error if fetching fails (e.g., non-2xx status code).",
+        "Error if decoding the audio data fails."
       ],
-      "side_effects": "Performs network requests via fetch, mutates internal cache and LRU queue.",
+      "side_effects": "Performs network requests via fetch, modifies internal cache state (cache, currentCacheBytes, lruQueue) upon successful loading.",
       "calls": [
         "fetch",
         "this.audioContext.decodeAudioData"
@@ -70,189 +70,196 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache.get",
+      "id": "/audio/audio-cache.ts#AudioCache.get",
       "label": "Method",
       "name": "AudioCache.get",
       "parent": "AudioCache",
       "signature": "public get(id: string): AudioBuffer",
-      "description": "Retrieves a cached audio buffer using its ID. If the buffer is found, it updates the asset's access time before returning it.",
+      "description": "Retrieves a cached audio asset using its unique ID. If the asset is found, it updates its access time within the LRU queue before returning the buffer; otherwise, it throws an error.",
       "params": {
-        "id": "The unique identifier of the audio asset to retrieve."
+        "id": "The unique identifier of the asset."
       },
       "returns": "The cached AudioBuffer.",
       "raises": [
-        "Error if the asset ID is not present in the memory cache."
+        "Error if the asset ID is not found in the memory cache."
       ],
-      "side_effects": "Mutates the LRU queue by updating access time.",
-      "calls": [],
+      "side_effects": "Updates the LRU queue order if LRU is enabled.",
+      "calls": [
+        "this.updateAccess"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache.register",
+      "id": "/audio/audio-cache.ts#AudioCache.register",
       "label": "Method",
       "name": "AudioCache.register",
       "parent": "AudioCache",
       "signature": "public register(id: string, buffer: AudioBuffer): void",
-      "description": "Registers an audio buffer directly into the cache without fetching it. It estimates the size, evicts if necessary, and adds the buffer to the cache and LRU queue.",
+      "description": "Registers an audio buffer that has already been decoded externally into the cache. It estimates the buffer's size, evicts older items if necessary to respect the cache limit, and adds the new buffer to the cache and LRU queue.",
       "params": {
-        "id": "The unique identifier for the audio asset.",
-        "buffer": "The pre-loaded AudioBuffer object."
+        "id": "A unique identifier for the asset.",
+        "buffer": "The pre-decoded AudioBuffer to cache."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal cache and LRU queue, potentially triggering eviction.",
-      "calls": [],
+      "side_effects": "Modifies internal cache state (cache, currentCacheBytes, lruQueue) and may trigger eviction.",
+      "calls": [
+        "this.estimateBufferSize",
+        "this.evictToFit"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache.has",
+      "id": "/audio/audio-cache.ts#AudioCache.has",
       "label": "Method",
       "name": "AudioCache.has",
       "parent": "AudioCache",
       "signature": "public has(id: string): boolean",
-      "description": "Checks if a specific audio asset ID currently exists within the cache.",
+      "description": "Checks the internal cache map to determine if a specific asset ID is currently stored in memory.",
       "params": {
-        "id": "The unique identifier to check for existence."
+        "id": "The unique identifier to check."
       },
-      "returns": "True if the ID is in the cache, false otherwise.",
+      "returns": "True if the asset is cached, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache.unload",
+      "id": "/audio/audio-cache.ts#AudioCache.unload",
       "label": "Method",
       "name": "AudioCache.unload",
       "parent": "AudioCache",
       "signature": "public unload(id: string): void",
-      "description": "Removes a specified audio asset from the cache. It subtracts the asset's estimated size from the current cache byte count and removes it from the LRU tracking queue.",
+      "description": "Removes a specified asset from the cache by its ID. It calculates the buffer's size, subtracts it from the current usage, and removes the ID from both the cache map and the LRU queue.",
       "params": {
         "id": "The unique identifier of the asset to unload."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal cache and LRU queue, reducing current cache size.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/audio/audio-cache.ts#AudioCache.clear",
-      "label": "Method",
-      "name": "AudioCache.clear",
-      "parent": "AudioCache",
-      "signature": "public clear(): void",
-      "description": "Empties the entire cache, removing all stored audio buffers and resetting the current cache byte count and LRU queue.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "Clears all internal state related to cached audio.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/audio/audio-cache.ts#AudioCache.setLRU",
-      "label": "Method",
-      "name": "AudioCache.setLRU",
-      "parent": "AudioCache",
-      "signature": "public setLRU(enabled: boolean): void",
-      "description": "Programmatically enables or disables the LRU eviction policy for the cache. If enabled, it triggers an immediate eviction check against the configured maximum size.",
-      "params": {
-        "enabled": "Boolean flag to enable or disable LRU tracking."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Mutates the configuration object and potentially triggers eviction.",
+      "side_effects": "Mutates the cache map and the LRU queue, reducing currentCacheBytes.",
       "calls": [
-        "AudioCache.evictToFit"
+        "this.estimateBufferSize"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache.createStream",
+      "id": "/audio/audio-cache.ts#AudioCache.clear",
+      "label": "Method",
+      "name": "AudioCache.clear",
+      "parent": "AudioCache",
+      "signature": "public clear(): void",
+      "description": "Empties the entire cache, removing all stored audio buffers and resetting the internal tracking variables for the LRU queue and current memory usage to zero.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the cache map and resets internal counters.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/audio-cache.ts#AudioCache.setLRU",
+      "label": "Method",
+      "name": "AudioCache.setLRU",
+      "parent": "AudioCache",
+      "signature": "public setLRU(enabled: boolean): void",
+      "description": "Toggles the Least Recently Used eviction policy on or off. If enabled, it immediately triggers an eviction check against the current cache size.",
+      "params": {
+        "enabled": "A boolean indicating whether LRU should be active."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the configuration object and may trigger eviction.",
+      "calls": [
+        "this.evictToFit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/audio-cache.ts#AudioCache.createStream",
       "label": "Method",
       "name": "AudioCache.createStream",
       "parent": "AudioCache",
       "signature": "public createStream(id: string, relativeUrl: string, outputNode: AudioNode): HTMLAudioElement",
-      "description": "Creates and returns an HTMLAudioElement configured for streaming a long audio track. It connects the element's source node to the provided output node and stores the element for future retrieval.",
+      "description": "Creates or retrieves an HTMLAudioElement instance for streaming long-form audio tracks. If an existing stream for the ID is found, it returns it; otherwise, it creates a new Audio element, sets its source and properties, connects it to the provided output node, and stores it for future retrieval.",
       "params": {
-        "id": "A unique identifier for the active stream.",
-        "relativeUrl": "The URL of the audio track to stream.",
-        "outputNode": "The AudioNode to which the stream's source node should be connected."
+        "id": "A unique identifier for the stream.",
+        "relativeUrl": "The URL path for the streaming audio.",
+        "outputNode": "The destination AudioNode to connect the stream to."
       },
-      "returns": "The configured HTMLAudioElement.",
+      "returns": "The created or existing HTMLAudioElement instance.",
       "raises": [],
-      "side_effects": "Creates and manages an HTMLAudioElement instance, storing it in activeStreams.",
+      "side_effects": "Creates and stores an HTMLAudioElement in the activeStreams map.",
       "calls": [
         "this.audioContext.createMediaElementSource"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache.destroyStream",
+      "id": "/audio/audio-cache.ts#AudioCache.destroyStream",
       "label": "Method",
       "name": "AudioCache.destroyStream",
       "parent": "AudioCache",
       "signature": "public destroyStream(id: string): void",
-      "description": "Stops and cleans up a streaming audio element associated with a given ID. It pauses playback, clears the source URL, and removes the element from the active streams tracking map.",
+      "description": "Stops and cleans up an active audio stream associated with a given ID. It pauses the audio element, clears its source, and removes the stream reference from the active streams map.",
       "params": {
         "id": "The unique identifier of the stream to destroy."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Stops playback and removes the stream from activeStreams.",
+      "side_effects": "Modifies the activeStreams map and manipulates the underlying HTMLAudioElement.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache._updateAccess",
+      "id": "/audio/audio-cache.ts#AudioCache._updateAccess",
       "label": "Method",
       "name": "AudioCache._updateAccess",
       "parent": "AudioCache",
       "signature": "private updateAccess(id: string): void",
-      "description": "Updates the access time for a given asset ID within the LRU queue, provided LRU is enabled. It moves the ID to the end of the queue.",
+      "description": "Updates the access order of an asset within the LRU queue by removing it from its current position and appending it to the end of the queue, provided LRU is enabled.",
       "params": {
-        "id": "The ID of the asset whose access time needs updating."
+        "id": "The ID of the asset accessed."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the LRU queue.",
+      "side_effects": "Mutates the lruQueue if LRU is enabled.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache._evictToFit",
+      "id": "/audio/audio-cache.ts#AudioCache._evictToFit",
       "label": "Method",
       "name": "AudioCache._evictToFit",
       "parent": "AudioCache",
       "signature": "private evictToFit(incomingBytes: number): void",
-      "description": "Evicts the least recently used items from the cache until the total cache size plus the incoming bytes does not exceed the configured maximum cache size. It stops eviction when the cache is empty or the size constraint is met.",
+      "description": "Iteratively removes the least recently used items from the cache until the total current usage plus the incoming size does not exceed the configured maximum cache bytes. It removes the oldest item from the LRU queue, decrements the cache size, and deletes the buffer from the cache.",
       "params": {
-        "incomingBytes": "The estimated size of the new item being added to the cache."
+        "incomingBytes": "The estimated size of the asset being added."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the cache map and LRU queue, removing old entries.",
+      "side_effects": "Mutates the cache map, lruQueue, and currentCacheBytes.",
       "calls": [
-        "AudioCache.estimateBufferSize"
+        "this.estimateBufferSize"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/audio/audio-cache.ts#AudioCache._estimateBufferSize",
+      "id": "/audio/audio-cache.ts#AudioCache._estimateBufferSize",
       "label": "Method",
       "name": "AudioCache._estimateBufferSize",
       "parent": "AudioCache",
       "signature": "private estimateBufferSize(buffer: AudioBuffer): number",
-      "description": "Calculates an estimate of the uncompressed PCM byte size of an AudioBuffer. It assumes 32-bit floats (4 bytes per sample) and multiplies channels, length, and 4.",
+      "description": "Calculates the estimated memory footprint of an AudioBuffer based on the assumption of uncompressed PCM data using 32-bit floats. The calculation multiplies the number of channels by the buffer length and 4 bytes per sample.",
       "params": {
-        "buffer": "The AudioBuffer object whose size is to be estimated."
+        "buffer": "The audio buffer whose size is to be estimated."
       },
       "returns": "The estimated size in bytes.",
       "raises": [],
       "side_effects": "",
       "calls": [],
-      "docstring_drift": ""
+      "docstring_drift": "The documentation states it assumes 32-bit float PCM data (multiplied by 4 bytes per sample), which matches the code's implementation (multiplied by 4)."
     }
   ]
 }

@@ -1,72 +1,82 @@
 # VoiceFactory (`src/audio/voice-factory.ts`)
 
-This file manages the instantiation and triggering of various synthesized and sampled audio voices (sine, noise, sampler) within an audio graph, handling envelope shaping and effects routing.
+This file manages the creation and scheduling of various synthesized audio voices (sine, noise, sampler) using the Web Audio API, handling envelope shaping and effects routing.
 
 ## Look here to
-- how to trigger a standard oscillator voice with frequency modulation (LFO)
-- where to find the logic for click-free envelope timing calculation
-- how to configure the routing of parallel effects like reverb or distortion
-- how to trigger a noise-based voice using a pre-generated buffer
-- how to load and trigger a specific sample using `sampleId`
+- How to trigger a standard oscillator voice with frequency modulation (glide).
+- Where to find the logic for calculating ADSR envelope timing for different voice types.
+- How to configure parallel audio sends for reverb, delay, or distortion effects.
+- What to do to ensure audio nodes are properly disconnected after a voice finishes playing.
+- How to use the `AudioCache` to retrieve pre-loaded samples for sampler voices.
 
 ## Not here
-- The definition of `AudioContext` or `AudioNode` types.
-- The implementation details of `AudioCache` (see [audio/audio-cache.md](/src/audio/audio-cache.md)).
-- The definition of the `note` object structure beyond its usage in this file.
+- The definition of `AudioCache` itself: see [audio/voice-factory.ts](/src/audio/voice-factory.ts) for its usage.
+- The implementation details of the Web Audio API context: managed by the `AudioContext` passed into the constructor.
+- The definition of `OscillatorType`: this is an external type expected by the input `note` object.
 
 ## How it works
 ### Triggering a Synth Voice
-1. `triggerSynthVoice` calculates a safe start time (`safeStart`) against `this.audioContext.currentTime`.
-2. It calls `createSubGraph` to build the core signal path (Envelope -> Filter -> Panner -> RoutingDestination), receiving the necessary `stopTime`.
-3. It creates an `OscillatorNode`, sets its type, and applies frequency ramping if `note.glideTime` is present, using `prevFrequency` if available.
-4. If LFO parameters (`note.lfoDepth`, `note.lfoRate`) are set, an LFO oscillator and gain node are created, connected to the oscillator's frequency, and started/stopped.
-5. The oscillator is connected to the subgraph destination, cleanup is attached, and the oscillator is started/stopped.
+1. Call `triggerSynthVoice` with a `waveform`, `note`, `startTime`, and optional `prevFrequency`.
+2. `createSubGraph` is called to build the core processing chain (envelope, filter, panner) and calculate envelope timings using `computeEnvelopeTiming`.
+3. An `OscillatorNode` is created, its type is set, and frequency is set/ramped based on `note.glideTime` and `prevFrequency`.
+4. If LFO parameters exist (`note.lfoDepth > 0` and `note.lfoRate > 0`), an LFO oscillator and gain node are created and connected to modulate the oscillator's frequency.
+5. The oscillator is connected through the subgraph destination (`dest`) to the routing destination.
+6. `attachCleanup` is called to schedule disconnection upon voice end.
+7. The oscillator is started and stopped at the calculated `stopTime`.
 
 ### Triggering a Noise Voice
-1. `triggerNoiseVoice` calculates a safe start time.
-2. It calls `createSubGraph` for noise, which sets the filter type to 'highpass'.
-3. It retrieves a pre-generated white noise buffer via `this.getWhiteNoiseBuffer()`.
-4. A `BufferSourceNode` is created, connected to the subgraph destination, cleanup is attached, and it is started/stopped.
+1. Call `triggerNoiseVoice` with a `note` and `startTime`.
+2. `createSubGraph` is called to build the core processing chain.
+3. A `BufferSourceNode` is created and assigned the white noise buffer retrieved via `getWhiteNoiseBuffer()`.
+4. The source is connected through the subgraph destination (`dest`) to the routing destination.
+5. `attachCleanup` is called to schedule disconnection upon voice end.
+6. The source is started and stopped at the calculated `stopTime`.
 
 ### Triggering a Sampler Voice
-1. `triggerSamplerVoice` calculates a safe start time.
-2. It retrieves the required `AudioBuffer` from `this.audioCache` using `sampleId`.
-3. It calls `createSubGraph` for the sampler, which sets the filter type to 'lowpass'.
-4. A `BufferSourceNode` is created, its buffer is set, and its playback rate is adjusted based on the desired frequency relative to `rootFrequency`.
-5. The source is connected to the subgraph destination, cleanup is attached, and it is started/stopped.
+1. Call `triggerSamplerVoice` with a `sampleId`, `note`, `startTime`, and optional `rootFrequency`.
+2. The sample buffer is retrieved from `this.audioCache.get(sampleId)`.
+3. `createSubGraph` is called to build the core processing chain.
+4. A `BufferSourceNode` is created and assigned the retrieved sample buffer.
+5. The playback rate is calculated based on `note.frequency` relative to `rootFrequency` and set on the source.
+6. The source is connected through the subgraph destination (`dest`) to the routing destination.
+7. `attachCleanup` is called to schedule disconnection upon voice end.
+8. The source is started and stopped at the calculated `stopTime`.
 
-### Building the Core SubGraph
-1. `createSubGraph` calculates envelope timings using `computeEnvelopeTiming`.
-2. It initializes the core nodes: `envelopeGain`, `filter`, and `panner`.
-3. The filter type is set based on `isNoise`. Cutoff and Q are set based on `note` parameters.
-4. The envelope gain is ramped up (attack), held (sustain), and ramped down (release) based on the calculated timing.
-5. The nodes are connected: `envelopeGain` -> `filter` -> `panner` -> `this.routingDestination`.
-6. `routeParallelSends` is called to handle optional reverb, delay, and distortion sends.
+### Core Voice Subgraph Creation
+1. `createSubGraph` first calls `computeEnvelopeTiming` to determine envelope stages.
+2. Core nodes (`envelopeGain`, `filter`, `panner`) are instantiated.
+3. Filter type is set to 'highpass' for noise or 'lowpass' otherwise; cutoff frequency and Q are set based on `note` parameters.
+4. Panning is set based on `note.pan`.
+5. Envelope gain is scheduled: ramp up to `peakVolume` at `attackEnd`, hold until `sustainEnd`, and ramp down to 0 at `noteEnd`.
+6. The chain is connected: `envelopeGain` -> `filter` -> `panner` -> `this.routingDestination`.
+7. `routeParallelSends` is called to handle effects routing.
 
-### Handling Parallel Effects Sends
-1. `routeParallelSends` checks for `note.reverbMix` and `this.reverbBus` to create a send gain, connecting the source to the reverb bus.
-2. It checks for `note.delayMix` and `this.delayBus` to create a delay send, connecting the source to the delay bus.
-3. If `note.distortionMix` is present, a `WaveShaper` is created using `makeDistortionCurve`, and a distortion send path is created, connecting the source to the routing destination.
+### Effect Routing
+1. `routeParallelSends` checks for `note.reverbMix > 0` and `this.reverbBus` to create a send gain and route to the reverb bus.
+2. It checks for `note.delayMix > 0` and `this.delayBus` to create a send gain and route to the delay bus.
+3. If `note.distortionMix > 0`, a `WaveShaper` is created using `makeDistortionCurve`, and a send gain routes the signal to the destination.
 
 ## Changing it
-### Modifying Envelope Behavior
-1. Adjust the logic inside `computeEnvelopeTiming` to change how `attack`, `release`, or `sustainEnd` are calculated based on `rawDuration` or `isNoise`.
-2. If changing the timing logic affects how the gain ramps, ensure the `peakVolume` calculation in `createSubGraph` remains consistent with the new timing endpoints.
+### Modifying Envelope Timing Logic
+1. Modify the calculation within `computeEnvelopeTiming` to change how `attack`, `release`, or `stopTime` are derived from `rawDuration` or `isNoise`.
+2. Ensure that any calling code relying on the output structure of `EnvelopeTiming` is compatible with the new timing values.
 
-### Altering Default Voice Parameters
-1. Modify the default values used when accessing `note` properties (e.g., changing the default `cutoff` in `createSubGraph` or the default `frequency` in `triggerSynthVoice`).
-2. If changing a default, ensure the corresponding `note` property in the calling context is updated or that the fallback logic is documented.
+### Changing Default Voice Parameters
+1. Adjust the default values used in `createSubGraph` for parameters like `note.cutoff` (default 2000) or `note.pan` (default 0).
+2. If changing defaults, verify that the `note` object passed to `triggerSynthVoice` or `triggerSamplerVoice` still provides necessary values or that the fallback logic is robust.
 
-### Changing Distortion Curve Generation
-1. Modify the mathematical formula within `makeDistortionCurve` to alter the shape of the distortion curve.
-2. If changing the curve shape, verify that the `amount` parameter passed to `makeDistortionCurve` (derived from `note.distortionMix`) still maps correctly to the desired effect intensity.
+### Adding a New Effect Type
+1. Implement a new check within `routeParallelSends` for the new effect's mix parameter (e.g., `note.newEffectMix`).
+2. Instantiate the necessary Web Audio nodes for the new effect (e.g., `ctx.createBiquadFilter`).
+3. Connect the source node to the new effect send gain, and the send gain to the appropriate bus or the main `routingDestination`.
+4. Update `ownedNodes` accumulation within `routeParallelSends`.
 
 ## Contracts & pitfalls
-- The `note` object must contain `duration` for envelope calculation; otherwise, a default duration of 0.1 is used in `computeEnvelopeTiming`.
-- The `routingDestination` provided in the constructor must be a valid `AudioNode` for all voice triggers to connect to successfully.
-- The `AudioCache` must contain the requested `sampleId` buffer for `triggerSamplerVoice`, or the voice will fail to play.
-- `attachCleanup` relies on the source node supporting `addEventListener` or having a standard `onended` property; failure to disconnect nodes can cause audio artifacts on global buses.
-- Distortion curve generation uses a fixed sample resolution of 2048; changing this requires updating the `n_samples` constant.
+- The `note` object passed to trigger functions must contain `frequency` and `duration` for basic operation, or provide sensible defaults for pitch calculation (e.g., `note.frequency || 440`).
+- The `AudioContext` must be initialized and running when the `VoiceFactory` is instantiated.
+- If `this.reverbBus` or `this.delayBus` are not provided in the constructor, parallel sends for those effects will be skipped silently.
+- The `attachCleanup` mechanism relies on the source node supporting `addEventListener` or having a defined `onended` property; failure to disconnect nodes can lead to audio artifacts or resource leaks.
+- Distortion curve generation relies on `amount` being non-negative; negative values are not explicitly handled in `makeDistortionCurve`.
 
 ## Configuration
 No configuration.

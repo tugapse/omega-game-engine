@@ -16,6 +16,7 @@ export interface RenderTargetOptions {
  * An off-screen framebuffer with its attachments: render into it with
  * `bind()`, read its `colorTexture` / `depthTexture` in later passes.
  * Resizing recreates the attachments; nothing is kept between sizes.
+ * @class
  */
 export class RenderTarget {
   private _framebuffer: WebGLFramebuffer | null = null;
@@ -27,6 +28,13 @@ export class RenderTarget {
   readonly color: RenderTargetColor | null;
   readonly depth: 'texture' | 'renderbuffer' | null;
 
+  /**
+   * Creates an instance of RenderTarget.
+   * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
+   * @param {number} width - The width of the render target.
+   * @param {number} height - The height of the render target.
+   * @param {RenderTargetOptions} [options={}] - Configuration options for the render target attachments.
+   */
   constructor(
     private readonly gl: WebGL2RenderingContext,
     width: number,
@@ -41,28 +49,57 @@ export class RenderTarget {
     this.resize(width, height);
   }
 
-  /** True when float colour attachments (HDR) can be rendered to. */
+  /**
+   * True when float colour attachments (HDR) can be rendered to.
+   * @static
+   * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
+   * @returns {boolean} True if EXT_color_buffer_float extension is supported.
+   */
   static supportsFloatColor(gl: WebGL2RenderingContext): boolean {
     return !!gl.getExtension('EXT_color_buffer_float');
   }
 
+  /**
+   * Gets the width of the render target.
+   * @returns {number} The width.
+   */
   get width(): number {
     return this._width;
   }
+  /**
+   * Gets the height of the render target.
+   * @returns {number} The height.
+   */
   get height(): number {
     return this._height;
   }
+  /**
+   * Gets the underlying framebuffer object.
+   * @returns {WebGLFramebuffer | null} The framebuffer, or null if not initialized.
+   */
   get framebuffer(): WebGLFramebuffer | null {
     return this._framebuffer;
   }
+  /**
+   * Gets the color texture attached to the render target.
+   * @returns {WebGLTexture | null} The color texture, or null if no color attachment is configured.
+   */
   get colorTexture(): WebGLTexture | null {
     return this._colorTexture;
   }
+  /**
+   * Gets the depth texture attached to the render target.
+   * @returns {WebGLTexture | null} The depth texture, or null if no depth texture is configured.
+   */
   get depthTexture(): WebGLTexture | null {
     return this._depthTexture;
   }
 
-  /** Recreates the attachments at a new size (no-op when the size is the same). */
+  /**
+   * Recreates the attachments at a new size (no-op when the size is the same).
+   * @param {number} width - The new width.
+   * @param {number} height - The new height.
+   */
   resize(width: number, height: number): void {
     width = Math.max(1, Math.floor(width));
     height = Math.max(1, Math.floor(height));
@@ -103,13 +140,18 @@ export class RenderTarget {
     }
   }
 
-  /** Binds the target for drawing and sets the viewport to its size. */
+  /**
+   * Binds the target for drawing and sets the viewport to its size.
+   */
   bind(): void {
     this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, this._framebuffer);
     this.gl.viewport(0, 0, this._width, this._height);
   }
 
-  /** Clears the bound target's colour (when given) and depth. */
+  /**
+   * Clears the bound target's colour (when given) and depth.
+   * @param {ArrayLike<number>} [color] - An array containing [r, g, b, a] values for color clearing.
+   */
   clear(color?: ArrayLike<number>): void {
     const gl = this.gl;
     let mask = 0;
@@ -124,6 +166,9 @@ export class RenderTarget {
     if (mask) gl.clear(mask);
   }
 
+  /**
+   * Releases all associated WebGL resources (framebuffer, textures, renderbuffers).
+   */
   dispose(): void {
     const gl = this.gl;
     if (this._framebuffer) gl.deleteFramebuffer(this._framebuffer);
@@ -133,6 +178,15 @@ export class RenderTarget {
     this._framebuffer = this._colorTexture = this._depthTexture = this._depthRenderbuffer = null;
   }
 
+  /**
+   * Creates a WebGLTexture object and configures its parameters.
+   * @private
+   * @param {number} internal - The internal format of the texture.
+   * @param {number} format - The format of the texture.
+   * @param {number} type - The data type of the texture.
+   * @param {number} filter - The filtering mode (e.g., LINEAR, NEAREST).
+   * @returns {WebGLTexture} The created and configured texture.
+   */
   private createTexture(internal: number, format: number, type: number, filter: number): WebGLTexture {
     const gl = this.gl;
     const texture = gl.createTexture()!;

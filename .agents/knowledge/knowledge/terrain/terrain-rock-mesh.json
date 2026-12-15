@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for procedurally generating 3D mesh data representing rocks. It achieves this by starting with an icosphere base geometry and applying noise functions (lumps and chips) to deform the points. The resulting mesh is then scaled and flattened to fit within a standardized unit space, producing a MeshData object suitable for rendering."
+    "semantic_summary": "This module is responsible for the procedural generation of 3D rock mesh data. It starts by generating a base icosphere and then applies displacement using 3D noise functions (lumps and chips) to create organic, rock-like shapes. It handles mesh construction, including methods for generating single instances or batches of unique rock variants, while managing vertex normals based on whether a faceted or smooth rendering style is requested."
   },
   "graph_edges": [
     {

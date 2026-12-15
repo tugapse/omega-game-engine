@@ -6,7 +6,11 @@ import { TerrainGrid } from './terrain-data';
 import { gridArea, Heightmap } from './terrain-heightmap';
 import { biomeField, BiomeOptions, BiomeOverride, MAX_BIOMES } from './terrain-biomes';
 
-/** A small seeded random generator (mulberry32). */
+/**
+ * A small seeded random generator (mulberry32).
+ * @param seed The initial seed for the random number generator.
+ * @returns A function that generates a pseudo-random float between 0 and 1.
+ */
 export function seededRandom(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -18,12 +22,19 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
-/** Perlin-style gradient noise in 2D, about -1 to 1. */
+/**
+ * Perlin-style gradient noise in 2D, about -1 to 1.
+ * Implements a seeded, deterministic noise function suitable for terrain generation.
+ */
 export class Noise2D {
   private readonly perm = new Uint8Array(512);
   private readonly gx = new Float32Array(256);
   private readonly gz = new Float32Array(256);
 
+  /**
+   * Creates an instance of Noise2D initialized with a specific seed.
+   * @param seed The seed to use for deterministic noise generation. Defaults to 1.
+   */
   constructor(seed = 1) {
     const rnd = seededRandom(seed);
     const p = new Uint8Array(256);
@@ -43,6 +54,10 @@ export class Noise2D {
   /**
    * The noise at (x, z). With `period` (a whole number up to 256) it repeats
    * every `period` units, for textures that tile.
+   * @param x The x-coordinate.
+   * @param z The z-coordinate.
+   * @param period The tiling period of the noise. Defaults to 256.
+   * @returns The noise value at the given coordinates.
    */
   get(x: number, z: number, period = 256): number {
     const xi = Math.floor(x), zi = Math.floor(z);
@@ -62,7 +77,12 @@ export class Noise2D {
   }
 }
 
+/**
+ * Options structure for defining the parameters of the terrain relief generation.
+ * @interface
+ */
 export interface ReliefOptions {
+  /** Seed for the noise generation. */
   seed?: number;
   /** Metres across the largest features. */
   scale?: number;
@@ -72,6 +92,7 @@ export interface ReliefOptions {
   persistence?: number;
   /** Height of the relief (m): the noise goes about ±amplitude/2 around `base`. */
   amplitude?: number;
+  /** Base height offset. */
   base?: number;
   /** 0 rolling hills to 1 sharp ridges. */
   ridges?: number;
@@ -79,7 +100,14 @@ export interface ReliefOptions {
   sharpness?: number;
 }
 
-/** The height of a relief at a terrain-space point. */
+/**
+ * Calculates the height of a relief at a terrain-space point using fractal noise summation.
+ * @param noise The Noise2D instance used for generating the base noise.
+ * @param x The x-coordinate in terrain space.
+ * @param z The z-coordinate in terrain space.
+ * @param o The relief options defining the noise characteristics.
+ * @returns The calculated height value at (x, z).
+ */
 export function relief(noise: Noise2D, x: number, z: number, o: Required<ReliefOptions>): number {
   let sum = 0, amp = 1, freq = 1 / o.scale, norm = 0;
   for (let k = 0; k < o.octaves; k++) {
@@ -97,14 +125,24 @@ export function relief(noise: Noise2D, x: number, z: number, o: Required<ReliefO
   return o.base + (t - 0.5) * o.amplitude;
 }
 
+/**
+ * Default configuration for standard relief generation.
+ * @type {Required<ReliefOptions>}
+ */
 export const DEFAULT_RELIEF: Required<ReliefOptions> = {
   seed: 1, scale: 256, octaves: 5, persistence: 0.5, amplitude: 60, base: 0, ridges: 0, sharpness: 1,
 };
 
-/** A box in terrain space: what a relief's island and image are laid over. */
+/**
+ * Defines a rectangular area in terrain space over which a relief is calculated.
+ * @interface
+ */
 export interface ReliefArea { x0: number; z0: number; x1: number; z1: number }
 
-/** A relief with two more numbers, for `heightField`. */
+/**
+ * Options structure extending ReliefOptions to include warping and island effects.
+ * @interface
+ */
 export interface ReliefFieldOptions extends ReliefOptions {
   /** 0 to 1: bends the relief by more noise, for winding valleys and ridges. */
   warp?: number;
@@ -118,15 +156,36 @@ export interface ReliefFieldOptions extends ReliefOptions {
   biomes?: BiomeOptions | null;
 }
 
+/**
+ * Default configuration for relief field generation, excluding biome options.
+ * @type {Required<Omit<ReliefFieldOptions, 'biomes'>>}
+ */
 export const DEFAULT_RELIEF_FIELD: Required<Omit<ReliefFieldOptions, 'biomes'>> = { ...DEFAULT_RELIEF, warp: 0, island: 0 };
 
-/** A relief as functions of terrain-space (x, z): its height and, with biomes, each biome's weight there. */
+/**
+ * Represents the output of a relief calculation, providing both height and biome distribution.
+ * @interface
+ */
 export interface ReliefFunctions {
+  /** Function to retrieve the height at a given (x, z) coordinate. */
   height: (x: number, z: number) => number;
-  /** The biomes' weights (MAX_BIOMES, summing to 1), or null without biomes. */
+  /**
+   * Function to retrieve the biomes' weights at a given (x, z) coordinate.
+   * @param x The x-coordinate.
+   * @param z The z-coordinate.
+   * @param out Optional Float32Array to store the output weights.
+   * @returns The array of biome weights (summing to 1), or null if no biomes are present.
+   */
   biomes: ((x: number, z: number, out?: Float32Array) => Float32Array) | null;
 }
 
+/**
+ * Smoothstep interpolation function.
+ * @param a The start value.
+ * @param b The end value.
+ * @param x The input value to interpolate.
+ * @returns The interpolated value between 0 and 1.
+ */
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
@@ -138,15 +197,24 @@ const smoothstep = (a: number, b: number, x: number) => {
  * 0 to 1 is base ∓ amplitude/2. `warp` and `island` work on either; the
  * island is the middle of `area` (without one there is no island). With warp
  * and island 0 it is exactly `relief`.
+ * @param options Configuration options for the relief field. Defaults to empty.
+ * @param area Optional bounding box for the relief calculation.
+ * @param image Optional Heightmap to use instead of noise.
+ * @param overrides Optional biome overrides for specific chunks.
+ * @returns A function that takes (x, z) and returns the height at that point.
  */
 export function heightField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): (x: number, z: number) => number {
   return reliefField(options, area, image, overrides).height;
 }
 
 /**
- * heightField and the biomes' weights, which follow the same warp. With
- * `overrides` (chunks with a biome of their own) those fill their chunks and
- * fade out into the neighbours, in the weights (biomes never change the height).
+ * Calculates both the height function and the biome weight function for a relief field.
+ * This function handles noise generation, warping, island effects, and image sampling.
+ * @param options Configuration options for the relief field. Defaults to empty.
+ * @param area Optional bounding box for the relief calculation.
+ * @param image Optional Heightmap to use instead of noise.
+ * @param overrides Optional biome overrides for specific chunks.
+ * @returns An object containing the `height` function and the `biomes` weight function.
  */
 export function reliefField(options: ReliefFieldOptions = {}, area?: ReliefArea, image?: Heightmap | null, overrides: BiomeOverride[] = []): ReliefFunctions {
   const s = { ...DEFAULT_RELIEF_FIELD, ...options };
@@ -203,7 +271,12 @@ export function reliefField(options: ReliefFieldOptions = {}, area?: ReliefArea,
   return { height, biomes: weights };
 }
 
-/** Writes a height function of terrain-space (x, z) into every chunk (shared borders get the same value). */
+/**
+ * Writes a height function of terrain-space (x, z) into every chunk (shared borders get the same value).
+ * @param grid The TerrainGrid to populate with height data.
+ * @param height The function that calculates height based on world coordinates.
+ * @returns void
+ */
 export function generateFrom(grid: TerrainGrid, height: (x: number, z: number) => number): void {
   const n = grid.settings.resolution;
   for (const c of grid.all()) {
@@ -219,6 +292,9 @@ export function generateFrom(grid: TerrainGrid, height: (x: number, z: number) =
  * Writes a relief into every chunk (borders stay joined). `warp` and
  * `island` (laid over the box around the chunks) are optional; without them
  * it is the plain fractal relief.
+ * @param grid The TerrainGrid to populate with relief data.
+ * @param options The relief field options defining the terrain shape.
+ * @returns void
  */
 export function generateRelief(grid: TerrainGrid, options: ReliefFieldOptions = {}): void {
   generateFrom(grid, heightField(options, gridArea(grid), null, grid.biomeOverrides()));

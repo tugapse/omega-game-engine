@@ -8,9 +8,13 @@ import { SceneManager } from '../managers/scene-manager';
 import { InstantiateModelOptions, instantiateModel, ModelColliderKind } from '../model/model-instantiator';
 import { applyOverrides, computeOverrides, idOf, PrefabOverrideSet, prefabContentHash } from './prefab-overrides';
 
+/** @constant {number} PREFAB_VERSION - The current version of the prefab data structure. */
 export const PREFAB_VERSION = 1;
 
-/** Where a prefab made from a model came from, and how it was imported. */
+/**
+ * Where a prefab made from a model came from, and how it was imported.
+ * @interface PrefabSource
+ */
 export interface PrefabSource {
   /** The model file (`asset://<id>`). */
   model: string;
@@ -20,6 +24,10 @@ export interface PrefabSource {
   settings?: PrefabImportSettings;
 }
 
+/**
+ * Import settings used when creating a prefab from a model.
+ * @interface PrefabImportSettings
+ */
 export interface PrefabImportSettings {
   scale?: number;
   collider?: ModelColliderKind;
@@ -31,6 +39,7 @@ export interface PrefabImportSettings {
  * A prefab file: a tree of entities saved on its own, placed in scenes as
  * many times as needed. Same entity JSON as a scene's `objects`; meshes stay
  * in their model files (renderers keep only `meshUri`).
+ * @interface PrefabData
  */
 export interface PrefabData {
   type: 'Prefab';
@@ -44,12 +53,22 @@ export interface PrefabData {
   source?: PrefabSource;
 }
 
+/**
+ * Checks if a given value conforms to the PrefabData structure.
+ * @param value The value to check.
+ * @returns True if the value is PrefabData, false otherwise.
+ */
 export function isPrefabData(value: unknown): value is PrefabData {
   const v = value as PrefabData | null;
   return !!v && v.type === 'Prefab' && Array.isArray(v.objects) && typeof v.root === 'string';
 }
 
-/** The entity and everything under it, parents before children; transient and destroyed (deleted) entities are left out. */
+/**
+ * Traverses an entity and all its descendants to collect all entities, excluding
+ * transient or destroyed ones.
+ * @param root The root entity of the subtree to traverse.
+ * @returns An array of SceneEntity objects in depth-first order (parent before children).
+ */
 export function entitySubtree(root: SceneEntity): SceneEntity[] {
   const out: SceneEntity[] = [];
   const walk = (entity: SceneEntity) => {
@@ -65,6 +84,9 @@ export function entitySubtree(root: SceneEntity): SceneEntity[] {
  * Saves an entity and its children as a prefab. The root is saved without
  * its parent and without its own `prefabUri` (an instance's link is not part
  * of the prefab).
+ * @param root The root entity to convert into a prefab.
+ * @param options Configuration options, including name and source information.
+ * @returns The resulting PrefabData structure.
  */
 export function prefabFromEntity(root: SceneEntity, options: { name?: string; source?: PrefabSource } = {}): PrefabData {
   const entities = entitySubtree(root);
@@ -87,7 +109,12 @@ export function prefabFromEntity(root: SceneEntity, options: { name?: string; so
   };
 }
 
-/** Ids of the entities, their transforms and their behaviours in prefab objects. */
+/**
+ * Collects all unique identifiers (UUIDs) from entities, transforms, and behaviours
+ * within a set of prefab objects.
+ * @param objects An array of JsonSerializedData representing the prefab objects.
+ * @returns An array of unique IDs found.
+ */
 function ownIds(objects: JsonSerializedData[]): string[] {
   const ids: string[] = [];
   const add = (o: any) => {
@@ -104,10 +131,12 @@ function ownIds(objects: JsonSerializedData[]): string[] {
 }
 
 /**
- * A copy of prefab objects where every entity, transform and behaviour gets
- * a new uuid, and every reference to one of them (a transform's parent, a
- * skinned mesh's boneIds, any field holding such an id) follows. Two
- * instances of a prefab therefore share no ids and never point at each other.
+ * Creates a deep copy of prefab objects, remapping every entity, transform, and
+ * behaviour ID to a new unique ID. This ensures that two instances of the same
+ * prefab do not share internal IDs.
+ * @param objects The original prefab objects.
+ * @param newId A function that maps an old ID string to a new ID string. Defaults to generating a fresh UUID.
+ * @returns An object containing the remapped objects and a map of old-to-new IDs.
  */
 export function remapPrefabIds(
   objects: JsonSerializedData[],
@@ -127,6 +156,10 @@ export function remapPrefabIds(
   return { objects: objects.map(copy), ids };
 }
 
+/**
+ * Options for instantiating a prefab into a scene.
+ * @interface InstantiatePrefabOptions
+ */
 export interface InstantiatePrefabOptions {
   /** The new root's parent (default: none, at the top of the scene). */
   parent?: Transform | null;
@@ -151,6 +184,11 @@ export interface InstantiatePrefabOptions {
  * Places a copy of a prefab in a scene: loads its textures, builds its
  * entities with fresh ids and adds them. Returns the new root and every
  * entity (root first).
+ * @param gl The WebGL2 rendering context.
+ * @param scene The scene where the prefab will be instantiated.
+ * @param data The PrefabData to instantiate.
+ * @param options Configuration options for instantiation.
+ * @returns A promise resolving to an object containing the new root entity and all instantiated entities.
  */
 export async function instantiatePrefab(
   gl: WebGL2RenderingContext,
@@ -187,12 +225,21 @@ export async function instantiatePrefab(
   return { root, entities: ordered };
 }
 
-/** True for the root of a linked prefab instance. */
+/**
+ * Checks if an entity is the root of a linked prefab instance.
+ * @param entity The entity to check.
+ * @returns True if the entity is a linked prefab instance root, false otherwise.
+ */
 export function isPrefabInstance(entity: SceneEntity | null | undefined): boolean {
   return !!entity?.prefabUri && Object.keys(entity.prefabIds ?? {}).length > 0;
 }
 
-/** The linked prefab instance an entity belongs to (itself or the nearest ancestor that is one), or null. */
+/**
+ * Finds the root entity of the prefab instance that an entity belongs to,
+ * traversing up the hierarchy.
+ * @param entity The entity to check.
+ * @returns The root SceneEntity of the instance, or null if none is found.
+ */
 export function prefabInstanceRoot(entity: SceneEntity | null | undefined): SceneEntity | null {
   for (let e: SceneEntity | null | undefined = entity; e; e = e.transform.parent?.parentEntity) {
     if (isPrefabInstance(e)) return e;
@@ -200,12 +247,22 @@ export function prefabInstanceRoot(entity: SceneEntity | null | undefined): Scen
   return null;
 }
 
-/** The prefab's objects in the instance's id space. */
+/**
+ * Maps the prefab's original object IDs to the IDs used within a specific scene instance.
+ * @param data The original PrefabData.
+ * @param root The root entity of the instance.
+ * @returns An array of JsonSerializedData objects with IDs remapped to the instance's ID space.
+ */
 function prefabInInstanceIds(data: PrefabData, root: SceneEntity): JsonSerializedData[] {
   return remapPrefabIds(data.objects, (id) => root.prefabIds[id] ?? id).objects;
 }
 
-/** What an instance changes from `data` (the prefab it was built from). */
+/**
+ * Calculates the overrides applied to an instance relative to its original prefab data.
+ * @param root The root entity of the instance in the scene.
+ * @param data The original PrefabData.
+ * @returns A PrefabOverrideSet detailing the differences between the instance and the prefab.
+ */
 export function instanceOverrides(root: SceneEntity, data: PrefabData): PrefabOverrideSet {
   const back = new Map(Object.entries(root.prefabIds).map(([p, i]) => [i, p]));
   const instance: JsonSerializedData[] = JSON.parse(JSON.stringify(entitySubtree(root).map((e) => e.toJsonObject())));
@@ -214,7 +271,11 @@ export function instanceOverrides(root: SceneEntity, data: PrefabData): PrefabOv
   });
 }
 
-/** Entities that skinned meshes use as bones, when an Animator with clips poses them. */
+/**
+ * Identifies the UUIDs of bones used by Animator behaviours within a set of prefab objects.
+ * @param objects The prefab objects.
+ * @returns A Set of UUIDs corresponding to animated bones.
+ */
 function animatedBones(objects: JsonSerializedData[]): Set<string> {
   const behaviours = objects.flatMap((o) => (o['behaviours'] ?? []) as any[]);
   const animated = behaviours.some((b) => (b.className ?? b.type) === 'Animator' && Array.isArray(b.clipUris) && b.clipUris.length);
@@ -223,8 +284,11 @@ function animatedBones(objects: JsonSerializedData[]): Set<string> {
 }
 
 /**
- * Stores on the root what the instance changes from `data`, before the
- * scene is saved: when the prefab changes later, those changes are kept.
+ * Stores the current instance changes onto the root entity before saving the scene.
+ * This allows the instance to retain its modifications even if the original prefab is updated later.
+ * @param root The root entity of the instance.
+ * @param data The original PrefabData.
+ * @returns The calculated PrefabOverrideSet.
  */
 export function updateInstanceOverrides(root: SceneEntity, data: PrefabData): PrefabOverrideSet {
   const overrides = instanceOverrides(root, data);
@@ -232,6 +296,10 @@ export function updateInstanceOverrides(root: SceneEntity, data: PrefabData): Pr
   return overrides;
 }
 
+/**
+ * Options for refreshing a linked prefab instance.
+ * @interface RefreshPrefabOptions
+ */
 export interface RefreshPrefabOptions {
   /**
    * The prefab the instance was built from: its overrides are worked out
@@ -244,9 +312,14 @@ export interface RefreshPrefabOptions {
 }
 
 /**
- * Rebuilds a linked instance from `data` (a newer prefab), keeping its ids,
- * its place in the scene and its overrides. The old entities are removed;
- * returns the new root (and every entity, root first).
+ * Rebuilds a linked instance from a newer prefab data structure. It preserves the
+ * instance's position, its ID mapping, and its accumulated overrides.
+ * @param gl The WebGL2 rendering context.
+ * @param scene The scene where the instance resides.
+ * @param root The root entity of the instance to refresh.
+ * @param data The new PrefabData.
+ * @param options Configuration options for the refresh process.
+ * @returns A promise resolving to an object containing the new root entity and all entities.
  */
 export async function refreshPrefabInstance(
   gl: WebGL2RenderingContext,
@@ -289,11 +362,12 @@ export async function refreshPrefabInstance(
 }
 
 /**
- * Brings every linked instance of a scene up to date: those whose prefab
- * changed since they were built are rebuilt (keeping their overrides).
- * Instances inside another instance follow their outer one. `loadPrefab`
- * returns a prefab by URI (null when it is gone: the instance stays as it
- * is). Returns the roots that were rebuilt.
+ * Iterates over all linked prefab instances in a scene and rebuilds any whose
+ * underlying prefab has changed since the instance was created.
+ * @param gl The WebGL2 rendering context.
+ * @param scene The scene to check for updates.
+ * @param loadPrefab A function that resolves to the PrefabData for a given URI, or null if not found.
+ * @returns A promise resolving to an array of roots that were rebuilt.
  */
 export async function refreshPrefabInstances(
   gl: WebGL2RenderingContext,
@@ -313,9 +387,11 @@ export async function refreshPrefabInstances(
 }
 
 /**
- * The prefab with an instance's changes applied ("Apply to prefab"): the
- * instance's entities saved with the prefab's ids (new entities keep
- * theirs), the prefab root's own transform and the prefab's source kept.
+ * Converts an instance in the scene back into a prefab asset. This process
+ * merges the instance's modifications (overrides) into the original prefab data.
+ * @param root The root entity of the instance.
+ * @param data The original PrefabData the instance was based on.
+ * @returns A new PrefabData object incorporating the instance's changes.
  */
 export function prefabFromInstance(root: SceneEntity, data: PrefabData): PrefabData {
   const saved = prefabFromEntity(root, { name: data.name, source: data.source });
@@ -328,12 +404,22 @@ export function prefabFromInstance(root: SceneEntity, data: PrefabData): PrefabD
   return { ...saved, root: back.get(root.uuid) ?? data.root, objects };
 }
 
+/**
+ * Helper function to pick specific properties from an object.
+ * @param obj The source object.
+ * @param keys An array of keys to extract.
+ * @returns A new object containing only the specified keys and their values.
+ */
 function pick(obj: any, keys: string[]): any {
   const out: any = {};
   for (const k of keys) if (obj?.[k] !== undefined) out[k] = obj[k];
   return out;
 }
 
+/**
+ * Result structure when importing a model file into a prefab.
+ * @interface ModelPrefabResult
+ */
 export interface ModelPrefabResult {
   prefab: PrefabData;
   /** Separate texture files (COLLADA) that could not be found. */
@@ -348,6 +434,10 @@ export interface ModelPrefabResult {
  * would place (renderers pointing at the model's meshes, materials with
  * their textures, an Animator for the clips), saved as prefab data, with a
  * report of what was imported and what was missing.
+ * @param gl The WebGL2 rendering context.
+ * @param modelUri The URI of the model file to import.
+ * @param options Options for import, including scale, colliders, and texture overrides.
+ * @returns A promise resolving to a ModelPrefabResult containing the prefab data and import statistics.
  */
 export async function modelToPrefab(
   gl: WebGL2RenderingContext,

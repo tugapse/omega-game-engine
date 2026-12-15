@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a central aggregation point for various enumeration types used across the entire system. It re-exports definitions from several specific enum files, such as gl, class-type, and render-layer. Its primary architectural role is to provide a unified namespace for accessing all defined enumeration constants throughout the codebase without requiring direct imports from individual source files."
+    "semantic_summary": "This module acts as a central aggregation point for all enumeration types utilized across the Omega Engine. Its sole responsibility is to re-export symbols from various specific enum definition files, such as gl, entity-type, and render-layer. It provides a single, centralized access point for consumers to import all engine enumerations without needing to know the individual source files. The component contains no runtime logic, serving purely as an export index."
   },
   "graph_edges": [
     {

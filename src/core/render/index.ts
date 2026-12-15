@@ -1,3 +1,8 @@
+/**
+ * @fileoverview This file serves as the main export barrel for the core rendering system of the Omega Engine.
+ * It aggregates and re-exports various modules related to rendering, such as render pipelines,
+ * render passes, targets, post-effects, and lighting structures, providing a unified API entry point.
+ */
 export * from "./engine-quality";
 export * from "./render-pipeline";
 export * from "./render-pass.interface";
@@ -8,4 +13,4 @@ export * from "./frame-data";
 export * from "./post-effect";
 export * from "./lights-ubo";
 export * from "./shadows";
-export * from "./instancing";
+export * from "./instancing";export * from "./mesh-buffers";

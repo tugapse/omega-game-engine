@@ -6,7 +6,7 @@
     "type": "enum"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the ClearMask enumeration, which encapsulates bitwise flags necessary for specifying buffer clearing operations in WebGL rendering. It maps named constants like Color, Depth, and Stencil to specific bitwise values derived from WebGL2RenderingContext. The enum facilitates combining these flags, such as ColorAndDepth, for efficient rendering setup."
+    "semantic_summary": "This component defines a TypeScript enum, ClearMask, which encapsulates bitmasks necessary for specifying buffer clearing operations within a WebGL rendering context. It provides constants for clearing the color, depth, and stencil buffers individually, as well as a combined mask for color and depth. Its primary role is to abstract and manage the bitwise combinations required by WebGL rendering APIs."
   },
   "graph_edges": [
     {

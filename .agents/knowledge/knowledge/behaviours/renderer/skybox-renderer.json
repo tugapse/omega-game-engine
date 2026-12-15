@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements SkyboxRenderer, a specialized behaviour responsible for rendering a large cube geometry using a cubemap texture to simulate a skybox environment. It manages initialization by setting up a CubePrimitive, SkyboxMaterial, and SkyboxShader, and configures rendering to cull front faces and use LEQUAL depth testing. The drawing process explicitly modifies the camera's view matrix to remove translation, ensuring the skybox remains centered relative to the camera's position."
+    "semantic_summary": "SkyboxRenderer is a specialized behaviour responsible for rendering a skybox environment by drawing a large cube textured with a cubemap. It extends MeshRendererBehaviour and manages the rendering pipeline specifics, including setting GL states like front-face culling and LEQUAL depth testing. Its core logic involves initializing the cube geometry, loading the white cubemap resource, and calculating specialized MVP matrices to ensure the skybox remains centered relative to the camera."
   },
   "graph_edges": [
     {

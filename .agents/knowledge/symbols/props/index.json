@@ -1,0 +1,33 @@
+{
+  "source_path": "/props/index.ts",
+  "symbols": [
+    {
+      "id": "props/index.ts#",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './prop-bin-reader';",
+      "description": "Exports all public symbols from the './prop-bin-reader' module, making them available at the root of the props namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "props/index.ts#",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './prop-set';",
+      "description": "Exports all public symbols from the './prop-set' module, making them available at the root of the props namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}
