@@ -1,31 +1,32 @@
-# ShaderUniformsEnum (`enums/shader-uniforms.enum.ts`)
+# ShaderUniformsEnum (`src/enums/shader-uniforms.enum.ts`)
 
-This file defines a comprehensive enumeration of string constants representing uniform variable names used to link JavaScript data to GLSL shader inputs.
+This file defines a comprehensive enumeration of string constants that map JavaScript variables to specific uniform names used within GLSL shaders for rendering features like lighting, texturing, and atmospheric effects.
 
 ## Look here to
-- Find the exact string name for the MVP matrix uniform in shaders.
-- Determine the correct uniform key for controlling shadow map strength.
-- Identify the attribute name used for vertex position data in shaders.
-- Locate the uniform controlling the color of the fog.
-- See the available constants for different light types (directional, point, spot).
+- find the exact GLSL uniform name for the MVP matrix
+- determine the string key for enabling or disabling shadows
+- locate the attribute name used for vertex position data
+- see which uniforms control fog density and color
+- check the specific uniform keys related to point light positions and colors
 
 ## Not here
-- The actual implementation or usage of these uniform values in rendering logic.
-- Definitions for matrices or vectors; this file only provides the string names for them.
+- The implementation logic for how these uniforms are actually passed to the GPU.
+- The definitions of the shader programs themselves.
+- The logic for calculating values like `U_MVP_MATRIX`.
 
 ## How it works
-Definitions only: no runtime flow. This file exports the `ShaderUniformsEnum` which maps symbolic names (e.g., `U_TIME`) to concrete GLSL uniform strings (e.g., `"u_time"`).
+Definitions only: no runtime flow. This file defines a collection of constant strings that serve as keys to link application state variables to shader uniforms.
 
 ## Changing it
-### Adding a new shader uniform
-1. Add a new member to `ShaderUniformsEnum` with a descriptive name (e.g., `U_NEW_PARAM`).
-2. Assign the desired GLSL uniform string value to this new member.
-3. Update any rendering code that consumes this enum to use the new constant.
+### Adding a new rendering uniform
+1. Add a new member to `ShaderUniformsEnum` with a descriptive name (e.g., `U_NEW_FEATURE`).
+2. Assign it a unique string value that matches the required GLSL uniform name (e.g., `"u_newFeature"`).
+3. Update any code that consumes this enum to use the new constant.
 
 ## Contracts & pitfalls
-- The string values defined here *must* exactly match the uniform names declared in the corresponding GLSL shader files.
-- Attribute names like `A_POSITION` must match the vertex attribute layout expected by the rendering pipeline.
-- Light array accessors (e.g., `U_DIRECTIONAL_LIGHT_DIRECTIONS`) assume a specific indexing pattern (`[0]`) which must be maintained if light counts change.
+- The string values defined here must exactly match the uniform names declared in the corresponding GLSL shader code.
+- Mixing up attribute names (prefixed with `A_`) and uniform names (prefixed with `U_`) will cause rendering failures.
+- Changes to light array indexing (e.g., moving from `[0]` to `[1]`) require updating all related uniform keys (e.g., `U_DIRECTIONAL_LIGHT_DIRECTIONS` to `U_DIRECTIONAL_LIGHT_DIRECTIONS[1]`).
 
 ## Configuration
 No configuration.

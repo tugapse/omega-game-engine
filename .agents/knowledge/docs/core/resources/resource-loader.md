@@ -1,55 +1,56 @@
-# ResourceLoader (`core/resources/resource-loader.ts`)
+# ResourceLoader (`src/core/resources/resource-loader.ts`)
 
-This file defines the contract (`ResourceLoader` interface) for fetching external assets like text, images, and binary data, and provides a default implementation using the browser's `fetch` API.
+This file defines the interface and default implementation (`DefaultResourceLoader`) for fetching various types of assets (text, images, binary) based on a resource URI.
 
 ## Look here to
-- How to implement a custom asset fetching mechanism (e.g., adding custom headers).
-- Where to configure URI rewriting before loading assets.
-- How to load image assets that result in a `LoadedImage` type.
-- What the default implementation uses for text and binary loading.
+- Implement custom asset fetching logic (e.g., adding authorization headers or mapping custom URIs).
+- Change how text files (like shaders or OBJ meshes) are retrieved from a URI.
+- Modify the default image loading mechanism to use a different loading strategy than `new Image()`.
+- Understand the contract for how resource URIs are translated into actual loadable URLs.
 
 ## Not here
-- The engine's overall resource management logic: see [engine.md](/engine.md).
-- The definition of the `LoadedImage` structure itself, though it is defined here.
+- The main engine loop or resource management logic: handled in [engine.md](/engine.md).
+- The definition of the `LoadedImage` structure itself, though it is used here.
 
 ## How it works
-### Loading Text Resources
-1. `loadText(uri)` is called.
-2. The `uri` is passed to `this.resolve(uri)` to get a resolvable URL.
-3. `fetch` is called with the resolved URL.
-4. If `response.ok` is false, an error is thrown detailing the HTTP status.
-5. The response body is read as text and returned.
+### DefaultResourceLoader initialization
+1. The `DefaultResourceLoader` is constructed, requiring a `resolve` function which converts a resource URI into a loadable URL (which may itself be a Promise).
 
-### Loading Binary Resources
-1. `loadBinary(uri)` is called.
-2. The `uri` is passed to `this.resolve(uri)` to get a resolvable URL.
-3. `fetch` is called with the resolved URL.
-4. If `response.ok` is false, an error is thrown detailing the HTTP status.
-5. The response body is read as an `ArrayBuffer` and returned.
+### Loading Text Content
+1. `loadText(uri)` calls `this.resolve(uri)` to get the loadable URL.
+2. `fetch()` is called on the resolved URL.
+3. If `response.ok` is false, an Error is thrown detailing the HTTP status.
+4. If successful, `response.text()` is returned as the content.
 
-### Loading Image Resources
-1. `loadImage(uri)` is called.
-2. The `uri` is passed to `this.resolve(uri)` to get a resolvable URL.
-3. A new `Image` element is created.
-4. `image.onload` resolves the promise with the `image` element.
-5. `image.onerror` rejects the promise with an error referencing the original `uri`.
-6. `image.src` is set to the resolved URL, initiating the load.
+### Loading Binary Content
+1. `loadBinary(uri)` calls `this.resolve(uri)` to get the loadable URL.
+2. `fetch()` is called on the resolved URL.
+3. If `response.ok` is false, an Error is thrown detailing the HTTP status.
+4. If successful, `response.arrayBuffer()` is returned.
+
+### Loading Images
+1. `loadImage(uri)` calls `this.resolve(uri)` to get the loadable URL.
+2. A new `Promise` is created.
+3. A standard `new Image()` element is created.
+4. `image.onload` resolves the promise with the image element.
+5. `image.onerror` rejects the promise with an error referencing the original URI.
+6. `image.src` is set to the resolved URL, triggering the load.
 
 ## Changing it
-### Swapping the Default Loader
-1. Implement the `ResourceLoader` interface, providing custom logic for `loadText`, `loadImage`, and optionally `loadBinary`.
-2. Ensure the custom loader adheres to the expected promise rejection behavior on failure.
-3. Update the system component that instantiates the loader to use the new implementation instead of `DefaultResourceLoader`.
+### Implementing a custom ResourceLoader
+1. Define a class that implements the `ResourceLoader` interface.
+2. Implement `loadText`, `loadImage`, and optionally `loadBinary` using the desired fetching mechanism (e.g., custom API calls instead of `fetch`).
+3. Ensure the custom implementation adheres to the return types: `Promise<string>`, `Promise<LoadedImage>`, and `Promise<ArrayBuffer>`.
 
-### Modifying URI Resolution Behavior
-1. If you only need to alter how URIs are rewritten without replacing the entire loader, modify the function passed to the `DefaultResourceLoader` constructor (the `resolve` function).
-2. Ensure the `resolve` function returns a string or a `Promise<string>` that `fetch` can handle.
+### Modifying the URI resolution behavior
+1. Update the `UriResolver` function passed into the `DefaultResourceLoader` constructor.
+2. Ensure the resolver correctly handles both synchronous string returns and asynchronous `Promise<string>` returns.
 
 ## Contracts & pitfalls
-- The `DefaultResourceLoader` relies on the provided `resolve` function to successfully return a valid, loadable URL for all URIs.
-- `loadImage` relies on the browser's native `Image` element lifecycle; failures are caught by `onerror`.
-- `loadText` and `loadBinary` will throw an error if the HTTP response status is not in the 2xx range.
-- The `ResourceLoader` interface is designed to be entirely replaceable; simply implementing it is sufficient to override the default behavior.
+- The `DefaultResourceLoader` relies entirely on the provided `resolve` function to return a valid, loadable URL string or Promise.
+- `loadText` and `loadBinary` throw an Error if the HTTP response status is not OK, which is the expected failure mode for network issues.
+- `loadImage` relies on the browser's `Image` element lifecycle; failure to load results in a rejection, not a status code error.
+- The `loadBinary` method is optional (`?`) in the `ResourceLoader` interface; if not implemented, it must be handled by the caller or the implementation must provide a fallback.
 
 ## Configuration
 No configuration.

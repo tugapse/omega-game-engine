@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a barrel export, aggregating and exposing all related submodules for terrain generation, rendering, and simulation within the repository. It centralizes access points for core data structures, noise generation logic, biome definitions, and mesh construction routines. Its primary architectural role is to provide a unified namespace for the entire terrain subsystem."
+    "semantic_summary": "This module acts as the central aggregation point for the entire terrain subsystem within the engine. It exports all public symbols from numerous specialized sub-modules, including data handling, noise generation, biome definitions, mesh rendering, and procedural modification logic like erosion and growth. Its primary role is to provide a unified, namespace-like entry point for consuming code to access all terrain-related functionalities cohesively."
   },
   "graph_edges": [
     {

@@ -1,45 +1,39 @@
-# FrameData (`core/render/frame-data.ts`)
+# FrameData (`src/core/render/frame-data.ts`)
 
-This file defines the `FrameData` structure, which aggregates all necessary scene information—camera state, visible entities categorized by rendering pass, and active lights—required for a single rendering frame.
+This file defines the `FrameData` interface and the `buildFrameData` function, which structures all necessary scene information—camera, visible entities by rendering layer, and lights—for a single rendering frame.
 
 ## Look here to
-- How do I get the list of entities sorted correctly for opaque vs. transparent rendering?
-- Where is the logic to determine which entities are visible within the camera frustum?
-- How is the `FrameData` object constructed from a `Scene` and `Camera`?
-- What entities are included in `shadowCasters` versus those in `opaque` or `transparent`?
+- determine the list of entities visible for the opaque pass, sorted nearest first.
+- find out how to include or exclude frustum culling when building frame data.
+- see which entities are designated as shadow casters for the frame.
+- understand the structure of the data passed to the rendering pipeline for one frame.
 
 ## Not here
-- The definition of `Camera` or `Scene` objects: These are defined elsewhere in the repository.
-- The specific implementation of entity culling: This relies on functions like `sphereInFrustum` located in `./culling`.
-- The definition of `RendererBehaviour` or `RenderLayer`: These are imported from sibling modules.
+- The definition of `Camera` or `Scene` objects ([entities/entities.md]).
+- The specific properties of a `Light` ([entities/lights/light.md]).
+- The implementation details of culling logic ([./culling.md]).
 
 ## How it works
 ### Building FrameData
 1. Calculate the `viewProjection` matrix using `camera.projectionMatrix` and `camera.viewMatrix`.
-2. Determine the camera frustum planes using `frustumPlanes(viewProjection, planes)`.
-3. Filter the scene's objects to find active and visible entities (`visible`).
-4. Map these entities to include their `RendererBehaviour` and calculate their distance from the camera's world position (`eye`).
+2. Derive the `frustumPlanes` from the `viewProjection` matrix.
+3. Filter `scene.objects` to find active and visible entities (`visible`).
+4. Map these entities to include their renderer and distance from the camera eye.
 5. Filter this list to only include entities possessing a renderer (`withRenderer`).
-6. Define the `inView` predicate, which checks if an entity is within the frustum (unless `cull` is false).
-7. Group entities by `RenderLayer` using the `layer` helper function.
-8. Construct and return `FrameData`:
-    - `opaque`: Entities in `RenderLayer.OPAQUE` that pass `inView`, sorted nearest first (`a.distance - b.distance`).
-    - `transparent`: Entities in `RenderLayer.TRANSPARENT` that pass `inView`, sorted farthest first (`b.distance - a.distance`).
-    - `shadowCasters`: Entities that have `castShadows` set to true and are not `RenderLayer.SKYBOX`.
+6. Apply the `inView` check (which uses `cull` and `sphereInFrustum`) to filter entities based on frustum visibility.
+7. Group the filtered entities by `RenderLayer` using the `layer` helper.
+8. Construct and return the `FrameData` object, sorting opaque entities nearest first and transparent entities farthest first.
 
 ## Changing it
-### Adjusting Culling Behavior
-1. Modify the `cull` parameter passed to `buildFrameData` to bypass frustum checks.
-2. If changing the default behavior, update any call sites that currently rely on the default `cull = true`.
-
-### Changing Sorting Order
-1. Modify the sorting logic within the `opaque` or `transparent` assignment in `buildFrameData` to change the distance comparison (e.g., change `a.distance - b.distance` to `b.distance - a.distance`).
+### Modifying entity sorting order
+1. Adjust the sorting logic within the `opaque` list construction in `buildFrameData` to change the distance comparison.
+2. If changing the sorting affects blending, ensure the `transparent` list sorting (`b.distance - a.distance`) remains correct for farthest-first rendering.
 
 ## Contracts & pitfalls
-- The `opaque` list must be sorted nearest first for correct overdraw handling.
-- The `transparent` list must be sorted farthest first for correct blending.
-- `shadowCasters` explicitly excludes entities belonging to `RenderLayer.SKYBOX`.
-- The `inView` check relies on `bounds` (a sphere) and the calculated `planes` from the camera's view projection.
+- The `opaque` list must be sorted nearest first (`a.distance - b.distance`) to minimize overdraw.
+- The `transparent` list must be sorted farthest first (`b.distance - a.distance`) for correct blending.
+- Shadow casters are filtered to exclude `RenderLayer.SKYBOX` entities.
+- Frustum culling relies on the `worldBounds` method on the entity's renderer and the `sphereInFrustum` check against the calculated `planes`.
 
 ## Configuration
 No configuration.

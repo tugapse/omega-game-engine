@@ -7,7 +7,7 @@
       "name": "InputManager",
       "parent": "",
       "signature": "export class InputManager {",
-      "description": "Manages all user input events (keyboard, mouse, window focus) by attaching listeners to the canvas and document. It translates raw events into state updates for the core engine and input structures.",
+      "description": "Service that manages all user input events, including keyboard, mouse, touch, and window focus. It sets up listeners on the canvas and document to capture user interactions and updates the global state objects (Keybord, Mouse) accordingly.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,11 +20,11 @@
       "label": "Constructor",
       "name": "InputManager.constructor",
       "parent": "InputManager",
-      "signature": "constructor(engine: Engine, canvas: HTMLCanvasElement)",
-      "description": "Initializes the InputManager by storing references to the provided Engine instance and the HTMLCanvasElement.",
+      "signature": "constructor(engine: Engine, canvas: HTMLCanvasElement):",
+      "description": "Constructs the InputManager by accepting the main engine instance and the HTMLCanvasElement where input events will be monitored.",
       "params": {
-        "engine": "The core engine instance to manage state updates.",
-        "canvas": "The HTMLCanvasElement to attach input listeners to."
+        "engine": "The main engine instance to interact with.",
+        "canvas": "The HTMLCanvasElement on which input events are primarily listened."
       },
       "returns": "",
       "raises": [],
@@ -38,11 +38,11 @@
       "name": "InputManager.initialize",
       "parent": "InputManager",
       "signature": "public initialize(): void",
-      "description": "Sets up all necessary input listeners. It first makes the canvas focusable by setting its tabIndex to 0, and then attaches listeners for canvas events (contextmenu, keydown, keyup, mousemove, mousedown, mouseup, mouseleave, focus, blur, wheel) and global document/window events (visibilitychange, focus, blur).",
+      "description": "Sets up all necessary event listeners on the canvas and the global document/window to begin capturing user input. This involves setting the canvas tabIndex and attaching listeners for contextmenu, keydown, keyup, mousemove, mousedown, mouseup, mouseleave, focus, blur, wheel, visibilitychange, window focus, and window blur.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Attaches multiple event listeners to the canvas and document/window.",
+      "side_effects": "Attaches numerous event listeners to the canvas, document, and window.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -52,13 +52,13 @@
       "name": "InputManager.onEngineContextMenu",
       "parent": "InputManager",
       "signature": "private onEngineContextMenu = (event: MouseEvent): void => {",
-      "description": "Prevents the browser's default context menu from appearing when a contextmenu event occurs on the canvas.",
+      "description": "Prevents the browser's default context menu from appearing when a right-click event occurs on the canvas.",
       "params": {
-        "event": "The MouseEvent object triggered by the contextmenu."
+        "event": "The MouseEvent triggered by a right-click."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Prevents default browser action.",
+      "side_effects": "Prevents the default browser context menu.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -68,13 +68,13 @@
       "name": "InputManager.onEngineKeyDown",
       "parent": "InputManager",
       "signature": "private onEngineKeyDown = (event: KeyboardEvent): void => {",
-      "description": "Records a key press event by setting the corresponding key to true in the Keybord.keyDown state object.",
+      "description": "Sets the corresponding key state in Keybord.keyDown to true when a key is pressed. The key is converted to lowercase before being used as an index.",
       "params": {
-        "event": "The KeyboardEvent object."
+        "event": "The KeyboardEvent triggered when a key is pressed."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Keybord.keyDown.",
+      "side_effects": "Mutates the global Keybord state object.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -84,13 +84,13 @@
       "name": "InputManager.onEngineKeyUp",
       "parent": "InputManager",
       "signature": "private onEngineKeyUp = (event: KeyboardEvent): void => {",
-      "description": "Handles a key release event. If the key was previously registered as held down, it sets the keyUp and keyPress flags in Keybord, and then resets the keyDown flag for that key.",
+      "description": "Updates the key states in Keybord.keyUp and Keybord.keyPress if the key was previously marked as down. It then resets the key's state in Keybord.keyDown to false.",
       "params": {
-        "event": "The KeyboardEvent object."
+        "event": "The KeyboardEvent triggered when a key is released."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Keybord.keyUp, Keybord.keyPress, and Keybord.keyDown.",
+      "side_effects": "Mutates the global Keybord state object.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -100,13 +100,13 @@
       "name": "InputManager.onEngineMouseMove",
       "parent": "InputManager",
       "signature": "private onEngineMouseMove = (event: MouseEvent): void => {",
-      "description": "Calculates the mouse position relative to the canvas boundaries and updates the Mouse state. It also records the movement delta (movementX and movementY).",
+      "description": "Updates the mouse position (relative to canvas) and movement delta in the Mouse state. It calculates the position by subtracting the canvas's top-left coordinates from the event client coordinates, ensuring coordinates are not negative.",
       "params": {
-        "event": "The MouseEvent object."
+        "event": "The MouseEvent triggered by mouse movement over the canvas."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Mouse.mousePosition and Mouse.mouseMovement.",
+      "side_effects": "Mutates the global Mouse state object.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -116,13 +116,13 @@
       "name": "InputManager.onEngineMouseDown",
       "parent": "InputManager",
       "signature": "private onEngineMouseDown = (event: MouseEvent): void => {",
-      "description": "Records a mouse button press event, but only if the engine is currently focused. If the engine is not focused, it prevents the default browser action.",
+      "description": "Sets the state for the pressed mouse button to true, but only if the engine is currently focused. If the engine is focused, it prevents the browser's default action for the mouse down event.",
       "params": {
-        "event": "The MouseEvent object."
+        "event": "The MouseEvent triggered when a mouse button is pressed down."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Mouse.mouseButtonDown and potentially prevents default browser action.",
+      "side_effects": "Mutates the global Mouse state object and potentially prevents default browser behavior.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -132,13 +132,13 @@
       "name": "InputManager.onEngineMouseUp",
       "parent": "InputManager",
       "signature": "private onEngineMouseUp = (event: MouseEvent): void => {",
-      "description": "Records a mouse button release event by setting the corresponding button state in Mouse.mouseButtonDown to false.",
+      "description": "Sets the state for the released mouse button to false in the Mouse state object.",
       "params": {
-        "event": "The MouseEvent object."
+        "event": "The MouseEvent triggered when a mouse button is released."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Mouse.mouseButtonDown.",
+      "side_effects": "Mutates the global Mouse state object.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -148,11 +148,11 @@
       "name": "InputManager.onEngineMouseLeave",
       "parent": "InputManager",
       "signature": "private onEngineMouseLeave = (): void => {",
-      "description": "Resets all mouse button states in Mouse.mouseButtonDown to false when the mouse leaves the canvas area.",
+      "description": "Resets all mouse button states in the Mouse state object to false when the mouse cursor leaves the canvas area.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Mouse.mouseButtonDown.",
+      "side_effects": "Mutates the global Mouse state object.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -162,11 +162,11 @@
       "name": "InputManager.onEngineFocus",
       "parent": "InputManager",
       "signature": "private onEngineFocus = (): void => {",
-      "description": "Updates the engine's focus state to true when the canvas gains focus.",
+      "description": "Sets the engine's focused state to true when the canvas gains focus.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.engine.isFocused.",
+      "side_effects": "Mutates the state of the Engine instance.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -176,11 +176,11 @@
       "name": "InputManager.onEngineBlur",
       "parent": "InputManager",
       "signature": "private onEngineBlur = (): void => {",
-      "description": "Updates the engine's focus state to false when the canvas loses focus.",
+      "description": "Sets the engine's focused state to false when the canvas loses focus.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.engine.isFocused.",
+      "side_effects": "Mutates the state of the Engine instance.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -190,13 +190,13 @@
       "name": "InputManager.onEngineMouseScroll",
       "parent": "InputManager",
       "signature": "private onEngineMouseScroll = (event: WheelEvent): void => {",
-      "description": "Records scroll delta values (wheelY and wheelX) in the Mouse state, but only if the engine is currently focused.",
+      "description": "Updates the wheel X and Y values in the Mouse state, but only if the engine is focused. If the engine is not focused, the method does nothing.",
       "params": {
-        "event": "The WheelEvent object."
+        "event": "The WheelEvent triggered by scrolling the mouse wheel."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates Mouse.wheelY and Mouse.wheelX.",
+      "side_effects": "Mutates the global Mouse state object.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -206,11 +206,11 @@
       "name": "InputManager.onEngineVisibilityChange",
       "parent": "InputManager",
       "signature": "private onEngineVisibilityChange = (): void => {",
-      "description": "Updates the engine's tab active state based on whether the document is currently hidden.",
+      "description": "Updates the engine's tab active state based on whether the document is currently hidden. It sets the state to true if the document is visible.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.engine.isTabActive.",
+      "side_effects": "Mutates the state of the Engine instance.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -224,7 +224,7 @@
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.engine.isWindowFocused.",
+      "side_effects": "Mutates the state of the Engine instance.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -238,7 +238,7 @@
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.engine.isWindowFocused.",
+      "side_effects": "Mutates the state of the Engine instance.",
       "calls": [],
       "docstring_drift": ""
     }

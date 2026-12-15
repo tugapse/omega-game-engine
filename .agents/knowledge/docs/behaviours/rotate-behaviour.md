@@ -1,41 +1,41 @@
 # RotateBehaviour (`src/behaviours/rotate-behaviour.ts`)
 
-This file implements the `RotateBehaviour`, which modifies an entity's transformation by applying continuous rotational updates over time.
+This file implements the `RotateBehaviour`, which dictates that an entity rotates over time along a specified axis and speed.
 
 ## Look here to
-- How to adjust the rotation speed of an entity.
-- Where to set the axis of rotation for the `RotateBehaviour`.
-- How to ensure the `RotateBehaviour` correctly serializes and deserializes its state.
-- What the `update` method does to the entity's transform based on elapsed time.
+- How to change the axis and magnitude of rotation for an entity.
+- Where to modify the rotation rate (`speed`) of a rotating entity.
+- How to ensure the rotation state is correctly saved and loaded for persistence.
+- What controls the rotational behavior of an entity instance.
 
 ## Not here
 - The definition of the base `EntityBehaviour` class ([./entity-behaviour.md]).
-- The structure of the `Vector3` used for rotation angles ([../core/vector.md]).
-- The structure of the data used for serialization ([../interfaces/json-serialized-data.ts]).
+- The structure of the rotation axis vector ([../core/vector.md]).
+- The structure of the serialized data format ([../interfaces/json-serialized-data.md]).
 
 ## How it works
 ### Updating Rotation
-1. The `update(ellapsed: number)` method is called.
-2. It calculates `velocity` as `this.speed * ellapsed`.
-3. It calls `this.transform.rotate()` using the components of `this.rotationAngle` scaled by `velocity` for X, Y, and Z axes.
+1. The `update(ellapsed: number)` method is called, receiving the time elapsed.
+2. It calculates `velocity` by multiplying `this.speed` by `ellapsed`.
+3. It calls `this.transform.rotate()` using the components of `this.rotationAngle` scaled by `velocity` to apply the rotation to the entity's transform.
 
-### Serialization
-1. `toJsonObject()` calls `this.serializeAutomatically()` to produce a `JsonSerializedData` object.
-2. `fromJson(jsonObject: JsonSerializedData)` calls `super.fromJson(jsonObject)` followed by `this.deserializeAutomatically(jsonObject)` to restore state.
+### Serialization/Deserialization
+1. `toJsonObject()` calls `this.serializeAutomatically()` to generate the `JsonSerializedData` state.
+2. `fromJson(jsonObject: JsonSerializedData)` first calls `super.fromJson(jsonObject)` and then calls `this.deserializeAutomatically(jsonObject)` to restore the state.
 
 ## Changing it
 ### Adjusting Rotation Speed
 1. Modify the `speed` property in `RotateBehaviour`.
-2. Ensure any consuming system correctly reads the updated `speed` value.
+2. If the change affects persistence, ensure the serialization/deserialization logic correctly handles the new speed range.
 
 ### Changing Rotation Axis
-1. Modify the `rotationAngle` property in `RotateBehaviour`.
-2. Verify that the entity's transformation logic correctly interprets the new angle components.
+1. Modify the `rotationAngle` property, which defaults to `new Vector3(0, 1, 0)`.
+2. Ensure the new `Vector3` conforms to the expected structure defined in [../core/vector.md].
 
 ## Contracts & pitfalls
-- The `rotationAngle` is initialized to `new Vector3(0, 1, 0)` (Y-axis rotation) if not explicitly set.
-- The `update` method relies on `this.transform` being available and having a `rotate` method that accepts three scalar rotation values.
-- State persistence relies on `serializeAutomatically()` and `deserializeAutomatically()` correctly handling the `rotationAngle` and `speed`.
+- The `update` method relies on `this.transform` having a functional `rotate` method that accepts three scalar values.
+- The `rotationAngle` is a `Vector3` and defines both the axis and magnitude of rotation applied during the update cycle.
+- State persistence relies on `serializeAutomatically()` and `deserializeAutomatically()` correctly capturing and restoring `rotationAngle` and `speed`.
 
 ## Configuration
 No configuration.

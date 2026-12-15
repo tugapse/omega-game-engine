@@ -1,64 +1,69 @@
 # TerrainCave (`src/terrain/terrain-cave.ts`)
 
-This file defines the data structures and algorithms for representing, calculating the distance field of, and generating the mesh for caves carved into a terrain.
+This file defines the data structures and algorithms necessary to model, calculate the surface mesh of, and determine the interaction of caves within a terrain grid.
 
 ## Look here to
-- How to calculate the distance from a point to the air carved by a cave (`caveDistance`).
-- What data structure defines a cave, including its nodes and tunnels (`TerrainCave`).
-- How to generate the mesh representing the rock surface around a cave (`caveMesh`).
-- How to determine if two cave bounding boxes overlap in the XZ plane (`boxesMeetXZ`).
-- What parameters control the roughness and mouth bumps of a cave (`mouthRoughness`, `roughness`).
+- How to generate a pit cave structure given ground height and dimensions.
+- What determines if two caves overlap in the XZ plane for proximity checks.
+- How to calculate the signed distance from a point to the cave's air volume, incorporating roughness.
+- How to generate the mesh representing the rock surface surrounding a cave.
+- What data is needed for the ground shader to cut out cave air from hole edges.
+- How to generate a checksum to detect when the underlying terrain requires a cave mesh recalculation.
 
 ## Not here
-- The definition of the base terrain data structure (`TerrainGrid` from `./terrain-data`).
-- The logic for determining if a cell's ground is in the air within a chunk (`caveHoles`).
-- The maximum number of cave shapes passed to the ground shader (`MAX_CAVE_SHAPES`).
+- The definition of the `TerrainGrid` structure itself ([terrain/terrain-data.md](/src/terrain/terrain-data.md)).
+- The overall system entry points or module registration ([index.md](/index.md)).
 
 ## How it works
 ### Generating a Pit Cave
 1. Call `pitCave(x, z, radius, depth, ground, top)` to create a `TerrainCave` structure.
-2. This function constructs a cave with two nodes: one at the surface (`top + r`) and one at the floor (`ground - Math.max(depth, r * 0.5) + CAVE_FLOOR * r`).
+2. The function calculates two nodes: one at the top surface (`top + r`) and one at the floor (`ground - Math.max(depth, r * 0.5) + CAVE_FLOOR * r`).
 3. An edge is created between these two nodes.
 
-### Calculating Cave Distance Field
+### Calculating Cave Distance
 1. Call `caveDistance(cave, x, y, z, depth)` to get the signed distance.
-2. The distance `d` is initialized to `Infinity`.
-3. Iterate over all `cave.edges`: update `d` using `smoothMin` with the distance from the point to the capsule defined by the edge, blended with `CAVE_BLEND`.
-4. Iterate over all nodes: if a node is not part of an edge, update `d` using `smoothMin` with the distance to the node's sphere, blended with `CAVE_BLEND`.
-5. Apply mouth roughness modification if `mouthRoughness(cave)` is positive and `d` is within a threshold.
-6. Apply rough wall bumps modification if `roughness(cave)` is positive and the point is below the ground within the `ROUGH_FADE` range.
+2. Initialize distance `d` to `Infinity`.
+3. Iterate over all `cave.edges`: calculate distance using `capsule(a, b, x, y, z)` and update `d` using `smoothMin`.
+4. Iterate over all `cave.nodes`: if the node is not linked by an edge, calculate distance using `capsule(n, n, x, y, z)` and update `d` using `smoothMin`.
+5. Apply mouth roughness modification if `mouthRoughness(cave)` is positive and `d` is close to the mouth influence.
+6. Apply wall roughness modification if `roughness(cave)` is positive and the `depth` is within `ROUGH_FADE`.
 
 ### Generating Cave Mesh
 1. Call `caveMesh(grid, cave, spacing)` to generate the mesh.
 2. Determine the bounding box using `caveBounds(cave)`.
-3. Calculate the ground height (`ground`) across the grid columns within the box, sinking it by `CAVE_SURFACE_SINK`.
-4. Populate the field array (`field`) by calculating `Math.max(y - g, -caveDistance(cave, x, y, z, g + CAVE_SURFACE_SINK - y))` for every point, where `g` is the ground height.
-5. Iterate over cubes to find vertices where the field transitions from inside to outside (i.e., `inside` count is not 0 or 8).
-6. Calculate the position of the vertex by averaging the edge crossings (`sx/count`, `sy/count`, `sz/count`).
-7. Iterate over grid edges to generate quads where the field transitions from inside to outside.
-8. Remap the generated vertices to create the final `positions`, `normals`, and `uvs` arrays.
-9. Construct the final `indices` array, ensuring the winding order faces away from the cave's air.
+3. Calculate the ground height profile (`ground`) across the area, incorporating `CAVE_SURFACE_SINK`.
+4. Populate a 3D field (`field`) where each point stores the maximum of (Y - GroundHeight) and (-caveDistance(...)).
+5. Iterate through cubes, finding vertices where the sign of the field changes (inside/outside).
+6. For each crossing, calculate the intersection point (`px, py, pz`) using linear interpolation based on the field values.
+7. Check if the intersection point is on the ground side and not near a hole using `groundSide` and `nearHole`.
+8. Collect vertices and generate indices by creating quads across shared edges, ensuring correct winding order.
+9. Remap vertices and calculate normals based on the slope of the `rock` function.
+
+### Calculating Cave Shapes for Ground Shader
+1. Call `caveShapes(caves, box, max)` to gather data for the ground shader.
+2. Iterate through input `caves` that overlap the provided `box` using `boxesMeetXZ`.
+3. For each cave, iterate over its edges and nodes, calling `put` to store node data (`a`, `b`), group ID (`group`), and noise parameters (`noise`).
 
 ## Changing it
-### Adjusting Cave Wall Roughness
-1. Modify the `rough` property on a `TerrainCave` instance.
-2. This affects the output of `roughness(cave)` and `mouthRoughness(cave)`.
-3. Ensure any consuming system (e.g., the ground shader logic) correctly reads the `rough` value from the cave.
+### Adjusting Tunnel Shape Parameters
+1. Modify the constant `CAVE_FLOOR` to change the height of the tunnel floor relative to its radius.
+2. Modify `CAVE_SQUASH` to alter the aspect ratio of the tunnel cross-section.
+3. Update `CAVE_BLEND` if the blending factor between nodes needs adjustment.
 
-### Changing Tunnel Geometry Constants
-1. Modify `CAVE_BLEND`, `CAVE_FLOOR`, or `CAVE_SQUASH`.
-2. These constants directly influence the `capsule` distance calculation used in `caveDistance`.
-3. Update `terrain.frag` if the change requires synchronization with the shader logic.
+### Modifying Rough Wall Behavior
+1. Change the `ROUGH_FADE` array to alter the depth range over which wall roughness is applied.
+2. Adjust the factor `0.3` in the `roughness` function to change the maximum displacement caused by roughness.
 
-### Modifying Pit Cave Generation
-1. Change the logic inside `pitCave` to alter the node positions or edge connections.
-2. If the resulting geometry is expected to interact with the ground shader, verify the new geometry respects the `CAVE_SURFACE_SINK` contract.
+### Changing Cave Mesh Generation Resolution
+1. Modify the `spacing` argument when calling `caveMesh` to change the sampling density of the surface netting.
+2. Adjust the `pad` calculation within `caveMesh` if the buffer zone around the bounding box needs modification.
 
 ## Contracts & pitfalls
-- The `caveDistance` function relies on `depth` being the ground height minus the point's Y coordinate for accurate roughness calculations.
-- The `caveMesh` generation assumes that the ground surface is defined by `grid.heightAt(x, z)` and that the rock surface must be kept over holes (`nearHole` check).
-- The winding order in `caveMesh` is explicitly calculated to face away from the cave's air; modifying this logic without understanding the normal calculation will invert the mesh.
-- The `caveShapes` function relies on `caveDistance` and `mouthRoughness` agreeing on the parameters (mouth bumps, seed) for consistency between the mesh and the ground shader.
+- `caveDistance` relies on `cave.nodes` and `cave.edges` being consistent; null nodes/edges will cause skips in the loop.
+- `caveMesh` assumes `grid.heightAt` and `grid.holeAt` provide reliable data within the bounding box; missing data defaults to `-Infinity` or `0`.
+- `caveShapes` relies on `boxesMeetXZ` correctly filtering caves; if this fails, the ground shader might miss necessary cuts.
+- The winding order logic in `caveMesh` uses the cross product against the normal sum to ensure the mesh faces outward (into the air).
+- The `groundChecksum` calculation is sensitive to the grid spacing (`s`) and the specific weighting factor `(1 + (k++ % 97) * 0.013)`.
 
 ## Configuration
 No configuration.

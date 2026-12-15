@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "prop-set",
+    "source_path": "/props/prop-set.ts",
+    "doc_path": "/props/prop-set.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages the lifecycle of a 'PropSet,' which represents a complete, ready-to-render 3D asset loaded from a binary format. It handles the complex asynchronous process of loading mesh data, determining appropriate Level of Detail (LOD) based on camera distance, and loading associated textures. It provides utility functions for retrieving specific mesh variants and ensures proper GPU resource cleanup via a disposal mechanism."
+  },
+  "graph_edges": [
+    {
+      "source": "/props/prop-set.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/prop-set.ts",
+      "target": "/core/packed-mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/prop-set.ts",
+      "target": "/core/render/mesh-buffers.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/prop-set.ts",
+      "target": "/core/resources/resource-loader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/prop-set.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/prop-set.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/prop-set.ts",
+      "target": "/props/prop-bin-reader.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

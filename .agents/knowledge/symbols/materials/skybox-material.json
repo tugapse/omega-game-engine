@@ -2,12 +2,12 @@
   "source_path": "/materials/skybox-material.ts",
   "symbols": [
     {
-      "id": "src/materials/skybox-material.ts#SkyboxMaterial",
+      "id": "/materials/skybox-material.ts#SkyboxMaterial",
       "label": "Class",
       "name": "SkyboxMaterial",
       "parent": "",
       "signature": "export class SkyboxMaterial extends CubemapMaterial {",
-      "description": "Service that extends CubemapMaterial to define skybox appearance using procedural color properties. It manages specific colors for the sky, horizon, and ground, along with an exponent used in rendering logic.",
+      "description": "Material that extends CubemapMaterial to provide procedural sky properties like sky color, horizon color, ground color, and an exponent. It is used to render skybox effects in the engine.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/materials/skybox-material.ts#SkyboxMaterial.skyColor",
+      "id": "/materials/skybox-material.ts#SkyboxMaterial._className",
+      "label": "Property",
+      "name": "SkyboxMaterial._className",
+      "parent": "SkyboxMaterial",
+      "signature": "protected override _className: string = \"SkyboxMaterial\";",
+      "description": "Internal class name identifier used by the material.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/materials/skybox-material.ts#SkyboxMaterial.skyColor",
       "label": "Property",
       "name": "SkyboxMaterial.skyColor",
       "parent": "SkyboxMaterial",
       "signature": "public skyColor: Color = new Color(0.35, 0.53, 0.7, 1.0);",
-      "description": "Stores the procedural color defining the sky appearance. It is initialized with a default color.",
+      "description": "The primary color used for the skybox.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/materials/skybox-material.ts#SkyboxMaterial.horizonColor",
+      "id": "/materials/skybox-material.ts#SkyboxMaterial.horizonColor",
       "label": "Property",
       "name": "SkyboxMaterial.horizonColor",
       "parent": "SkyboxMaterial",
       "signature": "public horizonColor: Color = new Color(0.7, 0.75, 0.8, 1.0);",
-      "description": "Stores the procedural color defining the horizon appearance. It is initialized with a default color.",
+      "description": "The color used for the horizon area.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/materials/skybox-material.ts#SkyboxMaterial.groundColor",
+      "id": "/materials/skybox-material.ts#SkyboxMaterial.groundColor",
       "label": "Property",
       "name": "SkyboxMaterial.groundColor",
       "parent": "SkyboxMaterial",
       "signature": "public groundColor: Color = new Color(0.2, 0.2, 0.2, 1.0);",
-      "description": "Stores the procedural color defining the ground appearance. It is initialized with a default color.",
+      "description": "The color used for the ground plane representation within the skybox context.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/materials/skybox-material.ts#SkyboxMaterial.exponent",
+      "id": "/materials/skybox-material.ts#SkyboxMaterial.exponent",
       "label": "Property",
       "name": "SkyboxMaterial.exponent",
       "parent": "SkyboxMaterial",
       "signature": "public exponent: number = 0.6;",
-      "description": "Holds the exponent value used in the skybox rendering logic. It defaults to 0.6.",
+      "description": "The exponent controlling the falloff or intensity of the sky effect.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,32 +86,33 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/materials/skybox-material.ts#SkyboxMaterial.toJsonObject",
+      "id": "/materials/skybox-material.ts#SkyboxMaterial.toJsonObject",
       "label": "Method",
       "name": "SkyboxMaterial.toJsonObject",
       "parent": "SkyboxMaterial",
       "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the material instance to a JSON structure. It first calls the base class serialization and then explicitly adds the horizonColor, skyColor, groundColor, and exponent properties.",
+      "description": "Serializes the material instance into a JSON-compatible data structure by merging base material data with serialized versions of its procedural color properties and exponent.",
       "params": {},
-      "returns": "a JsonSerializedData object",
+      "returns": "JsonSerializedData",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "CubemapMaterial.toJsonObject"
+        "CubemapMaterial.toJsonObject",
+        "Color.toJsonObject"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/materials/skybox-material.ts#SkyboxMaterial.fromJson",
+      "id": "/materials/skybox-material.ts#SkyboxMaterial.fromJson",
       "label": "Method",
       "name": "SkyboxMaterial.fromJson",
       "parent": "SkyboxMaterial",
       "signature": "override async fromJson(jsonObject: JsonSerializedData): Promise<void>",
-      "description": "Deserializes the material instance from a JSON object. It first calls the base class deserialization, then reconstructs horizonColor, skyColor, and groundColor using Color.createFromJsonData, and finally sets the exponent, falling back to the instance's default if the key is missing.",
+      "description": "Deserializes the material instance from a JSON data structure. It first initializes base properties via the superclass, then reconstructs the color properties using Color.createFromJsonData and sets the exponent, falling back to the instance default if the key is missing.",
       "params": {
-        "jsonObject": "The JSON object containing serialized material data"
+        "jsonObject": "The data object containing material properties"
       },
-      "returns": "a Promise that resolves when deserialization is complete",
+      "returns": "Promise<void>",
       "raises": [],
       "side_effects": "",
       "calls": [

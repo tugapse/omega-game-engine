@@ -1,31 +1,29 @@
 # SkyboxPrimitive (`primitives/skybox-primitive.ts`)
 
-This file defines `SkyboxPrimitive`, a specialized cube primitive that inherits from `CubePrimitive` and is intended for rendering skybox geometry, typically requiring specific rendering state changes like face culling.
+This file defines `SkyboxPrimitive`, a specialized cube primitive that inherits from `CubePrimitive` and is intended for rendering skyboxes, typically requiring specific rendering state changes like face culling.
 
 ## Look here to
 - How do I create a new `SkyboxPrimitive` instance with a specific size?
 - What is the difference between `SkyboxPrimitive` and `CubePrimitive`?
-- Where should I modify the default size of the skybox cube?
-- How is the static `instanciate` method implemented?
+- Where can I find the base implementation for cube primitives?
 
 ## Not here
-- The core geometry definition or rendering logic for the cube: handled by `CubePrimitive` ([./cube-primitive.md](/primitives/cube-primitive.md)).
-- The specific shaders or rendering state required for skybox rendering: external to this primitive definition.
+- The specific rendering state changes (like culling) required for skyboxes are not defined here; they are handled by the rendering context or shader setup.
+- The implementation details of the base `CubePrimitive` are located in [primitives/cube-primitive.md](/primitives/cube-primitive.md).
 
 ## How it works
-### Instantiating a SkyboxPrimitive
-1. Call `SkyboxPrimitive.instanciate()` (which returns a new `SkyboxPrimitive` instance).
-2. Alternatively, call `new SkyboxPrimitive(size)` where `size` defaults to 2.0 if not provided.
-3. The constructor calls `super(size)` to initialize the inherited `CubePrimitive`.
+### Instantiating SkyboxPrimitive
+1. Call `SkyboxPrimitive.instanciate()` to create a new instance, which internally calls `new SkyboxPrimitive()`.
+2. The `constructor(size: number = 2.0)` is called, which delegates to `super(size)` to initialize the base `CubePrimitive` with the specified size.
 
 ## Changing it
 ### Changing the default skybox size
-1. Modify the default value in the `constructor` signature: `constructor(size: number = X.X)`.
-2. No other files appear to need modification based on this component's definition.
+1. Modify the default value in the `constructor` signature from `2.0` to the desired size.
+2. Ensure any calling code that relies on the default size is updated if the change breaks assumptions.
 
 ## Contracts & pitfalls
-- The `SkyboxPrimitive` relies on `CubePrimitive` for its base geometry and behavior.
-- The static `instanciate` method currently ignores any optional arguments passed to it, always returning a default instance.
+- The `SkyboxPrimitive` relies on `CubePrimitive` to handle the core geometry and size initialization via `super(size)`.
+- The `instanciate` method currently ignores any provided vertices, normals, UVs, or indices, always returning a new instance initialized with default geometry.
 
 ## Configuration
 No configuration.

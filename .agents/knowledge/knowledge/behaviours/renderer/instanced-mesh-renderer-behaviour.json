@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the rendering of multiple instances of a single mesh within a single draw call, optimizing performance by batching geometry. It handles per-instance data, such as transformations, scaling, and visual effects like wind and shading, by uploading instance data to a GPU buffer. The class controls the rendering lifecycle, including shader setup, buffer updates, and issuing instanced draw calls based on configured instance counts."
+    "semantic_summary": "This component implements a rendering behavior responsible for drawing a single mesh multiple times using GPU instancing. It manages instance data, controls the draw count, and handles per-instance variations such as position, scale, tint, and wind effects. It interfaces with core rendering utilities for culling and instancing buffer management to efficiently render large sets of identical objects."
   },
   "graph_edges": [
     {
@@ -22,11 +22,6 @@
     {
       "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
       "target": "/core/render/culling.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
-      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
       "relation": "imports"
     }
   ],

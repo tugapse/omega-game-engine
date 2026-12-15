@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the SpotLight class, which inherits from Light to model a cone-shaped light source. It manages specific properties like cone angles and attenuation, and defines a fixed range of 25 units. It handles serialization via toJsonObject and deserialization via fromJson, ensuring proper entity type identification as LIGHT_SPOT."
+    "semantic_summary": "This component defines the SpotLight class, which extends the base Light to represent a conical light source. It manages cone angles and attenuation properties, defining a specific light type (LIGHT_SPOT). The class handles serialization and deserialization via toJsonObject and fromJson methods, and provides a static factory method for instantiation."
   },
   "graph_edges": [
     {

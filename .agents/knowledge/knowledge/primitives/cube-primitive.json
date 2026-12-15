@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the CubePrimitive class, which extends MeshData to construct a standard cube geometry procedurally. It calculates vertices, normals, and UV coordinates for six faces, ensuring correct indexing for rendering. The class uses a constructor that accepts a size parameter, defaulting to 2.0, and includes a static factory method for easy instantiation."
+    "semantic_summary": "This component defines the CubePrimitive class, which inherits from MeshData to procedurally generate the geometry for a standard cube. It calculates vertices, normals, UVs, and indices based on an input size, utilizing a private helper function to construct the six faces. The class encapsulates the logic for creating axis-aligned cube geometry suitable for rendering pipelines."
   },
   "graph_edges": [
     {

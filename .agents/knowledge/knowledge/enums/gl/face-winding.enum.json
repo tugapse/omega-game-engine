@@ -6,7 +6,7 @@
     "type": "enum"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the FaceWinding enumeration, which serves as a type-safe mapping for WebGL rendering context winding order constants. It explicitly defines two members: CounterClockwise and Clockwise. These members are directly assigned the corresponding constants from WebGL2RenderingContext, establishing the geometric orientation used during rendering operations."
+    "semantic_summary": "This component defines the FaceWinding enumeration, which dictates the winding order for faces within 3D rendering contexts. It serves as a direct mapping layer, associating its members, CounterClockwise and Clockwise, with specific constants from the WebGL2RenderingContext. Its primary role is to standardize and encapsulate rendering pipeline configuration regarding face orientation."
   },
   "graph_edges": [
     {

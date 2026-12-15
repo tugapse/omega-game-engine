@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "physics-backend.ts",
+    "name": "PhysicsBackend",
     "source_path": "/physics/physics-backend.ts",
     "doc_path": "/physics/physics-backend.json",
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the abstract contract, PhysicsBackend, which decouples the simulation logic from any specific physics engine implementation. It establishes interfaces for creating simulation worlds, managing rigid bodies and colliders, and advancing the simulation step by step. It dictates the necessary data structures, such as BackendBodyDesc and ColliderShape, required for interacting with the physics world abstractly. The primary role is to provide a stable API layer for engine swapping."
+    "semantic_summary": "This component defines the abstract contract for a physics backend, decoupling core simulation logic from specific engine implementations like Rapier. It establishes interfaces for creating simulation worlds, managing rigid bodies and colliders, and performing spatial queries such as raycasting. Its primary role is to provide a stable, engine-agnostic API for physics interactions within the application architecture."
   },
   "graph_edges": [
     {

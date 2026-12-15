@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SkyboxPrimitive is a specialized cube primitive designed specifically for rendering skybox geometry. It inherits from CubePrimitive, implying it utilizes the base cube structure but is intended for rendering contexts requiring specific state changes, such as face culling. Its primary role is to provide a standardized, reusable representation for skybox visuals within the rendering pipeline. Instantiation can occur via a static method or by passing a size parameter to the constructor."
+    "semantic_summary": "This component defines SkyboxPrimitive, a specialized cube primitive designed specifically for rendering skyboxes. It inherits functionality from CubePrimitive, suggesting it requires specific rendering context adjustments like face culling. Its primary role is to provide the geometry foundation for a skybox object within the rendering pipeline, initialized with a configurable size."
   },
   "graph_edges": [
     {

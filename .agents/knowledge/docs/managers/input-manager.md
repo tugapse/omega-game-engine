@@ -1,55 +1,55 @@
 # InputManager (`src/managers/input-manager.ts`)
 
-This file manages all user input events (keyboard, mouse, window focus) by attaching listeners to the canvas and document, translating raw events into state updates for the core engine and input structures.
+This file is responsible for setting up and managing all user input listeners (keyboard, mouse, touch, window focus) on the canvas and document, updating the global `Keybord` and `Mouse` state objects.
 
 ## Look here to
-- How to register a new canvas event listener for input handling
-- Where to modify how keyboard state is tracked (`Keybord` object)
-- How to update the engine's focus state based on canvas/window events
-- How to capture mouse movement and scroll delta relative to the canvas
+- How to hook up a custom event listener to the canvas or document?
+- Where is the logic to prevent the browser's default context menu?
+- How to update `Keybord` state when a key is pressed or released?
+- How to track mouse position and movement delta relative to the canvas?
+- What controls the engine's focused state based on canvas focus?
 
 ## Not here
-- The definition or implementation of the `Engine` class ([engine.md](/engine.md)).
-- The structure or logic of the `Keybord` or `Mouse` state objects.
+- The definition of the `Engine` class or its `isFocused` property ([engine.md](/engine.md)).
+- The structure or state of the `Keybord` or `Mouse` objects (they are imported/used directly).
 
 ## How it works
-### Initializing Input Listeners
-1. `InputManager` is instantiated with an `Engine` and an `HTMLCanvasElement`.
-2. `initialize()` is called, setting `canvas.tabIndex = 0`.
-3. Event listeners are attached to the `canvas` for contextmenu, keydown, keyup, mousemove, mousedown, mouseup, mouseleave, focus, blur, and wheel.
-4. Global listeners are attached to `document` for visibilitychange and to `window` for focus/blur.
+### Initialization Flow
+1. The `InputManager` is constructed with an `Engine` instance and an `HTMLCanvasElement`.
+2. `initialize()` is called, which sets `canvas.tabIndex = 0`.
+3. Event listeners are attached to `this.canvas` for contextmenu, keydown, keyup, mousemove, mousedown, mouseup, mouseleave, focus, blur, and wheel.
+4. Global listeners are attached to `document` (visibilitychange) and `window` (focus, blur).
 
-### Handling Keyboard Input
-1. `onEngineKeyDown` captures a `KeyboardEvent`, setting the corresponding key to `true` in `Keybord.keyDown`.
-2. `onEngineKeyUp` checks if the key was previously held down; if so, it sets `Keybord.keyUp` and `Keybord.keyPress` to `true`, and then sets `Keybord.keyDown` to `false`.
+### Keyboard Input Flow
+1. `onEngineKeyDown` is triggered: It sets `Keybord.keyDown[key]` to `true`.
+2. `onEngineKeyUp` is triggered: If `Keybord.keyDown[key]` was true, it sets `Keybord.keyUp[key]` and `Keybord.keyPress[key]` to `true`, and then sets `Keybord.keyDown[key]` to `false`.
 
-### Handling Mouse Movement and Clicks
-1. `onEngineMouseMove` calculates the mouse position relative to the canvas boundaries and updates `Mouse.mousePosition` and `Mouse.mouseMovement`.
-2. `onEngineMouseDown` sets the relevant button in `Mouse.mouseButtonDown` to `true`, but only if `this.engine.isFocused` is true (preventing default action otherwise).
-3. `onEngineMouseUp` sets the corresponding button in `Mouse.mouseButtonDown` to `false`.
-4. `onEngineMouseLeave` iterates over all buttons in `Mouse.mouseButtonDown` and sets them to `false`.
+### Mouse Movement Flow
+1. `onEngineMouseMove` is triggered: It calculates the mouse position relative to the canvas bounds and updates `Mouse.mousePosition.x/y` and `Mouse.mouseMovement.x/y`.
 
-### Handling Window and Canvas Focus
-1. `onEngineFocus` sets `this.engine.isFocused = true` when the canvas gains focus.
-2. `onEngineBlur` sets `this.engine.isFocused = false` when the canvas loses focus.
-3. `onEngineVisibilityChange` updates `this.engine.isTabActive` based on `document.hidden`.
-4. `onEngineWindowFocus` sets `this.engine.isWindowFocused = true` when the window gains focus.
-5. `onEngineWindowBlur` sets `this.engine.isWindowFocused = false` when the window loses focus.
+### Mouse Button State Flow
+1. `onEngineMouseDown` is triggered: If `this.engine.isFocused` is true, it prevents default behavior and sets `Mouse.mouseButtonDown[button]` to `true`.
+2. `onEngineMouseUp` is triggered: It sets `Mouse.mouseButtonDown[button]` to `false`.
+3. `onEngineMouseLeave` is triggered: It iterates over all buttons and resets any active `Mouse.mouseButtonDown` state to `false`.
+
+### Focus/Visibility Flow
+1. Canvas focus events (`onEngineFocus`/`onEngineBlur`) directly set `this.engine.isFocused` to `true`/`false`.
+2. Window focus events (`onEngineWindowFocus`/`onEngineWindowBlur`) directly set `this.engine.isWindowFocused` to `true`/`false`.
+3. Document visibility change (`onEngineVisibilityChange`) sets `this.engine.isTabActive` based on `document.hidden`.
 
 ## Changing it
 ### Modifying Mouse Position Calculation
-1. Locate `onEngineMouseMove`.
-2. Adjust the calculation of `Mouse.mousePosition.x` and `Mouse.mousePosition.y` if the coordinate system needs to change (e.g., if the canvas is scaled differently).
+1. Modify `onEngineMouseMove` to change how `canvasRect` is retrieved or how `event.clientX/Y` are mapped to `Mouse.mousePosition`.
+2. Ensure the `Mouse` state object is correctly structured to accept the new coordinate system.
 
-### Changing Event Listener Registration
-1. Modify the `initialize()` method.
-2. Add or remove specific event listeners (e.g., adding a listener for 'touchstart' or changing the handler function).
+### Changing Keyboard State Update Logic
+1. Modify `onEngineKeyUp` to alter the conditions under which `Keybord.keyUp` and `Keybord.keyPress` are set, potentially adding checks against `this.engine.isFocused`.
 
 ## Contracts & pitfalls
-- The `InputManager` relies on the `Engine` object to correctly maintain its focus state (`isFocused`, `isTabActive`, `isWindowFocused`).
-- `onEngineContextMenu` explicitly prevents default context menu behavior, which must be maintained if context menus are expected elsewhere.
-- Mouse position updates in `onEngineMouseMove` assume the canvas element's bounding rectangle is the correct frame of reference.
-- `onEngineKeyUp` logic depends on `Keybord.keyDown` being accurate immediately before the key up event fires.
+- `onEngineMouseDown` requires `this.engine.isFocused` to be true to prevent default behavior; if this check is removed, default browser actions may occur.
+- `onEngineMouseScroll` only updates `Mouse` state if `this.engine.isFocused` is true.
+- `onEngineKeyUp` relies on the state set by `onEngineKeyDown` to correctly update `Keybord.keyUp` and `Keybord.keyPress`.
+- `onEngineMouseLeave` is responsible for clearing all button states; if this is bypassed, buttons might remain "down" after leaving the canvas.
 
 ## Configuration
 No configuration.

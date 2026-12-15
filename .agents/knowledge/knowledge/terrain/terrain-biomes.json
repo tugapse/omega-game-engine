@@ -6,12 +6,12 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for defining, calculating, and managing terrain biomes based on height noise values. It establishes structures like TerrainBiome and BiomeOptions, providing functions to generate biome fields, calculate initial weights from base height values, and apply localized overrides from chunk data. It handles the conversion of biome definitions into shader-readable layer masks and provides interfaces for reading biome data from serialized save states."
+    "semantic_summary": "This module is responsible for defining and calculating terrain biomes based on height noise derived from a 2D noise generator. It provides functions to generate default biome configurations, calculate height values, and determine biome weights by blending noise results with local overrides. It enforces interfaces like BiomeField and BiomeCoverSource to abstract terrain data retrieval, managing how plant density and layer inclusion are determined for specific coordinates."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-biomes.ts",
-      "target": "/terrain/terrain-biomes.json",
+      "target": "/terrain/terrain-biomes.ts",
       "relation": "imports"
     }
   ],

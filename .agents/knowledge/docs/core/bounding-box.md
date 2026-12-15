@@ -1,40 +1,38 @@
 # BoundingBox and BoundingSphere (`src/core/bounding-box.ts`)
 
-This file defines the data structures for representing 3D spatial extents, specifically `BoundingBox` and `BoundingSphere`, which inherit serialization capabilities.
+This file defines concrete data structures, `BoundingBox` and `BoundingSphere`, used to represent spatial volumes in 3D space, both inheriting serialization capabilities.
 
 ## Look here to
-- How to calculate the dimensions (width, height, depth) of a `BoundingBox`.
-- Where to define a new spatial representation object for use in geometry calculations.
-- How to ensure a spatial object can be serialized/deserialized using `JsonSerializable`.
+- How do I calculate the dimensions (width, height, depth) of a `BoundingBox`?
+- What are the required parameters for creating a `BoundingSphere` instance?
+- Where is the base serialization logic for these geometric types defined?
 
 ## Not here
-- Logic for intersecting two bounding volumes; this file only defines the volumes themselves.
-- Coordinate system definitions or transformations; these are external to the structure definitions.
+- Logic for intersecting two bounding volumes: This file only defines the volumes themselves.
+- Coordinate system definitions: These are assumed inputs to the constructors.
 
 ## How it works
-### Instantiating BoundingBox
-1. A `BoundingBox` is instantiated by providing six coordinate values: `min_x`, `max_x`, `min_y`, `max_y`, `min_z`, and `max_z`.
-2. The constructor calls `super("BoundingBox")` from `JsonSerializable`.
-3. Accessors (`width`, `height`, `depth`) are computed properties derived from the stored min/max coordinates.
+### Creating a BoundingBox
+1. Instantiate `BoundingBox` by providing six coordinates: `min_x`, `max_x`, `min_y`, `max_y`, `min_z`, `max_z`.
+2. Access properties `width`, `height`, or `depth` to compute the dimension by subtracting the minimum coordinate from the maximum coordinate along that axis.
 
-### Instantiating BoundingSphere
-1. A `BoundingSphere` is instantiated by providing center coordinates (`x`, `y`, `z`) and a `radius`.
-2. The constructor calls `super("BoundingSphere")` from `JsonSerializable`.
+### Creating a BoundingSphere
+1. Instantiate `BoundingSphere` by providing the center coordinates (`x`, `y`, `z`) and the `radius`.
 
 ## Changing it
 ### Modifying BoundingBox dimensions
-1. Change the constructor parameters or internal properties of `BoundingBox` if the required coordinates change.
-2. Update the getter logic (`width`, `height`, `depth`) if the definition of dimension changes (e.g., using absolute values).
+1. Change the constructor signature of `BoundingBox` to accept different coordinate types (e.g., `Vector3`).
+2. Update the getter logic for `width`, `height`, and `depth` if the underlying coordinate math changes.
+3. Ensure `JsonSerializable` correctly handles the new types if they are used in serialization/deserialization.
 
-### Adding a new spatial primitive
-1. Define a new class extending `JsonSerializable`.
-2. Implement the constructor, ensuring it calls `super()` with a unique type string.
-3. Add necessary getters or methods to the new class as required by downstream consumers.
+### Adjusting BoundingSphere definition
+1. Change the constructor parameters of `BoundingSphere` to accept different types for center or radius.
+2. Verify that the `super("BoundingSphere")` call correctly sets the type identifier for serialization.
 
 ## Contracts & pitfalls
-- `BoundingBox` requires six specific numeric inputs (`min_x` through `max_z`) to be correctly initialized.
-- `BoundingSphere` relies on the input `radius` being non-negative for meaningful geometric use.
-- Both classes must correctly implement the serialization contract inherited from `JsonSerializable`.
+- `BoundingBox` relies on `JsonSerializable` from `./json-serializable` for serialization behavior.
+- The getters (`width`, `height`, `depth`) assume `max_coordinate >= min_coordinate`; negative dimensions are possible if inputs violate this contract.
+- `BoundingSphere` requires all input coordinates and the radius to be valid numbers.
 
 ## Configuration
 No configuration.

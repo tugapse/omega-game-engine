@@ -3,10 +3,10 @@
     "name": "resource-loader",
     "source_path": "/core/resources/resource-loader.ts",
     "doc_path": "/core/resources/resource-loader.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the ResourceLoader interface, establishing a contract for fetching various external assets such as text, binary data, and images. The DefaultResourceLoader implementation utilizes the browser's native fetch API and Image element to fulfill these loading requirements. It is designed to be entirely replaceable by custom implementations to alter fetching logic or URI resolution behavior."
+    "semantic_summary": "This component defines the ResourceLoader interface and provides a DefaultResourceLoader implementation for fetching various assets like text, binary data, and images based on a resource URI. It abstracts the loading mechanism, allowing hosts to customize URI resolution or fetching strategies. The default implementation uses the global fetch API for text/binary and the browser's Image element for images, relying on a provided URI resolver function to translate URIs into loadable URLs."
   },
   "graph_edges": [
     {
@@ -18,7 +18,8 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "fetch"
+      "fetch",
+      "Image"
     ],
     "has_side_effects": true
   }

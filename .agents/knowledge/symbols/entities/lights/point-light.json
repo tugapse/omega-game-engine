@@ -2,12 +2,12 @@
   "source_path": "/entities/lights/point-light.ts",
   "symbols": [
     {
-      "id": "entities/lights/point-light.ts#PointLight",
+      "id": "src/entities/lights/point-light.ts#PointLight",
       "label": "Class",
       "name": "PointLight",
       "parent": "",
       "signature": "export class PointLight extends Light {",
-      "description": "Represents a point light source that emits light uniformly in all directions from a single point in the scene. It manages its own entity type, attenuation properties, and range.",
+      "description": "Represents a point light source that emits light uniformly in all directions from a single point in the scene. It manages its own entity type, attenuation, and range.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,26 +16,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/point-light.ts#PointLight.className",
+      "id": "src/entities/lights/point-light.ts#PointLight.className",
       "label": "Property",
       "name": "PointLight.className",
       "parent": "PointLight",
       "signature": "public static override get className(): string",
-      "description": "Returns the string identifier for this class, which is 'PointLight'.",
+      "description": "Gets the class name identifier used for serialization purposes.",
       "params": {},
-      "returns": "the string 'PointLight'",
+      "returns": "The string 'PointLight'.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/point-light.ts#PointLight.entityType",
+      "id": "src/entities/lights/point-light.ts#PointLight.entityType",
       "label": "Property",
       "name": "PointLight.entityType",
       "parent": "PointLight",
       "signature": "public override entityType: EntityType = EntityType.LIGHT_POINT;",
-      "description": "Sets the entity type of the light to specifically indicate it is a point light source.",
+      "description": "Sets the entity type specifically to LIGHT_POINT, ensuring correct identification within the system.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/point-light.ts#PointLight.attenuation",
+      "id": "src/entities/lights/point-light.ts#PointLight.attenuation",
       "label": "Property",
       "name": "PointLight.attenuation",
       "parent": "PointLight",
       "signature": "public attenuation!: LightAttenuation;",
-      "description": "Holds the attenuation properties governing how the light's intensity diminishes over distance.",
+      "description": "Holds the attenuation properties for the light, which dictates how light intensity diminishes over distance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/point-light.ts#PointLight.range",
+      "id": "src/entities/lights/point-light.ts#PointLight.range",
       "label": "Property",
       "name": "PointLight.range",
       "parent": "PointLight",
       "signature": "public range = 25;",
-      "description": "Defines the maximum distance the light reaches in world units. This value is used for culling and defining the shadow's far plane.",
+      "description": "Defines the maximum distance the light reaches in world units. This value serves as both the shadow's far plane and the culling cut-off.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,18 +72,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/point-light.ts#PointLight.constructor",
+      "id": "src/entities/lights/point-light.ts#PointLight.constructor",
       "label": "Constructor",
       "name": "PointLight.constructor",
       "parent": "PointLight",
       "signature": "constructor(name: string)",
-      "description": "Initializes a new PointLight instance. It sets the entity type to LIGHT_POINT, sets the default color to an incandescent approximation, and initializes the attenuation properties.",
+      "description": "Creates a new PointLight instance, initializing its entity type to LIGHT_POINT, setting a default incandescent color, and initializing its attenuation properties.",
       "params": {
-        "name": "The name of the light entity."
+        "name": "The name assigned to the light entity."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "sets the entityType, color, and attenuation properties",
+      "side_effects": "",
       "calls": [
         "Light.constructor",
         "Color",
@@ -92,14 +92,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/point-light.ts#PointLight.toJsonObject",
+      "id": "src/entities/lights/point-light.ts#PointLight.toJsonObject",
       "label": "Method",
       "name": "PointLight.toJsonObject",
       "parent": "PointLight",
       "signature": "public override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the current state of the PointLight instance into a JSON structure by calling the base class's automatic serialization method.",
+      "description": "Serializes the current PointLight instance into a structured JSON data object for persistence or transmission.",
       "params": {},
-      "returns": "the serialized data conforming to JsonSerializedData",
+      "returns": "The serialized data conforming to JsonSerializedData.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -108,18 +108,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/point-light.ts#PointLight.fromJson",
+      "id": "src/entities/lights/point-light.ts#PointLight.fromJson",
       "label": "Method",
       "name": "PointLight.fromJson",
       "parent": "PointLight",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the instance from a JSON object. It first calls the base class's fromJson method and then calls the internal deserialization method on the object.",
+      "description": "Reconstructs the PointLight instance from a provided JSON data structure. It first calls the base class deserialization, followed by its own specific deserialization logic.",
       "params": {
-        "jsonObject": "The JSON object containing the light's data"
+        "jsonObject": "The JSON data containing the light's state."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the instance state based on the input jsonObject",
+      "side_effects": "",
       "calls": [
         "Light.fromJson",
         "PointLight.deserializeAutomatically"
@@ -127,22 +127,20 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/point-light.ts#PointLight.instanciate",
+      "id": "src/entities/lights/point-light.ts#PointLight.instanciate",
       "label": "Method",
       "name": "PointLight.instanciate",
       "parent": "PointLight",
       "signature": "static override instanciate(name?: string, transform?: Transform): PointLight",
-      "description": "Creates and returns a new PointLight instance. It defaults the name to 'Light' if none is provided.",
+      "description": "Creates and returns a new PointLight instance. It defaults the name to 'Light' if none is provided and ignores the transform parameter in its current implementation.",
       "params": {
-        "name": "Optional name for the point light, defaults to 'Light'",
-        "transform": "Optional transform data for the point light"
+        "name": "Optional name for the point light, defaults to 'Light'.",
+        "transform": "Optional transform data for the point light."
       },
-      "returns": "the newly created PointLight instance",
+      "returns": "A newly created PointLight instance.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "PointLight.constructor"
-      ],
+      "calls": [],
       "docstring_drift": ""
     }
   ]

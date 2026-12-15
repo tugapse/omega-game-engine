@@ -6,7 +6,7 @@
     "type": "enum"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the DephFunction enumeration, which serves as a constant map for standard depth testing comparison functions utilized within WebGL rendering pipelines. It maps named constants like 'Less' and 'Greater' to specific numeric values derived from WebGL2RenderingContext. Its primary role is to provide a type-safe abstraction layer for configuring depth test behavior in graphics contexts. It contains no runtime logic, serving purely as a configuration definition."
+    "semantic_summary": "This component defines the DephFunction enumeration, which serves as a direct mapping layer for standard WebGL depth testing constants within a TypeScript environment. It encapsulates values like LESS, GREATER, and ALWAYS, mirroring constants found in WebGL2RenderingContext. Its sole responsibility is to provide strongly typed constants for depth comparison logic in rendering pipelines, without executing any runtime flow."
   },
   "graph_edges": [
     {

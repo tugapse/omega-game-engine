@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the SkinnedMeshRendererBehaviour, responsible for rendering meshes deformed by skeletal animation using GPU-based linear blend skinning. It manages the loading of mesh and skin data, calculates joint influence spheres via `jointReach`, and updates a dedicated joint texture before rendering. The core logic involves transforming bone matrices relative to the mesh inverse and uploading these matrices to the texture during `beforeRender` to drive the rendering shader."
+    "semantic_summary": "This component manages the GPU-based rendering of skinned meshes, implementing linear blend skinning. It orchestrates the loading of mesh and skin data from URIs, calculates joint transformation matrices, and updates a dedicated joint texture every frame before rendering. Its primary role is to deform a mesh according to bone poses provided by scene entities."
   },
   "graph_edges": [
     {

@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for the entire shadow map planning phase within the rendering pipeline. It determines which lights cast shadows, calculates the necessary view matrices (orthographic for directional, perspective for spot/point), and maps these views into a fixed shadow atlas layout. It serializes the resulting plan into a GPU-consumable UBO format, abstracting the actual rendering pass."
+    "semantic_summary": "This module is responsible for the planning phase of shadow mapping, determining which lights cast shadows and how their corresponding depth views are spatially organized within a fixed-size shadow atlas. It calculates necessary projection and view matrices for directional, spot, and point lights, ensuring matrices are snapped to texel boundaries to prevent visual artifacts. The module provides functions to plan the layout and then packs this plan into a GPU-ready buffer structure defined by SHADOWS_LAYOUT."
   },
   "graph_edges": [
     {

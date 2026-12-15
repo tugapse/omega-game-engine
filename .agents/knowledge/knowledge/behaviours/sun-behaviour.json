@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the entire simulation of the celestial day/night cycle, controlling the sun's position, color, and the overall scene lighting. It handles time progression, interpolating colors and light strengths between defined day and night states. Furthermore, it supports an optional moon simulation, dynamically updating the skybox shader with position, color, and atmospheric parameters based on the current time of day."
+    "semantic_summary": "This component manages the simulation of the sun's movement, color, and the overall day/night cycle within a scene. It controls dynamic lighting by calculating the sun's 3D position based on time-of-day settings and interpolating light and skybox colors across various phases (sunrise, noon, sunset). It also manages an optional moon simulation, ensuring the main light and skybox shaders are updated correctly every frame to reflect the current celestial state."
   },
   "graph_edges": [
     {
@@ -16,12 +16,12 @@
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/behaviours/skybox-renderer.json",
+      "target": "/entities/entity.json",
       "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/entities/lights/directional-light.json",
+      "target": "/shaders/skybox-shader.json",
       "relation": "imports"
     },
     {
@@ -36,7 +36,12 @@
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/entities/entity.json",
+      "target": "/entities/lights/directional-light.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/sun-behaviour.ts",
+      "target": "/entities/lights/light.json",
       "relation": "imports"
     },
     {
@@ -51,25 +56,13 @@
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/shaders/skybox-shader.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/behaviours/sun-behaviour.ts",
-      "target": "/entities/lights/light.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/behaviours/sun-behaviour.ts",
       "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "gl-matrix"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

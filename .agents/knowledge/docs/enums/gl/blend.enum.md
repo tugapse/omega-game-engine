@@ -1,30 +1,25 @@
-# Blend Enum (`enums/gl/blend.enum.ts`)
+# Blend Enumerations (`enums/gl/blend.enum.ts`)
 
-This file defines TypeScript enums that map to WebGL rendering context constants for controlling source and destination blending factors.
+This file defines the numerical constants for source and destination blending factors used when configuring WebGL rendering contexts.
 
 ## Look here to
-- How to use standard WebGL blending factors in rendering calls.
-- What the specific numeric values for `SRC_ALPHA` or `ONE` are in the context of blending.
-- Where to find the constants for blending source and destination factors.
+- Find the numerical representation for `SRC_ALPHA` and `ONE` factors for the source color.
+- Determine the available blending factors for the destination color, such as `ONE_MINUS_SRC_ALPHA`.
+- Access the specific WebGL constants used for blending factors.
 
 ## Not here
-- The actual implementation of WebGL rendering context calls.
-- Logic for applying blending modes during a render pass.
+- WebGL context initialization or usage: Handled by rendering context setup code.
+- Blending logic execution: Handled by the WebGL rendering pipeline itself.
 
 ## How it works
-Definitions only: no runtime flow. This file exports two enums, `BlendingSourceFactor` and `BlendingDestinationFactor`, which wrap constants from `WebGL2RenderingContext`.
-
-### BlendingSourceFactor
-Defines factors used for the source color in blending operations.
-
-### BlendingDestinationFactor
-Defines factors used for the destination color in blending operations.
+Definitions only: no runtime flow. This file exports two enums, `BlendingSourceFactor` and `BlendingDestinationFactor`, which map specific blending factor names to their corresponding numerical values from `WebGL2RenderingContext`.
 
 ## Changing it
 No extension points: change the code directly.
 
 ## Contracts & pitfalls
-The values exported must correspond exactly to the constants exposed by `WebGL2RenderingContext`.
+- The values exported must correspond exactly to the constants exposed by `WebGL2RenderingContext`.
+- Changing these values will alter the specific blending behavior in the WebGL pipeline.
 
 ## Configuration
 No configuration.

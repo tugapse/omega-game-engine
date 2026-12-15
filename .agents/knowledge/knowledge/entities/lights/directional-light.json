@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the DirectionalLight class, modeling a distant light source like the sun, inheriting from the base Light. It calculates its direction based on the Transform's forward or back vector, controlled by the invertLightDirection flag. It initializes with a fixed color and enables shadow casting by default, providing a static factory method for instantiation."
+    "semantic_summary": "This component defines the DirectionalLight class, which models distant light sources, inheriting functionality from the base Light class. It calculates the light's direction vector based on the associated Transform's forward or back vectors, depending on an inversion flag. Instantiation sets default properties like color and shadow casting, adhering to the LIGHT_DIRECTIONAL entity type."
   },
   "graph_edges": [
     {

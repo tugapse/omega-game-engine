@@ -1,48 +1,53 @@
-# FullscreenProgram (`core/render/fullscreen-program.ts`)
+# FullscreenProgram (`src/core/render/fullscreen-program.ts`)
 
-This class manages a WebGL program specifically designed to render a full-screen triangle, typically used for post-processing effects like copies or tone mapping.
+This class manages the lifecycle and execution of a full-screen rendering program, which is used for pixel-by-pixel operations like copies or post-processing effects.
 
 ## Look here to
-- How do I create a new fullscreen pass using a custom fragment shader?
-- Where is the logic for compiling and linking the WebGL program located?
-- How should I bind a texture to a specific unit for a fullscreen effect?
-- What must I do to clean up the resources when a FullscreenProgram is no longer needed?
+- How do I create a new `FullscreenProgram` instance for a specific fragment shader?
+- Where is the logic for compiling and linking the WebGL shaders located?
+- How do I bind a texture to a specific unit and ensure the sampler uniform is set correctly?
+- What steps are required to release the WebGL resources associated with this program?
+- How do I execute the draw call for a full-screen effect?
 
 ## Not here
-- The list of available embedded shaders is defined in [shaders/embedded-shaders.md](/shaders/embedded-shaders.md).
-- The specific vertex shader source used for fullscreen passes is referenced in [shaders/shader-sources.ts](/shaders/shader-sources.md).
-- General shader compilation and linking utilities are not shown here.
+- The definition of the vertex shader source used: found in [shaders/shader-sources.ts](/shaders/shader-sources.md).
+- The definition of the embedded shader sources map: found in [shaders/embedded-shaders.ts](/shaders/embedded-shaders.md).
+- The overall application entry point or rendering loop: found in [index.ts](/index.md).
 
 ## How it works
 ### Instantiating the Program
-1. The `FullscreenProgram` constructor receives a `WebGL2RenderingContext` (`gl`) and a fragment shader URI (`fragUri`).
-2. It retrieves the required vertex shader source from `EMBEDDED_SHADERS` using `ShaderSources.vertex.fullscreen`.
-3. It retrieves the fragment shader source from `EMBEDDED_SHADERS` using `fragUri`.
+1. The `constructor` takes a `WebGL2RenderingContext` (`gl`) and a fragment shader URI (`fragUri`).
+2. It retrieves the required vertex source from `EMBEDDED_SHADERS` using `ShaderSources.vertex.fullscreen`.
+3. It retrieves the fragment source from `EMBEDDED_SHADERS` using `fragUri`.
 4. If either source is missing, an error is thrown.
-5. The static method `FullscreenProgram.link` compiles and links the shaders into a `WebGLProgram`.
-6. A `WebGLVertexArrayObject` (`vao`) is created, as required by WebGL2 even for simple draws.
+5. `FullscreenProgram.link` is called to create the `WebGLProgram`.
+6. A `WebGLVertexArrayObject` (`vao`) is created using `gl.createVertexArray()`.
 
-### Drawing the Full-Screen Triangle
-1. The `draw()` method is called.
-2. It binds the stored `vao` using `this.gl.bindVertexArray(this.vao)`.
-3. It executes `this.gl.drawArrays(this.gl.TRIANGLES, 0, 3)` to render the triangle.
-4. It unbinds the `vao` using `this.gl.bindVertexArray(null)`.
+### Using the Program
+1. Call `use()` to set the program as active on the context.
+2. Call `uniform(name)` to retrieve a cached `WebGLUniformLocation` for a named uniform.
+3. Call `bindTexture(name, texture, unit)` to activate a texture unit, bind the texture, and set the corresponding sampler uniform.
+4. Call `draw()` to bind the `vao`, execute `gl.drawArrays(gl.TRIANGLES, 0, 3)`, and unbind the `vao`.
+
+### Cleanup
+1. Call `dispose()` to delete the `program` and `vao` from the context.
 
 ## Changing it
-### Changing the Fragment Shader Used
-1. Modify the `fragUri` passed to the `FullscreenProgram` constructor.
-2. Ensure the corresponding shader source exists within `EMBEDDED_SHADERS` in [shaders/embedded-shaders.md](/shaders/embedded-shaders.md).
-3. If the shader requires new uniforms, update the code that calls `uniform(name)` or `bindTexture(name, ...)` to use the new uniform names.
+### Modifying the Vertex Shader Source
+1. Update the source string referenced by `ShaderSources.vertex.fullscreen` in [shaders/shader-sources.ts](/shaders/shader-sources.md).
+2. Ensure the new source is correctly mapped in `EMBEDDED_SHADERS` in [shaders/embedded-shaders.ts](/shaders/embedded-shaders.md).
+3. Verify that the new shader logic is compatible with the `draw()` call structure.
 
-### Modifying the Drawing Primitive
-1. Change the `3` in `this.gl.drawArrays(this.gl.TRIANGLES, 0, 3)` within `draw()`.
-2. If changing the vertex count, ensure the `vao` setup correctly supports the new count, though the current implementation assumes 3 vertices.
+### Changing the Fragment Shader Logic
+1. Update the fragment shader source string provided via the `fragUri` parameter during construction.
+2. Ensure the new shader logic correctly interacts with uniforms set via `bindTexture` (e.g., texture sampler names).
+3. If the shader requires new uniforms, update the calling code to use `uniform(name)` before calling `bindTexture`.
 
 ## Contracts & pitfalls
-- The constructor strictly requires that both the vertex shader (`ShaderSources.vertex.fullscreen`) and the provided fragment shader (`fragUri`) exist within `EMBEDDED_SHADERS`.
-- The `draw()` method assumes the VAO is correctly set up for drawing 3 vertices using `gl_VertexID`.
-- The `uniform()` method caches uniform locations; subsequent calls for the same name will return the cached location without re-querying the GL context.
-- The `dispose()` method must be called to prevent WebGL resource leaks (`program` and `vao`).
+- The program relies on the vertex shader being exactly `ShaderSources.vertex.fullscreen` for all instances.
+- The `draw()` method assumes the necessary textures and uniforms have been set up prior to calling it.
+- The `uniform()` method caches results; if the underlying program is re-linked without disposing, stale uniform locations might be returned if the program object itself changes.
+- The `link` static method throws if compilation or linking fails, requiring robust error handling in the constructor.
 
 ## Configuration
 No configuration.

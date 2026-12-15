@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as a centralized enumeration defining string constants that map symbolic names to specific uniform variable names used in GLSL shaders. Its primary role is to enforce consistency between JavaScript data structures and shader inputs, covering matrices, colors, texture samplers, and various lighting parameters. It abstracts the raw string names for rendering pipeline configuration, including support for directional, point, and spot lights, as well as fog and skybox properties."
+    "semantic_summary": "This component defines a comprehensive enumeration of string constants that serve as keys linking application state variables to specific uniform names required by GLSL shaders. It centralizes definitions for rendering parameters such as MVP matrices, texture samplers, lighting configurations (directional, point, spot), and atmospheric effects like fog and skybox properties. Its role is strictly declarative, providing consistent string identifiers to prevent runtime errors related to shader uniform mismatches."
   },
   "graph_edges": [
     {

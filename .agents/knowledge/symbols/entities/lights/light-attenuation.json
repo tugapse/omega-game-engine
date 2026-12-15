@@ -7,7 +7,7 @@
       "name": "LightAttenuation",
       "parent": "",
       "signature": "export class LightAttenuation extends JsonSerializable {",
-      "description": "Class that encapsulates the parameters controlling how light intensity decreases as distance increases. It initializes with default attenuation values and provides methods for serialization and deserialization.",
+      "description": "Service that encapsulates the coefficients used to calculate how light intensity decreases based on distance. It manages the constant, linear, and quadratic attenuation coefficients.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,14 +21,12 @@
       "name": "LightAttenuation.constructor",
       "parent": "LightAttenuation",
       "signature": "constructor() {",
-      "description": "Constructs a new LightAttenuation instance, setting its type identifier to 'LightAttenuation' via the base class.",
+      "description": "Creates a new instance of LightAttenuation by calling the parent constructor with the name 'LightAttenuation'.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "JsonSerializable.constructor"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -37,7 +35,7 @@
       "name": "LightAttenuation.constant",
       "parent": "LightAttenuation",
       "signature": "public constant: number = 0.2;",
-      "description": "The constant component of attenuation, which dictates a fixed rate of light intensity decrease.",
+      "description": "Holds the constant component value for light attenuation, which dictates a fixed reduction in intensity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -51,7 +49,7 @@
       "name": "LightAttenuation.linear",
       "parent": "LightAttenuation",
       "signature": "public linear: number = 0.01;",
-      "description": "The linear component of attenuation, which controls the rate of decrease proportional to distance. A value of 0.0 implies a strict physical inverse square law falloff.",
+      "description": "Holds the linear component value for light attenuation, which contributes to intensity reduction proportional to distance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -65,7 +63,7 @@
       "name": "LightAttenuation.quadratic",
       "parent": "LightAttenuation",
       "signature": "public quadratic: number = 0.001;",
-      "description": "The quadratic component of attenuation, which controls the rate of decrease proportional to the square of the distance. A value of 1.0 implies a strict physical inverse square law falloff.",
+      "description": "Holds the quadratic component value for light attenuation, which contributes to intensity reduction proportional to the square of the distance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -79,13 +77,13 @@
       "name": "LightAttenuation.toJsonObject",
       "parent": "LightAttenuation",
       "signature": "public override toJsonObject(): JsonSerializedData {",
-      "description": "Serializes the current state of the LightAttenuation instance into a JsonSerializedData object by invoking the base class's automatic serialization method.",
+      "description": "Serializes the current LightAttenuation instance into a JsonSerializedData structure by delegating the process to the internal serialization mechanism.",
       "params": {},
-      "returns": "a JsonSerializedData object containing the instance's state",
+      "returns": "JsonSerializedData",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "LightAttenuation.serializeAutomatically"
+        "this.serializeAutomatically"
       ],
       "docstring_drift": ""
     },
@@ -95,16 +93,16 @@
       "name": "LightAttenuation.fromJson",
       "parent": "LightAttenuation",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void {",
-      "description": "Deserializes the instance from a provided JsonSerializedData object. It first handles base class deserialization and then populates the instance's specific properties using automatic deserialization.",
+      "description": "Deserializes the LightAttenuation instance from a provided JsonSerializedData object. It first calls the parent's fromJson method and then populates its internal state using the provided data.",
       "params": {
-        "jsonObject": "The data object containing serialized state"
+        "jsonObject": "The object containing the serialized data"
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "JsonSerializable.fromJson",
-        "LightAttenuation.deserializeAutomatically"
+        "super.fromJson",
+        "this.deserializeAutomatically"
       ],
       "docstring_drift": ""
     }

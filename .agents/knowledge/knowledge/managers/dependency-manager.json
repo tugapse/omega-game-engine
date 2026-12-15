@@ -6,22 +6,12 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as the central registry for the application's dependency injection system, specifically populating the ObjectInstanciator. It systematically registers core entities, geometric primitives, various shaders, and specialized behaviors (like terrain and physics components). Its primary role is to define how the system can instantiate all fundamental building blocks of the scene graph and rendering pipeline."
+    "semantic_summary": "This component acts as the central registry for the entire application's dependency injection system, specifically managing the registration of all core entities, materials, shaders, and behaviors. It populates the global ObjectInstanciator with instantiation logic for components like SceneEntity, various Lights, and geometric primitives. Its primary role is to define the application's available building blocks, ensuring they can be correctly instantiated and linked across different systems."
   },
   "graph_edges": [
     {
       "source": "/managers/dependency-manager.ts",
       "target": "/core/object-instanciator.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/managers/dependency-manager.ts",
-      "target": "/core/color.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/managers/dependency-manager.ts",
-      "target": "/core/mesh.ts",
       "relation": "imports"
     },
     {
@@ -37,6 +27,16 @@
     {
       "source": "/managers/dependency-manager.ts",
       "target": "/entities/lights.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/core/color.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/core/mesh.ts",
       "relation": "imports"
     },
     {
@@ -96,11 +96,6 @@
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/shaders/lit-shader.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/managers/dependency-manager.ts",
       "target": "/shaders/skybox-shader.ts",
       "relation": "imports"
     },
@@ -111,7 +106,17 @@
     },
     {
       "source": "/managers/dependency-manager.ts",
+      "target": "/shaders/lit-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
       "target": "/enums/class-type.enum.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/skybox-material.ts",
       "relation": "imports"
     },
     {
@@ -188,6 +193,6 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": false
+    "has_side_effects": true
   }
 }

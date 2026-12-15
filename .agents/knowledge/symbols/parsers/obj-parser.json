@@ -2,12 +2,12 @@
   "source_path": "/parsers/obj-parser.ts",
   "symbols": [
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser",
+      "id": "src/parsers/obj-parser.ts#ObjParser",
       "label": "Class",
       "name": "ObjParser",
       "parent": "",
       "signature": "export class ObjParser {",
-      "description": "Service that parses raw Wavefront .obj file content and transforms it into a consolidated MeshData structure suitable for WebGL rendering. It manages temporary storage for parsed components before consolidating them into final indexed buffers.",
+      "description": "Service that reads the raw text content of a Wavefront .obj file and transforms it into a structured MeshData object suitable for WebGL rendering. It manages temporary storage for parsed attributes and consolidates them into final, indexed buffers.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.tempVertices",
-      "label": "Property",
-      "name": "ObjParser.tempVertices",
+      "id": "src/parsers/obj-parser.ts#ObjParser.tempVertices",
+      "label": "Variable",
+      "name": "tempVertices",
       "parent": "ObjParser",
       "signature": "private tempVertices: number[] = [];",
-      "description": "Stores raw vertex position data as it is parsed from the OBJ file.",
+      "description": "Temporary array used to store raw vertex position data as it is parsed from the OBJ file.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.tempNormals",
-      "label": "Property",
-      "name": "ObjParser.tempNormals",
+      "id": "src/parsers/obj-parser.ts#ObjParser.tempNormals",
+      "label": "Variable",
+      "name": "tempNormals",
       "parent": "ObjParser",
       "signature": "private tempNormals: number[] = [];",
-      "description": "Stores raw normal vector data as it is parsed from the OBJ file.",
+      "description": "Temporary array used to store raw normal vector data as it is parsed from the OBJ file.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.tempUVs",
-      "label": "Property",
-      "name": "ObjParser.tempUVs",
+      "id": "src/parsers/obj-parser.ts#ObjParser.tempUVs",
+      "label": "Variable",
+      "name": "tempUVs",
       "parent": "ObjParser",
       "signature": "private tempUVs: number[] = [];",
-      "description": "Stores raw texture coordinate (UV) data as it is parsed from the OBJ file.",
+      "description": "Temporary array used to store raw texture coordinate (UV) data as it is parsed from the OBJ file.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.tempFaces",
-      "label": "Property",
-      "name": "ObjParser.tempFaces",
+      "id": "src/parsers/obj-parser.ts#ObjParser.tempFaces",
+      "label": "Variable",
+      "name": "tempFaces",
       "parent": "ObjParser",
       "signature": "private tempFaces: ObjFace[] = [];",
-      "description": "Stores face data with 1-based indices before consolidation.",
+      "description": "Temporary array storing face data, where each face contains 1-based indices before consolidation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.outputVertices",
-      "label": "Property",
-      "name": "ObjParser.outputVertices",
+      "id": "src/parsers/obj-parser.ts#ObjParser.outputVertices",
+      "label": "Variable",
+      "name": "outputVertices",
       "parent": "ObjParser",
       "signature": "private outputVertices: vec3[] = [];",
-      "description": "Stores final processed vertex position data in a format suitable for WebGL buffers.",
+      "description": "Final processed vertex position data stored in a format suitable for WebGL buffers.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.outputNormals",
-      "label": "Property",
-      "name": "ObjParser.outputNormals",
+      "id": "src/parsers/obj-parser.ts#ObjParser.outputNormals",
+      "label": "Variable",
+      "name": "outputNormals",
       "parent": "ObjParser",
       "signature": "private outputNormals: vec3[] = [];",
-      "description": "Stores final processed normal vector data in a format suitable for WebGL buffers.",
+      "description": "Final processed normal vector data stored in a format suitable for WebGL buffers.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,12 +100,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.outputUVs",
-      "label": "Property",
-      "name": "ObjParser.outputUVs",
+      "id": "src/parsers/obj-parser.ts#ObjParser.outputUVs",
+      "label": "Variable",
+      "name": "outputUVs",
       "parent": "ObjParser",
       "signature": "private outputUVs: vec2[] = [];",
-      "description": "Stores final processed texture coordinate (UV) data in a format suitable for WebGL buffers.",
+      "description": "Final processed texture coordinate (UV) data stored in a format suitable for WebGL buffers.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -114,12 +114,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.outputIndices",
-      "label": "Property",
-      "name": "ObjParser.outputIndices",
+      "id": "src/parsers/obj-parser.ts#ObjParser.outputIndices",
+      "label": "Variable",
+      "name": "outputIndices",
       "parent": "ObjParser",
       "signature": "private outputIndices: number[] = [];",
-      "description": "Stores final processed indices for drawing, referencing the consolidated vertex data.",
+      "description": "Final processed indices used for drawing, which reference the consolidated vertex data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -128,18 +128,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.parse",
+      "id": "src/parsers/obj-parser.ts#ObjParser.parse",
       "label": "Method",
       "name": "ObjParser.parse",
       "parent": "ObjParser",
       "signature": "public parse(objContent: string): MeshData",
-      "description": "Parses the content of an OBJ file string. It first resets the parser state, iterates over lines to populate temporary arrays based on prefixes (v, vt, vn, f), and finally consolidates the data into a MeshData object before returning it.",
+      "description": "Parses the content of an OBJ file string by first resetting the parser state, iterating over lines to extract vertex, UV, normal, and face data, and finally consolidating the temporary data into a MeshData object.",
       "params": {
         "objContent": "The entire content of the OBJ file as a string."
       },
-      "returns": "A MeshData object containing the parsed and consolidated mesh data.",
+      "returns": "a MeshData object containing the parsed and consolidated mesh data.",
       "raises": [],
-      "side_effects": "Mutates internal state by calling resetParser, parseVertex, parseUV, parseNormal, parseFace, and consolidateMeshData.",
+      "side_effects": "",
       "calls": [
         "ObjParser.resetParser",
         "ObjParser.parseVertex",
@@ -151,98 +151,95 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.resetParser",
+      "id": "src/parsers/obj-parser.ts#ObjParser.resetParser",
       "label": "Method",
       "name": "ObjParser.resetParser",
       "parent": "ObjParser",
       "signature": "private resetParser(): void",
-      "description": "Resets all internal temporary and output arrays to prepare the parser for processing a new OBJ file string by clearing all internal buffers.",
+      "description": "Resets all internal temporary and output arrays (tempVertices, tempNormals, tempUVs, tempFaces, outputVertices, outputNormals, outputUVs, outputIndices) to empty arrays to prepare the parser for processing a new OBJ file.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Clears all internal state arrays (tempVertices, tempNormals, tempUVs, tempFaces, outputVertices, outputNormals, outputUVs, outputIndices).",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.parseVertex",
+      "id": "src/parsers/obj-parser.ts#ObjParser.parseVertex",
       "label": "Method",
       "name": "ObjParser.parseVertex",
       "parent": "ObjParser",
       "signature": "private parseVertex(parts: string[]): void",
-      "description": "Parses a 'v' line from the OBJ file by taking the first three numeric parts (x, y, z) and pushing them sequentially into the temporary vertex position array.",
+      "description": "Parses a line prefixed with 'v' from the OBJ file, extracting the X, Y, and Z coordinates, and pushes these three floating-point values into the temporaryVertices array.",
       "params": {
-        "parts": "The line parts, expected to start with 'v'."
+        "parts": "The line parts, expected to start with 'v' followed by coordinates."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates tempVertices.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.parseUV",
+      "id": "src/parsers/obj-parser.ts#ObjParser.parseUV",
       "label": "Method",
       "name": "ObjParser.parseUV",
       "parent": "ObjParser",
       "signature": "private parseUV(parts: string[]): void",
-      "description": "Parses a 'vt' line from the OBJ file by taking the first two numeric parts (u, v) and pushing them sequentially into the temporary UV data array.",
+      "description": "Parses a line prefixed with 'vt' from the OBJ file, extracting the U and V texture coordinates, and pushes these two floating-point values into the temporaryUVs array.",
       "params": {
-        "parts": "The line parts, expected to start with 'vt'."
+        "parts": "The line parts, expected to start with 'vt' followed by UV coordinates."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates tempUVs.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.parseNormal",
+      "id": "src/parsers/obj-parser.ts#ObjParser.parseNormal",
       "label": "Method",
       "name": "ObjParser.parseNormal",
       "parent": "ObjParser",
       "signature": "private parseNormal(parts: string[]): void",
-      "description": "Parses a 'vn' line from the OBJ file by taking the first three numeric parts (nx, ny, nz) and pushing them sequentially into the temporary normal vector array.",
+      "description": "Parses a line prefixed with 'vn' from the OBJ file, extracting the X, Y, and Z normal vector components, and pushes these three floating-point values into the temporaryNormals array.",
       "params": {
-        "parts": "The line parts, expected to start with 'vn'."
+        "parts": "The line parts, expected to start with 'vn' followed by normal components."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates tempNormals.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.parseFace",
+      "id": "src/parsers/obj-parser.ts#ObjParser.parseFace",
       "label": "Method",
       "name": "ObjParser.parseFace",
       "parent": "ObjParser",
       "signature": "private parseFace(parts: string[]): void",
-      "description": "Parses an 'f' line, extracting 1-based indices for positions, UVs, and normals. It converts these to 0-based indices, handles missing UVs/Normals by substituting -1, and then triangulates N-gons into sets of three indices, pushing the resulting face structures into tempFaces.",
+      "description": "Parses a line prefixed with 'f' from the OBJ file. It iterates through vertex definitions, converts 1-based indices to 0-based indices, and handles triangulation for N-gons by creating triangles from the face's vertices. It stores the resulting triangular face data in tempFaces.",
       "params": {
-        "parts": "The line parts, expected to start with 'f' and contain index definitions like 'v/vt/vn'."
+        "parts": "The line parts, expected to start with 'f' followed by vertex definitions (e.g., 'v/vt/vn')."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates tempFaces by adding triangulated face objects.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/parsers/obj-parser.ts#ObjParser.consolidateMeshData",
+      "id": "src/parsers/obj-parser.ts#ObjParser.consolidateMeshData",
       "label": "Method",
       "name": "ObjParser.consolidateMeshData",
       "parent": "ObjParser",
       "signature": "private consolidateMeshData(): void",
-      "description": "Consolidates temporary face data into final indexed buffers. It iterates through all faces, creates a unique key from position, UV, and normal indices, and if the key is new, it pushes the corresponding vertex, UV, and normal data into the output arrays, assigning a new unique index. It then populates the outputIndices array with the corresponding index for each vertex in the face.",
+      "description": "Consolidates the temporary face data into final, indexed buffers. It iterates over all temporary faces, creates a unique key from the combination of position, UV, and normal indices, and if the combination is new, it populates the output buffers (vertices, UVs, normals) and assigns a unique index to the map.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates outputVertices, outputNormals, outputUVs, and outputIndices by populating them based on the unique mapping derived from tempFaces.",
-      "calls": [
-        "vec3.fromValues",
-        "vec2.fromValues"
-      ],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

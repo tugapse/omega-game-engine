@@ -1,23 +1,34 @@
-# Behaviours Index (`behaviours/index.ts`)
+# behaviours/index.ts (`behaviours/index.ts`)
 
-This file acts as a central export barrel, aggregating and exposing all available behaviour modules within the behaviours directory.
+This file aggregates and re-exports specific behaviour implementations for rendering, entities, cameras, and environmental effects from the omega-engine.
 
 ## Look here to
-- see the complete list of available behaviours for export
-- find the entry point for specific rendering behaviours like `mesh-renderer-behaviour`
-- discover which behaviours are available for inclusion in a system
+- find all available rendering behaviours for the engine
+- locate the entry point for entity behaviours
+- see which camera or environmental behaviours are exposed
+- check which specific renderer implementations are available
 
 ## Not here
-- the implementation details of any specific behaviour (e.g., `camera-fly-behaviour`)
-- the logic for how a behaviour is applied to an entity
+- the implementation details of any specific renderer behaviour (e.g., [renderer-behaviour](/behaviours/renderer/renderer-behaviour.md))
+- the core engine initialization logic ([engine.ts](/engine.md))
+- the main application entry point ([index.ts](/index.md))
 
 ## How it works
-Definitions only: no runtime flow. This file exports all contents from the following modules: `./renderer/renderer-behaviour`, `./renderer/mesh-renderer-behaviour`, `./renderer/instanced-mesh-renderer-behaviour`, `./renderer/skinned-mesh-renderer-behaviour`, `./renderer/skybox-renderer`, `./entity-behaviour`, `./camera-fly-behaviour`, `./sun-behaviour`, and `./rotate-behaviour`.
+### Exporting behaviours
+1. The file uses `export * from` to re-export all contents from `./renderer/renderer-behaviour`.
+2. It re-exports all contents from `./renderer/mesh-renderer-behaviour`.
+3. It re-exports all contents from `./renderer/instanced-mesh-renderer-behaviour`.
+4. It re-exports all contents from `./renderer/skinned-mesh-renderer-behaviour`.
+5. It re-exports all contents from `./renderer/skybox-renderer`.
+6. It re-exports all contents from `./entity-behaviour`.
+7. It re-exports all contents from `./camera-fly-behaviour`.
+8. It re-exports all contents from `./sun-behaviour`.
+9. It re-exports all contents from `./rotate-behaviour`.
 
 ## Changing it
-### Adding a new behaviour
-1. Create the new behaviour file (e.g., `new-behaviour.ts`) in the appropriate subdirectory.
-2. Add `export * from './path/to/new-behaviour'` to `behaviours/index.ts`.
+### Adding a new behaviour module
+1. Create the new behaviour file (e.g., `new-behaviour.ts`) in the appropriate subdirectory (e.g., `./renderer/`).
+2. Add a corresponding `export * from './path/to/new-behaviour'` line to `behaviours/index.ts`.
 
 ## Contracts & pitfalls
 No special contracts.

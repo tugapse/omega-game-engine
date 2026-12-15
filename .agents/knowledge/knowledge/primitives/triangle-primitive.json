@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the TrianglePrimitive class, which encapsulates the fixed geometric data for a 2D triangle mesh centered at the origin. It inherits from MeshData and initializes hardcoded arrays for vertices, normals, UVs, and indices upon instantiation. Its primary role is to serve as a self-contained, predefined geometric primitive for rendering pipelines, ensuring the triangle lies on the XY-plane with a fixed Counter-Clockwise winding order."
+    "semantic_summary": "This component defines the TrianglePrimitive class, which encapsulates the geometric data for a fixed, 2D triangle mesh centered at the origin. It inherits from MeshData and initializes fixed arrays for vertices, normals, UVs, and indices upon instantiation. Its primary role is to provide a standardized, ready-to-render primitive shape for rendering pipelines."
   },
   "graph_edges": [
     {

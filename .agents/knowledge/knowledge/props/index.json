@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/props/index.ts",
+    "doc_path": "/props/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as a barrel export file for the props directory, aggregating and exposing functionality from related property handling modules. It specifically re-exports all public symbols from './prop-bin-reader' and './prop-set'. Its primary architectural role is to provide a unified entry point for consumers needing access to property reading and setting utilities within the application namespace."
+  },
+  "graph_edges": [
+    {
+      "source": "/props/index.ts",
+      "target": "/props/prop-bin-reader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/index.ts",
+      "target": "/props/prop-set.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

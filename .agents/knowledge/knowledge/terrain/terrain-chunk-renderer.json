@@ -6,13 +6,13 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the rendering lifecycle for a single terrain chunk, handling the generation and updating of vertex and index buffers. It dynamically selects the appropriate Level of Detail (LOD) based on camera distance and manages geometry updates triggered by terrain height or hole changes. It interfaces with rendering shaders and mesh data to prepare buffers for drawing in world space."
+    "semantic_summary": "This component is responsible for rendering a single terrain chunk, managing the complex process of mesh buffer generation. It dynamically updates vertex buffers based on terrain height changes and regenerates index buffers when terrain holes are modified. LOD selection is driven by camera distance, ensuring efficient rendering by selecting the appropriate mesh detail level before each frame."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
-      "relation": "extends"
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
@@ -21,32 +21,17 @@
     },
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/core/render/culling.json",
+      "target": "/core/render/culling.ts",
       "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/core/render/engine-quality.json",
+      "target": "/core/render/engine-quality.ts",
       "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-chunk-renderer.ts",
       "target": "/entities/camera.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/terrain/terrain-data.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/terrain/terrain-shader.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-chunk-renderer.ts",
-      "target": "/terrain/terrain-mesh.json",
       "relation": "depends_on"
     }
   ],

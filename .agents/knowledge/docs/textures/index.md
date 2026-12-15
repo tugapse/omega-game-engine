@@ -1,22 +1,25 @@
 # Textures Index (`src/textures/index.ts`)
 
-This file aggregates and re-exports all texture-related components from the `textures` directory.
+This file aggregates and re-exports all texture-related components from the omega-engine, acting as a central entry point for texture types.
 
 ## Look here to
-- find all available texture types exposed by the textures module
-- see which specific texture implementations are available for use
-- determine the entry point for accessing texture classes
+- access the primary texture implementation from the index
+- find the export for cubemap textures
+- locate the render texture definition
+- import the texture array type
 
 ## Not here
-- implementation details of `Texture`, `CubemapTexture`, etc. (See individual texture files)
+- the specific implementation details of `texture` or `cubemap-texture` ([textures/texture.md](/src/textures/texture.md)).
+- the overall engine bootstrapping process ([engine.md](/engine.md)).
 
 ## How it works
-Definitions only: no runtime flow. This file serves as a barrel export, making components from `./texture`, `./cubemap-texture`, `./render-texture`, and `./texture-array` available under the `textures` namespace.
+Definitions only: no runtime flow. This file serves purely as an aggregation point, exporting all public symbols from `./texture`, `./cubemap-texture`, and `./render-texture`.
 
 ## Changing it
-### Adding a new texture type
+### Adding a new texture type export
 1. Create the new texture implementation file (e.g., `new-texture.ts`).
 2. Add `export * from './new-texture'` to `src/textures/index.ts`.
+3. Update any consuming modules that rely on this index.
 
 ## Contracts & pitfalls
 No special contracts.

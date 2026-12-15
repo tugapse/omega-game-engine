@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a barrel export for the animation package, aggregating public interfaces from related sub-modules. It consolidates exports from './animation-clip' and './animator' to provide a single entry point for consumers. Its primary role is structural aggregation, defining the public API surface for animation logic within the repository. It contains no runtime implementation details itself."
+    "semantic_summary": "This module functions as the public facade for the entire animation subsystem. Its primary role is to aggregate and re-export core functionalities from its constituent parts, specifically animation clips and the animator logic. It acts as a single, unified entry point for external consumers to access the animation features of the system. It abstracts away internal implementation details by only exposing the necessary public interfaces."
   },
   "graph_edges": [
     {

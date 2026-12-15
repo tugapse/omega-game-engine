@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Transform class manages the spatial properties (position, rotation, scale) of an entity in 3D space, handling both local and world-space coordinate transformations. It maintains a dependency graph via parent/child relationships, recalculating its model matrix upon any change to its local state. It provides methods to convert between Euler angles and quaternions, ensuring correct matrix derivation even with non-uniform scaling."
+    "semantic_summary": "This component defines the Transform class, which is responsible for managing the spatial properties (position, rotation, scale) of an entity within a scene graph. It handles complex matrix calculations, including deriving world transformations from local state and vice-versa, especially when dealing with parent-child relationships. It implements serialization methods to persist its state using local position, rotation in degrees, and scale. The class ensures matrix integrity by tracking a 'dirty' state, forcing recalculations only when necessary."
   },
   "graph_edges": [
     {
@@ -21,17 +21,17 @@
     },
     {
       "source": "/core/transform.ts",
-      "target": "/src/interfaces/json-serialized-data.md",
+      "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
     },
     {
       "source": "/core/transform.ts",
-      "target": "/core/json-serializable.ts",
+      "target": "/core/json-serializable.json",
       "relation": "imports"
     },
     {
       "source": "/core/transform.ts",
-      "target": "/core/vector.ts",
+      "target": "/core/vector.json",
       "relation": "imports"
     }
   ],

@@ -1,25 +1,25 @@
-# IRendererBehaviour (`src/interfaces/renderer-behaviour.ts`)
+# IRendererBehaviour (`interfaces/renderer-behaviour.ts`)
 
-This interface defines the contract for any object that intends to manage and interact with a WebGL2 rendering context.
+This interface defines the contract for any object that implements rendering behavior using a WebGL2 context, ensuring standardized access to the GL context.
 
 ## Look here to
-- How do I ensure a component has access to the active WebGL2 context?
-- What methods must an object implement to be considered a valid renderer behaviour handler?
-- Where is the mechanism to inject the `WebGL2RenderingContext` into a renderer implementation?
+- What methods must a custom renderer implementation provide?
+- How do I ensure my renderer implementation correctly receives the WebGL2 context?
+- Where is the required WebGL2 context stored within a renderer implementation?
 
 ## Not here
-- The concrete implementation details of rendering logic.
-- The definition of the `WebGL2RenderingContext` itself.
+- Specific rendering logic: implementation details are outside this interface contract.
+- Context creation: The context itself is assumed to be provided externally.
 
 ## How it works
-Definitions only: no runtime flow. This file defines the `IRendererBehaviour` interface, which mandates the presence of a private `_gl` property holding a `WebGL2RenderingContext` and requires the implementation of the `setGl` method to inject that context.
+Definitions only: no runtime flow. This file defines the structure that any concrete renderer must adhere to by possessing a private `_gl` property and implementing the `setGl` method.
 
 ## Changing it
 No extension points: change the code directly.
 
 ## Contracts & pitfalls
-- Any class implementing `IRendererBehaviour` must provide a concrete implementation for `setGl(gl: WebGL2RenderingContext): void`.
-- The `_gl` property must be initialized or set via `setGl` before rendering operations are attempted.
+- Any implementing class must expose a `_gl` property of type `WebGL2RenderingContext`.
+- The `setGl` method must be implemented to correctly assign the provided `WebGL2RenderingContext` to the internal `_gl` property.
 
 ## Configuration
 No configuration.

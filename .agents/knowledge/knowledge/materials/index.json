@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as the primary public aggregation point for the entire materials package. Its sole responsibility is to re-export all defined material types from constituent files like color-material and lit-material. It functions purely as an API surface definition, consolidating access to various material implementations across the application."
+    "semantic_summary": "This module functions as a central export hub for the rendering engine's material definitions. It aggregates and exposes public symbols from several specialized material files, including ColorMaterial, LitMaterial, and SkyboxMaterial. Its role is purely organizational, providing a single point of access for consumers across the application. It does not contain runtime logic but serves as a dependency aggregator for material types."
   },
   "graph_edges": [
     {

@@ -2,12 +2,12 @@
   "source_path": "/core/render/render-target.ts",
   "symbols": [
     {
-      "id": "/core/render/render-target.ts#RenderTargetColor",
+      "id": "core/render/render-target.ts#RenderTargetColor",
       "label": "Type",
       "name": "RenderTargetColor",
       "parent": "",
       "signature": "export type RenderTargetColor = 'rgba8' | 'rgba16f';",
-      "description": "Defines the possible color storage formats for a render target, specifically 'rgba8' or 'rgba16f'.",
+      "description": "Defines the possible color storage formats for a render target, specifically distinguishing between 8-bit and 16-bit floating-point storage.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,15 +16,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-target.ts#RenderTargetOptions",
+      "id": "core/render/render-target.ts#RenderTargetOptions",
       "label": "Interface",
       "name": "RenderTargetOptions",
       "parent": "",
       "signature": "export interface RenderTargetOptions { color?: RenderTargetColor | null; depth?: 'texture' | 'renderbuffer' | null; }",
-      "description": "Holds configuration options for initializing a RenderTarget, specifying color and depth attachment types.",
+      "description": "Configures the attachments for a render target, allowing specification of color and depth attachment types.",
       "params": {
-        "color": "The color attachment format, or null for depth-only targets. Defaults to 'rgba8'.",
-        "depth": "The depth attachment type: 'texture' (for later reading), 'renderbuffer' (for depth testing only), or null. Defaults to 'texture'."
+        "color": "The color attachment format ('rgba8' or 'rgba16f'), or null for depth-only targets. Defaults to 'rgba8' if undefined.",
+        "depth": "The depth attachment type ('texture' for reading depth, 'renderbuffer' for testing, or null). Defaults to 'texture' if undefined."
       },
       "returns": "",
       "raises": [],
@@ -33,12 +33,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-target.ts#RenderTarget",
+      "id": "core/render/render-target.ts#RenderTarget",
       "label": "Class",
       "name": "RenderTarget",
       "parent": "",
       "signature": "export class RenderTarget {",
-      "description": "Manages an off-screen framebuffer along with its associated color and depth attachments for rendering operations. It allows rendering into this target and later accessing the resulting textures.",
+      "description": "Manages an off-screen framebuffer and its color and depth attachments, allowing rendering operations to occur off-screen. It recreates all attachments when resized.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -47,211 +47,196 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-target.ts#RenderTarget.supportsFloatColor",
-      "label": "Method",
-      "name": "RenderTarget.supportsFloatColor",
-      "parent": "RenderTarget",
-      "signature": "static supportsFloatColor(gl: WebGL2RenderingContext): boolean",
-      "description": "Checks if the provided WebGL2RenderingContext supports float color attachments by checking for the EXT_color_buffer_float extension.",
-      "params": {
-        "gl": "The WebGL2RenderingContext to check."
-      },
-      "returns": "true if the extension is present, false otherwise.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-target.ts#RenderTarget.width",
-      "label": "Property",
-      "name": "RenderTarget.width",
-      "parent": "RenderTarget",
-      "signature": "get width(): number",
-      "description": "Returns the current width of the render target.",
-      "params": {},
-      "returns": "the width of the target.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-target.ts#RenderTarget.height",
-      "label": "Property",
-      "name": "RenderTarget.height",
-      "parent": "RenderTarget",
-      "signature": "get height(): number",
-      "description": "Returns the current height of the render target.",
-      "params": {},
-      "returns": "the height of the target.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-target.ts#RenderTarget.framebuffer",
-      "label": "Property",
-      "name": "RenderTarget.framebuffer",
-      "parent": "RenderTarget",
-      "signature": "get framebuffer(): WebGLFramebuffer | null",
-      "description": "Provides access to the underlying WebGLFramebuffer object.",
-      "params": {},
-      "returns": "the WebGLFramebuffer object, or null if not initialized.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-target.ts#RenderTarget.colorTexture",
-      "label": "Property",
-      "name": "RenderTarget.colorTexture",
-      "parent": "RenderTarget",
-      "signature": "get colorTexture(): WebGLTexture | null",
-      "description": "Provides access to the color texture attachment of the render target.",
-      "params": {},
-      "returns": "the WebGLTexture object, or null if no color attachment is configured.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-target.ts#RenderTarget.depthTexture",
-      "label": "Property",
-      "name": "RenderTarget.depthTexture",
-      "parent": "RenderTarget",
-      "signature": "get depthTexture(): WebGLTexture | null",
-      "description": "Provides access to the depth texture attachment of the render target.",
-      "params": {},
-      "returns": "the WebGLTexture object, or null if depth is not set to 'texture'.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-target.ts#RenderTarget.depthRenderbuffer",
-      "label": "Property",
-      "name": "RenderTarget.depthRenderbuffer",
-      "parent": "RenderTarget",
-      "signature": "get depthRenderbuffer(): WebGLRenderbuffer | null",
-      "description": "Provides access to the depth renderbuffer attachment of the render target.",
-      "params": {},
-      "returns": "the WebGLRenderbuffer object, or null if depth is not set to 'renderbuffer'.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-target.ts#RenderTarget.constructor",
+      "id": "core/render/render-target.ts#RenderTarget.constructor",
       "label": "Constructor",
-      "name": "RenderTarget",
+      "name": "RenderTarget.constructor",
       "parent": "RenderTarget",
-      "signature": "constructor(gl: WebGL2RenderingContext, width: number, height: number, options: RenderTargetOptions = {})",
-      "description": "Initializes the render target, setting up the framebuffer and its attachments based on the provided options. It validates float color support if 'rgba16f' is requested and then calls resize to create resources.",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext, width: number, height: number, options: RenderTargetOptions = {})",
+      "description": "Creates a new render target instance, initializing its color and depth attachments based on provided options. It enforces support for float color attachments if 'rgba16f' is selected.",
       "params": {
-        "gl": "The WebGL2RenderingContext used for all rendering operations.",
+        "gl": "The WebGL2 rendering context used for all rendering operations.",
         "width": "The desired width of the render target.",
         "height": "The desired height of the render target.",
         "options": "Configuration options specifying color and depth attachment types."
       },
       "returns": "",
       "raises": [
-        "Error if 'rgba16f' is requested but the WebGL context does not support EXT_color_buffer_float."
+        "Error if 'rgba16f' is requested but EXT_color_buffer_float is not supported by the context."
       ],
-      "side_effects": "Creates and initializes WebGL resources (framebuffer, textures/renderbuffers).",
+      "side_effects": "Initializes internal state, creates framebuffer and attachments via resize.",
       "calls": [
-        "RenderTarget.supportsFloatColor",
-        "RenderTarget.resize"
+        "RenderTarget.supportsFloatColor"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-target.ts#RenderTarget.resize",
+      "id": "core/render/render-target.ts#RenderTarget.supportsFloatColor",
+      "label": "Method",
+      "name": "RenderTarget.supportsFloatColor",
+      "parent": "RenderTarget",
+      "signature": "static supportsFloatColor(gl: WebGL2RenderingContext): boolean",
+      "description": "Checks the provided WebGL context to determine if the EXT_color_buffer_float extension is available, which is required for 16-bit floating-point color attachments.",
+      "params": {
+        "gl": "The WebGL2 rendering context to check."
+      },
+      "returns": "A boolean indicating if the extension is supported.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/render-target.ts#RenderTarget.width",
+      "label": "Property",
+      "name": "RenderTarget.width",
+      "parent": "RenderTarget",
+      "signature": "get width(): number",
+      "description": "Retrieves the current width dimension of the render target.",
+      "params": {},
+      "returns": "The width of the render target.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/render-target.ts#RenderTarget.height",
+      "label": "Property",
+      "name": "RenderTarget.height",
+      "parent": "RenderTarget",
+      "signature": "get height(): number",
+      "description": "Retrieves the current height dimension of the render target.",
+      "params": {},
+      "returns": "The height of the render target.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/render-target.ts#RenderTarget.framebuffer",
+      "label": "Property",
+      "name": "RenderTarget.framebuffer",
+      "parent": "RenderTarget",
+      "signature": "get framebuffer(): WebGLFramebuffer | null",
+      "description": "Provides access to the underlying WebGLFramebuffer object associated with this render target, or null if it has not been initialized.",
+      "params": {},
+      "returns": "The framebuffer object, or null if not initialized.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/render-target.ts#RenderTarget.colorTexture",
+      "label": "Property",
+      "name": "RenderTarget.colorTexture",
+      "parent": "RenderTarget",
+      "signature": "get colorTexture(): WebGLTexture | null",
+      "description": "Returns the color texture attached to the render target, which holds the rendered color data, or null if no color attachment was configured.",
+      "params": {},
+      "returns": "The color texture, or null if no color attachment is configured.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/render-target.ts#RenderTarget.depthTexture",
+      "label": "Property",
+      "name": "RenderTarget.depthTexture",
+      "parent": "RenderTarget",
+      "signature": "get depthTexture(): WebGLTexture | null",
+      "description": "Returns the depth texture attached to the render target, which holds depth information, or null if a depth texture was not configured.",
+      "params": {},
+      "returns": "The depth texture, or null if no depth texture is configured.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/render-target.ts#RenderTarget.resize",
       "label": "Method",
       "name": "RenderTarget.resize",
       "parent": "RenderTarget",
       "signature": "resize(width: number, height: number): void",
-      "description": "Recreates all framebuffer attachments at the specified new dimensions. It first disposes of existing resources, updates internal dimensions, creates a new framebuffer, and attaches color and depth textures or renderbuffers based on the target's configuration. It throws an error if the framebuffer is incomplete.",
+      "description": "Recreates all internal attachments (framebuffer, textures, renderbuffers) to match the new dimensions. It returns early if the dimensions are unchanged, otherwise it first disposes of existing resources.",
       "params": {
         "width": "The new width for the render target.",
         "height": "The new height for the render target."
       },
       "returns": "",
       "raises": [
-        "Error if the framebuffer status check indicates it is incomplete."
+        "Error if the framebuffer status check fails, indicating an incomplete configuration."
       ],
-      "side_effects": "Destroys and recreates all associated WebGL resources (framebuffer, textures, renderbuffers).",
+      "side_effects": "Destroys and rebuilds all WebGL resources (framebuffer, textures, renderbuffers) based on current configuration.",
       "calls": [
         "RenderTarget.dispose",
-        "this.createTexture"
+        "createTexture"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-target.ts#RenderTarget.bind",
+      "id": "core/render/render-target.ts#RenderTarget.bind",
       "label": "Method",
       "name": "RenderTarget.bind",
       "parent": "RenderTarget",
       "signature": "bind(): void",
-      "description": "Binds the render target's framebuffer to the rendering pipeline and sets the viewport to match the target's current dimensions, preparing it for drawing operations.",
+      "description": "Sets the current WebGL framebuffer to this render target's framebuffer and configures the viewport to match the target's dimensions, preparing it for drawing.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Sets the active framebuffer and viewport state in the WebGL context.",
+      "side_effects": "Mutates the global WebGL state by binding the framebuffer and setting the viewport.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-target.ts#RenderTarget.clear",
+      "id": "core/render/render-target.ts#RenderTarget.clear",
       "label": "Method",
       "name": "RenderTarget.clear",
       "parent": "RenderTarget",
       "signature": "clear(color?: ArrayLike<number>): void",
-      "description": "Clears the bound render target's color buffer if a color is provided, and clears the depth buffer if a depth attachment exists. It uses the provided color array for setting the clear color.",
+      "description": "Clears the color and depth buffers of the bound target if attachments are configured. It sets the clear color if an array is provided and executes the clear operation based on the active buffers.",
       "params": {
-        "color": "An array-like structure containing [R, G, B, A] values to set the clear color."
+        "color": "An array containing [r, g, b, a] values used for color clearing."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state of the bound framebuffer by clearing color and/or depth buffers.",
+      "side_effects": "Mutates the global WebGL state by setting clear color and executing gl.clear().",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-target.ts#RenderTarget.dispose",
+      "id": "core/render/render-target.ts#RenderTarget.dispose",
       "label": "Method",
       "name": "RenderTarget.dispose",
       "parent": "RenderTarget",
       "signature": "dispose(): void",
-      "description": "Releases all WebGL resources associated with the render target, including the framebuffer, color texture, depth texture, and depth renderbuffer, preventing memory leaks.",
+      "description": "Releases all underlying WebGL resources associated with the render target, including the framebuffer, color texture, depth texture, and depth renderbuffer, preventing memory leaks.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Deletes all associated WebGL resources from the context.",
+      "side_effects": "Deletes all associated WebGL objects from the context.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-target.ts#RenderTarget._createTexture",
+      "id": "core/render/render-target.ts#RenderTarget.createTexture",
       "label": "Method",
-      "name": "RenderTarget._createTexture",
+      "name": "RenderTarget.createTexture",
       "parent": "RenderTarget",
       "signature": "private createTexture(internal: number, format: number, type: number, filter: number): WebGLTexture",
-      "description": "Creates a new WebGLTexture object, configures its internal format, dimensions, and filtering parameters, and returns the texture handle.",
+      "description": "Creates a new WebGLTexture object, configures its internal format, dimensions, and filtering parameters, and returns the resulting texture handle.",
       "params": {
         "internal": "The internal format of the texture (e.g., gl.RGBA16F).",
-        "format": "The format of the texture data (e.g., gl.RGBA).",
-        "type": "The data type of the texture values (e.g., gl.HALF_FLOAT).",
-        "filter": "The min/mag filter setting (e.g., gl.LINEAR)."
+        "format": "The format of the texture (e.g., gl.RGBA).",
+        "type": "The data type of the texture (e.g., gl.HALF_FLOAT).",
+        "filter": "The filtering mode to apply (e.g., gl.LINEAR)."
       },
-      "returns": "the newly created WebGLTexture object.",
+      "returns": "The newly created and configured WebGLTexture.",
       "raises": [],
-      "side_effects": "Creates and configures a WebGLTexture resource.",
+      "side_effects": "Creates and configures a texture object within the WebGL context.",
       "calls": [],
       "docstring_drift": ""
     }

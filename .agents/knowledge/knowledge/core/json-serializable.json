@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component provides an abstract base class for objects capable of bidirectional JSON serialization and deserialization. It manages core metadata such as class name and UUID, implementing recursive logic to traverse and save object properties. Serialization automatically skips defined ignore keys, while deserialization populates properties either directly or by invoking subclass-specific `fromJson` methods."
+    "semantic_summary": "This class serves as a foundational abstract base for objects requiring JSON serialization and deserialization capabilities. It automatically manages class identity, instance UUIDs, and provides core logic for recursively traversing properties during serialization. It handles the boilerplate of merging base metadata (like className and uuid) with instance data, while subclasses implement custom logic via fromJson and toJsonObject methods."
   },
   "graph_edges": [
     {

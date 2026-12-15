@@ -7,12 +7,20 @@
       "name": "DephFunction",
       "parent": "",
       "signature": "export enum DephFunction { ... }",
-      "description": "Enumeration that maps standard depth testing comparison functions used in WebGL rendering contexts. It provides named constants corresponding to specific depth comparison modes.",
+      "description": "Defines the depth comparison functions used in WebGL rendering contexts. It maps standard WebGL depth testing constants to an accessible TypeScript enumeration for use in rendering contexts.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "WebGL2RenderingContext.LESS",
+        "WebGL2RenderingContext.LEQUAL",
+        "WebGL2RenderingContext.GREATER",
+        "WebGL2RenderingContext.GEQUAL",
+        "WebGL2RenderingContext.EQUAL",
+        "WebGL2RenderingContext.ALWAYS",
+        "WebGL2RenderingContext.NEVER"
+      ],
       "docstring_drift": ""
     },
     {
@@ -21,12 +29,14 @@
       "name": "DephFunction.Less",
       "parent": "DephFunction",
       "signature": "Less = WebGL2RenderingContext.LESS",
-      "description": "Represents the depth test comparison where the fragment passes if its depth value is less than the stored value. This is the default and most common setting for 3D rendering.",
+      "description": "Represents the depth comparison function where the fragment passes if its depth value is less than the stored value. This is the default and most common setting for 3D rendering.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "WebGL2RenderingContext.LESS"
+      ],
       "docstring_drift": ""
     },
     {
@@ -35,12 +45,14 @@
       "name": "DephFunction.LessOrEqual",
       "parent": "DephFunction",
       "signature": "LessOrEqual = WebGL2RenderingContext.LEQUAL",
-      "description": "Represents the depth test comparison where the fragment passes if its depth value is less than or equal to the stored value.",
+      "description": "Represents the depth comparison function where the fragment passes if its depth value is less than or equal to the stored value.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "WebGL2RenderingContext.LEQUAL"
+      ],
       "docstring_drift": ""
     },
     {
@@ -49,12 +61,14 @@
       "name": "DephFunction.Greater",
       "parent": "DephFunction",
       "signature": "Greater = WebGL2RenderingContext.GREATER",
-      "description": "Represents the depth test comparison where the fragment passes if its depth value is greater than the stored value. This is useful when rendering from back to front.",
+      "description": "Represents the depth comparison function where the fragment passes if its depth value is greater than the stored value. This is useful when rendering from back to front.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "WebGL2RenderingContext.GREATER"
+      ],
       "docstring_drift": ""
     },
     {
@@ -63,12 +77,14 @@
       "name": "DephFunction.GreaterOrEqual",
       "parent": "DephFunction",
       "signature": "GreaterOrEqual = WebGL2RenderingContext.GEQUAL",
-      "description": "Represents the depth test comparison where the fragment passes if its depth value is greater than or equal to the stored value.",
+      "description": "Represents the depth comparison function where the fragment passes if its depth value is greater than or equal to the stored value.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "WebGL2RenderingContext.GEQUAL"
+      ],
       "docstring_drift": ""
     },
     {
@@ -77,12 +93,14 @@
       "name": "DephFunction.Equal",
       "parent": "DephFunction",
       "signature": "Equal = WebGL2RenderingContext.EQUAL",
-      "description": "Represents the depth test comparison where the fragment passes if its depth value is equal to the stored value.",
+      "description": "Represents the depth comparison function where the fragment passes if its depth value is equal to the stored value.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "WebGL2RenderingContext.EQUAL"
+      ],
       "docstring_drift": ""
     },
     {
@@ -91,12 +109,14 @@
       "name": "DephFunction.Always",
       "parent": "DephFunction",
       "signature": "Always = WebGL2RenderingContext.ALWAYS",
-      "description": "Represents the depth test comparison where the fragment always passes, regardless of depth value.",
+      "description": "Represents the depth comparison function that causes the fragment to always pass, regardless of depth.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "WebGL2RenderingContext.ALWAYS"
+      ],
       "docstring_drift": ""
     },
     {
@@ -105,12 +125,14 @@
       "name": "DephFunction.Never",
       "parent": "DephFunction",
       "signature": "Never = WebGL2RenderingContext.NEVER",
-      "description": "Represents the depth test comparison where the fragment never passes, regardless of depth value.",
+      "description": "Represents the depth comparison function that causes the fragment to never pass, regardless of depth.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "WebGL2RenderingContext.NEVER"
+      ],
       "docstring_drift": ""
     }
   ]

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the complete lifecycle of WebGL shader programs, encompassing loading GLSL sources, performing preprocessor substitutions via defines, compiling, and linking the final program. It handles the initialization of GPU buffers for mesh data (vertices, normals, UVs, tangents) and manages uniform setting for rendering. It supports program sharing across instances for performance and provides methods to bind these buffers and uniforms during the rendering preparation phase."
+    "semantic_summary": "This component manages the complete lifecycle of WebGL shader programs, encompassing loading, preprocessing, compilation, and binding of vertex and fragment shaders. It handles advanced features like program sharing across multiple instances and supports complex mesh data structures, including packed and skinned geometry. The class orchestrates the rendering pipeline by managing buffer setup and uniform application for efficient GPU utilization."
   },
   "graph_edges": [
     {
@@ -47,6 +47,16 @@
     {
       "source": "/shaders/shader.ts",
       "target": "/core/model/model-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/core/packed-mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/core/render/mesh-buffers.json",
       "relation": "imports"
     }
   ],

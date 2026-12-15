@@ -2,12 +2,12 @@
   "source_path": "/entities/lights/directional-light.ts",
   "symbols": [
     {
-      "id": "entities/lights/directional-light.ts#DirectionalLight",
+      "id": "/entities/lights/directional-light.ts#DirectionalLight",
       "label": "Class",
       "name": "DirectionalLight",
       "parent": "",
       "signature": "export class DirectionalLight extends Light {",
-      "description": "Represents a directional light source, simulating light from a distant point like the sun. It inherits from the base Light class and sets its entity type to LIGHT_DIRECTIONAL.",
+      "description": "Represents a directional light source that simulates illumination from a distant source, such as the sun. It inherits from the base Light class and is configured to represent a directional entity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,26 +16,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/directional-light.ts#DirectionalLight.className",
+      "id": "/entities/lights/directional-light.ts#DirectionalLight.className",
       "label": "Property",
       "name": "DirectionalLight.className",
       "parent": "DirectionalLight",
       "signature": "public static override get className(): string",
-      "description": "Returns the string identifier for this class, which is 'DirectionalLight'.",
+      "description": "Retrieves the string identifier used to identify this light type within the system.",
       "params": {},
-      "returns": "string",
+      "returns": "The string 'DirectionalLight'",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/directional-light.ts#DirectionalLight._className",
+      "id": "/entities/lights/directional-light.ts#DirectionalLight._className",
       "label": "Property",
       "name": "DirectionalLight._className",
       "parent": "DirectionalLight",
       "signature": "protected override _className = 'DirectionalLight';",
-      "description": "Sets the internal class name identifier for the entity.",
+      "description": "Sets the internal class name identifier for the instance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,28 +44,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/directional-light.ts#DirectionalLight.entityType",
+      "id": "/entities/lights/directional-light.ts#DirectionalLight.entityType",
       "label": "Property",
       "name": "DirectionalLight.entityType",
       "parent": "DirectionalLight",
       "signature": "public override entityType: EntityType = EntityType.LIGHT_DIRECTIONAL;",
-      "description": "Sets the entity type of the light source to LIGHT_DIRECTIONAL, indicating its specific nature within the system.",
+      "description": "Specifies the entity type for this light, which is fixed to LIGHT_DIRECTIONAL.",
       "params": {},
-      "returns": "EntityType",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/directional-light.ts#DirectionalLight.direction",
-      "label": "Property",
+      "id": "/entities/lights/directional-light.ts#DirectionalLight.direction",
+      "label": "Method",
       "name": "DirectionalLight.direction",
       "parent": "DirectionalLight",
       "signature": "public get direction(): vec3",
-      "description": "Calculates and returns the direction vector of the light. It normalizes the vector derived from either the transform's back or forward vector, depending on the value of invertLightDirection.",
+      "description": "Calculates and returns the direction vector of the light. It uses the transform's back vector if invertLightDirection is true, otherwise it uses the forward vector, and normalizes the result.",
       "params": {},
-      "returns": "vec3",
+      "returns": "A normalized vec3 representing the light direction",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -76,28 +76,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/directional-light.ts#DirectionalLight.invertLightDirection",
+      "id": "/entities/lights/directional-light.ts#DirectionalLight.invertLightDirection",
       "label": "Property",
       "name": "DirectionalLight.invertLightDirection",
       "parent": "DirectionalLight",
       "signature": "public invertLightDirection = false;",
-      "description": "A boolean flag that controls whether the light direction is calculated using the transform's back vector instead of its forward vector.",
+      "description": "A boolean flag that, when true, causes the light direction calculation to use the transform's back vector instead of the forward vector.",
       "params": {},
-      "returns": "boolean",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/directional-light.ts#DirectionalLight.constructor",
+      "id": "/entities/lights/directional-light.ts#DirectionalLight.constructor",
       "label": "Constructor",
       "name": "DirectionalLight.constructor",
       "parent": "DirectionalLight",
       "signature": "constructor(name: string)",
-      "description": "Creates a new instance of DirectionalLight. It initializes the entity type, sets the color to a default warm white, and ensures shadow casting is enabled.",
+      "description": "Initializes a new DirectionalLight instance. It sets the entity type to LIGHT_DIRECTIONAL, assigns a default color (1.0, 0.98, 0.95, 0.7), and sets castShadows to true.",
       "params": {
-        "name": "The name of the light entity."
+        "name": "The name of the light entity"
       },
       "returns": "",
       "raises": [],
@@ -106,17 +106,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "entities/lights/directional-light.ts#DirectionalLight.instanciate",
+      "id": "/entities/lights/directional-light.ts#DirectionalLight.instanciate",
       "label": "Method",
       "name": "DirectionalLight.instanciate",
       "parent": "DirectionalLight",
       "signature": "static override instanciate(name?: string, transform?: Transform): DirectionalLight",
-      "description": "Creates a new instance of DirectionalLight, optionally accepting a name and a Transform object. If no name is provided, it defaults to 'Directional Light'.",
+      "description": "Creates and returns a new instance of DirectionalLight. If no name is provided, it defaults the name to 'Directional Light'.",
       "params": {
-        "name": "The name of the directional light (optional, defaults to 'Directional Light').",
-        "transform": "The transform object for the directional light (optional)."
+        "name": "The name of the directional light (optional)",
+        "transform": "The transform object for the directional light (optional)"
       },
-      "returns": "The newly created DirectionalLight instance.",
+      "returns": "A newly created DirectionalLight instance",
       "raises": [],
       "side_effects": "",
       "calls": [],

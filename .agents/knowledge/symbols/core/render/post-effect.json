@@ -2,31 +2,33 @@
   "source_path": "/core/render/post-effect.ts",
   "symbols": [
     {
-      "id": "/core/render/post-effect.ts#PostEffect",
+      "id": "src/core/render/post-effect.ts#PostEffect",
       "label": "Class",
       "name": "PostEffect",
       "parent": "",
       "signature": "export abstract class PostEffect {",
-      "description": "Abstract base class for full-screen rendering effects in the post-processing stack. It reads the source color texture from the context and renders the result to the target. Subclasses must define their specific shader URI and implement uniform setting logic.",
+      "description": "Abstract base class for implementing full-screen rendering effects in the post-processing stack. It reads the color from the source texture and writes to the target buffer, requiring subclasses to define their specific shader and uniform logic.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes a FullscreenProgram upon first render if it is null, and releases GPU resources via dispose().",
+      "side_effects": "Initializes or uses a FullscreenProgram, potentially modifying global state if the program is created.",
       "calls": [
         "FullscreenProgram.new",
+        "RenderContext.bind",
         "FullscreenProgram.use",
         "FullscreenProgram.bindTexture",
+        "PostEffect.setUniforms",
         "FullscreenProgram.draw"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#PostEffect.enabled",
+      "id": "src/core/render/post-effect.ts#PostEffect.enabled",
       "label": "Property",
       "name": "PostEffect.enabled",
       "parent": "PostEffect",
       "signature": "public enabled = true;",
-      "description": "A boolean flag indicating whether the post-effect is currently active in the rendering pipeline.",
+      "description": "Indicates whether the post-processing effect is currently active within the rendering pipeline.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,12 +37,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#PostEffect.program",
+      "id": "src/core/render/post-effect.ts#PostEffect.program",
       "label": "Property",
       "name": "PostEffect.program",
       "parent": "PostEffect",
       "signature": "private program: FullscreenProgram | null = null;",
-      "description": "Holds the initialized FullscreenProgram instance used for rendering this effect. It is initialized lazily during the first call to render.",
+      "description": "Holds the instance of the FullscreenProgram used by this effect; it is initialized lazily upon the first call to render.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,12 +51,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#PostEffect.name",
+      "id": "src/core/render/post-effect.ts#PostEffect.name",
       "label": "Property",
       "name": "PostEffect.name",
       "parent": "PostEffect",
       "signature": "abstract readonly name: string;",
-      "description": "Abstractly defines the unique name identifier for this specific post-effect.",
+      "description": "Defines the unique string identifier for this specific post-processing effect.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,12 +65,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#PostEffect.fragUri",
+      "id": "src/core/render/post-effect.ts#PostEffect.fragUri",
       "label": "Property",
       "name": "PostEffect.fragUri",
       "parent": "PostEffect",
       "signature": "protected abstract readonly fragUri: string;",
-      "description": "Abstractly defines the URI pointing to the fragment shader used by this effect.",
+      "description": "Specifies the URI pointing to the fragment shader source file that this effect will use.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -77,15 +79,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#PostEffect.setUniforms",
+      "id": "src/core/render/post-effect.ts#PostEffect.setUniforms",
       "label": "Method",
       "name": "PostEffect.setUniforms",
       "parent": "PostEffect",
-      "signature": "protected setUniforms(_program: FullscreenProgram, _ctx: RenderContext): void {}",
-      "description": "Abstract hook method that subclasses must implement to pass effect-specific parameters to the rendering program. It is called after the program is initialized and textures are bound.",
+      "signature": "protected setUniforms(_program: FullscreenProgram, _ctx: RenderContext): void",
+      "description": "Abstract method intended to be overridden by subclasses to set effect-specific uniforms on the rendering program using the provided context.",
       "params": {
-        "_program": "The initialized FullscreenProgram instance",
-        "_ctx": "The current RenderContext"
+        "_program": "The fullscreen program instance.",
+        "_ctx": "The current rendering context containing necessary data."
       },
       "returns": "",
       "raises": [],
@@ -94,49 +96,51 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#PostEffect.render",
+      "id": "src/core/render/post-effect.ts#PostEffect.render",
       "label": "Method",
       "name": "PostEffect.render",
       "parent": "PostEffect",
       "signature": "render(ctx: RenderContext): void",
-      "description": "Executes the rendering process for the post-effect. It first checks for a valid source context, initializes the rendering program if necessary, binds the target, sets up the screen texture uniform, applies effect-specific uniforms via setUniforms, and finally draws the effect.",
+      "description": "Renders the effect by drawing the fullscreen quad. It first checks for source availability, lazily initializes the FullscreenProgram if necessary, binds the target, sets the source texture, applies uniforms via setUniforms, and finally executes the draw call.",
       "params": {
-        "ctx": "The rendering context containing source and target information"
+        "ctx": "The render context containing the source texture and target buffer."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state by initializing or using the internal program, and performs drawing operations to the target.",
+      "side_effects": "Mutates the state by potentially creating a FullscreenProgram and drawing to ctx.target.",
       "calls": [
         "FullscreenProgram.new",
+        "RenderContext.bind",
         "FullscreenProgram.use",
         "FullscreenProgram.bindTexture",
+        "PostEffect.setUniforms",
         "FullscreenProgram.draw"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#PostEffect.dispose",
+      "id": "src/core/render/post-effect.ts#PostEffect.dispose",
       "label": "Method",
       "name": "PostEffect.dispose",
       "parent": "PostEffect",
       "signature": "dispose(): void",
-      "description": "Releases all GPU resources associated with the effect's rendering program. It calls dispose on the internal program and resets the program reference to null.",
+      "description": "Releases all GPU resources associated with the effect's shader program by calling dispose on the program instance and resetting the internal program reference.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Releases GPU resources held by this.program.",
+      "side_effects": "Releases GPU resources held by the FullscreenProgram.",
       "calls": [
         "FullscreenProgram.dispose"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#RetroEffect",
+      "id": "src/core/render/post-effect.ts#RetroEffect",
       "label": "Class",
       "name": "RetroEffect",
       "parent": "PostEffect",
       "signature": "export class RetroEffect extends PostEffect {",
-      "description": "Implements a specific CRT visual look effect, characterized by barrel distortion, chromatic aberration, and scanlines. It extends PostEffect and overrides uniform setting to inject time and effect parameters.",
+      "description": "A concrete implementation of PostEffect that applies a CRT look, characterized by barrel distortion, chromatic aberration, and scanlines. It configures specific uniforms based on its internal distortion and aberration settings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -145,12 +149,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#RetroEffect.name",
+      "id": "src/core/render/post-effect.ts#RetroEffect.name",
       "label": "Property",
       "name": "RetroEffect.name",
       "parent": "RetroEffect",
       "signature": "readonly name = \"Retro\";",
-      "description": "Defines the name of this effect as \"Retro\".",
+      "description": "Provides the unique name identifier for this effect, which is hardcoded to \"Retro\".",
       "params": {},
       "returns": "",
       "raises": [],
@@ -159,12 +163,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#RetroEffect.fragUri",
+      "id": "src/core/render/post-effect.ts#RetroEffect.fragUri",
       "label": "Property",
       "name": "RetroEffect.fragUri",
       "parent": "RetroEffect",
       "signature": "protected readonly fragUri = ShaderSources.frag.retro;",
-      "description": "Specifies the fragment shader URI for the Retro effect, referencing the 'retro' shader source defined in ShaderSources.",
+      "description": "Sets the fragment shader URI specifically for the Retro effect, referencing ShaderSources.frag.retro.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -175,12 +179,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#RetroEffect.distortion",
+      "id": "src/core/render/post-effect.ts#RetroEffect.distortion",
       "label": "Property",
       "name": "RetroEffect.distortion",
       "parent": "RetroEffect",
       "signature": "public distortion = 0.15;",
-      "description": "Controls the barrel distortion strength of the CRT effect, defaulting to 0.15.",
+      "description": "Controls the barrel distortion applied by the effect, initialized to 0.15.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -189,12 +193,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#RetroEffect.aberration",
+      "id": "src/core/render/post-effect.ts#RetroEffect.aberration",
       "label": "Property",
       "name": "RetroEffect.aberration",
       "parent": "RetroEffect",
       "signature": "public aberration = 0.008;",
-      "description": "Controls the chromatic aberration spread for the CRT effect, defaulting to 0.008.",
+      "description": "Controls the chromatic aberration spread applied by the effect, initialized to 0.008.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -203,22 +207,22 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/post-effect.ts#RetroEffect.setUniforms",
+      "id": "src/core/render/post-effect.ts#RetroEffect.setUniforms",
       "label": "Method",
       "name": "RetroEffect.setUniforms",
       "parent": "RetroEffect",
       "signature": "protected override setUniforms(program: FullscreenProgram, ctx: RenderContext): void",
-      "description": "Overrides the base method to pass specific parameters for the Retro effect. It sends the current frame time to the 'u_time' uniform, and the instance's distortion and aberration properties to 'u_distortionStrength' and 'u_aberrationSpread' respectively.",
+      "description": "Overrides the base method to set the specific uniforms required for the Retro effect. It sets u_time using ctx.frame.time, and sets u_distortionStrength and u_aberrationSpread using the instance's distortion and aberration properties.",
       "params": {
-        "program": "The FullscreenProgram instance to configure",
-        "ctx": "The rendering context"
+        "program": "The fullscreen program instance.",
+        "ctx": "The current rendering context."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state of the rendering program by setting uniforms.",
+      "side_effects": "",
       "calls": [
-        "ctx.gl.uniform1f",
-        "program.uniform"
+        "RenderContext.gl.uniform1f",
+        "FullscreenProgram.uniform"
       ],
       "docstring_drift": ""
     }

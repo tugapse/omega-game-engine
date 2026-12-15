@@ -1,4 +1,33 @@
 {
   "source_path": "/animation/index.ts",
-  "symbols": []
+  "symbols": [
+    {
+      "id": "/animation/index.ts#",
+      "label": "Function",
+      "name": "export * from './animation-clip'",
+      "parent": "",
+      "signature": "export * from './animation-clip'",
+      "description": "Re-exports all symbols from the './animation-clip' module, making them available in the current module's public interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/index.ts#",
+      "label": "Function",
+      "name": "export * from './animator'",
+      "parent": "",
+      "signature": "export * from './animator'",
+      "description": "Re-exports all symbols from the './animator' module, making them available in the current module's public interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
 }

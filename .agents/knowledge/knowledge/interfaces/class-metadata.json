@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "class-metadata",
+    "name": "ClassMetadata",
     "source_path": "/interfaces/class-metadata.ts",
     "doc_path": "/interfaces/class-metadata.json",
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the `ClassMetadata` interface, serving as a standardized structure for describing classes within the system. It mandates fields for the class name, its specific type, and its file path. This interface acts as a contract for passing structured class information throughout the repository's processing pipeline."
+    "semantic_summary": "This component defines the `ClassMetadata` interface, establishing a standardized contract for describing classes within the engine. It mandates that any class metadata object must contain a unique `name` (string), its enumerated `type` (from `ClassType`), and its defining `path` (string). This structure is crucial for engine components to consistently locate and categorize different classes across the codebase."
   },
   "graph_edges": [
     {

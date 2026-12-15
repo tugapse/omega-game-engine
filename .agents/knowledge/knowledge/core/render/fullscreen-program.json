@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the FullscreenProgram class, responsible for managing a WebGL program specifically tailored for rendering full-screen post-processing effects. It initializes by compiling and linking a vertex shader (fixed for fullscreen) with a user-provided fragment shader URI. The class provides methods to bind textures, execute the draw call for a full-screen triangle, and properly dispose of associated WebGL resources."
+    "semantic_summary": "This component implements the FullscreenProgram class, responsible for managing the lifecycle of a rendering program used for pixel-level effects like copies or post-processing. It synchronously compiles and links WebGL shaders using a fixed vertex source and a user-provided fragment shader URI. The class provides methods to activate the program, bind textures to specific units, execute the draw call using a pre-created VAO, and safely dispose of all associated WebGL resources."
   },
   "graph_edges": [
     {

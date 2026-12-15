@@ -21,7 +21,7 @@
       "name": "TextureFilterMode",
       "parent": "",
       "signature": "export enum TextureFilterMode { NEAREST = WebGL2RenderingContext.NEAREST, LINEAR = WebGL2RenderingContext.LINEAR, NEAREST_MIPMAP_NEAREST = WebGL2RenderingContext.NEAREST_MIPMAP_NEAREST, LINEAR_MIPMAP_NEAREST = WebGL2RenderingContext.LINEAR_MIPMAP_NEAREST, NEAREST_MIPMAP_LINEAR = WebGL2RenderingContext.NEAREST_MIPMAP_LINEAR, LINEAR_MIPMAP_LINEAR = WebGL2RenderingContext.LINEAR_MIPMAP_LINEAR, }",
-      "description": "Enumerates various texture filtering modes used for minification and magnification, mapping directly to WebGL constants.",
+      "description": "Enumerates various texture filtering modes used in WebGL, corresponding to minification and magnification filter constants.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "TextureWrapMode",
       "parent": "",
       "signature": "export enum TextureWrapMode { REPEAT = WebGL2RenderingContext.REPEAT, MIRRORED_REPEAT = WebGL2RenderingContext.MIRRORED_REPEAT, CLAMP_TO_EDGE = WebGL2RenderingContext.CLAMP_TO_EDGE, }",
-      "description": "Enumerates texture wrapping modes for the S (horizontal) and T (vertical) axes, corresponding to WebGL constants.",
+      "description": "Enumerates texture wrapping modes for the S and T axes, corresponding to WebGL constants.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "TextureParameter",
       "parent": "",
       "signature": "export enum TextureParameter { MIN_FILTER = WebGL2RenderingContext.TEXTURE_MIN_FILTER, MAG_FILTER = WebGL2RenderingContext.TEXTURE_MAG_FILTER, WRAP_S = WebGL2RenderingContext.TEXTURE_WRAP_S, WRAP_T = WebGL2RenderingContext.TEXTURE_WRAP_T, }",
-      "description": "Enumerates the various parameters that can be set on a WebGL texture, such as minification and wrapping modes.",
+      "description": "Enumerates the parameters that can be set for a texture in WebGL, such as minification and wrapping filters.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -61,9 +61,9 @@
       "id": "src/textures/texture.ts#Texture",
       "label": "Class",
       "name": "Texture",
-      "parent": "JsonSerializable",
+      "parent": "",
       "signature": "export class Texture extends JsonSerializable {",
-      "description": "Manages the lifecycle, loading, and binding of 2D textures for a WebGL rendering context. It handles image loading from URIs, GPU texture creation, and parameter configuration.",
+      "description": "Manages the lifecycle, loading, and GPU interaction of 2D textures using WebGL. It handles loading from URIs, creating solid color textures, and generating depth textures.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -74,10 +74,10 @@
     {
       "id": "src/textures/texture.ts#Texture.constructor",
       "label": "Constructor",
-      "name": "Texture.constructor",
+      "name": "Texture",
       "parent": "Texture",
       "signature": "constructor(protected gl?: WebGL2RenderingContext, public textureUri?: string)",
-      "description": "Creates a new Texture instance, optionally initializing it with a WebGL context and a texture URI.",
+      "description": "Initializes a new Texture instance, optionally accepting a WebGL rendering context and a texture URI.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "textureUri": "The URI of the image to load."
@@ -110,7 +110,7 @@
       "name": "Texture.createDepthTexture",
       "parent": "Texture",
       "signature": "public static createDepthTexture(gl: WebGL2RenderingContext, width: number, height: number): Texture",
-      "description": "Creates a new Texture instance specifically configured for depth information, such as for shadow mapping. It binds the texture and uploads depth component data.",
+      "description": "Creates a new Texture instance specifically configured for depth information, such as for shadow mapping. It sets the internal format to DEPTH_COMPONENT32F and applies specific depth map parameters.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "width": "The width of the texture.",
@@ -118,7 +118,7 @@
       },
       "returns": "A new Texture instance configured as a depth texture.",
       "raises": [],
-      "side_effects": "Creates and binds a WebGL texture, uploads depth data to the GPU.",
+      "side_effects": "Calls gl.createTexture(), gl.bindTexture(), gl.texImage2D(), gl.texParameteri() multiple times, and gl.bindTexture() to unbind.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -128,16 +128,16 @@
       "name": "Texture.create",
       "parent": "Texture",
       "signature": "public static create(gl: WebGL2RenderingContext, width: number, height: number, color: Uint8Array | null = null): Texture",
-      "description": "Creates and returns a new texture, either with provided pixel data or as a solid white fallback. It configures filtering and wrapping modes accordingly.",
+      "description": "Creates and returns a texture with a specified color and size. If color is null, it initializes with null data and sets filters to NEAREST; otherwise, it uploads color data and generates mipmaps.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "width": "The width of the texture.",
         "height": "The height of the texture.",
-        "color": "An optional array of color data; if null, a white pixel is used."
+        "color": "An optional array of color data."
       },
       "returns": "A new Texture instance.",
       "raises": [],
-      "side_effects": "Creates and binds a WebGL texture, uploads color data or null data to the GPU.",
+      "side_effects": "Calls gl.createTexture(), gl.bindTexture(), gl.texImage2D(), gl.texParameteri(), and gl.generateMipmap() multiple times.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -147,15 +147,15 @@
       "name": "Texture.load",
       "parent": "Texture",
       "signature": "public load(): Promise<void>",
-      "description": "Initiates the loading process for the texture from its URI. It checks for existing loaded state or promises, uses the configured loader to fetch the image, and upon success, creates the WebGL texture.",
+      "description": "Loads an image from the texture's URI asynchronously. It checks for existing load promises or loaded state, and if necessary, uses the configured loader (defaulting to Resources.defaultLoader) to fetch the image, then creates the WebGL texture upon success.",
       "params": {},
       "returns": "A Promise that resolves when the image is fully loaded and the WebGL texture is created.",
       "raises": [
-        "Error if WebGL context is not available.",
-        "Error if textureUri is missing.",
-        "Error if image loading fails."
+        "Error when WebGL context is not available.",
+        "Error when textureUri is missing.",
+        "Error if loader.loadImage fails."
       ],
-      "side_effects": "Sets isLoading to true, calls the resource loader to fetch image data, and calls createGLTexture upon success.",
+      "side_effects": "Sets isLoading to true, stores the promise, and calls loader.loadImage().",
       "calls": [
         "Resources.defaultLoader.loadImage"
       ],
@@ -167,13 +167,13 @@
       "name": "Texture.createGLTexture",
       "parent": "Texture",
       "signature": "protected createGLTexture(gl: WebGL2RenderingContext): void",
-      "description": "Creates the actual WebGLTexture object from the already loaded image data. It binds the texture, uploads the image data using texImage2D, applies parameters, and unbinds it.",
+      "description": "Creates the WebGLTexture object from the already loaded image data. It binds the texture, uploads the image data using gl.texImage2D, applies texture parameters, and unbinds the texture.",
       "params": {
         "gl": "The WebGL2 rendering context."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Creates and binds a WebGL texture, uploads image data to the GPU.",
+      "side_effects": "Calls gl.createTexture(), gl.bindTexture(), gl.texImage2D(), gl.setTextureParameters(), and gl.unBind().",
       "calls": [],
       "docstring_drift": ""
     },
@@ -183,11 +183,11 @@
       "name": "Texture.rebuild",
       "parent": "Texture",
       "signature": "public rebuild(): void",
-      "description": "Re-uploads the existing texture data to the GPU. This is useful if the underlying image data has been modified since the texture was initially created.",
+      "description": "Re-uploads the texture data to the GPU, allowing for updates to the underlying image data without recreating the texture object. It binds the texture, uploads the image data, applies parameters, and unbinds.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Binds the texture and re-uploads image data to the GPU.",
+      "side_effects": "Calls gl.texImage2D() and gl.setTextureParameters() while the texture is bound.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -197,11 +197,11 @@
       "name": "Texture.setTextureParameters",
       "parent": "Texture",
       "signature": "public setTextureParameters(): void",
-      "description": "Applies the current minification, magnification, wrapping, and mipmap generation settings to the GPU texture. It binds the texture, calls texParameteri for all modes, generates mipmaps, and unbinds it.",
+      "description": "Applies the current minification, magnification, wrapping S, and wrapping T filter settings to the GPU. It binds the texture, sets the parameters using gl.texParameteri, generates mipmaps, and unbinds.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Binds the texture and calls gl.texParameteri for all relevant modes and gl.generateMipmap.",
+      "side_effects": "Calls gl.texParameteri() four times and gl.generateMipmap() while the texture is bound.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -211,13 +211,13 @@
       "name": "Texture.setMinFilter",
       "parent": "Texture",
       "signature": "public setMinFilter(filter: TextureFilterMode): void",
-      "description": "Sets the minification filter for the texture by updating the internal state and immediately triggering a parameter update on the GPU.",
+      "description": "Sets the minification filter for the texture by updating the internal property and immediately calling setTextureParameters() to apply the change to the GPU.",
       "params": {
         "filter": "The minification filter to apply."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Updates the internal minFilter property and calls setTextureParameters.",
+      "side_effects": "Mutates the minFilter property and calls setTextureParameters().",
       "calls": [
         "Texture.setTextureParameters"
       ],
@@ -229,13 +229,13 @@
       "name": "Texture.setMagFilter",
       "parent": "Texture",
       "signature": "public setMagFilter(filter: TextureFilterMode): void",
-      "description": "Sets the magnification filter for the texture by updating the internal state and immediately triggering a parameter update on the GPU.",
+      "description": "Sets the magnification filter for the texture by updating the internal property and immediately calling setTextureParameters() to apply the change to the GPU.",
       "params": {
         "filter": "The magnification filter to apply."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Updates the internal magFilter property and calls setTextureParameters.",
+      "side_effects": "Mutates the magFilter property and calls setTextureParameters().",
       "calls": [
         "Texture.setTextureParameters"
       ],
@@ -247,13 +247,13 @@
       "name": "Texture.setWrapS",
       "parent": "Texture",
       "signature": "public setWrapS(wrap: TextureWrapMode): void",
-      "description": "Sets the texture wrapping mode for the S (horizontal) axis by updating the internal state and immediately triggering a parameter update on the GPU.",
+      "description": "Sets the texture wrapping mode for the S (horizontal) axis by updating the internal property and immediately calling setTextureParameters() to apply the change to the GPU.",
       "params": {
         "wrap": "The wrapping mode to apply."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Updates the internal wrapS property and calls setTextureParameters.",
+      "side_effects": "Mutates the wrapS property and calls setTextureParameters().",
       "calls": [
         "Texture.setTextureParameters"
       ],
@@ -265,13 +265,13 @@
       "name": "Texture.setWrapT",
       "parent": "Texture",
       "signature": "public setWrapT(wrap: TextureWrapMode): void",
-      "description": "Sets the texture wrapping mode for the T (vertical) axis by updating the internal state and immediately triggering a parameter update on the GPU.",
+      "description": "Sets the texture wrapping mode for the T (vertical) axis by updating the internal property and immediately calling setTextureParameters() to apply the change to the GPU.",
       "params": {
         "wrap": "The wrapping mode to apply."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Updates the internal wrapT property and calls setTextureParameters.",
+      "side_effects": "Mutates the wrapT property and calls setTextureParameters().",
       "calls": [
         "Texture.setTextureParameters"
       ],
@@ -283,17 +283,17 @@
       "name": "Texture.setPixels",
       "parent": "Texture",
       "signature": "public setPixels(x: number, y: number, width: number, height: number, data: TexImageSource | ArrayBufferView): void",
-      "description": "Updates a specific sub-region of the texture's pixels on the GPU. It differentiates between image/canvas/video elements and ArrayBufferViews to call the appropriate texSubImage2D overload.",
+      "description": "Updates a specific sub-region of the texture's pixels on the GPU. It checks the type of the provided data to determine whether to use texSubImage2D with an image element or an ArrayBufferView.",
       "params": {
         "x": "The x-coordinate of the sub-region to update.",
         "y": "The y-coordinate of the sub-region to update.",
         "width": "The width of the sub-region.",
         "height": "The height of the sub-region.",
-        "data": "The pixel data to upload, which can be an image element or an ArrayBufferView."
+        "data": "The pixel data to upload (HTMLImageElement, HTMLCanvasElement, HTMLVideoElement, or ArrayBufferView)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the GPU texture data by uploading new pixel values.",
+      "side_effects": "Calls gl.texSubImage2D() while the texture is bound.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -303,14 +303,14 @@
       "name": "Texture.getPixels",
       "parent": "Texture",
       "signature": "public getPixels(width: number, height: number): Uint8Array | null",
-      "description": "Reads pixel data back from the GPU texture into a Uint8Array. This operation requires creating and cleaning up a temporary Framebuffer Object (FBO) to facilitate the read operation.",
+      "description": "Reads the pixel data from the texture back to the CPU as a Uint8Array. This operation requires setting up and using a temporary Framebuffer Object (FBO) internally to facilitate the readPixels call.",
       "params": {
         "width": "The width of the texture to read.",
         "height": "The height of the texture to read."
       },
       "returns": "A Uint8Array containing the pixel data, or null if an error occurred.",
       "raises": [],
-      "side_effects": "Creates and destroys a temporary Framebuffer Object on the GPU.",
+      "side_effects": "Creates, binds, reads from, and deletes a temporary Framebuffer Object (FBO).",
       "calls": [],
       "docstring_drift": ""
     },
@@ -320,11 +320,11 @@
       "name": "Texture.bind",
       "parent": "Texture",
       "signature": "public bind(): void",
-      "description": "Binds the texture to the TEXTURE_2D target if it is not already bound, setting the internal _isBound state to true.",
+      "description": "Binds the texture to the TEXTURE_2D target if it is not already bound, setting the internal _isBound flag to true.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal _isBound state and binds the texture to the WebGL context.",
+      "side_effects": "Calls gl.bindTexture() and mutates the _isBound state.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -334,11 +334,11 @@
       "name": "Texture.unBind",
       "parent": "Texture",
       "signature": "public unBind(): void",
-      "description": "Unbinds the texture from the TEXTURE_2D target if it is currently bound, setting the internal _isBound state to false.",
+      "description": "Unbinds the texture from the TEXTURE_2D target if it is currently bound, setting the internal _isBound flag to false.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal _isBound state and unbinds the texture from the WebGL context.",
+      "side_effects": "Calls gl.bindTexture() and mutates the _isBound state.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -364,7 +364,7 @@
       "signature": "public get isImageLoaded(): boolean",
       "description": "Provides read-only access to the state indicating if the image data has been successfully loaded into the HTMLImageElement.",
       "params": {},
-      "returns": "A boolean indicating image load status.",
+      "returns": "A boolean indicating if the image is loaded.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -378,7 +378,7 @@
       "signature": "public get width(): number",
       "description": "Provides read-only access to the width of the texture in pixels.",
       "params": {},
-      "returns": "The texture width as a number.",
+      "returns": "The texture's width.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -392,7 +392,7 @@
       "signature": "public get height(): number",
       "description": "Provides read-only access to the height of the texture in pixels.",
       "params": {},
-      "returns": "The texture height as a number.",
+      "returns": "The texture's height.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -404,11 +404,11 @@
       "name": "Texture.destroy",
       "parent": "Texture",
       "signature": "public destroy(): void",
-      "description": "Destroys the underlying WebGL texture to release GPU memory. It calls Resources.forgetTexture to ensure the resource manager is aware of the destruction.",
+      "description": "Destroys the associated WebGL texture to free up GPU memory. It nullifies the internal texture handle and calls Resources.forgetTexture(this) to remove it from resource tracking.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Deletes the WebGL texture from the GPU and calls Resources.forgetTexture.",
+      "side_effects": "Calls gl.deleteTexture() and Resources.forgetTexture(this).",
       "calls": [
         "Resources.forgetTexture"
       ],
@@ -434,16 +434,14 @@
       "name": "Texture.fromJson",
       "parent": "Texture",
       "signature": "override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Populates the texture object from a provided JSON serializable object. It updates the URI and applies saved texture parameters if the image is already loaded.",
+      "description": "Populates the texture object from a JSON serializable object. It deserializes the URI and updates the texture parameters if they are present in the input object.",
       "params": {
-        "jsonObject": "The JSON object containing serialized texture data."
+        "jsonObject": "The JSON serializable data object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the instance properties based on the input JSON object.",
-      "calls": [
-        "Texture.setTextureParameters"
-      ],
+      "side_effects": "Mutates the instance properties based on the input JSON.",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

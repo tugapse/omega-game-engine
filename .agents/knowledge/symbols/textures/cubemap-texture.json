@@ -2,12 +2,12 @@
   "source_path": "/textures/cubemap-texture.ts",
   "symbols": [
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture",
       "label": "Class",
       "name": "CubemapTexture",
       "parent": "",
       "signature": "export class CubemapTexture extends Texture {",
-      "description": "Class that manages the loading, creation, and binding of a cubemap texture for use in WebGL. It handles six individual images (one for each face of the cube) and combines them into a single cubemap texture object.",
+      "description": "Service that manages the loading, creation, and binding of a cubemap texture for use in WebGL. It handles six individual images (one for each face of the cube) and combines them into a single cubemap texture object.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,7 +16,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.isWhiteCubemap",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.isWhiteCubemap",
       "label": "Property",
       "name": "CubemapTexture.isWhiteCubemap",
       "parent": "CubemapTexture",
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.imagesData",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.imagesData",
       "label": "Property",
       "name": "CubemapTexture.imagesData",
       "parent": "CubemapTexture",
       "signature": "protected imagesData: HTMLImageElement[] = [];",
-      "description": "Array to hold the HTML image elements for each of the six faces.",
+      "description": "An array to hold the HTML image elements for each of the six faces.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.loadedImages",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.loadedImages",
       "label": "Property",
       "name": "CubemapTexture.loadedImages",
       "parent": "CubemapTexture",
       "signature": "private loadedImages: (boolean | null)[] = [null, null, null, null, null, null];",
-      "description": "Array to track the loading status of each individual face image.",
+      "description": "An array to track the loading status of each individual face image.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture",
       "label": "Constructor",
       "name": "CubemapTexture",
-      "parent": "CubemapTexture",
+      "parent": "",
       "signature": "constructor(protected override gl?: WebGL2RenderingContext, public textureUris?: string[])",
-      "description": "Creates an instance of CubemapTexture, optionally initializing it with a WebGL context and an array of texture URIs.",
+      "description": "Creates an instance of CubeMapTexture, initializing it with an optional WebGL2 rendering context and an optional array of texture URIs.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "textureUris": "An array of six URIs for the cube map faces in the order: right, left, top, bottom, front, back."
@@ -75,23 +75,25 @@
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.createWhiteCubemap",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.createWhiteCubemap",
       "label": "Method",
       "name": "CubemapTexture.createWhiteCubemap",
-      "parent": "CubemapTexture",
+      "parent": "",
       "signature": "public static createWhiteCubemap(gl: WebGL2RenderingContext): CubemapTexture",
-      "description": "Creates and returns a new CubemapTexture instance that is procedurally generated to contain a 1x1 white pixel for each face, serving as a default or fallback.",
+      "description": "Creates a new CubemapTexture instance that is procedurally generated to contain a 1x1 white pixel for each face, serving as a default or fallback texture.",
       "params": {
         "gl": "The WebGL2 rendering context."
       },
       "returns": "A new CubemapTexture instance containing the white pixels.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "CubemapTexture.generateWhiteCubemap"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.generateWhiteCubemap",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.generateWhiteCubemap",
       "label": "Method",
       "name": "CubemapTexture.generateWhiteCubemap",
       "parent": "CubemapTexture",
@@ -102,38 +104,39 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "creates a WebGL texture (_glTexture) and configures its parameters using gl.texImage2D and gl.texParameteri.",
+      "side_effects": "Creates and configures a WebGL texture object on the GPU.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.load",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.load",
       "label": "Method",
       "name": "CubemapTexture.load",
       "parent": "CubemapTexture",
       "signature": "public override async load(): Promise<void>",
-      "description": "Loads all six images from their respective URLs. If the texture is a white cubemap, it resolves immediately after generating the white texture. Otherwise, it iterates through the six URIs, resolving them via Resources.resolveUri, creating an Image element for each, and waiting for all to load before creating the GL texture.",
+      "description": "Loads all six images from their respective URLs. If the texture is a white fallback, it immediately generates the texture. Otherwise, it verifies six URIs, resolves them using Resources.resolveUri, and sets up image load handlers to create the GL texture upon success.",
       "params": {},
       "returns": "A Promise that resolves when all images are loaded.",
       "raises": [
         "Error if the texture is a white cubemap but the GL context is missing.",
-        "Error if textureUris is missing or does not contain exactly six URIs.",
+        "Error if textureUris is missing or does not contain exactly six elements.",
         "Error if any URI fails to resolve via Resources.resolveUri.",
-        "Error if any individual image fails to load."
+        "Error if any image fails to load."
       ],
-      "side_effects": "creates HTML Image elements and modifies the internal state (isLoading, isLoaded, loadedImages, imagesData).",
+      "side_effects": "Initiates asynchronous network requests for image loading.",
       "calls": [
-        "Resources.resolveUri"
+        "Resources.resolveUri",
+        "CubemapTexture.setLoadedImage"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.allImagesFetchedAndLoaded",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.allImagesFetchedAndLoaded",
       "label": "Method",
       "name": "CubemapTexture.allImagesFetchedAndLoaded",
       "parent": "CubemapTexture",
       "signature": "protected allImagesFetchedAndLoaded(): boolean",
-      "description": "Checks if all six images have been successfully fetched and loaded by verifying that the count of true values in loadedImages matches the length of textureUris.",
+      "description": "Checks if all six images have been successfully fetched and loaded by verifying that all entries in loadedImages are true.",
       "params": {},
       "returns": "True if all images are loaded, otherwise false.",
       "raises": [],
@@ -142,12 +145,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.allImagesFetched",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.allImagesFetched",
       "label": "Method",
       "name": "CubemapTexture.allImagesFetched",
       "parent": "CubemapTexture",
       "signature": "protected allImagesFetched(): boolean",
-      "description": "Checks if all image fetch operations have completed by verifying that no element in loadedImages is null.",
+      "description": "Checks if all image fetch operations have completed by verifying that no entries in loadedImages are null.",
       "params": {},
       "returns": "True if all fetch attempts are done, otherwise false.",
       "raises": [],
@@ -156,78 +159,79 @@
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.setLoadedImage",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.setLoadedImage",
       "label": "Method",
       "name": "CubemapTexture.setLoadedImage",
       "parent": "CubemapTexture",
       "signature": "public setLoadedImage(imageIndex: number, wasLoaded: boolean): void",
-      "description": "Updates the loading status for a specific image index. If all images are successfully loaded and the texture is not yet marked as loaded, it triggers the creation of the WebGL texture and sets the loaded state.",
+      "description": "Updates the loading status for a specific image index. If all images are successfully loaded, it triggers the creation of the WebGL texture; otherwise, it logs an error if all attempts have finished but not all succeeded.",
       "params": {
         "imageIndex": "The index of the image that has finished loading.",
         "wasLoaded": "A boolean indicating if the image loaded successfully."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates loadedImages, and potentially calls createGLTexture if all images are ready.",
+      "side_effects": "",
       "calls": [
         "CubemapTexture.allImagesFetchedAndLoaded",
+        "CubemapTexture.allImagesFetched",
         "CubemapTexture.createGLTexture"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.bind",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.bind",
       "label": "Method",
       "name": "CubemapTexture.bind",
       "parent": "CubemapTexture",
       "signature": "override bind(): void",
-      "description": "Binds the cubemap texture to the WebGL target TEXTURE_CUBE_MAP, provided a GL context is available.",
+      "description": "Binds the cubemap texture to the WebGL_TEXTURE_CUBE_MAP target if a GL context is available.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "binds the internal _glTexture to the WebGL context.",
+      "side_effects": "Mutates the global WebGL state by binding the texture.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.createGLTexture",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.createGLTexture",
       "label": "Method",
       "name": "CubemapTexture.createGLTexture",
       "parent": "CubemapTexture",
       "signature": "protected override createGLTexture(gl: WebGL2RenderingContext): void",
-      "description": "Creates the WebGLTexture object from the six loaded images. It binds the texture, sets its parameters (filters and wrapping), maps each loaded image to its corresponding cube map target using gl.texImage2D, generates mipmaps, and unbinds the texture.",
+      "description": "Creates the WebGLTexture object from the six loaded images. It binds the texture, sets its parameters, iterates over the six faces, uploads the image data using gl.texImage2D, generates mipmaps, and unbinds the texture.",
       "params": {
         "gl": "The WebGL2 rendering context."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "creates the internal _glTexture, configures its parameters, and uploads image data to the GPU.",
+      "side_effects": "Creates and configures a WebGL texture object on the GPU.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.setTextureUris",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.setTextureUris",
       "label": "Method",
       "name": "CubemapTexture.setTextureUris",
       "parent": "CubemapTexture",
       "signature": "public setTextureUris(uris: string[]): void",
-      "description": "Sets the array of six URIs that define the faces of the cubemap texture. It logs an error if the provided array does not contain exactly six elements.",
+      "description": "Sets the URIs for the six faces of the cubemap texture, logging an error if the provided array does not contain exactly six elements.",
       "params": {
         "uris": "An array of six URIs."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the textureUris property.",
+      "side_effects": "Mutates the instance property textureUris.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.toJsonObject",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.toJsonObject",
       "label": "Method",
       "name": "CubemapTexture.toJsonObject",
       "parent": "CubemapTexture",
       "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the CubemapTexture instance into a JsonSerializedData object, including its texture URIs and white cubemap status.",
+      "description": "Serializes the CubemapTexture instance into a JSON object, including its texture URIs and white cubemap status.",
       "params": {},
       "returns": "A JsonSerializedData object.",
       "raises": [],
@@ -236,18 +240,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "textures/cubemap-texture.ts#CubemapTexture.fromJson",
+      "id": "/textures/cubemap-texture.ts#CubemapTexture.fromJson",
       "label": "Method",
       "name": "CubemapTexture.fromJson",
       "parent": "CubemapTexture",
       "signature": "override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the CubemapTexture instance from a JsonSerializedData object. It restores the URIs and white cubemap status, and crucially resets the loaded state flags to force re-fetching of assets.",
+      "description": "Deserializes the instance from a JSON object. It restores the texture URIs and white cubemap status, and crucially resets the loaded and loading states to force a resource reload.",
       "params": {
-        "jsonObject": "The JsonSerializedData object containing serialized state."
+        "jsonObject": "The JSON object containing serialized texture data."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the instance state, resetting loading flags and image data.",
+      "side_effects": "Mutates the instance state by resetting load flags and clearing image data.",
       "calls": [],
       "docstring_drift": ""
     }

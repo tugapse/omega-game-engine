@@ -1,50 +1,64 @@
 # TerrainMaterial (`src/terrain/terrain-material.ts`)
 
-This file defines the `TerrainMaterial` class, which encapsulates the visual properties, texture layers, and blending rules for terrain rendering within a WebGL context.
+This file defines the `TerrainMaterial` class, which manages the rendering properties, layer definitions, and texture array generation necessary for rendering terrain geometry using WebGL.
 
 ## Look here to
-- How do I update the blending logic between terrain layers?
-- Where is the logic to generate or retrieve the texture arrays for a specific WebGL context?
-- What properties control the visual appearance like `heightBlend` or `triplanar`?
-- How should I modify the texture loading process for a specific layer URI?
-- Where is the caching mechanism for `GroundTexture` instances based on layer kind and size?
+- How to change the blending behavior between terrain layers (e.g., adjusting `heightBlend`).
+- Where to modify the default set of terrain layers used by the material.
+- How to ensure texture arrays are regenerated when terrain parameters change.
+- How to load custom textures via URI into specific terrain layers.
 
 ## Not here
-- The definition of `TerrainLayer` or the structure of `defaultLayers()` is in `./terrain-rules`.
-- The implementation details of `LitMaterial` are in [materials/lit-material.md](/materials/lit-material.md).
-- The serialization structure for the material is defined in [interfaces/json-serialized-data.md](/interfaces/json-serialized-data.md).
-- The `TextureArray` class implementation is in [textures/texture-array.ts](/textures/texture-array.ts).
+- The definition of the terrain layer rules and blending logic: found in `./terrain-rules`.
+- The definition of the texture array structure: found in [textures/texture-array.ts](/textures/texture-array.md).
+- The serialization structure for material properties: found in [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.md).
 
 ## How it works
-### Initializing and Updating Material State
-1. The `TerrainMaterial` instance is created, inheriting from `LitMaterial`.
-2. The `changed(textures)` method is called when layers or textures are modified, incrementing `this.version` and optionally `this.textureVersion`.
-3. The `uniforms()` method checks if `this.packed` is stale (i.e., `this.packed.version !== this.version`); if so, it calls `packLayerUniforms(this.layers)` to generate new shader uniforms and caches the result.
-4. The `textures(gl)` method checks if the cached texture set (`this.arrays.get(gl)`) is valid (`t.version === this.textureVersion`); if not, it destroys old textures, creates new `TextureArray` instances for albedo and normal, iterates through `this.layers`, uses `cachedGroundTexture` to get base textures, sets the layers, and calls `generateMipmaps()`.
+### Instantiating TerrainMaterial
+1. `TerrainMaterial.instanciate()` is called to create a new instance, inheriting from `LitMaterial`.
+2. The constructor initializes the material, adding internal state keys (`arrays`, `packed`, `textureVersion`, `version`, `brush`, `biomeLayers`) to `_serializationIgnoreKeys`.
 
-### Loading Textures from URIs
-1. The `textures(gl)` method iterates over layers and checks for `layer.albedoUri` or `layer.normalUri`.
-2. If a URI exists, it calls the asynchronous function `loadInto(array, i, uri)`.
-3. `loadInto` checks for `document` existence, creates an `Image`, loads it, decodes it, draws it onto a canvas sized to `array.size`, extracts the image data, and sets it into the corresponding layer of the `TextureArray`, followed by generating mipmaps.
+### Retrieving Shader Uniforms
+1. `uniforms()` is called.
+2. It checks if `this.packed` exists and if its `version` matches `this.version`.
+3. If stale or non-existent, `packLayerUniforms(this.layers)` is called to generate the data, and `this.packed` is updated.
+4. The packed data is returned.
+
+### Generating/Retrieving Texture Arrays
+1. `textures(gl)` is called with a `WebGL2RenderingContext`.
+2. It checks `this.arrays` for an existing texture set matching `this.textureVersion`. If found, it returns the cached set.
+3. If stale or missing, existing textures are destroyed.
+4. The required count is determined by `Math.max(1, Math.min(this.layers.length, MAX_TERRAIN_LAYERS))`.
+5. New `TextureArray` instances are created for albedo and normal.
+6. The material iterates over the first `count` layers, calling `cachedGroundTexture` to get the base texture, and setting the layer data on the texture arrays.
+7. If `layer.albedoUri` or `layer.normalUri` exists, `loadInto` is called asynchronously to load external images.
+8. Mipmaps are generated for both arrays.
+9. The new texture set is stored in `this.arrays` and returned.
+
+### Deserializing Material State
+1. `fromJson(jsonObject)` is called.
+2. It first calls `super.fromJson(jsonObject)`.
+3. It selectively updates `layers`, `heightBlend`, `macroVariation`, `triplanar`, and `textureSize` from the JSON object.
+4. Finally, `this.changed(true)` is called to increment the material version.
 
 ## Changing it
-### Adjusting Layer Blending Behavior
+### Adjusting Blending Behavior
 1. Modify the `heightBlend` property on `TerrainMaterial` to change the influence of texture heights on layer blending.
-2. If the change requires recalculating shader uniforms, ensure `this.changed()` is called, which will trigger a re-evaluation in `uniforms()`.
+2. If the change requires a texture update, call `material.changed(true)` to increment `this.version`.
 
-### Changing Texture Generation Logic
-1. Modify the `cachedGroundTexture` function to alter how `GroundTexture` is created for a given `kind` and `size`.
-2. If the texture generation logic changes, ensure that the `TerrainMaterial` instance is notified via `changed(true)` to invalidate cached textures and uniforms.
+### Changing Layer Definitions
+1. Modify the `layers` property, which defaults to `defaultLayers()` from `./terrain-rules`.
+2. If the layer definitions change, call `material.changed(true)` to increment `this.version`.
 
-### Modifying Serialization Behavior
-1. To change which properties are saved when serializing, modify the `toJsonObject()` method in `TerrainMaterial`.
-2. If you change the structure of saved data, you must update the corresponding logic in `fromJson()` to correctly parse the incoming `JsonSerializedData`.
+### Changing Texture Resolution
+1. Update the `textureSize` property on `TerrainMaterial`.
+2. If this change necessitates regenerating textures, call `material.changed(true)` to increment `this.version`.
 
 ## Contracts & pitfalls
-- The `TerrainMaterial` relies on `this.layers` being correctly populated before `uniforms()` or `textures()` is called to ensure correct shader data and texture generation.
-- The `textureVersion` must be incremented whenever any texture-dependent property (like `layers` or `textureSize`) changes, otherwise, the texture arrays will serve stale data.
-- `this.arrays` maps are tied to specific `WebGL2RenderingContext` instances; context loss requires manual invalidation or re-creation of the material state.
-- `brush` and `biomeLayers` are explicitly ignored during serialization (`_serializationIgnoreKeys`) and are not saved or loaded via `fromJson`.
+- The `layers` array must contain objects conforming to `TerrainLayer` structure for `uniforms()` and `textures()` to function correctly.
+- Changes to `layers` or `textureSize` require calling `changed(true)` to ensure `uniforms()` and `textures()` regenerate state based on the new configuration.
+- `cachedGroundTexture` relies on the `kind` and `size` being consistent across calls to prevent texture duplication or incorrect rendering.
+- `loadInto` requires a browser environment (`typeof document === 'undefined'` check) to execute image loading logic.
 
 ## Configuration
 No configuration.

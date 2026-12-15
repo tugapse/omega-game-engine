@@ -1,67 +1,61 @@
 # Terrain Heightmap (`src/terrain/terrain-heightmap.ts`)
 
-This file defines structures and functions for converting terrain data between grid representations, sampled height functions, and various image formats like 16-bit raw data (.r16) or 8-bit grayscale/RGBA.
+This file provides utilities for representing, manipulating, sampling, and converting terrain height data between various formats, including 16-bit grids, world-space samples, and raw byte arrays.
 
 ## Look here to
-- determine the bounding box of all chunks currently present in a `TerrainGrid`
-- calculate the total spatial area covered by all chunks in terrain space
-- sample a continuous height function over a defined spatial area to generate a discrete heightmap
-- convert a `TerrainGrid` into a complete `Heightmap` representation
-- import a `Heightmap` back into a `TerrainGrid` using bilinear interpolation
-- convert a `Heightmap` to raw 16-bit byte format (.r16)
-- convert raw 16-bit bytes back into a square `Heightmap`
+- calculate the spatial bounds of all chunks within a `TerrainGrid`
+- determine the world coordinates covered by a `TerrainGrid`
+- sample a continuous height function over a defined world area onto a discrete grid
+- apply a box blur filter to smooth an existing `Heightmap`
+- convert a `TerrainGrid` into a single `Heightmap` object
+- import height data from an external `Heightmap` into a `TerrainGrid`
+- convert a `Heightmap` to raw 16-bit little-endian bytes (`.r16` format)
+- convert raw 16-bit bytes back into a `Heightmap`
 
 ## Not here
-- The definition of `TerrainGrid` or its internal settings: See [terrain/terrain-data.md](/src/terrain/terrain-data.md).
-- The specific implementation of how chunk heights are calculated: See `grid.vertexHeight` within `TerrainGrid`.
-- The logic for encoding heights into the final `Uint16Array` structure: See `encodeHeights` in [terrain/terrain-data.md](/src/terrain/terrain-data.md).
+- The definition of a chunk or the core `TerrainGrid` structure ([terrain/terrain-data.md](/src/terrain/terrain-data.md)).
+- The specific logic for calculating vertex heights within a chunk, only the interface is used (`grid.vertexHeight`).
+- The implementation details of the `encodeHeights` function ([terrain/terrain-data.md](/src/terrain/terrain-data.md)).
 
 ## How it works
 ### Exporting Heightmap from Grid
-1. Call `gridBounds(grid)` to find the minimum and maximum chunk coordinates (`cx0`, `cz0`, `cx1`, `cz1`). If no chunks exist, return `null`.
-2. Determine the required width and height based on the chunk bounds and `grid.settings.resolution` (`n`).
-3. Initialize a `Float32Array` for heights, filling it with the lowest value from `grid.settings.heightRange`.
-4. Iterate over the calculated width and height, calling `grid.vertexHeight(b.cx0 * n + i, b.cz0 * n + j)` for each vertex.
-5. If `grid.vertexHeight` returns a defined height, store it in the `heights` array.
-6. Return a `Heightmap` object, using `encodeHeights` to convert the `Float32Array` to `Uint16Array`.
+1. Call `gridBounds(grid)` to find the minimum and maximum chunk coordinates (`b`). If `b` is null, return null.
+2. Determine the required `width` and `height` based on the chunk bounds and `grid.settings.resolution` (`n`).
+3. Initialize a `Float32Array` for heights, filling it with the minimum height from `grid.settings.heightRange[0]`.
+4. Iterate over the calculated grid dimensions (i, j).
+5. For each point, call `grid.vertexHeight(b.cx0 * n + i, b.cz0 * n + j)` to get the height `h`.
+6. If `h` is defined, store it in the `heights` array.
+7. Finally, call `encodeHeights(heights, grid.settings.heightRange)` to create the final `Heightmap` and return it.
 
 ### Importing Heightmap into Grid
-1. Call `gridBounds(grid)` to get the bounds (`b`). If no bounds exist, exit.
-2. Determine the grid dimensions (`width`, `height`) based on the chunk bounds and resolution (`n`).
-3. Define a `sample(x, y)` function that performs bilinear interpolation between the provided `map` data points.
-4. Iterate over every chunk in `grid.all()`.
-5. For each chunk, iterate over its vertices (from `i=0` to `n` and `j=0` to `n`).
-6. Calculate the corresponding terrain space coordinates (`x`, `y`) for the vertex.
-7. Call `sample(x, y)` to get the interpolated height, and assign it to `c.heights[j * (n + 1) + i]`.
+1. Call `gridBounds(grid)` to get the bounding box (`b`). If `b` is null, exit.
+2. Calculate the scaling factor `k` based on `grid.settings.heightRange`.
+3. Iterate over every chunk (`c`) in `grid.all()`.
+4. For each chunk, iterate over its internal grid points (i, j from 0 to `n`).
+5. Calculate the corresponding world coordinates (x, y) for the sample point.
+6. Use the `sample(x, y)` helper function, which performs bilinear interpolation on the input `map.data` using the map's dimensions and the grid's bounds.
+7. Set the chunk's height at the calculated index: `c.heights[j * (n + 1) + i] = sample(...)`.
 8. Increment `c.heightVersion` for every chunk processed.
 
 ### Smoothing Heightmap
-1. Convert the input `Heightmap.data` (`Uint16Array`) to a `Float32Array` (`src`).
-2. Create a temporary `Float32Array` (`tmp`).
-3. Execute the `pass` function twice: first horizontally (`pass(src, tmp, true)`), then vertically (`pass(tmp, src, false)`).
-4. The `pass` function iterates over the map, calculating the average of values within a radius `r` (clamped to boundaries) from the source array into the destination array.
-5. Convert the final smoothed `Float32Array` (`src`) back into a `Uint16Array` (`data`) by rounding the values.
-6. Return the new `Heightmap`.
+1. Initialize a temporary `Float32Array` (`tmp`) and copy the input `map.data` to a source `Float32Array` (`src`).
+2. Execute a two-pass blur: first pass uses `src` to write to `tmp` horizontally; second pass uses `tmp` to write to `src` vertically.
+3. Convert the resulting `src` data back into a `Uint16Array` for the output `Heightmap`, rounding the float values.
 
 ## Changing it
-### Adjusting Heightmap Resolution for Export
-1. Modify the calculation of `width` and `height` within `exportHeightmap` to use a different factor than `grid.settings.resolution`.
-2. Ensure that the loop bounds in `exportHeightmap` correctly match the new `width` and `height`.
+### Changing the sampling resolution for `exportHeightmap`
+1. Modify how `width` and `height` are calculated in `exportHeightmap` to use a different factor than `grid.settings.resolution`.
+2. Ensure the loop boundaries in `exportHeightmap` align with the new dimensions.
 
-### Changing Bilinear Interpolation Behavior
-1. Modify the `sample` function inside `importHeightmap` to use a different interpolation method (e.g., nearest neighbor) instead of the current bilinear calculation.
-2. Update the coordinate mapping logic if the new interpolation method requires different input scaling.
-
-### Modifying the Smoothing Kernel Size
-1. Change the default value of `r` in the `smoothHeightmap` function signature or its internal usage.
-2. If changing the default, ensure the documentation reflects the new default radius.
+### Modifying the interpolation method in `importHeightmap`
+1. Change the logic inside the `sample` helper function within `importHeightmap` to use a different interpolation technique (e.g., nearest neighbor instead of bilinear).
+2. Verify that the coordinate mapping logic (`(c.cx - b.cx0) * n + i`) remains consistent with the new interpolation logic.
 
 ## Contracts & pitfalls
-- `gridBounds` returns `null` if `grid.all()` is empty; subsequent calls relying on bounds must check for this.
-- `gridArea` defaults to a size defined by `grid.settings.size` if no chunks are present.
-- `smoothHeightmap` performs two passes (horizontal then vertical) to approximate a Gaussian blur; the radius `r` controls the extent of the averaging.
-- `importHeightmap` assumes the input `map` dimensions are compatible with the terrain space defined by `gridBounds` and `grid.settings.resolution`.
-- `heightmapToRaw` assumes the input `Heightmap.data` contains valid 16-bit height values.
+- `Heightmap.data` must contain 16-bit unsigned integers (0 to 65535) when used with `encodeHeights` or `heightmapToRaw`.
+- `smoothHeightmap` assumes the input `map.data` can be safely converted to `Float32Array` for processing; the rounding step is necessary to return a valid `Heightmap`.
+- `importHeightmap` relies on `grid.all()` returning all relevant chunks; if chunks are missing, the resulting heightmap will be based on the initial `gridBounds` and will not reflect the true terrain extent.
+- `rawToHeightmap` assumes the input `Uint8Array` is perfectly square and contains 16-bit little-endian data.
 
 ## Configuration
 No configuration.

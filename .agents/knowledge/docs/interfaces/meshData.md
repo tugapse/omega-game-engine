@@ -1,40 +1,35 @@
 # IMeshData (`interfaces/meshData.ts`)
 
-This file defines the `IMeshData` interface, which structures geometric mesh data including vertex positions, normals, UVs, indices, and optional tangent/bitangent vectors.
+This file defines the structure for geometric mesh data, including vertex positions, normals, UV coordinates, and optional tangent/bitangent vectors, ensuring it adheres to JSON serialization standards.
 
 ## Look here to
 - What structure must be used to represent mesh geometry data?
-- How do I ensure mesh data conforms to serialization standards?
-- Where is the contract for mesh data structure defined?
-- How can I programmatically calculate smooth normals for a mesh?
-- How do I invert the normal vectors within a mesh data structure?
+- How do I ensure mesh data can be serialized to and from JSON?
+- Where is the contract for mesh data fields like `vertices` and `indices` defined?
+- How can I programmatically calculate smooth normals or tangents for a mesh?
 
 ## Not here
-- Logic for loading or saving mesh data: Handled by implementations of `JsonSerializable` ([core/json-serializable.md](/core/json-serializable.md)).
-- Specific vector math implementations: Relies on `gl-matrix` types (`vec2`, `vec3`).
+- The implementation details of JSON serialization: handled by `JsonSerializable` ([core/json-serializable.md]).
+- The specific vector math operations: relies on types from `gl-matrix`.
 
 ## How it works
 ### Defining Mesh Structure
-1. The `IMeshData` interface requires concrete properties: `vertices` (vec3[]), `normals` (vec3[]), `uvs` (vec2[]), and `indices` (number[]).
-2. Optional properties `tangents` (vec3[] | undefined) and `bitangents` (vec3[] | undefined) can be present.
-3. It mandates a unique identifier (`uuid: string`).
-4. It inherits from `JsonSerializable`, ensuring serialization capability.
-
-### Mesh Calculation Flow
-1. Calling `calculateNormals()` operates on the existing `vertices` and `indices` to compute and update the `normals` array in place.
-2. Calling `invertNormals()` modifies the existing `normals` array by inverting the direction of every vector within it.
-3. Calling `calculateTangentsAndBitangents()` computes and populates the `tangents` and `bitangents` arrays based on the mesh geometry.
+1. The `IMeshData` interface is defined, inheriting from `JsonSerializable`.
+2. It mandates fields for `vertices` (`vec3[]`), `normals` (`vec3[]`), `uvs` (`vec2[]`), and `indices` (`number[]`).
+3. It optionally includes `tangents` and `bitangents` (`vec3[] | undefined`).
+4. It requires a unique identifier, `uuid` (`string`).
+5. It exposes methods (`calculateNormals`, `invertNormals`, `calculateTangentsAndBitangents`) that operate on the mesh data structure in place.
 
 ## Changing it
-### Adding a new geometric property (e.g., color)
-1. Add the new property (e.g., `colors: vec3[]`) to the `IMeshData` interface definition.
-2. Update any consuming code that relies on the structure to handle the new field.
-3. Ensure the new property is compatible with `JsonSerializable` expectations if it needs serialization.
+### Adding a new optional mesh component (e.g., colors)
+1. Add a new optional field (e.g., `colors?: vec3[]`) to the `IMeshData` interface.
+2. If the new component requires serialization, ensure it conforms to `JsonSerializable` requirements.
+3. Update any consuming code that relies on the structure to handle the new optional field.
 
 ## Contracts & pitfalls
-- All implementations must satisfy the `JsonSerializable` contract inherited from [core/json-serializable.md](/core/json-serializable.md).
-- `calculateNormals()` and `calculateTangentsAndBitangents()` modify the mesh data in place; do not assume they return a new object.
-- `tangents` and `bitangents` are optional; code relying on them must check for their existence.
+- All implementations of `IMeshData` must implement `JsonSerializable` to ensure correct serialization/deserialization.
+- The `vertices`, `normals`, and `uvs` arrays must contain corresponding data for the mesh to be valid for rendering.
+- `calculateNormals()` and `calculateTangentsAndBitangents()` modify the mesh data in place; ensure state is managed correctly before calling these methods.
 
 ## Configuration
 No configuration.

@@ -2,12 +2,12 @@
   "source_path": "/core/resources/resource-manager.ts",
   "symbols": [
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManagerStats",
+      "id": "/core/resources/resource-manager.ts#ResourceManagerStats",
       "label": "Type",
       "name": "ResourceManagerStats",
       "parent": "",
-      "signature": "export interface ResourceManagerStats { textures: ResourceCacheStats; cubemaps: ResourceCacheStats; meshes: ResourceCacheStats; shaders: ResourceCacheStats; models: ResourceCacheStats; }",
-      "description": "A structure holding the statistics for all resource caches managed by the ResourceManager.",
+      "signature": "export interface ResourceManagerStats { textures: ResourceCacheStats; cubemaps: ResourceCacheStats; meshes: ResourceCacheStats; shaders: ResourceCacheStats; models: ResourceCacheStats; props: ResourceCacheStats; }",
+      "description": "Statistics structure detailing the usage counts for various resource types.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager",
+      "id": "/core/resources/resource-manager.ts#ResourceManager",
       "label": "Class",
       "name": "ResourceManager",
       "parent": "",
-      "signature": "export class ResourceManager {",
-      "description": "Service that manages and caches all loaded assets for a single WebGL context, including textures, cubemaps, meshes, shaders, and models, using specialized resource caches.",
+      "signature": "export class ResourceManager { readonly textures: ResourceCache<Texture>; readonly cubemaps: ResourceCache<CubemapTexture>; readonly meshes: ResourceCache<MeshData>; readonly shaders: ResourceCache<string>; readonly models: ResourceCache<ModelData>; readonly props: ResourceCache<PropSet>; private readonly objParser = new ObjParser(); private readonly renderTextures = new Map<string, RenderTexture>(); private readonly builtinLoader = new DefaultResourceLoader(async (uri) => builtinTextureUrl(uri) ?? uri); private readonly missingLoader = new DefaultResourceLoader(async () => builtinTextureUrl(BuiltinTextures.missing)!); }",
+      "description": "Service that manages the lifecycle, loading, and caching of all core assets within a single WebGL context, including textures, meshes, models, and shaders. It initializes six distinct ResourceCache instances for different resource types.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,230 +30,106 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.textures",
-      "label": "Property",
-      "name": "ResourceManager.textures",
-      "parent": "ResourceManager",
-      "signature": "readonly textures: ResourceCache<Texture>;",
-      "description": "ResourceCache responsible for managing and caching Texture assets.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.cubemaps",
-      "label": "Property",
-      "name": "ResourceManager.cubemaps",
-      "parent": "ResourceManager",
-      "signature": "readonly cubemaps: ResourceCache<CubemapTexture>;",
-      "description": "ResourceCache responsible for managing and caching CubemapTexture assets.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.meshes",
-      "label": "Property",
-      "name": "ResourceManager.meshes",
-      "parent": "ResourceManager",
-      "signature": "readonly meshes: ResourceCache<MeshData>;",
-      "description": "ResourceCache responsible for managing and caching MeshData assets.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.shaders",
-      "label": "Property",
-      "name": "ResourceManager.shaders",
-      "parent": "ResourceManager",
-      "signature": "readonly shaders: ResourceCache<string>;",
-      "description": "ResourceCache responsible for managing and caching shader source strings.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.models",
-      "label": "Property",
-      "name": "ResourceManager.models",
-      "parent": "ResourceManager",
-      "signature": "readonly models: ResourceCache<ModelData>;",
-      "description": "ResourceCache responsible for managing and caching ModelData assets, which are imported model files (FBX).",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.objParser",
-      "label": "Property",
-      "name": "ResourceManager.objParser",
-      "parent": "ResourceManager",
-      "signature": "private readonly objParser = new ObjParser();",
-      "description": "An instance of ObjParser used to parse OBJ file content.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.renderTextures",
-      "label": "Property",
-      "name": "ResourceManager.renderTextures",
-      "parent": "ResourceManager",
-      "signature": "private readonly renderTextures = new Map<string, RenderTexture>();",
-      "description": "A map storing RenderTexture instances keyed by their URI, which persist until ResourceManager.dispose() is called.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.builtinLoader",
-      "label": "Property",
-      "name": "ResourceManager.builtinLoader",
-      "parent": "ResourceManager",
-      "signature": "private readonly builtinLoader = new DefaultResourceLoader(async (uri) => builtinTextureUrl(uri) ?? uri);",
-      "description": "A specialized loader that serves built-in textures from their data URLs, regardless of the host loader.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.missingLoader",
-      "label": "Property",
-      "name": "ResourceManager.missingLoader",
-      "parent": "ResourceManager",
-      "signature": "private readonly missingLoader = new DefaultResourceLoader(async () => builtinTextureUrl(BuiltinTextures.missing)!);",
-      "description": "A specialized loader that always loads the magenta 'missing' texture, used as a fallback when texture loading fails.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.constructor",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.constructor",
       "label": "Constructor",
-      "name": "ResourceManager",
+      "name": "ResourceManager.constructor",
       "parent": "ResourceManager",
       "signature": "constructor(readonly gl: WebGL2RenderingContext | null, private loader: ResourceLoader)",
-      "description": "Initializes the ResourceManager by setting up all internal resource caches. It configures the texture cache to handle render texture URIs and implements fallback logic for texture loading.",
+      "description": "Creates an instance of ResourceManager, initializing caches for textures, cubemaps, meshes, shaders, models, and props. It sets up specialized loaders for built-in and missing textures.",
       "params": {
-        "gl": "The WebGL2RenderingContext, which must be set before GL object loading.",
-        "loader": "The primary ResourceLoader instance used for fetching external resources."
+        "gl": "The WebGL 2 rendering context for this manager.",
+        "loader": "The primary resource loader implementation."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes internal caches and sets up loaders.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.cubemapKey",
-      "label": "Method",
-      "name": "ResourceManager.cubemapKey",
-      "parent": "ResourceManager",
-      "signature": "static cubemapKey(sides: ICubemapSides): string",
-      "description": "Generates a unique string key for a cubemap by concatenating the URIs of its six faces (right, left, up, bottom, front, back) separated by '|'.",
-      "params": {
-        "sides": "An object containing the six URIs defining the cubemap faces."
-      },
-      "returns": "a string key representing the cubemap.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.getTexture",
-      "label": "Method",
-      "name": "ResourceManager.getTexture",
-      "parent": "ResourceManager",
-      "signature": "async getTexture(uri: string): Promise<Texture>",
-      "description": "Retrieves a texture by URI, returning a shared, cached instance without holding a resource handle. It uses ResourceManager.peekValue to release the handle immediately.",
-      "params": {
-        "uri": "The URI of the texture to retrieve."
-      },
-      "returns": "the Texture object.",
-      "raises": [],
-      "side_effects": "",
+      "side_effects": "Initializes six ResourceCache instances; sets up internal loaders.",
       "calls": [
-        "ResourceManager.peekValue",
-        "this.textures.acquire"
+        "this.requireGl",
+        "this.builtinLoader",
+        "this.missingLoader"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.getCubemap",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.cubemapKey",
+      "label": "Method",
+      "name": "ResourceManager.cubemapKey",
+      "parent": "ResourceManager",
+      "signature": "static cubemapKey(sides: ICubemapSides): string",
+      "description": "Generates a unique string key from the six face URIs provided in the ICubemapSides object, joining them with a pipe character.",
+      "params": {
+        "sides": "An object containing the URIs for the six cubemap faces."
+      },
+      "returns": "A string key composed of the six face URIs joined by '|'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/resources/resource-manager.ts#ResourceManager.getTexture",
+      "label": "Method",
+      "name": "ResourceManager.getTexture",
+      "parent": "ResourceManager",
+      "signature": "async getTexture(uri: string): Promise<Texture>",
+      "description": "Retrieves a shared Texture resource by acquiring a handle from the texture cache and then peeking its value, ensuring the resource remains shared and cached.",
+      "params": {
+        "uri": "The URI of the texture to retrieve."
+      },
+      "returns": "A promise that resolves to the shared Texture instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.textures.acquire",
+        "ResourceManager.peekValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/resources/resource-manager.ts#ResourceManager.getCubemap",
       "label": "Method",
       "name": "ResourceManager.getCubemap",
       "parent": "ResourceManager",
       "signature": "async getCubemap(sides: ICubemapSides): Promise<CubemapTexture>",
-      "description": "Retrieves a cubemap by its face URIs, returning a shared, cached instance without holding a resource handle. It uses ResourceManager.peekValue to release the handle immediately.",
+      "description": "Retrieves a shared Cubemap resource by generating a key from the provided sides and acquiring a handle from the cubemap cache, then peeking the value.",
       "params": {
-        "sides": "An object containing the six URIs defining the cubemap faces."
+        "sides": "The sides defining the cubemap faces."
       },
-      "returns": "the CubemapTexture object.",
+      "returns": "A promise that resolves to the shared CubemapTexture instance.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ResourceManager.peekValue",
         "this.cubemaps.acquire",
+        "ResourceManager.peekValue",
         "ResourceManager.cubemapKey"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.getRenderTexture",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.getRenderTexture",
       "label": "Method",
       "name": "ResourceManager.getRenderTexture",
       "parent": "ResourceManager",
       "signature": "getRenderTexture(name: string): RenderTexture",
-      "description": "Retrieves a named render texture, creating a new one if it does not exist in the internal map. This texture persists until ResourceManager.dispose() is called.",
+      "description": "Retrieves an existing RenderTexture associated with a logical name or creates a new one if it does not exist. It uses the internal renderTextures Map for storage.",
       "params": {
-        "name": "The name of the render texture."
+        "name": "The logical name of the render texture."
       },
-      "returns": "the RenderTexture instance.",
+      "returns": "The existing or newly created RenderTexture instance.",
       "raises": [],
-      "side_effects": "Mutates the internal renderTextures Map.",
-      "calls": [
-        "renderTextureUri"
-      ],
+      "side_effects": "May create a new RenderTexture instance and store it in the internal renderTextures Map.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.getWhiteCubemap",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.getWhiteCubemap",
       "label": "Method",
       "name": "ResourceManager.getWhiteCubemap",
       "parent": "ResourceManager",
       "signature": "getWhiteCubemap(): Promise<CubemapTexture>",
-      "description": "Returns a promise that resolves to a cubemap where all six faces are initialized with the built-in white texture.",
+      "description": "Returns a promise that resolves to a CubemapTexture initialized with the built-in white texture on all six faces.",
       "params": {},
-      "returns": "a Promise resolving to the CubemapTexture.",
+      "returns": "A promise that resolves to the white cubemap.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -262,192 +138,175 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.getMesh",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.getMesh",
       "label": "Method",
       "name": "ResourceManager.getMesh",
       "parent": "ResourceManager",
       "signature": "async getMesh(uri: string): Promise<MeshData>",
-      "description": "Retrieves a mesh by URI, returning a shared, cached instance without holding a resource handle. It uses ResourceManager.peekValue to release the handle immediately.",
+      "description": "Retrieves a shared MeshData resource by acquiring a handle from the meshes cache and then peeking its value.",
       "params": {
-        "uri": "The URI of the mesh to retrieve."
+        "uri": "The URI of the mesh data to retrieve."
       },
-      "returns": "the MeshData object.",
+      "returns": "A promise that resolves to the shared MeshData instance.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ResourceManager.peekValue",
-        "this.meshes.acquire"
+        "this.meshes.acquire",
+        "ResourceManager.peekValue"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.getModel",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.getModel",
       "label": "Method",
       "name": "ResourceManager.getModel",
       "parent": "ResourceManager",
       "signature": "async getModel(uri: string): Promise<ModelData>",
-      "description": "Retrieves a model by its base URI (excluding fragments), returning a shared, cached instance without holding a resource handle. It uses ResourceManager.peekValue to release the handle immediately.",
+      "description": "Retrieves a shared ModelData resource by acquiring a handle from the models cache, using the URI stripped of any '#part' fragment as the key.",
       "params": {
-        "uri": "The URI of the model to retrieve."
+        "uri": "The URI of the model file."
       },
-      "returns": "the ModelData object.",
+      "returns": "A promise that resolves to the shared ModelData instance.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ResourceManager.peekValue",
-        "this.models.acquire"
+        "this.models.acquire",
+        "ResourceManager.peekValue"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.loadBinary",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.getProp",
+      "label": "Method",
+      "name": "ResourceManager.getProp",
+      "parent": "ResourceManager",
+      "signature": "async getProp(uri: string): Promise<PropSet>",
+      "description": "Loads or reuses a baked PropSet resource by acquiring a handle from the props cache and peeking the value.",
+      "params": {
+        "uri": "The URI of the .prop.bin file (e.g. `asset://<id>`)."
+      },
+      "returns": "A promise that resolves to the shared prop.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.props.acquire",
+        "ResourceManager.peekValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/resources/resource-manager.ts#ResourceManager.loadBinary",
       "label": "Method",
       "name": "ResourceManager.loadBinary",
       "parent": "ResourceManager",
       "signature": "async loadBinary(uri: string): Promise<ArrayBuffer>",
-      "description": "Loads a binary file from the specified URI. It first checks if the provided loader supports binary loading; otherwise, it uses the global fetch API to retrieve the file as an ArrayBuffer.",
+      "description": "Loads a binary file either by calling the primary loader's loadBinary method or by fetching it via the browser's fetch API if the loader lacks that capability. It throws an error if the HTTP request fails.",
       "params": {
         "uri": "The URI of the binary file."
       },
-      "returns": "the file content as an ArrayBuffer.",
+      "returns": "A promise that resolves to the file content as an ArrayBuffer.",
       "raises": [
-        "Error if the loader does not support loadBinary and the fetch response is not ok"
+        "Error when fetch fails (HTTP status not ok)"
       ],
-      "side_effects": "Performs network requests via fetch if the loader is not configured for binary loading.",
-      "calls": [
-        "this.loader.loadBinary",
-        "fetch"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.modelImageLoader",
-      "label": "Property",
-      "name": "ResourceManager.modelImageLoader",
-      "parent": "ResourceManager",
-      "signature": "private readonly modelImageLoader: ResourceLoader = {",
-      "description": "A specialized ResourceLoader implementation used to serve textures embedded within model files. It handles both embedded image data and external image paths.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
+      "side_effects": "Performs network requests if the loader does not support binary loading.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.modelImageLoader.loadText",
-      "label": "Method",
-      "name": "ResourceManager.modelImageLoader.loadText",
-      "parent": "ResourceManager.modelImageLoader",
-      "signature": "loadText: (uri) => this.loader.loadText(uri)",
-      "description": "Delegates text loading for model images to the primary ResourceLoader.",
-      "params": {
-        "uri": "The URI of the text content."
-      },
+      "id": "/core/resources/resource-manager.ts#ResourceManager.modelImageLoader",
+      "label": "Property",
+      "name": "ResourceManager.modelImageLoader",
+      "parent": "ResourceManager",
+      "signature": "private readonly modelImageLoader: ResourceLoader = { loadText: (uri) => this.loader.loadText(uri), loadImage: async (uri): Promise<LoadedImage> => { ... } }",
+      "description": "A specialized ResourceLoader used to serve textures embedded within model files (e.g., `<model>#image/N`). It attempts to load the image data directly from the model's structure or fetches it if the path is externally resolvable.",
+      "params": {},
       "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "this.loader.loadText"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.modelImageLoader.loadImage",
-      "label": "Method",
-      "name": "ResourceManager.modelImageLoader.loadImage",
-      "parent": "ResourceManager.modelImageLoader",
-      "signature": "loadImage: async (uri): Promise<LoadedImage> => {",
-      "description": "Loads an image referenced within a model part. If the image data is embedded, it creates an image bitmap. If the image path is external and resolvable relative to the model's URI, it uses the primary loader to fetch it; otherwise, it throws an error.",
-      "params": {
-        "uri": "The URI pointing to the image part within the model."
-      },
-      "returns": "a Promise resolving to the LoadedImage.",
       "raises": [
-        "Error if the model has no image at the specified index.",
-        "Error if the image path is not resolvable relative to the model's URI."
+        "Error if the model part lacks the specified image index.",
+        "Error if the image path is external but not resolvable next to the model."
       ],
-      "side_effects": "Calls getModel to retrieve model data, potentially triggering resource loading.",
+      "side_effects": "May call the primary loader's loadImage or perform URL resolution.",
       "calls": [
         "this.getModel",
+        "this.loader.loadText",
         "this.loader.loadImage"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.getShader",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.getShader",
       "label": "Method",
       "name": "ResourceManager.getShader",
       "parent": "ResourceManager",
       "signature": "async getShader(uri: string): Promise<string>",
-      "description": "Retrieves a shader source string by URI, returning a shared, cached instance without holding a resource handle. It uses ResourceManager.peekValue to release the handle immediately.",
+      "description": "Retrieves a shared shader source string by acquiring a handle from the shaders cache and then peeking its value.",
       "params": {
-        "uri": "The URI of the shader to retrieve."
+        "uri": "The URI of the shader source."
       },
-      "returns": "the shader source string.",
+      "returns": "A promise that resolves to the shader source code.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ResourceManager.peekValue",
-        "this.shaders.acquire"
+        "this.shaders.acquire",
+        "ResourceManager.peekValue"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.peekValue",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.peekValue",
       "label": "Method",
       "name": "ResourceManager.peekValue",
       "parent": "ResourceManager",
       "signature": "private static peekValue<V>(handle: { value: V; release(): void }): V",
-      "description": "Extracts the value from a resource handle and immediately releases the cache handle, ensuring the resource is not held by the caller.",
+      "description": "Retrieves the stored value from a resource handle and immediately releases the handle, ensuring the resource is not held unnecessarily by the caller.",
       "params": {
-        "handle": "The resource handle object containing the value and release method."
+        "handle": "The resource handle acquired from a cache, containing the value and a release method."
       },
-      "returns": "the resource value V.",
+      "returns": "The stored resource value of type V.",
       "raises": [],
       "side_effects": "Releases the resource handle.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.setLoader",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.setLoader",
       "label": "Method",
       "name": "ResourceManager.setLoader",
       "parent": "ResourceManager",
       "signature": "setLoader(loader: ResourceLoader): void",
-      "description": "Replaces the current ResourceLoader instance with a new one, affecting all subsequent resource loading operations.",
+      "description": "Replaces the currently active resource loader implementation with a new one, affecting all future resource loading operations.",
       "params": {
-        "loader": "The new ResourceLoader instance."
+        "loader": "The new resource loader implementation."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal loader reference.",
+      "side_effects": "Mutates the internal 'loader' property.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.getLoader",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.getLoader",
       "label": "Method",
       "name": "ResourceManager.getLoader",
       "parent": "ResourceManager",
       "signature": "getLoader(): ResourceLoader",
-      "description": "Returns the currently active ResourceLoader instance.",
+      "description": "Returns the current resource loader implementation that is responsible for fetching and loading assets.",
       "params": {},
-      "returns": "the ResourceLoader instance.",
+      "returns": "The current resource loader.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.stats",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.stats",
       "label": "Method",
       "name": "ResourceManager.stats",
       "parent": "ResourceManager",
       "signature": "stats(): ResourceManagerStats",
-      "description": "Aggregates and returns the current usage statistics for all managed resource caches.",
+      "description": "Retrieves the current usage statistics for all managed resources by querying each internal cache for its statistics.",
       "params": {},
-      "returns": "the ResourceManagerStats object.",
+      "returns": "An object containing the usage statistics for all resource types.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -455,80 +314,67 @@
         "this.cubemaps.stats",
         "this.meshes.stats",
         "this.shaders.stats",
-        "this.models.stats"
+        "this.models.stats",
+        "this.props.stats"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.trim",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.trim",
       "label": "Method",
       "name": "ResourceManager.trim",
       "parent": "ResourceManager",
       "signature": "trim(): number",
-      "description": "Frees resources that are not currently held by any active resource handle. It returns the total count of resources that were successfully freed across all caches.",
+      "description": "Disposes of every resource that is not currently held by any active handle across all caches. It returns the total count of resources successfully freed.",
       "params": {},
-      "returns": "the total number of freed resources.",
+      "returns": "The total count of resources that were successfully freed.",
       "raises": [],
-      "side_effects": "Mutates the state of all internal resource caches by releasing unreferenced resources.",
+      "side_effects": "Mutates the internal state by releasing unreferenced resources in all caches.",
       "calls": [
         "this.textures.trim",
         "this.cubemaps.trim",
         "this.meshes.trim",
         "this.shaders.trim",
-        "this.models.trim"
+        "this.models.trim",
+        "this.props.trim"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.dispose",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.dispose",
       "label": "Method",
       "name": "ResourceManager.dispose",
       "parent": "ResourceManager",
       "signature": "dispose(): void",
-      "description": "Performs a complete cleanup of the ResourceManager, clearing all internal caches and explicitly destroying all managed RenderTexture objects.",
+      "description": "Performs a complete cleanup of the manager, clearing all internal resource caches and explicitly destroying all managed render textures.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Clears all internal caches and destroys all render textures.",
+      "side_effects": "Clears all internal caches and destroys all RenderTexture instances.",
       "calls": [
         "this.textures.clear",
         "this.cubemaps.clear",
         "this.meshes.clear",
         "this.shaders.clear",
-        "this.models.clear"
+        "this.models.clear",
+        "this.props.clear"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-manager.ts#ResourceManager.requireGl",
+      "id": "/core/resources/resource-manager.ts#ResourceManager.requireGl",
       "label": "Method",
       "name": "ResourceManager.requireGl",
       "parent": "ResourceManager",
       "signature": "private requireGl(what: string): WebGL2RenderingContext",
-      "description": "Ensures that a valid WebGL2RenderingContext is available before attempting to load any resource that requires GL objects. It throws an error if the context has not been set.",
+      "description": "Ensures that a WebGL context is available before attempting to load any resource that requires GL objects. It throws an error if the context has not been provided during construction or operation.",
       "params": {
-        "what": "A string identifying the resource being loaded."
+        "what": "A descriptive string of the resource being loaded."
       },
-      "returns": "the WebGL2RenderingContext.",
+      "returns": "The known WebGL context.",
       "raises": [
-        "Error if this.gl is null"
+        "Error if no WebGL context has been provided to the manager."
       ],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/resources/resource-manager.ts#cubemapKey",
-      "label": "Method",
-      "name": "cubemapKey",
-      "parent": "",
-      "signature": "static cubemapKey(sides: ICubemapSides): string",
-      "description": "Generates a unique string key for a cubemap by concatenating the URIs of its six faces (right, left, up, bottom, front, back) separated by '|'.",
-      "params": {
-        "sides": "An object containing the six URIs defining the cubemap faces."
-      },
-      "returns": "a string key representing the cubemap.",
-      "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""

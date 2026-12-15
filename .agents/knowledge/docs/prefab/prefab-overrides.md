@@ -1,56 +1,54 @@
 # PrefabOverrideSet (`src/prefab/prefab-overrides.ts`)
 
-This file defines the structure and logic for calculating and applying overrides when an instance of a prefab differs from the original prefab definition.
+This file defines the structure and logic for calculating and applying overrides that transform a base prefab definition into a specific instance configuration.
 
 ## Look here to
-- determine the structure of `PrefabOverrideSet` for instance/prefab differences.
-- find the function to calculate the differences between prefab and instance data (`computeOverrides`).
-- see how to apply calculated overrides back onto prefab objects (`applyOverrides`).
-- check the logic for identifying entity or behaviour IDs (`idOf`).
-- understand how to generate a stable hash representing prefab content (`prefabContentHash`).
+- How do I calculate the necessary overrides to turn a prefab into an instance?
+- Where is the logic for determining which entities have been added or removed during instantiation?
+- How can I apply a set of overrides to a prefab structure to generate an instance?
+- What is the mechanism for detecting if a prefab's content has changed?
+- How do I check if a value is a plain object for deep comparison?
 
 ## Not here
-- The definition of `JsonSerializedData`: See [interfaces/json-serialized-data.md](/interfaces/json-serialized-data.md).
-- The specific logic for entity/behaviour modification paths: See `setPath` function logic.
+- The definition of `JsonSerializedData`: found in [interfaces/json-serialized-data.md](/interfaces/json-serialized-data.md).
+- The specific implementation of entity/behaviour IDs: relies on `idOf` utility function.
 
 ## How it works
-### Calculating Overrides
-1. `computeOverrides` initializes an empty `PrefabOverrideSet`.
-2. It maps `instanceObjects` into `instById` for quick lookup.
-3. It iterates through `prefabObjects`:
-    a. For each prefab object, it finds the corresponding instance object using `toPrefabId`. If not found, the prefab object is marked as `removed`.
-    b. `diffObject` compares the prefab object (`base`) against the instance object (`inst`) to populate `changes`.
-    c. It compares behaviours: if an instance behaviour is not in the prefab's behaviours, it is added to `addedBehaviours`. If a prefab behaviour is missing in the instance, it is marked as `removedBehaviours`.
-    d. The resulting changes are aggregated into the `PrefabOverrideSet`.
-4. It iterates through `instanceObjects` to find any entities that exist in the instance but not in the prefab, adding them to `added`.
+### Computing Overrides
+1. Initialize `result` using `emptyOverrides()`.
+2. Map `instanceObjects` into `instById` for quick lookup.
+3. Iterate through each `base` object in `prefabObjects`.
+4. Determine the `target` ID using `toPrefabId` or falling back to the base ID.
+5. Check if an instance `inst` exists for the base ID; if not, record the target as `removed` and continue.
+6. Perform structural comparison using `diffObject(b, i, [], ENTITY_SKIP, changes)` to populate `changes`.
+7. Compare behaviours: iterate through base behaviours, check for existence in instance behaviours; if missing, record in `removedBehaviours`.
+8. Iterate through instance behaviours; if not present in base behaviours, record in `addedBehaviours`.
+9. Aggregate all findings into the `result` set.
+10. After iterating prefabs, iterate `instanceObjects` again; any instance not found in `prefabIds` is added to `result.added`.
 
 ### Applying Overrides
-1. `applyOverrides` first filters out any prefab objects marked as `removed` based on the `overrides.removed` list.
-2. It processes `removedBehaviours` and `addedBehaviours` by modifying the entity's behaviour list in the filtered objects.
-3. It iterates through `overrides.changes`, using `setPath` to modify specific fields within the entity objects.
-4. It processes `overrides.added`: for each added entity, it checks if its parent exists in the current set of transforms; if not, it sets the parent to the `rootTransform` before adding it to the output list.
-
-### Hashing Prefab Content
-1. `prefabContentHash` serializes the entire `objects` array to JSON.
-2. It calculates an FNV-1a hash over the resulting string.
-3. The hash is returned as an 8-character hexadecimal string.
+1. If `overrides` is null/undefined, return the original `objects`.
+2. Filter `objects` to exclude those listed in `overrides.removed` using the `mapId` function.
+3. Apply behaviour removals: iterate `overrides.removedBehaviours` and filter the corresponding entity's behaviours in the resulting objects.
+4. Apply behaviour additions: iterate `overrides.addedBehaviours` and append the new behaviour to the corresponding entity's behaviours.
+5. Apply data changes: iterate `overrides.changes` and use `setPath` to modify the entity's data.
+6. Process added entities: iterate `overrides.added`, copy each, and adjust parent transforms if necessary before appending to the output list.
 
 ## Changing it
-### Modifying the comparison logic for object equality
-1. Adjust the `equal` function logic if floating-point comparison tolerance needs to change.
-2. If array comparison logic needs to change (currently compares arrays as a whole), modify the array check within `equal`.
-3. If the set of keys to ignore during comparison changes, update `ENTITY_SKIP` or `BEHAVIOUR_SKIP`.
+### Modifying the deep equality check
+1. Modify the `equal(a, b)` function in `src/prefab/prefab-overrides.ts`.
+2. Adjust the tolerance (`1e-6`) if floating-point comparisons need to be stricter or looser.
+3. Ensure that the `isPlainObject` helper correctly identifies the types you intend to compare recursively.
 
-### Changing how added entities are parented
-1. Modify the logic inside `applyOverrides` where added entities are processed.
-2. Change the condition: `if (copy.transform && copy.transform.parent && !transforms.has(copy.transform.parent) && rootTransform)` to alter the fallback parenting behavior.
-3. Ensure the `rootTransform` is correctly identified as the first element's transform in `out`.
+### Changing which properties are ignored during diffing
+1. Modify the `ENTITY_SKIP` or `BEHAVIOUR_SKIP` Sets in `src/prefab/prefab-overrides.ts`.
+2. Add or remove keys from these sets to control which properties are skipped during `diffObject` comparisons.
 
 ## Contracts & pitfalls
-- `toPrefabId` must correctly map instance IDs back to their corresponding prefab IDs for `computeOverrides` to function correctly.
-- `idOf` must reliably extract the unique identifier (`uuid` or `_uuid`) from any `JsonSerializedData` object.
-- `applyOverrides` assumes that if an entity is targeted for change, it exists in the filtered `objects` list (or the change will be silently ignored).
-- The `rootInstanceId` provided to `computeOverrides` is critical for correctly handling transform overrides for the root entity.
+- `idOf(json)` must reliably return a string ID for all entities/behaviours being processed, or the logic will fail when accessing `idOf(o)!`.
+- `computeOverrides` relies on `toPrefabId` correctly mapping instance IDs back to prefab IDs for accurate tracking.
+- `applyOverrides` assumes that the first object in the input `objects` array (`out[0]`) contains the root transform for establishing parent relationships during added entity processing.
+- `setPath` has special logic for modifying behaviours within the `behaviours` array; ensure the `mapId` function correctly resolves the behaviour ID path segment.
 
 ## Configuration
 No configuration.

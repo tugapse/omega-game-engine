@@ -6,9 +6,14 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the Light class, serving as the base representation for light entities in the scene. It encapsulates core properties such as color, shadow casting capabilities, and various shadow bias settings. It is specialized to represent ambient light, as indicated by its hardcoded entity type. The class provides a static factory method for instantiation and inherits from SceneEntity."
+    "semantic_summary": "This component defines the Light class, which serves as the foundational entity for all light types within the engine, specializing in ambient light properties. It manages core light attributes such as color, intensity, and shadow casting parameters like bias and strength. The class provides a static factory method for instantiation and inherits from SceneEntity, establishing its role in the engine's entity hierarchy."
   },
   "graph_edges": [
+    {
+      "source": "/entities/lights/light.ts",
+      "target": "/entities/lights/light.json",
+      "relation": "imports"
+    },
     {
       "source": "/entities/lights/light.ts",
       "target": "/core/color.json",
@@ -26,8 +31,8 @@
     },
     {
       "source": "/entities/lights/light.ts",
-      "target": "/entities/lights/light.json",
-      "relation": "depends_on"
+      "target": "/entities/entity.json",
+      "relation": "imports"
     }
   ],
   "metadata": {

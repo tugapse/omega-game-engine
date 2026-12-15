@@ -2,12 +2,12 @@
   "source_path": "/behaviours/camera-fly-behaviour.ts",
   "symbols": [
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#ICameraMoveKeys",
+      "id": "src/behaviours/camera-fly-behaviour.ts#ICameraMoveKeys",
       "label": "Type",
       "name": "ICameraMoveKeys",
       "parent": "",
       "signature": "export interface ICameraMoveKeys { forward: string; back: string; left: string; right: string; up: string; down: string; boost: string; }",
-      "description": "Defines the key mappings used for controlling camera movement directions.",
+      "description": "Defines the string mappings for various camera movement controls, such as forward, backward, and boosting.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#ICameraMouseButtons",
+      "id": "src/behaviours/camera-fly-behaviour.ts#ICameraMouseButtons",
       "label": "Type",
       "name": "ICameraMouseButtons",
       "parent": "",
       "signature": "export interface ICameraMouseButtons { pan: number; look: number; }",
-      "description": "Defines the mouse button identifiers used for camera panning and looking.",
+      "description": "Defines the numerical mappings for mouse buttons used for camera control, specifically panning and looking.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour",
       "label": "Class",
       "name": "CameraFlyBehaviour",
-      "parent": "",
-      "signature": "export class CameraFlyBehaviour extends EntityBehaviour {",
-      "description": "Implements a free-look camera controller, allowing movement via keyboard input and rotation via mouse input. It supports both perspective and orthographic camera modes by manipulating the parent entity's transform.",
+      "parent": "EntityBehaviour",
+      "signature": "export class CameraFlyBehaviour extends EntityBehaviour { ... }",
+      "description": "Service that implements a free-look camera controller, allowing movement via keyboard input and rotation via mouse input. It manages acceleration, dampening, and handles specialized orthographic camera scaling.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.instanciate",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.instanciate",
       "label": "Method",
       "name": "CameraFlyBehaviour.instanciate",
       "parent": "CameraFlyBehaviour",
       "signature": "static override instanciate(): CameraFlyBehaviour",
-      "description": "Creates and returns a new instance of the CameraFlyBehaviour class.",
+      "description": "Constructs and returns a new instance of the CameraFlyBehaviour class.",
       "params": {},
       "returns": "A new instance of CameraFlyBehaviour",
       "raises": [],
@@ -58,7 +58,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.moveSpeed",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.moveSpeed",
       "label": "Property",
       "name": "CameraFlyBehaviour.moveSpeed",
       "parent": "CameraFlyBehaviour",
@@ -72,7 +72,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.rotationSpeed",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.rotationSpeed",
       "label": "Property",
       "name": "CameraFlyBehaviour.rotationSpeed",
       "parent": "CameraFlyBehaviour",
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.rotationDampening",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.rotationDampening",
       "label": "Property",
       "name": "CameraFlyBehaviour.rotationDampening",
       "parent": "CameraFlyBehaviour",
       "signature": "public rotationDampening = 0.20;",
-      "description": "Stores the dampening factor applied to rotation, controlling how quickly rotation settles.",
+      "description": "Stores the dampening factor applied to rotation, controlling how quickly the rotation settles towards the target.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,12 +100,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.moveDampening",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.moveDampening",
       "label": "Property",
       "name": "CameraFlyBehaviour.moveDampening",
       "parent": "CameraFlyBehaviour",
       "signature": "public moveDampening = 0.15;",
-      "description": "Stores the dampening factor applied to movement, controlling how quickly movement decelerates.",
+      "description": "Stores the dampening factor applied to movement, controlling how quickly movement velocity decays.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -114,12 +114,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.scrollSpeed",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.scrollSpeed",
       "label": "Property",
       "name": "CameraFlyBehaviour.scrollSpeed",
       "parent": "CameraFlyBehaviour",
       "signature": "public scrollSpeed = 1;",
-      "description": "Stores the multiplier applied to the mouse scroll wheel input when adjusting forward velocity.",
+      "description": "Stores the sensitivity multiplier for mouse wheel input used to adjust forward velocity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -128,12 +128,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.boostMultiplier",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.boostMultiplier",
       "label": "Property",
       "name": "CameraFlyBehaviour.boostMultiplier",
       "parent": "CameraFlyBehaviour",
       "signature": "public boostMultiplier = 4.0;",
-      "description": "Stores the multiplier applied to the base moveSpeed when the boost key is active.",
+      "description": "Stores the multiplier applied to moveSpeed when the boost key is held down.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -142,12 +142,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.moveKeys",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.moveKeys",
       "label": "Property",
       "name": "CameraFlyBehaviour.moveKeys",
       "parent": "CameraFlyBehaviour",
       "signature": "public moveKeys: ICameraMoveKeys = { forward: \"w\", back: \"s\", left: \"a\", right: \"d\", up: \"q\", down: \"e\", boost: \"shift\" };",
-      "description": "Holds the configuration mapping of keyboard keys to specific camera movement actions.",
+      "description": "Holds the key mappings defining which keys correspond to forward, back, strafe, up, down, and boost actions.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -156,12 +156,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.lookMouseButtons",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.lookMouseButtons",
       "label": "Property",
       "name": "CameraFlyBehaviour.lookMouseButtons",
       "parent": "CameraFlyBehaviour",
       "signature": "public lookMouseButtons: ICameraMouseButtons = { pan: 1, look: 2 };",
-      "description": "Holds the configuration mapping of mouse buttons to camera control functions like panning and looking.",
+      "description": "Holds the mouse button mappings used to trigger panning and looking actions.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -170,12 +170,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._acceleration",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._acceleration",
       "label": "Property",
       "name": "CameraFlyBehaviour._acceleration",
       "parent": "CameraFlyBehaviour",
       "signature": "protected _acceleration = 4.0;",
-      "description": "Stores the rate at which the camera accelerates towards its maximum speed.",
+      "description": "Stores the rate at which the camera accelerates towards its target speed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -184,12 +184,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._forwardVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._forwardVelocity",
       "label": "Property",
       "name": "CameraFlyBehaviour._forwardVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected _forwardVelocity = 0;",
-      "description": "Tracks the current velocity along the forward/backward axis of the camera.",
+      "description": "Tracks the current velocity component for forward and backward movement.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -198,12 +198,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._strafeVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._strafeVelocity",
       "label": "Property",
       "name": "CameraFlyBehaviour._strafeVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected _strafeVelocity = 0;",
-      "description": "Tracks the current velocity along the strafe (left/right) axis of the camera.",
+      "description": "Tracks the current velocity component for strafing (left and right) movement.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -212,12 +212,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._upVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._upVelocity",
       "label": "Property",
       "name": "CameraFlyBehaviour._upVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected _upVelocity = 0;",
-      "description": "Tracks the current velocity along the up/down axis of the camera.",
+      "description": "Tracks the current velocity component for vertical (up and down) movement.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -226,12 +226,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._currentYaw",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._currentYaw",
       "label": "Property",
       "name": "CameraFlyBehaviour._currentYaw",
       "parent": "CameraFlyBehaviour",
       "signature": "protected _currentYaw = 0;",
-      "description": "Stores the accumulated horizontal rotation (yaw) of the camera in degrees.",
+      "description": "Stores the accumulated horizontal rotation angle (yaw) in degrees.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -240,12 +240,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._currentPitch",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour._currentPitch",
       "label": "Property",
       "name": "CameraFlyBehaviour._currentPitch",
       "parent": "CameraFlyBehaviour",
       "signature": "protected _currentPitch = 0;",
-      "description": "Stores the accumulated vertical rotation (pitch) of the camera in degrees.",
+      "description": "Stores the accumulated vertical rotation angle (pitch) in degrees.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -254,45 +254,42 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.constructor",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.constructor",
       "label": "Constructor",
       "name": "CameraFlyBehaviour.constructor",
       "parent": "CameraFlyBehaviour",
       "signature": "constructor()",
-      "description": "Initializes a new CameraFlyBehaviour instance by calling the parent constructor and setting the internal class name.",
+      "description": "Initializes a new instance of CameraFlyBehaviour by calling the parent constructor and setting the internal class name.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "sets this._className",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.initialize",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.initialize",
       "label": "Method",
       "name": "CameraFlyBehaviour.initialize",
       "parent": "CameraFlyBehaviour",
       "signature": "override initialize(): boolean",
-      "description": "Calculates the initial pitch and yaw angles based on the parent entity's forward vector. It uses Math.asin and Math.atan2 on the forward vector components to derive the starting orientation before calling the superclass initialize method.",
+      "description": "Initializes the behaviour by calculating the starting yaw and pitch angles based on the entity's current forward vector. It returns true if the parent initialization succeeds.",
       "params": {},
-      "returns": "true if initialization is successful",
+      "returns": "True if initialization was successful, false otherwise",
       "raises": [],
-      "side_effects": "",
-      "calls": [
-        "Math.asin",
-        "Math.atan2"
-      ],
+      "side_effects": "reads the entity's transform forward vector",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.update",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.update",
       "label": "Method",
       "name": "CameraFlyBehaviour.update",
       "parent": "CameraFlyBehaviour",
       "signature": "override update(ellapsed: number): void",
-      "description": "Updates the camera's state by delegating the frame update logic to updateInput, passing the elapsed time.",
+      "description": "Updates the camera's state for the current frame by first calling updateInput with the elapsed time.",
       "params": {
-        "ellapsed": "The time elapsed since the last update in seconds."
+        "ellapsed": "The time elapsed since the last update in seconds"
       },
       "returns": "",
       "raises": [],
@@ -303,14 +300,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateMoveVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateMoveVelocity",
       "label": "Method",
       "name": "CameraFlyBehaviour.updateMoveVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected updateMoveVelocity(ellapsed: number)",
-      "description": "Calculates the acceleration for all movement velocities (forward, strafe, up) based on current keyboard inputs. It determines the maximum speed, applies acceleration, and applies dampening if no movement keys are pressed.",
+      "description": "Calculates the desired forward, strafe, and up velocities based on current keyboard input. It determines the maximum speed, applying the boost multiplier if the boost key is held.",
       "params": {
-        "ellapsed": "The time elapsed since the last frame."
+        "ellapsed": "The time elapsed since the last frame"
       },
       "returns": "",
       "raises": [],
@@ -323,106 +320,110 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateForwardVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateForwardVelocity",
       "label": "Method",
       "name": "CameraFlyBehaviour.updateForwardVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected updateForwardVelocity(accelerationDelta: number, maxSpeed: number, stopThreshold: number)",
-      "description": "Adjusts the forward/backward velocity based on whether the forward or back keys are pressed. If no movement keys are active, it applies dampening; if the velocity falls below a threshold, it is set to zero.",
+      "description": "Adjusts the forward/backward velocity based on keyboard input. If a forward or back key is pressed, velocity increases towards maxSpeed; otherwise, it dampens the current velocity, setting it to zero if it falls below the stop threshold.",
       "params": {
-        "accelerationDelta": "The acceleration value to apply for the current frame.",
-        "maxSpeed": "The maximum allowable speed for the camera."
+        "accelerationDelta": "The acceleration to apply for this frame",
+        "maxSpeed": "The maximum speed allowed",
+        "stopThreshold": "The velocity below which movement stops completely"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates _forwardVelocity",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateStrafeVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateStrafeVelocity",
       "label": "Method",
       "name": "CameraFlyBehaviour.updateStrafeVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected updateStrafeVelocity(accelerationDelta: number, maxSpeed: number, stopThreshold: number)",
-      "description": "Adjusts the strafe (left/right) velocity based on keyboard input. Similar to forward velocity, it applies acceleration when keys are pressed and dampening when they are released.",
+      "description": "Adjusts the strafe (left/right) velocity based on keyboard input. If left or right keys are pressed, velocity increases towards maxSpeed; otherwise, it dampens the current velocity, setting it to zero if it falls below the stop threshold.",
       "params": {
-        "accelerationDelta": "The acceleration value to apply for the current frame.",
-        "maxSpeed": "The maximum allowable speed for the camera."
+        "accelerationDelta": "The acceleration to apply for this frame",
+        "maxSpeed": "The maximum speed allowed",
+        "stopThreshold": "The velocity below which movement stops completely"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates _strafeVelocity",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateUpVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateUpVelocity",
       "label": "Method",
       "name": "CameraFlyBehaviour.updateUpVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected updateUpVelocity(accelerationDelta: number, maxSpeed: number, stopThreshold: number)",
-      "description": "Adjusts the up/down velocity based on keyboard input. It applies acceleration when the up or down keys are pressed and applies dampening when movement ceases.",
+      "description": "Adjusts the up/down velocity based on keyboard input. If up or down keys are pressed, velocity changes towards maxSpeed; otherwise, it dampens the current velocity, setting it to zero if it falls below the stop threshold.",
       "params": {
-        "accelerationDelta": "The acceleration value to apply for the current frame.",
-        "maxSpeed": "The maximum allowable speed for the camera."
+        "accelerationDelta": "The acceleration to apply for this frame",
+        "maxSpeed": "The maximum speed allowed",
+        "stopThreshold": "The velocity below which movement stops completely"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates _upVelocity",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updatePanVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updatePanVelocity",
       "label": "Method",
       "name": "CameraFlyBehaviour.updatePanVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected updatePanVelocity(ellapsed:number)",
-      "description": "Updates the up and strafe velocities based on mouse panning input. If the designated pan mouse button is held, it modifies _upVelocity and _strafeVelocity using mouse movement delta scaled by time elapsed.",
+      "description": "Updates the camera's pan velocity if the designated pan mouse button is held down. It modifies _upVelocity and _strafeVelocity based on mouse movement delta scaled by time and speed.",
       "params": {
-        "ellapsed": "The time elapsed since the last frame."
+        "ellapsed": "The time elapsed since the last frame"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates _upVelocity and _strafeVelocity",
       "calls": [
-        "Mouse.mouseButtonDown"
+        "Mouse.mouseButtonDown",
+        "Mouse.mouseMovement"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateScrollVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateScrollVelocity",
       "label": "Method",
       "name": "CameraFlyBehaviour.updateScrollVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected updateScrollVelocity(ellapsed:number)",
-      "description": "Modifies the forward velocity based on the mouse wheel's Y movement. The change is scaled by acceleration, dampening, scroll speed, and elapsed time.",
+      "description": "Adjusts the forward velocity based on the mouse wheel's vertical movement. The adjustment is scaled by acceleration, dampening, scroll speed, and elapsed time.",
       "params": {
-        "ellapsed": "The time elapsed since the last frame."
+        "ellapsed": "The time elapsed since the last frame"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates _forwardVelocity",
       "calls": [
         "Mouse.wheelY"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.applyMovementVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.applyMovementVelocity",
       "label": "Method",
       "name": "CameraFlyBehaviour.applyMovementVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected applyMovementVelocity(transform: Transform, ellapsed: number)",
-      "description": "Calculates the final movement vector based on current velocities and applies it to the entity's transform. If the parent camera is orthographic, movement scales the camera's orthoSize; otherwise, it uses the standard forward, right, and up vectors.",
+      "description": "Translates the entity's transform based on calculated velocities. If the parent camera is orthographic, forward velocity scales the camera's orthoSize, and strafe/up velocities are scaled by an orthoPanModifier derived from orthoSize.",
       "params": {
-        "transform": "The Transform object whose position is to be modified.",
-        "ellapsed": "The time elapsed since the last frame."
+        "transform": "The transform object to modify",
+        "ellapsed": "The time elapsed since the last frame"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the provided transform object's position",
+      "side_effects": "mutates the provided transform",
       "calls": [
         "vec3.create",
         "vec3.scaleAndAdd",
@@ -431,37 +432,38 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.applyRotationVelocity",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.applyRotationVelocity",
       "label": "Method",
       "name": "CameraFlyBehaviour.applyRotationVelocity",
       "parent": "CameraFlyBehaviour",
       "signature": "protected applyRotationVelocity(transform: Transform, ellapsed: number)",
-      "description": "Calculates and applies rotation changes to the entity's transform based on mouse movement. If the look button is held, it adjusts yaw and pitch, clamps pitch between -90 and 90 degrees, converts angles to quaternions, and smoothly interpolates the result onto the transform's world rotation.",
+      "description": "Updates the camera's yaw and pitch angles based on mouse look input. It clamps the pitch between -90 and 90 degrees, calculates the combined rotation quaternion, and then smoothly interpolates the entity's world rotation using slerp against the target rotation.",
       "params": {
-        "transform": "The Transform object whose rotation is to be modified.",
-        "ellapsed": "The time elapsed since the last frame."
+        "transform": "The transform object to modify",
+        "ellapsed": "The time elapsed since the last frame"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the provided transform object's rotation",
+      "side_effects": "mutates the provided transform's worldRotationQuat",
       "calls": [
         "quat.create",
         "quat.fromEuler",
         "quat.multiply",
         "quat.slerp",
+        "transform.localRotationQuat",
         "transform.worldRotationQuat"
       ],
-      "docstring_drift": ""
+      "docstring_drift": "The docstring mentions a FIXME regarding a removed member variable, which is noted in the code but not reflected in the description of the function's primary behavior."
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateInput",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.updateInput",
       "label": "Method",
       "name": "CameraFlyBehaviour.updateInput",
       "parent": "CameraFlyBehaviour",
       "signature": "protected updateInput(ellapsed: number)",
-      "description": "Serves as the main input processing loop for the camera behavior. It checks if the behavior is initialized and has a parent transform, then sequentially calls methods to update movement velocities, scroll velocity, pan velocity, and finally applies both movement and rotation to the parent transform.",
+      "description": "Executes the main input processing loop. It checks if the behaviour is initialized and has a parent transform, then sequentially calls velocity updates, applies movement, and applies rotation.",
       "params": {
-        "ellapsed": "The time elapsed since the last frame."
+        "ellapsed": "The time elapsed since the last frame"
       },
       "returns": "",
       "raises": [],
@@ -476,14 +478,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.clone",
+      "id": "src/behaviours/camera-fly-behaviour.ts#CameraFlyBehaviour.clone",
       "label": "Method",
       "name": "CameraFlyBehaviour.clone",
       "parent": "CameraFlyBehaviour",
       "signature": "override clone(): EntityBehaviour | null",
-      "description": "Creates a deep copy of the current CameraFlyBehaviour instance. It instantiates a new object and populates its state by calling toJsonObject() on the current instance.",
+      "description": "Creates a deep clone of the current behaviour instance. It instantiates a new CameraFlyBehaviour and populates its state by calling toJsonObject() on the current instance.",
       "params": {},
-      "returns": "A clone of the instance, or null",
+      "returns": "A clone of the behaviour, or null if cloning fails",
       "raises": [],
       "side_effects": "",
       "calls": [

@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages rendering quality presets and applies host-level overrides to scene settings. It defines presets (Low to Ultra) for pipeline and terrain characteristics, allowing host configurations to multiply or replace scene values. The core logic prioritizes host overrides over scene defaults when calculating metrics like terrain detail distance."
+    "semantic_summary": "This component centralizes the management of rendering quality presets, defining structures for pipeline and terrain settings. It implements logic to calculate effective settings by applying host-level overrides (e.g., from an editor preview) on top of predefined scene quality presets. Key functions allow for scaling numerical values and picking choice values based on these overrides, ensuring dynamic quality adjustments across rendering features."
   },
   "graph_edges": [
     {

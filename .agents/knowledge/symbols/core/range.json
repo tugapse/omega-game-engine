@@ -7,12 +7,15 @@
       "name": "NumberRange",
       "parent": "",
       "signature": "export class NumberRange extends JsonSerializable {",
-      "description": "Service that encapsulates a numeric value, enforcing constraints defined by minimum, maximum, and step boundaries, and supports serialization/deserialization. It ensures the internal value remains within the defined min and max bounds.",
+      "description": "Service that encapsulates a numeric value, enforcing constraints via defined minimum, maximum, and step boundaries. It provides mechanisms for clamping the value and ensuring bounds integrity.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "JsonSerializable.toJsonObject",
+        "JsonSerializable.fromJson"
+      ],
       "docstring_drift": ""
     },
     {
@@ -20,19 +23,19 @@
       "label": "Constructor",
       "name": "NumberRange.constructor",
       "parent": "NumberRange",
-      "signature": "constructor(protected _value: number, protected _min = 0, protected _max = 0, protected _step = 0)",
-      "description": "Creates a new instance of NumberRange, initializing the value and setting the initial constraints for the range. It calls the parent constructor to initialize the base JsonSerializable state.",
+      "signature": "constructor(protected _value: number, protected _min = 0, protected _max = 0, protected _step = 0):",
+      "description": "Creates an instance of NumberRange, initializing it with a starting value and optional minimum, maximum, and step bounds.",
       "params": {
-        "_value": "The initial numeric value",
-        "_min": "The minimum bound, defaults to 0",
-        "_max": "The maximum bound, defaults to 0",
-        "_step": "The increment step, defaults to 0"
+        "_value": "The initial value.",
+        "_min": "The minimum bound (default 0).",
+        "_max": "The maximum bound (default 0).",
+        "_step": "The increment step (default 0)."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "JsonSerializable.constructor"
+        "JsonSerializable.super"
       ],
       "docstring_drift": ""
     },
@@ -42,13 +45,13 @@
       "name": "NumberRange.toJsonObject",
       "parent": "NumberRange",
       "signature": "override toJsonObject(): any",
-      "description": "Serializes the current state of the NumberRange instance into a JSON object. It combines the base serialization with the instance's specific min, max, step, and value.",
+      "description": "Serializes the range's current state into a JSON object. It includes the base JsonSerializable properties along with the range's specific min, max, step, and value.",
       "params": {},
-      "returns": "The JSON object representation of the range state",
+      "returns": "The JSON object representation of the range state.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "JsonSerializable.toJsonObject"
+        "JsonSerializable.super.toJsonObject"
       ],
       "docstring_drift": ""
     },
@@ -58,9 +61,9 @@
       "name": "NumberRange.fromJson",
       "parent": "NumberRange",
       "signature": "override fromJson(jsonObject: any): void",
-      "description": "Deserializes the state of the NumberRange instance from a provided JSON object. It updates the instance's min, max, step, and value properties from the input object.",
+      "description": "Deserializes the range's state by populating the instance fields (min, max, step, value) from a provided JSON object.",
       "params": {
-        "jsonObject": "The JSON object containing the range state"
+        "jsonObject": "The JSON object containing the range state."
       },
       "returns": "",
       "raises": [],
@@ -74,23 +77,23 @@
       "name": "NumberRange.value",
       "parent": "NumberRange",
       "signature": "get value(): number",
-      "description": "Retrieves the current numeric value held by the range. The value is always clamped between the current min and max bounds.",
+      "description": "Retrieves the current numeric value held by the range.",
       "params": {},
-      "returns": "The current numeric value",
+      "returns": "The current value.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/range.ts#NumberRange.value",
+      "id": "/src/core/range.ts#NumberRange.value=set",
       "label": "Method",
-      "name": "NumberRange.value",
+      "name": "NumberRange.value=set",
       "parent": "NumberRange",
       "signature": "set value(value: number)",
-      "description": "Sets the current numeric value, ensuring it is clamped within the established minimum and maximum bounds using Math.max and Math.min.",
+      "description": "Sets the current value, ensuring it is clamped between the current minimum and maximum bounds using Math.max and Math.min.",
       "params": {
-        "value": "The new numeric value to set"
+        "value": "The new value to set."
       },
       "returns": "",
       "raises": [],
@@ -104,29 +107,29 @@
       "name": "NumberRange.min",
       "parent": "NumberRange",
       "signature": "get min(): number",
-      "description": "Retrieves the current minimum bound of the range.",
+      "description": "Retrieves the minimum allowed bound for the range.",
       "params": {},
-      "returns": "The current minimum bound",
+      "returns": "The minimum bound.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/range.ts#NumberRange.min",
+      "id": "/src/core/range.ts#NumberRange.min=set",
       "label": "Method",
-      "name": "NumberRange.min",
+      "name": "NumberRange.min=set",
       "parent": "NumberRange",
       "signature": "set min(min: number)",
-      "description": "Sets the minimum bound of the range. If the new minimum exceeds the current maximum, the maximum bound is forcibly set to match the new minimum, and the current value is re-clamped.",
+      "description": "Sets the minimum bound. If the new minimum exceeds the current maximum, the maximum bound is automatically set to match the new minimum, and the current value is re-clamped to maintain validity.",
       "params": {
-        "min": "The new minimum bound"
+        "min": "The new minimum bound."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "NumberRange.value"
+        "NumberRange.value=set"
       ],
       "docstring_drift": ""
     },
@@ -136,29 +139,29 @@
       "name": "NumberRange.max",
       "parent": "NumberRange",
       "signature": "get max(): number",
-      "description": "Retrieves the current maximum bound of the range.",
+      "description": "Retrieves the maximum allowed bound for the range.",
       "params": {},
-      "returns": "The current maximum bound",
+      "returns": "The maximum bound.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/range.ts#NumberRange.max",
+      "id": "/src/core/range.ts#NumberRange.max=set",
       "label": "Method",
-      "name": "NumberRange.max",
+      "name": "NumberRange.max=set",
       "parent": "NumberRange",
       "signature": "set max(max: number)",
-      "description": "Sets the maximum bound of the range. If the new maximum is less than the current minimum, the minimum bound is forcibly set to match the new maximum, and the current value is re-clamped.",
+      "description": "Sets the maximum bound. If the new maximum is less than the current minimum, the minimum bound is automatically set to match the new maximum, and the current value is re-clamped to maintain validity.",
       "params": {
-        "max": "The new maximum bound"
+        "max": "The new maximum bound."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "NumberRange.value"
+        "NumberRange.value=set"
       ],
       "docstring_drift": ""
     },
@@ -168,23 +171,23 @@
       "name": "NumberRange.step",
       "parent": "NumberRange",
       "signature": "get step(): number",
-      "description": "Retrieves the configured increment step for the range.",
+      "description": "Retrieves the defined increment step for the range.",
       "params": {},
-      "returns": "The configured step value",
+      "returns": "The step value.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/range.ts#NumberRange.step",
+      "id": "/src/core/range.ts#NumberRange.step=set",
       "label": "Method",
-      "name": "NumberRange.step",
+      "name": "NumberRange.step=set",
       "parent": "NumberRange",
       "signature": "set step(step: number)",
-      "description": "Sets the increment step for the range to the provided value.",
+      "description": "Sets the increment step for the range.",
       "params": {
-        "step": "The new step value"
+        "step": "The new step value."
       },
       "returns": "",
       "raises": [],

@@ -1,68 +1,73 @@
-# RenderPipeline (`core/render/render-pipeline.ts`)
+# RenderPipeline (`src/core/render/render-pipeline.ts`)
 
-This file manages the entire forward rendering process, orchestrating shadow map generation, scene rendering into off-screen targets, applying post-processing effects, and finally tone-mapping the result to the canvas.
+This file manages the entire forward rendering pipeline, handling shadow map generation, scene rendering into off-screen targets, applying post-processing effects, and finally copying the result to the canvas.
 
 ## Look here to
-- How to change the rendering quality presets (e.g., setting `RenderQuality.Low` vs `RenderQuality.High`).
-- Where to modify the parameters like `shadowDistance`, `toneMapping`, or `exposure` for a specific render view.
-- How to inject custom rendering passes (`IRenderPass`) into the rendering sequence after the main scene geometry is drawn.
-- How to trigger dynamic resolution adjustments based on frame timing.
-- Where to find the logic for suggesting a quality preset based on the detected WebGL context (`suggestedQuality`).
+- How to change the rendering quality presets (e.g., low vs. high detail).
+- Where to hook custom rendering passes after the main geometry is drawn.
+- How to adjust the dynamic resolution scaling based on frame time.
+- How to modify the tone mapping or exposure settings for the final output.
+- How to initialize the pipeline with a specific `Scene` object.
 
 ## Not here
-- The definition of individual rendering passes: these are implemented in classes implementing `IRenderPass` (e.g., `GeometryPass`, `ShadowAtlasPass`).
-- The definition of scene entities or cameras: these are imported from `../../entities`.
-- The specific shader code: this is located in `../../shaders/shader-sources.ts`.
+- The definition of individual rendering passes: see [core/render/render-pass.interface.md](/core/render/render-pass.interface.md) for `IRenderPass`.
+- The specific implementation of shadow map generation: see [core/render/shadows.md](/core/render/shadows.md) for `planShadows`.
+- The definition of scene objects and their transformations: see [../../entities.md](/../../entities.md) for `Scene` and `Camera`.
+- The logic for determining the suggested quality based on browser/device: see [core/render/render-pipeline.ts](/core/render/render-pipeline.ts) for `suggestedQuality`.
 
 ## How it works
 ### Initializing the Pipeline
-1. `RenderPipeline.instanciate()` creates a new pipeline instance.
-2. `setGlRenderingContext(gl)` initializes GL resources (`_gl`, `ubo`, `lightsUbo`, `_shadowmapPass`, `_geometryPass`, `_copy`) and calls `applySettings()`.
-3. `initialize(scene)` sets the scene object for the pipeline.
-4. `addPass(pass)` registers custom rendering passes into the `_passes` array.
+1. Call `RenderPipeline.instanciate()` to get a new instance.
+2. Call `setGlRenderingContext(gl)` to initialize GPU resources (`CameraUBO`, `LightsUBO`, `ShadowAtlasPass`, `GeometryPass`, `FullscreenProgram`).
+3. Call `initialize(scene)` to set the scene context.
+4. Optionally, call `addPass(pass)` to register custom rendering passes.
 
-### Drawing a Frame (`draw`)
-1. The pipeline checks for the scene, GL context, and main camera.
-2. `EngineQuality.current` is set to `this.settings`, and `applySettings()` is called.
-3. `adjustResolution(now)` calculates the `_dynamicFactor` if dynamic resolution is enabled.
-4. The pipeline iterates over `textureCameras(main)`:
-    a. For each camera, it retrieves or creates a `ViewTargets` set via `ensureView()`.
-    b. It calculates shadows using `planShadows()`, then calls `_shadowmapPass.render()`.
-    c. It updates UBOs (`this.ubo.update`, `this.lightsUbo!.update`).
-    d. The scene is rendered into the view's scene target using `_geometryPass.execute()`.
-    e. Custom passes (`this._passes`) are executed sequentially.
-    f. Post effects are applied via a ping-pong loop using `this.postTarget()` and `effect.render()`.
-    g. The final result is copied to the output target (or canvas) via `copyTo()`.
-5. Finally, the main camera view is rendered to the canvas using `renderView(main, CANVAS_VIEW, ...)`.
+### Drawing a Frame
+1. Call `draw()`:
+    a. Calculate current time and apply settings via `applySettings()` and `adjustResolution()`.
+    b. Iterate over `textureCameras(main)`: For each camera, render the view into its dedicated texture target using `renderView()`.
+    c. Render the main camera view into the canvas target using `renderView()`.
 
-### Adjusting Resolution (`adjustResolution`)
-1. The time difference (`dt`) since `_lastFrame` is calculated.
-2. If dynamic resolution is active and `dt` is within a valid range (not too short, not too long), `dt` is recorded in `_frameTimes`.
-3. If enough time has passed since `_lastAdjust` (1000ms) and enough samples are collected, the average frame time is computed.
-4. If the average time exceeds the budget by 10% (`budget * 1.1`), `_dynamicFactor` decreases by 0.1 (down to 0.5).
-5. If the average time is below the budget by 20% (`budget * 0.8`), `_dynamicFactor` increases by 0.05 (up to 1.0).
+### Rendering a Single View (`renderView`)
+1. Ensure the view targets exist or create them using `ensureView(key, width, height)`.
+2. Update entity matrices for all objects in the scene.
+3. Build frame data using `buildFrameData()`.
+4. Generate shadow data using `planShadows()` and render the shadow atlas using `_shadowmapPass.render()`.
+5. Update UBOs (`ubo.update()`, `lightsUbo!.update()`).
+6. Render geometry using `_geometryPass.execute(this.scene, ctx)` into the scene target.
+7. Execute registered passes: Loop through `this._passes` and call `pass.execute(this.scene, ctx)`.
+8. Apply post effects: If effects exist, loop through enabled effects, ping-ponging between targets using `postTarget()` and calling `effect.render()`.
+9. Copy final result: Call `copyTo(output, source, target)` to write the final color/depth to the specified output (canvas or texture).
+
+### Dynamic Resolution Adjustment (`adjustResolution`)
+1. Record the current frame time (`dt`).
+2. If dynamic resolution is active and `dt` is within a valid window (not a hidden tab), push `dt` to `_frameTimes`.
+3. If enough frames have been recorded and a second has passed since the last adjustment, calculate the average frame time.
+4. Compare average time against the budget derived from `settings.targetFrameRate`.
+5. Adjust `_dynamicFactor` (down by 0.1 or up by 0.05) based on whether the average time exceeds 110% or falls below 80% of the budget.
 
 ## Changing it
-### Adjusting Shadow Rendering Parameters
-1. Modify the `shadowDistance` or `shadowMapSize` within `RenderPipelineSettings`.
-2. If you want to change how these settings are applied during rendering, modify `applySettings()` or the logic within `renderView` where `planShadows` is called.
-3. If you want to change the default values, modify the `NumberRange` initialization in `RenderPipelineSettings`.
+### Changing Rendering Quality Presets
+1. Modify the `qualityPreset(quality)` function (external dependency, but affects this logic) to define new presets.
+2. In `RenderPipelineSettings.applyQuality(quality)`, ensure the returned `TerrainQuality` structure matches what `Scene.applyQuality` expects.
+3. If you change how `EngineQuality.pick` resolves settings, update the logic in `applyPipelineQuality` within `RenderPipelineSettings`.
 
-### Implementing a New Post-Processing Effect
-1. Create a new class implementing `PostEffect` (or `RetroEffect` if it fits the pattern).
-2. Instantiate the new effect and add it to `this.effects` in `RenderPipeline`.
-3. Ensure the effect handles its own state management and disposal correctly.
+### Adding a Custom Rendering Pass
+1. Implement a class conforming to `IRenderPass` (from [core/render/render-pass.interface.md](/core/render/render-pass.interface.md)).
+2. Ensure your pass initializes correctly when `this._gl` is set (check `pass.initialize(this._gl)`).
+3. In the main pipeline flow, call `pipeline.addPass(myPass)` after `setGlRenderingContext()` is called.
+4. If the pass requires specific pipeline settings (like shadow map size), ensure it reads from `pipeline.settings` or receives them via the `RenderContext`.
 
-### Changing Frame Rendering Order
-1. To insert a new rendering step after geometry but before post-effects, call `addPass(newPass)` during pipeline initialization.
-2. To change the order of existing passes, modify the order of elements in `this._passes` before calling `draw()`.
+### Modifying Tone Mapping or Exposure
+1. Change the desired behavior in `RenderPipelineSettings` by altering the `ToneMapping` enum or the default values of `exposure`, `saturation`, or `contrast` NumberRanges.
+2. If you change the required uniform names or types, update the `copyTo()` method to reflect the new calls to `copy.uniform(...)`.
 
 ## Contracts & pitfalls
-- `RenderPipelineSettings` must be correctly serialized/deserialized via `toJsonObject`/`fromJson` if persistence is required.
-- `_gl` must be set via `setGlRenderingContext` before `draw()` is called, otherwise rendering will fail.
-- `_shadowmapPass` and `_geometryPass` must be initialized with the GL context before use.
-- The `copyTo` method assumes that if `output` is null, the host framebuffer is ready to receive the final output.
-- `currentRenderScale` combines `settings.renderScale.value` and `_dynamicFactor`, so changes to either affect the final drawn size.
+- `RenderPipelineSettings` must be correctly serialized/deserialized via `toJsonObject()` and `fromJson()` to persist quality settings.
+- The `_views` map relies on `CANVAS_VIEW` being the correct key for the main screen output.
+- `renderView` assumes that if `output` is null, the host framebuffer is ready for drawing, and it handles binding the default framebuffer (`gl.bindFramebuffer(gl.FRAMEBUFFER, null)`).
+- The `copyTo` method relies on the `FullscreenProgram` having uniforms named `u_toneMapping`, `u_exposure`, `u_saturation`, and `u_contrast`.
+- `applySettings()` must be called after `setGlRenderingContext` and after loading settings from JSON to ensure GPU resources reflect the current state.
 
 ## Configuration
 No configuration.

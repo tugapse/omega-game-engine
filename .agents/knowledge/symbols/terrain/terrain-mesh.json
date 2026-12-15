@@ -21,11 +21,11 @@
       "name": "chunkVertexCount",
       "parent": "",
       "signature": "export function chunkVertexCount(n: number): number",
-      "description": "Calculates the total number of vertices required for a terrain chunk mesh, summing the grid vertices and the skirt vertices.",
+      "description": "Calculates the total number of vertices required for a terrain chunk mesh, including the grid and the skirt.",
       "params": {
-        "n": "The resolution of the terrain chunk."
+        "n": "The resolution of the terrain chunk (N)."
       },
-      "returns": "the total vertex count",
+      "returns": "the total number of vertices in the chunk mesh.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -37,13 +37,13 @@
       "name": "skirtSource",
       "parent": "",
       "signature": "export function skirtSource(n: number, side: number, k: number): [number, number]",
-      "description": "Determines the grid coordinates (i, j) corresponding to a specific skirt vertex k on a given side of the chunk.",
+      "description": "Determines the corresponding grid coordinates [i, j] for a specific skirt vertex k on a given side of the terrain chunk.",
       "params": {
-        "n": "The resolution of the terrain chunk.",
-        "side": "The side of the chunk (0 to 3).",
+        "n": "The resolution of the terrain chunk (N).",
+        "side": "The side of the skirt (0=bottom, 1=right, 2=top, 3=left).",
         "k": "The index along the side."
       },
-      "returns": "a tuple [i, j] representing the grid coordinates",
+      "returns": "a tuple [i, j] representing the grid coordinates.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -55,18 +55,16 @@
       "name": "chunkIndices",
       "parent": "",
       "signature": "export function chunkIndices(n: number, lod: number, holes: Uint8Array | null = null): Uint32Array",
-      "description": "Generates the triangle indices array for a terrain chunk at a specified Level of Detail (LOD), accounting for holes. It first determines which cells are 'open' based on the holes mask, then generates indices for the open grid cells and the surrounding skirt walls.",
+      "description": "Generates the triangle indices for a terrain chunk mesh at a specified Level of Detail (LOD), accounting for mesh holes. It first determines which cells are holes based on the input mask, then iterates over the grid to form quad triangles, and finally iterates over the four sides to generate skirt wall triangles.",
       "params": {
         "n": "The resolution of the terrain chunk.",
         "lod": "The level of detail to use.",
-        "holes": "A mask indicating which cells are holes (optional)."
+        "holes": "Optional mask indicating which cells are holes."
       },
-      "returns": "a Uint32Array containing the triangle indices",
+      "returns": "a Uint32Array containing the indices for the mesh triangles.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "skirtSource"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -75,11 +73,11 @@
       "name": "chunkCollisionMesh",
       "parent": "",
       "signature": "export function chunkCollisionMesh(c: TerrainChunkData): { vertices: number[]; indices: number[] }",
-      "description": "Generates the collision mesh for a terrain chunk based on its height data. It populates vertex positions in local space and generates triangle indices for all non-hole cells.",
+      "description": "Generates the collision geometry for a terrain chunk based on its height data. It initializes vertex positions using the chunk's spacing and height values, and then constructs the index array by iterating over all non-hole cells and creating two triangles per cell quad.",
       "params": {
-        "c": "The terrain chunk data containing heights and resolution."
+        "c": "The terrain chunk data containing heights and hole information."
       },
-      "returns": "an object containing the vertices and indices arrays for the collider",
+      "returns": "an object containing the vertices (flat array) and indices (flat array) for the collision mesh.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -91,21 +89,20 @@
       "name": "fillChunkVertices",
       "parent": "",
       "signature": "export function fillChunkVertices(grid: TerrainGrid, c: TerrainChunkData, skirtDepth: number, positions: Float32Array, normals: Float32Array, uvs: Float32Array): void",
-      "description": "Populates rendering buffers (positions, normals, UVs) for a terrain chunk. It first sets the grid vertex data, calculating normals using the grid, and then copies and adjusts the border vertices to form the skirt geometry.",
+      "description": "Populates rendering buffers (positions, normals, UVs) for a terrain chunk. It first iterates over all grid points to set positions and retrieve smooth normals and UVs from the global grid. Subsequently, it iterates over the four sides to set the skirt vertices, lowering their Y position by the specified skirtDepth.",
       "params": {
-        "grid": "The terrain grid structure containing vertex normal calculation methods.",
+        "grid": "The global terrain grid structure used for normal lookups.",
         "c": "The terrain chunk data.",
-        "skirtDepth": "The depth below the border where the skirt hangs.",
-        "positions": "Buffer to store vertex positions.",
-        "normals": "Buffer to store vertex normals.",
-        "uvs": "Buffer to store texture coordinates."
+        "skirtDepth": "The depth the skirt should hang below the border.",
+        "positions": "A Float32Array to store vertex positions (x, y, z).",
+        "normals": "A Float32Array to store vertex normals (nx, ny, nz).",
+        "uvs": "A Float32Array to store texture coordinates (u, v)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the provided positions, normals, and uvs arrays",
+      "side_effects": "",
       "calls": [
-        "skirtSource",
-        "grid.vertexNormal"
+        "TerrainGrid.vertexNormal"
       ],
       "docstring_drift": ""
     },
@@ -115,16 +112,12 @@
       "name": "chooseLod",
       "parent": "",
       "signature": "export function chooseLod(distance: number, distances: number[]): number",
-      "description": "Selects the appropriate Level of Detail (LOD) for a chunk based on its distance from the camera. It iterates through the provided distance thresholds and returns the first LOD whose threshold the distance is less than; otherwise, it returns the maximum allowed LOD.",
+      "description": "Selects the appropriate Level of Detail (LOD) for a terrain chunk based on its distance from the camera. It iterates through the provided distance thresholds and returns the index of the first threshold the distance is less than; otherwise, it returns the minimum of the array length and TERRAIN_LODS - 1.",
       "params": {
-        "distance": "The distance from the camera to the nearest point of the chunk's bounding box.",
-        "distances": "An array of distance thresholds corresponding to LOD levels."
+        "distance": "The distance from the camera to the chunk.",
+        "distances": "An array defining the distance thresholds for each LOD level."
       },
-      "returns": "the selected LOD level (number)",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "returns": "the appropriate LOD level (0 to TERRAIN_LODS - 1)."
     }
   ]
 }

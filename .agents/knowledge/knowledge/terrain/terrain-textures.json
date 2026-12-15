@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for generating concrete `GroundTexture` assets based on predefined procedural recipes for various terrain types like grass, dirt, and rock. It utilizes noise functions to calculate height maps and color values for each texel. The core logic involves iterating over a specified size, applying recipes to determine albedo (color/height) and normal maps (roughness), and handles texture coordinate wrapping for normal calculation."
+    "semantic_summary": "This module is responsible for procedurally generating ground texture assets, specifically albedo and normal maps, for various terrain types like grass, dirt, and rock. It utilizes predefined 'Recipes' to define how height maps and colors are derived from noise functions. The generation process involves iterating over a specified texture size, calculating height values, and then deriving color and normal vectors based on height differences between neighboring pixels."
   },
   "graph_edges": [
     {

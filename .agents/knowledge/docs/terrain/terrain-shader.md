@@ -1,66 +1,67 @@
 # TerrainShader (`src/terrain/terrain-shader.ts`)
 
-This file implements `TerrainShader`, a specialized shader responsible for rendering terrain chunks, supporting features like triplanar mapping, splat texturing, biome mapping, and cave rendering.
+This file defines `TerrainShader`, which manages the WebGL program for rendering terrain chunks, handling variants based on material properties like triplanar shading or cave geometry.
 
 ## Look here to
-- How to change the terrain detail distance used by the shader program.
-- Where to modify the logic for compiling a new shader variant when `triplanar` or `cave` status changes.
-- How to inject cave shape data (`CaveShapeUniforms`) into the shader for rendering.
-- How to update or change the texture bindings for splat maps or biome maps on a chunk.
-- What the `caveLayers` function determines regarding which material layers are used for cave walls and floors.
+- How to change the terrain detail distance used in rendering?
+- How to enable or disable cave rendering for a specific chunk?
+- What defines the shader variant when caves are present (e.g., `CAVE_CUT`)?
+- How to update the splat or biome textures for a chunk?
+- Where is the logic to determine the correct rock/dirt layers for cave walls/floors?
 
 ## Not here
-- The definition of `TerrainMaterial` or `TerrainChunkData` structures.
-- The core rendering pipeline setup, which is managed by `engine.ts`.
-- The specific logic for texture creation and binding, which relies on `WebGL2RenderingContext` methods.
-- The list of all shader uniforms, which is detailed in `enums/shader-uniforms.enum.md`.
+- The definition of texture unit assignments: see `TERRAIN_UNITS`.
+- The core rendering pipeline settings: see `engine.md`.
+- The structure of the terrain chunk data: see `terrain-data.md`.
+- The definition of the `TerrainMaterial` properties: see `terrain-material.md`.
 
 ## How it works
-### Initialization and Program Selection
-1. The `TerrainShader` constructor sets the fragment and vertex URIs to `ShaderSources.frag.terrain` and `ShaderSources.vertex.default`.
-2. `initialize()` checks if the shader is already initialized.
-3. It determines the required shader variant defines based on `INSTANCED`, `TRIPLANAR` (derived from `EngineQuality.pick`), `CAVE`, and `CAVE_CUT`.
-4. It uses a shared `programs` map keyed by `WebGL2RenderingContext` and the define string to retrieve or asynchronously compile the correct `WebGLProgram`.
-5. If a new variant is required, `super.initialize()` is called, and the resulting program is stored in `this._shaderProgram`.
+### Initializing TerrainShader Program
+1. The `TerrainShader` constructor sets the `fragUri` to `ShaderSources.frag.terrain` and `vertexUri` to `ShaderSources.vertex.default`.
+2. `initialize()` is called, which first checks if the shader is already initialized.
+3. It determines the required shader defines (`INSTANCED`, `TRIPLANAR`, `CAVE`, `CAVE_CUT`) based on `this.defines`, `this.triplanar`, and `this.cave`.
+4. It uses a shared program map (`programs`) keyed by `WebGL2RenderingContext` and the define string to find or compile the program variant.
+5. If the variant is new, `super.initialize()` is called to compile, and the resulting program is stored.
 
-### Data Upload (`loadDataIntoShader`)
-1. Before calling `Shader.prototype.loadDataIntoShader.call(this)`, it checks if `this.triplanar` has changed since initialization and calls `recompile()` if necessary.
-2. It uploads material uniforms (layer counts, tiling, height, slope, tint, blending factors, base Y, brush data) to the active program.
-3. If `this.cave` is false, it uploads cave shape uniforms (`u_caveCount`, `u_caveFrame`, `u_caveA[0]`, etc.) if `this.caveShapes` is present.
-4. If `this.cave` is true, it calls `caveLayers(m)` to determine wall/floor indices and uploads `u_caveLayers`, `u_caveDark`, and `u_caveDarkness`.
-5. It sets the camera position using `Camera.mainCamera.transform.worldPosition`.
-6. It binds and uploads material textures (albedo, normal) to specific `TERRAIN_UNITS`.
-7. It calls `updateSplat()` and `updateBiome()` to ensure the correct textures are bound and uploaded.
+### Loading Data for Rendering
+1. `loadDataIntoShader()` is called before rendering.
+2. It checks if `this.triplanar` has changed from `this.compiledTriplanar`; if so, `recompile()` is called.
+3. It uploads material uniforms (layer count, tiling, height, etc.) from `this.material`.
+4. If `this.cave` is false, it uploads cave shape uniforms (`u_caveFrame`, `u_caveA[0]`, etc.) if `this.caveShapes` is present.
+5. If `this.cave` is true, it calls `caveLayers(m)` to get wall/floor indices and uploads cave depth/darkness uniforms.
+6. It sets the camera position using `Camera.mainCamera.transform.worldPosition`.
+7. It calls `updateSplat()` and `updateBiome()` to ensure textures are current.
+8. It binds and uploads the material's texture arrays (albedo, normal) and the chunk's splat/biome textures.
 
-### Biome Map Update (`updateBiome`)
-1. If `this.biomeTexture` does not exist, it is created and configured for texture sampling.
-2. It checks if the chunk's biome version matches `this.biomeVersion`. If so, it exits.
-3. It calculates the required texture size from `map.length`.
-4. It uploads the chunk's `biomeMap` data (or a fallback red texture if null) to `this.biomeTexture`.
+### Updating Biome Texture
+1. `updateBiome()` checks if the chunk's biome version (`this.chunk!.biomeVersion`) matches `this.biomeVersion`. If they match, it exits.
+2. If not, it creates the texture if it doesn't exist.
+3. It calculates the texture size from `map.length` and uploads the data using `gl.texImage2D`.
 
-### Splat Map Update (`updateSplat`)
-1. If `this.splatTextures` are null, two textures are created and configured based on `this.chunk?.settings.splatResolution`.
-2. It checks if the chunk's splat version matches `this.splatVersion`. If so, it exits.
-3. It uploads the chunk's `splat[0]` and `splat[1]` data to the respective textures.
+### Updating Splat Textures
+1. `updateSplat()` checks if the chunk's splat version (`this.chunk?.splatVersion`) matches `this.splatVersion`. If they match, it exits.
+2. If not, it creates the two splat textures if they don't exist, using `this.chunk?.settings.splatResolution`.
+3. It uploads the data for both splat textures using `gl.texSubImage2D`.
 
 ## Changing it
-### Modifying the shader variant selection logic
-1. Modify the logic within `initialize()` to change which defines are added to `this.defines` based on runtime conditions.
-2. Ensure that if the condition changes, `this.recompile()` is called to trigger a program swap.
+### Changing Terrain Detail Distance
+1. Modify the value passed to `TerrainShader.detailDistance` or change the logic within `EngineQuality.terrainDetailDistance` in `core/render/engine-quality.ts`.
+2. No other files need modification as `loadDataIntoShader` reads this value directly.
 
-### Changing how cave data is passed to the shader
-1. Modify the `CaveShapeUniforms` interface or the logic that sets `this._caveShapes` to provide different data structures.
-2. Update the uniform setting logic inside `loadDataIntoShader()` to handle the new structure.
+### Enabling/Disabling Cave Rendering for a Chunk
+1. In the chunk setup logic (external to this file), set the `cave` parameter in the `TerrainShader` constructor to `true` or `false`.
+2. If setting to `true`, ensure `this._caveShapes` is populated by setting `caveShapes` property, which triggers `recompile()` if the state changes.
 
-### Altering the default texture unit assignments
-1. Change the constants in `TERRAIN_UNITS` object.
-2. Update all corresponding calls in `loadDataIntoShader()` where textures are bound using these units.
+### Modifying Cave Geometry Calculation
+1. Change the logic inside `caveLayers(m)` in `src/terrain/terrain-shader.ts`.
+2. If the logic relies on specific layer names ('rock', 'dirt', 'gravel'), ensure those names are consistent with definitions in `TerrainMaterial`.
 
 ## Contracts & pitfalls
-- The `programs` map relies on the `WebGL2RenderingContext` instance being consistent across calls; sharing programs across chunks requires careful management of the `usesSharedProgram` flag during compilation.
-- `recompile()` is asynchronous and triggers a state change (`this._initialized = false`), meaning subsequent calls to `use()` might draw with the old program until the new one resolves.
-- `updateBiome()` and `updateSplat()` rely on `this.chunk` being available and having valid `biomeVersion` or `splatVersion` properties on the chunk data.
-- The `caveLayers` function assumes that if a layer kind ('rock', 'dirt', 'gravel') is not found, the fallback logic (e.g., `Math.max(find('rock'), 0)`) will yield a safe index.
+- The shader program is shared across chunks that share the same set of defines; modifying the program requires careful handling of the shared map (`programs`).
+- Changing `this.triplanar` requires calling `recompile()` to update the program variant, but the current frame renders with the old program.
+- If `this.caveShapes` changes its presence (`had !== has`), `recompile()` is triggered, which is an asynchronous operation.
+- `updateBiome` assumes `map` is an array of length divisible by 4 for texture sizing.
+- `caveLayers` defaults to using the 'rock' layer as the wall if no specific 'rock' layer is found, and defaults to the 'rock' layer as the floor if no 'dirt' or 'gravel' layer is found.
 
 ## Configuration
 No configuration.

@@ -2,12 +2,12 @@
   "source_path": "/enums/shader-uniforms.enum.ts",
   "symbols": [
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum",
       "label": "Enum",
       "name": "ShaderUniformsEnum",
       "parent": "",
       "signature": "export enum ShaderUniformsEnum { ... }",
-      "description": "An enumeration that holds string constants representing uniform variable names used in GLSL shaders. It ensures consistency when linking JavaScript data to shader inputs.",
+      "description": "Enumeration that provides string constants mapping JavaScript variables to specific uniform names used within GLSL shaders for rendering features like lighting, texturing, and atmospheric effects.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_TIME",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_TIME",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_TIME",
       "parent": "ShaderUniformsEnum",
       "signature": "U_TIME = \"u_time\"",
-      "description": "Provides the string constant \"u_time\" for use as a uniform variable name in shaders, typically representing elapsed time.",
+      "description": "A constant string representing the uniform name for time, used in shaders.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SCREEN_RESOLUTION",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SCREEN_RESOLUTION",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SCREEN_RESOLUTION",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SCREEN_RESOLUTION = \"u_screenResolution\"",
-      "description": "Provides the string constant \"u_screenResolution\" for use as a uniform variable name in shaders, representing the screen's resolution.",
+      "description": "A constant string representing the uniform name for screen resolution, which can be used for calculating aspect ratio or texture size.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_MVP_MATRIX",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_MVP_MATRIX",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_MVP_MATRIX",
       "parent": "ShaderUniformsEnum",
       "signature": "U_MVP_MATRIX = \"u_mvpMatrix\"",
-      "description": "Provides the string constant \"u_mvpMatrix\" for use as a uniform variable name in shaders, corresponding to the model-view-projection matrix.",
+      "description": "A constant string representing the uniform name for the model-view-projection (MVP) matrix, used to transform vertices from object space to screen space.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_VIEW_MATRIX",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_VIEW_MATRIX",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_VIEW_MATRIX",
       "parent": "ShaderUniformsEnum",
       "signature": "U_VIEW_MATRIX = \"u_viewMatrix\"",
-      "description": "Provides the string constant \"u_viewMatrix\" for use as a uniform variable name in shaders, corresponding to the view matrix.",
+      "description": "A constant string representing the uniform name for the view matrix, used to transform vertices from world space to view space.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_MODEL_MATRIX",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_MODEL_MATRIX",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_MODEL_MATRIX",
       "parent": "ShaderUniformsEnum",
       "signature": "U_MODEL_MATRIX = \"u_modelMatrix\"",
-      "description": "Provides the string constant \"u_modelMatrix\" for use as a uniform variable name in shaders, corresponding to the model matrix.",
+      "description": "A constant string representing the uniform name for the model matrix, used to transform vertices from object space to world space.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NORMAL_MATRIX",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NORMAL_MATRIX",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_NORMAL_MATRIX",
       "parent": "ShaderUniformsEnum",
       "signature": "U_NORMAL_MATRIX = \"u_normalMatrix\"",
-      "description": "Provides the string constant \"u_normalMatrix\" for use as a uniform variable name in shaders, corresponding to the normal matrix.",
+      "description": "A constant string representing the uniform name for the normal matrix, used to transform normals from tangent space to world space.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,12 +100,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_WORLD_MATRIX",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_WORLD_MATRIX",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_WORLD_MATRIX",
       "parent": "ShaderUniformsEnum",
       "signature": "U_WORLD_MATRIX = \"u_worldMatrix\"",
-      "description": "Provides the string constant \"u_worldMatrix\" for use as a uniform variable name in shaders, corresponding to the world matrix.",
+      "description": "A constant string representing the uniform name for the world matrix, used to transform vertices from object space to world space.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -114,12 +114,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX",
       "parent": "ShaderUniformsEnum",
       "signature": "U_WORLD_INVERSE_TRANSPOSE_MATRIX = \"u_worldInverseTransposeMatrix\"",
-      "description": "Provides the string constant \"u_worldInverseTransposeMatrix\" for use as a uniform variable name in shaders, representing the inverse transpose of the world matrix.",
+      "description": "A constant string representing the uniform name for the inverse transpose of the world matrix, used for transforming normals or calculating dot products.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -128,12 +128,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_MAT_COLOR",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_MAT_COLOR",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_MAT_COLOR",
       "parent": "ShaderUniformsEnum",
       "signature": "U_MAT_COLOR = \"u_matColor\"",
-      "description": "Provides the string constant \"u_matColor\" for use as a uniform variable name in shaders, representing the material color.",
+      "description": "A constant string representing the uniform name for the material color, used to tint an object's appearance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -142,12 +142,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_UV_SCALE",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_UV_SCALE",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_UV_SCALE",
       "parent": "ShaderUniformsEnum",
       "signature": "U_UV_SCALE = \"u_uvScale\"",
-      "description": "Provides the string constant \"u_uvScale\" for use as a uniform variable name in shaders, controlling the UV scale factor.",
+      "description": "A constant string representing the uniform name for the UV scale factor, used to distort or stretch texture coordinates.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -156,12 +156,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_UV_OFFSET",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_UV_OFFSET",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_UV_OFFSET",
       "parent": "ShaderUniformsEnum",
       "signature": "U_UV_OFFSET = \"u_uvOffset\"",
-      "description": "Provides the string constant \"u_uvOffset\" for use as a uniform variable name in shaders, controlling the UV offset.",
+      "description": "A constant string representing the uniform name for the UV offset, used to shift texture coordinates.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -170,12 +170,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPECULAR_STRENGTH",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPECULAR_STRENGTH",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SPECULAR_STRENGTH",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SPECULAR_STRENGTH = \"u_specularStrength\"",
-      "description": "Provides the string constant \"u_specularStrength\" for use as a uniform variable name in shaders, controlling the specular strength.",
+      "description": "A constant string representing the uniform name for specular strength, used to control the amount of shine on a surface.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -184,12 +184,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_ROUGHNESS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_ROUGHNESS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_ROUGHNESS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_ROUGHNESS = \"u_roughness\"",
-      "description": "Provides the string constant \"u_roughness\" for use as a uniform variable name in shaders, controlling the roughness value.",
+      "description": "A constant string representing the uniform name for roughness, used to control the amount of detail in a texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -198,12 +198,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_MAIN_TEX",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_MAIN_TEX",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_MAIN_TEX",
       "parent": "ShaderUniformsEnum",
       "signature": "U_MAIN_TEX = \"u_mainTex\"",
-      "description": "Provides the string constant \"u_mainTex\" for use as a uniform variable name in shaders, representing the main texture sampler.",
+      "description": "A constant string representing the uniform name for the main texture sampler, used to sample colors from a texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -212,12 +212,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NORMAL_TEX",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NORMAL_TEX",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_NORMAL_TEX",
       "parent": "ShaderUniformsEnum",
       "signature": "U_NORMAL_TEX = \"u_normalMap\"",
-      "description": "Provides the string constant \"u_normalMap\" for use as a uniform variable name in shaders, representing the normal map sampler.",
+      "description": "A constant string representing the uniform name for the normal map sampler, used to sample normals from a texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -226,12 +226,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NORMAL_MAP_STRENGTH",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NORMAL_MAP_STRENGTH",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_NORMAL_MAP_STRENGTH",
       "parent": "ShaderUniformsEnum",
       "signature": "U_NORMAL_MAP_STRENGTH = \"u_normalMapStrength\"",
-      "description": "Provides the string constant \"u_normalMapStrength\" for use as a uniform variable name in shaders, controlling the strength of the normal map.",
+      "description": "A constant string representing the uniform name for the normal map strength, used to control the amount of detail in a texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -240,12 +240,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_CAMERA_POSITION",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_CAMERA_POSITION",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_CAMERA_POSITION",
       "parent": "ShaderUniformsEnum",
       "signature": "U_CAMERA_POSITION = \"u_cameraPosition\"",
-      "description": "Provides the string constant \"u_cameraPosition\" for use as a uniform variable name in shaders, representing the camera's position.",
+      "description": "A constant string representing the uniform name for the camera position, used for calculating light direction or view perspective.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -254,12 +254,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_POSITION",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_POSITION",
       "label": "Constant",
       "name": "ShaderUniformsEnum.A_POSITION",
       "parent": "ShaderUniformsEnum",
       "signature": "A_POSITION = \"a_position\"",
-      "description": "Provides the string constant \"a_position\" for use as a vertex attribute name in shaders, representing the position vector.",
+      "description": "A constant string representing the attribute name for the position vector, used to pass vertex data to a shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -268,12 +268,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_NORMAL",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_NORMAL",
       "label": "Constant",
       "name": "ShaderUniformsEnum.A_NORMAL",
       "parent": "ShaderUniformsEnum",
       "signature": "A_NORMAL = \"a_normal\"",
-      "description": "Provides the string constant \"a_normal\" for use as a vertex attribute name in shaders, representing the normal vector.",
+      "description": "A constant string representing the attribute name for the normal vector, used to pass vertex data to a shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -282,12 +282,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_UV",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_UV",
       "label": "Constant",
       "name": "ShaderUniformsEnum.A_UV",
       "parent": "ShaderUniformsEnum",
       "signature": "A_UV = \"a_uv\"",
-      "description": "Provides the string constant \"a_uv\" for use as a vertex attribute name in shaders, representing the UV coordinates.",
+      "description": "A constant string representing the attribute name for the UV coordinates, used to pass texture data to a shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -296,12 +296,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_TANGENT",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_TANGENT",
       "label": "Constant",
       "name": "ShaderUniformsEnum.A_TANGENT",
       "parent": "ShaderUniformsEnum",
       "signature": "A_TANGENT = \"a_tangent\"",
-      "description": "Provides the string constant \"a_tangent\" for use as a vertex attribute name in shaders, representing the tangent vector.",
+      "description": "A constant string representing the attribute name for the tangent vector, used to pass vertex data to a shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -310,12 +310,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_JOINTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_JOINTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.A_JOINTS",
       "parent": "ShaderUniformsEnum",
       "signature": "A_JOINTS = \"a_joints\"",
-      "description": "Provides the string constant \"a_joints\" for use as a vertex attribute name in shaders, typically related to skeletal animation joints.",
+      "description": "A constant string representing the attribute name for joint data, used to pass vertex data to a shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -324,12 +324,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_WEIGHTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_WEIGHTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.A_WEIGHTS",
       "parent": "ShaderUniformsEnum",
       "signature": "A_WEIGHTS = \"a_weights\"",
-      "description": "Provides the string constant \"a_weights\" for use as a vertex attribute name in shaders, typically related to skeletal animation weights.",
+      "description": "A constant string representing the attribute name for weights, used to pass vertex data to a shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -338,12 +338,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_JOINT_TEXTURE",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_EXTRA",
+      "label": "Constant",
+      "name": "ShaderUniformsEnum.A_EXTRA",
+      "parent": "ShaderUniformsEnum",
+      "signature": "A_EXTRA = \"a_extra\"",
+      "description": "A constant string representing the attribute name for extra vertex data, which includes tint, wind level, wind phase, and AO per vertex.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_JOINT_TEXTURE",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_JOINT_TEXTURE",
       "parent": "ShaderUniformsEnum",
       "signature": "U_JOINT_TEXTURE = \"u_jointTexture\"",
-      "description": "Provides the string constant \"u_jointTexture\" for use as a uniform variable name in shaders, related to joint textures.",
+      "description": "A constant string representing the uniform name for the joint texture, used in shaders.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -352,12 +366,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_BITANGENT",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.A_BITANGENT",
       "label": "Constant",
       "name": "ShaderUniformsEnum.A_BITANGENT",
       "parent": "ShaderUniformsEnum",
       "signature": "A_BITANGENT = \"a_bitangent\"",
-      "description": "Provides the string constant \"a_bitangent\" for use as a vertex attribute name in shaders, representing the bitangent vector.",
+      "description": "A constant string representing the attribute name for the bitangent vector, used to pass vertex data to a shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -366,12 +380,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_AMBIENT_LIGHT",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_AMBIENT_LIGHT",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_AMBIENT_LIGHT",
       "parent": "ShaderUniformsEnum",
       "signature": "U_AMBIENT_LIGHT = \"u_ambientLight\"",
-      "description": "Provides the string constant \"u_ambientLight\" for use as a uniform variable name in shaders, representing the ambient light color.",
+      "description": "A constant string representing the uniform name for the ambient light color, used to simulate indirect lighting.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -380,12 +394,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NUM_DIRECTIONAL_LIGHTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NUM_DIRECTIONAL_LIGHTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_NUM_DIRECTIONAL_LIGHTS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_NUM_DIRECTIONAL_LIGHTS = \"u_numDirectionalLights\"",
-      "description": "Provides the string constant \"u_numDirectionalLights\" for use as a uniform variable name in shaders, specifying the count of directional lights.",
+      "description": "A constant string representing the uniform name for the number of directional lights in the scene.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -394,12 +408,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_DIRECTIONAL_LIGHT_DIRECTIONS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_DIRECTIONAL_LIGHT_DIRECTIONS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_DIRECTIONAL_LIGHT_DIRECTIONS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_DIRECTIONAL_LIGHT_DIRECTIONS = \"u_directionalLightDirections[0]\"",
-      "description": "Provides the string constant \"u_directionalLightDirections[0]\" for use as a uniform variable name in shaders, representing the direction of the first directional light.",
+      "description": "A constant string representing the uniform name for the direction of the first directional light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -408,12 +422,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_DIRECTIONAL_LIGHT_COLORS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_DIRECTIONAL_LIGHT_COLORS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_DIRECTIONAL_LIGHT_COLORS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_DIRECTIONAL_LIGHT_COLORS = \"u_directionalLightColors[0]\"",
-      "description": "Provides the string constant \"u_directionalLightColors[0]\" for use as a uniform variable name in shaders, representing the color of the first directional light.",
+      "description": "A constant string representing the uniform name for the color of the first directional light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -422,12 +436,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NUM_POINT_LIGHTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NUM_POINT_LIGHTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_NUM_POINT_LIGHTS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_NUM_POINT_LIGHTS = \"u_numPointLights\"",
-      "description": "Provides the string constant \"u_numPointLights\" for use as a uniform variable name in shaders, specifying the count of point lights.",
+      "description": "A constant string representing the uniform name for the number of point lights in the scene.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -436,12 +450,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_POSITIONS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_POSITIONS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_POINT_LIGHT_POSITIONS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_POINT_LIGHT_POSITIONS = \"u_pointLightPositions[0]\"",
-      "description": "Provides the string constant \"u_pointLightPositions[0]\" for use as a uniform variable name in shaders, representing the position of the first point light.",
+      "description": "A constant string representing the uniform name for the position of the first point light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -450,12 +464,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_COLORS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_COLORS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_POINT_LIGHT_COLORS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_POINT_LIGHT_COLORS = \"u_pointLightColors[0]\"",
-      "description": "Provides the string constant \"u_pointLightColors[0]\" for use as a uniform variable name in shaders, representing the color of the first point light.",
+      "description": "A constant string representing the uniform name for the color of the first point light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -464,12 +478,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_CONSTANT_ATTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_CONSTANT_ATTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_POINT_LIGHT_CONSTANT_ATTS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_POINT_LIGHT_CONSTANT_ATTS = \"u_pointLightConstantAtts[0]\"",
-      "description": "Provides the string constant \"u_pointLightConstantAtts[0]\" for use as a uniform variable name in shaders, representing the constant attenuation factor for the first point light.",
+      "description": "A constant string representing the uniform name for the constant attenuation factor of the first point light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -478,12 +492,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_LINEAR_ATTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_LINEAR_ATTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_POINT_LIGHT_LINEAR_ATTS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_POINT_LIGHT_LINEAR_ATTS = \"u_pointLightLinearAtts[0]\"",
-      "description": "Provides the string constant \"u_pointLightLinearAtts[0]\" for use as a uniform variable name in shaders, representing the linear attenuation factor for the first point light.",
+      "description": "A constant string representing the uniform name for the linear attenuation factor of the first point light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -492,12 +506,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_QUADRATIC_ATTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_POINT_LIGHT_QUADRATIC_ATTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_POINT_LIGHT_QUADRATIC_ATTS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_POINT_LIGHT_QUADRATIC_ATTS = \"u_pointLightQuadraticAtts[0]\"",
-      "description": "Provides the string constant \"u_pointLightQuadraticAtts[0]\" for use as a uniform variable name in shaders, representing the quadratic attenuation factor for the first point light.",
+      "description": "A constant string representing the uniform name for the quadratic attenuation factor of the first point light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -506,12 +520,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NUM_SPOT_LIGHTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_NUM_SPOT_LIGHTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_NUM_SPOT_LIGHTS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_NUM_SPOT_LIGHTS = \"u_numSpotLights\"",
-      "description": "Provides the string constant \"u_numSpotLights\" for use as a uniform variable name in shaders, specifying the count of spot lights.",
+      "description": "A constant string representing the uniform name for the number of spot lights in the scene.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -520,12 +534,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_POSITIONS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_POSITIONS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SPOT_LIGHT_POSITIONS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SPOT_LIGHT_POSITIONS = \"u_spotLightPositions[0]\"",
-      "description": "Provides the string constant \"u_spotLightPositions[0]\" for use as a uniform variable name in shaders, representing the position of the first spot light.",
+      "description": "A constant string representing the uniform name for the position of the first spot light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -534,12 +548,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_DIRECTIONS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_DIRECTIONS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SPOT_LIGHT_DIRECTIONS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SPOT_LIGHT_DIRECTIONS = \"u_spotLightDirections[0]\"",
-      "description": "Provides the string constant \"u_spotLightDirections[0]\" for use as a uniform variable name in shaders, representing the direction of the first spot light.",
+      "description": "A constant string representing the uniform name for the direction of the first spot light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -548,12 +562,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_COLORS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_COLORS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SPOT_LIGHT_COLORS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SPOT_LIGHT_COLORS = \"u_spotLightColors[0]\"",
-      "description": "Provides the string constant \"u_spotLightColors[0]\" for use as a uniform variable name in shaders, representing the color of the first spot light.",
+      "description": "A constant string representing the uniform name for the color of the first spot light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -562,12 +576,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_INNER_CONE_COS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_INNER_CONE_COS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SPOT_LIGHT_INNER_CONE_COS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SPOT_LIGHT_INNER_CONE_COS = \"u_spotLightInnerConeCos[0]\"",
-      "description": "Provides the string constant \"u_spotLightInnerConeCos[0]\" for use as a uniform variable name in shaders, representing the cosine of the inner angle of the first spot light's cone.",
+      "description": "A constant string representing the uniform name for the cosine of the inner angle of the first spot light's cone.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -576,12 +590,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_OUTER_CONE_COS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_OUTER_CONE_COS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SPOT_LIGHT_OUTER_CONE_COS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SPOT_LIGHT_OUTER_CONE_COS = \"u_spotLightOuterConeCos[0]\"",
-      "description": "Provides the string constant \"u_spotLightOuterConeCos[0]\" for use as a uniform variable name in shaders, representing the cosine of the outer angle of the first spot light's cone.",
+      "description": "A constant string representing the uniform name for the cosine of the outer angle of the first spot light's cone.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -590,12 +604,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_CONSTANT_ATTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_CONSTANT_ATTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SPOT_LIGHT_CONSTANT_ATTS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SPOT_LIGHT_CONSTANT_ATTS = \"u_spotLightConstantAtts[0]\"",
-      "description": "Provides the string constant \"u_spotLightConstantAtts[0]\" for use as a uniform variable name in shaders, representing the constant attenuation factor for the first spot light.",
+      "description": "A constant string representing the uniform name for the constant attenuation factor of the first spot light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -604,12 +618,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_LINEAR_ATTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_LINEAR_ATTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SPOT_LIGHT_LINEAR_ATTS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SPOT_LIGHT_LINEAR_ATTS = \"u_spotLightLinearAtts[0]\"",
-      "description": "Provides the string constant \"u_spotLightLinearAtts[0]\" for use as a uniform variable name in shaders, representing the linear attenuation factor for the first spot light.",
+      "description": "A constant string representing the uniform name for the linear attenuation factor of the first spot light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -618,12 +632,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_QUADRATIC_ATTS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SPOT_LIGHT_QUADRATIC_ATTS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_SPOT_LIGHT_QUADRATIC_ATTS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_SPOT_LIGHT_QUADRATIC_ATTS = \"u_spotLightQuadraticAtts[0]\"",
-      "description": "Provides the string constant \"u_spotLightQuadraticAtts[0]\" for use as a uniform variable name in shaders, representing the quadratic attenuation factor for the first spot light.",
+      "description": "A constant string representing the uniform name for the quadratic attenuation factor of the first spot light.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -632,12 +646,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_LIGHT_MVP_MATRIX",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_LIGHT_MVP_MATRIX",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_LIGHT_MVP_MATRIX",
       "parent": "ShaderUniformsEnum",
       "signature": "U_LIGHT_MVP_MATRIX = \"u_lightMVPMatrix\"",
-      "description": "Provides the string constant \"u_lightMVPMatrix\" for use as a uniform variable name in shaders, corresponding to the MVP matrix used specifically for shadow mapping.",
+      "description": "A constant string representing the uniform name for the MVP matrix used for shadow mapping, which projects geometry onto the light's plane.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -646,18 +660,44 @@
       "docstring_drift": ""
     },
     {
-      "id": "enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_USE_SHADOWS",
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_USE_SHADOWS",
       "label": "Constant",
       "name": "ShaderUniformsEnum.U_USE_SHADOWS",
       "parent": "ShaderUniformsEnum",
       "signature": "U_USE_SHADOWS = \"u_useShadows\"",
-      "description": "Provides the string constant \"u_useShadows\" for use as a uniform variable name in shaders, acting as a flag to enable or disable shadows.",
+      "description": "A constant string representing the uniform name used as a flag to enable or disable shadows.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
-    }
-  ]
-}
+    },
+    {
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SHADOW_MAP",
+      "label": "Constant",
+      "name": "ShaderUniformsEnum.U_SHADOW_MAP",
+      "parent": "ShaderUniformsEnum",
+      "signature": "U_SHADOW_MAP = \"u_shadowMap\"",
+      "description": "A constant string representing the uniform name for the shadow map texture, which stores shadow information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/enums/shader-uniforms.enum.ts#ShaderUniformsEnum.U_SHADOW_MAP_SIZE",
+      "label": "Constant",
+      "name": "ShaderUniformsEnum.U_SHADOW_MAP_SIZE",
+      "parent": "ShaderUniformsEnum",
+      "signature": "U_SHADOW_MAP_SIZE = \"u_shadowMapSize\"",
+      "description": "A constant string representing the uniform name for the size of the shadow map texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }]}

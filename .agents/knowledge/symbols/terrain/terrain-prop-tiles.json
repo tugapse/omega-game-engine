@@ -1,0 +1,212 @@
+{
+  "source_path": "/terrain/terrain-prop-tiles.ts",
+  "symbols": [
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#EntryTileOptions",
+      "label": "Interface",
+      "name": "EntryTileOptions",
+      "parent": "",
+      "signature": "export interface EntryTileOptions { seed: number; density: number; water: number | null; shore: number; fill: boolean; channel: number; clusters: number; smallMostly: boolean; tint: [number, number]; sinks: number[]; }",
+      "description": "Configuration object used to control how terrain props are scattered onto a tile. It governs density, water level constraints, filling behavior, clustering influence, and tinting.",
+      "params": {
+        "seed": "Seed used for random number generation.",
+        "density": "Candidates per square metre.",
+        "water": "The water's level or null: nothing under it (nor within `shore` above it).",
+        "shore": "Shore threshold for placement.",
+        "fill": "Grow where the layers suit (true), or only where painted in (false).",
+        "channel": "The plant channel painted in or out by hand.",
+        "clusters": "0 to 1: how much the details gather in patches.",
+        "smallMostly": "Small ones the more common (stones), or sizes spread evenly (grass).",
+        "tint": "Tint range [min, max] applied to the prop.",
+        "sinks": "Per entry: metres to sink at scale 1 (the prop's footprint), 0 when unknown."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#EntryTileGroup",
+      "label": "Interface",
+      "name": "EntryTileGroup",
+      "parent": "",
+      "signature": "export interface EntryTileGroup { data: Float32Array; count: number; variants: Uint8Array; }",
+      "description": "Represents the collection of instances for a single terrain prop entry on a tile. It holds the packed instance data, the number of instances, and variant information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#CoverGrid",
+      "label": "Interface",
+      "name": "CoverGrid",
+      "parent": "",
+      "signature": "interface CoverGrid { n: number; gap: number; fits: Float32Array[]; }",
+      "description": "Stores the results of fit sampling across a tile. It contains the sampling resolution parameters (n, gap) and an array of fit values for each entry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#ALL_LAYERS",
+      "label": "Constant",
+      "name": "ALL_LAYERS",
+      "parent": "",
+      "signature": "const ALL_LAYERS = [0];",
+      "description": "A constant array representing all layers, initialized to contain only layer 0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#FULL",
+      "label": "Constant",
+      "name": "FULL",
+      "parent": "",
+      "signature": "const FULL = new Float32Array(8).fill(1);",
+      "description": "A constant Float32Array initialized with eight elements, all set to 1, representing full coverage across all layers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#smoothstepClamp",
+      "label": "Function",
+      "name": "smoothstepClamp",
+      "parent": "",
+      "signature": "const smoothstepClamp = (x: number) => Math.min(Math.max(x, 0), 1);",
+      "description": "Clamps an input value x to the range [0, 1] using the smoothstep function logic.",
+      "params": {
+        "x": "The input value to clamp."
+      },
+      "returns": "The clamped value between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#entryTile",
+      "label": "Function",
+      "name": "entryTile",
+      "parent": "",
+      "signature": "export function entryTile(grid: TerrainGrid, tx: number, tz: number, size: number, cover: (x: number, z: number, out: Float32Array) => Float32Array, entries: readonly TerrainPropEntry[], fallback: readonly number[], options: EntryTileOptions): EntryTileGroup[]",
+      "description": "Scatters instances of terrain props across a tile based on terrain data and provided options. It initializes random number generators and noise maps, iterates over a grid derived from density, performs terrain checks, determines the best fitting entry using sampling, and packs the resulting instances into groups.",
+      "params": {
+        "grid": "The terrain's chunks.",
+        "tx": "The tile's column index.",
+        "tz": "The tile's row index.",
+        "size": "The tile's side length in meters.",
+        "cover": "A function to provide the layers' weights at a specific point.",
+        "entries": "A read-only array of enabled terrain prop entries.",
+        "fallback": "A read-only array of layers for entries that name none.",
+        "options": "The scattering configuration options."
+      },
+      "returns": "An array of EntryTileGroup, one for each entry.",
+      "raises": [],
+      "side_effects": "Mutates the instance data within EntryTileGroup objects by calling packInstance.",
+      "calls": [
+        "seededRandom",
+        "Noise2D",
+        "sampleFits",
+        "readFit",
+        "pickEntry",
+        "packInstance",
+        "shuffle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#sampleFits",
+      "label": "Function",
+      "name": "sampleFits",
+      "parent": "",
+      "signature": "function sampleFits(grid: TerrainGrid, tx: number, tz: number, size: number, cover: (x: number, z: number, out: Float32Array) => Float32Array, entries: readonly TerrainPropEntry[], fallback: readonly number[], o: EntryTileOptions): CoverGrid",
+      "description": "Calculates the fit of each terrain prop entry across the entire tile area by sampling points. It determines the sampling grid size, iterates over the grid, retrieves terrain properties like height and slope, and calculates the fit value for each entry at each sample point, combining painted and filled fits if applicable.",
+      "params": {
+        "grid": "The terrain's chunks.",
+        "tx": "The tile's column index.",
+        "tz": "The tile's row index.",
+        "size": "The tile's side length in meters.",
+        "cover": "A function to provide the layers' weights at a specific point.",
+        "entries": "A read-only array of enabled terrain prop entries.",
+        "fallback": "A read-only array of layers for entries that name none.",
+        "o": "The scattering configuration options."
+      },
+      "returns": "A CoverGrid structure containing the sampled fit values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "entryFit",
+        "paintedFit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#readFit",
+      "label": "Function",
+      "name": "readFit",
+      "parent": "",
+      "signature": "function readFit(g: CoverGrid, k: number, lx: number, lz: number): number",
+      "description": "Interpolates the fit value for a specific entry (k) at arbitrary local coordinates (lx, lz) within the tile. It performs bilinear interpolation across the pre-calculated fit values stored in the CoverGrid structure using the local coordinates relative to the sampling grid.",
+      "params": {
+        "g": "The CoverGrid structure containing sampled fits.",
+        "k": "The index of the terrain prop entry.",
+        "lx": "The local x-coordinate within the tile.",
+        "lz": "The local z-coordinate within the tile."
+      },
+      "returns": "The interpolated fit value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#shuffle",
+      "label": "Function",
+      "name": "shuffle",
+      "parent": "",
+      "signature": "function shuffle(g: EntryTileGroup, random: () => number): void",
+      "description": "Randomly shuffles the instances within an EntryTileGroup to ensure an even distribution across the tile. It swaps both the instance data (Float32Array) and the variant indices (Uint8Array) based on the provided random number generator.",
+      "params": {
+        "g": "The EntryTileGroup whose instances are to be shuffled.",
+        "random": "A function that returns a random number between 0 and 1."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the instance data and variant array of the provided EntryTileGroup.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-prop-tiles.ts#splitVariants",
+      "label": "Function",
+      "name": "splitVariants",
+      "parent": "",
+      "signature": "export function splitVariants(g: EntryTileGroup, variants: number): { data: Float32Array; count: number }[]",
+      "description": "Splits a single EntryTileGroup into separate groups, one for each variant the prop possesses. It counts the occurrences of each variant and then reconstructs new groups containing only the data corresponding to that specific variant.",
+      "params": {
+        "g": "The entry's group containing all instances.",
+        "variants": "The total number of variants the prop has."
+      },
+      "returns": "An array of objects, where each object contains the data and count for a specific variant.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

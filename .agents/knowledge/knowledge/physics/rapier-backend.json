@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the concrete implementation of the PhysicsBackend interface, abstracting the underlying 3D physics simulation provided by the @dimforge/rapier3d-compat module. It manages the lifecycle of the physics world, including initialization, world creation, and simulation stepping. It provides methods for creating and manipulating rigid bodies and colliders, handling complex physics operations like raycasting and event draining."
+    "semantic_summary": "This component implements the PhysicsBackend interface, acting as a bridge between the application logic and the external @dimforge/rapier3d-compat physics engine. It manages the lifecycle of a physics world, including initialization, world creation, and simulation stepping. It provides core functionalities such as creating rigid bodies and colliders, retrieving body poses, and performing raycasts against the simulated environment."
   },
   "graph_edges": [
     {

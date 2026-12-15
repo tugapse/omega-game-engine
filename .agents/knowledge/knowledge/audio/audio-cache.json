@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as a framework-agnostic manager for audio assets, providing RAM caching for short clips and streaming capabilities for long tracks via the Web Audio API. It implements a Least Recently Used (LRU) eviction policy, configurable via `CacheConfig`, to manage the cache size against a defined byte limit. It handles asset loading via `fetch`, decoding, and manages active streaming elements for continuous playback."
+    "semantic_summary": "This component serves as a framework-agnostic audio asset manager, responsible for loading, caching, and streaming audio resources. It implements a Least Recently Used (LRU) eviction policy to manage RAM usage against a defined byte ceiling. It handles both fetching and decoding of assets via the Web Audio API and manages long-form playback using HTML5 Audio elements for streaming."
   },
   "graph_edges": [
     {

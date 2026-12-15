@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SceneEntity serves as the foundational base class for all entities within the engine architecture. It is responsible for managing core entity lifecycle aspects, including state tracking, transformation via the Transform component, and managing attached behaviors. It provides methods for instantiation, updating, drawing, and robust serialization/deserialization to and from JSON formats, ensuring state persistence across engine sessions."
+    "semantic_summary": "SceneEntity serves as the foundational base class for all game engine entities, encapsulating core components like Transform and managing a collection of attached EntityBehaviours. It handles the entity's lifecycle, including initialization, updating, and rendering, while also providing robust serialization and deserialization capabilities via JsonSerializable. This class manages state flags (active, show, transient) and prefab linking metadata necessary for scene persistence."
   },
   "graph_edges": [
     {

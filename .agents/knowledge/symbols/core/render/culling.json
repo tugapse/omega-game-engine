@@ -7,7 +7,7 @@
       "name": "Sphere",
       "parent": "",
       "signature": "export interface Sphere { center: vec3; radius: number; }",
-      "description": "Represents a bounding sphere in either world or local space, defined by its center point and radius.",
+      "description": "Represents a bounding sphere in either world or local space, containing a center point and a radius.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,9 +21,9 @@
       "name": "createSphere",
       "parent": "",
       "signature": "export function createSphere(): Sphere",
-      "description": "Creates and returns a new Sphere object initialized with a zero radius and a default center vector.",
+      "description": "Creates and returns a new Sphere object initialized with a zero radius and a default center.",
       "params": {},
-      "returns": "a new Sphere object",
+      "returns": "A new Sphere object with a zero radius.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -35,12 +35,12 @@
       "name": "frustumPlanes",
       "parent": "",
       "signature": "export function frustumPlanes(m: mat4, out = new Float32Array(24)): Float32Array",
-      "description": "Calculates the six planes (left, right, bottom, top, near, far) defining a view-projection matrix. It iterates through the matrix rows, combines them with the translation row, normalizes the resulting plane coefficients, and stores them in a 24-element Float32Array.",
+      "description": "Calculates the six planes defining the view frustum from a provided view-projection matrix. The resulting planes are normalized such that their normals point inside the frustum volume.",
       "params": {
-        "m": "the view-projection matrix (mat4)",
-        "out": "the output array to store plane coefficients (Float32Array, defaults to new Float32Array(24))"
+        "m": "The view-projection matrix (mat4).",
+        "out": "The array to store the 6 planes (6 * 4 floats), defaults to a new Float32Array(24)."
       },
-      "returns": "the Float32Array containing the six plane coefficients (a, b, c, d) for each plane",
+      "returns": "The array containing the plane coefficients (a, b, c, d) for all six planes.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -52,15 +52,29 @@
       "name": "sphereInFrustum",
       "parent": "",
       "signature": "export function sphereInFrustum(planes: Float32Array, center: vec3, radius: number): boolean",
-      "description": "Checks if a given sphere is entirely contained within the view frustum defined by the provided planes. It tests the sphere's center against all six planes; if the distance to any plane is less than the negative radius, the sphere is considered outside.",
+      "description": "Checks if a sphere is entirely contained within the viewing frustum defined by the provided planes. It iterates over all six planes, returning false immediately if the sphere is found to be entirely outside any single plane.",
       "params": {
-        "planes": "the 24-element Float32Array of plane coefficients from frustumPlanes",
-        "center": "the center point of the sphere (vec3)",
-        "radius": "the radius of the sphere (number)"
+        "planes": "The array of 6 frustum planes (24 floats).",
+        "center": "The center coordinates of the sphere (vec3).",
+        "radius": "The radius of the sphere (number)."
       },
-      "returns": "true if the sphere is inside or on the boundary of the frustum, false otherwise",
+      "returns": "True if the sphere is inside or intersecting the frustum, false if wholly outside.",
       "raises": [],
       "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/culling.ts#localSpheres",
+      "label": "Variable",
+      "name": "localSpheres",
+      "parent": "",
+      "signature": "const localSpheres = new WeakMap<vec3[], Sphere>();",
+      "description": "A WeakMap used as a cache to store previously computed bounding spheres, keyed by the array reference of the mesh vertices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal state of the WeakMap cache.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -70,19 +84,14 @@
       "name": "localBoundingSphere",
       "parent": "",
       "signature": "export function localBoundingSphere(meshData: MeshData | undefined): Sphere | null",
-      "description": "Computes the smallest bounding sphere for a mesh in its local space. It first checks a WeakMap cache using the mesh's vertex array reference. If not cached, it iterates over all vertices to find the minimum and maximum coordinates, calculates the center as the midpoint, determines the radius based on the maximum squared distance to any vertex, and caches the result.",
+      "description": "Computes the axis-aligned bounding sphere for a mesh based on its vertices in local space. It first checks for a pre-calculated sphere on the mesh data; if not found, it calculates the sphere by finding the min/max extent of all vertices, and caches the result using the vertex array reference.",
       "params": {
-        "meshData": "the mesh data object, which may be undefined"
+        "meshData": "The data containing the mesh vertices (MeshData | undefined)."
       },
-      "returns": "the calculated Sphere object, or null if the mesh data is missing vertices",
+      "returns": "The calculated bounding sphere, or null if the mesh has no vertices.",
       "raises": [],
-      "side_effects": "mutates the global localSpheres WeakMap cache",
-      "calls": [
-        "vec3.min",
-        "vec3.max",
-        "vec3.lerp",
-        "vec3.squaredDistance"
-      ],
+      "side_effects": "reads and potentially writes to the localSpheres cache.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -91,11 +100,11 @@
       "name": "maxScale",
       "parent": "",
       "signature": "export function maxScale(m: mat4): number",
-      "description": "Calculates the largest scaling factor applied along the axes of a transformation matrix. It computes the square root of the maximum value among the squared lengths of the first three columns of the matrix.",
+      "description": "Calculates the maximum scale factor of a transformation matrix along its axes by examining the squared magnitudes of the matrix's column vectors.",
       "params": {
-        "m": "the transformation matrix (mat4)"
+        "m": "The transformation matrix (mat4)."
       },
-      "returns": "the maximum scale factor (number)",
+      "returns": "The maximum scale factor (number).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -107,17 +116,16 @@
       "name": "transformSphere",
       "parent": "",
       "signature": "export function transformSphere(out: Sphere, local: Sphere, m: mat4): Sphere",
-      "description": "Transforms a local bounding sphere into world space using a transformation matrix. It transforms the sphere's center using the matrix and scales the local radius by the matrix's maximum scale factor.",
+      "description": "Transforms a sphere defined in local space into world space using a transformation matrix. It transforms the sphere's center using the matrix and scales the radius by the matrix's maximum scale factor.",
       "params": {
-        "out": "the sphere object to store the transformed result",
-        "local": "the sphere in local space",
-        "m": "the transformation matrix (mat4)"
+        "out": "The sphere object to store the resulting world-space sphere (will be modified).",
+        "local": "The sphere defined in local space.",
+        "m": "The transformation matrix (mat4)."
       },
-      "returns": "the transformed Sphere object",
+      "returns": "The resulting sphere in world space.",
       "raises": [],
-      "side_effects": "mutates the 'out' sphere object",
+      "side_effects": "mutates the 'out' sphere object.",
       "calls": [
-        "vec3.transformMat4",
         "maxScale"
       ],
       "docstring_drift": ""

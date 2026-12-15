@@ -6,7 +6,7 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the primary animation controller for an entity, managing the lifecycle of animation clips loaded from model URIs. It handles playback, looping, and complex state transitions like crossfading between animations over a specified duration. It is responsible for sampling animation channels and applying the resulting bone transformations to the entity's skeleton, supporting features like in-place movement locking."
+    "semantic_summary": "The Animator component functions as the primary animation controller for an entity, managing the playback, blending, and application of animation clips to skeletal bones. It handles loading clips from model URIs or directly, supports smooth crossfading between states, and manages playback state persistence. Its core logic involves advancing animation time, sampling channels, and applying resulting transformations to target bones via the Transform system."
   },
   "graph_edges": [
     {
