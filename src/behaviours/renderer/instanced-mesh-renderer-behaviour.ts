@@ -10,6 +10,9 @@ import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
  * `wind` sways the mesh by the square of its uv's v (0 at the foot, 1 at the
  * top), and `tipShade` darkens it towards the foot (grass). Both are fixed
  * once the renderer is initialised.
+ * For baked props (PackedMeshData) set `prop`: the mesh's extra values give
+ * each vertex its tint, AO and wind level and phase; and `alphaCutoff` above 0
+ * cuts out texels with less alpha (leaf cards), in its shadows too.
  * @extends MeshRendererBehaviour
  */
 export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
@@ -21,6 +24,10 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   tipShade = 0;
   /** With `tipShade`: a colour the top turns towards (r, g, b, how much 0 to 1), or null. */
   tipColor: [number, number, number, number] | null = null;
+  /** The mesh is a baked prop with a_extra (tint, wind level, wind phase, AO): set before initialising. */
+  prop = false;
+  /** Above 0: texels with less alpha are not drawn nor cast shadows. Set before initialising. */
+  alphaCutoff = 0;
   /** How many instances to draw (all when null). */
   drawCount: number | null = null;
 
@@ -82,6 +89,16 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   }
 
   /**
+   * The cut-out texture for the shadow pass, once the material's texture is loaded.
+   * @returns The texture and cutoff, or null.
+   */
+  override get alphaCut(): { texture: WebGLTexture; cutoff: number } | null {
+    if (this.alphaCutoff <= 0) return null;
+    const texture = (this.shader?.material as { mainTex?: { glTexture?: WebGLTexture | null } } | undefined)?.mainTex?.glTexture;
+    return texture ? { texture, cutoff: this.alphaCutoff } : null;
+  }
+
+  /**
    * Calculates the world-space bounding sphere for all instances.
    * @param out The Sphere object to populate with the world bounds.
    * @returns True if bounds were successfully calculated, false otherwise.
@@ -101,6 +118,8 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
       add('INSTANCED');
       if (this.wind) add('WIND');
       if (this.tipShade > 0) add('GRASS');
+      if (this.prop) add('PROP');
+      if (this.alphaCutoff > 0) add('ALPHA_CUT');
     }
     super.initializeShader();
   }
@@ -112,6 +131,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     const shader = this.shader, count = this.instancesDrawn, buffer = this.upload(), program = shader?._shaderProgram;
     if (!shader || !count || !buffer || !program) return;
     if (this.wind) shader.setVec4('u_wind', this.wind);
+    if (this.alphaCutoff > 0) shader.setFloat('u_alphaCutoff', this.alphaCutoff);
     if (this.tipShade > 0) {
       shader.setFloat('u_tipShade', this.tipShade);
       shader.setVec4('u_tipColor', this.tipColor ?? [0, 0, 0, 0]);

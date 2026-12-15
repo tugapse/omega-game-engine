@@ -31,7 +31,16 @@ in vec4 a_instanceA;
 in vec4 a_instanceB;
 #endif
 
+#ifdef ALPHA_CUT
+// Cut-out texels cast no shadow (depth-only.frag).
+in vec2 a_uv;
+out vec2 v_uv;
+#endif
+
 void main() {
+#ifdef ALPHA_CUT
+    v_uv = a_uv;
+#endif
 #if defined(INSTANCED)
     float ic = cos(a_instanceA.w), isn = sin(a_instanceA.w);
     vec3 p = a_position.xyz;
