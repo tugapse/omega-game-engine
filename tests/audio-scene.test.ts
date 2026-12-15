@@ -97,6 +97,18 @@ describe('AudioEmitterBehaviour', () => {
     expect(w.ctx.heard('panner')).toHaveLength(0);
   });
 
+  it('starts from its first sample, however long the frame it was asked in', async () => {
+    const w = await world();
+    const hum = w.add({ loop: true });
+    const emitter = w.add({ playOnStart: false });
+    await w.step(1);
+    await w.step(1);
+    expect(hum.isPlaying).toBe(true);
+    emitter.play();
+    await w.step(0.7);
+    expect(w.ctx.nodes.filter((n) => n.kind === 'source').at(-1)!.started).toBe(0);
+  });
+
   it('fades out on stop, without onEnded', async () => {
     const w = await world();
     const emitter = w.add({ loop: true, onEnded: vi.fn() });

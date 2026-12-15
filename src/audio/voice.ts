@@ -24,6 +24,8 @@ export class AudioVoice {
   private readonly node: AudioNode | null = null;
   private readonly loopOption: boolean | undefined;
   private offset = 0;
+  /** It has been in a frame with its samples there: time counts from then on. */
+  private begun = false;
   private ended = false;
   /** The context time a fade out ends, once stopping. */
   private stopAt: number | null = null;
@@ -98,6 +100,11 @@ export class AudioVoice {
     if (this.ended) return;
     if (this.stopAt !== null && now >= this.stopAt) return this._end();
     if (!this.buffer) return;
+    // Asked for (or loaded) since the last frame: that frame's time is not its own.
+    if (!this.begun) {
+      this.begun = true;
+      return;
+    }
     this.offset += dt * this.rate;
     if (this.offset < this.buffer.duration) return;
     if (this.loop) this.offset %= this.buffer.duration || 1;
