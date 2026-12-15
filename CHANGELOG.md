@@ -20,6 +20,8 @@
   - Drawn with the PROP shader variant, one renderer per chunk or tile × entry × variant sharing the prop's GPU meshes (`makePropDraw`); the level of detail is chosen per chunk or tile by its distance (`setPropLod`). Outcrop props use level 0.
   - Trees from props push out by their footprint's trunk radius; `TerrainVegetationBehaviour.wind` sways props baked with wind.
 
+- **Stones that collide**: stones from props whose header collision is a sphere, at least `collision.minSize` across, get static sphere colliders (radius × the instance's scale) in `PhysicsWorld.main`, on the pebble tiles near enough to be drawn whole; they go with the tile (`TerrainPebblesBehaviour.colliders`, `stoneSpheres`).
+
 ### Changed
 
 - Trees, grass and pebbles upload each mesh once and share it between every chunk or tile (before, each renderer uploaded its own copy).
