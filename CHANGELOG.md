@@ -12,6 +12,8 @@
 
 - **Prop shader variants**: `InstancedMeshRendererBehaviour.prop` compiles LitShader with `PROP` (per-vertex tint, baked AO, and with `wind` a sway by each vertex's wind level and phase instead of the uv's v²), and `alphaCutoff` above 0 with `ALPHA_CUT` (texels with less alpha are discarded and the rest drawn opaque). The shadow pass draws cut-out casters with their texture too (`RendererBehaviour.alphaCut`, a new `INSTANCED + ALPHA_CUT` caster program).
 
+- **Baked props** (`src/props/`): `readPropBin` reads the editor's `.prop.bin` (a copy of the editor's reader: header JSON, interleaved vertices, indices, the atlas PNG). `propSetFromBin` / `loadPropSet` make a `PropSet`: packed meshes by variant and level of detail viewing the file's bytes (`propMesh(set, variant, lod)`, a missing level falls back to a finer one), the atlas as a texture (not flipped, clamped) on a shared white `LitMaterial`, and the header (footprint, collision, wind, shadows, doubleSided, alphaCutoff, lod distances; `propLodAt`). `Resources.for(gl).getProp(uri)` loads each file once through the resource loader (`ResourceManager.props`).
+
 ### Changed
 
 - Trees, grass and pebbles upload each mesh once and share it between every chunk or tile (before, each renderer uploaded its own copy).

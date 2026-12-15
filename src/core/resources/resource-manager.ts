@@ -13,6 +13,8 @@ import { parseFbx } from '../../parsers/fbx/fbx-parser';
 import { isCollada, parseCollada } from '../../parsers/collada/collada-parser';
 import { isFbx } from '../../parsers/fbx/fbx-reader';
 import type { LoadedImage } from './resource-loader';
+// Loaded when a prop is first asked for: the props module pulls in materials and GL enums.
+import type { PropSet } from '../../props/prop-set';
 
 /**
  * @interface ResourceManagerStats
@@ -24,6 +26,7 @@ export interface ResourceManagerStats {
   meshes: ResourceCacheStats;
   shaders: ResourceCacheStats;
   models: ResourceCacheStats;
+  props: ResourceCacheStats;
 }
 
 /**
@@ -42,6 +45,8 @@ export class ResourceManager {
   readonly shaders: ResourceCache<string>;
   /** Imported model files (FBX), parsed once and shared by every copy placed. */
   readonly models: ResourceCache<ModelData>;
+  /** Baked props (.prop.bin from the editor): meshes, atlas and numbers, shared by every terrain entry using one. */
+  readonly props: ResourceCache<PropSet>;
 
   private readonly objParser = new ObjParser();
   /** Textures cameras render into, by URI. They live until `dispose()`. */
@@ -98,6 +103,15 @@ export class ResourceManager {
         if (isFbx(buffer)) return parseFbx(buffer);
         if (isCollada(buffer)) return parseCollada(new TextDecoder('utf-8').decode(buffer));
         throw new Error(`${uri} is not a model format the engine reads (FBX 7.x, COLLADA).`);
+      },
+    });
+    this.props = new ResourceCache<PropSet>({
+      load: async (uri) => {
+        const { loadPropSet } = await import('../../props/prop-set');
+        return loadPropSet(this.requireGl(uri), await this.loadBinary(uri), uri);
+      },
+      dispose: (set) => {
+        if (this.gl) void import('../../props/prop-set').then(({ disposePropSet }) => disposePropSet(this.gl!, set));
       },
     });
     this.shaders = new ResourceCache<string>({
@@ -181,6 +195,15 @@ export class ResourceManager {
   }
 
   /**
+   * Loads (or reuses) a baked prop.
+   * @param {string} uri - The URI of the .prop.bin file (e.g. `asset://<id>`).
+   * @returns {Promise<PropSet>} A promise that resolves to the shared prop.
+   */
+  async getProp(uri: string): Promise<PropSet> {
+    return ResourceManager.peekValue(await this.props.acquire(uri));
+  }
+
+  /**
    * Loads a binary file through the loader (or `fetch` when the loader has no `loadBinary`).
    * @param {string} uri - The URI of the binary file.
    * @returns {Promise<ArrayBuffer>} A promise that resolves to the file content as an ArrayBuffer.
@@ -260,6 +283,7 @@ export class ResourceManager {
       meshes: this.meshes.stats(),
       shaders: this.shaders.stats(),
       models: this.models.stats(),
+      props: this.props.stats(),
     };
   }
 
@@ -268,7 +292,7 @@ export class ResourceManager {
    * @returns {number} The total count of resources that were successfully freed.
    */
   trim(): number {
-    return this.textures.trim() + this.cubemaps.trim() + this.meshes.trim() + this.shaders.trim() + this.models.trim();
+    return this.textures.trim() + this.cubemaps.trim() + this.meshes.trim() + this.shaders.trim() + this.models.trim() + this.props.trim();
   }
 
   /**
@@ -280,6 +304,7 @@ export class ResourceManager {
     this.meshes.clear();
     this.shaders.clear();
     this.models.clear();
+    this.props.clear();
     for (const texture of this.renderTextures.values()) texture.destroy();
     this.renderTextures.clear();
   }
