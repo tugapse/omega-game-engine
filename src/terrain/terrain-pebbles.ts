@@ -23,7 +23,7 @@ import { SceneEntity } from '../entities/entity';
 import { TerrainBehaviour } from './terrain-behaviour';
 import { rockVariants } from './terrain-rock-mesh';
 import {
-  BUILTIN_PROP, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries,
+  BUILTIN_PROP, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries, propUnit, scaledEntry, PROP_METRES,
 } from './terrain-prop-entries';
 import { entryTile, splitVariants } from './terrain-prop-tiles';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
@@ -475,7 +475,11 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
    */
   private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number, enabled: TerrainPropEntry[]): PebbleTile {
     const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));
-    const rules = enabled.map((e) => (e.slope === undefined ? { ...e, slope: this.maxSlope } : e));
+    // Built-in stones and props are PROP_METRES.stone across at size 1.
+    const rules = enabled.map((e, k) => {
+      const scaled = scaledEntry(e, sets[k] ? propUnit(sets[k], PROP_METRES.stone, 'width') : PROP_METRES.stone);
+      return scaled.slope === undefined ? { ...scaled, slope: this.maxSlope } : scaled;
+    });
     const groups = entryTile(terrain.grid, tx, tz, this.tile, (x, z, out) => biomeCover(terrain, x, z, out, 'grass'), rules, this.layers, {
       seed: this.seed, density, water: this.water, shore: 0.05, fill: this.autoFill,
       channel: STONES_CHANNEL, clusters: this.clusters, smallMostly: true,

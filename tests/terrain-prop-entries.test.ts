@@ -5,6 +5,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import {
+  PROP_METRES, propUnit, scaledEntry,
   entryFit, entryTile, INSTANCE_FLOATS, InstancedMeshRendererBehaviour, PackedMeshData, pickEntry, propEntry, readPropEntries, Resources, Scene,
   SceneEntity, splitVariants, TerrainBehaviour, TerrainGrassBehaviour, TerrainGrid, TerrainOutcropsBehaviour, TerrainPebblesBehaviour,
   TerrainVegetationBehaviour,
@@ -186,5 +187,17 @@ describe('outcrops from a library', () => {
     expect(data.length).toBe(INSTANCE_FLOATS);
     expect(data[4]).toBeCloseTo(6, 5);
     expect(data[1]).toBeCloseTo(-6 * 2 * 0.4, 5);
+  });
+});
+
+describe('prop sizes in metres', () => {
+  it('makes a prop as tall or as wide as the reference at size 1', () => {
+    const set = { header: { footprint: { height: 1.5, radius: 0.25, trunk: 0, sink: 0 } } } as never;
+    expect(propUnit(set, PROP_METRES.tree, 'height')).toBeCloseTo(6);
+    expect(propUnit(set, PROP_METRES.stone, 'width')).toBeCloseTo(0.5);
+    expect(propUnit(undefined, 9, 'height')).toBe(1);
+    const e = propEntry('asset://1', { size: [0.5, 2] });
+    expect(scaledEntry(e, 3).size).toEqual([1.5, 6]);
+    expect(scaledEntry(e, 1)).toBe(e);
   });
 });

@@ -22,7 +22,7 @@ import { DEFAULT_SCATTER, scatter, ScatterItem, ScatterOptions, ScatterSpecies }
 import { Camera } from '../entities/camera';
 import { PropSet } from '../props/prop-set';
 import {
-  BUILTIN_PROP, ENTRY_VARIANTS, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries,
+  BUILTIN_PROP, ENTRY_VARIANTS, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries, propUnit, scaledEntry, PROP_METRES,
 } from './terrain-prop-entries';
 
 /** One mesh of a plant (a trunk, a crown) and its material for each look. */
@@ -46,7 +46,7 @@ export interface VegetationSpecies extends ScatterSpecies {
   /** The trunk's radius (m) at scale 1, for `pushOut`: 0 for plants you walk through. */
   trunk: number;
   parts: VegetationPart[];
-  /** Drawn from a baked prop (an entry of the library) instead of `parts`; its meshes are in metres. */
+  /** Drawn from a baked prop (an entry of the library) instead of `parts`; its sizes are in prop units, `scale` makes them metres. */
   prop?: string;
 }
 
@@ -458,9 +458,9 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
         const b = builtins[BUILTIN_TREES[e.asset.slice(BUILTIN_PROP.length)] ?? 1];
         return { ...b, ...rules, heights: e.heights ?? b.heights, fade: e.heights ? 6 : b.fade, layers: e.layers.length ? e.layers : b.layers };
       }
-      const f = this.library.get(e.asset)?.header.footprint;
+      const set = this.library.get(e.asset), f = set?.header.footprint;
       return {
-        ...rules, name: e.asset, prop: e.asset, layers: e.layers.length ? e.layers : TREE_LAYERS, variants: ENTRY_VARIANTS,
+        ...rules, scale: scaledEntry(e, propUnit(set, PROP_METRES.tree, 'height')).size, name: e.asset, prop: e.asset, layers: e.layers.length ? e.layers : TREE_LAYERS, variants: ENTRY_VARIANTS,
         height: f?.height ?? 1, radius: f?.radius ?? 1, trunk: f?.trunk ?? 0, parts: [],
       };
     });

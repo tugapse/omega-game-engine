@@ -41,6 +41,41 @@ export const MAX_PROP_ENTRIES = 8;
 export const ENTRY_VARIANTS = 8;
 
 /**
+ * Reference sizes (m) of the categories drawn from props: an entry's `size`
+ * multiplies these, as it multiplies a built-in look's own size. Props are
+ * baked in prop units (a tree 1 high, a model 1 across), not metres.
+ */
+export const PROP_METRES = {
+  /** A tree's height. */
+  tree: 9,
+  /** A stone's width. */
+  stone: 0.25,
+};
+
+/**
+ * Metres of one prop unit for a reference size: `metres` over the prop's
+ * height or width. 1 while the prop is not loaded (nothing is drawn then).
+ * @param set The loaded prop, if any.
+ * @param metres The reference size (m).
+ * @param by Measure the prop's height or its width.
+ */
+export function propUnit(set: PropSet | null | undefined, metres: number, by: 'height' | 'width'): number {
+  const f = set?.header.footprint;
+  if (!f) return 1;
+  const across = by === 'height' ? f.height : f.radius * 2;
+  return across > 0 ? metres / across : 1;
+}
+
+/**
+ * The entry with its size range times `unit`.
+ * @param entry The entry.
+ * @param unit The factor.
+ */
+export function scaledEntry(entry: TerrainPropEntry, unit: number): TerrainPropEntry {
+  return unit === 1 ? entry : { ...entry, size: [entry.size[0] * unit, entry.size[1] * unit] };
+}
+
+/**
  * A new entry with the usual numbers.
  * @param asset The prop, or `builtin:<name>`.
  * @param rest Anything to change.
