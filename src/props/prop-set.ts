@@ -1,6 +1,6 @@
 // A baked prop ready to draw: its meshes (variants × levels of detail) as
-// packed meshes straight from the file's bytes, its atlas texture and a
-// material, and the numbers the terrain needs (footprint, collision, wind…).
+// packed meshes straight from the file's bytes, its atlas textures (albedo, normal map)
+// and a material, and the numbers the terrain needs (footprint, collision, wind…).
 import { Color } from '../core/color';
 import { PackedMeshData } from '../core/packed-mesh';
 import { releaseSharedBuffers } from '../core/render/mesh-buffers';
@@ -18,6 +18,8 @@ export interface PropSet {
   lods: PackedMeshData[][];
   /** The atlas, or null when the file has none (or it is still loading). */
   texture: Texture | null;
+  /** The normal map atlas, or null when the file has none (or it is still loading). */
+  normal: Texture | null;
   /** White, with the atlas as its main texture. Shared by every renderer of the prop. */
   material: LitMaterial;
 }
@@ -70,33 +72,41 @@ export function propSetFromBin(bin: PropBin, uri: string): PropSet {
   material.color = new Color(1, 1, 1, 1);
   material.specularStrength = 0.05;
   material.roughness = 0.9;
-  return { uri, header: h, lods, texture: null, material };
+  return { uri, header: h, lods, texture: null, normal: null, material };
 }
 
-/**
- * Makes the atlas texture from the PNG in the file (not flipped: uv v = 0 is
- * its first row) and sets it on the prop's material.
- * @param gl The context.
- * @param set The prop.
- * @param bin Its file, read.
- * @returns Resolves when the texture is on the GPU (at once without one).
- */
-export async function loadPropTexture(gl: WebGL2RenderingContext, set: PropSet, bin: PropBin): Promise<void> {
-  const png = bin.texture('albedo'), info = bin.header.textures.albedo;
-  if (!png || !info) return;
+/** One of the file's images as a texture (not flipped: uv v = 0 is its first row), or null when it has none. */
+async function binTexture(gl: WebGL2RenderingContext, bin: PropBin, uri: string, name: 'albedo' | 'normal'): Promise<Texture | null> {
+  const png = bin.texture(name), info = bin.header.textures[name];
+  if (!png || !info) return null;
   const bytes = png.slice();
   const loader: ResourceLoader = {
     loadText: () => Promise.reject(new Error('A prop texture has no text.')),
     loadImage: async () => (await createImageBitmap(new Blob([bytes], { type: info.mime || 'image/png' }))) as LoadedImage,
   };
-  const texture = new Texture(gl, `${set.uri}#albedo`);
+  const texture = new Texture(gl, `${uri}#${name}`);
   texture.loader = loader;
   // An atlas: its cells must not bleed into each other at the edges.
   texture.wrapS = TextureWrapMode.CLAMP_TO_EDGE;
   texture.wrapT = TextureWrapMode.CLAMP_TO_EDGE;
   await texture.load();
-  set.texture = texture;
-  set.material.mainTex = texture;
+  return texture;
+}
+
+/**
+ * Makes the atlas textures from the images in the file (albedo and, when it
+ * has one, the normal map) and sets them on the prop's material.
+ * @param gl The context.
+ * @param set The prop.
+ * @param bin Its file, read.
+ * @returns Resolves when the textures are on the GPU (at once without any).
+ */
+export async function loadPropTexture(gl: WebGL2RenderingContext, set: PropSet, bin: PropBin): Promise<void> {
+  // Each on its own: a normal map that cannot be read leaves the albedo.
+  await Promise.all([
+    binTexture(gl, bin, set.uri, 'albedo').then((t) => { if (t) set.material.mainTex = set.texture = t; }),
+    binTexture(gl, bin, set.uri, 'normal').then((t) => { if (t) set.material.normalTex = set.normal = t; }),
+  ]);
 }
 
 /**
@@ -126,4 +136,5 @@ export async function loadPropSet(gl: WebGL2RenderingContext, bytes: ArrayBuffer
 export function disposePropSet(gl: WebGL2RenderingContext, set: PropSet): void {
   for (const levels of set.lods) for (const m of levels) if (m) releaseSharedBuffers(gl, m);
   set.texture?.destroy();
+  set.normal?.destroy();
 }

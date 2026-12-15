@@ -59,7 +59,8 @@ export interface PropBinHeader {
   vertexFloats: number;
   vertices: { offset: number; count: number };
   indices: { offset: number; count: number; type: 'u16' | 'u32' };
-  textures: { albedo?: PropBinTexture };
+  /** The normal map (tangent space, green up, same uvs as the albedo) is absent when the prop has none. */
+  textures: { albedo?: PropBinTexture; normal?: PropBinTexture };
   meshes: PropBinMesh[];
 }
 
@@ -76,7 +77,7 @@ export interface PropBin {
    */
   mesh(variant: number, lod: number): { vertices: Float32Array; indices: Uint16Array | Uint32Array } | null;
   /** The bytes of a texture (a PNG), or null. */
-  texture(name: 'albedo'): Uint8Array | null;
+  texture(name: 'albedo' | 'normal'): Uint8Array | null;
 }
 
 /** The file is not a baked prop, is damaged, or is newer than this reader. */

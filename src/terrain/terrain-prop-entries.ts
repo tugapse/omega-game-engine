@@ -262,6 +262,7 @@ export function makePropDraw(
   r.mesh = new Mesh();
   r.mesh.meshData = propMesh(set, variant, o.lod)!;
   r.prop = true;
+  r.propNormalMap = !!set.normal;
   r.alphaCutoff = h.alphaCutoff ?? 0;
   if (h.wind !== 'none' && o.wind) r.wind = o.wind;
   const shader = new LitShader(gl, set.material);

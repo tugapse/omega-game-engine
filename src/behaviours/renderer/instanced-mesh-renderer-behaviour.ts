@@ -28,6 +28,8 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   prop = false;
   /** Above 0: texels with less alpha are not drawn nor cast shadows. Set before initialising. */
   alphaCutoff = 0;
+  /** With `prop`: light it with the material's normal map (no tangents needed). Set before initialising. */
+  propNormalMap = false;
   /** How many instances to draw (all when null). */
   drawCount: number | null = null;
 
@@ -119,6 +121,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
       if (this.wind) add('WIND');
       if (this.tipShade > 0) add('GRASS');
       if (this.prop) add('PROP');
+      if (this.prop && this.propNormalMap) add('PROP_NORMAL');
       if (this.alphaCutoff > 0) add('ALPHA_CUT');
     }
     super.initializeShader();

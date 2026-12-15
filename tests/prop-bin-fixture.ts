@@ -17,6 +17,7 @@ export interface FixtureInput {
   header?: Partial<Pick<PropBinHeader, 'category' | 'footprint' | 'collision' | 'wind' | 'shadows' | 'doubleSided' | 'alphaCutoff' | 'lod'>>;
   meshes?: { variant: number; lod: number; mesh: { vertices: Float32Array; indices: Uint32Array } }[];
   png?: Uint8Array;
+  normal?: Uint8Array;
 }
 
 /**
@@ -41,13 +42,16 @@ export function propBinBytes(input: FixtureInput = {}): Uint8Array {
     ...input.header,
     variants: new Set(meshes.map((m) => m.variant)).size, levels: new Set(meshes.map((m) => m.lod)).size, vertexFloats: 12,
     vertices: { offset: v, count: totalVertices }, indices: { offset: i, count: totalIndices, type: 'u16' },
-    textures: input.png ? { albedo: { offset: t, length: input.png.length, mime: 'image/png', width: 1, height: 1 } } : {},
+    textures: {
+      ...(input.png && { albedo: { offset: t, length: input.png.length, mime: 'image/png', width: 1, height: 1 } }),
+      ...(input.normal && { normal: { offset: t + align4(input.png?.length ?? 0), length: input.normal.length, mime: 'image/png', width: 1, height: 1 } }),
+    },
     meshes: list,
   });
   // Offsets padded to a fixed width, so the header's length does not move them.
   const pad = 100000;
   const length = align4(new TextEncoder().encode(JSON.stringify(header(pad, pad, pad))).length);
-  const v = 12 + length, i = v + totalVertices * 4, t = align4(i + totalIndices * 2), end = align4(t + (input.png?.length ?? 0));
+  const v = 12 + length, i = v + totalVertices * 4, t = align4(i + totalIndices * 2), n = t + align4(input.png?.length ?? 0), end = align4(n + (input.normal?.length ?? 0));
   const json = new TextEncoder().encode(JSON.stringify(header(v, i, t)));
   const out = new Uint8Array(end);
   for (let k = 0; k < 4; k++) out[k] = PROP_BIN_MAGIC.charCodeAt(k);
@@ -65,5 +69,6 @@ export function propBinBytes(input: FixtureInput = {}): Uint8Array {
     b += m.mesh.indices.length;
   }
   if (input.png) out.set(input.png, t);
+  if (input.normal) out.set(input.normal, n);
   return out;
 }
