@@ -26,6 +26,34 @@ import {
   BUILTIN_PROP, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries,
 } from './terrain-prop-entries';
 import { entryTile, splitVariants } from './terrain-prop-tiles';
+import { ColliderBehaviour } from '../physics/collider-behaviour';
+import { PhysicsWorld } from '../physics/physics-world';
+import { PropSet } from '../props/prop-set';
+
+/** A stone that collides: a sphere in the terrain's space. */
+export interface StoneSphere { x: number; y: number; z: number; r: number }
+
+/**
+ * The stones of a tile that collide: instances of a prop whose collision is a
+ * sphere, at least `collision.minSize` across, as spheres sitting where the
+ * stone is (radius from the header, times the instance's scale).
+ * @param set The prop.
+ * @param data Its packed instances.
+ * @param count How many.
+ * @returns The spheres (none when the prop does not collide as a sphere).
+ */
+export function stoneSpheres(set: PropSet, data: Float32Array, count: number): StoneSphere[] {
+  const c = set.header.collision, f = set.header.footprint;
+  if (c.kind !== 'sphere' || c.radius <= 0) return [];
+  const out: StoneSphere[] = [];
+  for (let i = 0; i < count; i++) {
+    const k = i * INSTANCE_FLOATS, scale = data[k + 4];
+    if (2 * f.radius * scale < c.minSize) continue;
+    const r = c.radius * scale;
+    out.push({ x: data[k], y: data[k + 1] + Math.max(r, (f.height * scale) / 2), z: data[k + 2], r });
+  }
+  return out;
+}
 
 /**
  * @interface PebbleOptions
@@ -182,7 +210,13 @@ export function stonyLayers(terrain: TerrainBehaviour): number[] {
  * @interface PebbleTile
  * @description Represents a single tile's generated pebble data, linking it to its rendering components.
  */
-interface PebbleTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number; draw?: PropDraw }[] }
+interface PebbleTile {
+  key: string;
+  parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number; draw?: PropDraw }[];
+  /** Stones that collide, and the entity holding their colliders while the tile is near. */
+  spheres: StoneSphere[];
+  colliders: SceneEntity | null;
+}
 
 /**
  * @class TerrainPebblesBehaviour
@@ -229,6 +263,12 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
    * enabled it replaces the built-in stones; empty keeps them (older scenes).
    */
   entries: TerrainPropEntry[] = [];
+  /**
+   * Stones from props whose collision is a sphere (at least their `minSize`
+   * across) get static sphere colliders in PhysicsWorld.main, on the tiles
+   * near enough to be drawn whole.
+   */
+  colliders = true;
 
   private readonly tiles = new Map<string, PebbleTile>();
   private library: PropLibrary;
@@ -366,6 +406,8 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
             p.renderer.drawCount = Math.round(p.count * f);
             if (p.draw) setPropLod(this.gl, p.draw, Math.hypot(d, above));
           }
+          // Only where every stone is drawn: no knocking into ones not shown.
+          this.syncColliders(tile, id, f >= 0.999);
         }
       }
     }
@@ -423,7 +465,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     groups.forEach((g, k) => {
       if (g.count) parts.push(this.stonePart(k, tx, tz, g.data, g.count));
     });
-    return { key, parts };
+    return { key, parts, spheres: [], colliders: null };
   }
 
   /**
@@ -440,9 +482,11 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
       tint: [0.5 - this.variation / 2, 0.5 + this.variation / 2], sinks: sets.map((set) => set?.header.footprint.sink ?? 0),
     });
     const parts: PebbleTile['parts'] = [];
+    const spheres: StoneSphere[] = [];
     groups.forEach((g, k) => {
       if (!g.count) return;
       const set = sets[k];
+      if (set) spheres.push(...stoneSpheres(set, g.data, g.count));
       if (enabled[k].asset.startsWith(BUILTIN_PROP)) {
         // The built-in stones: flatter than wide, sunk by a third of their height.
         for (let i = 0; i < g.count; i++) {
@@ -463,7 +507,39 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
         parts.push({ entity: draw.entity, renderer: draw.renderer, count: v.count, draw });
       });
     });
-    return { key, parts };
+    return { key, parts, spheres, colliders: null };
+  }
+
+  /**
+   * Gives a tile's colliding stones their colliders, or takes them away.
+   * @param tile The tile.
+   * @param id Its name.
+   * @param want Whether it should collide now.
+   */
+  private syncColliders(tile: PebbleTile, id: string, want: boolean): void {
+    want = want && this.colliders && !!PhysicsWorld.main && tile.spheres.length > 0;
+    if (want === !!tile.colliders) return;
+    if (!want) {
+      this.dropColliders(tile);
+      return;
+    }
+    const e = new SceneEntity(`Stone colliders ${id}`);
+    e.transient = true;
+    e.transform.setParent(this.transform);
+    for (const s of tile.spheres) {
+      const col = new ColliderBehaviour({ type: 'sphere', radius: s.r });
+      col.offset = [s.x, s.y, s.z];
+      e.addBehaviour(col);
+    }
+    this.parent!.scene!.addEntity(e);
+    tile.colliders = e;
+  }
+
+  private dropColliders(tile: PebbleTile): void {
+    if (!tile.colliders) return;
+    this.parent?.scene?.removeEntity(tile.colliders);
+    tile.colliders.transform.setParent(null);
+    tile.colliders = null;
   }
 
   /** A renderer of one built-in stone mesh on a tile. */
@@ -491,6 +567,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
   }
 
   private drop(t: PebbleTile): void {
+    this.dropColliders(t);
     for (const p of t.parts) {
       this.parent?.scene?.removeEntity(p.entity);
       p.entity.transform.setParent(null);
