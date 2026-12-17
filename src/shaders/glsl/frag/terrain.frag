@@ -5,7 +5,7 @@ precision highp sampler2DArray;
 // The terrain material (terrain/terrain-material.ts): up to 8 layers, each
 // placed by rules on height and slope, then by the painted splat on top, and
 // blended by the height of their textures. Keep the rules in step with
-// terrainAutoWeights in terrain-rules.ts, which bakes them into the splat.
+// TerrainLayers.autoWeights in terrain-rules.ts, which bakes them into the splat.
 
 #define MAX_LAYERS 8
 
@@ -30,10 +30,10 @@ uniform float u_macroVariation;           // large-scale brightness variation (0
 uniform vec4 u_brush;                     // the editing brush: world x, z, radius, shown (1/0)
 uniform float u_detailDistance;           // beyond it (m) no normal maps, no triplanar, one noise octave
 #ifndef CAVE
-// The caves near this chunk (terrain/terrain-cave.ts, caveShapes), in the
+// The caves near this chunk (terrain/terrain-cave.ts, CaveShape.pack), in the
 // terrain's space: the ground on the edge of a hole is cut where it is in their air, so
 // a cave's mouth is round, not the cells' steps. Keep in step with
-// caveDistance there.
+// CaveShape.distance there.
 #define MAX_CAVE_SHAPES 16
 #define CAVE_BLEND 0.35
 uniform int u_caveCount;
@@ -136,7 +136,7 @@ float band(float x, float lo, float hi, float blend) {
 }
 
 // How much layer i covers by its rules (layer 0 is the base: everywhere).
-// The biomes there let it in by their weights (terrainAutoWeights does the same).
+// The biomes there let it in by their weights (TerrainLayers.autoWeights does the same).
 float ruleCover(int i, float height, float slope, float n, vec4 biome) {
     if (i == 0) return 1.0;
     if (u_layerTiling[i].w < 0.5) return 0.0;

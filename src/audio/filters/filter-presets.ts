@@ -33,7 +33,11 @@ const PRESETS: Record<AudioFilterPreset, () => AudioFilter[]> = {
 /** Every preset's name. */
 export const AUDIO_FILTER_PRESETS = Object.keys(PRESETS) as AudioFilterPreset[];
 
-/** New filters for a preset, ready to put on an emitter or the listener. */
-export function audioFilterPreset(name: AudioFilterPreset): AudioFilter[] {
-  return PRESETS[name]();
+/** Ready-made lists of filters. */
+export class AudioFilterPresets {
+  /** New filters for a preset, ready to put on an emitter or the listener. */
+  static create(name: AudioFilterPreset): AudioFilter[] {
+    return PRESETS[name]();
+  }
 }
+

@@ -1,7 +1,7 @@
 import { ResourceManager, ResourceManagerStats } from './resource-manager';
 import { DefaultResourceLoader, ResourceLoader, UriResolver } from './resource-loader';
-import { builtinTextureUrl } from './builtin-textures';
 import { Texture } from '../../textures/texture';
+import { BuiltinTextureUrls } from './builtin-textures';
 
 /**
  * Entry point to the engine's resources.
@@ -68,7 +68,7 @@ export abstract class Resources {
    * @returns A promise that resolves to the final URL string to be loaded.
    */
   static async resolveUri(uri: string): Promise<string> {
-    const builtin = builtinTextureUrl(uri);
+    const builtin = BuiltinTextureUrls.of(uri);
     if (builtin) return builtin;
     return Resources.uriResolver ? await Resources.uriResolver(uri) : uri;
   }

@@ -8,14 +8,9 @@ import { TerrainOutcropsBehaviour } from '../terrain/terrain-outcrops';
 import { TerrainErosionBehaviour } from '../terrain/terrain-erosion-rules';
 import { AudioEmitterBehaviour } from '../audio/audio-emitter-behaviour';
 import { AudioListenerBehaviour } from '../audio/audio-listener-behaviour';
-import { registerAudioFilters } from '../audio/filters/register';
 import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mesh-renderer-behaviour';
 import { Animator } from '../animation/animator';
-import {
-  EntityBehaviour,
-  MeshRendererBehaviour,
-  RendererBehaviour,
-} from '../behaviours';
+import { EntityBehaviour, MeshRendererBehaviour, RendererBehaviour } from '../behaviours';
 import { CameraFlyBehaviour } from '../behaviours/camera-fly-behaviour';
 import { SunBehaviour } from '../behaviours/sun-behaviour';
 import { RotateBehaviour } from '../behaviours/rotate-behaviour';
@@ -48,6 +43,7 @@ import { SkyboxShader } from '../shaders/skybox-shader';
 import { UnlitShader } from '../shaders/unlit-shader';
 import { ClassType } from '../enums/class-type.enum';
 import { SkyboxMaterial } from '../materials/skybox-material';
+import { AudioFilterRegistry } from '../audio/filters/register';
 
 /**
  * @class DependencyManager
@@ -339,7 +335,7 @@ export class DependencyManager {
       path: 'Behaviours/Audio',
       description: 'Where the game is heard from, with filters over everything. Without one, the main camera listens.',
     });
-    registerAudioFilters();
+    AudioFilterRegistry.registerAll();
     ObjectInstanciator.addDependency('Animator', Animator.instanciate, {
       name: 'Animator',
       type: ClassType.EntityBehaviour,

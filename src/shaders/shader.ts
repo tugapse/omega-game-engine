@@ -11,7 +11,7 @@ import { ObjectInstanciator } from '../core';
 import { ShaderSources } from './shader-sources';
 import { SkinnedMeshData } from '../core/model/model-data';
 import { PackedMeshData } from '../core/packed-mesh';
-import { InterleavedLayout, SharedMeshBuffers, sharedMeshBuffers, uploadPacked } from '../core/render/mesh-buffers';
+import { InterleavedLayout, SharedMeshBuffers, SharedMeshes } from '../core/render/mesh-buffers';
 
 /**
   An interface defining the structure for WebGL buffers associated with a mesh.
@@ -246,7 +246,7 @@ export class Shader extends JsonSerializable {
    */
   public initBuffers(gl: WebGL2RenderingContext, mesh: MeshData): void {
     const buffers = mesh.sharesBuffers
-      ? sharedMeshBuffers(gl, mesh, () => (mesh instanceof PackedMeshData ? uploadPacked(gl, mesh) : this.uploadMesh(gl, mesh)))
+      ? SharedMeshes.buffers(gl, mesh, () => (mesh instanceof PackedMeshData ? SharedMeshes.uploadPacked(gl, mesh) : this.uploadMesh(gl, mesh)))
       : this.uploadMesh(gl, mesh);
     this.sharedBuffers = mesh.sharesBuffers;
     const { indexType, ...rest } = buffers;

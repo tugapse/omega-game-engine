@@ -51,6 +51,52 @@ describe('PhysicsWorld', () => {
     expect(vec3.length(rb.getLinearVelocity())).toBeLessThan(0.05);
   });
 
+  it('keeps a body from moving along and turning around its frozen axes', () => {
+    world = new PhysicsWorld(backend);
+    const rb = body(RigidBodyType.Dynamic, { freezePosition: [false, true, false], freezeRotation: [true, false, true] });
+    const box = entity([0, 3, 0], rb, collider({ type: 'box', halfExtents: [0.5, 0.5, 0.5] }));
+    rb.applyImpulse(vec3.fromValues(1, 0, 0));
+    rb.applyTorqueImpulse(vec3.fromValues(0.1, 0.1, 0.1));
+    run(0.5);
+    expect(box.transform.worldPosition[0]).toBeGreaterThan(0.2);
+    expect(box.transform.worldPosition[1]).toBeCloseTo(3, 4);
+    const spin = rb.getAngularVelocity();
+    expect(Math.abs(spin[1])).toBeGreaterThan(0.1);
+    expect([spin[0], spin[2]]).toEqual([0, 0].map(() => expect.closeTo(0, 4)));
+  });
+
+  it('keeps a capsule upright with its rotation frozen', () => {
+    world = new PhysicsWorld(backend);
+    ground();
+    const stand = (freezeRotation: [boolean, boolean, boolean]) => {
+      const e = entity([0, 1.2, 0], body(RigidBodyType.Dynamic, { freezeRotation }), collider({ type: 'capsule', halfHeight: 0.7, radius: 0.3 }));
+      e.getBehaviour(RigidBodyBehaviour)!.applyImpulse(vec3.fromValues(0.3, 0, 0), vec3.fromValues(0, 2, 0));
+      run(2);
+      const up = e.transform.up[1];
+      e.destroy();
+      return up;
+    };
+    expect(stand([false, false, false])).toBeLessThan(0.5);
+    expect(stand([true, true, true])).toBeCloseTo(1, 4);
+  });
+
+  it('freezes and lets go of a body that is moving', () => {
+    world = new PhysicsWorld(backend, { gravity: [0, 0, 0] });
+    const rb = body();
+    const ball = entity([0, 0, 0], rb, collider({ type: 'sphere', radius: 0.5 }));
+    rb.setLinearVelocity(vec3.fromValues(1, 1, 0));
+    run(0.5);
+    rb.freeze([true, false, false], [false, false, false]);
+    const x = ball.transform.worldPosition[0];
+    run(0.5);
+    expect(ball.transform.worldPosition[0]).toBeCloseTo(x, 1);
+    expect(ball.transform.worldPosition[1]).toBeCloseTo(1, 1);
+    rb.freeze([false, false, false], [false, false, false]);
+    rb.setLinearVelocity(vec3.fromValues(1, 0, 0));
+    run(0.5);
+    expect(ball.transform.worldPosition[0]).toBeGreaterThan(x + 0.3);
+  });
+
   it('stops a fast body at a thin wall with CCD', () => {
     world = new PhysicsWorld(backend, { gravity: [0, 0, 0] });
     entity([5, 0, 0], collider({ type: 'box', halfExtents: [0.01, 2, 2] }));
@@ -210,13 +256,13 @@ describe('heightfield', () => {
 
   it('lets a chunk with holes collide as a mesh, through its holes and on its ground', async () => {
     const { TerrainGrid } = await import('../src/terrain/terrain-data');
-    const { chunkCollisionMesh } = await import('../src/terrain/terrain-mesh');
+    const { ChunkMesh } = await import('../src/terrain/terrain-mesh');
     world = new PhysicsWorld(backend);
     const g = new TerrainGrid({ resolution: 8, size: 8, heightRange: [-10, 10], splatResolution: 8 });
     const c = g.add(0, 0);
     c.heights.forEach((_, k) => (c.heights[k] = ((k * 7) % 5) * 0.3));
     for (let j = 3; j < 5; j++) for (let i = 3; i < 5; i++) c.setHole(i, j, true);
-    entity([10, 1, -3], collider({ type: 'trimesh', ...chunkCollisionMesh(c) }));
+    entity([10, 1, -3], collider({ type: 'trimesh', ...ChunkMesh.collision(c) }));
     world.stepOnce();
     const down = vec3.fromValues(0, -1, 0);
     expect(world.raycast(vec3.fromValues(14, 20, 1), down, 50)).toBeNull(); // the hole at (4, 4)
@@ -256,10 +302,11 @@ describe('physics in a saved scene', () => {
     box2.fromJson(JSON.parse(JSON.stringify(box.toJsonObject())));
     expect(box2.shape).toEqual({ type: 'box', halfExtents: [1, 2, 3] });
 
-    const rb = body(RigidBodyType.Kinematic, { mass: 3, ccd: true, gravityScale: 0.5 });
+    const rb = body(RigidBodyType.Kinematic, { mass: 3, ccd: true, gravityScale: 0.5, freezePosition: [false, true, false], freezeRotation: [true, false, true] });
     const rb2 = new RigidBodyBehaviour();
     rb2.fromJson(JSON.parse(JSON.stringify(rb.toJsonObject())));
     expect([rb2.bodyType, rb2.mass, rb2.ccd, rb2.gravityScale]).toEqual([RigidBodyType.Kinematic, 3, true, 0.5]);
+    expect([rb2.freezePosition, rb2.freezeRotation]).toEqual([[false, true, false], [true, false, true]]);
     expect(rb2.created).toBe(false);
   });
 

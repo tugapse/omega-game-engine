@@ -53,12 +53,16 @@ const BUILTIN_URLS: { readonly [uri: string]: string } = {
   [BuiltinTextures.missing]: MISSING,
 };
 
-/**
- * Retrieves the data URL associated with a given built-in texture URI.
- *
- * @param {string} uri - The built-in texture URI (e.g., 'builtin://white').
- * @returns {string | undefined} The base64 data URL if the URI is found, otherwise undefined.
- */
-export function builtinTextureUrl(uri: string): string | undefined {
-  return BUILTIN_URLS[uri];
+/** The images of the engine's own textures. */
+export class BuiltinTextureUrls {
+  /**
+   * Retrieves the data URL associated with a given built-in texture URI.
+   *
+   * @param {string} uri - The built-in texture URI (e.g., 'builtin://white').
+   * @returns {string | undefined} The base64 data URL if the URI is found, otherwise undefined.
+   */
+  static of(uri: string): string | undefined {
+    return BUILTIN_URLS[uri];
+  }
 }
+

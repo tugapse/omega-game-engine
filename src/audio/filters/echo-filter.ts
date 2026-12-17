@@ -1,5 +1,5 @@
 import { AudioFilter, AudioFilterNodes } from './audio-filter';
-import { buildMix, mixGains, MixNodes } from './mix';
+import { MixNodes, FilterMix } from './mix';
 
 const MAX_TIME = 2;
 
@@ -25,7 +25,7 @@ export class EchoFilter extends AudioFilter {
   }
 
   build(ctx: BaseAudioContext): AudioFilterNodes {
-    const nodes = buildMix(ctx);
+    const nodes = FilterMix.create(ctx);
     const delay = ctx.createDelay(MAX_TIME);
     const feedback = ctx.createGain();
     nodes.input.connect(delay);
@@ -37,7 +37,7 @@ export class EchoFilter extends AudioFilter {
 
   apply(nodes: AudioFilterNodes): void {
     const { dry, wet, delay, feedback } = nodes as MixNodes;
-    const gains = mixGains(this.mix);
+    const gains = FilterMix.gains(this.mix);
     this.glide(nodes, dry.gain, gains.dry);
     this.glide(nodes, wet.gain, gains.wet);
     this.glide(nodes, delay.delayTime, Math.min(MAX_TIME, Math.max(0.01, this.time)));

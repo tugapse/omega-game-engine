@@ -122,16 +122,6 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
   },
 };
 
-/**
- * Retrieves a complete quality preset based on the specified RenderQuality enum.
- * Defaults to High if the provided quality is not found.
- * @param quality The desired quality level.
- * @returns The corresponding QualityPreset.
- */
-export function qualityPreset(quality: RenderQuality): QualityPreset {
-  return QUALITY_PRESETS[quality] ?? QUALITY_PRESETS[RenderQuality.High];
-}
-
 /** Settings that carry the terrain detail distance (the scene's render pipeline settings). */
 interface DetailSource { terrainDetailDistance: { value: number } }
 
@@ -188,6 +178,16 @@ export class EngineQuality {
    */
   public static resetHost(): void {
     EngineQuality.host = {};
+  }
+
+  /**
+   * Retrieves a complete quality preset based on the specified RenderQuality enum.
+   * Defaults to High if the provided quality is not found.
+   * @param quality The desired quality level.
+   * @returns The corresponding QualityPreset.
+   */
+  static preset(quality: RenderQuality): QualityPreset {
+    return QUALITY_PRESETS[quality] ?? QUALITY_PRESETS[RenderQuality.High];
   }
 }
 

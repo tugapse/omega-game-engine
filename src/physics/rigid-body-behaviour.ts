@@ -1,7 +1,7 @@
 import { quat, vec3 } from 'gl-matrix';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
-import { RigidBodyType } from './physics-backend';
+import { AxisFlags, RigidBodyType } from './physics-backend';
 import { PhysicsWorld } from './physics-world';
 
 /**
@@ -12,7 +12,8 @@ import { PhysicsWorld } from './physics-world';
  * - Kinematic: you move the entity's transform; the body follows and pushes dynamic bodies.
  * - Fixed: placed once, never moves.
  *
- * Change the settings before the body is created (the next step); later changes need a new body.
+ * Change the settings before the body is created (the next step); later changes need a new body,
+ * except for the frozen axes: {@link freeze} changes them at any time.
  * @extends EntityBehaviour
  */
 export class RigidBodyBehaviour extends EntityBehaviour {
@@ -34,6 +35,10 @@ export class RigidBodyBehaviour extends EntityBehaviour {
   ccd = false;
   gravityScale = 1;
   canSleep = true;
+  /** Axes of the world (x, y, z) that forces and contacts do not move it along. */
+  freezePosition: AxisFlags = [false, false, false];
+  /** Axes of the world (x, y, z) that forces and contacts do not turn it around: all three keep a character upright. */
+  freezeRotation: AxisFlags = [false, false, false];
   /** The world to join; null = PhysicsWorld.main when initialised. */
   world: PhysicsWorld | null = null;
 
@@ -130,6 +135,24 @@ export class RigidBodyBehaviour extends EntityBehaviour {
   }
 
   /**
+   * Changes the frozen axes, also of a body that is moving: it stops along the ones that freeze.
+   * @param {AxisFlags} position - The axes of the world it does not move along.
+   * @param {AxisFlags} rotation - The axes of the world it does not turn around.
+   */
+  freeze(position: AxisFlags, rotation: AxisFlags): void {
+    this.freezePosition = [...position];
+    this.freezeRotation = [...rotation];
+    const world = this.backend();
+    if (!world) return;
+    const still = (velocity: vec3, frozen: AxisFlags) =>
+      vec3.fromValues(frozen[0] ? 0 : velocity[0], frozen[1] ? 0 : velocity[1], frozen[2] ? 0 : velocity[2]);
+    world.setFrozenAxes(this._handle, position, rotation);
+    if (this.bodyType !== RigidBodyType.Dynamic) return;
+    world.setLinearVelocity(this._handle, still(this.getLinearVelocity(), position));
+    world.setAngularVelocity(this._handle, still(this.getAngularVelocity(), rotation));
+  }
+
+  /**
    * Applies an instantaneous impulse to the body.
    * @param {vec3} impulse - The impulse vector (change in momentum).
    * @param {vec3} [point] - Optional world point where the impulse is applied.
@@ -204,7 +227,12 @@ export class RigidBodyBehaviour extends EntityBehaviour {
    * @returns {JsonSerializedData} The serialized data.
    */
   override toJsonObject(): JsonSerializedData {
-    return { ...super.toJsonObject(), ...this.serializeAutomatically() };
+    return {
+      ...super.toJsonObject(),
+      ...this.serializeAutomatically(),
+      freezePosition: [...this.freezePosition],
+      freezeRotation: [...this.freezeRotation],
+    };
   }
 
   /**
@@ -213,6 +241,15 @@ export class RigidBodyBehaviour extends EntityBehaviour {
    */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
-    this.deserializeAutomatically(jsonObject);
+    const { freezePosition, freezeRotation, ...rest } = jsonObject;
+    this.deserializeAutomatically(rest as JsonSerializedData);
+    this.freezePosition = RigidBodyBehaviour.readAxes(freezePosition);
+    this.freezeRotation = RigidBodyBehaviour.readAxes(freezeRotation);
+  }
+
+  /** Scenes saved before there were frozen axes have none. */
+  private static readAxes(value: unknown): AxisFlags {
+    const axes = Array.isArray(value) ? value : [];
+    return [axes[0] === true, axes[1] === true, axes[2] === true];
   }
 }

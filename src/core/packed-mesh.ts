@@ -42,7 +42,7 @@ export class PackedMeshData extends MeshData {
     super([]);
     this.providedNormals = true;
     this.sharesBuffers = true;
-    this.localSphere = packedSphere(packedVertices, layout);
+    this.localSphere = PackedMeshData.sphereOf(packedVertices, layout);
   }
 
   /**
@@ -68,30 +68,31 @@ export class PackedMeshData extends MeshData {
   // The typed arrays are the mesh: nothing to work out.
   override calculateNormals(): void {}
   override calculateTangentsAndBitangents(): void {}
+
+  /**
+   * The sphere around interleaved vertices (centred on their box).
+   * @param vertices The interleaved vertices.
+   * @param layout Their layout.
+   * @returns The sphere; radius 0 at the origin for no vertices.
+   */
+  static sphereOf(vertices: Float32Array, layout: VertexLayout): Sphere {
+    const step = layout.floats, p = layout.position, n = Math.floor(vertices.length / step);
+    if (!n) return { center: new Float32Array(3) as unknown as Sphere['center'], radius: 0 };
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const k = i * step + p, x = vertices[k], y = vertices[k + 1], z = vertices[k + 2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (z < z0) z0 = z; if (z > z1) z1 = z;
+    }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
+    let r2 = 0;
+    for (let i = 0; i < n; i++) {
+      const k = i * step + p, dx = vertices[k] - cx, dy = vertices[k + 1] - cy, dz = vertices[k + 2] - cz;
+      r2 = Math.max(r2, dx * dx + dy * dy + dz * dz);
+    }
+    const center = new Float32Array([cx, cy, cz]) as unknown as Sphere['center'];
+    return { center, radius: Math.sqrt(r2) };
+  }
 }
 
-/**
- * The sphere around interleaved vertices (centred on their box).
- * @param vertices The interleaved vertices.
- * @param layout Their layout.
- * @returns The sphere; radius 0 at the origin for no vertices.
- */
-export function packedSphere(vertices: Float32Array, layout: VertexLayout): Sphere {
-  const step = layout.floats, p = layout.position, n = Math.floor(vertices.length / step);
-  if (!n) return { center: new Float32Array(3) as unknown as Sphere['center'], radius: 0 };
-  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
-  for (let i = 0; i < n; i++) {
-    const k = i * step + p, x = vertices[k], y = vertices[k + 1], z = vertices[k + 2];
-    if (x < x0) x0 = x; if (x > x1) x1 = x;
-    if (y < y0) y0 = y; if (y > y1) y1 = y;
-    if (z < z0) z0 = z; if (z > z1) z1 = z;
-  }
-  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
-  let r2 = 0;
-  for (let i = 0; i < n; i++) {
-    const k = i * step + p, dx = vertices[k] - cx, dy = vertices[k + 1] - cy, dz = vertices[k + 2] - cz;
-    r2 = Math.max(r2, dx * dx + dy * dy + dz * dz);
-  }
-  const center = new Float32Array([cx, cy, cz]) as unknown as Sphere['center'];
-  return { center, radius: Math.sqrt(r2) };
-}

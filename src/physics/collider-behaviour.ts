@@ -90,7 +90,7 @@ export class ColliderBehaviour extends EntityBehaviour {
    * @returns {JsonSerializedData} The serialized data.
    */
   override toJsonObject(): JsonSerializedData {
-    return { ...super.toJsonObject(), ...this.serializeAutomatically(), shape: plainShape(this.shape), offset: [...this.offset] };
+    return { ...super.toJsonObject(), ...this.serializeAutomatically(), shape: ColliderBehaviour.plainShape(this.shape), offset: [...this.offset] };
   }
 
   /**
@@ -101,18 +101,19 @@ export class ColliderBehaviour extends EntityBehaviour {
     super.fromJson(jsonObject);
     const { shape, offset, ...rest } = jsonObject as { shape?: ColliderShape; offset?: number[] } & JsonSerializedData;
     this.deserializeAutomatically(rest);
-    if (shape && typeof shape === 'object' && 'type' in shape) this.shape = plainShape(shape);
+    if (shape && typeof shape === 'object' && 'type' in shape) this.shape = ColliderBehaviour.plainShape(shape);
     if (Array.isArray(offset) && offset.length === 3) this.offset = [...offset];
+  }
+
+  /**
+   * A copy of a shape with plain arrays (heights may be a typed array), for JSON serialization.
+   * @param {ColliderShape} shape The original shape object.
+   * @returns {ColliderShape} A plain representation of the shape.
+   */
+  private static plainShape(shape: ColliderShape): ColliderShape {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(shape)) out[k] = ArrayBuffer.isView(v) || Array.isArray(v) ? Array.from(v as ArrayLike<number>) : v;
+    return out as unknown as ColliderShape;
   }
 }
 
-/**
- * A copy of a shape with plain arrays (heights may be a typed array), for JSON serialization.
- * @param {ColliderShape} shape The original shape object.
- * @returns {ColliderShape} A plain representation of the shape.
- */
-function plainShape(shape: ColliderShape): ColliderShape {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(shape)) out[k] = ArrayBuffer.isView(v) || Array.isArray(v) ? Array.from(v as ArrayLike<number>) : v;
-  return out as unknown as ColliderShape;
-}

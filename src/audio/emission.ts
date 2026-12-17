@@ -31,11 +31,15 @@ export interface PlayOptions {
 /** Options of a sound without an emitter (`Sound.play`, `Sound.playAt`). */
 export interface LooseSoundOptions extends Partial<EmissionSettings>, Pick<PlayOptions, 'onEnded'> {}
 
-/** The settings of an emitter nobody touched. */
-export function defaultEmission(): EmissionSettings {
-  return {
-    volume: 1, pitch: 1, loop: false, bus: 'sfx', reverb: 0, filters: [],
-    spatial: 1, minDistance: 1, maxDistance: 50, rolloff: 'natural',
-    cone: false, coneInner: 60, coneOuter: 120, coneVolume: 0.2,
-  };
+/** An emitter's settings. */
+export class Emission {
+  /** The settings of an emitter nobody touched. */
+  static defaults(): EmissionSettings {
+    return {
+      volume: 1, pitch: 1, loop: false, bus: 'sfx', reverb: 0, filters: [],
+      spatial: 1, minDistance: 1, maxDistance: 50, rolloff: 'natural',
+      cone: false, coneInner: 60, coneOuter: 120, coneVolume: 0.2,
+    };
+  }
 }
+

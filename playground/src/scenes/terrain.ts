@@ -2,8 +2,19 @@
 // slope rules, with trees, grass, water, fog and balls rolling on the
 // heightfield colliders. Click the ground to stamp a shape on it.
 import {
-  Color, CubePrimitive, DirectionalLight, Light, ReliefFieldOptions, SceneEntity, SpherePrimitive, StampShape,
-  TerrainBehaviour, TerrainGrassBehaviour, TerrainVegetationBehaviour, generateFrom, gridArea, heightField,
+  Color,
+  CubePrimitive,
+  DirectionalLight,
+  Light,
+  ReliefFieldOptions,
+  SceneEntity,
+  SpherePrimitive,
+  StampShape,
+  TerrainBehaviour,
+  TerrainGrassBehaviour,
+  TerrainVegetationBehaviour,
+  TerrainRelief,
+  Heightmaps,
 } from '../../../src';
 import { Ctx, DemoScene, addBody, hsv, meshEntity } from '../kit';
 
@@ -24,8 +35,8 @@ const state = { trees: 1, grass: 2.5, water: -6, waterOn: true, fog: true, sunPi
 const sphere = new SpherePrimitive(1, 20, 14);
 
 function generate(): void {
-  const area = gridArea(terrain.grid);
-  generateFrom(terrain.grid, heightField({ ...gen, octaves: 5, persistence: 0.5 }, area));
+  const area = Heightmaps.areaOf(terrain.grid);
+  TerrainRelief.generateFrom(terrain.grid, TerrainRelief.heightField({ ...gen, octaves: 5, persistence: 0.5 }, area));
   terrain.history.clear();
 }
 

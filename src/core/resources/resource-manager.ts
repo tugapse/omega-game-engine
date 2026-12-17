@@ -2,19 +2,20 @@ import { ICubemapSides } from '../../interfaces/cubemap';
 import { ObjParser } from '../../parsers/obj-parser';
 import { CubemapTexture } from '../../textures';
 import { Texture } from '../../textures/texture';
-import { RenderTexture, isRenderTextureUri, renderTextureUri } from '../../textures/render-texture';
+import { RenderTexture } from '../../textures/render-texture';
 import { MeshData } from '../mesh';
 import { ResourceCache, ResourceCacheStats } from './resource-cache';
 import { DefaultResourceLoader, ResourceLoader } from './resource-loader';
-import { BuiltinTextures, builtinTextureUrl } from './builtin-textures';
+import { BuiltinTextures, BuiltinTextureUrls } from './builtin-textures';
 import { EMBEDDED_SHADERS } from '../../shaders/embedded-shaders';
-import { ModelData, parseModelPartUri } from '../model/model-data';
-import { parseFbx } from '../../parsers/fbx/fbx-parser';
-import { isCollada, parseCollada } from '../../parsers/collada/collada-parser';
-import { isFbx } from '../../parsers/fbx/fbx-reader';
+import { ModelData } from '../model/model-data';
 import type { LoadedImage } from './resource-loader';
 // Loaded when a prop is first asked for: the props module pulls in materials and GL enums.
 import type { PropSet } from '../../props/prop-set';
+import { FbxReader } from '../../parsers/fbx/fbx-reader';
+import { FbxParser } from '../../parsers/fbx/fbx-parser';
+import { ColladaParser } from '../../parsers/collada/collada-parser';
+import { ModelPartUri } from '../model/model-part-uri';
 
 /**
  * @interface ResourceManagerStats
@@ -52,9 +53,9 @@ export class ResourceManager {
   /** Textures cameras render into, by URI. They live until `dispose()`. */
   private readonly renderTextures = new Map<string, RenderTexture>();
   /** Serves built-in textures from their data URLs, whatever the host loader. */
-  private readonly builtinLoader = new DefaultResourceLoader(async (uri) => builtinTextureUrl(uri) ?? uri);
+  private readonly builtinLoader = new DefaultResourceLoader(async (uri) => BuiltinTextureUrls.of(uri) ?? uri);
   /** Loads the magenta "missing" image whatever the URI. */
-  private readonly missingLoader = new DefaultResourceLoader(async () => builtinTextureUrl(BuiltinTextures.missing)!);
+  private readonly missingLoader = new DefaultResourceLoader(async () => BuiltinTextureUrls.of(BuiltinTextures.missing)!);
 
   /**
    * Creates an instance of ResourceManager.
@@ -67,7 +68,7 @@ export class ResourceManager {
   ) {
     this.textures = new ResourceCache<Texture>({
       load: async (uri) => {
-        if (isRenderTextureUri(uri)) return this.getRenderTexture(uri);
+        if (RenderTexture.isUri(uri)) return this.getRenderTexture(uri);
         const texture = new Texture(this.requireGl(uri), uri);
         texture.loader = this.imageLoaderFor(uri);
         try {
@@ -98,18 +99,18 @@ export class ResourceManager {
     this.models = new ResourceCache<ModelData>({
       load: async (uri) => {
         const buffer = await this.loadBinary(uri);
-        if (isFbx(buffer)) return parseFbx(buffer);
-        if (isCollada(buffer)) return parseCollada(new TextDecoder('utf-8').decode(buffer));
+        if (FbxReader.isFbx(buffer)) return FbxParser.parse(buffer);
+        if (ColladaParser.isCollada(buffer)) return ColladaParser.parse(new TextDecoder('utf-8').decode(buffer));
         throw new Error(`${uri} is not a model format the engine reads (FBX 7.x, COLLADA).`);
       },
     });
     this.props = new ResourceCache<PropSet>({
       load: async (uri) => {
-        const { loadPropSet } = await import('../../props/prop-set');
-        return loadPropSet(this.requireGl(uri), await this.loadBinary(uri), uri);
+        const { PropSets } = await import('../../props/prop-set');
+        return PropSets.load(this.requireGl(uri), await this.loadBinary(uri), uri);
       },
       dispose: (set) => {
-        if (this.gl) void import('../../props/prop-set').then(({ disposePropSet }) => disposePropSet(this.gl!, set));
+        if (this.gl) void import('../../props/prop-set').then(({ PropSets }) => PropSets.dispose(this.gl!, set));
       },
     });
     this.shaders = new ResourceCache<string>({
@@ -156,7 +157,7 @@ export class ResourceManager {
    * @returns {RenderTexture} The existing or newly created RenderTexture instance.
    */
   getRenderTexture(name: string): RenderTexture {
-    const uri = renderTextureUri(name);
+    const uri = RenderTexture.uriOf(name);
     let texture = this.renderTextures.get(uri);
     if (!texture) {
       texture = new RenderTexture(this.requireGl(uri), uri);
@@ -226,8 +227,8 @@ export class ResourceManager {
 
   /** Which loader an image URI goes through. */
   private imageLoaderFor(uri: string): ResourceLoader {
-    if (builtinTextureUrl(uri)) return this.builtinLoader;
-    return parseModelPartUri(uri)?.kind === 'image' ? this.modelImageLoader : this.loader;
+    if (BuiltinTextureUrls.of(uri)) return this.builtinLoader;
+    return ModelPartUri.parse(uri)?.kind === 'image' ? this.modelImageLoader : this.loader;
   }
 
   /**
@@ -238,7 +239,7 @@ export class ResourceManager {
   private readonly modelImageLoader: ResourceLoader = {
     loadText: (uri) => this.loader.loadText(uri),
     loadImage: async (uri): Promise<LoadedImage> => {
-      const part = parseModelPartUri(uri)!;
+      const part = ModelPartUri.parse(uri)!;
       const image = (await this.getModel(part.modelUri)).images[part.index];
       if (!image) throw new Error(`${uri}: the model has no image ${part.index}.`);
       if (image.data) return createImageBitmap(new Blob([image.data as BlobPart], { type: image.mimeType }));

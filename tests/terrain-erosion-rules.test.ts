@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { TerrainGrid, erodeByRules, ruleWeight, TerrainErosionBehaviour, thermalErosion } from '../src';
+import { TerrainGrid, TerrainErosionBehaviour, RuledErosion } from '../src';
 
 const gl = {} as WebGL2RenderingContext;
 
@@ -37,15 +37,15 @@ describe('terrain-erosion-rules', () => {
   it('thermal erosion softens slopes steeper than the talus angle', () => {
     const g = ridge();
     const before = maxSlope(g);
-    thermalErosion(g, g.all(), 20, 30);
+    RuledErosion.thermal(g, g.all(), 20, 30);
     expect(maxSlope(g)).toBeLessThan(before);
     expect(bordersJoined(g)).toBe(true);
   });
 
   it('erodes deterministically, keeping chunk borders joined', () => {
     const a = ridge(), b = ridge();
-    expect(erodeByRules({ grid: a }, { drops: 0.3, thermal: 4, seed: 3 })).toBe(true);
-    erodeByRules({ grid: b }, { drops: 0.3, thermal: 4, seed: 3 });
+    expect(RuledErosion.erode({ grid: a }, { drops: 0.3, thermal: 4, seed: 3 })).toBe(true);
+    RuledErosion.erode({ grid: b }, { drops: 0.3, thermal: 4, seed: 3 });
     expect(Array.from(a.get(0, 0)!.heights)).toEqual(Array.from(b.get(0, 0)!.heights));
     expect(bordersJoined(a)).toBe(true);
     expect(Array.from(a.get(0, 0)!.heights)).not.toEqual(Array.from(ridge().get(0, 0)!.heights));
@@ -55,15 +55,15 @@ describe('terrain-erosion-rules', () => {
     const g = ridge();
     const before = g.get(0, 0)!.heights.slice();
     // Only above 1000 m: nowhere here.
-    expect(erodeByRules({ grid: g }, { heights: [1000, 2000], fade: 1 })).toBe(false);
+    expect(RuledErosion.erode({ grid: g }, { heights: [1000, 2000], fade: 1 })).toBe(false);
     expect(Array.from(g.get(0, 0)!.heights)).toEqual(Array.from(before));
-    expect(ruleWeight({ grid: g }, { ...ruleDefaults(), slope: [80, 90], fade: 1 }, 10, 10)).toBe(0);
+    expect(RuledErosion.weight({ grid: g }, { ...ruleDefaults(), slope: [80, 90], fade: 1 }, 10, 10)).toBe(0);
   });
 
   it('on one chunk, puts its neighbour back as it was and keeps the shared border', () => {
     const g = ridge();
     const nb = g.get(1, 0)!.heights.slice();
-    erodeByRules({ grid: g }, { drops: 0.5, thermal: 6 }, [g.get(0, 0)!]);
+    RuledErosion.erode({ grid: g }, { drops: 0.5, thermal: 6 }, [g.get(0, 0)!]);
     expect(Array.from(g.get(1, 0)!.heights)).toEqual(Array.from(nb));
     expect(bordersJoined(g)).toBe(true);
   });

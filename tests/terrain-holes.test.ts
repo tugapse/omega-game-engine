@@ -5,8 +5,15 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import {
-  chunkCollisionMesh, chunkIndices, cutHoles, grassTile, packHoleBits, scatter, SceneEntity,
-  TerrainBehaviour, TerrainGrid, TerrainHistory, unpackHoleBits,
+  SceneEntity,
+  TerrainBehaviour,
+  TerrainGrid,
+  TerrainHistory,
+  GrassTiles,
+  ChunkMesh,
+  TerrainBrush,
+  TerrainBytes,
+  TerrainScatter,
 } from '../src';
 import { vec3 } from 'gl-matrix';
 
@@ -35,21 +42,21 @@ describe('the hole mask', () => {
   it('cuts round holes by cell centre, across chunk borders', () => {
     const g = new TerrainGrid(small);
     g.add(0, 0); g.add(1, 0);
-    const changed = cutHoles(g, 8, 4, 1.6);
+    const changed = TerrainBrush.cutHoles(g, 8, 4, 1.6);
     expect(changed.length).toBe(2);
     expect(g.holeAt(7.5, 4.5)).toBe(true);
     expect(g.holeAt(8.5, 3.5)).toBe(true);
     expect(g.holeAt(10.5, 4.5)).toBe(false);
-    cutHoles(g, 8, 4, 5, false);
+    TerrainBrush.cutHoles(g, 8, 4, 5, false);
     expect(g.all().every((c) => c.holes === null)).toBe(true);
   });
 
   it('packs to bits and back', () => {
     const cells = new Uint8Array(20);
     cells[0] = 1; cells[9] = 1; cells[19] = 1;
-    const bits = packHoleBits(cells);
+    const bits = TerrainBytes.packHoles(cells);
     expect(bits.length).toBe(3);
-    expect(Array.from(unpackHoleBits(bits, 20))).toEqual(Array.from(cells));
+    expect(Array.from(TerrainBytes.unpackHoles(bits, 20))).toEqual(Array.from(cells));
   });
 });
 
@@ -58,27 +65,27 @@ describe('the mesh with holes', () => {
   const grid = 6 * n * n, skirt = 12 * 4 * n;
 
   it('leaves the hole cells out at level 0, and the skirt beside them', () => {
-    expect(chunkIndices(n, 0).length).toBe(grid + skirt);
+    expect(ChunkMesh.indices(n, 0).length).toBe(grid + skirt);
     const holes = new Uint8Array(n * n);
     holes[3 * n + 3] = 1; // inside
     holes[0] = 1; // a corner: on two sides of the skirt
-    const idx = chunkIndices(n, 0, holes);
+    const idx = ChunkMesh.indices(n, 0, holes);
     expect(idx.length).toBe(grid - 12 + skirt - 24);
   });
 
   it('far away, leaves a cell out only when all of it is a hole', () => {
     const holes = new Uint8Array(n * n);
     holes[2 * n + 2] = 1; holes[2 * n + 3] = 1; holes[3 * n + 2] = 1;
-    expect(chunkIndices(n, 1, holes).length).toBe(chunkIndices(n, 1).length);
+    expect(ChunkMesh.indices(n, 1, holes).length).toBe(ChunkMesh.indices(n, 1).length);
     holes[3 * n + 3] = 1;
-    expect(chunkIndices(n, 1, holes).length).toBe(chunkIndices(n, 1).length - 6);
+    expect(ChunkMesh.indices(n, 1, holes).length).toBe(ChunkMesh.indices(n, 1).length - 6);
   });
 
   it('collides with the ground but not the holes', () => {
     const g = new TerrainGrid(small);
     const c = g.add(0, 0, 5);
     c.setHole(1, 1, true);
-    const m = chunkCollisionMesh(c);
+    const m = ChunkMesh.collision(c);
     expect(m.vertices.length).toBe((n + 1) ** 2 * 3);
     expect(m.indices.length).toBe((n * n - 1) * 6);
     expect(m.vertices[1]).toBe(5);
@@ -110,15 +117,15 @@ describe('a terrain with holes', () => {
     const c = t.grid.get(0, 0)!;
     const cover = (x: number, z: number, out: Float32Array) => t.layerWeightsAt(x, z, out);
     const trees = [{ layers: [0] }];
-    const before = scatter(t.grid, c, trees, cover, { density: 1 }).length;
-    const grassBefore = grassTile(t.grid, 3, 3, 16, cover, { layers: [0] }).count;
+    const before = TerrainScatter.place(t.grid, c, trees, cover, { density: 1 }).length;
+    const grassBefore = GrassTiles.create(t.grid, 3, 3, 16, cover, { layers: [0] }).count;
     t.holesAt(vec3.fromValues(56, 0, 56), 20);
     expect(Array.from(t.layerWeightsAt(56, 56)).every((v) => v === 0)).toBe(true);
-    const items = scatter(t.grid, c, trees, cover, { density: 1 });
+    const items = TerrainScatter.place(t.grid, c, trees, cover, { density: 1 });
     expect(items.length).toBeLessThan(before);
     expect(items.every((p) => !t.grid.holeAt(p.x, p.z))).toBe(true);
     expect(grassBefore).toBeGreaterThan(0);
-    expect(grassTile(t.grid, 3, 3, 16, cover, { layers: [0] }).count).toBe(0);
+    expect(GrassTiles.create(t.grid, 3, 3, 16, cover, { layers: [0] }).count).toBe(0);
   });
 
   it('undoes and redoes holes as strokes', () => {

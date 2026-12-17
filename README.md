@@ -52,8 +52,8 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
   - Chunked heightfields with four levels of detail, painted by up to 8 layers placed by height and slope rules or by hand, with up to 4 biomes and per-chunk biome overrides.
   - Sculpting, stamps, ramps, terraces, hydraulic and thermal erosion (manual or rule-based), with undo.
   - A relief generator, heightmap import and export, instanced forests, wind-blown grass, stones, rock outcrops, 4-channel plant painting, graph-based caves (surface nets), and heightfield/trimesh colliders.
-- **Models and animation.** FBX 7.x and COLLADA meshes with skins and animation clips. `instantiateModel` places one as a tree of entities with optional scale and fitted colliders (`box` or `convexHull`), keeping meshes referenced by `meshUri`; `Animator` plays, loops and cross-fades its clips.
-- **Prefabs.** Standalone entity trees (`prefabFromEntity`, `modelToPrefab`) instantiated with remapped UUIDs (`instantiatePrefab`). Linked instances track property and hierarchy overrides, refresh cleanly when the source prefab changes, and can apply changes back (`prefabFromInstance`).
+- **Models and animation.** FBX 7.x and COLLADA meshes with skins and animation clips. `ModelInstantiator.instantiate` places one as a tree of entities with optional scale and fitted colliders (`box` or `convexHull`), keeping meshes referenced by `meshUri`; `Animator` plays, loops and cross-fades its clips.
+- **Prefabs.** Standalone entity trees (`Prefabs.fromEntity`, `Prefabs.fromModel`) instantiated with remapped UUIDs (`Prefabs.instantiate`). Linked instances track property and hierarchy overrides, refresh cleanly when the source prefab changes, and can apply changes back (`Prefabs.fromInstance`).
 - **Resources.** Per-context caches with shared loads and reference counting, a pluggable loader (for example `asset://` URIs in an editor), and built-in textures.
 - **3D sound.** Emitters and a listener as behaviours, with distance, direction, cones, categories and filters (yours too); sounds out of reach or over the limit go on silently.
 - **Audio.** Web Audio engine (`AudioEngine`) with master compression, sub-mix buses (`synth`, `sfx`, `music`), shared reverb and delay returns, click-free synthesized voices (`VoiceFactory`), and a Worker-backed `SequencerClock`.
@@ -262,6 +262,7 @@ world.onContact((e) => { /* contact started or ended */ });
 - **Shapes and scale.** Colliders scale with their entity: a unit shape on a scaled entity fits the scaled mesh.
 - **Static geometry.** A collider with no body is fixed.
 - **Kinematic bodies** follow their entity's transform, so move them by moving the entity.
+- **Frozen axes.** `body.freezePosition` and `body.freezeRotation` (x, y, z of the world) keep a body from moving along or turning around an axis: `[true, true, true]` in `freezeRotation` keeps a character upright. `body.freeze(position, rotation)` changes them while the game runs.
 - **Timing.** The body exists after the world's next step. To set a starting velocity, wait for `body.created` or use `world.onBeforeStep`.
 - **Terrain.** A terrain in a scene with a world gets heightfield colliders.
 
@@ -270,7 +271,7 @@ world.onContact((e) => { /* contact started or ended */ });
 ```ts
 import {
   SceneEntity, TerrainBehaviour, TerrainGrassBehaviour, TerrainVegetationBehaviour,
-  generateFrom, gridArea, heightField,
+  TerrainRelief, Heightmaps,
 } from 'omega-game-engine';
 
 const entity = new SceneEntity('Terrain');
@@ -278,7 +279,7 @@ entity.transform.setLocalPosition(-128, 0, -128);
 
 const terrain = new TerrainBehaviour(gl);
 for (let z = 0; z < 2; z++) for (let x = 0; x < 2; x++) terrain.grid.add(x, z); // 2 × 2 chunks of 128 m
-generateFrom(terrain.grid, heightField({ seed: 7, scale: 160, amplitude: 55, ridges: 0.35, island: 0.5 }, gridArea(terrain.grid)));
+TerrainRelief.generateFrom(terrain.grid, TerrainRelief.heightField({ seed: 7, scale: 160, amplitude: 55, ridges: 0.35, island: 0.5 }, Heightmaps.areaOf(terrain.grid)));
 entity.addBehaviour(terrain);
 entity.addBehaviour(new TerrainVegetationBehaviour(gl)); // trees where the layers allow
 entity.addBehaviour(new TerrainGrassBehaviour(gl)); // grass around the camera
@@ -289,14 +290,14 @@ if (p) terrain.stampAt('volcano', p, 30, 20); // hill, crater, plateau, volcano
 const y = terrain.heightAt(x, z, true);
 ```
 
-The material's layers (`terrain.material.layers`) have height and slope rules, and `defaultBiomes()` adds up to 4 biomes (`reliefField` / `setChunkBiome`). Tools are `sculptAt`, `paintAt`, `paintPlantsAt` (`'trees' | 'grass' | 'stones' | 'rocks'`), `rampAt`, `terraceAt` and `erodeAt`, with `beginStroke` / `endStroke`, `undo` and `redo`. Companion behaviours add stones (`TerrainPebblesBehaviour`), rock outcrops (`TerrainOutcropsBehaviour`) and rule-based erosion (`TerrainErosionBehaviour`). Caves can be carved with `addCave`, `addTunnel` and `addPit`. Heightmaps come in and go out with `importHeightmap` / `exportHeightmap`. See [terrain internals](#terrain-internals).
+The material's layers (`terrain.material.layers`) have height and slope rules, and `Biomes.defaults()` adds up to 4 biomes (`TerrainRelief.field` / `setChunkBiome`). Tools are `sculptAt`, `paintAt`, `paintPlantsAt` (`'trees' | 'grass' | 'stones' | 'rocks'`), `rampAt`, `terraceAt` and `erodeAt`, with `beginStroke` / `endStroke`, `undo` and `redo`. Companion behaviours add stones (`TerrainPebblesBehaviour`), rock outcrops (`TerrainOutcropsBehaviour`) and rule-based erosion (`TerrainErosionBehaviour`). Caves can be carved with `addCave`, `addTunnel` and `addPit`. Heightmaps come in and go out with `Heightmaps.toTerrain` / `Heightmaps.fromTerrain`. See [terrain internals](#terrain-internals).
 
 ### Models and animation
 
 ```ts
-import { Animator, instantiateModel } from 'omega-game-engine';
+import { Animator, ModelInstantiator } from 'omega-game-engine';
 
-const { root, missingTextures, clipCount } = await instantiateModel(gl, 'models/robot.fbx', {
+const { root, missingTextures, clipCount } = await ModelInstantiator.instantiate(gl, 'models/robot.fbx', {
   name: 'Robot',
   scene,
   scale: 1,
@@ -307,34 +308,31 @@ await animator?.whenLoaded();
 animator?.crossFade('Run', 0.3);
 ```
 
-FBX 7.x (binary and ASCII) and COLLADA are read. The root is scaled to metres (multiplied by `scale`); bones are ordinary entities. Both static and skinned meshes save only references to the model file (`meshUri`, `clipUris`), never their vertices. Clips exported on their own (for example Mixamo "Without Skin") play on any model with the same bone names. For COLLADA images in separate files, pass `resolveImage`. To save an imported model as a reusable prefab, use `modelToPrefab`.
+FBX 7.x (binary and ASCII) and COLLADA are read. The root is scaled to metres (multiplied by `scale`); bones are ordinary entities. Both static and skinned meshes save only references to the model file (`meshUri`, `clipUris`), never their vertices. Clips exported on their own (for example Mixamo "Without Skin") play on any model with the same bone names. For COLLADA images in separate files, pass `resolveImage`. To save an imported model as a reusable prefab, use `Prefabs.fromModel`.
 
 ### Prefabs
 
 ```ts
-import {
-  instantiatePrefab, modelToPrefab, prefabFromEntity, prefabFromInstance,
-  refreshPrefabInstances, updateInstanceOverrides,
-} from 'omega-game-engine';
+import { Prefabs, PrefabInstances } from 'omega-game-engine';
 
 // Save an entity tree or import a model directly as prefab data:
-const cratePrefab = prefabFromEntity(crateEntity, { name: 'Crate' });
-const { prefab: robotPrefab } = await modelToPrefab(gl, 'models/robot.fbx', { collider: 'box' });
+const cratePrefab = Prefabs.fromEntity(crateEntity, { name: 'Crate' });
+const { prefab: robotPrefab } = await Prefabs.fromModel(gl, 'models/robot.fbx', { collider: 'box' });
 
 // Place a linked instance (fresh UUIDs, tracked back to the source URI):
-const { root } = await instantiatePrefab(gl, scene, robotPrefab, { prefabUri: 'prefabs/robot.prefab' });
+const { root } = await Prefabs.instantiate(gl, scene, robotPrefab, { prefabUri: 'prefabs/robot.prefab' });
 root.transform.setLocalPosition(4, 0, 0);
 
 // Store per-instance edits before saving the scene, then refresh when the prefab updates:
-updateInstanceOverrides(root, robotPrefab);
-await refreshPrefabInstances(gl, scene, async (uri) => loadPrefabJson(uri));
+PrefabInstances.updateOverrides(root, robotPrefab);
+await PrefabInstances.refreshAll(gl, scene, async (uri) => loadPrefabJson(uri));
 
 // Or push an instance's edits back to the source prefab:
-const updatedPrefab = prefabFromInstance(root, robotPrefab);
+const updatedPrefab = Prefabs.fromInstance(root, robotPrefab);
 ```
 
 - **UUID remapping.** Every entity, transform and behaviour in an instance gets a fresh UUID, and internal references (parents, `boneIds`) are remapped automatically.
-- **Linked overrides.** Overrides record changed properties plus added/removed entities and behaviours, ignoring bones actively posed by an `Animator`. Pass `keep: 'rootTransform'` to `refreshPrefabInstance` to revert an instance to its prefab.
+- **Linked overrides.** Overrides record changed properties plus added/removed entities and behaviours, ignoring bones actively posed by an `Animator`. Pass `keep: 'rootTransform'` to `PrefabInstances.refresh` to revert an instance to its prefab.
 
 ### Audio
 
@@ -365,7 +363,7 @@ Sound.setVolume('music', 0.4);
 - **Files.** Whatever the browser decodes: wav, mp3 and m4a are the safest, flac and ogg work in most. They go through the resource loader, once each, and are decoded whole (3 minutes in stereo take about 60 MB). One that cannot be read warns once and the game goes on.
 - **The first click.** Browsers allow no sound before it. Until `Sound.unlocked`, sounds that repeat wait and the ones that play once are dropped; `Sound.onUnlocked` says when.
 - **How many.** 32 sounds are heard at once (`SceneAudio.maxVoices`). The quietest, and the ones out of reach, go on silently and come back at the right point.
-- **Filters** run in order, on an emitter or on the listener (everything): low-pass, high-pass, band-pass, echo, reverb and distortion, or `audioFilterPreset('underwater')`. Fields can change while they play.
+- **Filters** run in order, on an emitter or on the listener (everything): low-pass, high-pass, band-pass, echo, reverb and distortion, or `AudioFilterPresets.create('underwater')`. Fields can change while they play.
 
 Your own filter makes its nodes in `build` and passes its fields on in `apply`:
 
@@ -424,7 +422,7 @@ clock.start((tick, time, stepDuration) => {
 });
 ```
 
-`AudioEngine` builds a master chain (gain → compressor → analyser) with `synth`, `sfx` and `music` sub-mix buses plus shared synthetic reverb and feedback delay returns. `VoiceFactory` disconnects finished nodes automatically and uses click-free envelopes (`computeEnvelopeTiming`).
+`AudioEngine` builds a master chain (gain → compressor → analyser) with `synth`, `sfx` and `music` sub-mix buses plus shared synthetic reverb and feedback delay returns. `VoiceFactory` disconnects finished nodes automatically and uses click-free envelopes (`VoiceFactory.envelopeTiming`).
 
 ### Resources and textures
 
@@ -513,8 +511,8 @@ To try a local build in the editor, run `npm install --no-save ../omega-engine` 
 | Materials and shaders | `src/materials`, `src/shaders` | `LitMaterial` + `LitShader` (Blinn-Phong, normal/specular/roughness/AO/emissive maps), unlit, colour, skybox. |
 | Terrain | `src/terrain` | `TerrainBehaviour` and its grid, material, biomes, brush, generator, vegetation, grass, stones, outcrops, erosion rules, heightmaps and caves. |
 | Physics | `src/physics` | `PhysicsWorld`, `RigidBodyBehaviour`, `ColliderBehaviour` over a swappable backend (`RapierBackend`). |
-| Models and animation | `src/parsers`, `src/model`, `src/animation` | FBX, COLLADA and OBJ/MTL parsers, `instantiateModel`, `AnimationClip`, `Animator`. |
-| Prefabs | `src/prefab` | `PrefabData`, `prefabFromEntity`, `instantiatePrefab`, `modelToPrefab`, linked instances and override diff/apply. |
+| Models and animation | `src/parsers`, `src/model`, `src/animation` | FBX, COLLADA and OBJ/MTL parsers, `ModelInstantiator.instantiate`, `AnimationClip`, `Animator`. |
+| Prefabs | `src/prefab` | `PrefabData`, `Prefabs.fromEntity`, `Prefabs.instantiate`, `Prefabs.fromModel`, linked instances and override diff/apply. |
 | Primitives and textures | `src/primitives`, `src/textures` | Built-in geometry primitives (cube, sphere, plane, quad, lathe, skybox) and 2D, array, cubemap and render textures. |
 | Audio | `src/audio` | `AudioEngine` (buses, master volume), `AudioCache`, `VoiceFactory`, `SequencerClock`. |
 | Tests | `tests/` | Vitest, in Node: anything that does not need a GPU. |
@@ -526,7 +524,7 @@ To try a local build in the editor, run `npm install --no-save ../omega-engine` 
 Each frame, `RenderPipeline.draw()`:
 
 1. Builds a `FrameData` once: camera, visible entities by layer (opaque nearest first, skybox, transparent farthest first), lights and shadow casters.
-2. Plans the shadows (`planShadows`) and draws their depth into one 4096² atlas (`ShadowAtlasPass`):
+2. Plans the shadows (`ShadowPlanner.plan`) and draws their depth into one 4096² atlas (`ShadowAtlasPass`):
    - 1 directional light: a 2048² tile, orthographic, following the camera up to `shadowDistance` and snapped to texels;
    - up to 4 spot lights: one 1024² tile each;
    - up to 2 point lights: six 512² tiles each, one per cube face.
@@ -568,47 +566,47 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 - The same tools in terrain space are plain functions (`terrain-shapes.ts`, `terrain-erosion.ts`) that can be tested in Node.
 
 **Relief:**
-- **Height functions.** `heightField` makes one from a grey image, or from the fractal relief (`ReliefFieldOptions`: scale, octaves, roughness, ridges, flat valleys, plus `warp` to twist it and `island` to sink the edges of an area).
-- **Writing.** `generateFrom` writes any height function into every chunk; `generateRelief` writes the plain relief.
-- **Preview.** `sampleField` samples a height function.
+- **Height functions.** `TerrainRelief.heightField` makes one from a grey image, or from the fractal relief (`ReliefFieldOptions`: scale, octaves, roughness, ridges, flat valleys, plus `warp` to twist it and `island` to sink the edges of an area).
+- **Writing.** `TerrainRelief.generateFrom` writes any height function into every chunk; `TerrainRelief.generate` writes the plain relief.
+- **Preview.** `Heightmaps.sample` samples a height function.
 - **Growing.** `growChunk(cx, cz, height)` adds a chunk filled from a height function, bent to meet the ground it touches.
-- **Heightmaps.** `exportHeightmap` / `importHeightmap` handle 16-bit .r16 and 8-bit PNG; `smoothHeightmap` evens out the steps of 8-bit images.
+- **Heightmaps.** `Heightmaps.fromTerrain` / `Heightmaps.toTerrain` handle 16-bit .r16 and 8-bit PNG; `Heightmaps.smooth` evens out the steps of 8-bit images.
 - **Reading.** `heightAt`, `normalAt`, `raycast`, and `layerWeightsAt` (what the ground is at a point: the painting over the rules).
 
 **Biomes.** `terrain-biomes.ts` adds a low-frequency height noise (`scale`, `height`, `offset`) to the relief and reads it (0 to 1) to pick up to 4 biomes (`MAX_BIOMES`), blended smoothly (`blend`).
-- **Effect.** Biomes never alter heights on their own; each `TerrainBiome` restricts which material `layers` its rules may place and scales `trees` and `grass` density (`biomeCover`).
+- **Effect.** Biomes never alter heights on their own; each `TerrainBiome` restricts which material `layers` its rules may place and scales `trees` and `grass` density (`Biomes.cover`).
 - **Overrides.** A chunk can be assigned its own `biome` (`setChunkBiome`), which fills it and fades out `spread` m into neighbours. Each chunk keeps a derived 17×17 RGBA `biomeMap` (`u_biomeMap` in `terrain.frag`).
 
 **Caves.** `terrain-cave.ts` and `terrain-cave-draft.ts` carve underground spaces beneath the heightfield.
 - **Shape.** Each cave is a graph of nodes (`x, y, z, r`, kind `entrance | tunnel | chamber | path`) and capsule edges joined with a smooth union (`CAVE_BLEND`). Tunnels have a walkable flat floor (`CAVE_FLOOR`) and an arched cross-section (`CAVE_SQUASH`), with optional wall roughness (`rough`).
-- **Meshes and holes.** Cave geometry is built on change via surface nets and clipped by the ground. Ground cells open to air are marked in `caveHoles` (open cells skipped, rim cells discarded in `terrain.frag`), and `TerrainShader` in cave mode dims sky light by `caveDarkness` while keeping point and spot lights bright.
+- **Meshes and holes.** Cave geometry is built on change via surface nets and clipped by the ground. Ground cells open to air are marked in `CaveMesher.holes` (open cells skipped, rim cells discarded in `terrain.frag`), and `TerrainShader` in cave mode dims sky light by `caveDarkness` while keeping point and spot lights bright.
 
-**Vegetation.** A `TerrainVegetationBehaviour` beside the terrain scatters species (`defaultTrees()`: pines and broadleaves) on every chunk.
+**Vegetation.** A `TerrainVegetationBehaviour` beside the terrain scatters species (`BuiltinTrees.species()`: pines and broadleaves) on every chunk.
 - **Placement.** Plants grow where their layers and biomes cover the ground, in woods and clearings and off the water, or wherever painted on the terrain's 4-channel plant mask (`paintPlantsAt` for `'trees' | 'grass' | 'stones' | 'rocks'`; set `autoFill = false` to grow only where painted). The same seed and numbers always give the same plants.
 - **Rebuilds.** A chunk is built again when its heights or painting change (not during a stroke).
 - **Drawing.** Each chunk's plants are drawn as instances, one renderer per part and look.
 - `pushOut` keeps a walker out of the trunks.
 
-**Grass.** A `TerrainGrassBehaviour` beside the terrain grows tufts of low-poly blades (`grassTuft`) around the camera, wherever the grass layers cover the ground.
-- **Tiles.** The ground is cut into 16 m tiles. Tiles within `radius` get their tufts (`grassTile`, in random order) and draw fewer of them further out (`grassFalloff`), so the grass thins evenly without being made again.
+**Grass.** A `TerrainGrassBehaviour` beside the terrain grows tufts of low-poly blades (`GrassTiles.tuft`) around the camera, wherever the grass layers cover the ground.
+- **Tiles.** The ground is cut into 16 m tiles. Tiles within `radius` get their tufts (`GrassTiles.create`, in random order) and draw fewer of them further out (`GrassTiles.falloff`), so the grass thins evenly without being made again.
 - **Streaming.** Tiles come and go as the camera moves, one per frame, and are made again when their chunk changes.
 - **Look.** The blades sway in the `wind` and are darker at the foot (`tipShade`).
-- **Kinds.** Set `kinds` to mix several kinds in patches (`splitGrass`, `patches`). A `GrassKind` has a tuft shape from `GrassTuftOptions` (blades, segments, spread, lean, droop, blade width, height variation), a size, a colour, a darker foot, a tip colour and a share. `GRASS_PRESETS` has a few: Meadow, Dry, Moss, Rushes, Autumn.
+- **Kinds.** Set `kinds` to mix several kinds in patches (`GrassTiles.split`, `patches`). A `GrassKind` has a tuft shape from `GrassTuftOptions` (blades, segments, spread, lean, droop, blade width, height variation), a size, a colour, a darker foot, a tip colour and a share. `GRASS_PRESETS` has a few: Meadow, Dry, Moss, Rushes, Autumn.
 
 **Stones.** A `TerrainPebblesBehaviour` beside the terrain lays small stones near the camera, like the grass: 16 m tiles within `radius`, thinning with distance.
-- **Where.** On its `layers` (the terrain's dirt, gravel and rock by default, `stonyLayers`), on ground gentler than `maxSlope`, in `clusters`, off the water, and where they are painted on the terrain's 'stones' plant channel. With `autoFill` off, only where painted.
-- **Look.** A few rock meshes (`rockMesh`, `rockVariants`: icospheres pushed out by noise, flat at the bottom) as instances, each turned, sized and shaded. No shadows, no collision.
+- **Where.** On its `layers` (the terrain's dirt, gravel and rock by default, `PebbleTiles.stonyLayers`), on ground gentler than `maxSlope`, in `clusters`, off the water, and where they are painted on the terrain's 'stones' plant channel. With `autoFill` off, only where painted.
+- **Look.** A few rock meshes (`RockMesh.create`, `RockMesh.variants`: icospheres pushed out by noise, flat at the bottom) as instances, each turned, sized and shaded. No shadows, no collision.
 
 **Rock outcrops.** A `TerrainOutcropsBehaviour` beside the terrain sets big rocky crags into it: clusters of 3 to 7 faceted rocks, stretched along the hillside and sunk into it.
-- **Where.** Near the camera only (128 m tiles within `radius`), where painted on the terrain's 'rocks' plant channel. With `autoFill` on, also by the rules: a slope band, heights, layers and the biomes (`outcropRocks`).
-- **Look.** Instances of six long rock meshes (`outcropMeshes`), drawn by the terrain's own `TerrainShader` in cave mode: its rock layer on the walls and its earth on flat tops. They cast shadows.
+- **Where.** Near the camera only (128 m tiles within `radius`), where painted on the terrain's 'rocks' plant channel. With `autoFill` on, also by the rules: a slope band, heights, layers and the biomes (`OutcropRocks.place`).
+- **Look.** Instances of six long rock meshes (`OutcropRocks.meshes`), drawn by the terrain's own `TerrainShader` in cave mode: its rock layer on the walls and its earth on flat tops. They cast shadows.
 
 **Erosion rules.** A `TerrainErosionBehaviour` beside the terrain keeps erosion settings with the scene and applies them on demand (`apply`), after a Generate (`afterGenerate`) or on grown chunks (`onGrow`).
-- **Kinds.** Water drops (`drops`, `strength`, the engine's `erode`) and earth sliding where the ground is steeper than `talus` (`thermal` rounds, `thermalErosion`).
-- **Rules.** A slope band, a height band, layers and biomes, with a soft edge (`ruleWeight`). The result is blended into the old heights by their weight, so no rule leaves a step. On some chunks only, the neighbours stay as they were and the borders still meet (`erodeByRules`).
+- **Kinds.** Water drops (`drops`, `strength`, the engine's `HydraulicErosion.erode`) and earth sliding where the ground is steeper than `talus` (`thermal` rounds, `RuledErosion.thermal`).
+- **Rules.** A slope band, a height band, layers and biomes, with a soft edge (`RuledErosion.weight`). The result is blended into the old heights by their weight, so no rule leaves a step. On some chunks only, the neighbours stay as they were and the borders still meet (`RuledErosion.erode`).
 
 **Instancing.** An `InstancedMeshRendererBehaviour` draws one mesh many times in a single call.
-- **Instances.** Each instance (`packInstance`) has a place, a turn about y, width and height scales, a tint and a phase. `drawCount` draws only the first ones.
+- **Instances.** Each instance (`Instancing.pack`) has a place, a turn about y, width and height scales, a tint and a phase. `drawCount` draws only the first ones.
 - **Shader defines.**
   - `INSTANCED` reads the instances, in lit shaders and shadow casters.
   - `WIND` sways a mesh by its uv's v.
@@ -617,7 +615,7 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 
 **Physics.** With a `PhysicsWorld`, each chunk gets a heightfield collider (or a trimesh collider excluding hole cells when caves cut through it), rebuilt when a stroke ends.
 
-**Saving.** The scene saves the settings, the material, `relief`, `caves`, and each chunk's heights (16-bit), splat painting, painted `plants`, and per-chunk `biome`.
+**Saving.** The scene saves the settings, the material, `relief`, `caves`, and each chunk's heights (16-bit, over `settings.heightRange`, which widens when the ground goes out of it), splat painting, painted `plants`, and per-chunk `biome`.
 
 ### Shaders
 

@@ -208,7 +208,7 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     if (!this.pendingColliders.size) return;
     const groups = new Map<RigidBodyBehaviour | null, ColliderBehaviour[]>();
     for (const collider of this.pendingColliders) {
-      const body = findBody(collider.parent);
+      const body = PhysicsWorld.findBody(collider.parent);
       const key = body && body._handle >= 0 ? body : null;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key)!.push(collider);
@@ -333,6 +333,7 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
       type: body.bodyType, position, rotation,
       linearDamping: body.linearDamping, angularDamping: body.angularDamping,
       ccd: body.ccd, gravityScale: body.gravityScale, canSleep: body.canSleep,
+      freezePosition: body.freezePosition, freezeRotation: body.freezeRotation,
     });
     body._resetPose(position, rotation);
     this.bodies.add(body);
@@ -360,7 +361,7 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
       rotation = quat.mul(quat.create(), inv, colliderRotation);
     }
     const desc: BackendColliderDesc = {
-      shape: scaleShape(collider.shape, scale), position, rotation,
+      shape: PhysicsWorld.scaleShape(collider.shape, scale), position, rotation,
       friction: collider.friction, restitution: collider.restitution,
       density: collider.density, mass: collider.mass > 0 ? collider.mass : shareOfMass,
       sensor: collider.sensor, contactEvents: collider.contactEvents,
@@ -412,39 +413,40 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
       },
     );
   }
+
+  /**
+   * The rigid body on the entity, or else on its nearest ancestor.
+   * @param {SceneEntity | undefined} entity The entity to start the search from.
+   * @returns {RigidBodyBehaviour | null} The found RigidBodyBehaviour, or null.
+   */
+  private static findBody(entity: SceneEntity | undefined): RigidBodyBehaviour | null {
+    for (let t = entity?.transform; t; t = t.parent ?? undefined) {
+      const body = t.parentEntity?.getBehaviour(RigidBodyBehaviour);
+      if (body) return body;
+    }
+    return null;
+  }
+
+  /**
+   * Scales a base collider shape according to the entity's world scale.
+   * @param {ColliderShape} shape The original collider shape.
+   * @param {vec3} s The world scale vector of the entity.
+   * @returns {ColliderShape} The scaled collider shape.
+   */
+  private static scaleShape(shape: ColliderShape, s: vec3): ColliderShape {
+    const sx = Math.abs(s[0]), sy = Math.abs(s[1]), sz = Math.abs(s[2]);
+    switch (shape.type) {
+      case 'sphere': return { type: 'sphere', radius: shape.radius * Math.max(sx, sy, sz) };
+      case 'box': return { type: 'box', halfExtents: [shape.halfExtents[0] * sx, shape.halfExtents[1] * sy, shape.halfExtents[2] * sz] };
+      case 'capsule':
+      case 'cylinder': return { type: shape.type, halfHeight: shape.halfHeight * sy, radius: shape.radius * Math.max(sx, sz) };
+      case 'convexHull': return { type: 'convexHull', points: shape.points.map((x, i) => x * [sx, sy, sz][i % 3]) };
+      case 'trimesh': return { type: 'trimesh', vertices: shape.vertices.map((x, i) => x * [sx, sy, sz][i % 3]), indices: shape.indices };
+      case 'heightfield': return {
+        type: 'heightfield', rows: shape.rows, cols: shape.cols, size: [shape.size[0] * sx, shape.size[1] * sz],
+        heights: sy === 1 ? shape.heights : Array.from(shape.heights, (h) => h * sy),
+      };
+    }
+  }
 }
 
-/**
- * The rigid body on the entity, or else on its nearest ancestor.
- * @param {SceneEntity | undefined} entity The entity to start the search from.
- * @returns {RigidBodyBehaviour | null} The found RigidBodyBehaviour, or null.
- */
-function findBody(entity: SceneEntity | undefined): RigidBodyBehaviour | null {
-  for (let t = entity?.transform; t; t = t.parent ?? undefined) {
-    const body = t.parentEntity?.getBehaviour(RigidBodyBehaviour);
-    if (body) return body;
-  }
-  return null;
-}
-
-/**
- * Scales a base collider shape according to the entity's world scale.
- * @param {ColliderShape} shape The original collider shape.
- * @param {vec3} s The world scale vector of the entity.
- * @returns {ColliderShape} The scaled collider shape.
- */
-function scaleShape(shape: ColliderShape, s: vec3): ColliderShape {
-  const sx = Math.abs(s[0]), sy = Math.abs(s[1]), sz = Math.abs(s[2]);
-  switch (shape.type) {
-    case 'sphere': return { type: 'sphere', radius: shape.radius * Math.max(sx, sy, sz) };
-    case 'box': return { type: 'box', halfExtents: [shape.halfExtents[0] * sx, shape.halfExtents[1] * sy, shape.halfExtents[2] * sz] };
-    case 'capsule':
-    case 'cylinder': return { type: shape.type, halfHeight: shape.halfHeight * sy, radius: shape.radius * Math.max(sx, sz) };
-    case 'convexHull': return { type: 'convexHull', points: shape.points.map((x, i) => x * [sx, sy, sz][i % 3]) };
-    case 'trimesh': return { type: 'trimesh', vertices: shape.vertices.map((x, i) => x * [sx, sy, sz][i % 3]), indices: shape.indices };
-    case 'heightfield': return {
-      type: 'heightfield', rows: shape.rows, cols: shape.cols, size: [shape.size[0] * sx, shape.size[1] * sz],
-      heights: sy === 1 ? shape.heights : Array.from(shape.heights, (h) => h * sy),
-    };
-  }
-}

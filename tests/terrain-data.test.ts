@@ -1,7 +1,8 @@
 /** Terrain data: chunks, shared borders, heights and normals, relief. */
 import { describe, expect, it } from 'vitest';
-import { cellHeight, decodeHeights, encodeHeights, TerrainGrid } from '../src/terrain/terrain-data';
-import { generateRelief, Noise2D } from '../src/terrain/terrain-noise';
+import { TerrainGrid } from '../src/terrain/terrain-data';
+import { Noise2D, TerrainRelief } from '../src/terrain/terrain-noise';
+import { TerrainHeights } from '../src/terrain/terrain-heights';
 
 const small = () => new TerrainGrid({ resolution: 8, size: 16, heightRange: [-10, 50], splatResolution: 8 });
 
@@ -34,10 +35,10 @@ describe('TerrainGrid', () => {
   });
 
   it('heightAt follows the two triangles of each cell', () => {
-    expect(cellHeight(0, 1, 0, 1, 0.5, 0.5)).toBeCloseTo(0.5);
+    expect(TerrainHeights.inCell(0, 1, 0, 1, 0.5, 0.5)).toBeCloseTo(0.5);
     // Above the diagonal the (1,0) corner does not count.
-    expect(cellHeight(0, 10, 0, 0, 0.2, 0.6)).toBeCloseTo(0);
-    expect(cellHeight(0, 10, 0, 0, 0.6, 0.2)).toBeCloseTo(4);
+    expect(TerrainHeights.inCell(0, 10, 0, 0, 0.2, 0.6)).toBeCloseTo(0);
+    expect(TerrainHeights.inCell(0, 10, 0, 0, 0.6, 0.2)).toBeCloseTo(4);
     const g = small();
     const c = g.add(0, 0);
     c.heights.fill(3);
@@ -48,7 +49,7 @@ describe('TerrainGrid', () => {
   it('heightAt and normalAt agree on both sides of a border', () => {
     const g = small();
     g.add(0, 0); g.add(1, 0);
-    generateRelief(g, { seed: 4, scale: 10, amplitude: 8 });
+    TerrainRelief.generate(g, { seed: 4, scale: 10, amplitude: 8 });
     const x = 16;
     for (const z of [1.3, 6.1, 11.7]) {
       const left = g.get(0, 0)!.heightAtLocal(16, z);
@@ -82,7 +83,7 @@ describe('TerrainGrid', () => {
 describe('heights in 16 bits', () => {
   it('keep their value to within the step of the range', () => {
     const h = new Float32Array([-10, 0, 12.345, 50]);
-    const back = decodeHeights(encodeHeights(h, [-10, 50]), [-10, 50]);
+    const back = TerrainHeights.decode(TerrainHeights.encode(h, [-10, 50]), [-10, 50]);
     h.forEach((v, i) => expect(Math.abs(back[i] - v)).toBeLessThan(60 / 65535));
   });
 });
@@ -97,7 +98,7 @@ describe('relief', () => {
   it('stays inside its amplitude', () => {
     const g = small();
     g.add(0, 0);
-    generateRelief(g, { seed: 9, scale: 8, amplitude: 20, base: 5 });
+    TerrainRelief.generate(g, { seed: 9, scale: 8, amplitude: 20, base: 5 });
     const [lo, hi] = g.get(0, 0)!.heightBounds();
     expect(lo).toBeGreaterThanOrEqual(-5);
     expect(hi).toBeLessThanOrEqual(15);

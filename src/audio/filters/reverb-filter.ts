@@ -1,6 +1,6 @@
-import { reverbImpulse } from '../impulse';
 import { AudioFilter, AudioFilterNodes } from './audio-filter';
-import { buildMix, mixGains, MixNodes } from './mix';
+import { MixNodes, FilterMix } from './mix';
+import { ReverbImpulse } from '../impulse';
 
 /**
  * Puts the sound in a room of its own. It costs a convolution per emitter: for
@@ -21,16 +21,16 @@ export class ReverbFilter extends AudioFilter {
   }
 
   build(ctx: BaseAudioContext): AudioFilterNodes {
-    const nodes = buildMix(ctx);
+    const nodes = FilterMix.create(ctx);
     return { ...nodes, room: null, ctx };
   }
 
   apply(nodes: AudioFilterNodes): void {
     const { input, dry, wet, room, ctx } = nodes as MixNodes;
-    const gains = mixGains(this.mix);
+    const gains = FilterMix.gains(this.mix);
     this.glide(nodes, dry.gain, gains.dry);
     this.glide(nodes, wet.gain, gains.wet);
-    const impulse = reverbImpulse(ctx, this.duration, this.decay);
+    const impulse = ReverbImpulse.create(ctx, this.duration, this.decay);
     if (room?.buffer === impulse) return;
     // A convolver takes its buffer only once, so another room is another node.
     if (room) {

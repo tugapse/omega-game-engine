@@ -5,9 +5,9 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import { ColorMaterial, MeshData, PackedMeshData, PROP_VERTEX_LAYOUT, Shader } from '../src';
-import { localBoundingSphere } from '../src/core/render/culling';
-import { hasSharedBuffers } from '../src/core/render/mesh-buffers';
 import { fakeGl } from './fake-gl';
+import { Culling } from '../src/core/render/culling';
+import { SharedMeshes } from '../src/core/render/mesh-buffers';
 
 /** A quad of 4 props vertices, 2 m wide and 1 m tall. */
 function quad(): PackedMeshData {
@@ -27,7 +27,7 @@ describe('PackedMeshData', () => {
   });
 
   it('has a bounding sphere for culling without vec3 vertices', () => {
-    const s = localBoundingSphere(quad())!;
+    const s = Culling.localSphere(quad())!;
     expect(Array.from(s.center)).toEqual([0, 0.5, 0]);
     expect(s.radius).toBeCloseTo(Math.hypot(1, 0.5), 5);
   });
@@ -46,7 +46,7 @@ describe('shared buffers', () => {
     expect(f.uploads).toEqual([{ target: 34962, bytes: 4 * 12 * 4 }, { target: 34963, bytes: 12 }]);
     expect(a.buffers.position).toBe(b.buffers.position);
     expect(a.indexType).toBe(5123);
-    expect(hasSharedBuffers(f.gl, m)).toBe(true);
+    expect(SharedMeshes.has(f.gl, m)).toBe(true);
   });
 
   it('destroying a shader leaves the shared buffers to the others', () => {

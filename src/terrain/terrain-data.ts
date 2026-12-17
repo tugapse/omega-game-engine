@@ -19,6 +19,8 @@
 // belongs to one chunk only, so holes need no copies across borders.
 import { vec3 } from 'gl-matrix';
 import type { BiomeOverride } from './terrain-biomes';
+import { TerrainHeights } from './terrain-heights';
+import { PLANT_CHANNELS, PLANTS_NEUTRAL } from './plant-channels';
 
 /** Settings shared by every chunk of a terrain. */
 export interface TerrainSettings {
@@ -26,7 +28,7 @@ export interface TerrainSettings {
   resolution: number;
   /** A chunk's side in metres. */
   size: number;
-  /** The range heights are kept in when saved as 16 bits (m). */
+  /** The range heights are kept in when saved as 16 bits (m). Saving widens it when the ground is out of it. */
   heightRange: [number, number];
   /** Splat texels per chunk side (the painted layers). */
   splatResolution: number;
@@ -42,28 +44,6 @@ export const DEFAULT_TERRAIN_SETTINGS: TerrainSettings = {
 
 /** Most layers a terrain can have: two RGBA splat textures. */
 export const MAX_TERRAIN_LAYERS = 8;
-
-/** Bytes a splat texel has in a chunk's plant mask: trees, grass, stones, then rocks. */
-export const PLANT_CHANNELS = 4;
-/** Channels the plant mask had before stones and rocks (6.8 and older saves). */
-export const OLD_PLANT_CHANNELS = 2;
-/** A plant mask byte that leaves the layers to say. */
-export const PLANTS_NEUTRAL = 128;
-/** The plant mask's channels. */
-export type PlantChannel = 'trees' | 'grass' | 'stones' | 'rocks';
-export const PLANT_CHANNEL_NAMES: readonly PlantChannel[] = ['trees', 'grass', 'stones', 'rocks'];
-/** Gets the index of a plant channel. */
-export const plantChannelIndex = (c: PlantChannel): number => Math.max(0, PLANT_CHANNEL_NAMES.indexOf(c));
-
-/**
- * Calculates the resulting plant growth factor based on layer fit and hand-painted value.
- * @param fit The automatic layer fit (0 to 1).
- * @param paint The hand-painted value (-1 to 1).
- * @returns The combined growth factor.
- */
-export function paintedFit(fit: number, paint: number): number {
-  return paint < 0 ? fit * (1 + paint) : fit + (1 - fit) * paint;
-}
 
 /**
  * Represents the data for a single chunk of the terrain.
@@ -276,53 +256,8 @@ export class TerrainChunkData {
     const gz = Math.min(Math.max(v / this.spacing, 0), n);
     const i = Math.min(Math.floor(gx), n - 1);
     const j = Math.min(Math.floor(gz), n - 1);
-    return cellHeight(this.vertex(i, j), this.vertex(i + 1, j), this.vertex(i, j + 1), this.vertex(i + 1, j + 1), gx - i, gz - j);
+    return TerrainHeights.inCell(this.vertex(i, j), this.vertex(i + 1, j), this.vertex(i, j + 1), this.vertex(i + 1, j + 1), gx - i, gz - j);
   }
-}
-
-/**
- * Interpolates the height within a cell based on the heights of its four corners.
- * The interpolation uses the diagonal split from (0, 0) to (1, 1).
- * @param h00 Height at corner (0, 0).
- * @param h10 Height at corner (1, 0).
- * @param h01 Height at corner (0, 1).
- * @param h11 Height at corner (1, 1).
- * @param fx Fractional X coordinate within the cell (0 to 1).
- * @param fz Fractional Z coordinate within the cell (0 to 1).
- * @returns The interpolated height.
- */
-export function cellHeight(h00: number, h10: number, h01: number, h11: number, fx: number, fz: number): number {
-  return fz > fx
-    ? h00 + fz * (h01 - h00) + fx * (h11 - h01)
-    : h00 + fx * (h10 - h00) + fz * (h11 - h10);
-}
-
-/**
- * Encodes an array of heights from Float32 to Uint16, scaling them to fit within the specified range.
- * @param heights The input array of heights (Float32Array).
- * @param range The [min, max] height range for encoding.
- * @returns The encoded height data (Uint16Array).
- */
-export function encodeHeights(heights: Float32Array, range: [number, number]): Uint16Array {
-  const [lo, hi] = range;
-  const out = new Uint16Array(heights.length);
-  const k = 65535 / (hi - lo);
-  for (let i = 0; i < heights.length; i++) out[i] = Math.round(Math.min(Math.max((heights[i] - lo) * k, 0), 65535));
-  return out;
-}
-
-/**
- * Decodes an array of heights from Uint16 back to Float32, using the specified range.
- * @param data The encoded height data (Uint16Array).
- * @param range The [min, max] height range used for encoding.
- * @param out Optional output array to store results; defaults to a new Float32Array.
- * @returns The decoded height data (Float32Array).
- */
-export function decodeHeights(data: Uint16Array, range: [number, number], out: Float32Array = new Float32Array(data.length)): Float32Array {
-  const [lo, hi] = range;
-  const k = (hi - lo) / 65535;
-  for (let i = 0; i < data.length; i++) out[i] = lo + data[i] * k;
-  return out;
 }
 
 /**
@@ -369,6 +304,29 @@ export class TerrainGrid {
    * @returns The count of chunks.
    */
   get count(): number { return this.chunks.size; }
+
+  /**
+   * Widens `settings.heightRange`, to whole metres, until every height fits: the
+   * 16 bit heights (saved or exported) would cut what is outside it. One range
+   * for the whole terrain keeps the chunks' shared borders equal.
+   * @returns The range.
+   */
+  fitHeightRange(): [number, number] {
+    const [lo, hi] = this.settings.heightRange;
+    let min = lo, max = hi;
+    for (const c of this.chunks.values()) {
+      for (const h of c.heights) {
+        if (h < min) min = h;
+        if (h > max) max = h;
+      }
+    }
+    // Heights read back from 16 bits may miss the range by a rounding.
+    const slack = (hi - lo) / 65535;
+    if (min < lo - slack || max > hi + slack) {
+      this.settings.heightRange = [min < lo - slack ? Math.floor(min) : lo, max > hi + slack ? Math.ceil(max) : hi];
+    }
+    return this.settings.heightRange;
+  }
 
   /**
    * Adds a chunk at the specified grid location, initializing it to a flat height.

@@ -7,7 +7,7 @@ vi.hoisted(() => {
 import { Resources } from '../src/core/resources/resources';
 import { TerrainMaterial } from '../src/terrain/terrain-material';
 import { TextureArray } from '../src/textures/texture-array';
-import { makeLayer } from '../src/terrain/terrain-rules';
+import { TerrainLayers } from '../src/terrain/terrain-rules';
 
 const gl = new Proxy({}, {
   get: (_, key) => (key === 'createTexture' ? () => ({}) : key === 'getExtension' ? () => null : typeof key === 'string' && /^[A-Z]/.test(key) ? 0 : () => undefined),
@@ -19,7 +19,7 @@ const tick = () => new Promise((r) => setTimeout(r));
 function material(): TerrainMaterial {
   const m = new TerrainMaterial();
   m.textureSize = 4;
-  m.layers = [makeLayer('mine', 'grass', { albedoUri: 'asset://1' })];
+  m.layers = [TerrainLayers.make('mine', 'grass', { albedoUri: 'asset://1' })];
   return m;
 }
 
