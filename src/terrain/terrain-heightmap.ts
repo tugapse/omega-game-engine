@@ -104,14 +104,15 @@ export class Heightmaps {
     if (!b) return null;
     const n = grid.settings.resolution;
     const width = (b.cx1 - b.cx0 + 1) * n + 1, height = (b.cz1 - b.cz0 + 1) * n + 1;
-    const heights = new Float32Array(width * height).fill(grid.settings.heightRange[0]);
+    const range = grid.fitHeightRange();
+    const heights = new Float32Array(width * height).fill(range[0]);
     for (let j = 0; j < height; j++) {
       for (let i = 0; i < width; i++) {
         const h = grid.vertexHeight(b.cx0 * n + i, b.cz0 * n + j);
         if (h !== undefined) heights[j * width + i] = h;
       }
     }
-    return { width, height, data: TerrainHeights.encode(heights, grid.settings.heightRange) };
+    return { width, height, data: TerrainHeights.encode(heights, range) };
   }
 
   /**
