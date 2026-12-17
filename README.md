@@ -614,7 +614,7 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 
 **Physics.** With a `PhysicsWorld`, each chunk gets a heightfield collider (or a trimesh collider excluding hole cells when caves cut through it), rebuilt when a stroke ends.
 
-**Saving.** The scene saves the settings, the material, `relief`, `caves`, and each chunk's heights (16-bit), splat painting, painted `plants`, and per-chunk `biome`.
+**Saving.** The scene saves the settings, the material, `relief`, `caves`, and each chunk's heights (16-bit, over `settings.heightRange`, which widens when the ground goes out of it), splat painting, painted `plants`, and per-chunk `biome`.
 
 ### Shaders
 

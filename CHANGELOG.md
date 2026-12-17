@@ -210,6 +210,10 @@
 | `xmlChildren` | `Xml.children` |
 | `xmlDescendants` | `Xml.descendants` |
 
+### Fixed
+
+- Heights outside the terrain's `heightRange` (-64 to 192 m by default) are no longer cut when the scene is saved or the heightmap exported: the range widens to hold them (`TerrainGrid.fitHeightRange`).
+
 ## 6.12.0 (2026-12-15)
 
 ### Added

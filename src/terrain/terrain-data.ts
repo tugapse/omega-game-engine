@@ -28,7 +28,7 @@ export interface TerrainSettings {
   resolution: number;
   /** A chunk's side in metres. */
   size: number;
-  /** The range heights are kept in when saved as 16 bits (m). */
+  /** The range heights are kept in when saved as 16 bits (m). Saving widens it when the ground is out of it. */
   heightRange: [number, number];
   /** Splat texels per chunk side (the painted layers). */
   splatResolution: number;
@@ -304,6 +304,29 @@ export class TerrainGrid {
    * @returns The count of chunks.
    */
   get count(): number { return this.chunks.size; }
+
+  /**
+   * Widens `settings.heightRange`, to whole metres, until every height fits: the
+   * 16 bit heights (saved or exported) would cut what is outside it. One range
+   * for the whole terrain keeps the chunks' shared borders equal.
+   * @returns The range.
+   */
+  fitHeightRange(): [number, number] {
+    const [lo, hi] = this.settings.heightRange;
+    let min = lo, max = hi;
+    for (const c of this.chunks.values()) {
+      for (const h of c.heights) {
+        if (h < min) min = h;
+        if (h > max) max = h;
+      }
+    }
+    // Heights read back from 16 bits may miss the range by a rounding.
+    const slack = (hi - lo) / 65535;
+    if (min < lo - slack || max > hi + slack) {
+      this.settings.heightRange = [min < lo - slack ? Math.floor(min) : lo, max > hi + slack ? Math.ceil(max) : hi];
+    }
+    return this.settings.heightRange;
+  }
 
   /**
    * Adds a chunk at the specified grid location, initializing it to a flat height.

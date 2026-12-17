@@ -1200,10 +1200,11 @@ export class TerrainBehaviour extends EntityBehaviour {
    * @returns An array of SavedTerrainChunk objects.
    */
   saveChunks(): SavedTerrainChunk[] {
+    const range = this.grid.fitHeightRange();
     return this.grid.all().map((c) => ({
       cx: c.cx,
       cz: c.cz,
-      heights: TerrainBytes.toBase64(new Uint8Array(TerrainHeights.encode(c.heights, this.settings.heightRange).buffer)),
+      heights: TerrainBytes.toBase64(new Uint8Array(TerrainHeights.encode(c.heights, range).buffer)),
       // Unpainted chunks (most) keep no splat.
       splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [TerrainBytes.toBase64(c.splat[0]), TerrainBytes.toBase64(c.splat[1])] : undefined,
       holes: c.holes?.some((v) => v === 1) ? TerrainBytes.toBase64(TerrainBytes.packHoles(c.holes)) : undefined,
@@ -1257,11 +1258,13 @@ export class TerrainBehaviour extends EntityBehaviour {
    * @returns A JsonSerializedData object containing settings, chunks, caves, and relief.
    */
   override toJsonObject(): JsonSerializedData {
+    // First: it may widen the height range in the settings.
+    const chunks = this.saveChunks();
     return {
       ...this.serializeAutomatically(),
       settings: { ...this.settings },
       material: this.material.toJsonObject(),
-      chunks: this.saveChunks(),
+      chunks,
       caves: this.caves.length ? this.saveCaves() : undefined,
       relief: this.relief ? { ...this.relief, ...(this.relief.biomes ? { biomes: Biomes.clone(this.relief.biomes) } : {}) } : undefined,
     };
