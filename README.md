@@ -262,6 +262,7 @@ world.onContact((e) => { /* contact started or ended */ });
 - **Shapes and scale.** Colliders scale with their entity: a unit shape on a scaled entity fits the scaled mesh.
 - **Static geometry.** A collider with no body is fixed.
 - **Kinematic bodies** follow their entity's transform, so move them by moving the entity.
+- **Frozen axes.** `body.freezePosition` and `body.freezeRotation` (x, y, z of the world) keep a body from moving along or turning around an axis: `[true, true, true]` in `freezeRotation` keeps a character upright. `body.freeze(position, rotation)` changes them while the game runs.
 - **Timing.** The body exists after the world's next step. To set a starting velocity, wait for `body.created` or use `world.onBeforeStep`.
 - **Terrain.** A terrain in a scene with a world gets heightfield colliders.
 

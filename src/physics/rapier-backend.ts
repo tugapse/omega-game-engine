@@ -1,7 +1,7 @@
 import { quat, vec3 } from 'gl-matrix';
 import type * as RapierModule from '@dimforge/rapier3d-compat';
 import {
-  BackendBodyDesc, BackendColliderDesc, BackendRaycastHit, ColliderShape,
+  AxisFlags, BackendBodyDesc, BackendColliderDesc, BackendRaycastHit, ColliderShape,
   PhysicsBackend, PhysicsBackendWorld, RigidBodyType,
 } from './physics-backend';
 import { RapierValues } from './rapier-values';
@@ -92,7 +92,9 @@ class RapierWorld implements PhysicsBackendWorld {
       .setAngularDamping(d.angularDamping)
       .setCcdEnabled(d.ccd)
       .setGravityScale(d.gravityScale)
-      .setCanSleep(d.canSleep);
+      .setCanSleep(d.canSleep)
+      .enabledTranslations(!d.freezePosition[0], !d.freezePosition[1], !d.freezePosition[2])
+      .enabledRotations(!d.freezeRotation[0], !d.freezeRotation[1], !d.freezeRotation[2]);
     return this.world.createRigidBody(desc).handle;
   }
 
@@ -253,6 +255,18 @@ class RapierWorld implements PhysicsBackendWorld {
    */
   setAngularVelocity(body: number, velocity: vec3): void {
     this.body(body).setAngvel(RapierValues.vector(velocity), true);
+  }
+
+  /**
+   * Changes the axes of the world a rigid body does not move along or turn around.
+   * @param body The handle of the body.
+   * @param position The axes it does not move along.
+   * @param rotation The axes it does not turn around.
+   */
+  setFrozenAxes(body: number, position: AxisFlags, rotation: AxisFlags): void {
+    const b = this.body(body);
+    b.setEnabledTranslations(!position[0], !position[1], !position[2], true);
+    b.setEnabledRotations(!rotation[0], !rotation[1], !rotation[2], true);
   }
 
   /**
