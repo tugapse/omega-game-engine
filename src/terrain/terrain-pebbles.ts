@@ -4,207 +4,30 @@
 // not too steep and above the water, and where they are painted (the
 // terrain's 'stones' plant channel); `autoFill` off leaves only the painted. No shadows and no collision: they are
 // there to be looked at.
-import { vec3 } from 'gl-matrix';
-import { biomeCover } from './terrain-biomes';
 import { Camera } from '../entities/camera';
-import { paintedFit, plantChannelIndex, TerrainGrid } from './terrain-data';
 import { Color } from '../core/color';
 import { EngineQuality } from '../core/render/engine-quality';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
-import { grassFalloff } from './terrain-grass';
-import { INSTANCE_FLOATS, packInstance } from '../core/render/instancing';
+import { INSTANCE_FLOATS } from '../core/render/instancing';
 import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { LitMaterial } from '../materials/lit-material';
 import { LitShader } from '../shaders/lit-shader';
 import { Mesh, MeshData } from '../core/mesh';
-import { Noise2D, seededRandom } from './terrain-noise';
 import { SceneEntity } from '../entities/entity';
 import { TerrainBehaviour } from './terrain-behaviour';
-import { rockVariants } from './terrain-rock-mesh';
 import {
-  BUILTIN_PROP, makePropDraw, PropDraw, PropLibrary, readPropEntries, setPropLod, TerrainPropEntry, writePropEntries, propUnit, scaledEntry, PROP_METRES,
+  BUILTIN_PROP, PropDraw, PropLibrary, TerrainPropEntry, PROP_METRES,
 } from './terrain-prop-entries';
-import { entryTile, splitVariants } from './terrain-prop-tiles';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { PhysicsWorld } from '../physics/physics-world';
-import { PropSet } from '../props/prop-set';
-
-/** A stone that collides: a sphere in the terrain's space. */
-export interface StoneSphere { x: number; y: number; z: number; r: number }
-
-/**
- * The stones of a tile that collide: instances of a prop whose collision is a
- * sphere, at least `collision.minSize` across, as spheres sitting where the
- * stone is (radius from the header, times the instance's scale).
- * @param set The prop.
- * @param data Its packed instances.
- * @param count How many.
- * @returns The spheres (none when the prop does not collide as a sphere).
- */
-export function stoneSpheres(set: PropSet, data: Float32Array, count: number): StoneSphere[] {
-  const c = set.header.collision, f = set.header.footprint;
-  if (c.kind !== 'sphere' || c.radius <= 0) return [];
-  const out: StoneSphere[] = [];
-  for (let i = 0; i < count; i++) {
-    const k = i * INSTANCE_FLOATS, scale = data[k + 4];
-    if (2 * f.radius * scale < c.minSize) continue;
-    const r = c.radius * scale;
-    out.push({ x: data[k], y: data[k + 1] + Math.max(r, (f.height * scale) / 2), z: data[k + 2], r });
-  }
-  return out;
-}
-
-/**
- * @interface PebbleOptions
- * @description Configuration options for generating pebble instances on the terrain.
- */
-export interface PebbleOptions {
-  /** @property {number} seed - The random seed used for generation. */
-  seed: number;
-  /** @property {number} density - Stones per square metre where the ground suits them fully. */
-  density: number;
-  /** @property {number[]} layers - The layers (indices) they lie on. */
-  layers: number[];
-  /** @property {[number, number]} size - Smallest and largest dimensions (m across); small ones are the more common. */
-  size: [number, number];
-  /** @property {number} maxSlope - Steepest ground they lie on (degrees), thinning over the 8° below. */
-  maxSlope: number;
-  /** @property {number} clusters - Controls clustering behavior (0 an even spread to 1 clear patches). */
-  clusters: number;
-  /** @property {number | null} water - The water's level (terrain space), or null: none under it. */
-  water: number | null;
-  /** @property {number} variation - How much lighter or darker each stone is (0 to 1). */
-  variation: number;
-  /** @property {number} variants - How many rock meshes they are spread over. */
-  variants: number;
-  /** @property {boolean} fill - Determines if stones are placed where layers say (true), or only where painted (false). */
-  fill: boolean;
-}
-
-/**
- * @constant {number} STONES_CHANNEL
- * @description The terrain's plant channel index specifically for stones.
- */
-export const STONES_CHANNEL = plantChannelIndex('stones');
-
-/**
- * @constant {PebbleOptions} DEFAULT_PEBBLES
- * @description Default configuration settings for pebble generation.
- */
-export const DEFAULT_PEBBLES: PebbleOptions = {
-  seed: 1, density: 1.2, layers: [], size: [0.06, 0.3], maxSlope: 40, clusters: 0.5, water: null, variation: 0.5, variants: 3, fill: true,
-};
-
-/**
- * @interface PebbleGround
- * @description Holds terrain data necessary for pebble placement checks within a tile.
- */
-export interface PebbleGround {
-  /** @property {TerrainGrid} grid - The terrain grid data structure. */
-  grid: TerrainGrid;
-  /**
-   * @method cover
-   * @description Calculates the weight of each layer at a specific terrain-space point, considering biome thinning.
-   * @param {number} x - The X coordinate in terrain space.
-   * @param {number} z - The Z coordinate in terrain space.
-   * @param {Float32Array} out - The array to store the resulting layer weights.
-   * @returns {Float32Array} The calculated layer weights.
-   */
-  cover(x: number, z: number, out: Float32Array): Float32Array;
-}
-
-/**
- * @function smoothstep
- * @description Calculates a smooth interpolation factor between 0 and 1.
- * @param {number} a - The start value.
- * @param {number} b - The end value.
- * @param {number} x - The input value.
- * @returns {number} The smoothed value.
- */
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-/**
- * @function pebbleTile
- * @description Generates the instanced data for pebbles within a specific tile area.
- * @param {PebbleGround} ground - The ground data context for the tile.
- * @param {number} tx - The tile X index.
- * @param {number} tz - The tile Z index.
- * @param {number} size - The side length of the tile in meters.
- * @param {Partial<PebbleOptions>} [options={}] - Optional overrides for default pebble options.
- * @returns {Array<{data: Float32Array; count: number}>} An array where each element contains the instance data and count for one rock variant.
- */
-export function pebbleTile(ground: PebbleGround, tx: number, tz: number, size: number, options: Partial<PebbleOptions> = {}): { data: Float32Array; count: number }[] {
-  const o = { ...DEFAULT_PEBBLES, ...options };
-  const variants = Math.max(1, Math.round(o.variants));
-  const random = seededRandom((o.seed * 2246822519) ^ (tx * 3266489917) ^ (tz * 668265263));
-  const patches = new Noise2D(o.seed * 31 + 5);
-  const step = 1 / Math.sqrt(Math.max(o.density, 1e-3));
-  const cells = Math.max(1, Math.round(size / step));
-  const cell = size / cells;
-  const out = Array.from({ length: variants }, () => ({ data: new Float32Array(cells * cells * INSTANCE_FLOATS), count: 0 }));
-  const weights = new Float32Array(8), normal = vec3.create();
-  const [lo, hi] = o.size;
-  for (let j = 0; j < cells; j++) {
-    for (let i = 0; i < cells; i++) {
-      // Every candidate draws the same numbers, kept or not.
-      const r0 = random(), r1 = random(), r2 = random(), r3 = random(), r4 = random(), r5 = random(), r6 = random(), r7 = random();
-      const x = tx * size + (i + r1) * cell, z = tz * size + (j + r2) * cell;
-      const [cx, cz] = ground.grid.cellAt(x, z);
-      const c = ground.grid.get(cx, cz);
-      if (!c || c.holeAtLocal(x - c.originX, z - c.originZ)) continue;
-      const h = c.heightAtLocal(x - c.originX, z - c.originZ);
-      if (o.water !== null && h < o.water + 0.05) continue;
-      const painted = c.plantsAtLocal(x - c.originX, z - c.originZ, STONES_CHANNEL);
-      let fit = 0;
-      if (o.fill && o.layers.length) {
-        ground.cover(x, z, weights);
-        for (const l of o.layers) fit += weights[l] ?? 0;
-      }
-      if (fit <= 0 && painted <= 0) continue;
-      const n = ground.grid.normalAt(x, z, normal as any);
-      const slope = n ? Math.acos(Math.min(Math.max(n[1], 0), 1)) * 180 / Math.PI : 0;
-      const flat = 1 - smoothstep(o.maxSlope - 8, o.maxSlope, slope);
-      fit = Math.min(fit, 1) * flat;
-      // Painted in (towards 1, whatever the layers) or out (towards -1) by hand; the slope and the patches still thin them.
-      fit = paintedFit(fit, painted) * (painted > 0 ? flat : 1);
-      if (o.clusters > 0) {
-        const p = Math.min(Math.max(0.5 + patches.get(x / 9, z / 9) * 1.3, 0), 1);
-        fit *= 1 - o.clusters + o.clusters * p * 1.6;
-      }
-      if (r0 >= Math.min(fit, 1)) continue;
-      // Small ones are the more common.
-      const across = lo + (hi - lo) * Math.pow(r3, 2.2);
-      const tall = across * (0.45 + r4 * 0.35);
-      const v = out[Math.min(Math.floor(r5 * variants), variants - 1)];
-      // Sunk by a third of its height, so it never floats on a slope.
-      packInstance(v.data, v.count++, x, h - tall * 0.3, z, r6 * Math.PI * 2, across, tall, 0.5 + (r7 - 0.5) * o.variation, 0);
-    }
-  }
-  const tmp = new Float32Array(INSTANCE_FLOATS);
-  for (const v of out) {
-    for (let i = v.count - 1; i > 0; i--) {
-      const k = Math.floor(random() * (i + 1));
-      tmp.set(v.data.subarray(i * INSTANCE_FLOATS, (i + 1) * INSTANCE_FLOATS));
-      v.data.copyWithin(i * INSTANCE_FLOATS, k * INSTANCE_FLOATS, (k + 1) * INSTANCE_FLOATS);
-      v.data.set(tmp, k * INSTANCE_FLOATS);
-    }
-  }
-  return out;
-}
-
-/**
- * @function stonyLayers
- * @description Determines which terrain layers are suitable for stones based on their ground type.
- * @param {TerrainBehaviour} terrain - The terrain behaviour instance.
- * @returns {number[]} An array of layer indices suitable for stones.
- */
-export function stonyLayers(terrain: TerrainBehaviour): number[] {
-  return terrain.material.layers.map((l, i) => (['dirt', 'gravel', 'rock'].includes(l.ground) ? i : -1)).filter((i) => i >= 0);
-}
+import { PropTiles } from './terrain-prop-tiles';
+import { RockMesh } from './terrain-rock-mesh';
+import { STONES_CHANNEL, DEFAULT_PEBBLES, StoneSphere, PebbleTiles } from './pebble-tiles';
+import { GrassTiles } from './grass-tiles';
+import { PropDraws } from './prop-draws';
+import { PropEntries } from './prop-entries';
+import { Biomes } from './terrain-biomes';
 
 /**
  * @interface PebbleTile
@@ -304,7 +127,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
   override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(), ...this.serializeAutomatically(), layers: [...this.layers], size: [...this.size], color: [...this.color],
-      entries: writePropEntries(this.entries),
+      entries: PropEntries.write(this.entries),
     };
   }
 
@@ -317,7 +140,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     super.fromJson(jsonObject);
     const { layers, size, color, entries, ...rest } = jsonObject as { layers?: number[]; size?: number[]; color?: number[]; entries?: unknown } & JsonSerializedData;
     this.deserializeAutomatically(rest);
-    this.entries = readPropEntries(entries);
+    this.entries = PropEntries.read(entries);
     if (Array.isArray(layers)) this.layers = layers.filter((v) => typeof v === 'number');
     if (Array.isArray(size) && size.length === 2) this.size = [size[0], size[1]];
     if (Array.isArray(color) && color.length === 3) this.color = [color[0], color[1], color[2]];
@@ -401,10 +224,10 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
           this.tiles.set(id, tile);
         }
         if (tile) {
-          const f = grassFalloff(Math.hypot(d, above), radius, 0.1);
+          const f = GrassTiles.falloff(Math.hypot(d, above), radius, 0.1);
           for (const p of tile.parts) {
             p.renderer.drawCount = Math.round(p.count * f);
-            if (p.draw) setPropLod(this.gl, p.draw, Math.hypot(d, above));
+            if (p.draw) PropDraws.setLod(this.gl, p.draw, Math.hypot(d, above));
           }
           // Only where every stone is drawn: no knocking into ones not shown.
           this.syncColliders(tile, id, f >= 0.999);
@@ -436,7 +259,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     const key = this.color.join(',');
     if (key === this.looks && this.material) return;
     this.looks = key;
-    if (!this.meshes.length) this.meshes = rockVariants(DEFAULT_PEBBLES.variants, { seed: 11, detail: 1, lumps: 0.22, chips: 0.08, flatBottom: 0.4 });
+    if (!this.meshes.length) this.meshes = RockMesh.variants(DEFAULT_PEBBLES.variants, { seed: 11, detail: 1, lumps: 0.22, chips: 0.08, flatBottom: 0.4 });
     const m = new LitMaterial();
     m.color = new Color(this.color[0], this.color[1], this.color[2], 1);
     m.specularStrength = 0.08;
@@ -457,7 +280,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
   private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number): PebbleTile {
     const enabled = this.entries.filter((e) => e.enabled);
     if (enabled.length) return this.makeFromEntries(terrain, tx, tz, key, density, enabled);
-    const groups = pebbleTile({ grid: terrain.grid, cover: (x, z, out) => biomeCover(terrain, x, z, out, 'grass') }, tx, tz, this.tile, {
+    const groups = PebbleTiles.create({ grid: terrain.grid, cover: (x, z, out) => Biomes.cover(terrain, x, z, out, 'grass') }, tx, tz, this.tile, {
       seed: this.seed, density, layers: this.layers, size: this.size, maxSlope: this.maxSlope, clusters: this.clusters,
       water: this.water, variation: this.variation, variants: this.meshes.length, fill: this.autoFill,
     });
@@ -477,10 +300,10 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));
     // Built-in stones and props are PROP_METRES.stone across at size 1.
     const rules = enabled.map((e, k) => {
-      const scaled = scaledEntry(e, sets[k] ? propUnit(sets[k], PROP_METRES.stone, 'width') : PROP_METRES.stone);
+      const scaled = PropEntries.scaled(e, sets[k] ? PropEntries.unit(sets[k], PROP_METRES.stone, 'width') : PROP_METRES.stone);
       return scaled.slope === undefined ? { ...scaled, slope: this.maxSlope } : scaled;
     });
-    const groups = entryTile(terrain.grid, tx, tz, this.tile, (x, z, out) => biomeCover(terrain, x, z, out, 'grass'), rules, this.layers, {
+    const groups = PropTiles.create(terrain.grid, tx, tz, this.tile, (x, z, out) => Biomes.cover(terrain, x, z, out, 'grass'), rules, this.layers, {
       seed: this.seed, density, water: this.water, shore: 0.05, fill: this.autoFill,
       channel: STONES_CHANNEL, clusters: this.clusters, smallMostly: true,
       tint: [0.5 - this.variation / 2, 0.5 + this.variation / 2], sinks: sets.map((set) => set?.header.footprint.sink ?? 0),
@@ -490,7 +313,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     groups.forEach((g, k) => {
       if (!g.count) return;
       const set = sets[k];
-      if (set) spheres.push(...stoneSpheres(set, g.data, g.count));
+      if (set) spheres.push(...PebbleTiles.spheres(set, g.data, g.count));
       if (enabled[k].asset.startsWith(BUILTIN_PROP)) {
         // The built-in stones: flatter than wide, sunk by a third of their height.
         for (let i = 0; i < g.count; i++) {
@@ -498,15 +321,15 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
           g.data[q + 5] = tall;
           g.data[q + 1] -= tall * 0.3;
         }
-        splitVariants(g, this.meshes.length).forEach((v, variant) => {
+        PropTiles.splitVariants(g, this.meshes.length).forEach((v, variant) => {
           if (v.count) parts.push(this.stonePart(variant, tx, tz, v.data, v.count));
         });
         return;
       }
       if (!set?.lods.length) return;
-      splitVariants(g, set.lods.length).forEach((v, variant) => {
+      PropTiles.splitVariants(g, set.lods.length).forEach((v, variant) => {
         if (!v.count) return;
-        const draw = makePropDraw(this.gl, this.parent!, set, variant, v.data, v.count, { name: `Pebbles ${tx},${tz}`, wind: null, shadows: false, lod: 0 });
+        const draw = PropDraws.create(this.gl, this.parent!, set, variant, v.data, v.count, { name: `Pebbles ${tx},${tz}`, wind: null, shadows: false, lod: 0 });
         this.parent!.scene!.addEntity(draw.entity);
         parts.push({ entity: draw.entity, renderer: draw.renderer, count: v.count, draw });
       });

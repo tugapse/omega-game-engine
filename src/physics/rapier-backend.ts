@@ -4,6 +4,7 @@ import {
   BackendBodyDesc, BackendColliderDesc, BackendRaycastHit, ColliderShape,
   PhysicsBackend, PhysicsBackendWorld, RigidBodyType,
 } from './physics-backend';
+import { RapierValues } from './rapier-values';
 
 type R = typeof RapierModule;
 
@@ -42,19 +43,6 @@ export class RapierBackend implements PhysicsBackend {
 }
 
 /**
- * Helper function to convert an array-like structure into a vec3 object.
- * @param a The array-like structure containing [x, y, z].
- * @returns An object representing a 3D vector {x, y, z}.
- */
-const v = (a: ArrayLike<number>) => ({ x: a[0], y: a[1], z: a[2] });
-/**
- * Helper function to convert an array-like structure into a quat object.
- * @param a The array-like structure containing [x, y, z, w].
- * @returns An object representing a quaternion {x, y, z, w}.
- */
-const q = (a: ArrayLike<number>) => ({ x: a[0], y: a[1], z: a[2], w: a[3] });
-
-/**
  * Implements the PhysicsBackendWorld interface using the Rapier 3D physics engine.
  */
 class RapierWorld implements PhysicsBackendWorld {
@@ -67,7 +55,7 @@ class RapierWorld implements PhysicsBackendWorld {
    * @param gravity The initial gravity vector.
    */
   constructor(private readonly R: R, gravity: vec3) {
-    this.world = new R.World(v(gravity));
+    this.world = new R.World(RapierValues.vector(gravity));
     this.events = new R.EventQueue(true);
   }
 
@@ -76,7 +64,7 @@ class RapierWorld implements PhysicsBackendWorld {
    * @param gravity The new gravity vector.
    */
   setGravity(gravity: vec3): void {
-    this.world.gravity = v(gravity);
+    this.world.gravity = RapierValues.vector(gravity);
   }
 
   /**
@@ -99,7 +87,7 @@ class RapierWorld implements PhysicsBackendWorld {
       : d.type === RigidBodyType.Kinematic ? RigidBodyDesc.kinematicPositionBased()
         : RigidBodyDesc.fixed();
     desc.setTranslation(d.position[0], d.position[1], d.position[2])
-      .setRotation(q(d.rotation))
+      .setRotation(RapierValues.rotation(d.rotation))
       .setLinearDamping(d.linearDamping)
       .setAngularDamping(d.angularDamping)
       .setCcdEnabled(d.ccd)
@@ -126,7 +114,7 @@ class RapierWorld implements PhysicsBackendWorld {
   createCollider(d: BackendColliderDesc, body: number | null): number {
     const desc = this.shapeDesc(d.shape);
     desc.setTranslation(d.position[0], d.position[1], d.position[2])
-      .setRotation(q(d.rotation))
+      .setRotation(RapierValues.rotation(d.rotation))
       .setFriction(d.friction)
       .setRestitution(d.restitution)
       .setSensor(d.sensor);
@@ -211,8 +199,8 @@ class RapierWorld implements PhysicsBackendWorld {
    */
   setBodyPose(body: number, position: vec3, rotation: quat): void {
     const b = this.body(body);
-    b.setTranslation(v(position), true);
-    b.setRotation(q(rotation), true);
+    b.setTranslation(RapierValues.vector(position), true);
+    b.setRotation(RapierValues.rotation(rotation), true);
   }
 
   /**
@@ -223,8 +211,8 @@ class RapierWorld implements PhysicsBackendWorld {
    */
   setKinematicTarget(body: number, position: vec3, rotation: quat): void {
     const b = this.body(body);
-    b.setNextKinematicTranslation(v(position));
-    b.setNextKinematicRotation(q(rotation));
+    b.setNextKinematicTranslation(RapierValues.vector(position));
+    b.setNextKinematicRotation(RapierValues.rotation(rotation));
   }
 
   /**
@@ -244,7 +232,7 @@ class RapierWorld implements PhysicsBackendWorld {
    * @param velocity The new linear velocity vector.
    */
   setLinearVelocity(body: number, velocity: vec3): void {
-    this.body(body).setLinvel(v(velocity), true);
+    this.body(body).setLinvel(RapierValues.vector(velocity), true);
   }
 
   /**
@@ -264,7 +252,7 @@ class RapierWorld implements PhysicsBackendWorld {
    * @param velocity The new angular velocity vector.
    */
   setAngularVelocity(body: number, velocity: vec3): void {
-    this.body(body).setAngvel(v(velocity), true);
+    this.body(body).setAngvel(RapierValues.vector(velocity), true);
   }
 
   /**
@@ -274,8 +262,8 @@ class RapierWorld implements PhysicsBackendWorld {
    * @param point Optional point of application (in world space).
    */
   applyImpulse(body: number, impulse: vec3, point?: vec3): void {
-    if (point) this.body(body).applyImpulseAtPoint(v(impulse), v(point), true);
-    else this.body(body).applyImpulse(v(impulse), true);
+    if (point) this.body(body).applyImpulseAtPoint(RapierValues.vector(impulse), RapierValues.vector(point), true);
+    else this.body(body).applyImpulse(RapierValues.vector(impulse), true);
   }
 
   /**
@@ -284,7 +272,7 @@ class RapierWorld implements PhysicsBackendWorld {
    * @param impulse The torque impulse vector.
    */
   applyTorqueImpulse(body: number, impulse: vec3): void {
-    this.body(body).applyTorqueImpulse(v(impulse), true);
+    this.body(body).applyTorqueImpulse(RapierValues.vector(impulse), true);
   }
 
   /**
@@ -293,7 +281,7 @@ class RapierWorld implements PhysicsBackendWorld {
    * @param force The force vector.
    */
   addForce(body: number, force: vec3): void {
-    this.body(body).addForce(v(force), true);
+    this.body(body).addForce(RapierValues.vector(force), true);
   }
 
   /**
@@ -331,7 +319,7 @@ class RapierWorld implements PhysicsBackendWorld {
    */
   raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean): BackendRaycastHit | null {
     const dir = vec3.normalize(vec3.create(), direction);
-    const hit = this.world.castRayAndGetNormal(new this.R.Ray(v(origin), v(dir)), maxDistance, solid);
+    const hit = this.world.castRayAndGetNormal(new this.R.Ray(RapierValues.vector(origin), RapierValues.vector(dir)), maxDistance, solid);
     if (!hit) return null;
     const distance = hit.timeOfImpact;
     return {

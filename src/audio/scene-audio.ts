@@ -8,12 +8,12 @@ import { AudioListenerBehaviour } from './audio-listener-behaviour';
 import { SmoothParam } from './audio-param';
 import { AudioChannel, ChannelOutputs } from './channel';
 import { ClipLibrary } from './clip-library';
-import { defaultEmission, LooseSoundOptions, PlayOptions } from './emission';
+import { LooseSoundOptions, PlayOptions, Emission } from './emission';
 import { FilterChain } from './filters';
 import { Sound } from './sound';
 import type { ListenerPose } from './spatial';
 import { AudioVoice, VoiceSource } from './voice';
-import { chooseVoices, VoiceClaim } from './voice-pool';
+import { VoiceClaim, VoicePool } from './voice-pool';
 
 /** Options of a {@link SceneAudio}. */
 export interface SceneAudioOptions {
@@ -107,7 +107,7 @@ export class SceneAudio extends EntityBehaviour implements SceneEntityBehaviour 
   /** Plays a file without an emitter; see `Sound.playAt`. */
   playLoose(uri: string, position: ArrayLike<number>, options: LooseSoundOptions = {}): AudioVoice | null {
     const { onEnded, ...settings } = options;
-    const channel = new AudioChannel({ ...defaultEmission(), ...settings });
+    const channel = new AudioChannel({ ...Emission.defaults(), ...settings });
     channel.position = [position[0], position[1], position[2]];
     const voice = this.start(channel, { clip: this.clips.peek(uri) ?? this.clips.get(uri) }, { onEnded });
     if (voice) this.loose.add(channel);
@@ -195,7 +195,7 @@ export class SceneAudio extends EntityBehaviour implements SceneEntityBehaviour 
       }
     }
 
-    const heard = chooseVoices(claims, this.maxVoices);
+    const heard = VoicePool.choose(claims, this.maxVoices);
     for (const { voice, channel } of claims) {
       if (heard.has(voice)) channel.open(nodes.ctx, this.outputs(nodes));
       else if (voice._live) voice._sleep();
@@ -278,7 +278,7 @@ export class SceneAudio extends EntityBehaviour implements SceneEntityBehaviour 
     const body = listener?.transform ?? camera;
     if (!body) return { position: [0, 0, 0], forward: [0, 0, 1], up: [0, 1, 0] };
     const head = listener?.orientation === 'camera' && camera ? camera : body;
-    return { position: body.worldPosition, forward: unit(head.forward), up: unit(head.up) };
+    return { position: body.worldPosition, forward: SceneAudio.unit(head.forward), up: SceneAudio.unit(head.up) };
   }
 
   /** The listener's filters and volume, over everything. */
@@ -315,9 +315,10 @@ export class SceneAudio extends EntityBehaviour implements SceneEntityBehaviour 
       },
     };
   }
+
+  private static unit(v: ArrayLike<number>): number[] {
+    const length = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / length, v[1] / length, v[2] / length];
+  }
 }
 
-function unit(v: ArrayLike<number>): number[] {
-  const length = Math.hypot(v[0], v[1], v[2]) || 1;
-  return [v[0] / length, v[1] / length, v[2] / length];
-}

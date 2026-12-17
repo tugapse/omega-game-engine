@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { mat4 } from 'gl-matrix';
-import { parseFbx } from '../src/parsers/fbx/fbx-parser';
 import { SkinnedMeshData } from '../src/core/model/model-data';
+import { FbxParser } from '../src/parsers/fbx/fbx-parser';
 
 /**
  * Mixamo files can't be committed (their licence forbids redistributing the
@@ -20,7 +20,7 @@ const find = (part: string) => files.find((f) => f.toLowerCase().includes(part))
 
 describe.skipIf(!find('skinning'))('FBX parser (Mixamo character)', () => {
   it('reads the skinned mesh, bones, textures and clip', async () => {
-    const model = await parseFbx(load(find('skinning')!));
+    const model = await FbxParser.parse(load(find('skinning')!));
     expect(model.unitScale).toBeCloseTo(0.01);
     expect(model.meshes).toHaveLength(1);
     const mesh = model.meshes[0] as SkinnedMeshData;
@@ -45,7 +45,7 @@ describe.skipIf(!find('skinning'))('FBX parser (Mixamo character)', () => {
   });
 
   it('node transforms rebuild the bind pose of every bone', async () => {
-    const model = await parseFbx(load(find('skinning')!));
+    const model = await FbxParser.parse(load(find('skinning')!));
     const globals = model.nodes.map(() => mat4.create());
     model.nodes.forEach((n, i) => {
       mat4.fromRotationTranslationScale(globals[i], n.rotation, n.translation, n.scale);
@@ -66,7 +66,7 @@ describe.skipIf(!find('skinning'))('FBX parser (Mixamo character)', () => {
   });
 
   it('puts the character about 1.8 m tall in bind pose', async () => {
-    const model = await parseFbx(load(find('skinning')!));
+    const model = await FbxParser.parse(load(find('skinning')!));
     const mesh = model.meshes[0];
     let min = Infinity, max = -Infinity;
     for (const v of mesh.vertices) { min = Math.min(min, v[1]); max = Math.max(max, v[1]); }
@@ -78,7 +78,7 @@ describe.skipIf(!find('skinning'))('FBX parser (Mixamo character)', () => {
 
 describe.skipIf(!find('twist'))('FBX parser (Mixamo ASCII FBX)', () => {
   it('reads the same tree from an ASCII file, with embedded textures and a clean bind pose', async () => {
-    const model = await parseFbx(load(find('twist')!));
+    const model = await FbxParser.parse(load(find('twist')!));
     const mesh = model.meshes[0] as SkinnedMeshData;
     expect(mesh).toBeInstanceOf(SkinnedMeshData);
     expect(model.skins[0].joints.length).toBeGreaterThan(60);
@@ -106,6 +106,6 @@ describe.skipIf(!find('twist'))('FBX parser (Mixamo ASCII FBX)', () => {
 
 describe.skipIf(!find('character'))('FBX parser (old FBX 6.1)', () => {
   it('rejects FBX 6.x with a clear message', async () => {
-    await expect(parseFbx(load(find('character')!))).rejects.toThrow(/FBX 6\.1 is not supported/);
+    await expect(FbxParser.parse(load(find('character')!))).rejects.toThrow(/FBX 6\.1 is not supported/);
   });
 });

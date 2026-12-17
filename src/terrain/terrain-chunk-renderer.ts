@@ -15,7 +15,7 @@ import { EngineQuality } from '../core/render/engine-quality';
 import { Camera } from '../entities/camera';
 import { TerrainChunkData, TerrainGrid } from './terrain-data';
 import { TerrainShader } from './terrain-shader';
-import { chooseLod, chunkIndices, chunkVertexCount, fillChunkVertices, TERRAIN_LODS } from './terrain-mesh';
+import { TERRAIN_LODS, ChunkMesh } from './terrain-mesh';
 
 /**
  * @class TerrainChunkRenderer
@@ -56,7 +56,7 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
    */
   constructor(gl: WebGL2RenderingContext, public readonly grid: TerrainGrid, public readonly chunk: TerrainChunkData) {
     super(gl);
-    const count = chunkVertexCount(chunk.resolution);
+    const count = ChunkMesh.vertexCount(chunk.resolution);
     this.positions = new Float32Array(count * 3);
     this.normals = new Float32Array(count * 3);
     this.uvs = new Float32Array(count * 2);
@@ -116,7 +116,7 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
   private writeIndices(): void {
     const gl = this._gl;
     for (let l = 0; l < TERRAIN_LODS; l++) {
-      const idx = chunkIndices(this.chunk.resolution, l, this.chunk.holes);
+      const idx = ChunkMesh.indices(this.chunk.resolution, l, this.chunk.holes);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.lodBuffers[l]);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       this.lodCounts[l] = idx.length;
@@ -137,7 +137,7 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     }
     if (!force && this.builtVersion === this.chunk.heightVersion) return;
     const gl = this._gl;
-    fillChunkVertices(this.grid, this.chunk, this.skirtDepth, this.positions, this.normals, this.uvs);
+    ChunkMesh.fillVertices(this.grid, this.chunk, this.skirtDepth, this.positions, this.normals, this.uvs);
     const b = this.shader.buffers;
     const upload = (buf: WebGLBuffer | null, data: Float32Array) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -165,7 +165,7 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
     }
     // The host's LOD bias stretches every distance (dividing the camera's distance does the same, without a list).
     const bias = Math.max(EngineQuality.scale(1, 'terrainLodBias'), 0.01);
-    const lod = chooseLod(this.distanceTo(Camera.mainCamera?.transform.worldPosition) / bias, this.lodDistances);
+    const lod = ChunkMesh.chooseLod(this.distanceTo(Camera.mainCamera?.transform.worldPosition) / bias, this.lodDistances);
     if (lod !== this.lod) {
       this.lod = lod;
       this.version++;

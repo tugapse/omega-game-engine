@@ -7,8 +7,8 @@ import { Resources } from '../core/resources/resources';
 import { LitMaterial } from '../materials/lit-material';
 import { TextureArray } from '../textures/texture-array';
 import { MAX_TERRAIN_LAYERS } from './terrain-data';
-import { defaultLayers, packLayerUniforms, TerrainLayer } from './terrain-rules';
-import { GroundTexture, groundTexture } from './terrain-textures';
+import { TerrainLayer, TerrainLayers } from './terrain-rules';
+import { GroundTexture, GroundTextures } from './terrain-textures';
 
 /**
  * A map to cache generated ground textures, ensuring each unique texture combination
@@ -16,19 +16,6 @@ import { GroundTexture, groundTexture } from './terrain-textures';
  * @type {Map<string, GroundTexture>}
  */
 const generated = new Map<string, GroundTexture>();
-
-/**
- * Generates or retrieves a cached ground texture for a specific terrain layer kind and size.
- * @param {TerrainLayer['ground']} kind The kind of ground texture to generate.
- * @param {number} size The resolution size for the texture.
- * @returns {GroundTexture} The cached or newly generated ground texture.
- */
-export function cachedGroundTexture(kind: TerrainLayer['ground'], size: number): GroundTexture {
-  const key = `${kind}:${size}`;
-  let t = generated.get(key);
-  if (!t) { t = groundTexture(kind, size); generated.set(key, t); }
-  return t;
-}
 
 /**
  * Represents the material properties for terrain rendering, inheriting from LitMaterial.
@@ -49,7 +36,7 @@ export class TerrainMaterial extends LitMaterial {
   /**
    * @property {TerrainLayer[]} layers The array defining the terrain layers, including rules and textures.
    */
-  public layers: TerrainLayer[] = defaultLayers();
+  public layers: TerrainLayer[] = TerrainLayers.defaults();
   /**
    * @property {number} heightBlend Controls how much texture heights influence the blending between layers (0 is a plain mix).
    */
@@ -67,7 +54,7 @@ export class TerrainMaterial extends LitMaterial {
    */
   public brush: [number, number, number, number] = [0, 0, 0, 0];
   /**
-   * @property {Float32Array} biomeLayers A per-layer vec4 array indicating where each biome allows the rules to place it (packBiomeLayers). Set by terrain from its biomes; not saved.
+   * @property {Float32Array} biomeLayers A per-layer vec4 array indicating where each biome allows the rules to place it (Biomes.packLayers). Set by terrain from its biomes; not saved.
    */
   public biomeLayers: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS * 4).fill(1);
   /**
@@ -93,7 +80,7 @@ export class TerrainMaterial extends LitMaterial {
    * Stores the packed uniform data for the shader, cached based on the material version.
    * @private
    */
-  private packed: { version: number; data: ReturnType<typeof packLayerUniforms> } | null = null;
+  private packed: { version: number; data: ReturnType<typeof TerrainLayers.packUniforms> } | null = null;
 
   /**
    * Initializes the TerrainMaterial.
@@ -116,10 +103,10 @@ export class TerrainMaterial extends LitMaterial {
 
   /**
    * Retrieves the uniform data packed for the shader based on the current layer configuration.
-   * @returns {ReturnType<typeof packLayerUniforms>} The packed uniform data.
+   * @returns {ReturnType<typeof TerrainLayers.packUniforms>} The packed uniform data.
    */
-  uniforms(): ReturnType<typeof packLayerUniforms> {
-    if (!this.packed || this.packed.version !== this.version) this.packed = { version: this.version, data: packLayerUniforms(this.layers) };
+  uniforms(): ReturnType<typeof TerrainLayers.packUniforms> {
+    if (!this.packed || this.packed.version !== this.version) this.packed = { version: this.version, data: TerrainLayers.packUniforms(this.layers) };
     return this.packed.data;
   }
 
@@ -138,11 +125,11 @@ export class TerrainMaterial extends LitMaterial {
     const albedo = new TextureArray(gl, size, count);
     const normal = new TextureArray(gl, size, count);
     this.layers.slice(0, count).forEach((layer, i) => {
-      const g = cachedGroundTexture(layer.ground, size);
+      const g = TerrainMaterial.groundTexture(layer.ground, size);
       albedo.setLayer(i, g.albedo);
       normal.setLayer(i, g.normal);
-      if (layer.albedoUri) void loadInto(gl, albedo, i, layer.albedoUri);
-      if (layer.normalUri) void loadInto(gl, normal, i, layer.normalUri);
+      if (layer.albedoUri) void TerrainMaterial.loadInto(gl, albedo, i, layer.albedoUri);
+      if (layer.normalUri) void TerrainMaterial.loadInto(gl, normal, i, layer.normalUri);
     });
     albedo.generateMipmaps();
     normal.generateMipmaps();
@@ -181,31 +168,45 @@ export class TerrainMaterial extends LitMaterial {
     if (typeof j.textureSize === 'number') this.textureSize = j.textureSize;
     this.changed(true);
   }
-}
 
-/**
- * Loads an image from a URI into a specific layer of a TextureArray, resizing it to the array's size.
- * It goes through the context's resource loader, so `asset://` URIs work wherever textures do.
- * @param {WebGL2RenderingContext} gl The WebGL context of the array.
- * @param {TextureArray} array The target texture array.
- * @param {number} layer The index of the layer to populate.
- * @param {string} uri The URI of the image to load.
- * @returns {Promise<void>} A promise that resolves when the image is loaded and set.
- */
-async function loadInto(gl: WebGL2RenderingContext, array: TextureArray, layer: number, uri: string): Promise<void> {
-  if (typeof document === 'undefined') return;
-  let img: LoadedImage;
-  try { img = await Resources.for(gl).loadImage(uri); } catch (error) { console.warn(`Terrain: could not load ${uri}`, error); return; }
-  try {
-    // The layers changed while it loaded: new arrays took this one's place.
-    if (!array.glTexture) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = array.size;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-    ctx.drawImage(img, 0, 0, array.size, array.size);
-    array.setLayer(layer, ctx.getImageData(0, 0, array.size, array.size).data);
-    array.generateMipmaps();
-  } finally {
-    if ('close' in img) img.close();
+  /**
+   * Generates or retrieves a cached ground texture for a specific terrain layer kind and size.
+   * @param {TerrainLayer['ground']} kind The kind of ground texture to generate.
+   * @param {number} size The resolution size for the texture.
+   * @returns {GroundTexture} The cached or newly generated ground texture.
+   */
+  static groundTexture(kind: TerrainLayer['ground'], size: number): GroundTexture {
+    const key = `${kind}:${size}`;
+    let t = generated.get(key);
+    if (!t) { t = GroundTextures.create(kind, size); generated.set(key, t); }
+    return t;
+  }
+
+  /**
+   * Loads an image from a URI into a specific layer of a TextureArray, resizing it to the array's size.
+   * It goes through the context's resource loader, so `asset://` URIs work wherever textures do.
+   * @param {WebGL2RenderingContext} gl The WebGL context of the array.
+   * @param {TextureArray} array The target texture array.
+   * @param {number} layer The index of the layer to populate.
+   * @param {string} uri The URI of the image to load.
+   * @returns {Promise<void>} A promise that resolves when the image is loaded and set.
+   */
+  private static async loadInto(gl: WebGL2RenderingContext, array: TextureArray, layer: number, uri: string): Promise<void> {
+    if (typeof document === 'undefined') return;
+    let img: LoadedImage;
+    try { img = await Resources.for(gl).loadImage(uri); } catch (error) { console.warn(`Terrain: could not load ${uri}`, error); return; }
+    try {
+      // The layers changed while it loaded: new arrays took this one's place.
+      if (!array.glTexture) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = array.size;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+      ctx.drawImage(img, 0, 0, array.size, array.size);
+      array.setLayer(layer, ctx.getImageData(0, 0, array.size, array.size).data);
+      array.generateMipmaps();
+    } finally {
+      if ('close' in img) img.close();
+    }
   }
 }
+

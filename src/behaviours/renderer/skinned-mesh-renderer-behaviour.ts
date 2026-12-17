@@ -1,12 +1,13 @@
 import { mat4, vec3 } from 'gl-matrix';
-import { maxScale, Sphere } from '../../core/render/culling';
+import { Sphere, Culling } from '../../core/render/culling';
 import { Transform } from '../../core/transform';
 import { Resources } from '../../core/resources/resources';
-import { ModelData, parseModelPartUri, SkinnedMeshData } from '../../core/model/model-data';
+import { ModelData, SkinnedMeshData } from '../../core/model/model-data';
 import { ShaderUniformsEnum } from '../../enums/shader-uniforms.enum';
 import { JsonSerializedData } from '../../interfaces/json-serialized-data';
 import { JOINT_TEXTURE_UNIT, ShadowAtlasPass } from '../../core/render/pass/shadow-atlas-pass';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
+import { ModelPartUri } from '../../core/model/model-part-uri';
 
 /**
  * Draws a mesh deformed by a skeleton (linear blend skinning on the GPU).
@@ -99,13 +100,13 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
    * @throws {Error} If the meshUri is invalid or data cannot be found.
    */
   private async load(): Promise<void> {
-    const meshPart = parseModelPartUri(this.meshUri);
+    const meshPart = ModelPartUri.parse(this.meshUri);
     if (!meshPart || meshPart.kind !== 'mesh') throw new Error(`meshUri "${this.meshUri}" is not <model>#mesh/<n>`);
     const model: ModelData = await Resources.for(this._gl).getModel(meshPart.modelUri);
     const meshData = model.meshes[meshPart.index] as SkinnedMeshData;
     if (!meshData) throw new Error(`${this.meshUri}: the model has no mesh ${meshPart.index}`);
 
-    const skinPart = parseModelPartUri(this.skinUri);
+    const skinPart = ModelPartUri.parse(this.skinUri);
     const skin = skinPart?.kind === 'skin' ? model.skins[skinPart.index] : undefined;
     this.inverseBindMatrices = skin?.inverseBindMatrices ?? [];
 
@@ -147,7 +148,7 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
   override worldBounds(out: Sphere): boolean {
     if (!this.loaded || !this.parent) return false;
     if (this.bones.length !== this.boneIds.length || this.bones.some((b) => !b)) this.resolveBones();
-    const scale = maxScale(this.parent.transform.modelMatrix);
+    const scale = Culling.maxScale(this.parent.transform.modelMatrix);
     let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
     const p = out.center;
     for (let j = 0; j < this.bones.length; j++) {

@@ -1,5 +1,4 @@
 import { mat4 } from "gl-matrix";
-import { bindInstances, unbindInstances } from '../instancing';
 import { RendererBehaviour } from "../../../behaviours";
 import { SceneEntity } from "../../../entities";
 import { ShaderUniformsEnum } from "../../../enums";
@@ -7,9 +6,10 @@ import { EMBEDDED_SHADERS } from "../../../shaders/embedded-shaders";
 import { Shader } from "../../../shaders/shader";
 import { ShaderSources } from "../../../shaders/shader-sources";
 import { RenderTarget } from "../render-target";
-import { MAX_SHADOW_VIEWS, packShadows, SHADOW_ATLAS_SIZE, ShadowFilter, SHADOWS_LAYOUT, ShadowPlan } from "../shadows";
-import { createSphere, frustumPlanes, Sphere, sphereInFrustum } from "../culling";
+import { MAX_SHADOW_VIEWS, SHADOW_ATLAS_SIZE, ShadowFilter, SHADOWS_LAYOUT, ShadowPlan, ShadowPlanner } from "../shadows";
+import { Sphere, Culling } from "../culling";
 import { Light } from "../../../entities/lights/light";
+import { Instancing } from "../instancing";
 
 /** Uniform block binding point of `ShadowsBlock`. */
 export const SHADOWS_BINDING_POINT = 2;
@@ -112,7 +112,7 @@ export class ShadowAtlasPass {
   /** Array to hold frustum planes for culling. */
   private readonly planes = new Float32Array(24);
   /** Default sphere used for bounding checks. */
-  private readonly bounds = createSphere();
+  private readonly bounds = Culling.sphere();
 
   /**
    * Creates an instance of ShadowAtlasPass.
@@ -198,10 +198,10 @@ export class ShadowAtlasPass {
         gl.viewport(x, y, size, size);
         gl.scissor(x, y, size, size);
         gl.clear(gl.DEPTH_BUFFER_BIT);
-        frustumPlanes(view.matrix, this.planes);
+        Culling.frustumPlanes(view.matrix, this.planes);
         for (const entity of casters) {
           const state = this.casters.get(entity);
-          if (state?.hasBounds && !sphereInFrustum(this.planes, state.bounds.center, state.bounds.radius)) continue;
+          if (state?.hasBounds && !Culling.sphereInFrustum(this.planes, state.bounds.center, state.bounds.radius)) continue;
           this.drawDepth(entity, view.matrix);
           this.stats.draws++;
         }
@@ -217,7 +217,7 @@ export class ShadowAtlasPass {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
 
-    packShadows({ ...plan, views }, this.enabled, this.uboData, this.filter);
+    ShadowPlanner.pack({ ...plan, views }, this.enabled, this.uboData, this.filter);
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.ubo);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, this.uboData);
     gl.bindBuffer(gl.UNIFORM_BUFFER, null);
@@ -249,10 +249,10 @@ export class ShadowAtlasPass {
       const version = renderer?.deformationVersion ?? 0;
       const buffer = renderer?.shader?.buffers?.position ?? null;
       let state = this.casters.get(entity);
-      const same = !!state && state.version === version && state.buffer === buffer && equal(state.matrix, matrix);
+      const same = !!state && state.version === version && state.buffer === buffer && ShadowAtlasPass.equal(state.matrix, matrix);
       if (state && same) { state.seen = frame; continue; }
       if (state) changes.push(state.hasBounds ? { center: Float32Array.from(state.bounds.center), radius: state.bounds.radius } : null);
-      state ??= { matrix: new Float32Array(16), version, buffer, bounds: createSphere(), hasBounds: false, seen: frame };
+      state ??= { matrix: new Float32Array(16), version, buffer, bounds: Culling.sphere(), hasBounds: false, seen: frame };
       state.matrix.set(matrix);
       state.version = version;
       state.buffer = buffer;
@@ -279,10 +279,10 @@ export class ShadowAtlasPass {
    */
   private isDirty(index: number, light: Light, matrix: mat4, changes: (Sphere | null)[]): boolean {
     const cached = this.cache[index];
-    if (!cached || cached.light !== light || !equal(cached.matrix, matrix)) return true;
+    if (!cached || cached.light !== light || !ShadowAtlasPass.equal(cached.matrix, matrix)) return true;
     if (!changes.length) return false;
-    frustumPlanes(matrix, this.planes);
-    return changes.some((c) => !c || sphereInFrustum(this.planes, c.center, c.radius));
+    Culling.frustumPlanes(matrix, this.planes);
+    return changes.some((c) => !c || Culling.sphereInFrustum(this.planes, c.center, c.radius));
   }
 
   /**
@@ -361,10 +361,10 @@ export class ShadowAtlasPass {
     }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
     if (instances) {
-      const locations = bindInstances(gl, caster.program, instances.buffer);
+      const locations = Instancing.bind(gl, caster.program, instances.buffer);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
       gl.drawElementsInstanced(gl.TRIANGLES, count, shader.indexType, 0, instances.count);
-      unbindInstances(gl, locations);
+      Instancing.unbind(gl, locations);
       if (cut && caster.uv >= 0) gl.disableVertexAttribArray(caster.uv);
       return;
     }
@@ -430,15 +430,16 @@ export class ShadowAtlasPass {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`ShadowAtlasPass: ${gl.getProgramInfoLog(p)}`);
     return p;
   }
+
+  /**
+   * Compares two arrays of numbers element by element.
+   * @param a The first array-like object.
+   * @param b The second array-like object.
+   * @returns True if all elements are equal, false otherwise.
+   */
+  private static equal(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
+    for (let i = 0; i < 16; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
 }
 
-/**
- * Compares two arrays of numbers element by element.
- * @param a The first array-like object.
- * @param b The second array-like object.
- * @returns True if all elements are equal, false otherwise.
- */
-function equal(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
-  for (let i = 0; i < 16; i++) if (a[i] !== b[i]) return false;
-  return true;
-}

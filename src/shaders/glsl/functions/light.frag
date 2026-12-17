@@ -46,7 +46,7 @@ layout(std140) uniform LightsBlock {
 };
 
 // Face of a point light's cube for a direction from the light: +X -X +Y -Y +Z -Z
-// (same rule as cubeFaceFor in shadows.ts).
+// (same rule as ShadowMatrices.cubeFaceFor in shadow-matrices.ts).
 int cubeFace(vec3 v) {
     vec3 a = abs(v);
     if (a.x >= a.y && a.x >= a.z) return v.x > 0.0 ? 0 : 1;

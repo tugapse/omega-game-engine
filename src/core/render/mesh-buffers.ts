@@ -33,64 +33,68 @@ const shared = new WeakMap<WebGL2RenderingContext, WeakMap<MeshData, SharedMeshB
 /** How many uploads the shared cache has done (for measuring). */
 export const sharedBufferStats = { uploads: 0 };
 
-/**
- * The shared buffers of a mesh on a context, made by `create` the first time.
- * @param gl The context.
- * @param mesh The mesh (the key: the same object gets the same buffers).
- * @param create Uploads the mesh.
- * @returns The buffers.
- */
-export function sharedMeshBuffers(gl: WebGL2RenderingContext, mesh: MeshData, create: () => SharedMeshBuffers): SharedMeshBuffers {
-  let byMesh = shared.get(gl);
-  if (!byMesh) shared.set(gl, (byMesh = new WeakMap()));
-  let buffers = byMesh.get(mesh);
-  if (!buffers) {
-    buffers = create();
-    byMesh.set(mesh, buffers);
-    sharedBufferStats.uploads++;
+/** The GPU buffers of meshes, shared by everyone who draws the same mesh. */
+export class SharedMeshes {
+  /**
+   * The shared buffers of a mesh on a context, made by `create` the first time.
+   * @param gl The context.
+   * @param mesh The mesh (the key: the same object gets the same buffers).
+   * @param create Uploads the mesh.
+   * @returns The buffers.
+   */
+  static buffers(gl: WebGL2RenderingContext, mesh: MeshData, create: () => SharedMeshBuffers): SharedMeshBuffers {
+    let byMesh = shared.get(gl);
+    if (!byMesh) shared.set(gl, (byMesh = new WeakMap()));
+    let buffers = byMesh.get(mesh);
+    if (!buffers) {
+      buffers = create();
+      byMesh.set(mesh, buffers);
+      sharedBufferStats.uploads++;
+    }
+    return buffers;
   }
-  return buffers;
+
+  /**
+   * Whether a mesh already has shared buffers on a context.
+   * @param gl The context.
+   * @param mesh The mesh.
+   */
+  static has(gl: WebGL2RenderingContext, mesh: MeshData): boolean {
+    return !!shared.get(gl)?.has(mesh);
+  }
+
+  /**
+   * Deletes a mesh's shared buffers on a context (when nothing draws it any more).
+   * @param gl The context.
+   * @param mesh The mesh.
+   */
+  static release(gl: WebGL2RenderingContext, mesh: MeshData): void {
+    const buffers = shared.get(gl)?.get(mesh);
+    if (!buffers) return;
+    shared.get(gl)!.delete(mesh);
+    const all = new Set([buffers.position, buffers.normal, buffers.uv, buffers.tangent, buffers.bitangent, buffers.indices]);
+    for (const b of all) if (b) gl.deleteBuffer(b);
+  }
+
+  /**
+   * Uploads a packed mesh: one vertex buffer and one index buffer, straight from its typed arrays.
+   * @param gl The context.
+   * @param mesh The mesh.
+   * @returns Its buffers.
+   */
+  static uploadPacked(gl: WebGL2RenderingContext, mesh: PackedMeshData): SharedMeshBuffers {
+    const vertices = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.packedVertices, gl.STATIC_DRAW);
+    const indices = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.packedIndices, gl.STATIC_DRAW);
+    const l = mesh.layout;
+    return {
+      position: vertices, normal: vertices, uv: vertices, tangent: null, bitangent: null, indices,
+      interleaved: { stride: l.floats * 4, position: l.position * 4, normal: l.normal * 4, uv: l.uv * 4, extra: l.extra >= 0 ? l.extra * 4 : -1 },
+      indexType: mesh.packedIndices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+    };
+  }
 }
 
-/**
- * Whether a mesh already has shared buffers on a context.
- * @param gl The context.
- * @param mesh The mesh.
- */
-export function hasSharedBuffers(gl: WebGL2RenderingContext, mesh: MeshData): boolean {
-  return !!shared.get(gl)?.has(mesh);
-}
-
-/**
- * Deletes a mesh's shared buffers on a context (when nothing draws it any more).
- * @param gl The context.
- * @param mesh The mesh.
- */
-export function releaseSharedBuffers(gl: WebGL2RenderingContext, mesh: MeshData): void {
-  const buffers = shared.get(gl)?.get(mesh);
-  if (!buffers) return;
-  shared.get(gl)!.delete(mesh);
-  const all = new Set([buffers.position, buffers.normal, buffers.uv, buffers.tangent, buffers.bitangent, buffers.indices]);
-  for (const b of all) if (b) gl.deleteBuffer(b);
-}
-
-/**
- * Uploads a packed mesh: one vertex buffer and one index buffer, straight from its typed arrays.
- * @param gl The context.
- * @param mesh The mesh.
- * @returns Its buffers.
- */
-export function uploadPacked(gl: WebGL2RenderingContext, mesh: PackedMeshData): SharedMeshBuffers {
-  const vertices = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-  gl.bufferData(gl.ARRAY_BUFFER, mesh.packedVertices, gl.STATIC_DRAW);
-  const indices = gl.createBuffer();
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.packedIndices, gl.STATIC_DRAW);
-  const l = mesh.layout;
-  return {
-    position: vertices, normal: vertices, uv: vertices, tangent: null, bitangent: null, indices,
-    interleaved: { stride: l.floats * 4, position: l.position * 4, normal: l.normal * 4, uv: l.uv * 4, extra: l.extra >= 0 ? l.extra * 4 : -1 },
-    indexType: mesh.packedIndices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
-  };
-}

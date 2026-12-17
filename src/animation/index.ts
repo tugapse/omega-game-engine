@@ -4,3 +4,4 @@
  */
 export * from './animation-clip'
 export * from './animator'
+export * from './animation-sampler'

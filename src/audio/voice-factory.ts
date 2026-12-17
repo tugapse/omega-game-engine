@@ -49,29 +49,6 @@ export interface EnvelopeTiming {
 }
 
 /**
- * Computes click-free attack/sustain/release timestamps that never invert even
- * for very short notes, stopping slightly after the gain envelope hits exact 0.
- * @param {number} startTime - The starting time of the note.
- * @param {number} rawDuration - The raw duration of the note.
- * @param {boolean} isNoise - Flag indicating if the voice is noise-based.
- * @returns {EnvelopeTiming} The calculated envelope timing structure.
- */
-export function computeEnvelopeTiming(
-  startTime: number,
-  rawDuration: number,
-  isNoise: boolean,
-): EnvelopeTiming {
-  const duration = Math.max(0.015, rawDuration || 0.1);
-  const attack = Math.min(isNoise ? 0.004 : 0.012, duration * 0.25);
-  const release = Math.min(isNoise ? 0.03 : 0.06, duration * 0.45);
-  const attackEnd = startTime + attack;
-  const noteEnd = startTime + duration;
-  const sustainEnd = Math.max(attackEnd, noteEnd - release);
-  const stopTime = noteEnd + 0.015;
-  return { attackEnd, sustainEnd, noteEnd, stopTime };
-}
-
-/**
  * @class VoiceFactory
  * @description Manages the creation and triggering of various types of synthesized audio voices (sine, noise, sampler)
  * using the Web Audio API, handling envelope shaping and effects routing.
@@ -224,7 +201,7 @@ export class VoiceFactory {
     isNoise = false
   ): { dest: AudioNode; ownedNodes: AudioNode[]; stopTime: number } {
     const ctx = this.audioContext;
-    const env = computeEnvelopeTiming(startTime, duration, isNoise);
+    const env = VoiceFactory.envelopeTiming(startTime, duration, isNoise);
     const ownedNodes: AudioNode[] = [];
 
     const envelopeGain = ctx.createGain();
@@ -377,5 +354,28 @@ export class VoiceFactory {
 
     this.distortionCurves.set(amount, curve);
     return curve;
+  }
+
+  /**
+   * Computes click-free attack/sustain/release timestamps that never invert even
+   * for very short notes, stopping slightly after the gain envelope hits exact 0.
+   * @param {number} startTime - The starting time of the note.
+   * @param {number} rawDuration - The raw duration of the note.
+   * @param {boolean} isNoise - Flag indicating if the voice is noise-based.
+   * @returns {EnvelopeTiming} The calculated envelope timing structure.
+   */
+  static envelopeTiming(
+    startTime: number,
+    rawDuration: number,
+    isNoise: boolean,
+  ): EnvelopeTiming {
+    const duration = Math.max(0.015, rawDuration || 0.1);
+    const attack = Math.min(isNoise ? 0.004 : 0.012, duration * 0.25);
+    const release = Math.min(isNoise ? 0.03 : 0.06, duration * 0.45);
+    const attackEnd = startTime + attack;
+    const noteEnd = startTime + duration;
+    const sustainEnd = Math.max(attackEnd, noteEnd - release);
+    const stopTime = noteEnd + 0.015;
+    return { attackEnd, sustainEnd, noteEnd, stopTime };
   }
 }

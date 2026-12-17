@@ -14,23 +14,28 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { PhysicsWorld } from '../physics/physics-world';
 import { Shader } from '../shaders/shader';
-import { decodeHeights, DEFAULT_TERRAIN_SETTINGS, encodeHeights, MAX_TERRAIN_LAYERS, OLD_PLANT_CHANNELS, PLANT_CHANNELS, PLANTS_NEUTRAL, PlantChannel, plantChannelIndex, TerrainChunkData, TerrainGrid, TerrainSettings } from './terrain-data';
-import { BrushSettings, clearSplat, cutHoles, fillSplat, HistoryValue, paint, paintPlants, PlantPaintMode, sculpt, SculptTool, StrokeKind, TerrainHistory, touchAround } from './terrain-brush';
-import { ReliefFieldOptions, reliefField } from './terrain-noise';
-import { BIOME_MAP_SIZE, cloneBiomeOptions, MAX_BIOMES, packBiomeLayers, readBiomeOptions } from './terrain-biomes';
-import { gridArea } from './terrain-heightmap';
-import { boxesMeetXZ, CaveBox, caveBounds, caveHoles, caveMesh, caveShapes, groundChecksum, pitCave, TerrainCave } from './terrain-cave';
+import { DEFAULT_TERRAIN_SETTINGS, MAX_TERRAIN_LAYERS, TerrainChunkData, TerrainGrid, TerrainSettings } from './terrain-data';
+import { BrushSettings, HistoryValue, PlantPaintMode, SculptTool, StrokeKind, TerrainHistory, TerrainBrush } from './terrain-brush';
+import { ReliefFieldOptions, TerrainRelief } from './terrain-noise';
+import { BIOME_MAP_SIZE, MAX_BIOMES, Biomes } from './terrain-biomes';
+import { CaveBox, TerrainCave, CaveShape } from './terrain-cave';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { Mesh, MeshData } from '../core/mesh';
-import { chunkCollisionMesh } from './terrain-mesh';
 import { TerrainChunkRenderer } from './terrain-chunk-renderer';
-import { erode, EROSION } from './terrain-erosion';
-import { fillChunk } from './terrain-grow';
-import { ramp, stamp, StampShape, terrace } from './terrain-shapes';
-import { ruleNoise, terrainAutoWeights } from './terrain-rules';
+import { EROSION, HydraulicErosion } from './terrain-erosion';
+import { StampShape, TerrainShaping } from './terrain-shapes';
 import { TerrainMaterial } from './terrain-material';
 import { TerrainShader } from './terrain-shader';
 import { TerrainQuality } from '../core/render/engine-quality';
+import { TerrainHeights } from './terrain-heights';
+import { PLANT_CHANNELS, OLD_PLANT_CHANNELS, PLANTS_NEUTRAL, PlantChannel, PlantChannels } from './plant-channels';
+import { RuleNoise } from './rule-noise';
+import { TerrainLayers } from './terrain-rules';
+import { TerrainGrowth } from './terrain-grow';
+import { Heightmaps } from './terrain-heightmap';
+import { ChunkMesh } from './terrain-mesh';
+import { CaveMesher } from './cave-mesher';
+import { TerrainBytes } from './terrain-bytes';
 
 /** A chunk as saved: its cell and its data in base64 (16-bit heights, RGBA splats). */
 export interface SavedTerrainChunk {
@@ -110,7 +115,7 @@ export class TerrainBehaviour extends EntityBehaviour {
   /** What refreshCaves last saw (caveSignature), to skip it while nothing changes. */
   private caveSeen = NaN;
   private readonly cavesValue: HistoryValue<TerrainCave[]> = {
-    get: () => cloneCaves(this.caves),
+    get: () => TerrainBehaviour.cloneCaves(this.caves),
     set: (v) => { this.caves = v; },
   };
   private pending: SavedTerrainChunk[] | null = null;
@@ -191,8 +196,8 @@ export class TerrainBehaviour extends EntityBehaviour {
     this.biomeSeen = sig;
     this.biomeRelief = this.relief;
     const options = this.relief?.biomes && this.relief.biomes.biomes.length ? this.relief.biomes : null;
-    this.material.biomeLayers = packBiomeLayers(options, this.material.layers.length, this.material.biomeLayers);
-    const weights = options ? reliefField(this.relief!, gridArea(this.grid), null, this.grid.biomeOverrides()).biomes : null;
+    this.material.biomeLayers = Biomes.packLayers(options, this.material.layers.length, this.material.biomeLayers);
+    const weights = options ? TerrainRelief.field(this.relief!, Heightmaps.areaOf(this.grid), null, this.grid.biomeOverrides()).biomes : null;
     const n = BIOME_MAP_SIZE, w = new Float32Array(MAX_BIOMES);
     for (const c of this.grid.all()) {
       if (!weights) {
@@ -306,7 +311,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       const a = (k / 16) * Math.PI * 2;
       top = Math.max(top, this.grid.heightAt(local[0] + Math.cos(a) * r, local[2] + Math.sin(a) * r) ?? top);
     }
-    const cave: TerrainCave = { ...pitCave(local[0], local[2], r, d, ground, top), rough, seed };
+    const cave: TerrainCave = { ...CaveShape.pit(local[0], local[2], r, d, ground, top), rough, seed };
     this.addCave(cave);
     return cave;
   }
@@ -350,7 +355,7 @@ export class TerrainBehaviour extends EntityBehaviour {
   extendCave(cave: TerrainCave, node: number, to: vec3, radius: number): TerrainCave {
     const b = this.toLocal(to);
     const r = Math.max(radius / (this.transform.worldScale?.[0] || 1), 0.5);
-    const next = cloneCaves([cave])[0];
+    const next = TerrainBehaviour.cloneCaves([cave])[0];
     next.nodes.push({ x: b[0], y: b[1], z: b[2], r });
     next.edges.push([node, next.nodes.length - 1]);
     this.changeCaves((list) => list.map((c) => (c === cave ? next : c)));
@@ -463,15 +468,15 @@ export class TerrainBehaviour extends EntityBehaviour {
     }
     const size = this.settings.size;
     for (const cave of this.caves) {
-      const box = caveBounds(cave);
+      const box = CaveShape.bounds(cave);
       const shape = JSON.stringify(cave);
       // The ground over it: its chunks' versions first, the heights only when those moved.
       const versions = this.grid.all()
-        .filter((c) => boxesMeetXZ(box, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))
+        .filter((c) => CaveShape.boxesMeet(box, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))
         .map((c) => `${c.cx},${c.cz}:${c.heightVersion}`).join(' ');
       const st = this.caveStates.get(cave);
       if (st && !force && st.shape === shape && st.versions === versions && (st.entity || !scene)) continue;
-      const ground = groundChecksum(this.grid, box);
+      const ground = CaveMesher.groundChecksum(this.grid, box);
       if (st && !force && st.shape === shape && st.ground === ground && (st.entity || !scene)) { st.versions = versions; continue; }
       regions.push(box);
       if (st) regions.push(st.box);
@@ -481,9 +486,9 @@ export class TerrainBehaviour extends EntityBehaviour {
     if (!regions.length) { this.caveSeen = this.caveSignature(!!scene); return; }
     // The holes first: the meshes fill what the holes leave around the walls.
     for (const c of this.grid.all()) {
-      if (!regions.some((r) => boxesMeetXZ(r, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))) continue;
-      const mask = caveHoles(this.grid, c.cx, c.cz, this.caves);
-      if (!sameMask(mask, c.holes)) c.setHoles(mask);
+      if (!regions.some((r) => CaveShape.boxesMeet(r, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))) continue;
+      const mask = CaveMesher.holes(this.grid, c.cx, c.cz, this.caves);
+      if (!TerrainBytes.same(mask, c.holes)) c.setHoles(mask);
     }
     this.applyCaveShapes();
     for (const cave of dirty) {
@@ -492,7 +497,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       st.entity = scene ? this.makeCaveEntity(cave) : null;
       // The holes raised the chunks' versions: take them as they are now.
       st.versions = this.grid.all()
-        .filter((c) => boxesMeetXZ(st.box, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))
+        .filter((c) => CaveShape.boxesMeet(st.box, [c.originX, 0, c.originZ, c.originX + size, 0, c.originZ + size]))
         .map((c) => `${c.cx},${c.cz}:${c.heightVersion}`).join(' ');
     }
     // Taken after the holes, which raise the chunks' versions.
@@ -526,7 +531,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       const shader = this.rendererOf(c.cx, c.cz)?.shader;
       if (!(shader instanceof TerrainShader)) continue;
       const pad = 1;
-      const shapes = caveShapes(this.caves, [c.originX - pad, 0, c.originZ - pad, c.originX + size + pad, 0, c.originZ + size + pad]);
+      const shapes = CaveShape.pack(this.caves, [c.originX - pad, 0, c.originZ - pad, c.originX + size + pad, 0, c.originZ + size + pad]);
       shader.caveShapes = shapes.count ? shapes : null;
     }
   }
@@ -540,7 +545,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     const scene = this.parent?.scene;
     if (!scene) return null;
     const widest = Math.max(...cave.nodes.map((n) => n.r));
-    const m = caveMesh(this.grid, cave, Math.max(this.caveSpacing, widest / 24));
+    const m = CaveMesher.create(this.grid, cave, Math.max(this.caveSpacing, widest / 24));
     if (!m.indices.length) return null;
     const e = new SceneEntity('Cave');
     e.transient = true;
@@ -584,7 +589,7 @@ export class TerrainBehaviour extends EntityBehaviour {
    * @returns An array of TerrainCave objects.
    */
   saveCaves(): TerrainCave[] {
-    return cloneCaves(this.caves);
+    return TerrainBehaviour.cloneCaves(this.caves);
   }
 
   /**
@@ -592,7 +597,7 @@ export class TerrainBehaviour extends EntityBehaviour {
    * @param caves The array of TerrainCave objects to load, or undefined.
    */
   loadCaves(caves: TerrainCave[] | undefined): void {
-    this.caves = cloneCaves(caves ?? []);
+    this.caves = TerrainBehaviour.cloneCaves(caves ?? []);
   }
 
   /**
@@ -612,7 +617,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       if (old) e.removeBehaviour(old);
       let col: ColliderBehaviour;
       if (c.holes) {
-        col = new ColliderBehaviour({ type: 'trimesh', ...chunkCollisionMesh(c) });
+        col = new ColliderBehaviour({ type: 'trimesh', ...ChunkMesh.collision(c) });
       } else {
         col = new ColliderBehaviour({ type: 'heightfield', rows: n, cols: n, heights: c.heights.slice(), size: [size, size] });
         col.offset = [size / 2, 0, size / 2];
@@ -665,9 +670,9 @@ export class TerrainBehaviour extends EntityBehaviour {
   growChunk(cx: number, cz: number, height: (x: number, z: number) => number, blend = 32): TerrainChunkData {
     if (this.grid.get(cx, cz)) throw new Error(`there is a chunk at ${cx},${cz} already`);
     this.grid.add(cx, cz);
-    const c = fillChunk(this.grid, cx, cz, height, blend);
+    const c = TerrainGrowth.fillChunk(this.grid, cx, cz, height, blend);
     const n = this.settings.resolution;
-    touchAround(this.grid, { i0: cx * n, j0: cz * n, i1: (cx + 1) * n, j1: (cz + 1) * n });
+    TerrainBrush.touchAround(this.grid, { i0: cx * n, j0: cz * n, i1: (cx + 1) * n, j1: (cz + 1) * n });
     this.sync();
     return c;
   }
@@ -825,7 +830,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     const b = { ...brush, radius: brush.radius / scale };
     this.history.saveAround(this.grid, local[0], local[2], b.radius);
     const t = target === undefined ? 0 : this.toLocal(vec3.fromValues(point[0], target, point[2]))[1];
-    return !!sculpt(this.grid, tool, local[0], local[2], b, dt, t);
+    return !!TerrainBrush.sculpt(this.grid, tool, local[0], local[2], b, dt, t);
   }
 
   /**
@@ -840,7 +845,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     const r = radius / (this.transform.worldScale?.[0] || 1);
     const step = () => {
       this.history.saveAround(this.grid, local[0], local[2], r);
-      return cutHoles(this.grid, local[0], local[2], r, !fill).length > 0;
+      return TerrainBrush.cutHoles(this.grid, local[0], local[2], r, !fill).length > 0;
     };
     if (this.history.isOpen) return step();
     this.history.begin('holes');
@@ -873,7 +878,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     const scale = this.transform.worldScale?.[0] || 1;
     const b = { ...brush, radius: brush.radius / scale };
     this.history.saveAround(this.grid, local[0], local[2], b.radius);
-    return paint(this.grid, layer, local[0], local[2], b, dt, erase).length > 0;
+    return TerrainBrush.paint(this.grid, layer, local[0], local[2], b, dt, erase).length > 0;
   }
 
   /**
@@ -891,7 +896,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     const b = { ...brush, radius: brush.radius / scale };
     const step = () => {
       this.history.saveAround(this.grid, local[0], local[2], b.radius);
-      return paintPlants(this.grid, plantChannelIndex(channel), local[0], local[2], b, dt, mode).length > 0;
+      return TerrainBrush.paintPlants(this.grid, PlantChannels.index(channel), local[0], local[2], b, dt, mode).length > 0;
     };
     if (this.history.isOpen) return step();
     this.history.begin('plants');
@@ -910,7 +915,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       if (!c.plants) continue;
       this.history.save(c);
       if (!channel) { c.setPlants(null); continue; }
-      const mask = c.plants.slice(), k = plantChannelIndex(channel);
+      const mask = c.plants.slice(), k = PlantChannels.index(channel);
       for (let i = k; i < mask.length; i += PLANT_CHANNELS) mask[i] = PLANTS_NEUTRAL;
       c.setPlants(mask);
     }
@@ -923,7 +928,7 @@ export class TerrainBehaviour extends EntityBehaviour {
    * @returns True if any plant data is present.
    */
   hasPaintedPlants(channel?: PlantChannel): boolean {
-    const k = channel ? plantChannelIndex(channel) : -1;
+    const k = channel ? PlantChannels.index(channel) : -1;
     return this.grid.all().some((c) => {
       if (!c.plants) return false;
       if (k < 0) return true;
@@ -945,7 +950,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     const scale = this.transform.worldScale?.[0] || 1;
     const b = { ...brush, radius: brush.radius / scale };
     this.history.saveAround(this.grid, local[0], local[2], b.radius);
-    return !!terrace(this.grid, local[0], local[2], b, dt, step / (this.transform.worldScale?.[1] || 1));
+    return !!TerrainShaping.terrace(this.grid, local[0], local[2], b, dt, step / (this.transform.worldScale?.[1] || 1));
   }
 
   /**
@@ -963,7 +968,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     // Drops run up to 1.5 radii out: the chunks there are saved too.
     this.history.saveAround(this.grid, local[0], local[2], b.radius * 1.6);
     const drops = Math.min(EROSION.maxDrops, Math.round(EROSION.rate * dt * (brush.radius / 14) ** 2));
-    return !!erode(this.grid, local[0], local[2], b, drops, random);
+    return !!HydraulicErosion.erode(this.grid, local[0], local[2], b, drops, random);
   }
 
   /**
@@ -979,7 +984,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     const r = radius / (this.transform.worldScale?.[0] || 1);
     return this.oneStep(() => {
       this.history.saveAround(this.grid, local[0], local[2], r);
-      return !!stamp(this.grid, shape, local[0], local[2], r, height / (this.transform.worldScale?.[1] || 1));
+      return !!TerrainShaping.stamp(this.grid, shape, local[0], local[2], r, height / (this.transform.worldScale?.[1] || 1));
     });
   }
 
@@ -1001,7 +1006,7 @@ export class TerrainBehaviour extends EntityBehaviour {
         if (Math.max(a[2], b[2]) + pad < c.originZ || Math.min(a[2], b[2]) - pad > c.originZ + size) continue;
         this.history.save(c);
       }
-      return !!ramp(this.grid, { x: a[0], z: a[2], h: a[1] }, { x: b[0], z: b[2], h: b[1] }, w, hardness);
+      return !!TerrainShaping.ramp(this.grid, { x: a[0], z: a[2], h: a[1] }, { x: b[0], z: b[2], h: b[1] }, w, hardness);
     });
   }
 
@@ -1048,7 +1053,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     const m = this.transform.modelMatrix;
     const world = vec3.transformMat4(this.scratchWorld, vec3.set(this.scratchWorld, x, h, z), m);
     const biomes = this.biomeWeightsAt(x, z, this.scratchBiomes);
-    terrainAutoWeights(this.material.layers, world[1] - m[13], slope, ruleNoise(world[0], world[1], world[2]), this.scratchWeights, biomes ?? undefined, biomes ? this.material.biomeLayers : undefined);
+    TerrainLayers.autoWeights(this.material.layers, world[1] - m[13], slope, RuleNoise.at(world[0], world[1], world[2]), this.scratchWeights, biomes ?? undefined, biomes ? this.material.biomeLayers : undefined);
     // The nearest splat texel: the painting covers the rules by how much it sums to.
     const s = this.settings.splatResolution;
     const u = Math.min(Math.max(Math.round(((x - c.originX) / c.size) * (s - 1)), 0), s - 1);
@@ -1076,12 +1081,12 @@ export class TerrainBehaviour extends EntityBehaviour {
     const nrm = vec3.create(), world = vec3.create();
     this.history.begin('splat');
     for (const c of this.grid.all()) this.history.save(c);
-    fillSplat(this.grid, (x, z, out) => {
+    TerrainBrush.fillSplat(this.grid, (x, z, out) => {
       const h = this.grid.heightAt(x, z) ?? 0;
       this.grid.normalAt(x, z, nrm);
       const slope = Math.acos(Math.min(Math.max(nrm[1], 0), 1)) * 180 / Math.PI;
       vec3.transformMat4(world, vec3.fromValues(x, h, z), m);
-      return terrainAutoWeights(layers, world[1] - m[13], slope, ruleNoise(world[0], world[1], world[2]), out);
+      return TerrainLayers.autoWeights(layers, world[1] - m[13], slope, RuleNoise.at(world[0], world[1], world[2]), out);
     });
     this.history.end();
   }
@@ -1093,7 +1098,7 @@ export class TerrainBehaviour extends EntityBehaviour {
   clearPainting(): void {
     this.history.begin('splat');
     for (const c of this.grid.all()) this.history.save(c);
-    clearSplat(this.grid);
+    TerrainBrush.clearSplat(this.grid);
     this.history.end();
   }
 
@@ -1198,11 +1203,11 @@ export class TerrainBehaviour extends EntityBehaviour {
     return this.grid.all().map((c) => ({
       cx: c.cx,
       cz: c.cz,
-      heights: toBase64(new Uint8Array(encodeHeights(c.heights, this.settings.heightRange).buffer)),
+      heights: TerrainBytes.toBase64(new Uint8Array(TerrainHeights.encode(c.heights, this.settings.heightRange).buffer)),
       // Unpainted chunks (most) keep no splat.
-      splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [toBase64(c.splat[0]), toBase64(c.splat[1])] : undefined,
-      holes: c.holes?.some((v) => v === 1) ? toBase64(packHoleBits(c.holes)) : undefined,
-      plants: c.plants ? toBase64(c.plants) : undefined,
+      splat: c.splat[0].some((v) => v) || c.splat[1].some((v) => v) ? [TerrainBytes.toBase64(c.splat[0]), TerrainBytes.toBase64(c.splat[1])] : undefined,
+      holes: c.holes?.some((v) => v === 1) ? TerrainBytes.toBase64(TerrainBytes.packHoles(c.holes)) : undefined,
+      plants: c.plants ? TerrainBytes.toBase64(c.plants) : undefined,
       biome: c.biome >= 0 ? c.biome : undefined,
     }));
   }
@@ -1223,16 +1228,16 @@ export class TerrainBehaviour extends EntityBehaviour {
     for (const c of this.grid.all()) this.grid.remove(c.cx, c.cz);
     for (const s of saved) {
       const c = this.grid.add(s.cx, s.cz);
-      const bytes = fromBase64(s.heights);
-      decodeHeights(new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2), this.settings.heightRange, c.heights);
+      const bytes = TerrainBytes.fromBase64(s.heights);
+      TerrainHeights.decode(new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2), this.settings.heightRange, c.heights);
       if (s.splat) {
-        c.splat[0].set(fromBase64(s.splat[0]).subarray(0, c.splat[0].length));
-        c.splat[1].set(fromBase64(s.splat[1]).subarray(0, c.splat[1].length));
+        c.splat[0].set(TerrainBytes.fromBase64(s.splat[0]).subarray(0, c.splat[0].length));
+        c.splat[1].set(TerrainBytes.fromBase64(s.splat[1]).subarray(0, c.splat[1].length));
       }
       if (typeof s.biome === 'number' && s.biome >= 0) c.biome = s.biome;
-      if (s.holes) c.setHoles(unpackHoleBits(fromBase64(s.holes), this.settings.resolution ** 2));
+      if (s.holes) c.setHoles(TerrainBytes.unpackHoles(TerrainBytes.fromBase64(s.holes), this.settings.resolution ** 2));
       if (s.plants) {
-        const mask = fromBase64(s.plants);
+        const mask = TerrainBytes.fromBase64(s.plants);
         const texels = this.settings.splatResolution ** 2;
         if (mask.length === texels * PLANT_CHANNELS) c.setPlants(mask);
         else if (mask.length === texels * OLD_PLANT_CHANNELS) {
@@ -1258,7 +1263,7 @@ export class TerrainBehaviour extends EntityBehaviour {
       material: this.material.toJsonObject(),
       chunks: this.saveChunks(),
       caves: this.caves.length ? this.saveCaves() : undefined,
-      relief: this.relief ? { ...this.relief, ...(this.relief.biomes ? { biomes: cloneBiomeOptions(this.relief.biomes) } : {}) } : undefined,
+      relief: this.relief ? { ...this.relief, ...(this.relief.biomes ? { biomes: Biomes.clone(this.relief.biomes) } : {}) } : undefined,
     };
   }
 
@@ -1272,7 +1277,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     if (caves) this.loadCaves(caves);
     this.relief = relief && typeof relief === 'object' ? { ...relief } : null;
     if (this.relief && 'biomes' in this.relief) {
-      const biomes = readBiomeOptions(this.relief.biomes);
+      const biomes = Biomes.read(this.relief.biomes);
       if (biomes) this.relief.biomes = biomes; else delete this.relief.biomes;
     }
     this.deserializeAutomatically(rest);
@@ -1280,77 +1285,19 @@ export class TerrainBehaviour extends EntityBehaviour {
     if (material) void this.material.fromJson(material);
     if (chunks) this.pending = chunks;
   }
+
+  /**
+   * Creates a deep clone of an array of TerrainCave objects, ensuring independence for history tracking.
+   * @param caves The array of caves to clone.
+   * @returns A new array containing cloned cave objects.
+   */
+  private static cloneCaves(caves: TerrainCave[]): TerrainCave[] {
+    return caves.map((c) => ({
+      nodes: c.nodes.map((n) => ({ x: n.x, y: n.y, z: n.z, r: n.r, ...(n.kind ? { kind: n.kind } : {}) })),
+      edges: c.edges.map(([a, b]) => [a, b] as [number, number]),
+      ...(c.rough !== undefined ? { rough: c.rough } : {}),
+      ...(c.seed !== undefined ? { seed: c.seed } : {}),
+    }));
+  }
 }
 
-/**
- * Creates a deep clone of an array of TerrainCave objects, ensuring independence for history tracking.
- * @param caves The array of caves to clone.
- * @returns A new array containing cloned cave objects.
- */
-function cloneCaves(caves: TerrainCave[]): TerrainCave[] {
-  return caves.map((c) => ({
-    nodes: c.nodes.map((n) => ({ x: n.x, y: n.y, z: n.z, r: n.r, ...(n.kind ? { kind: n.kind } : {}) })),
-    edges: c.edges.map(([a, b]) => [a, b] as [number, number]),
-    ...(c.rough !== undefined ? { rough: c.rough } : {}),
-    ...(c.seed !== undefined ? { seed: c.seed } : {}),
-  }));
-}
-
-/**
- * Compares two hole masks (Uint8Array or null) for equality.
- * @param a The first hole mask.
- * @param b The second hole mask.
- * @returns True if both are null or if they contain identical bit patterns.
- */
-function sameMask(a: Uint8Array | null, b: Uint8Array | null): boolean {
-  if (!a || !b) return !a && !b;
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
-}
-
-/**
- * Packs a 2D array of hole presence (1 for hole, 0 otherwise) into a compact Uint8Array bitmask.
- * @param cells An array where each element represents a cell (1 if hole, 0 otherwise).
- * @returns A Uint8Array containing the packed bits.
- */
-export function packHoleBits(cells: Uint8Array): Uint8Array {
-  const out = new Uint8Array(Math.ceil(cells.length / 8));
-  for (let i = 0; i < cells.length; i++) if (cells[i] === 1) out[i >> 3] |= 1 << (i & 7);
-  return out;
-}
-
-/**
- * Unpacks a compact Uint8Array bitmask back into a 1D array representing hole presence per cell.
- * @param bits The packed Uint8Array.
- * @param count The total number of cells represented by the mask.
- * @returns A Uint8Array where each element is 1 if a hole exists at that cell, 0 otherwise.
- */
-export function unpackHoleBits(bits: Uint8Array, count: number): Uint8Array {
-  const out = new Uint8Array(count);
-  for (let i = 0; i < count; i++) out[i] = (bits[i >> 3] >> (i & 7)) & 1;
-  return out;
-}
-
-/**
- * Converts a Uint8Array of bytes into a Base64 encoded string.
- * @param bytes The byte array to encode.
- * @returns The Base64 string representation.
- */
-function toBase64(bytes: Uint8Array): string {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-}
-
-/**
- * Converts a Base64 encoded string back into a Uint8Array of bytes.
- * @param text The Base64 string.
- * @returns The decoded Uint8Array.
- */
-function fromBase64(text: string): Uint8Array {
-  const s = atob(text);
-  const out = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-  return out;
-}

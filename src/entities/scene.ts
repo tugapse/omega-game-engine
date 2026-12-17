@@ -10,6 +10,7 @@ import { CubemapTexture, Texture } from '../textures';
 import { Camera } from './camera';
 import { SceneEntity } from './entity';
 import { Light } from './lights/light';
+
 /**
  * Represents a scene in the 3D world, acting as a container for entities and managing the main game loop operations like update and draw.
  * @augments {SceneEntity}
@@ -307,7 +308,7 @@ export class Scene extends SceneEntity {
     const renderers = this.objects
       .filter((e) => e.getBehaviours(RendererBehaviour))
       .map((o) => o.getBehaviour(RendererBehaviour) as RendererBehaviour);
-    Object.assign(textureMaps, textureMapsOf(renderers));
+    Object.assign(textureMaps, Scene.textureMapsOf(renderers));
 
     for (const renderer of renderers) {
       if (!renderer || renderer.parent?.transient) continue;
@@ -385,26 +386,27 @@ export class Scene extends SceneEntity {
   ): T[] {
     return this._objects.filter((o): o is T => o instanceof constructor);
   }
-}
 
-/**
- * The textures the renderers' materials use, keyed by URI, as a scene's or
- * prefab's `textureMaps` (loaded before the entities are built).
- * @param {(RendererBehaviour | undefined)[]} renderers - An array of renderer behaviours.
- * @returns {{ [key: string]: JsonSerializedData }} A map of texture data serialized for JSON storage.
- */
-export function textureMapsOf(renderers: (RendererBehaviour | undefined)[]): { [key: string]: JsonSerializedData } {
-  const textureMaps: { [key: string]: JsonSerializedData } = {};
-  for (const renderer of renderers) {
-    if (!renderer || renderer.parent?.transient || !renderer.shader?.material) continue;
-    for (const key of Object.keys(renderer.shader.material)) {
-      const property = (renderer.shader.material as any)[key];
-      if (property instanceof CubemapTexture) {
-        textureMaps[property.textureUris?.join('|') || property.name] = property.toJsonObject();
-      } else if (property instanceof Texture) {
-        textureMaps[property.textureUri || property.name] = property.toJsonObject();
+  /**
+   * The textures the renderers' materials use, keyed by URI, as a scene's or
+   * prefab's `textureMaps` (loaded before the entities are built).
+   * @param {(RendererBehaviour | undefined)[]} renderers - An array of renderer behaviours.
+   * @returns {{ [key: string]: JsonSerializedData }} A map of texture data serialized for JSON storage.
+   */
+  static textureMapsOf(renderers: (RendererBehaviour | undefined)[]): { [key: string]: JsonSerializedData } {
+    const textureMaps: { [key: string]: JsonSerializedData } = {};
+    for (const renderer of renderers) {
+      if (!renderer || renderer.parent?.transient || !renderer.shader?.material) continue;
+      for (const key of Object.keys(renderer.shader.material)) {
+        const property = (renderer.shader.material as any)[key];
+        if (property instanceof CubemapTexture) {
+          textureMaps[property.textureUris?.join('|') || property.name] = property.toJsonObject();
+        } else if (property instanceof Texture) {
+          textureMaps[property.textureUri || property.name] = property.toJsonObject();
+        }
       }
     }
+    return textureMaps;
   }
-  return textureMaps;
 }
+

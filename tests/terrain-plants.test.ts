@@ -7,7 +7,15 @@ vi.hoisted(() => {
 });
 import { vec3 } from 'gl-matrix';
 import {
-  defaultTrees, grassTile, paintedFit, paintPlants, PLANTS_NEUTRAL, scatter, SceneEntity, TerrainBehaviour, TerrainGrid,
+  SceneEntity,
+  TerrainBehaviour,
+  TerrainGrid,
+  PLANTS_NEUTRAL,
+  PlantChannels,
+  BuiltinTrees,
+  GrassTiles,
+  TerrainBrush,
+  TerrainScatter,
 } from '../src';
 
 const brush = { radius: 12, strength: 1, hardness: 0.9 };
@@ -28,28 +36,28 @@ function terrain(): TerrainBehaviour {
   return t;
 }
 
-describe('paintedFit', () => {
+describe('PlantChannels.fit', () => {
   it('leaves the layers alone at 0, takes all away at -1 and fills at 1', () => {
-    expect(paintedFit(0.4, 0)).toBeCloseTo(0.4);
-    expect(paintedFit(0.4, -1)).toBe(0);
-    expect(paintedFit(0.4, 1)).toBe(1);
-    expect(paintedFit(0, 0.5)).toBeCloseTo(0.5);
+    expect(PlantChannels.fit(0.4, 0)).toBeCloseTo(0.4);
+    expect(PlantChannels.fit(0.4, -1)).toBe(0);
+    expect(PlantChannels.fit(0.4, 1)).toBe(1);
+    expect(PlantChannels.fit(0, 0.5)).toBeCloseTo(0.5);
   });
 });
 
-describe('paintPlants', () => {
+describe('TerrainBrush.paintPlants', () => {
   it('draws, erases and restores one channel, and drops the mask once all is back', () => {
     const g = flat(), c = g.get(0, 0)!;
     expect(c.plants).toBeNull();
-    for (let k = 0; k < 20; k++) paintPlants(g, 0, 32, 32, brush, 0.1, 'draw');
+    for (let k = 0; k < 20; k++) TerrainBrush.paintPlants(g, 0, 32, 32, brush, 0.1, 'draw');
     expect(c.plants).not.toBeNull();
     expect(g.plantsAt(32, 32, 0)).toBeCloseTo(1, 2);
     expect(g.plantsAt(32, 32, 1)).toBe(0);
     expect(g.plantsAt(60, 60, 0)).toBe(0);
-    for (let k = 0; k < 20; k++) paintPlants(g, 0, 32, 32, brush, 0.1, 'erase');
+    for (let k = 0; k < 20; k++) TerrainBrush.paintPlants(g, 0, 32, 32, brush, 0.1, 'erase');
     expect(g.plantsAt(32, 32, 0)).toBeCloseTo(-1, 2);
     const v = c.plantsVersion;
-    for (let k = 0; k < 40; k++) paintPlants(g, 0, 32, 32, { ...brush, radius: 20 }, 0.1, 'restore');
+    for (let k = 0; k < 40; k++) TerrainBrush.paintPlants(g, 0, 32, 32, { ...brush, radius: 20 }, 0.1, 'restore');
     expect(c.plants).toBeNull();
     expect(c.plantsVersion).toBeGreaterThan(v);
   });
@@ -58,43 +66,43 @@ describe('paintPlants', () => {
 describe('scatter and grass with painted plants', () => {
   it('trees grow where they are painted in, even on rock, and not where painted out', () => {
     const g = flat(), c = g.get(0, 0)!;
-    const trees = defaultTrees();
-    expect(scatter(g, c, trees, rock, { density: 1 })).toEqual([]);
-    for (let k = 0; k < 20; k++) paintPlants(g, 0, 32, 32, brush, 0.1, 'draw');
-    const painted = scatter(g, c, trees, rock, { density: 1 });
+    const trees = BuiltinTrees.species();
+    expect(TerrainScatter.place(g, c, trees, rock, { density: 1 })).toEqual([]);
+    for (let k = 0; k < 20; k++) TerrainBrush.paintPlants(g, 0, 32, 32, brush, 0.1, 'draw');
+    const painted = TerrainScatter.place(g, c, trees, rock, { density: 1 });
     expect(painted.length).toBeGreaterThan(3);
     for (const t of painted) expect(Math.hypot(t.x - 32, t.z - 32)).toBeLessThan(brush.radius + 1);
 
-    const all = scatter(g, c, trees, layer0, { density: 1, woods: 0 });
-    for (let k = 0; k < 20; k++) paintPlants(g, 0, 32, 32, brush, 0.1, 'erase');
-    const cleared = scatter(g, c, trees, layer0, { density: 1, woods: 0 });
+    const all = TerrainScatter.place(g, c, trees, layer0, { density: 1, woods: 0 });
+    for (let k = 0; k < 20; k++) TerrainBrush.paintPlants(g, 0, 32, 32, brush, 0.1, 'erase');
+    const cleared = TerrainScatter.place(g, c, trees, layer0, { density: 1, woods: 0 });
     expect(cleared.length).toBeLessThan(all.length);
     for (const t of cleared) expect(Math.hypot(t.x - 32, t.z - 32)).toBeGreaterThan(brush.radius * 0.8);
   });
 
   it('grows only what is painted in when fill is off', () => {
     const g = flat(), c = g.get(0, 0)!;
-    const trees = defaultTrees();
-    expect(scatter(g, c, trees, layer0, { density: 1, woods: 0 }).length).toBeGreaterThan(10);
-    expect(scatter(g, c, trees, layer0, { density: 1, woods: 0, fill: false })).toEqual([]);
-    expect(grassTile(g, 1, 1, 16, layer0, { density: 2, fill: false }).count).toBe(0);
-    for (let k = 0; k < 20; k++) paintPlants(g, 0, 32, 32, brush, 0.1, 'draw');
-    for (let k = 0; k < 20; k++) paintPlants(g, 1, 24, 24, brush, 0.1, 'draw');
-    const painted = scatter(g, c, trees, layer0, { density: 1, woods: 0, fill: false });
+    const trees = BuiltinTrees.species();
+    expect(TerrainScatter.place(g, c, trees, layer0, { density: 1, woods: 0 }).length).toBeGreaterThan(10);
+    expect(TerrainScatter.place(g, c, trees, layer0, { density: 1, woods: 0, fill: false })).toEqual([]);
+    expect(GrassTiles.create(g, 1, 1, 16, layer0, { density: 2, fill: false }).count).toBe(0);
+    for (let k = 0; k < 20; k++) TerrainBrush.paintPlants(g, 0, 32, 32, brush, 0.1, 'draw');
+    for (let k = 0; k < 20; k++) TerrainBrush.paintPlants(g, 1, 24, 24, brush, 0.1, 'draw');
+    const painted = TerrainScatter.place(g, c, trees, layer0, { density: 1, woods: 0, fill: false });
     expect(painted.length).toBeGreaterThan(3);
     for (const t of painted) expect(Math.hypot(t.x - 32, t.z - 32)).toBeLessThan(brush.radius + 1);
-    expect(grassTile(g, 1, 1, 16, layer0, { density: 2, fill: false }).count).toBeGreaterThan(50);
+    expect(GrassTiles.create(g, 1, 1, 16, layer0, { density: 2, fill: false }).count).toBeGreaterThan(50);
   });
 
   it('grass follows its own channel', () => {
     const g = flat();
-    expect(grassTile(g, 1, 1, 16, rock, { density: 2 }).count).toBe(0);
-    for (let k = 0; k < 20; k++) paintPlants(g, 1, 24, 24, brush, 0.1, 'draw');
-    expect(grassTile(g, 1, 1, 16, rock, { density: 2 }).count).toBeGreaterThan(50);
+    expect(GrassTiles.create(g, 1, 1, 16, rock, { density: 2 }).count).toBe(0);
+    for (let k = 0; k < 20; k++) TerrainBrush.paintPlants(g, 1, 24, 24, brush, 0.1, 'draw');
+    expect(GrassTiles.create(g, 1, 1, 16, rock, { density: 2 }).count).toBeGreaterThan(50);
     // The trees' channel does not grow grass.
     const h = flat();
-    for (let k = 0; k < 20; k++) paintPlants(h, 0, 24, 24, brush, 0.1, 'draw');
-    expect(grassTile(h, 1, 1, 16, rock, { density: 2 }).count).toBe(0);
+    for (let k = 0; k < 20; k++) TerrainBrush.paintPlants(h, 0, 24, 24, brush, 0.1, 'draw');
+    expect(GrassTiles.create(h, 1, 1, 16, rock, { density: 2 }).count).toBe(0);
   });
 });
 

@@ -4,3 +4,4 @@
  */
 export * from './prefab';
 export * from './prefab-overrides';
+export * from './prefab-instances';

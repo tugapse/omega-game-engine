@@ -1,11 +1,5 @@
-/**
- * Web Audio Engine Core.
- * Handles the master graph, sub-mix routing, and global effects return buses.
- * Configured for early-load graph construction with deferred gesture activation.
- */
-
-import { glide } from './audio-param';
-import { reverbImpulse } from './impulse';
+import { SmoothParam } from './audio-param';
+import { ReverbImpulse } from './impulse';
 
 /** The categories of sound with a volume of their own. */
 export type AudioBus = 'synth' | 'sfx' | 'music';
@@ -155,7 +149,7 @@ export class AudioEngine {
 
     // Reverb Return Bus
     this.reverbReturnBus = this.ctx.createConvolver();
-    this.reverbReturnBus.buffer = reverbImpulse(this.ctx, 2.0, 2.0);
+    this.reverbReturnBus.buffer = ReverbImpulse.create(this.ctx, 2.0, 2.0);
     this.reverbReturnBus.connect(masterDest);
 
     // Feedback Delay Return Bus
@@ -270,7 +264,7 @@ export class AudioEngine {
    * @param {number} value - The volume level, clamped between 0 and 1.
    */
   public setMasterVolume(value: number): void {
-    glide(this.masterVolumeNode.gain, Math.max(0, Math.min(1, value)), this.ctx.currentTime);
+    SmoothParam.glide(this.masterVolumeNode.gain, Math.max(0, Math.min(1, value)), this.ctx.currentTime);
   }
 
   /**
@@ -279,6 +273,6 @@ export class AudioEngine {
    * @param {number} value - The volume level, clamped between 0 and 2.
    */
   public setBusVolume(category: AudioBus, value: number): void {
-    glide(this.getBus(category).gain, Math.max(0, Math.min(2, value)), this.ctx.currentTime);
+    SmoothParam.glide(this.getBus(category).gain, Math.max(0, Math.min(2, value)), this.ctx.currentTime);
   }
 }

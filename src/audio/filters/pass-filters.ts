@@ -1,7 +1,5 @@
 import { AudioFilter, AudioFilterNodes } from './audio-filter';
 
-const audible = (hz: number) => Math.min(20000, Math.max(10, hz));
-
 /** What the three pass filters share: one biquad node. */
 abstract class PassFilter extends AudioFilter {
   protected abstract get passType(): BiquadFilterType;
@@ -16,8 +14,12 @@ abstract class PassFilter extends AudioFilter {
 
   protected applyPass(nodes: AudioFilterNodes, q: number): void {
     const node = nodes.input as BiquadFilterNode;
-    this.glide(nodes, node.frequency, audible(this.frequency));
+    this.glide(nodes, node.frequency, PassFilter.audible(this.frequency));
     this.glide(nodes, node.Q, q);
+  }
+
+  static audible(hz: number) {
+    return Math.min(20000, Math.max(10, hz));
   }
 }
 

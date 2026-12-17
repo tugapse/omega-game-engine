@@ -5,9 +5,9 @@ import { LitMaterial } from '../../materials';
 import { LitShader } from '../../shaders';
 import { RendererBehaviour } from './renderer-behaviour';
 import { SHADOW_ATLAS_UNIT } from '../../core/render/pass/shadow-atlas-pass';
-import { parseModelPartUri } from '../../core/model/model-data';
 import { Resources } from '../../core/resources/resources';
 import { JsonSerializedData } from '../../interfaces/json-serialized-data';
+import { ModelPartUri } from '../../core/model/model-part-uri';
 
 /**
  * A renderer for mesh-based objects that supports normal maps, lighting, and shadow mapping.
@@ -170,7 +170,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
    * @throws {Error} If the meshUri format is incorrect or the model/mesh cannot be found.
    */
   private async loadMesh(): Promise<void> {
-    const part = parseModelPartUri(this.meshUri);
+    const part = ModelPartUri.parse(this.meshUri);
     if (!part || part.kind !== 'mesh') throw new Error(`meshUri "${this.meshUri}" is not <model>#mesh/<n>`);
     const model = await Resources.for(this._gl).getModel(part.modelUri);
     const meshData = model.meshes[part.index];

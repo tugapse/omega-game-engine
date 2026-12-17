@@ -5,26 +5,32 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import {
-  caveBounds, caveDistance, caveHoles, caveLayers, caveMesh, caveShapes, mouthRoughness, groundChecksum, pitCave, SceneEntity,
-  TerrainBehaviour, TerrainGrid, TerrainHistory, TerrainMaterial,
+  SceneEntity,
+  TerrainBehaviour,
+  TerrainGrid,
+  TerrainHistory,
+  TerrainMaterial,
+  TerrainShader,
+  CaveMesher,
+  CaveShape,
 } from '../src';
 
 describe('a cave', () => {
   it('is air inside its tunnels, blended where they meet', () => {
     const cave = { nodes: [{ x: 0, y: 0, z: 0, r: 2 }, { x: 10, y: 0, z: 0, r: 1 }], edges: [[0, 1]] as [number, number][] };
     // The floor is flat 0.6 of the radius below the axis: nearer than the walls there.
-    expect(caveDistance(cave, 0, 0, 0)).toBeCloseTo(-1.2, 5);
-    expect(caveDistance(cave, 5, 0, 0)).toBeCloseTo(-0.9, 5);
-    expect(caveDistance(cave, 5, 0.5, 0)).toBeCloseTo(0.5 * 1.35 - 1.5, 5); // heights count 1.35 times
+    expect(CaveShape.distance(cave, 0, 0, 0)).toBeCloseTo(-1.2, 5);
+    expect(CaveShape.distance(cave, 5, 0, 0)).toBeCloseTo(-0.9, 5);
+    expect(CaveShape.distance(cave, 5, 0.5, 0)).toBeCloseTo(0.5 * 1.35 - 1.5, 5); // heights count 1.35 times
     // An arch: wider than tall. 1.4 m to the side is inside, 1.4 m up is out.
-    expect(caveDistance(cave, 5, 0, 1.4)).toBeLessThan(0);
-    expect(caveDistance(cave, 5, 1.4, 0)).toBeGreaterThan(0);
-    expect(caveDistance(cave, 5, -1, 0)).toBeGreaterThan(0); // below the floor
-    expect(caveDistance(cave, 5, 3, 0)).toBeGreaterThan(0);
-    expect(caveDistance(cave, 0, 0, -3)).toBeCloseTo(1, 1);
+    expect(CaveShape.distance(cave, 5, 0, 1.4)).toBeLessThan(0);
+    expect(CaveShape.distance(cave, 5, 1.4, 0)).toBeGreaterThan(0);
+    expect(CaveShape.distance(cave, 5, -1, 0)).toBeGreaterThan(0); // below the floor
+    expect(CaveShape.distance(cave, 5, 3, 0)).toBeGreaterThan(0);
+    expect(CaveShape.distance(cave, 0, 0, -3)).toBeCloseTo(1, 1);
     // A lone node is a sphere.
-    expect(caveDistance({ nodes: [{ x: 0, y: 0, z: 0, r: 3 }], edges: [] }, 4, 0, 0)).toBeCloseTo(1, 5);
-    expect(caveBounds(cave)).toEqual([-2, -2, -2, 11, 2, 2]);
+    expect(CaveShape.distance({ nodes: [{ x: 0, y: 0, z: 0, r: 3 }], edges: [] }, 4, 0, 0)).toBeCloseTo(1, 5);
+    expect(CaveShape.bounds(cave)).toEqual([-2, -2, -2, 11, 2, 2]);
   });
 
   it('has rough walls below the ground only, inside a padded box', () => {
@@ -34,31 +40,31 @@ describe('a cave', () => {
     for (let x = 0; x <= 30; x += 0.7) {
       for (let a = 0; a < 6.28; a += 0.5) {
         const y = -10 + Math.sin(a) * 4, z = Math.cos(a) * 4;
-        const diff = caveDistance(rough, x, y, z, 10) - caveDistance(smooth, x, y, z, 10);
+        const diff = CaveShape.distance(rough, x, y, z, 10) - CaveShape.distance(smooth, x, y, z, 10);
         most = Math.max(most, Math.abs(diff));
         expect(Math.abs(diff)).toBeLessThanOrEqual(3.8 + 1e-6); // walls 0.3 r, mouth 0.65 r
       }
     }
     expect(most).toBeGreaterThan(0.3);
     // Near the ground only the mouth's bumps (which the shader repeats) are left.
-    expect(mouthRoughness(rough)).toBeCloseTo(2.6, 6);
-    expect(mouthRoughness({ ...smooth, rough: 0.01 })).toBeCloseTo(4 * (0.3 + 0.35 * 0.01), 6);
+    expect(CaveShape.mouthRoughness(rough)).toBeCloseTo(2.6, 6);
+    expect(CaveShape.mouthRoughness({ ...smooth, rough: 0.01 })).toBeCloseTo(4 * (0.3 + 0.35 * 0.01), 6);
     let mouthMost = 0;
     for (let x = 0; x <= 30; x += 0.9) {
-      const diff = caveDistance(rough, x, -7, 1, 0.3) - caveDistance(smooth, x, -7, 1, 0.3);
+      const diff = CaveShape.distance(rough, x, -7, 1, 0.3) - CaveShape.distance(smooth, x, -7, 1, 0.3);
       expect(Math.abs(diff)).toBeLessThanOrEqual(2.6 + 1e-6);
       mouthMost = Math.max(mouthMost, Math.abs(diff));
     }
     expect(mouthMost).toBeGreaterThan(0.1);
-    expect(mouthRoughness(smooth)).toBe(0);
-    expect(caveBounds(rough)[0]).toBeCloseTo(-7.8, 5);
+    expect(CaveShape.mouthRoughness(smooth)).toBe(0);
+    expect(CaveShape.bounds(rough)[0]).toBeCloseTo(-7.8, 5);
   });
 
   it('as a pit, opens above the highest ground and ends depth below it', () => {
-    const pit = pitCave(5, 5, 3, 10, 2, 4);
-    expect(caveDistance(pit, 5, 4.5, 5)).toBeLessThan(0); // open at the top of the slope
-    expect(caveDistance(pit, 5, 2 - 9.9, 5)).toBeLessThan(0);
-    expect(caveDistance(pit, 5, 2 - 10.1, 5)).toBeGreaterThan(0); // the bottom of the bowl
+    const pit = CaveShape.pit(5, 5, 3, 10, 2, 4);
+    expect(CaveShape.distance(pit, 5, 4.5, 5)).toBeLessThan(0); // open at the top of the slope
+    expect(CaveShape.distance(pit, 5, 2 - 9.9, 5)).toBeLessThan(0);
+    expect(CaveShape.distance(pit, 5, 2 - 10.1, 5)).toBeGreaterThan(0); // the bottom of the bowl
   });
 });
 
@@ -66,7 +72,7 @@ describe('the holes of caves', () => {
   it('are the cells whose ground is in the air', () => {
     const g = new TerrainGrid({ resolution: 32, size: 32, heightRange: [-64, 192], splatResolution: 32 });
     g.add(0, 0);
-    const mask = caveHoles(g, 0, 0, [pitCave(16, 16, 4, 8, 0)])!;
+    const mask = CaveMesher.holes(g, 0, 0, [CaveShape.pit(16, 16, 4, 8, 0)])!;
     const open = mask.filter((v) => v === 1).length, edge = mask.filter((v) => v === 2).length;
     // Open where all of the cell is in the air (within about r − 0.7), the edge around it.
     expect(open).toBeGreaterThan(Math.PI * 3 ** 2);
@@ -77,7 +83,7 @@ describe('the holes of caves', () => {
     expect(mask[16 * 32 + 19]).toBe(2);
     expect(mask[16 * 32 + 22]).toBe(0);
     // A cave wholly underground cuts none.
-    expect(caveHoles(g, 0, 0, [{ nodes: [{ x: 16, y: -10, z: 16, r: 3 }], edges: [] }])).toBeNull();
+    expect(CaveMesher.holes(g, 0, 0, [{ nodes: [{ x: 16, y: -10, z: 16, r: 3 }], edges: [] }])).toBeNull();
   });
 });
 
@@ -85,14 +91,14 @@ describe('the mesh of a cave', () => {
   function pitGround() {
     const g = new TerrainGrid({ resolution: 32, size: 32, heightRange: [-64, 192], splatResolution: 32 });
     const c = g.add(0, 0);
-    const pit = pitCave(16, 16, 4, 8, 0);
-    c.setHoles(caveHoles(g, 0, 0, [pit]));
+    const pit = CaveShape.pit(16, 16, 4, 8, 0);
+    c.setHoles(CaveMesher.holes(g, 0, 0, [pit]));
     return { g, pit };
   }
 
   it('lines the pit: walls and a floor below the ground, facing the air', () => {
     const { g, pit } = pitGround();
-    const m = caveMesh(g, pit, 0.5);
+    const m = CaveMesher.create(g, pit, 0.5);
     const count = m.positions.length / 3;
     expect(count).toBeGreaterThan(500);
     expect(m.indices.length % 3).toBe(0);
@@ -101,7 +107,7 @@ describe('the mesh of a cave', () => {
       const x = m.positions[i * 3], y = m.positions[i * 3 + 1], z = m.positions[i * 3 + 2];
       lowest = Math.min(lowest, y); highest = Math.max(highest, y);
       // Every vertex is on the rock's surface: on the air's edge or the ground.
-      const d = caveDistance(pit, x, y, z);
+      const d = CaveShape.distance(pit, x, y, z);
       expect(Math.min(Math.abs(d), Math.abs(y)), `${x} ${y} ${z}`).toBeLessThan(0.35);
       // Normals point into the air: towards the axis on the walls, up on the floor.
       const nx = m.normals[i * 3], ny = m.normals[i * 3 + 1], nz = m.normals[i * 3 + 2];
@@ -125,7 +131,7 @@ describe('the mesh of a cave', () => {
 
   it('keeps no ground away from the holes', () => {
     const { g, pit } = pitGround();
-    const m = caveMesh(g, pit, 0.5);
+    const m = CaveMesher.create(g, pit, 0.5);
     for (let i = 0; i < m.positions.length / 3; i++) {
       expect(Math.hypot(m.positions[i * 3] - 16, m.positions[i * 3 + 2] - 16)).toBeLessThan(4 + 2.5);
     }
@@ -142,7 +148,7 @@ describe('a terrain with caves', () => {
 
   it('cuts the holes of its caves, and fills them when a cave goes', () => {
     const t = terrain();
-    const pit = pitCave(40, 40, 5, 10, 0);
+    const pit = CaveShape.pit(40, 40, 5, 10, 0);
     t.addCave(pit);
     t.refreshCaves();
     expect(t.holeAt(40, 40)).toBe(true);
@@ -195,7 +201,7 @@ describe('a terrain with caves', () => {
 
   it('puts an edited or joined cave in place of others, as one step', () => {
     const t = terrain();
-    const a = pitCave(30, 30, 3, 6, 0), b = pitCave(90, 30, 3, 6, 0), c = pitCave(30, 90, 3, 6, 0);
+    const a = CaveShape.pit(30, 30, 3, 6, 0), b = CaveShape.pit(90, 30, 3, 6, 0), c = CaveShape.pit(30, 90, 3, 6, 0);
     t.addCave(a); t.addCave(b); t.addCave(c);
     const joined = { nodes: [...a.nodes, ...b.nodes.map((n) => ({ ...n, kind: 'chamber' as const }))], edges: [[0, 1], [2, 3], [1, 3]] as [number, number][] };
     t.applyCave(joined, [a, b]);
@@ -203,13 +209,13 @@ describe('a terrain with caves', () => {
     expect(t.saveCaves()[0].nodes[2].kind).toBe('chamber');
     t.undo();
     expect(t.caves.length).toBe(3);
-    t.applyCave(pitCave(60, 60, 3, 6, 0));
+    t.applyCave(CaveShape.pit(60, 60, 3, 6, 0));
     expect(t.caves.length).toBe(4);
   });
 
   it('skips its refresh while nothing changed, and notices a cave changed in place', () => {
     const t = terrain();
-    const pit = pitCave(40, 40, 5, 10, 0);
+    const pit = CaveShape.pit(40, 40, 5, 10, 0);
     t.addCave(pit);
     t.refreshCaves();
     const spy = vi.spyOn(JSON, 'stringify');
@@ -227,8 +233,8 @@ describe('a terrain with caves', () => {
 
   it('undoes and redoes caves', () => {
     const t = terrain();
-    t.addCave(pitCave(40, 40, 5, 10, 0));
-    t.addCave(pitCave(80, 40, 5, 10, 0));
+    t.addCave(CaveShape.pit(40, 40, 5, 10, 0));
+    t.addCave(CaveShape.pit(80, 40, 5, 10, 0));
     t.refreshCaves();
     t.undo();
     t.refreshCaves();
@@ -242,7 +248,7 @@ describe('a terrain with caves', () => {
 
   it('follows the ground: raised over a cave, the holes move with it', () => {
     const t = terrain();
-    t.addCave(pitCave(40, 40, 5, 4, 0));
+    t.addCave(CaveShape.pit(40, 40, 5, 4, 0));
     t.refreshCaves();
     expect(t.holeAt(40, 40)).toBe(true);
     // The ground lifted well above the pit's top: the pit no longer opens.
@@ -255,7 +261,7 @@ describe('a terrain with caves', () => {
 
   it('saves and loads its caves', () => {
     const t = terrain();
-    t.addCave(pitCave(40, 40, 5, 10, 0));
+    t.addCave(CaveShape.pit(40, 40, 5, 10, 0));
     const json = t.toJsonObject() as any;
     expect(json.caves.length).toBe(1);
     const u = terrain();
@@ -269,9 +275,9 @@ describe('a terrain with caves', () => {
     const g = new TerrainGrid({ resolution: 8, size: 8, heightRange: [-64, 192], splatResolution: 8 });
     const c = g.add(0, 0);
     const box: [number, number, number, number, number, number] = [2, -5, 2, 5, 5, 5];
-    const before = groundChecksum(g, box);
+    const before = CaveMesher.groundChecksum(g, box);
     c.heights[4 * 9 + 4] = 1;
-    expect(groundChecksum(g, box)).not.toBe(before);
+    expect(CaveMesher.groundChecksum(g, box)).not.toBe(before);
   });
 });
 
@@ -279,25 +285,25 @@ describe('the shapes for the shader', () => {
   it('lists each tunnel as a capsule and each lone node as a sphere, by cave, near a box', () => {
     const caves = [
       { nodes: [{ x: 0, y: 0, z: 0, r: 2 }, { x: 5, y: 0, z: 0, r: 1 }, { x: 0, y: 9, z: 0, r: 3 }], edges: [[0, 1]] as [number, number][] },
-      pitCave(100, 100, 3, 5, 0),
+      CaveShape.pit(100, 100, 3, 5, 0),
     ];
-    const near = caveShapes(caves, [-10, 0, -10, 10, 0, 10]);
+    const near = CaveShape.pack(caves, [-10, 0, -10, 10, 0, 10]);
     expect(near.count).toBe(2);
     expect(Array.from(near.a.subarray(0, 4))).toEqual([0, 0, 0, 2]);
     expect(Array.from(near.b.subarray(0, 4))).toEqual([5, 0, 0, 1]);
     expect(Array.from(near.a.subarray(4, 8))).toEqual(Array.from(near.b.subarray(4, 8)));
     expect(Array.from(near.group.subarray(0, 2))).toEqual([0, 0]);
-    const all = caveShapes(caves, [-10, 0, -10, 200, 0, 200]);
+    const all = CaveShape.pack(caves, [-10, 0, -10, 200, 0, 200]);
     expect(all.count).toBe(3);
     expect(all.group[2]).toBe(1);
-    expect(caveShapes(caves, [-10, 0, -10, 200, 0, 200], 2).count).toBe(2);
+    expect(CaveShape.pack(caves, [-10, 0, -10, 200, 0, 200], 2).count).toBe(2);
   });
 });
 
 describe('the cave layers', () => {
   it('are rock for the walls and dirt for the floor', () => {
     const m = new TerrainMaterial();
-    const [wall, floor] = caveLayers(m);
+    const [wall, floor] = TerrainShader.caveLayers(m);
     expect(m.layers[wall].ground).toBe('rock');
     expect(['dirt', 'gravel']).toContain(m.layers[floor].ground);
   });

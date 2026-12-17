@@ -6,40 +6,6 @@ import { JsonSerializable } from './json-serializable';
 import { Vector3 } from './vector';
 
 /**
- * The rotation of a transform matrix, right with any scale. gl-matrix 3.4's
- * `mat4.getRotation` is wrong when the scale is not the same on every axis
- * (it returns a quaternion that is not even unit length).
- * @param out The output quaternion.
- * @param m The input transformation matrix.
- * @returns The normalized quaternion representing the rotation.
- */
-export function matrixRotation(out: quat, m: mat4): quat {
-  const sx = Math.hypot(m[0], m[1], m[2]) || 1, sy = Math.hypot(m[4], m[5], m[6]) || 1, sz = Math.hypot(m[8], m[9], m[10]) || 1;
-  // A mirrored matrix (negative determinant): take the mirror as a negative x scale.
-  const det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]);
-  const kx = det < 0 ? -1 / sx : 1 / sx;
-  const r = mat3.fromValues(m[0] * kx, m[1] * kx, m[2] * kx, m[4] / sy, m[5] / sy, m[6] / sy, m[8] / sz, m[9] / sz, m[10] / sz);
-  return quat.normalize(out, quat.fromMat3(out, r));
-}
-
-/**
- * A helper function to convert a quaternion to Euler angles in radians.
- * @param out The output vector to store Euler angles (in radians).
- * @param q The input quaternion.
- */
-function toEuler(out: vec3, q: quat): void {
-  const x = q[0],
-    y = q[1],
-    z = q[2],
-    w = q[3];
-  const sinPitch = Math.max(-1, Math.min(1, 2 * (w * y - z * x)));
-  out[0] = Math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y));
-  out[1] = Math.asin(sinPitch);
-  out[2] = Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
-}
-
-
-/**
  * Represents a transformable entity within the scene graph, managing position, rotation, and scale.
  * Implements JsonSerializable for persistence.
  * @extends JsonSerializable
@@ -156,7 +122,7 @@ export class Transform extends JsonSerializable {
    * @returns The world rotation quaternion (quat).
    */
   public get worldRotationQuat(): quat {
-    return matrixRotation(quat.create(), this.current);
+    return Transform.rotationOf(quat.create(), this.current);
   }
 
   /**
@@ -182,7 +148,7 @@ export class Transform extends JsonSerializable {
    */
   public get worldRotation(): vec3 {
     const euler = vec3.create();
-    toEuler(euler, this.worldRotationQuat);
+    Transform.toEuler(euler, this.worldRotationQuat);
     vec3.scale(euler, euler, 180 / Math.PI);
     return euler;
   }
@@ -579,7 +545,7 @@ export class Transform extends JsonSerializable {
    */
   private updateEulerFromQuat(): void {
     const euler = vec3.create();
-    toEuler(euler, this._rotation);
+    Transform.toEuler(euler, this._rotation);
     vec3.scale(this._rotationInDegrees, euler, 180 / Math.PI);
   }
 
@@ -590,9 +556,42 @@ export class Transform extends JsonSerializable {
    */
   public getEulerFromQuat(q: quat): vec3 {
     const eulerRadians = vec3.create();
-    toEuler(eulerRadians, q);
+    Transform.toEuler(eulerRadians, q);
     vec3.scale(eulerRadians, eulerRadians, 180 / Math.PI);
     return eulerRadians;
+  }
+
+  /**
+   * The rotation of a transform matrix, right with any scale. gl-matrix 3.4's
+   * `mat4.getRotation` is wrong when the scale is not the same on every axis
+   * (it returns a quaternion that is not even unit length).
+   * @param out The output quaternion.
+   * @param m The input transformation matrix.
+   * @returns The normalized quaternion representing the rotation.
+   */
+  static rotationOf(out: quat, m: mat4): quat {
+    const sx = Math.hypot(m[0], m[1], m[2]) || 1, sy = Math.hypot(m[4], m[5], m[6]) || 1, sz = Math.hypot(m[8], m[9], m[10]) || 1;
+    // A mirrored matrix (negative determinant): take the mirror as a negative x scale.
+    const det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[4] * (m[1] * m[10] - m[2] * m[9]) + m[8] * (m[1] * m[6] - m[2] * m[5]);
+    const kx = det < 0 ? -1 / sx : 1 / sx;
+    const r = mat3.fromValues(m[0] * kx, m[1] * kx, m[2] * kx, m[4] / sy, m[5] / sy, m[6] / sy, m[8] / sz, m[9] / sz, m[10] / sz);
+    return quat.normalize(out, quat.fromMat3(out, r));
+  }
+
+  /**
+   * A helper function to convert a quaternion to Euler angles in radians.
+   * @param out The output vector to store Euler angles (in radians).
+   * @param q The input quaternion.
+   */
+  private static toEuler(out: vec3, q: quat): void {
+    const x = q[0],
+      y = q[1],
+      z = q[2],
+      w = q[3];
+    const sinPitch = Math.max(-1, Math.min(1, 2 * (w * y - z * x)));
+    out[0] = Math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y));
+    out[1] = Math.asin(sinPitch);
+    out[2] = Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
   }
 }
 

@@ -53,7 +53,7 @@ export class TerrainShader extends LitShader {
   public caveDarkness = 0.9;
 
   /**
-   * The caves near the chunk, in terrain space (caveShapes): the ground on
+   * The caves near the chunk, in terrain space (CaveShape.pack): the ground on
    * the edges of holes is cut where it is in their air. None by default.
    * @returns {CaveShapeUniforms | null} The cave shape uniforms, or null if none exist.
    */
@@ -70,7 +70,7 @@ export class TerrainShader extends LitShader {
   }
   private _caveShapes: CaveShapeUniforms | null = null;
 
-  /** The terrain's model matrix (for caveShapes, in terrain space). */
+  /** The terrain's model matrix (for CaveShape.pack, in terrain space). */
   public terrainMatrix: ArrayLike<number> | null = null;
 
   /** Whether the program in use has the TRIPLANAR define. */
@@ -195,7 +195,7 @@ export class TerrainShader extends LitShader {
       }
     }
     if (this.cave) {
-      const [wall, floor] = caveLayers(m);
+      const [wall, floor] = TerrainShader.caveLayers(m);
       gl.uniform2i(loc('u_caveLayers'), wall, floor);
       gl.uniform2f(loc('u_caveDark'), this.caveDarkDepth, this.caveDarkness);
     }
@@ -299,19 +299,20 @@ export class TerrainShader extends LitShader {
     this._shaderProgram = undefined as unknown as WebGLProgram;
     super.destroy();
   }
+
+  /**
+   * Determines the appropriate rock layer for cave walls and the dirt/gravel layer for cave floors
+   * based on the terrain material's layer definitions.
+   *
+   * @param {TerrainMaterial} m The terrain material containing layer definitions.
+   * @returns {[number, number]} A tuple containing [wallLayerIndex, floorLayerIndex].
+   */
+  static caveLayers(m: TerrainMaterial): [number, number] {
+    const count = Math.min(m.layers.length, 8);
+    const find = (...kinds: string[]) => m.layers.slice(0, count).findIndex((l) => kinds.includes(l.ground));
+    const wall = Math.max(find('rock'), 0);
+    const floor = find('dirt', 'gravel');
+    return [wall, floor < 0 ? wall : floor];
+  }
 }
 
-/**
- * Determines the appropriate rock layer for cave walls and the dirt/gravel layer for cave floors
- * based on the terrain material's layer definitions.
- *
- * @param {TerrainMaterial} m The terrain material containing layer definitions.
- * @returns {[number, number]} A tuple containing [wallLayerIndex, floorLayerIndex].
- */
-export function caveLayers(m: TerrainMaterial): [number, number] {
-  const count = Math.min(m.layers.length, 8);
-  const find = (...kinds: string[]) => m.layers.slice(0, count).findIndex((l) => kinds.includes(l.ground));
-  const wall = Math.max(find('rock'), 0);
-  const floor = find('dirt', 'gravel');
-  return [wall, floor < 0 ? wall : floor];
-}

@@ -1,4 +1,4 @@
-import { applyFilter, AudioFilter, AudioFilterNodes } from './audio-filter';
+import { AudioFilter, AudioFilterNodes, AudioFilters } from './audio-filter';
 
 interface Built {
   nodes: AudioFilterNodes;
@@ -29,11 +29,11 @@ export class FilterChain {
     if (wanted.length !== this.order.length || wanted.some((f, i) => f !== this.order[i])) this.rewire(wanted);
     for (const filter of wanted) {
       const built = this.built.get(filter)!;
-      const fields = fieldsOf(filter);
-      if (same(fields, built.applied)) continue;
+      const fields = FilterChain.fieldsOf(filter);
+      if (FilterChain.same(fields, built.applied)) continue;
       built.applied = fields;
       try {
-        applyFilter(filter, built.nodes);
+        AudioFilters.apply(filter, built.nodes);
       } catch (error) {
         console.error(`Audio filter '${filter.className}' failed:`, error);
       }
@@ -82,19 +82,20 @@ export class FilterChain {
     from.connect(this.output);
     this.order = wanted;
   }
-}
 
-/** A filter's own plain fields. */
-function fieldsOf(filter: AudioFilter): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const key of Object.keys(filter)) {
-    const value = filter[key];
-    if (key[0] !== '_' && (typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean')) out[key] = value;
+  /** A filter's own plain fields. */
+  private static fieldsOf(filter: AudioFilter): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(filter)) {
+      const value = filter[key];
+      if (key[0] !== '_' && (typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean')) out[key] = value;
+    }
+    return out;
   }
-  return out;
+
+  private static same(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+  }
 }
 
-function same(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
-  const keys = Object.keys(a);
-  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
-}

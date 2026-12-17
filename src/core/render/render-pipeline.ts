@@ -6,14 +6,13 @@ import { CameraUBO } from "../camera-ubo";
 import { JsonSerializable } from "../json-serializable";
 import { ObjectInstanciator } from "../object-instanciator";
 import { NumberRange } from "../range";
-import { buildFrameData } from "./frame-data";
 import { RendererBehaviour } from "../../behaviours/renderer/renderer-behaviour";
 import { LightsUBO } from "./lights-ubo";
 import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
 
-import { planShadows, ShadowFilter } from "./shadows";
-import { EngineQuality, PipelineQuality, qualityPreset, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
+import { ShadowFilter, ShadowPlanner } from "./shadows";
+import { EngineQuality, PipelineQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
 
 /**
  * @export { RenderQuality, ShadowMapSize } from "./engine-quality";
@@ -23,6 +22,7 @@ import { PostEffect, RetroEffect } from "./post-effect";
 import { IRenderPass, RenderContext } from "./render-pass.interface";
 import { RenderTarget, RenderTargetColor } from "./render-target";
 import { Resources } from "../resources/resources";
+import { FrameDataBuilder } from "./frame-data";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
 interface ViewTargets {
@@ -97,7 +97,7 @@ export class RenderPipelineSettings extends JsonSerializable {
    * @returns {TerrainQuality} The terrain quality settings from the preset.
    */
   public applyQuality(quality: RenderQuality): TerrainQuality {
-    const preset = qualityPreset(quality);
+    const preset = EngineQuality.preset(quality);
     this.applyPipelineQuality(preset.pipeline);
     return { ...preset.terrain };
   }
@@ -398,14 +398,14 @@ export class RenderPipeline extends JsonSerializable {
     const target = view.scene;
     // Bring every matrix up to date first: culling reads world bounds.
     for (const o of this.scene.objects) if (!o.transform.parent) o.transform.updateMatrices();
-    const frame = buildFrameData(this.scene, camera, time);
+    const frame = FrameDataBuilder.build(this.scene, camera, time);
     for (const entity of new Set([...frame.opaque, ...frame.transparent, ...frame.shadowCasters])) {
       entity.getBehaviour(RendererBehaviour)?.beforeRender();
     }
     const ctx: RenderContext = { gl, frame, target };
 
     // The atlas is shared, so each view redraws it around its own camera.
-    const shadows = planShadows(frame.lights, camera.transform.worldPosition, {
+    const shadows = ShadowPlanner.plan(frame.lights, camera.transform.worldPosition, {
       directionalDistance: EngineQuality.scale(this.settings.shadowDistance.value, "shadowDistance"),
       atlasSize: EngineQuality.pick(this.settings.shadowMapSize, "shadowMapSize"),
       budget: {

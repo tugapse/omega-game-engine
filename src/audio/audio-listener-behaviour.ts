@@ -1,6 +1,6 @@
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
-import { AudioFilter, filtersFromJson } from './filters';
+import { AudioFilter, AudioFilters } from './filters';
 import { SceneAudio } from './scene-audio';
 
 /** Which way a listener faces. */
@@ -48,6 +48,6 @@ export class AudioListenerBehaviour extends EntityBehaviour {
     super.fromJson(json);
     const { filters, ...rest } = json;
     this.deserializeAutomatically(rest);
-    this.filters = filtersFromJson(filters);
+    this.filters = AudioFilters.listFromJson(filters);
   }
 }

@@ -2,7 +2,7 @@ import { mat4, quat, vec2, vec3 } from 'gl-matrix';
 import { AnimationChannel, AnimationClip } from '../../animation/animation-clip';
 import { MeshData } from '../../core/mesh';
 import { ModelData, ModelImage, ModelMaterial, ModelNode, ModelSkin, SkinnedMeshData } from '../../core/model/model-data';
-import { FbxNode, FbxProp, fbxChild, fbxValue, readFbx } from './fbx-reader';
+import { FbxNode, FbxProp, FbxReader } from './fbx-reader';
 
 /** FBX time unit: ticks per second. */
 const TICKS_PER_SECOND = 46186158000;
@@ -41,24 +41,44 @@ export interface FbxParseOptions {
   fps?: number;
 }
 
-/**
- * Reads an FBX 7.x file (binary or ASCII), as exported by Mixamo, Blender or Maya, into
- * a ModelData: the node hierarchy, meshes with skin weights, bones with
- * their inverse bind matrices, materials, embedded textures and animations.
- *
- * Supported: polygons (triangulated), normals and UVs by polygon vertex or
- * by control point, one skin per mesh, Lcl/Pre/Post rotations with any
- * Euler order. Animations are resampled at a fixed frame rate into LINEAR
- * clips. Not supported: rotation/scaling pivots and offsets, geometric
- * transforms, blend shapes.
- *
- * @param buffer The ArrayBuffer containing the FBX file data.
- * @param options Parsing options, including target FPS.
- * @returns A promise that resolves to the fully constructed ModelData object.
- */
-export async function parseFbx(buffer: ArrayBuffer, options: FbxParseOptions = {}): Promise<ModelData> {
-  const { nodes } = await readFbx(buffer);
-  return new FbxConverter(nodes, options.fps ?? 30).convert();
+/** Turns an FBX file into a model. */
+export class FbxParser {
+  /**
+   * Reads an FBX 7.x file (binary or ASCII), as exported by Mixamo, Blender or Maya, into
+   * a ModelData: the node hierarchy, meshes with skin weights, bones with
+   * their inverse bind matrices, materials, embedded textures and animations.
+   *
+   * Supported: polygons (triangulated), normals and UVs by polygon vertex or
+   * by control point, one skin per mesh, Lcl/Pre/Post rotations with any
+   * Euler order. Animations are resampled at a fixed frame rate into LINEAR
+   * clips. Not supported: rotation/scaling pivots and offsets, geometric
+   * transforms, blend shapes.
+   *
+   * @param buffer The ArrayBuffer containing the FBX file data.
+   * @param options Parsing options, including target FPS.
+   * @returns A promise that resolves to the fully constructed ModelData object.
+   */
+  static async parse(buffer: ArrayBuffer, options: FbxParseOptions = {}): Promise<ModelData> {
+    const { nodes } = await FbxReader.read(buffer);
+    return new FbxConverter(nodes, options.fps ?? 30).convert();
+  }
+
+  /**
+   * Converts Euler angles (in degrees) to a quaternion based on a specified rotation order.
+   * @param degrees A vec3 containing the Euler angles (X, Y, Z).
+   * @param order An index corresponding to the desired Euler order (0-6).
+   * @returns The resulting quaternion.
+   */
+  static eulerToQuat(degrees: vec3, order: number): quat {
+    const out = quat.create();
+    const step = quat.create();
+    for (const axis of EULER_ORDERS[order] ?? 'XYZ') {
+      const angle = degrees['XYZ'.indexOf(axis)] * (Math.PI / 180);
+      quat.setAxisAngle(step, AXES[axis], angle);
+      quat.multiply(out, step, out); // later rotations multiply from the left
+    }
+    return out;
+  }
 }
 
 /**
@@ -87,7 +107,7 @@ class FbxConverter {
     this.readSettings();
     for (const node of this.root.find((n) => n.name === 'Objects')?.children ?? []) {
       const [id, fullName, type] = node.props as [number, string, string];
-      this.objects.set(id, { id, name: cleanName(fullName), kind: node.name, type: type ?? '', node });
+      this.objects.set(id, { id, name: FbxConverter.cleanName(fullName), kind: node.name, type: type ?? '', node });
     }
     for (const c of this.root.find((n) => n.name === 'Connections')?.children ?? []) {
       const [type, child, parent, property] = c.props as [string, number, number, string?];
@@ -103,7 +123,7 @@ class FbxConverter {
    * Reads global settings from the 'GlobalSettings' node, primarily determining the unit scale.
    */
   private readSettings(): void {
-    const settings = props70(this.root.find((n) => n.name === 'GlobalSettings'));
+    const settings = FbxConverter.props70(this.root.find((n) => n.name === 'GlobalSettings'));
     const unit = settings.get('UnitScaleFactor')?.[0];
     // UnitScaleFactor is in centimetres: 1 means cm, 100 means m.
     if (typeof unit === 'number' && unit > 0) this.model.unitScale = unit / 100;
@@ -133,7 +153,7 @@ class FbxConverter {
       if (parentId !== undefined) visit(this.objects.get(parentId)!);
       const parent = parentId !== undefined ? this.nodeIndexById.get(parentId)! : -1;
       this.nodeIndexById.set(model.id, this.model.nodes.length);
-      this.model.nodes.push({ name: model.name, parent, ...localTransform(model.node) });
+      this.model.nodes.push({ name: model.name, parent, ...FbxConverter.localTransform(model.node) });
     };
     models.forEach(visit);
   }
@@ -154,7 +174,7 @@ class FbxConverter {
         ? this.childrenOf(skinDeformer.id).filter((o) => o.kind === 'Deformer' && o.type === 'Cluster')
         : [];
 
-      const mesh = buildMesh(geometry.node, clusters.map((c) => c.node));
+      const mesh = FbxConverter.buildMesh(geometry.node, clusters.map((c) => c.node));
       node.mesh = this.model.meshes.length;
       this.model.meshes.push(mesh);
 
@@ -167,7 +187,7 @@ class FbxConverter {
           // TransformLink is the bone's global matrix at bind time. (Cluster
           // "Transform" means different things to different exporters, so the
           // mesh's bind matrix comes from the BindPose, or its node.)
-          const link = matrixOf(fbxValue<Float64Array>(cluster.node, 'TransformLink'));
+          const link = FbxConverter.matrixOf(FbxReader.value<Float64Array>(cluster.node, 'TransformLink'));
           const inverseBind = mat4.invert(mat4.create(), link) ?? mat4.create();
           skin.inverseBindMatrices.push(mat4.multiply(inverseBind, inverseBind, meshAtBind));
         }
@@ -188,7 +208,7 @@ class FbxConverter {
   private readMaterial(material: FbxObject): number {
     const known = this.materialIndexById.get(material.id);
     if (known !== undefined) return known;
-    const p = props70(material.node);
+    const p = FbxConverter.props70(material.node);
     const diffuse = (p.get('DiffuseColor') ?? p.get('Diffuse') ?? [0.8, 0.8, 0.8]) as number[];
     const result: ModelMaterial = { name: material.name, color: [diffuse[0], diffuse[1], diffuse[2], 1] };
     for (const c of this.connections) {
@@ -219,11 +239,11 @@ class FbxConverter {
     if (!video) return undefined;
     const known = this.imageIndexById.get(video.id);
     if (known !== undefined) return known;
-    const content = fbxValue<Uint8Array>(video.node, 'Content');
+    const content = FbxReader.value<Uint8Array>(video.node, 'Content');
     if (!(content instanceof Uint8Array) || content.length === 0) return undefined; // not embedded
-    const file = String(fbxValue(video.node, 'RelativeFilename') ?? fbxValue(video.node, 'Filename') ?? video.name);
+    const file = String(FbxReader.value(video.node, 'RelativeFilename') ?? FbxReader.value(video.node, 'Filename') ?? video.name);
     const name = file.split(/[\\/]/).pop() ?? file;
-    const image: ModelImage = { name, mimeType: mimeOf(content, name), data: content };
+    const image: ModelImage = { name, mimeType: FbxConverter.mimeOf(content, name), data: content };
     this.imageIndexById.set(video.id, this.model.images.length);
     this.model.images.push(image);
     return this.model.images.length - 1;
@@ -259,7 +279,7 @@ class FbxConverter {
         const channel = target.property === 'Lcl Translation' ? 'T' : target.property === 'Lcl Rotation' ? 'R' : target.property === 'Lcl Scaling' ? 'S' : null;
         const nodeIndex = this.nodeIndexById.get(target.parent);
         if (!channel || nodeIndex === undefined) continue;
-        const defaults = props70(curveNode.node);
+        const defaults = FbxConverter.props70(curveNode.node);
         const node = this.model.nodes[nodeIndex];
         const entry = perNode.get(nodeIndex) ?? { T: [], R: [], S: [] };
         const lcl = channel === 'T' ? node.translation : channel === 'S' ? node.scale : null;
@@ -267,8 +287,8 @@ class FbxConverter {
           const link = this.connections.find((c) => c.type === 'OP' && c.parent === curveNode.id && c.property === `d|${axis}`);
           const curve = link && this.objects.get(link.child);
           if (curve?.kind === 'AnimationCurve') {
-            const times = fbxValue<Float64Array>(curve.node, 'KeyTime');
-            const values = fbxValue<Float32Array | Float64Array>(curve.node, 'KeyValueFloat');
+            const times = FbxReader.value<Float64Array>(curve.node, 'KeyTime');
+            const values = FbxReader.value<Float32Array | Float64Array>(curve.node, 'KeyValueFloat');
             if (times && values && times.length) {
               entry[channel][k] = { times, values };
               start = Math.min(start, times[0]);
@@ -295,19 +315,19 @@ class FbxConverter {
       const fbxNode = this.fbxNodeOf(nodeIndex);
       if (curves.T.length) {
         const values = new Float32Array(frames * 3);
-        for (let f = 0; f < frames; f++) for (let k = 0; k < 3; k++) values[f * 3 + k] = evaluate(curves.T[k], tick(f));
+        for (let f = 0; f < frames; f++) for (let k = 0; k < 3; k++) values[f * 3 + k] = FbxConverter.evaluate(curves.T[k], tick(f));
         channels.push({ target: node.name, property: 'translation', times, values, interpolation: 'LINEAR' });
       }
       if (curves.R.length) {
-        const p = props70(fbxNode);
+        const p = FbxConverter.props70(fbxNode);
         const order = Number(p.get('RotationOrder')?.[0] ?? 0);
-        const pre = eulerToQuat(vec3Of(p.get('PreRotation')), 0);
-        const postInv = quat.invert(quat.create(), eulerToQuat(vec3Of(p.get('PostRotation')), 0));
+        const pre = FbxParser.eulerToQuat(FbxConverter.vec3Of(p.get('PreRotation')), 0);
+        const postInv = quat.invert(quat.create(), FbxParser.eulerToQuat(FbxConverter.vec3Of(p.get('PostRotation')), 0));
         const values = new Float32Array(frames * 4);
         const q = quat.create();
         for (let f = 0; f < frames; f++) {
-          const euler = vec3.fromValues(evaluate(curves.R[0], tick(f)), evaluate(curves.R[1], tick(f)), evaluate(curves.R[2], tick(f)));
-          quat.multiply(q, pre, eulerToQuat(euler, order));
+          const euler = vec3.fromValues(FbxConverter.evaluate(curves.R[0], tick(f)), FbxConverter.evaluate(curves.R[1], tick(f)), FbxConverter.evaluate(curves.R[2], tick(f)));
+          quat.multiply(q, pre, FbxParser.eulerToQuat(euler, order));
           quat.multiply(q, q, postInv);
           quat.normalize(q, q);
           // Keep neighbouring keys in the same hemisphere so LINEAR blends the short way.
@@ -320,7 +340,7 @@ class FbxConverter {
       }
       if (curves.S.length) {
         const values = new Float32Array(frames * 3);
-        for (let f = 0; f < frames; f++) for (let k = 0; k < 3; k++) values[f * 3 + k] = evaluate(curves.S[k], tick(f));
+        for (let f = 0; f < frames; f++) for (let k = 0; k < 3; k++) values[f * 3 + k] = FbxConverter.evaluate(curves.S[k], tick(f));
         channels.push({ target: node.name, property: 'scale', times, values, interpolation: 'LINEAR' });
       }
     }
@@ -357,9 +377,9 @@ class FbxConverter {
     for (const pose of this.objects.values()) {
       if (pose.kind !== 'Pose' || pose.type !== 'BindPose') continue;
       for (const poseNode of pose.node.children.filter((c) => c.name === 'PoseNode')) {
-        const id = fbxValue<number>(poseNode, 'Node');
-        const matrix = fbxValue<Float64Array>(poseNode, 'Matrix');
-        if (typeof id === 'number' && matrix) this.bindPoseMatrices.set(id, matrixOf(matrix));
+        const id = FbxReader.value<number>(poseNode, 'Node');
+        const matrix = FbxReader.value<Float64Array>(poseNode, 'Matrix');
+        if (typeof id === 'number' && matrix) this.bindPoseMatrices.set(id, FbxConverter.matrixOf(matrix));
       }
     }
     return this.bindPoseMatrices;
@@ -386,6 +406,212 @@ class FbxConverter {
     for (const [id, index] of this.nodeIndexById) if (index === nodeIndex) return this.objects.get(id)?.node;
     return undefined;
   }
+
+  /**
+   * Creates a LayerReader instance from FBX node properties.
+   * @param element The FBX node containing the layer data.
+   * @param dataName The name of the data array (e.g., 'Normals').
+   * @param indexName The name of the index array (e.g., 'NormalsIndex').
+   * @returns A LayerReader instance, or null if data is missing.
+   */
+  private static layer(element: FbxNode | undefined, dataName: string, indexName: string): LayerReader | null {
+    const data = FbxReader.value<Float64Array | Float32Array>(element, dataName);
+    if (!element || !data) return null;
+    const mapping = String(FbxReader.value(element, 'MappingInformationType') ?? 'ByPolygonVertex');
+    const reference = String(FbxReader.value(element, 'ReferenceInformationType') ?? 'Direct');
+    const indices = FbxReader.value<Int32Array>(element, indexName);
+    const byIndex = reference !== 'Direct' && indices instanceof Int32Array;
+    return {
+      data,
+      index(pv, cp, polygon) {
+        const i = mapping === 'ByPolygonVertex' ? pv
+          : mapping === 'ByPolygon' ? polygon
+          : mapping === 'AllSame' ? 0
+          : cp; // ByVertice / ByVertex / ByControlPoint
+        return byIndex ? indices![i] : i;
+      },
+    };
+  }
+
+  /**
+   * Builds the mesh data structure from FBX Geometry node properties.
+   * Polygons are triangulated (fan method), and vertices are duplicated if normals or UVs differ.
+   * @param geometry The FbxNode containing geometry data.
+   * @param clusters An array of FbxNodes representing skin clusters (bones).
+   * @returns The resulting MeshData (either MeshData or SkinnedMeshData).
+   */
+  private static buildMesh(geometry: FbxNode, clusters: FbxNode[]): MeshData {
+    const points = FbxReader.value<Float64Array>(geometry, 'Vertices') ?? new Float64Array(0);
+    const polygons = FbxReader.value<Int32Array>(geometry, 'PolygonVertexIndex') ?? new Int32Array(0);
+    const normals = FbxConverter.layer(FbxReader.child(geometry, 'LayerElementNormal'), 'Normals', 'NormalsIndex');
+    const uvs = FbxConverter.layer(FbxReader.child(geometry, 'LayerElementUV'), 'UV', 'UVIndex');
+
+    // Skin weights per control point, from the clusters (cluster index = joint index).
+    const influences: [number, number][][] = Array.from({ length: points.length / 3 }, () => []);
+    clusters.forEach((cluster, joint) => {
+      const indexes = FbxReader.value<Int32Array>(cluster, 'Indexes');
+      const weights = FbxReader.value<Float64Array>(cluster, 'Weights');
+      if (!indexes || !weights) return;
+      for (let i = 0; i < indexes.length; i++) influences[indexes[i]]?.push([joint, weights[i]]);
+    });
+    const skinned = clusters.length > 0;
+    const mesh = skinned ? new SkinnedMeshData([]) : new MeshData([]);
+    mesh.providedNormals = !!normals;
+    const joints: number[] = [];
+    const weights: number[] = [];
+    const vertexByKey = new Map<string, number>();
+    let missingWeights = 0;
+
+    /**
+     * Adds a unique vertex to the mesh based on its geometric properties (CP, Normal Index, UV Index).
+     * @param pv Polygon Vertex index.
+     * @param cp Control Point index.
+     * @param polygon Polygon index.
+     * @returns The index of the newly created or retrieved vertex.
+     */
+    const addVertex = (pv: number, cp: number, polygon: number): number => {
+      const ni = normals ? normals.index(pv, cp, polygon) : -1;
+      const ui = uvs ? uvs.index(pv, cp, polygon) : -1;
+      const key = `${cp}/${ni}/${ui}`;
+      let index = vertexByKey.get(key);
+      if (index !== undefined) return index;
+      index = mesh.vertices.length;
+      vertexByKey.set(key, index);
+      mesh.vertices.push(vec3.fromValues(points[cp * 3], points[cp * 3 + 1], points[cp * 3 + 2]));
+      if (normals) mesh.normals.push(vec3.fromValues(normals.data[ni * 3], normals.data[ni * 3 + 1], normals.data[ni * 3 + 2]));
+      // FBX UVs start at the bottom of the image; textures here are uploaded top row first.
+      mesh.uvs.push(uvs ? vec2.fromValues(uvs.data[ui * 2], 1 - uvs.data[ui * 2 + 1]) : vec2.create());
+      if (skinned) {
+        const top = influences[cp].slice().sort((a, b) => b[1] - a[1]).slice(0, 4);
+        const sum = top.reduce((s, w) => s + w[1], 0);
+        if (sum <= 0) missingWeights++;
+        for (let k = 0; k < 4; k++) {
+          joints.push(top[k]?.[0] ?? 0);
+          weights.push(sum > 0 ? (top[k]?.[1] ?? 0) / sum : k === 0 ? 1 : 0);
+        }
+      }
+      return index;
+    };
+
+    let corners: number[] = [];
+    let polygon = 0;
+    for (let pv = 0; pv < polygons.length; pv++) {
+      const raw = polygons[pv];
+      const cp = raw < 0 ? ~raw : raw;
+      corners.push(addVertex(pv, cp, polygon));
+      if (raw < 0) {
+        for (let k = 1; k + 1 < corners.length; k++) mesh.indices.push(corners[0], corners[k], corners[k + 1]);
+        corners = [];
+        polygon++;
+      }
+    }
+    if (mesh instanceof SkinnedMeshData) {
+      mesh.joints = Uint16Array.from(joints);
+      mesh.weights = Float32Array.from(weights);
+      if (missingWeights) console.warn(`FBX: ${missingWeights} skinned vertices had no weights; bound to the first bone.`);
+    }
+    return mesh;
+  }
+
+  /**
+   * Calculates a node's local transformation matrix, accounting for pre/post rotations and ignoring pivots.
+   * @param node The FbxNode representing the node.
+   * @returns An object containing the local translation, rotation (quat), and scale (vec3).
+   */
+  private static localTransform(node: FbxNode): Pick<ModelNode, 'translation' | 'rotation' | 'scale'> {
+    const p = FbxConverter.props70(node);
+    const order = Number(p.get('RotationOrder')?.[0] ?? 0);
+    const rotation = quat.multiply(quat.create(), FbxParser.eulerToQuat(FbxConverter.vec3Of(p.get('PreRotation')), 0), FbxParser.eulerToQuat(FbxConverter.vec3Of(p.get('Lcl Rotation')), order));
+    const post = FbxParser.eulerToQuat(FbxConverter.vec3Of(p.get('PostRotation')), 0);
+    quat.multiply(rotation, rotation, quat.invert(post, post));
+    quat.normalize(rotation, rotation);
+    const scale = p.has('Lcl Scaling') ? FbxConverter.vec3Of(p.get('Lcl Scaling')) : vec3.fromValues(1, 1, 1);
+    for (const pivot of ['RotationPivot', 'ScalingPivot', 'RotationOffset', 'ScalingOffset']) {
+      const v = p.get(pivot);
+      if (v && (v[0] || v[1] || v[2])) {
+        console.warn(`FBX: ${pivot} of "${FbxConverter.cleanName(String(node.props[1]))}" is ignored.`);
+        break;
+      }
+    }
+    return { translation: FbxConverter.vec3Of(p.get('Lcl Translation')), rotation, scale };
+  }
+
+  /**
+   * Converts an array of 16 float values (representing a matrix) into a mat4 object.
+   * @param values The array of 16 floats.
+   * @returns A mat4 object, or an identity matrix if values are invalid.
+   */
+  private static matrixOf(values: Float64Array | undefined): mat4 {
+    return values && values.length === 16 ? mat4.clone(Array.from(values) as unknown as mat4) : mat4.create();
+  }
+
+  /**
+   * Converts FbxProp array values into a vec3.
+   * @param values The FbxProp array containing the three components.
+   * @returns A vec3 object, defaulting to [0, 0, 0] if values are missing or invalid.
+   */
+  private static vec3Of(values: FbxProp[] | undefined): vec3 {
+    return values ? vec3.fromValues(Number(values[0]) || 0, Number(values[1]) || 0, Number(values[2]) || 0) : vec3.create();
+  }
+
+  /**
+   * Evaluates a curve's value at a specific time point, performing linear interpolation between keys.
+   * @param curve The FbxCurve object or a constant number.
+   * @param time The time point at which to evaluate the curve.
+   * @returns The interpolated or constant value.
+   */
+  private static evaluate(curve: FbxCurve | number, time: number): number {
+    if (typeof curve === 'number') return curve;
+    const { times, values } = curve;
+    const n = times.length;
+    if (time <= times[0]) return values[0];
+    if (time >= times[n - 1]) return values[n - 1];
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (times[mid] <= time) lo = mid; else hi = mid;
+    }
+    const s = (time - times[lo]) / (times[hi] - times[lo]);
+    return values[lo] + (values[hi] - values[lo]) * s;
+  }
+
+  /**
+   * Retrieves the 'Properties70' map from an FBX node, where keys are property names and values are arrays of FbxProp.
+   * @param node The FBX node to inspect.
+   * @returns A Map where keys are property names and values are arrays of FbxProp.
+   */
+  private static props70(node: FbxNode | undefined): Map<string, FbxProp[]> {
+    const map = new Map<string, FbxProp[]>();
+    for (const p of FbxReader.child(node, 'Properties70')?.children ?? []) {
+      map.set(String(p.props[0]), p.props.slice(4));
+    }
+    return map;
+  }
+
+  /**
+   * Cleans up FBX names by removing null terminators or stripping namespace prefixes.
+   * @param name The raw name string from the FBX file.
+   * @returns The cleaned, usable name string.
+   */
+  private static cleanName(name: string): string {
+    const n = name ?? '';
+    // Binary FBX writes "Name\u0000\u0001Class", ASCII writes "Class::Name".
+    if (n.includes('\u0000')) return n.split('\u0000')[0];
+    const sep = n.indexOf('::');
+    return sep >= 0 ? n.slice(sep + 2) : n;
+  }
+
+  /**
+   * Determines the MIME type of an image based on its raw byte content or filename extension.
+   * @param data The raw byte data of the image.
+   * @param name The filename associated with the data.
+   * @returns The determined MIME type string.
+   */
+  private static mimeOf(data: Uint8Array, name: string): string {
+    if (data[0] === 0x89 && data[1] === 0x50) return 'image/png';
+    if (data[0] === 0xff && data[1] === 0xd8) return 'image/jpeg';
+    return /\.jpe?g$/i.test(name) ? 'image/jpeg' : 'image/png';
+  }
 }
 
 // --- Geometry -------------------------------------------------------------------
@@ -405,175 +631,11 @@ interface LayerReader {
   data: Float64Array | Float32Array;
 }
 
-/**
- * Creates a LayerReader instance from FBX node properties.
- * @param element The FBX node containing the layer data.
- * @param dataName The name of the data array (e.g., 'Normals').
- * @param indexName The name of the index array (e.g., 'NormalsIndex').
- * @returns A LayerReader instance, or null if data is missing.
- */
-function layer(element: FbxNode | undefined, dataName: string, indexName: string): LayerReader | null {
-  const data = fbxValue<Float64Array | Float32Array>(element, dataName);
-  if (!element || !data) return null;
-  const mapping = String(fbxValue(element, 'MappingInformationType') ?? 'ByPolygonVertex');
-  const reference = String(fbxValue(element, 'ReferenceInformationType') ?? 'Direct');
-  const indices = fbxValue<Int32Array>(element, indexName);
-  const byIndex = reference !== 'Direct' && indices instanceof Int32Array;
-  return {
-    data,
-    index(pv, cp, polygon) {
-      const i = mapping === 'ByPolygonVertex' ? pv
-        : mapping === 'ByPolygon' ? polygon
-        : mapping === 'AllSame' ? 0
-        : cp; // ByVertice / ByVertex / ByControlPoint
-      return byIndex ? indices![i] : i;
-    },
-  };
-}
-
-/**
- * Builds the mesh data structure from FBX Geometry node properties.
- * Polygons are triangulated (fan method), and vertices are duplicated if normals or UVs differ.
- * @param geometry The FbxNode containing geometry data.
- * @param clusters An array of FbxNodes representing skin clusters (bones).
- * @returns The resulting MeshData (either MeshData or SkinnedMeshData).
- */
-function buildMesh(geometry: FbxNode, clusters: FbxNode[]): MeshData {
-  const points = fbxValue<Float64Array>(geometry, 'Vertices') ?? new Float64Array(0);
-  const polygons = fbxValue<Int32Array>(geometry, 'PolygonVertexIndex') ?? new Int32Array(0);
-  const normals = layer(fbxChild(geometry, 'LayerElementNormal'), 'Normals', 'NormalsIndex');
-  const uvs = layer(fbxChild(geometry, 'LayerElementUV'), 'UV', 'UVIndex');
-
-  // Skin weights per control point, from the clusters (cluster index = joint index).
-  const influences: [number, number][][] = Array.from({ length: points.length / 3 }, () => []);
-  clusters.forEach((cluster, joint) => {
-    const indexes = fbxValue<Int32Array>(cluster, 'Indexes');
-    const weights = fbxValue<Float64Array>(cluster, 'Weights');
-    if (!indexes || !weights) return;
-    for (let i = 0; i < indexes.length; i++) influences[indexes[i]]?.push([joint, weights[i]]);
-  });
-  const skinned = clusters.length > 0;
-  const mesh = skinned ? new SkinnedMeshData([]) : new MeshData([]);
-  mesh.providedNormals = !!normals;
-  const joints: number[] = [];
-  const weights: number[] = [];
-  const vertexByKey = new Map<string, number>();
-  let missingWeights = 0;
-
-  /**
-   * Adds a unique vertex to the mesh based on its geometric properties (CP, Normal Index, UV Index).
-   * @param pv Polygon Vertex index.
-   * @param cp Control Point index.
-   * @param polygon Polygon index.
-   * @returns The index of the newly created or retrieved vertex.
-   */
-  const addVertex = (pv: number, cp: number, polygon: number): number => {
-    const ni = normals ? normals.index(pv, cp, polygon) : -1;
-    const ui = uvs ? uvs.index(pv, cp, polygon) : -1;
-    const key = `${cp}/${ni}/${ui}`;
-    let index = vertexByKey.get(key);
-    if (index !== undefined) return index;
-    index = mesh.vertices.length;
-    vertexByKey.set(key, index);
-    mesh.vertices.push(vec3.fromValues(points[cp * 3], points[cp * 3 + 1], points[cp * 3 + 2]));
-    if (normals) mesh.normals.push(vec3.fromValues(normals.data[ni * 3], normals.data[ni * 3 + 1], normals.data[ni * 3 + 2]));
-    // FBX UVs start at the bottom of the image; textures here are uploaded top row first.
-    mesh.uvs.push(uvs ? vec2.fromValues(uvs.data[ui * 2], 1 - uvs.data[ui * 2 + 1]) : vec2.create());
-    if (skinned) {
-      const top = influences[cp].slice().sort((a, b) => b[1] - a[1]).slice(0, 4);
-      const sum = top.reduce((s, w) => s + w[1], 0);
-      if (sum <= 0) missingWeights++;
-      for (let k = 0; k < 4; k++) {
-        joints.push(top[k]?.[0] ?? 0);
-        weights.push(sum > 0 ? (top[k]?.[1] ?? 0) / sum : k === 0 ? 1 : 0);
-      }
-    }
-    return index;
-  };
-
-  let corners: number[] = [];
-  let polygon = 0;
-  for (let pv = 0; pv < polygons.length; pv++) {
-    const raw = polygons[pv];
-    const cp = raw < 0 ? ~raw : raw;
-    corners.push(addVertex(pv, cp, polygon));
-    if (raw < 0) {
-      for (let k = 1; k + 1 < corners.length; k++) mesh.indices.push(corners[0], corners[k], corners[k + 1]);
-      corners = [];
-      polygon++;
-    }
-  }
-  if (mesh instanceof SkinnedMeshData) {
-    mesh.joints = Uint16Array.from(joints);
-    mesh.weights = Float32Array.from(weights);
-    if (missingWeights) console.warn(`FBX: ${missingWeights} skinned vertices had no weights; bound to the first bone.`);
-  }
-  return mesh;
-}
-
 // --- Transforms -------------------------------------------------------------------
-
-/**
- * Calculates a node's local transformation matrix, accounting for pre/post rotations and ignoring pivots.
- * @param node The FbxNode representing the node.
- * @returns An object containing the local translation, rotation (quat), and scale (vec3).
- */
-function localTransform(node: FbxNode): Pick<ModelNode, 'translation' | 'rotation' | 'scale'> {
-  const p = props70(node);
-  const order = Number(p.get('RotationOrder')?.[0] ?? 0);
-  const rotation = quat.multiply(quat.create(), eulerToQuat(vec3Of(p.get('PreRotation')), 0), eulerToQuat(vec3Of(p.get('Lcl Rotation')), order));
-  const post = eulerToQuat(vec3Of(p.get('PostRotation')), 0);
-  quat.multiply(rotation, rotation, quat.invert(post, post));
-  quat.normalize(rotation, rotation);
-  const scale = p.has('Lcl Scaling') ? vec3Of(p.get('Lcl Scaling')) : vec3.fromValues(1, 1, 1);
-  for (const pivot of ['RotationPivot', 'ScalingPivot', 'RotationOffset', 'ScalingOffset']) {
-    const v = p.get(pivot);
-    if (v && (v[0] || v[1] || v[2])) {
-      console.warn(`FBX: ${pivot} of "${cleanName(String(node.props[1]))}" is ignored.`);
-      break;
-    }
-  }
-  return { translation: vec3Of(p.get('Lcl Translation')), rotation, scale };
-}
 
 /** FBX Euler orders, in the order the axes are applied. */
 const EULER_ORDERS = ['XYZ', 'XZY', 'YZX', 'YXZ', 'ZXY', 'ZYX', 'XYZ'];
 const AXES: Record<string, vec3> = { X: [1, 0, 0], Y: [0, 1, 0], Z: [0, 0, 1] };
-
-/**
- * Converts Euler angles (in degrees) to a quaternion based on a specified rotation order.
- * @param degrees A vec3 containing the Euler angles (X, Y, Z).
- * @param order An index corresponding to the desired Euler order (0-6).
- * @returns The resulting quaternion.
- */
-export function eulerToQuat(degrees: vec3, order: number): quat {
-  const out = quat.create();
-  const step = quat.create();
-  for (const axis of EULER_ORDERS[order] ?? 'XYZ') {
-    const angle = degrees['XYZ'.indexOf(axis)] * (Math.PI / 180);
-    quat.setAxisAngle(step, AXES[axis], angle);
-    quat.multiply(out, step, out); // later rotations multiply from the left
-  }
-  return out;
-}
-
-/**
- * Converts an array of 16 float values (representing a matrix) into a mat4 object.
- * @param values The array of 16 floats.
- * @returns A mat4 object, or an identity matrix if values are invalid.
- */
-function matrixOf(values: Float64Array | undefined): mat4 {
-  return values && values.length === 16 ? mat4.clone(Array.from(values) as unknown as mat4) : mat4.create();
-}
-
-/**
- * Converts FbxProp array values into a vec3.
- * @param values The FbxProp array containing the three components.
- * @returns A vec3 object, defaulting to [0, 0, 0] if values are missing or invalid.
- */
-function vec3Of(values: FbxProp[] | undefined): vec3 {
-  return values ? vec3.fromValues(Number(values[0]) || 0, Number(values[1]) || 0, Number(values[2]) || 0) : vec3.create();
-}
 
 // --- Curves -------------------------------------------------------------------------
 
@@ -586,63 +648,5 @@ interface FbxCurve {
   values: Float32Array | Float64Array;
 }
 
-/**
- * Evaluates a curve's value at a specific time point, performing linear interpolation between keys.
- * @param curve The FbxCurve object or a constant number.
- * @param time The time point at which to evaluate the curve.
- * @returns The interpolated or constant value.
- */
-function evaluate(curve: FbxCurve | number, time: number): number {
-  if (typeof curve === 'number') return curve;
-  const { times, values } = curve;
-  const n = times.length;
-  if (time <= times[0]) return values[0];
-  if (time >= times[n - 1]) return values[n - 1];
-  let lo = 0, hi = n - 1;
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if (times[mid] <= time) lo = mid; else hi = mid;
-  }
-  const s = (time - times[lo]) / (times[hi] - times[lo]);
-  return values[lo] + (values[hi] - values[lo]) * s;
-}
-
 // --- Small helpers ------------------------------------------------------------------
 
-/**
- * Retrieves the 'Properties70' map from an FBX node, where keys are property names and values are arrays of FbxProp.
- * @param node The FBX node to inspect.
- * @returns A Map where keys are property names and values are arrays of FbxProp.
- */
-function props70(node: FbxNode | undefined): Map<string, FbxProp[]> {
-  const map = new Map<string, FbxProp[]>();
-  for (const p of fbxChild(node, 'Properties70')?.children ?? []) {
-    map.set(String(p.props[0]), p.props.slice(4));
-  }
-  return map;
-}
-
-/**
- * Cleans up FBX names by removing null terminators or stripping namespace prefixes.
- * @param name The raw name string from the FBX file.
- * @returns The cleaned, usable name string.
- */
-function cleanName(name: string): string {
-  const n = name ?? '';
-  // Binary FBX writes "Name\u0000\u0001Class", ASCII writes "Class::Name".
-  if (n.includes('\u0000')) return n.split('\u0000')[0];
-  const sep = n.indexOf('::');
-  return sep >= 0 ? n.slice(sep + 2) : n;
-}
-
-/**
- * Determines the MIME type of an image based on its raw byte content or filename extension.
- * @param data The raw byte data of the image.
- * @param name The filename associated with the data.
- * @returns The determined MIME type string.
- */
-function mimeOf(data: Uint8Array, name: string): string {
-  if (data[0] === 0x89 && data[1] === 0x50) return 'image/png';
-  if (data[0] === 0xff && data[1] === 0xd8) return 'image/jpeg';
-  return /\.jpe?g$/i.test(name) ? 'image/jpeg' : 'image/png';
-}

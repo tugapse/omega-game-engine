@@ -2,20 +2,10 @@ import { quat } from 'gl-matrix';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { Resources } from '../core/resources/resources';
 import { Transform } from '../core/transform';
-import { parseModelPartUri } from '../core/model/model-data';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
-import { AnimationChannel, AnimationClip, sampleChannel } from './animation-clip';
-
-/** The first key's value of a translation channel (skipping a cubic in-tangent). */
-function firstKey(channel: AnimationChannel): Float32Array {
-  const o = channel.interpolation === 'CUBICSPLINE' ? 3 : 0;
-  return channel.values.subarray(o, o + 3);
-}
-
-/** A bone name with ':' written as '_', so FBX and COLLADA names match. */
-function boneAlias(name: string): string {
-  return name.replace(/:/g, '_');
-}
+import { AnimationChannel, AnimationClip } from './animation-clip';
+import { AnimationSampler } from './animation-sampler';
+import { ModelPartUri } from '../core/model/model-part-uri';
 
 /** A minimal typed event: `subscribe` returns a function that unsubscribes. */
 export class AnimationEvent<T> {
@@ -179,7 +169,7 @@ export class Animator extends EntityBehaviour {
   private async loadClips(): Promise<void> {
     const clips: AnimationClip[] = [];
     for (const uri of this.clipUris) {
-      const part = parseModelPartUri(uri);
+      const part = ModelPartUri.parse(uri);
       if (part?.kind !== 'anim') { console.warn(`Animator: "${uri}" is not <model>#anim/<n>`); continue; }
       const model = await Resources.for().getModel(part.modelUri);
       const clip = model.clips[part.index];
@@ -320,10 +310,10 @@ export class Animator extends EntityBehaviour {
    */
   private stateFor(clip: AnimationClip, loop: boolean): PlayState {
     if (!this.bonesByName.size) this.collectBones();
-    let targets = clip.channels.map((c) => this.bonesByName.get(c.target) ?? this.bonesByName.get(boneAlias(c.target)) ?? null);
+    let targets = clip.channels.map((c) => this.bonesByName.get(c.target) ?? this.bonesByName.get(Animator.boneAlias(c.target)) ?? null);
     if (targets.some((t) => !t)) {
       this.collectBones(); // bones added since (or renamed): look again
-      targets = clip.channels.map((c) => this.bonesByName.get(c.target) ?? this.bonesByName.get(boneAlias(c.target)) ?? null);
+      targets = clip.channels.map((c) => this.bonesByName.get(c.target) ?? this.bonesByName.get(Animator.boneAlias(c.target)) ?? null);
     }
     // The root bone: the translated bone closest to this entity.
     const depth = (t: Transform | null) => { let d = 0; for (let p = t; p && p !== this.parent?.transform; p = p.parent) d++; return t ? d : Infinity; };
@@ -343,7 +333,7 @@ export class Animator extends EntityBehaviour {
       const entity = t.parentEntity;
       if (entity && !this.bonesByName.has(entity.name)) this.bonesByName.set(entity.name, t);
       // FBX writes "mixamorig:Hips", COLLADA "mixamorig_Hips": accept either.
-      const alias = entity ? boneAlias(entity.name) : '';
+      const alias = entity ? Animator.boneAlias(entity.name) : '';
       if (entity && !this.bonesByName.has(alias)) this.bonesByName.set(alias, t);
       for (const child of t.children) visit(child);
     };
@@ -363,9 +353,9 @@ export class Animator extends EntityBehaviour {
       previous.clip.channels.forEach((channel, i) => {
         const bone = previous.targets[i];
         if (!bone) return;
-        previous.hints[i] = sampleChannel(channel, previous.time, this.blendA, previous.hints[i]);
+        previous.hints[i] = AnimationSampler.sample(channel, previous.time, this.blendA, previous.hints[i]);
         if (this.inPlace && i === previous.rootChannel) {
-          const first = firstKey(channel);
+          const first = Animator.firstKey(channel);
           this.blendA[0] = first[0];
           this.blendA[2] = first[2];
         }
@@ -377,9 +367,9 @@ export class Animator extends EntityBehaviour {
     current.clip.channels.forEach((channel, i) => {
       const bone = current.targets[i];
       if (!bone) return;
-      current.hints[i] = sampleChannel(channel, current.time, this.value, current.hints[i]);
+      current.hints[i] = AnimationSampler.sample(channel, current.time, this.value, current.hints[i]);
       if (this.inPlace && i === current.rootChannel) {
-        const first = firstKey(channel);
+        const first = Animator.firstKey(channel);
         this.value[0] = first[0];
         this.value[2] = first[2];
       }
@@ -449,5 +439,16 @@ export class Animator extends EntityBehaviour {
     this.loop = jsonObject['loop'] ?? true;
     this.playInEditor = jsonObject['playInEditor'] ?? false;
     this.inPlace = jsonObject['inPlace'] ?? false;
+  }
+
+  /** The first key's value of a translation channel (skipping a cubic in-tangent). */
+  private static firstKey(channel: AnimationChannel): Float32Array {
+    const o = channel.interpolation === 'CUBICSPLINE' ? 3 : 0;
+    return channel.values.subarray(o, o + 3);
+  }
+
+  /** A bone name with ':' written as '_', so FBX and COLLADA names match. */
+  private static boneAlias(name: string): string {
+    return name.replace(/:/g, '_');
   }
 }
