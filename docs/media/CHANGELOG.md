@@ -1,5 +1,240 @@
 # Changelog
 
+## 7.0.0 (2026-12-17)
+
+### Changed
+
+- **Breaking: the loose functions are static methods of classes.** The engine exported some 200 functions; they now live in classes by subject (`Heightmaps`, `TerrainBrush`, `Prefabs`, `Biomes`…), and the old names are gone. What they do, their parameters and their results are the same, and files saved by older versions load as before. The exported constants, types and existing classes keep their names.
+
+| Before | Now |
+|---|---|
+| `componentCount` | `AnimationSampler.componentCount` |
+| `findKey` | `AnimationSampler.findKey` |
+| `sampleChannel` | `AnimationSampler.sample` |
+| `audioFilterPreset` | `AudioFilterPresets.create` |
+| `applyFilter` | `AudioFilters.apply` |
+| `filterFromJson` | `AudioFilters.fromJson` |
+| `filtersFromJson` | `AudioFilters.listFromJson` |
+| `makeBiome` | `Biomes.make` |
+| `defaultBiomes` | `Biomes.defaults` |
+| `softNoise` | `Biomes.softNoise` |
+| `baseValue` | `Biomes.baseValue` |
+| `biomeWeightsFromBase` | `Biomes.weightsFromBase` |
+| `applyBiomeOverrides` | `Biomes.applyOverrides` |
+| `biomeField` | `Biomes.field` |
+| `readBiomeOptions` | `Biomes.read` |
+| `cloneBiomeOptions` | `Biomes.clone` |
+| `packBiomeLayers` | `Biomes.packLayers` |
+| `biomeCover` | `Biomes.cover` |
+| `builtinTextureUrl` | `BuiltinTextureUrls.of` |
+| `mergePlaced` | `BuiltinTrees.merge` |
+| `treeParts` | `BuiltinTrees.parts` |
+| `defaultTrees` | `BuiltinTrees.species` |
+| `caveRoofOpens` | `CaveDrafts.roofOpens` |
+| `emptyCaveDraft` | `CaveDrafts.empty` |
+| `addCaveNode` | `CaveDrafts.addNode` |
+| `removeCaveNode` | `CaveDrafts.removeNode` |
+| `setCaveNodeKind` | `CaveDrafts.setNodeKind` |
+| `linkCaveDraft` | `CaveDrafts.link` |
+| `caveNodeWorld` | `CaveDrafts.nodeWorld` |
+| `cavePathBetween` | `CaveDrafts.pathBetween` |
+| `draftToCave` | `CaveDrafts.toCave` |
+| `caveToDraft` | `CaveDrafts.fromCave` |
+| `caveMesh` | `CaveMesher.create` |
+| `caveHoles` | `CaveMesher.holes` |
+| `groundChecksum` | `CaveMesher.groundChecksum` |
+| `pitCave` | `CaveShape.pit` |
+| `caveBounds` | `CaveShape.bounds` |
+| `boxesMeetXZ` | `CaveShape.boxesMeet` |
+| `caveDistance` | `CaveShape.distance` |
+| `mouthRoughness` | `CaveShape.mouthRoughness` |
+| `caveShapes` | `CaveShape.pack` |
+| `chunkVertexCount` | `ChunkMesh.vertexCount` |
+| `skirtSource` | `ChunkMesh.skirtSource` |
+| `chunkIndices` | `ChunkMesh.indices` |
+| `chunkCollisionMesh` | `ChunkMesh.collision` |
+| `fillChunkVertices` | `ChunkMesh.fillVertices` |
+| `chooseLod` | `ChunkMesh.chooseLod` |
+| `decodeAudio` | `ClipLibrary.decode` |
+| `isCollada` | `ColladaParser.isCollada` |
+| `parseCollada` | `ColladaParser.parse` |
+| `distortionCurve` | `DistortionFilter.curveFor` |
+| `defaultEmission` | `Emission.defaults` |
+| `qualityPreset` | `EngineQuality.preset` |
+| `parseFbx` | `FbxParser.parse` |
+| `eulerToQuat` | `FbxParser.eulerToQuat` |
+| `fbxVersion` | `FbxReader.version` |
+| `isFbx` | `FbxReader.isFbx` |
+| `readFbx` | `FbxReader.read` |
+| `readAsciiFbx` | `FbxReader.readAscii` |
+| `fbxChild` | `FbxReader.child` |
+| `fbxValue` | `FbxReader.value` |
+| `buildFrameData` | `FrameDataBuilder.build` |
+| `grassTuft` | `GrassTiles.tuft` |
+| `grassTile` | `GrassTiles.create` |
+| `grassFalloff` | `GrassTiles.falloff` |
+| `splitGrass` | `GrassTiles.split` |
+| `groundTexture` | `GroundTextures.create` |
+| `gridBounds` | `Heightmaps.boundsOf` |
+| `gridArea` | `Heightmaps.areaOf` |
+| `sampleField` | `Heightmaps.sample` |
+| `smoothHeightmap` | `Heightmaps.smooth` |
+| `exportHeightmap` | `Heightmaps.fromTerrain` |
+| `importHeightmap` | `Heightmaps.toTerrain` |
+| `heightmapToRaw` | `Heightmaps.toRaw` |
+| `rawToHeightmap` | `Heightmaps.fromRaw` |
+| `rgbaToHeightmap` | `Heightmaps.fromRgba` |
+| `heightmapToRgba` | `Heightmaps.toRgba` |
+| `erode` | `HydraulicErosion.erode` |
+| `cleanLastFrame` | `InputFrame.clear` |
+| `packInstance` | `Instancing.pack` |
+| `instanceBounds` | `Instancing.bounds` |
+| `bindInstances` | `Instancing.bind` |
+| `unbindInstances` | `Instancing.unbind` |
+| `packLights` | `LightsUBO.pack` |
+| `instantiateModel` | `ModelInstantiator.instantiate` |
+| `fitCollider` | `ModelInstantiator.fitCollider` |
+| `parseModelPartUri` | `ModelPartUri.parse` |
+| `modelPartUri` | `ModelPartUri.of` |
+| `outcropRocks` | `OutcropRocks.place` |
+| `outcropMeshes` | `OutcropRocks.meshes` |
+| `outcropInstances` | `OutcropRocks.instances` |
+| `outcropEntryInstances` | `OutcropRocks.entryInstances` |
+| `packedSphere` | `PackedMeshData.sphereOf` |
+| `pebbleTile` | `PebbleTiles.create` |
+| `stoneSpheres` | `PebbleTiles.spheres` |
+| `stonyLayers` | `PebbleTiles.stonyLayers` |
+| `plantChannelIndex` | `PlantChannels.index` |
+| `paintedFit` | `PlantChannels.fit` |
+| `isPrefabInstance` | `PrefabInstances.is` |
+| `prefabInstanceRoot` | `PrefabInstances.rootOf` |
+| `instanceOverrides` | `PrefabInstances.overrides` |
+| `updateInstanceOverrides` | `PrefabInstances.updateOverrides` |
+| `refreshPrefabInstance` | `PrefabInstances.refresh` |
+| `refreshPrefabInstances` | `PrefabInstances.refreshAll` |
+| `emptyOverrides` | `PrefabOverrides.empty` |
+| `overrideCount` | `PrefabOverrides.count` |
+| `idOf` | `PrefabOverrides.idOf` |
+| `computeOverrides` | `PrefabOverrides.compute` |
+| `applyOverrides` | `PrefabOverrides.apply` |
+| `prefabContentHash` | `PrefabOverrides.contentHash` |
+| `isPrefabData` | `Prefabs.isData` |
+| `entitySubtree` | `Prefabs.subtree` |
+| `prefabFromEntity` | `Prefabs.fromEntity` |
+| `prefabFromInstance` | `Prefabs.fromInstance` |
+| `modelToPrefab` | `Prefabs.fromModel` |
+| `instantiatePrefab` | `Prefabs.instantiate` |
+| `remapPrefabIds` | `Prefabs.remapIds` |
+| `readPropBin` | `PropBinFile.read` |
+| `makePropDraw` | `PropDraws.create` |
+| `setPropLod` | `PropDraws.setLod` |
+| `propUnit` | `PropEntries.unit` |
+| `scaledEntry` | `PropEntries.scaled` |
+| `propEntry` | `PropEntries.create` |
+| `readPropEntries` | `PropEntries.read` |
+| `writePropEntries` | `PropEntries.write` |
+| `entryFit` | `PropEntries.fit` |
+| `pickEntry` | `PropEntries.pick` |
+| `propMesh` | `PropSets.mesh` |
+| `propLodAt` | `PropSets.lodAt` |
+| `propSetFromBin` | `PropSets.fromBin` |
+| `loadPropTexture` | `PropSets.loadTexture` |
+| `loadPropSet` | `PropSets.load` |
+| `disposePropSet` | `PropSets.dispose` |
+| `entryTile` | `PropTiles.create` |
+| `splitVariants` | `PropTiles.splitVariants` |
+| `isRenderTextureUri` | `RenderTexture.isUri` |
+| `renderTextureUri` | `RenderTexture.uriOf` |
+| `icosphere` | `RockMesh.icosphere` |
+| `rockMesh` | `RockMesh.create` |
+| `rockVariants` | `RockMesh.variants` |
+| `noise3D` | `RuleNoise.value` |
+| `ruleNoise` | `RuleNoise.at` |
+| `ruleWeight` | `RuledErosion.weight` |
+| `thermalErosion` | `RuledErosion.thermal` |
+| `erodeByRules` | `RuledErosion.erode` |
+| `textureMapsOf` | `Scene.textureMapsOf` |
+| `seededRandom` | `SeededRandom.create` |
+| `directionalMatrix` | `ShadowMatrices.directional` |
+| `directionalDepthRange` | `ShadowMatrices.directionalDepthRange` |
+| `spotFov` | `ShadowMatrices.spotFov` |
+| `spotMatrix` | `ShadowMatrices.spot` |
+| `cubeFaceFor` | `ShadowMatrices.cubeFaceFor` |
+| `pointMatrices` | `ShadowMatrices.point` |
+| `planShadows` | `ShadowPlanner.plan` |
+| `packShadows` | `ShadowPlanner.pack` |
+| `sharedMeshBuffers` | `SharedMeshes.buffers` |
+| `hasSharedBuffers` | `SharedMeshes.has` |
+| `releaseSharedBuffers` | `SharedMeshes.release` |
+| `uploadPacked` | `SharedMeshes.uploadPacked` |
+| `distanceGain` | `SpatialAudio.distanceGain` |
+| `coneGain` | `SpatialAudio.coneGain` |
+| `toListenerSpace` | `SpatialAudio.toListenerSpace` |
+| `spatialMix` | `SpatialAudio.mix` |
+| `brushFalloff` | `TerrainBrush.falloff` |
+| `sculpt` | `TerrainBrush.sculpt` |
+| `touchAround` | `TerrainBrush.touchAround` |
+| `paint` | `TerrainBrush.paint` |
+| `fillSplat` | `TerrainBrush.fillSplat` |
+| `paintPlants` | `TerrainBrush.paintPlants` |
+| `clearSplat` | `TerrainBrush.clearSplat` |
+| `cutHoles` | `TerrainBrush.cutHoles` |
+| `packHoleBits` | `TerrainBytes.packHoles` |
+| `unpackHoleBits` | `TerrainBytes.unpackHoles` |
+| `fillChunk` | `TerrainGrowth.fillChunk` |
+| `cellHeight` | `TerrainHeights.inCell` |
+| `encodeHeights` | `TerrainHeights.encode` |
+| `decodeHeights` | `TerrainHeights.decode` |
+| `makeLayer` | `TerrainLayers.make` |
+| `defaultLayers` | `TerrainLayers.defaults` |
+| `terrainAutoWeights` | `TerrainLayers.autoWeights` |
+| `packLayerUniforms` | `TerrainLayers.packUniforms` |
+| `cachedGroundTexture` | `TerrainMaterial.groundTexture` |
+| `relief` | `TerrainRelief.at` |
+| `heightField` | `TerrainRelief.heightField` |
+| `reliefField` | `TerrainRelief.field` |
+| `generateFrom` | `TerrainRelief.generateFrom` |
+| `generateRelief` | `TerrainRelief.generate` |
+| `speciesFit` | `TerrainScatter.fit` |
+| `scatter` | `TerrainScatter.place` |
+| `caveLayers` | `TerrainShader.caveLayers` |
+| `terraceHeight` | `TerrainShaping.terraceHeight` |
+| `terrace` | `TerrainShaping.terrace` |
+| `stampProfile` | `TerrainShaping.stampProfile` |
+| `stamp` | `TerrainShaping.stamp` |
+| `ramp` | `TerrainShaping.ramp` |
+| `matrixRotation` | `Transform.rotationOf` |
+| `computeEnvelopeTiming` | `VoiceFactory.envelopeTiming` |
+| `parseXml` | `Xml.parse` |
+| `xmlChild` | `Xml.child` |
+| `xmlChildren` | `Xml.children` |
+| `xmlDescendants` | `Xml.descendants` |
+
+### Added
+
+- `RigidBodyBehaviour.freezePosition` and `freezeRotation`: the axes of the world a body does not move along or turn around. `freeze()` changes them while the game runs. Other physics backends need the new `setFrozenAxes`.
+
+### Fixed
+
+- Heights outside the terrain's `heightRange` (-64 to 192 m by default) are no longer cut when the scene is saved or the heightmap exported: the range widens to hold them (`TerrainGrid.fitHeightRange`).
+
+## 6.12.0 (2026-12-15)
+
+### Added
+
+- **Changing scenes by name**: `Scenes.load('Level 2')` from a script loads a scene and changes to it between two frames; `Scenes.names` and `Scenes.current` list them. What runs the game says where the scenes are with `Scenes.setHost` (`SceneHost`: `names`, `prepare`, `activate`, `failed`). A later request replaces one still loading.
+- **3D sound**. `AudioEmitterBehaviour` plays audio files where its entity is (clips by name or by chance, volume, pitch and its variation, loop, categories, distances, rolloff, cone, filters, a send to the shared reverb) and `AudioListenerBehaviour` says where the game is heard from, with a volume and filters over everything; without one the main camera listens. Add a `SceneAudio` to the scene to hear it.
+  - `emitter.play('explosion')`, `stop(fade)`, `isPlaying`, `onEnded`, `playBuffer`, `connectSource`, `getFilter`; each `play` returns an `AudioVoice` to change or stop only that one.
+  - `Sound`: `playAt`, `play`, `preload`, `setVolume('music', 0.4)`, `muted`, `unlocked` / `onUnlocked` (browsers allow sound after a click or key), and for hosts `hold` / `release` and `setScene`.
+  - Filters are an ordered list: `LowPassFilter`, `HighPassFilter`, `BandPassFilter`, `EchoFilter`, `ReverbFilter`, `DistortionFilter`, and `audioFilterPreset('telephone' | 'radio' | 'underwater' | 'behindWall' | 'cave')`. Projects make their own by extending `AudioFilter` (registered with the new `ClassType.AudioFilter`); a saved filter whose class is missing keeps its data. `FilterChain` runs a list in any Web Audio graph.
+  - 32 sounds are heard at once (`SceneAudio.maxVoices`); the quietest and the ones out of reach go on silently and come back at the right point. Files load through the resource loader, once each (`ClipLibrary`).
+- `AudioEngine`: `context`, `masterVolume` and `compressor` options, `getBus`, and `setMixInsert` for an effect over the whole mix. Volume changes no longer click.
+- `ResourceManager.loadImage(uri)`: an image through the same loaders as textures (built-in, inside a model, or the host's).
+
+### Fixed
+
+- Terrain layers with their own images load them through the resource loader, so `asset://` URIs work there as on any material. An image that arrives after the layers changed is dropped.
+
 ## 6.11.0 (2026-12-15)
 
 ### Added
