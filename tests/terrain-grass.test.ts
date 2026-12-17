@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { GRASS_PRESETS, grassFalloff, grassTile, grassTuft, INSTANCE_FLOATS, packInstance, splitGrass, TerrainGrid } from '../src';
+import { INSTANCE_FLOATS, TerrainGrid, GRASS_PRESETS, GrassTiles, Instancing } from '../src';
 
 const grass = (_x: number, _z: number, out: Float32Array) => { out.fill(0); out[0] = 1; return out; };
 
@@ -18,7 +18,7 @@ function flat(height = 2): TerrainGrid {
 
 describe('the tuft', () => {
   it('is blades from the ground to about 1 high, uv v from foot to tip', () => {
-    const m = grassTuft(5, 3);
+    const m = GrassTiles.tuft(5, 3);
     expect(m.vertices.length).toBe(5 * 7);
     expect(m.indices.length).toBe(5 * (2 * 6 + 3));
     const ys = m.vertices.map((v) => v[1]);
@@ -32,7 +32,7 @@ describe('the tuft', () => {
 describe('a tile of grass', () => {
   it('has about density tufts a square metre, on the ground, the same each time', () => {
     const g = flat();
-    const a = grassTile(g, 1, 1, 16, grass, { density: 2 }), b = grassTile(g, 1, 1, 16, grass, { density: 2 });
+    const a = GrassTiles.create(g, 1, 1, 16, grass, { density: 2 }), b = GrassTiles.create(g, 1, 1, 16, grass, { density: 2 });
     expect(a.count).toBeGreaterThan(16 * 16 * 2 * 0.85);
     expect(a.count).toBeLessThanOrEqual(16 * 16 * 2 * 1.1);
     expect(Array.from(a.data.subarray(0, a.count * INSTANCE_FLOATS))).toEqual(Array.from(b.data.subarray(0, b.count * INSTANCE_FLOATS)));
@@ -47,14 +47,14 @@ describe('a tile of grass', () => {
   it('none where its layers are not, off the terrain, or under the water', () => {
     const g = flat();
     const rock = (_x: number, _z: number, out: Float32Array) => { out.fill(0); out[2] = 1; return out; };
-    expect(grassTile(g, 0, 0, 16, rock).count).toBe(0);
-    expect(grassTile(g, -1, 0, 16, grass).count).toBe(0);
-    expect(grassTile(g, 0, 0, 16, grass, { water: 5 }).count).toBe(0);
+    expect(GrassTiles.create(g, 0, 0, 16, rock).count).toBe(0);
+    expect(GrassTiles.create(g, -1, 0, 16, grass).count).toBe(0);
+    expect(GrassTiles.create(g, 0, 0, 16, grass, { water: 5 }).count).toBe(0);
   });
 
   it('is in a random order, so its first tufts cover the whole tile', () => {
     const g = flat();
-    const { data, count } = grassTile(g, 0, 0, 16, grass, { density: 3 });
+    const { data, count } = GrassTiles.create(g, 0, 0, 16, grass, { density: 3 });
     const first = Math.floor(count / 8);
     let left = 0;
     for (let i = 0; i < first; i++) if (data[i * INSTANCE_FLOATS] < 8) left++;
@@ -65,43 +65,43 @@ describe('a tile of grass', () => {
 
 describe('falloff', () => {
   it('draws all near, thins towards the edge, none beyond', () => {
-    expect(grassFalloff(0, 60)).toBe(1);
-    expect(grassFalloff(20, 60)).toBe(1);
-    expect(grassFalloff(45, 60)).toBeLessThan(1);
-    expect(grassFalloff(59.9, 60)).toBeCloseTo(0.15, 2);
-    expect(grassFalloff(60, 60)).toBe(0);
+    expect(GrassTiles.falloff(0, 60)).toBe(1);
+    expect(GrassTiles.falloff(20, 60)).toBe(1);
+    expect(GrassTiles.falloff(45, 60)).toBeLessThan(1);
+    expect(GrassTiles.falloff(59.9, 60)).toBeCloseTo(0.15, 2);
+    expect(GrassTiles.falloff(60, 60)).toBe(0);
   });
 });
 
 describe('kinds of grass', () => {
   it('a tuft takes its shape from the options, and the old arguments still work', () => {
-    expect(grassTuft(5, 3, 3).vertices).toEqual(grassTuft().vertices);
-    expect(grassTuft({ blades: 9 }).vertices.length).toBe(9 * 7);
-    expect(grassTuft({ segments: 5 }).vertices.length).toBe(5 * 11);
-    const reach = (o: object) => Math.max(...grassTuft(o).vertices.map((v) => Math.hypot(v[0], v[2])));
+    expect(GrassTiles.tuft(5, 3, 3).vertices).toEqual(GrassTiles.tuft().vertices);
+    expect(GrassTiles.tuft({ blades: 9 }).vertices.length).toBe(9 * 7);
+    expect(GrassTiles.tuft({ segments: 5 }).vertices.length).toBe(5 * 11);
+    const reach = (o: object) => Math.max(...GrassTiles.tuft(o).vertices.map((v) => Math.hypot(v[0], v[2])));
     expect(reach({ spread: 0.1, lean: 0 })).toBeLessThan(reach({ spread: 1, lean: 0 }));
     expect(reach({ lean: 1 })).toBeGreaterThan(reach({ lean: 0 }));
-    const top = (o: object) => Math.max(...grassTuft(o).vertices.map((v) => v[1]));
+    const top = (o: object) => Math.max(...GrassTiles.tuft(o).vertices.map((v) => v[1]));
     expect(top({ droop: 1 })).toBeLessThan(top({ droop: 0 }));
   });
 
   it('splits tufts among kinds by weight, scaled to each, keeping every tuft', () => {
     const n = 2000, data = new Float32Array(n * INSTANCE_FLOATS);
-    for (let i = 0; i < n; i++) packInstance(data, i, (i % 50) * 0.7, 0, Math.floor(i / 50) * 0.7, 0, 1, 1);
-    const parts = splitGrass(data, n, [{ weight: 3, height: 0.5, width: 0.3 }, { weight: 1, height: 1.2, width: 0.2 }], 1, 0);
+    for (let i = 0; i < n; i++) Instancing.pack(data, i, (i % 50) * 0.7, 0, Math.floor(i / 50) * 0.7, 0, 1, 1);
+    const parts = GrassTiles.split(data, n, [{ weight: 3, height: 0.5, width: 0.3 }, { weight: 1, height: 1.2, width: 0.2 }], 1, 0);
     expect(parts[0].count + parts[1].count).toBe(n);
     expect(parts[0].count / n).toBeGreaterThan(0.65);
     expect(parts[0].count / n).toBeLessThan(0.85);
     expect(parts[1].data[5]).toBeCloseTo(1.2, 5);
     expect(parts[0].data[4]).toBeCloseTo(0.3, 5);
-    expect(splitGrass(data, n, [{ weight: 0, height: 1, width: 1 }, { weight: 1, height: 1, width: 1 }], 1, 0.7)[1].count).toBe(n);
+    expect(GrassTiles.split(data, n, [{ weight: 0, height: 1, width: 1 }, { weight: 1, height: 1, width: 1 }], 1, 0.7)[1].count).toBe(n);
   });
 
   it('in patches, neighbours mostly share a kind', () => {
     const n = 2500, data = new Float32Array(n * INSTANCE_FLOATS);
-    for (let i = 0; i < n; i++) packInstance(data, i, (i % 50) * 2, 0, Math.floor(i / 50) * 2, 0, 1, 1);
+    for (let i = 0; i < n; i++) Instancing.pack(data, i, (i % 50) * 2, 0, Math.floor(i / 50) * 2, 0, 1, 1);
     const kindAt = (patches: number) => {
-      const parts = splitGrass(data, n, [{ weight: 1, height: 1, width: 1 }, { weight: 1, height: 2, width: 1 }], 4, patches);
+      const parts = GrassTiles.split(data, n, [{ weight: 1, height: 1, width: 1 }, { weight: 1, height: 2, width: 1 }], 4, patches);
       const map = new Map<string, number>();
       parts.forEach((p, k) => { for (let i = 0; i < p.count; i++) map.set(`${p.data[i * 8]},${p.data[i * 8 + 2]}`, k); });
       let same = 0;
@@ -112,7 +112,7 @@ describe('kinds of grass', () => {
   });
 
   it('every preset makes a tuft', () => {
-    for (const k of GRASS_PRESETS) expect(grassTuft(k.tuft).indices.length, k.name).toBeGreaterThan(0);
+    for (const k of GRASS_PRESETS) expect(GrassTiles.tuft(k.tuft).indices.length, k.name).toBeGreaterThan(0);
   });
 });
 

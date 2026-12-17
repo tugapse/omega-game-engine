@@ -21,21 +21,17 @@ vi.mock('../src/textures/texture', async (importOriginal) => {
 import {
   Animator,
   DependencyManager,
-  instantiatePrefab,
-  isPrefabData,
   MeshData,
   MeshRendererBehaviour,
-  modelToPrefab,
-  prefabFromEntity,
-  remapPrefabIds,
   Scene,
   SceneEntity,
   SkinnedMeshRendererBehaviour,
+  Prefabs,
 } from '../src';
 import { ColliderBehaviour } from '../src/physics/collider-behaviour';
-import { fitCollider } from '../src/model/model-instantiator';
 import { Resources } from '../src/core/resources/resources';
 import type { ModelData } from '../src/core/model/model-data';
+import { ModelInstantiator } from '../src/model/model-instantiator';
 
 const gl = new Proxy({}, { get: () => () => null }) as unknown as WebGL2RenderingContext;
 // Loading entities by class name, as the engine does at start.
@@ -57,7 +53,7 @@ function tree() {
   return { root, body, arm, skin };
 }
 
-describe('prefabFromEntity', () => {
+describe('Prefabs.fromEntity', () => {
   it('saves the subtree, root first, without the root parent or transient children', () => {
     const { root, body } = tree();
     const outside = new SceneEntity('World');
@@ -66,8 +62,8 @@ describe('prefabFromEntity', () => {
     temp.transient = true;
     temp.transform.setParent(body.transform);
 
-    const prefab = prefabFromEntity(root);
-    expect(isPrefabData(prefab)).toBe(true);
+    const prefab = Prefabs.fromEntity(root);
+    expect(Prefabs.isData(prefab)).toBe(true);
     expect(prefab.name).toBe('Robot');
     expect(prefab.root).toBe(root.uuid);
     expect(prefab.objects.map((o) => o['name'])).toEqual(['Robot', 'Body', 'Arm']);
@@ -79,18 +75,18 @@ describe('prefabFromEntity', () => {
 
   it('keeps model meshes as references, never vertices', () => {
     const { root, skin } = tree();
-    const json = prefabFromEntity(root).objects[1]['behaviours'].find((b: any) => b.meshUri);
+    const json = Prefabs.fromEntity(root).objects[1]['behaviours'].find((b: any) => b.meshUri);
     expect(json.meshUri).toBe(skin.meshUri);
     expect(json.mesh).toBeUndefined();
   });
 });
 
-describe('remapPrefabIds', () => {
+describe('Prefabs.remapIds', () => {
   it('gives every entity, transform and behaviour a new id and follows the references', () => {
     const { root, body, arm } = tree();
-    const prefab = prefabFromEntity(root);
+    const prefab = Prefabs.fromEntity(root);
     let n = 0;
-    const { objects, ids } = remapPrefabIds(prefab.objects, () => `new-${n++}`);
+    const { objects, ids } = Prefabs.remapIds(prefab.objects, () => `new-${n++}`);
     const oldIds = [root.uuid, body.uuid, arm.uuid, root.transform.uuid, body.transform.uuid];
     const text = JSON.stringify(objects);
     for (const id of oldIds) {
@@ -106,20 +102,20 @@ describe('remapPrefabIds', () => {
   });
 });
 
-describe('instantiatePrefab', () => {
+describe('Prefabs.instantiate', () => {
   it('places independent copies with fresh ids, linked to the prefab', async () => {
     const root = new SceneEntity('Crate');
     const lid = new SceneEntity('Lid');
     lid.transform.setParent(root.transform);
     lid.transform.setLocalPosition(0, 1, 0);
     root.addBehaviour(new ColliderBehaviour({ type: 'box', halfExtents: [1, 2, 3] }));
-    const prefab = prefabFromEntity(root);
+    const prefab = Prefabs.fromEntity(root);
 
     const scene = new Scene();
     const parent = new SceneEntity('Shelf');
     scene.addEntity(parent);
-    const a = await instantiatePrefab(gl, scene, prefab, { prefabUri: 'asset://crate', parent: parent.transform });
-    const b = await instantiatePrefab(gl, scene, prefab, { name: 'Crate 2' });
+    const a = await Prefabs.instantiate(gl, scene, prefab, { prefabUri: 'asset://crate', parent: parent.transform });
+    const b = await Prefabs.instantiate(gl, scene, prefab, { name: 'Crate 2' });
 
     expect(a.entities.map((e) => e.name)).toEqual(['Crate', 'Lid']);
     expect(a.root.prefabUri).toBe('asset://crate');
@@ -140,7 +136,7 @@ describe('instantiatePrefab', () => {
   });
 
   it('refuses data that is not a prefab', async () => {
-    await expect(instantiatePrefab(gl, new Scene(), { type: 'Scene' } as any)).rejects.toThrow('Not a prefab');
+    await expect(Prefabs.instantiate(gl, new Scene(), { type: 'Scene' } as any)).rejects.toThrow('Not a prefab');
   });
 });
 
@@ -191,26 +187,26 @@ function fakeModel(): ModelData {
   } as unknown as ModelData;
 }
 
-describe('fitCollider', () => {
+describe('ModelInstantiator.fitCollider', () => {
   it('boxes the model in its node hierarchy', () => {
-    const box = fitCollider(fakeModel(), 'box')!;
+    const box = ModelInstantiator.fitCollider(fakeModel(), 'box')!;
     expect(box.shape).toEqual({ type: 'box', halfExtents: [1, 2, 1] });
     expect(box.offset).toEqual([2, 11, 0]);
   });
 
   it('makes a convex hull from the vertices', () => {
-    const hull = fitCollider(fakeModel(), 'convexHull')!;
+    const hull = ModelInstantiator.fitCollider(fakeModel(), 'convexHull')!;
     expect(hull.shape.type).toBe('convexHull');
     expect((hull.shape as any).points.length).toBe(9);
   });
 });
 
-describe('modelToPrefab', () => {
+describe('Prefabs.fromModel', () => {
   it('imports a model as a prefab with a report', async () => {
     const model = fakeModel();
     vi.spyOn(Object.getPrototypeOf(Resources.for(gl)), 'getModel').mockResolvedValue(model);
 
-    const result = await modelToPrefab(gl, 'asset://ship', { name: 'Ship', scale: 2, collider: 'box', sha256: 'abc' });
+    const result = await Prefabs.fromModel(gl, 'asset://ship', { name: 'Ship', scale: 2, collider: 'box', sha256: 'abc' });
     expect(result.meshCount).toBe(1);
     expect(result.materialCount).toBe(1);
     expect(result.clipCount).toBe(1);
@@ -231,7 +227,7 @@ describe('modelToPrefab', () => {
     expect(JSON.stringify(prefab).length).toBeLessThan(20000);
 
     // A texture pointed at by hand is used and remembered.
-    const fixed = await modelToPrefab(gl, 'asset://ship', { textureMap: { 'textures/paint_n.png': 'asset://img' } });
+    const fixed = await Prefabs.fromModel(gl, 'asset://ship', { textureMap: { 'textures/paint_n.png': 'asset://img' } });
     expect(fixed.missingTextures).toEqual([]);
     expect(fixed.prefab.source?.settings).toEqual({ textureMap: { 'textures/paint_n.png': 'asset://img' } });
   });

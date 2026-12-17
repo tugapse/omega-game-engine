@@ -2,7 +2,7 @@ import type { AudioBus } from './audio-engine';
 import { SmoothParam } from './audio-param';
 import type { EmissionSettings } from './emission';
 import { FilterChain } from './filters';
-import { ListenerPose, spatialMix, SpatialMix } from './spatial';
+import { ListenerPose, SpatialMix, SpatialAudio } from './spatial';
 import type { AudioVoice } from './voice';
 
 /** Where a channel's sound goes. */
@@ -49,7 +49,7 @@ export class AudioChannel {
 
   /** Works out how the listener hears this place. */
   locate(listener: ListenerPose): void {
-    this.mix = spatialMix(this.settings, this.position, this.direction, listener);
+    this.mix = SpatialAudio.mix(this.settings, this.position, this.direction, listener);
   }
 
   /** How loud this place is for the listener, before the voices' own volumes. */
@@ -83,7 +83,7 @@ export class AudioChannel {
     nodes.params.direct.set(this.mix.direct);
     nodes.params.send.set(this.mix.send * this.reverb);
     const [x, y, z] = this.mix.position;
-    place(nodes.panner, x, y, z);
+    AudioChannel.place(nodes.panner, x, y, z);
   }
 
   /** Nothing is heard from here any more, not even an echo. */
@@ -153,16 +153,17 @@ export class AudioChannel {
     nodes.panner.connect(bus);
     nodes.direct.connect(bus);
   }
+
+  /**
+   * Puts a panner around the listener, who stays at the origin. Set straight:
+   * browsers smooth the direction themselves, and automation costs more.
+   */
+  private static place(panner: PannerNode, x: number, y: number, z: number): void {
+    if (panner.positionX) {
+      if (panner.positionX.value !== Math.fround(x)) panner.positionX.value = x;
+      if (panner.positionY.value !== Math.fround(y)) panner.positionY.value = y;
+      if (panner.positionZ.value !== Math.fround(z)) panner.positionZ.value = z;
+    } else (panner as unknown as { setPosition(x: number, y: number, z: number): void }).setPosition(x, y, z);
+  }
 }
 
-/**
- * Puts a panner around the listener, who stays at the origin. Set straight:
- * browsers smooth the direction themselves, and automation costs more.
- */
-function place(panner: PannerNode, x: number, y: number, z: number): void {
-  if (panner.positionX) {
-    if (panner.positionX.value !== Math.fround(x)) panner.positionX.value = x;
-    if (panner.positionY.value !== Math.fround(y)) panner.positionY.value = y;
-    if (panner.positionZ.value !== Math.fround(z)) panner.positionZ.value = z;
-  } else (panner as unknown as { setPosition(x: number, y: number, z: number): void }).setPosition(x, y, z);
-}

@@ -1,10 +1,10 @@
-import { bindInstances, INSTANCE_FLOATS, instanceBounds, unbindInstances } from '../../core/render/instancing';
-import { localBoundingSphere, Sphere, transformSphere, createSphere } from '../../core/render/culling';
+import { INSTANCE_FLOATS, Instancing } from '../../core/render/instancing';
+import { Sphere, Culling } from '../../core/render/culling';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
 
 /**
  * A mesh drawn many times in one call: each instance has a place, a turn
- * about y, width and height scales, a tint and a phase (`packInstance`).
+ * about y, width and height scales, a tint and a phase (`Instancing.pack`).
  * Set them with `setInstances`; `drawCount` draws only the first ones (put
  * the instances in a random order and fewer of them thin out evenly).
  * `wind` sways the mesh by the square of its uv's v (0 at the foot, 1 at the
@@ -38,7 +38,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   private buffer: WebGLBuffer | null = null;
   private uploaded = -1;
   private version = 0;
-  private readonly localBounds = createSphere();
+  private readonly localBounds = Culling.sphere();
   private hasBounds = false;
 
   /**
@@ -59,8 +59,8 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     this.data = data;
     this.total = Math.min(count, Math.floor(data.length / INSTANCE_FLOATS));
     this.version++;
-    const mesh = localBoundingSphere(this.mesh?.meshData);
-    this.hasBounds = !!mesh && instanceBounds(this.localBounds, data, this.total, mesh);
+    const mesh = Culling.localSphere(this.mesh?.meshData);
+    this.hasBounds = !!mesh && Instancing.bounds(this.localBounds, data, this.total, mesh);
   }
 
   /**
@@ -107,7 +107,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    */
   override worldBounds(out: Sphere): boolean {
     if (!this.hasBounds || !this.parent) return false;
-    transformSphere(out, this.localBounds, this.parent.transform.modelMatrix);
+    Culling.transformSphere(out, this.localBounds, this.parent.transform.modelMatrix);
     return true;
   }
 
@@ -139,9 +139,9 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
       shader.setFloat('u_tipShade', this.tipShade);
       shader.setVec4('u_tipColor', this.tipColor ?? [0, 0, 0, 0]);
     }
-    const locations = bindInstances(this._gl, program, buffer);
+    const locations = Instancing.bind(this._gl, program, buffer);
     this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, shader.indexType, 0, count);
-    unbindInstances(this._gl, locations);
+    Instancing.unbind(this._gl, locations);
   }
 
   /**

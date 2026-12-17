@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { computeEnvelopeTiming, VoiceFactory } from '../src/audio/voice-factory';
+import { VoiceFactory } from '../src/audio/voice-factory';
 import { SequencerClock } from '../src/audio/sequencer-clock';
 
 function createMockParam() {
@@ -67,7 +67,7 @@ function createMockAudioContext() {
 
 describe('VoiceFactory', () => {
   it('computes non-inverting click-free envelope timings for short notes', () => {
-    const env = computeEnvelopeTiming(1.0, 0.02, false);
+    const env = VoiceFactory.envelopeTiming(1.0, 0.02, false);
     expect(env.attackEnd).toBeGreaterThan(1.0);
     expect(env.sustainEnd).toBeGreaterThanOrEqual(env.attackEnd);
     expect(env.noteEnd).toBeGreaterThan(env.sustainEnd);

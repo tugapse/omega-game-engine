@@ -5,11 +5,11 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import { AudioEmitterBehaviour, AudioListenerBehaviour, ClipLibrary, LowPassFilter, SceneAudio, Sound } from '../src/audio';
-import { registerAudioFilters } from '../src/audio/filters/register';
 import { SceneEntity } from '../src/entities/entity';
 import { fakeAudio, fakeClip } from './fake-audio';
+import { AudioFilterRegistry } from '../src/audio/filters/register';
 
-registerAudioFilters();
+AudioFilterRegistry.registerAll();
 
 /** A scene of entities without WebGL, with sound on a clock the test moves. */
 async function world(setup: (add: (fields?: Partial<AudioEmitterBehaviour>, at?: number[]) => AudioEmitterBehaviour) => void = () => undefined, maxVoices?: number) {

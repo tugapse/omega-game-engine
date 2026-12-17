@@ -1,7 +1,7 @@
 import { JsonSerializable } from '../../core/json-serializable';
 import { ObjectInstanciator } from '../../core/object-instanciator';
 import { JsonSerializedData } from '../../interfaces/json-serialized-data';
-import { glide } from '../audio-param';
+import { SmoothParam } from '../audio-param';
 
 /** The audio nodes a filter made: sound goes into `input` and comes out of `output`. */
 export interface AudioFilterNodes {
@@ -54,7 +54,7 @@ export abstract class AudioFilter extends JsonSerializable {
 
   /** Moves a parameter to a value without a click; at once when the nodes are new. */
   protected glide(nodes: AudioFilterNodes, param: AudioParam, value: number): void {
-    glide(param, value, nodes.input.context?.currentTime ?? 0, !applied.has(nodes));
+    SmoothParam.glide(param, value, nodes.input.context?.currentTime ?? 0, !applied.has(nodes));
   }
 
   override toJsonObject(): JsonSerializedData {
@@ -70,10 +70,27 @@ export abstract class AudioFilter extends JsonSerializable {
 /** Nodes that were applied once: later changes glide. */
 const applied = new WeakSet<AudioFilterNodes>();
 
-/** @internal Applies a filter and remembers that its nodes are in use. */
-export function applyFilter(filter: AudioFilter, nodes: AudioFilterNodes): void {
-  filter.apply(nodes);
-  applied.add(nodes);
+/** Applies filters to their nodes, and reads them from JSON. */
+export class AudioFilters {
+  /** @internal Applies a filter and remembers that its nodes are in use. */
+  static apply(filter: AudioFilter, nodes: AudioFilterNodes): void {
+    filter.apply(nodes);
+    applied.add(nodes);
+  }
+
+  /** A filter from its saved data. */
+  static fromJson(json: JsonSerializedData): AudioFilter {
+    const known = !!ObjectInstanciator.getDependency(json['className']);
+    const filter = known ? ObjectInstanciator.instanciateObjectFromJsonData<AudioFilter>(json['className']) : undefined;
+    if (!(filter instanceof AudioFilter)) return new UnknownAudioFilter({ ...json });
+    filter.fromJson(json);
+    return filter;
+  }
+
+  /** A list of filters from its saved data; anything else gives an empty list. */
+  static listFromJson(json: unknown): AudioFilter[] {
+    return Array.isArray(json) ? json.filter((f) => f && typeof f === 'object').map(AudioFilters.fromJson) : [];
+  }
 }
 
 /** A saved filter whose class is not there (a script not compiled): keeps its data and lets the sound through. */
@@ -96,16 +113,3 @@ export class UnknownAudioFilter extends AudioFilter {
   }
 }
 
-/** A filter from its saved data. */
-export function filterFromJson(json: JsonSerializedData): AudioFilter {
-  const known = !!ObjectInstanciator.getDependency(json['className']);
-  const filter = known ? ObjectInstanciator.instanciateObjectFromJsonData<AudioFilter>(json['className']) : undefined;
-  if (!(filter instanceof AudioFilter)) return new UnknownAudioFilter({ ...json });
-  filter.fromJson(json);
-  return filter;
-}
-
-/** A list of filters from its saved data; anything else gives an empty list. */
-export function filtersFromJson(json: unknown): AudioFilter[] {
-  return Array.isArray(json) ? json.filter((f) => f && typeof f === 'object').map(filterFromJson) : [];
-}

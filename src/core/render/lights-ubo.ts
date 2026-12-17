@@ -43,57 +43,6 @@ export const LIGHTS_LAYOUT = (() => {
 const DEFAULT_AMBIENT = [0.01, 0.01, 0.01, 1];
 
 /**
- * Packs a frame's lights into the std140 floats of LightsBlock.
- *
- * @param {Light[]} lights - An array of all light entities in the scene.
- * @param {Map<Light, number>} [shadowSlots=new Map()] - A map associating each light with its shadow slot index.
- * @param {Float32Array} [out] - Optional pre-allocated Float32Array to write the packed data into.
- * @returns {Float32Array} The packed light data buffer.
- */
-export function packLights(lights: Light[], shadowSlots: Map<Light, number> = new Map(), out?: Float32Array): Float32Array {
-  const L = LIGHTS_LAYOUT;
-  const data = out ?? new Float32Array(L.slots * 4);
-  data.fill(0);
-  const ints = new Int32Array(data.buffer, data.byteOffset, data.length);
-  const set = (slot: number, x: number, y: number, z: number, w: number) => data.set([x, y, z, w], slot * 4);
-  const intensity = (l: Light) => [l.color.r * l.color.a, l.color.g * l.color.a, l.color.b * l.color.a] as const;
-  const slotOf = (l: Light) => shadowSlots.get(l) ?? -1;
-
-  const ambient = lights.find((l) => l.entityType === EntityType.LIGHT_AMBIENT);
-  data.set(ambient ? ambient.color.toVec4() : DEFAULT_AMBIENT, L.ambient * 4);
-
-  const dirs = lights.filter((l) => l.entityType === EntityType.LIGHT_DIRECTIONAL).slice(0, MAX_DIRECTIONAL_LIGHTS) as DirectionalLight[];
-  const points = lights.filter((l) => l.entityType === EntityType.LIGHT_POINT).slice(0, MAX_POINT_LIGHTS) as PointLight[];
-  const spots = lights.filter((l) => l.entityType === EntityType.LIGHT_SPOT).slice(0, MAX_SPOT_LIGHTS) as SpotLight[];
-  ints.set([dirs.length, points.length, spots.length, 0], L.counts * 4);
-
-  const d = vec3.create();
-  dirs.forEach((l, i) => {
-    vec3.normalize(d, l.direction);
-    set(L.dirDirection + i, d[0], d[1], d[2], 0);
-    set(L.dirColor + i, ...intensity(l), slotOf(l));
-  });
-  points.forEach((l, i) => {
-    const p = l.transform.worldPosition;
-    set(L.pointPosition + i, p[0], p[1], p[2], l.range);
-    set(L.pointColor + i, ...intensity(l), slotOf(l));
-    set(L.pointAtten + i, l.attenuation.constant, l.attenuation.linear, l.attenuation.quadratic, 0);
-  });
-  const rad = Math.PI / 180;
-  spots.forEach((l, i) => {
-    const p = l.transform.worldPosition;
-    vec3.normalize(d, l.toLightDirection);
-    set(L.spotPosition + i, p[0], p[1], p[2], l.range);
-    set(L.spotDirection + i, d[0], d[1], d[2], 0);
-    set(L.spotColor + i, ...intensity(l), slotOf(l));
-    // Cone angles are stored in degrees.
-    set(L.spotCone + i, Math.cos(l.coneAngles.inner * rad), Math.cos(l.coneAngles.outer * rad), 0, 0);
-    set(L.spotAtten + i, l.attenuation.constant, l.attenuation.linear, l.attenuation.quadratic, 0);
-  });
-  return data;
-}
-
-/**
  * The lights of a frame in one uniform buffer, bound at LIGHTS_BINDING_POINT.
  * Manages the creation, updating, and disposal of the GPU buffer containing light data.
  * @class
@@ -119,7 +68,7 @@ export class LightsUBO {
    * @param {Map<Light, number>} [shadowSlots] - Optional map of lights to their shadow slot indices.
    */
   update(lights: Light[], shadowSlots?: Map<Light, number>): void {
-    packLights(lights, shadowSlots, this.data);
+    LightsUBO.pack(lights, shadowSlots, this.data);
     const gl = this.gl;
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.buffer);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, this.data);
@@ -132,5 +81,56 @@ export class LightsUBO {
    */
   dispose(): void {
     this.gl.deleteBuffer(this.buffer);
+  }
+
+  /**
+   * Packs a frame's lights into the std140 floats of LightsBlock.
+   *
+   * @param {Light[]} lights - An array of all light entities in the scene.
+   * @param {Map<Light, number>} [shadowSlots=new Map()] - A map associating each light with its shadow slot index.
+   * @param {Float32Array} [out] - Optional pre-allocated Float32Array to write the packed data into.
+   * @returns {Float32Array} The packed light data buffer.
+   */
+  static pack(lights: Light[], shadowSlots: Map<Light, number> = new Map(), out?: Float32Array): Float32Array {
+    const L = LIGHTS_LAYOUT;
+    const data = out ?? new Float32Array(L.slots * 4);
+    data.fill(0);
+    const ints = new Int32Array(data.buffer, data.byteOffset, data.length);
+    const set = (slot: number, x: number, y: number, z: number, w: number) => data.set([x, y, z, w], slot * 4);
+    const intensity = (l: Light) => [l.color.r * l.color.a, l.color.g * l.color.a, l.color.b * l.color.a] as const;
+    const slotOf = (l: Light) => shadowSlots.get(l) ?? -1;
+
+    const ambient = lights.find((l) => l.entityType === EntityType.LIGHT_AMBIENT);
+    data.set(ambient ? ambient.color.toVec4() : DEFAULT_AMBIENT, L.ambient * 4);
+
+    const dirs = lights.filter((l) => l.entityType === EntityType.LIGHT_DIRECTIONAL).slice(0, MAX_DIRECTIONAL_LIGHTS) as DirectionalLight[];
+    const points = lights.filter((l) => l.entityType === EntityType.LIGHT_POINT).slice(0, MAX_POINT_LIGHTS) as PointLight[];
+    const spots = lights.filter((l) => l.entityType === EntityType.LIGHT_SPOT).slice(0, MAX_SPOT_LIGHTS) as SpotLight[];
+    ints.set([dirs.length, points.length, spots.length, 0], L.counts * 4);
+
+    const d = vec3.create();
+    dirs.forEach((l, i) => {
+      vec3.normalize(d, l.direction);
+      set(L.dirDirection + i, d[0], d[1], d[2], 0);
+      set(L.dirColor + i, ...intensity(l), slotOf(l));
+    });
+    points.forEach((l, i) => {
+      const p = l.transform.worldPosition;
+      set(L.pointPosition + i, p[0], p[1], p[2], l.range);
+      set(L.pointColor + i, ...intensity(l), slotOf(l));
+      set(L.pointAtten + i, l.attenuation.constant, l.attenuation.linear, l.attenuation.quadratic, 0);
+    });
+    const rad = Math.PI / 180;
+    spots.forEach((l, i) => {
+      const p = l.transform.worldPosition;
+      vec3.normalize(d, l.toLightDirection);
+      set(L.spotPosition + i, p[0], p[1], p[2], l.range);
+      set(L.spotDirection + i, d[0], d[1], d[2], 0);
+      set(L.spotColor + i, ...intensity(l), slotOf(l));
+      // Cone angles are stored in degrees.
+      set(L.spotCone + i, Math.cos(l.coneAngles.inner * rad), Math.cos(l.coneAngles.outer * rad), 0, 0);
+      set(L.spotAtten + i, l.attenuation.constant, l.attenuation.linear, l.attenuation.quadratic, 0);
+    });
+    return data;
   }
 }

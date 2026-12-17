@@ -1,12 +1,21 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
-  AUDIO_FILTER_PRESETS, AudioFilter, audioFilterPreset, DistortionFilter, distortionCurve, EchoFilter, FilterChain, filtersFromJson,
-  HighPassFilter, LowPassFilter, ReverbFilter, UnknownAudioFilter,
+  AUDIO_FILTER_PRESETS,
+  AudioFilter,
+  DistortionFilter,
+  EchoFilter,
+  FilterChain,
+  HighPassFilter,
+  LowPassFilter,
+  ReverbFilter,
+  UnknownAudioFilter,
+  AudioFilterPresets,
+  AudioFilters,
 } from '../src/audio/filters';
-import { registerAudioFilters } from '../src/audio/filters/register';
 import { FakeContext, FakeNode } from './fake-audio';
+import { AudioFilterRegistry } from '../src/audio/filters/register';
 
-beforeAll(() => registerAudioFilters());
+beforeAll(() => AudioFilterRegistry.registerAll());
 
 function chain() {
   const ctx = new FakeContext();
@@ -102,13 +111,13 @@ describe('FilterChain', () => {
   });
 });
 
-describe('distortionCurve', () => {
+describe('DistortionFilter.curveFor', () => {
   it('is straight at 0, keeps the sign, and is no louder than the wave that goes in', () => {
-    const straight = distortionCurve(0);
+    const straight = DistortionFilter.curveFor(0);
     expect(straight[0]).toBeCloseTo(-1);
     expect(straight[straight.length - 1]).toBeCloseTo(1);
     for (const amount of [0.01, 0.3, 1]) {
-      const curve = distortionCurve(amount);
+      const curve = DistortionFilter.curveFor(amount);
       expect(curve[0]).toBeCloseTo(-curve[curve.length - 1]);
       expect(Math.max(...curve)).toBeLessThanOrEqual(1);
     }
@@ -118,7 +127,7 @@ describe('distortionCurve', () => {
 describe('saving filters', () => {
   it('comes back with the same classes and values', () => {
     const list = [Object.assign(new LowPassFilter(), { frequency: 321, enabled: false }), Object.assign(new EchoFilter(), { time: 0.7 })];
-    const back = filtersFromJson(JSON.parse(JSON.stringify(list.map((f) => f.toJsonObject()))));
+    const back = AudioFilters.listFromJson(JSON.parse(JSON.stringify(list.map((f) => f.toJsonObject()))));
     expect(back[0]).toBeInstanceOf(LowPassFilter);
     expect(back[0]).toMatchObject({ frequency: 321, enabled: false });
     expect(back[1]).toBeInstanceOf(EchoFilter);
@@ -126,19 +135,19 @@ describe('saving filters', () => {
   });
   it('keeps the data of a class it does not know', () => {
     const data = { className: 'TremoloFilter', type: 'TremoloFilter', name: '', uuid: 'x', enabled: true, speed: 7 };
-    const [filter] = filtersFromJson([data]);
+    const [filter] = AudioFilters.listFromJson([data]);
     expect(filter).toBeInstanceOf(UnknownAudioFilter);
     filter.enabled = false;
     expect(filter.toJsonObject()).toEqual({ ...data, enabled: false });
   });
   it('takes rubbish for an empty list', () => {
-    expect(filtersFromJson(undefined)).toEqual([]);
-    expect(filtersFromJson([null, 3])).toEqual([]);
+    expect(AudioFilters.listFromJson(undefined)).toEqual([]);
+    expect(AudioFilters.listFromJson([null, 3])).toEqual([]);
   });
   it('has presets of new filters each time', () => {
     for (const name of AUDIO_FILTER_PRESETS) {
-      expect(audioFilterPreset(name).length).toBeGreaterThan(0);
-      expect(audioFilterPreset(name)[0]).not.toBe(audioFilterPreset(name)[0]);
+      expect(AudioFilterPresets.create(name).length).toBeGreaterThan(0);
+      expect(AudioFilterPresets.create(name)[0]).not.toBe(AudioFilterPresets.create(name)[0]);
     }
   });
 });

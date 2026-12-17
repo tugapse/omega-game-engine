@@ -151,15 +151,19 @@ export class GamepadManager {
   }
 }
 
-/**
- * Resets input state variables to zero or empty for the start of a new frame.
- * This function must be called once per frame loop.
- */
-export function cleanLastFrame() {
-  Mouse.mouseMovement.x = 0;
-  Mouse.mouseMovement.y = 0;
-  Mouse.wheelX = 0;
-  Mouse.wheelY = 0;
-  Keybord.keyUp = {};
-  Keybord.keyPress = {};
+/** What the input keeps for one frame. */
+export class InputFrame {
+  /**
+   * Resets input state variables to zero or empty for the start of a new frame.
+   * This function must be called once per frame loop.
+   */
+  static clear() {
+    Mouse.mouseMovement.x = 0;
+    Mouse.mouseMovement.y = 0;
+    Mouse.wheelX = 0;
+    Mouse.wheelY = 0;
+    Keybord.keyUp = {};
+    Keybord.keyPress = {};
+  }
 }
+

@@ -2,7 +2,7 @@ import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import type { AudioBus } from './audio-engine';
 import type { EmissionSettings, PlayOptions } from './emission';
-import { AudioFilter, filtersFromJson } from './filters';
+import { AudioFilter, AudioFilters } from './filters';
 import { SceneAudio } from './scene-audio';
 import type { AudioRolloff } from './spatial';
 import type { AudioVoice, VoiceSource } from './voice';
@@ -135,7 +135,7 @@ export class AudioEmitterBehaviour extends EntityBehaviour implements EmissionSe
     const { clips, filters, ...rest } = json;
     this.deserializeAutomatically(rest);
     this.clips = Array.isArray(clips) ? clips.map((c) => ({ name: String(c?.name ?? ''), uri: String(c?.uri ?? '') })) : [];
-    this.filters = filtersFromJson(filters);
+    this.filters = AudioFilters.listFromJson(filters);
   }
 
   private get audio(): SceneAudio | null {

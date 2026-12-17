@@ -43,65 +43,69 @@ export interface SpatialMix {
   position: [number, number, number];
 }
 
-/**
- * Volume at a distance: 1 up to `minDistance`, 0 from `maxDistance` on.
- * 'natural' halves about every doubling of the distance, bent to reach 0 at the end.
- */
-export function distanceGain(distance: number, minDistance: number, maxDistance: number, rolloff: AudioRolloff): number {
-  if (rolloff === 'none') return 1;
-  const min = Math.max(1e-3, minDistance);
-  if (distance <= min) return 1;
-  if (distance >= maxDistance) return 0;
-  if (rolloff === 'linear') return 1 - (distance - min) / (maxDistance - min);
-  const end = min / maxDistance;
-  return (min / distance - end) / (1 - end);
-}
-
-/**
- * Volume at `angle` degrees from where the emitter points: 1 inside the inner
- * cone, `outside` outside the outer one, and in between in between.
- */
-export function coneGain(angle: number, inner: number, outer: number, outside: number): number {
-  const from = Math.max(0, inner) / 2;
-  const to = Math.max(from, outer / 2);
-  if (angle <= from) return 1;
-  if (angle >= to) return outside;
-  return 1 + (outside - 1) * ((angle - from) / (to - from));
-}
-
-/** A world offset seen by the listener, on Web Audio's axes (x right, y up, z back). */
-export function toListenerSpace(offset: ArrayLike<number>, forward: ArrayLike<number>, up: ArrayLike<number>): [number, number, number] {
-  const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const right = [
-    forward[1] * up[2] - forward[2] * up[1],
-    forward[2] * up[0] - forward[0] * up[2],
-    forward[0] * up[1] - forward[1] * up[0],
-  ];
-  return [dot(offset, right), dot(offset, up), -dot(offset, forward)];
-}
-
-/**
- * Splits a sound at `position`, pointing along `direction`, between the 3D
- * panner and the direct way, as the listener hears it.
- */
-export function spatialMix(settings: SpatialSettings, position: ArrayLike<number>, direction: ArrayLike<number>, listener: ListenerPose): SpatialMix {
-  const offset = [position[0] - listener.position[0], position[1] - listener.position[1], position[2] - listener.position[2]];
-  const distance = Math.hypot(offset[0], offset[1], offset[2]);
-  const spatial = Smooth.clamp01(settings.spatial);
-  let gain = distanceGain(distance, settings.minDistance, settings.maxDistance, settings.rolloff);
-  if (settings.cone && distance > 1e-4) {
-    const length = Math.hypot(direction[0], direction[1], direction[2]) || 1;
-    const cos = -(offset[0] * direction[0] + offset[1] * direction[1] + offset[2] * direction[2]) / (distance * length);
-    const angle = (Math.acos(Math.min(1, Math.max(-1, cos))) * 180) / Math.PI;
-    gain *= coneGain(angle, settings.coneInner, settings.coneOuter, settings.coneVolume);
+/** How a sound is heard from where the listener stands. */
+export class SpatialAudio {
+  /**
+   * Volume at a distance: 1 up to `minDistance`, 0 from `maxDistance` on.
+   * 'natural' halves about every doubling of the distance, bent to reach 0 at the end.
+   */
+  static distanceGain(distance: number, minDistance: number, maxDistance: number, rolloff: AudioRolloff): number {
+    if (rolloff === 'none') return 1;
+    const min = Math.max(1e-3, minDistance);
+    if (distance <= min) return 1;
+    if (distance >= maxDistance) return 0;
+    if (rolloff === 'linear') return 1 - (distance - min) / (maxDistance - min);
+    const end = min / maxDistance;
+    return (min / distance - end) / (1 - end);
   }
-  // On top of the emitter the direction means nothing and would flip from ear to ear: blend to the centre.
-  const near = Smooth.clamp01(distance / Math.max(1e-3, settings.minDistance * 0.5));
-  return {
-    panned: spatial * near * gain,
-    direct: 1 - spatial + spatial * (1 - near) * gain,
-    // The room's answer falls more slowly than the sound itself.
-    send: 1 - spatial + spatial * Math.sqrt(gain),
-    position: distance > 1e-4 ? toListenerSpace(offset, listener.forward, listener.up) : [0, 0, -1],
-  };
+
+  /**
+   * Volume at `angle` degrees from where the emitter points: 1 inside the inner
+   * cone, `outside` outside the outer one, and in between in between.
+   */
+  static coneGain(angle: number, inner: number, outer: number, outside: number): number {
+    const from = Math.max(0, inner) / 2;
+    const to = Math.max(from, outer / 2);
+    if (angle <= from) return 1;
+    if (angle >= to) return outside;
+    return 1 + (outside - 1) * ((angle - from) / (to - from));
+  }
+
+  /** A world offset seen by the listener, on Web Audio's axes (x right, y up, z back). */
+  static toListenerSpace(offset: ArrayLike<number>, forward: ArrayLike<number>, up: ArrayLike<number>): [number, number, number] {
+    const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const right = [
+      forward[1] * up[2] - forward[2] * up[1],
+      forward[2] * up[0] - forward[0] * up[2],
+      forward[0] * up[1] - forward[1] * up[0],
+    ];
+    return [dot(offset, right), dot(offset, up), -dot(offset, forward)];
+  }
+
+  /**
+   * Splits a sound at `position`, pointing along `direction`, between the 3D
+   * panner and the direct way, as the listener hears it.
+   */
+  static mix(settings: SpatialSettings, position: ArrayLike<number>, direction: ArrayLike<number>, listener: ListenerPose): SpatialMix {
+    const offset = [position[0] - listener.position[0], position[1] - listener.position[1], position[2] - listener.position[2]];
+    const distance = Math.hypot(offset[0], offset[1], offset[2]);
+    const spatial = Smooth.clamp01(settings.spatial);
+    let gain = SpatialAudio.distanceGain(distance, settings.minDistance, settings.maxDistance, settings.rolloff);
+    if (settings.cone && distance > 1e-4) {
+      const length = Math.hypot(direction[0], direction[1], direction[2]) || 1;
+      const cos = -(offset[0] * direction[0] + offset[1] * direction[1] + offset[2] * direction[2]) / (distance * length);
+      const angle = (Math.acos(Math.min(1, Math.max(-1, cos))) * 180) / Math.PI;
+      gain *= SpatialAudio.coneGain(angle, settings.coneInner, settings.coneOuter, settings.coneVolume);
+    }
+    // On top of the emitter the direction means nothing and would flip from ear to ear: blend to the centre.
+    const near = Smooth.clamp01(distance / Math.max(1e-3, settings.minDistance * 0.5));
+    return {
+      panned: spatial * near * gain,
+      direct: 1 - spatial + spatial * (1 - near) * gain,
+      // The room's answer falls more slowly than the sound itself.
+      send: 1 - spatial + spatial * Math.sqrt(gain),
+      position: distance > 1e-4 ? SpatialAudio.toListenerSpace(offset, listener.forward, listener.up) : [0, 0, -1],
+    };
+  }
 }
+

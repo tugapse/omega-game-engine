@@ -5,25 +5,6 @@ import { Texture } from './texture';
 export const RENDER_TEXTURE_SCHEME = 'rendertexture://';
 
 /**
- * Checks if the provided URI string starts with the render texture scheme.
- * @param {string | undefined | null} uri The URI to check.
- * @returns {boolean} True if the URI is a render texture URI, false otherwise.
- */
-export function isRenderTextureUri(uri: string | undefined | null): boolean {
-  return !!uri && uri.startsWith(RENDER_TEXTURE_SCHEME);
-}
-
-/**
- * Constructs a full render texture URI from a given name.
- * If the name is already a valid render texture URI, it is returned unchanged.
- * @param {string} name The base name for the render texture.
- * @returns {string} The complete render texture URI.
- */
-export function renderTextureUri(name: string): string {
-  return isRenderTextureUri(name) ? name : RENDER_TEXTURE_SCHEME + name;
-}
-
-/**
  * A texture a camera renders into (see `Camera.targetTexture`). Materials use
  * it like any other texture, by its URI `rendertexture://<name>`.
  *
@@ -44,7 +25,7 @@ export class RenderTexture extends Texture {
    * @param {string} uri The base name for the render texture.
    */
   constructor(gl: WebGL2RenderingContext, uri: string) {
-    super(gl, renderTextureUri(uri));
+    super(gl, RenderTexture.uriOf(uri));
     this.isLoaded = true;
     this.name = this.textureName;
   }
@@ -121,5 +102,24 @@ export class RenderTexture extends Texture {
     for (const t of this.targets) t?.dispose();
     this.targets[0] = this.targets[1] = null;
     this.written = false;
+  }
+
+  /**
+   * Checks if the provided URI string starts with the render texture scheme.
+   * @param {string | undefined | null} uri The URI to check.
+   * @returns {boolean} True if the URI is a render texture URI, false otherwise.
+   */
+  static isUri(uri: string | undefined | null): boolean {
+    return !!uri && uri.startsWith(RENDER_TEXTURE_SCHEME);
+  }
+
+  /**
+   * Constructs a full render texture URI from a given name.
+   * If the name is already a valid render texture URI, it is returned unchanged.
+   * @param {string} name The base name for the render texture.
+   * @returns {string} The complete render texture URI.
+   */
+  static uriOf(name: string): string {
+    return RenderTexture.isUri(name) ? name : RENDER_TEXTURE_SCHEME + name;
   }
 }

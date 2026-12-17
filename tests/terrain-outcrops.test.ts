@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { PLANT_CHANNELS, PLANTS_NEUTRAL, TerrainGrid, outcropInstances, outcropMeshes, outcropRocks, ROCKS_CHANNEL, TerrainOutcropsBehaviour } from '../src';
+import { TerrainGrid, TerrainOutcropsBehaviour, PLANT_CHANNELS, PLANTS_NEUTRAL, ROCKS_CHANNEL, OutcropRocks } from '../src';
 
 const gl = {} as WebGL2RenderingContext;
 
@@ -22,8 +22,8 @@ const auto = { density: 1, cell: 40, clusters: 0, fill: true };
 describe('terrain-outcrops', () => {
   it('puts clusters of big rocks on slopes in its band, sunk into the ground, the same every time', () => {
     const g = slopedGround(30);
-    const a = outcropRocks(g, g.c, 6, auto);
-    const b = outcropRocks(g, g.c, 6, auto);
+    const a = OutcropRocks.place(g, g.c, 6, auto);
+    const b = OutcropRocks.place(g, g.c, 6, auto);
     expect(a.length).toBeGreaterThan(20);
     expect(a).toEqual(b);
     for (const r of a) {
@@ -34,21 +34,21 @@ describe('terrain-outcrops', () => {
 
   it('leaves flat ground, ground too steep, other layers and the water alone', () => {
     const flat = slopedGround(0);
-    expect(outcropRocks(flat, flat.c, 6, auto).length).toBe(0);
+    expect(OutcropRocks.place(flat, flat.c, 6, auto).length).toBe(0);
     const cliff = slopedGround(75);
-    expect(outcropRocks(cliff, cliff.c, 6, { ...auto, slope: [18, 55] }).length).toBe(0);
+    expect(OutcropRocks.place(cliff, cliff.c, 6, { ...auto, slope: [18, 55] }).length).toBe(0);
     const g = slopedGround(30, 0);
-    expect(outcropRocks(g, g.c, 6, { ...auto, layers: [2] }).length).toBe(0);
-    expect(outcropRocks(g, g.c, 6, { ...auto, water: 1000 }).length).toBe(0);
+    expect(OutcropRocks.place(g, g.c, 6, { ...auto, layers: [2] }).length).toBe(0);
+    expect(OutcropRocks.place(g, g.c, 6, { ...auto, water: 1000 }).length).toBe(0);
   });
 
   it('without auto-fill, stands only where painted (on any slope), and painting out takes them away', () => {
     const g = slopedGround(0);
-    expect(outcropRocks(g, g.c, 6, { density: 1, cell: 40 }).length).toBe(0);
+    expect(OutcropRocks.place(g, g.c, 6, { density: 1, cell: 40 }).length).toBe(0);
     const mask = new Uint8Array(16 * 16 * PLANT_CHANNELS).fill(PLANTS_NEUTRAL);
     for (let i = 0; i < 16 * 8; i++) mask[i * PLANT_CHANNELS + ROCKS_CHANNEL] = 255; // the half at z < 128
     g.c.setPlants(mask);
-    const painted = outcropRocks(g, g.c, 6, { density: 1, cell: 40, clusters: 0 });
+    const painted = OutcropRocks.place(g, g.c, 6, { density: 1, cell: 40, clusters: 0 });
     expect(painted.length).toBeGreaterThan(0);
     // Candidates stand in the painted half (their rocks spread a little around them).
     expect(Math.max(...painted.map((r) => r.z))).toBeLessThan(128 + 30);
@@ -57,26 +57,26 @@ describe('terrain-outcrops', () => {
     const m2 = new Uint8Array(16 * 16 * PLANT_CHANNELS).fill(PLANTS_NEUTRAL);
     for (let i = 0; i < 16 * 16; i++) m2[i * PLANT_CHANNELS + ROCKS_CHANNEL] = 0;
     s.c.setPlants(m2);
-    expect(outcropRocks(s, s.c, 6, auto).length).toBe(0);
+    expect(OutcropRocks.place(s, s.c, 6, auto).length).toBe(0);
   });
 
   it('gives a tile the rocks standing in it: two halves make the whole', () => {
     const g = slopedGround(30);
-    const whole = outcropRocks(g, { x: 0, z: 0, size: 256 }, 6, auto);
-    const halves = [0, 128].flatMap((z) => [0, 128].flatMap((x) => outcropRocks(g, { x, z, size: 128 }, 6, auto)));
+    const whole = OutcropRocks.place(g, { x: 0, z: 0, size: 256 }, 6, auto);
+    const halves = [0, 128].flatMap((z) => [0, 128].flatMap((x) => OutcropRocks.place(g, { x, z, size: 128 }, 6, auto)));
     expect(whole.length).toBeGreaterThan(0);
     expect(halves.length).toBe(whole.length);
-    expect(whole).toEqual(outcropRocks(g, g.c, 6, auto));
+    expect(whole).toEqual(OutcropRocks.place(g, g.c, 6, auto));
   });
 
   it('makes long rock meshes with the cave depth in u, and packs rocks per mesh', () => {
-    const meshes = outcropMeshes(3);
+    const meshes = OutcropRocks.meshes(3);
     for (const m of meshes) {
       expect(m.uvs.every((u) => u[0] === 3)).toBe(true);
       const xs = m.vertices.map((v) => v[0]), zs = m.vertices.map((v) => v[2]);
       expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(Math.max(...zs) - Math.min(...zs));
     }
-    const lists = outcropInstances([
+    const lists = OutcropRocks.instances([
       { variant: 0, x: 1, y: 2, z: 3, turn: 0.5, width: 4, height: 5 },
       { variant: 2, x: 6, y: 7, z: 8, turn: 0, width: 9, height: 10 },
     ], 3);

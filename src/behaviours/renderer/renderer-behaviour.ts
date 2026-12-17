@@ -15,7 +15,7 @@ import { JsonSerializedData } from "../../interfaces/json-serialized-data";
 import { IRendererBehaviour } from "../../interfaces/renderer-behaviour";
 import { ColorMaterial as Material } from "../../materials";
 import { Shader } from "../../shaders/shader";
-import { localBoundingSphere, Sphere, transformSphere } from "../../core/render/culling";
+import { Sphere, Culling } from "../../core/render/culling";
 import { EntityBehaviour } from "../entity-behaviour";
 
 /**
@@ -496,9 +496,9 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {boolean} True if bounds were calculated, false otherwise.
    */
   public worldBounds(out: Sphere): boolean {
-    const local = localBoundingSphere(this.mesh?.meshData);
+    const local = Culling.localSphere(this.mesh?.meshData);
     if (!local || !this.parent) return false;
-    transformSphere(out, local, this.parent.transform.modelMatrix);
+    Culling.transformSphere(out, local, this.parent.transform.modelMatrix);
     return true;
   }
 

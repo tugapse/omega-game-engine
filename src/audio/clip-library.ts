@@ -27,7 +27,7 @@ export class ClipLibrary {
 
   constructor(options: ClipLibraryOptions = {}) {
     this.load = options.load ?? ((uri) => Resources.for().loadBinary(uri));
-    this.decode = options.decode ?? decodeAudio;
+    this.decode = options.decode ?? ClipLibrary.decode;
     this.maxBytes = options.maxBytes ?? 256 * 1024 * 1024;
   }
 
@@ -84,21 +84,24 @@ export class ClipLibrary {
 
   private keep(uri: string, clip: AudioBuffer): void {
     this.clips.set(uri, clip);
-    this.bytes += sizeOf(clip);
+    this.bytes += ClipLibrary.sizeOf(clip);
     for (const [other, buffer] of this.clips) {
       if (this.bytes <= this.maxBytes || other === uri) break;
       this.clips.delete(other);
-      this.bytes -= sizeOf(buffer);
+      this.bytes -= ClipLibrary.sizeOf(buffer);
     }
+  }
+
+  /** Decodes a file without a live AudioContext, which browsers only give after a click. */
+  static decode(bytes: ArrayBuffer): Promise<AudioBuffer> {
+    decoder ??= new OfflineAudioContext(2, 1, 48000);
+    return decoder.decodeAudioData(bytes);
+  }
+
+  private static sizeOf(clip: AudioBuffer) {
+    return clip.numberOfChannels * clip.length * 4;
   }
 }
 
-const sizeOf = (clip: AudioBuffer) => clip.numberOfChannels * clip.length * 4;
-
 let decoder: BaseAudioContext | null = null;
 
-/** Decodes a file without a live AudioContext, which browsers only give after a click. */
-export function decodeAudio(bytes: ArrayBuffer): Promise<AudioBuffer> {
-  decoder ??= new OfflineAudioContext(2, 1, 48000);
-  return decoder.decodeAudioData(bytes);
-}

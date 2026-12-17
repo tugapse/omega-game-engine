@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { mat4, vec3 } from 'gl-matrix';
-import { parseCollada } from '../src/parsers/collada/collada-parser';
 import { SkinnedMeshData } from '../src/core/model/model-data';
-import { parseXml, xmlChild } from '../src/parsers/xml';
+import { Xml } from '../src/parsers/xml';
+import { ColladaParser } from '../src/parsers/collada/collada-parser';
 
 describe('XML parser', () => {
   it('reads elements, attributes, text, comments and entities', () => {
-    const doc = parseXml('<?xml version="1.0"?><!-- c --><a x="1" y=\'2\'><b>1 2 &amp; 3</b><c/><![CDATA[<raw>]]></a>');
-    const a = xmlChild(doc, 'a')!;
+    const doc = Xml.parse('<?xml version="1.0"?><!-- c --><a x="1" y=\'2\'><b>1 2 &amp; 3</b><c/><![CDATA[<raw>]]></a>');
+    const a = Xml.child(doc, 'a')!;
     expect(a.attrs).toEqual({ x: '1', y: '2' });
-    expect(xmlChild(a, 'b')!.text).toBe('1 2 & 3');
-    expect(xmlChild(a, 'c')).toBeDefined();
+    expect(Xml.child(a, 'b')!.text).toBe('1 2 & 3');
+    expect(Xml.child(a, 'c')).toBeDefined();
     expect(a.text).toBe('<raw>');
   });
 });
@@ -22,7 +22,7 @@ const dir = process.env.OMEGA_FBX_DIR ?? join(__dirname, 'fixtures', 'local');
 const file = existsSync(dir) ? readdirSync(dir).find((f) => /\.dae$/i.test(f)) : undefined;
 
 describe.skipIf(!file)('COLLADA parser (Mixamo)', () => {
-  const model = file ? parseCollada(readFileSync(join(dir, file), 'utf8')) : undefined!;
+  const model = file ? ColladaParser.parse(readFileSync(join(dir, file), 'utf8')) : undefined!;
 
   it('reads skinned meshes, joints, materials, external images and the clip', () => {
     expect(model.unitScale).toBeCloseTo(0.01);

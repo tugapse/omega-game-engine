@@ -44,7 +44,7 @@ vi.mock('../src/parsers/obj-parser', () => ({
 import { Resources } from '../src/core/resources/resources';
 import { BuiltinTextures } from '../src/core/resources/builtin-textures';
 import { Texture } from '../src/textures/texture';
-import { RenderTexture, isRenderTextureUri, renderTextureUri } from '../src/textures/render-texture';
+import { RenderTexture } from '../src/textures/render-texture';
 
 const gl = {} as WebGL2RenderingContext;
 
@@ -298,9 +298,9 @@ describe('render textures', () => {
   });
 
   it('builds and recognises the URIs', () => {
-    expect(renderTextureUri('a')).toBe('rendertexture://a');
-    expect(renderTextureUri('rendertexture://a')).toBe('rendertexture://a');
-    expect(isRenderTextureUri('rendertexture://a')).toBe(true);
-    expect(isRenderTextureUri('asset://a')).toBe(false);
+    expect(RenderTexture.uriOf('a')).toBe('rendertexture://a');
+    expect(RenderTexture.uriOf('rendertexture://a')).toBe('rendertexture://a');
+    expect(RenderTexture.isUri('rendertexture://a')).toBe(true);
+    expect(RenderTexture.isUri('asset://a')).toBe(false);
   });
 });
