@@ -85,7 +85,7 @@ void main() {
         
         foggedRGB = applyFog(
             finalColor.rgb, 
-            v_fogDistance, 
+            v_fogOffset, 
             v_position, 
             u_cameraPosition, 
             u_lightCounts.x, 

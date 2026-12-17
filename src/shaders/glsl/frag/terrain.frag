@@ -293,7 +293,7 @@ void main() {
     if (u_fogEnabled == 1) {
         vec3 mainLightDir = u_lightCounts.x > 0 ? u_dirDirection[0].xyz : vec3(0.0);
         vec3 mainLightCol = u_lightCounts.x > 0 ? u_dirColor[0].rgb : vec3(0.0);
-        fogged = applyFog(lit, v_fogDistance, v_position, u_cameraPosition, u_lightCounts.x, mainLightDir, mainLightCol);
+        fogged = applyFog(lit, v_fogOffset, v_position, u_cameraPosition, u_lightCounts.x, mainLightDir, mainLightCol);
     }
     // The brush: a ring and a dot where it would act.
     if (u_brush.w > 0.5) {

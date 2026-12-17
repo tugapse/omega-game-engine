@@ -150,34 +150,20 @@ export class LitShader extends Shader {
    * @returns {JsonSerializedData} The serialized data structure.
    */
   override toJsonObject(): JsonSerializedData {
-    // The extra maps are saved only when set: the built-in white/black that
-    // bind() puts in empty slots is not part of the material.
-    const map = (key: ExtraMap) => {
-      const tex = this.material[key];
-      return tex && tex.textureUri !== LitShader.EXTRA_MAP_DEFAULTS[key] ? tex.toJsonObject() : undefined;
-    };
+    // The material saves its own extra maps.
     return {
       ...super.toJsonObject(),
       mainTex: this.material.mainTex?.toJsonObject(),
       normalTex: this.material.normalTex?.toJsonObject(),
-      specularTex: map('specularTex'),
-      roughnessTex: map('roughnessTex'),
-      aoTex: map('aoTex'),
-      emissiveTex: map('emissiveTex'),
     }
   }
 
   /**
    * @static
    * @property EXTRA_MAP_DEFAULTS
-   * @description Defines the default texture URIs used when an extra map slot is not explicitly set on the material.
+   * @description The built-in textures bound in empty extra map slots (the same as `LitMaterial.EXTRA_MAP_DEFAULTS`).
    */
-  static readonly EXTRA_MAP_DEFAULTS: Record<ExtraMap, string> = {
-    specularTex: BuiltinTextures.white,
-    roughnessTex: BuiltinTextures.white,
-    aoTex: BuiltinTextures.white,
-    emissiveTex: BuiltinTextures.black,
-  };
+  static readonly EXTRA_MAP_DEFAULTS: Record<ExtraMap, string> = LitMaterial.EXTRA_MAP_DEFAULTS;
 
   /**
    * @method fromJson
@@ -187,15 +173,9 @@ export class LitShader extends Shader {
    */
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
     await super.fromJson(jsonObject);
-    this.material.fromJson(jsonObject['material']);
-    // The material reads only its main and normal maps; the shader saved the others.
-    for (const key of Object.keys(LitShader.EXTRA_MAP_DEFAULTS) as ExtraMap[]) {
-      const json = jsonObject[key];
-      if (!json?.url || json.url === LitShader.EXTRA_MAP_DEFAULTS[key]) continue;
-      const tex = await Resources.for().getTexture(json.url);
-      tex.fromJson(json);
-      this.material[key] = tex;
-    }
+    if (jsonObject['material']) await this.material.fromJson(jsonObject['material']);
+    // Older files have the extra maps beside the material.
+    await this.material.extraMapsFromJson(jsonObject);
   }
 
   /**
