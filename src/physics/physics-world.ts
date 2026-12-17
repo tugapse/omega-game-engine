@@ -333,6 +333,7 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
       type: body.bodyType, position, rotation,
       linearDamping: body.linearDamping, angularDamping: body.angularDamping,
       ccd: body.ccd, gravityScale: body.gravityScale, canSleep: body.canSleep,
+      freezePosition: body.freezePosition, freezeRotation: body.freezeRotation,
     });
     body._resetPose(position, rotation);
     this.bodies.add(body);

@@ -47,6 +47,9 @@ export type ColliderShape =
    */
   | { type: 'heightfield'; rows: number; cols: number; heights: ArrayLike<number>; size: [number, number] };
 
+/** Something for the x, y and z axes of the world. */
+export type AxisFlags = [x: boolean, y: boolean, z: boolean];
+
 /** Description for creating a rigid body in the physics world. */
 export interface BackendBodyDesc {
   type: RigidBodyType;
@@ -58,6 +61,10 @@ export interface BackendBodyDesc {
   ccd: boolean;
   gravityScale: number;
   canSleep: boolean;
+  /** Axes of the world the body does not move along. */
+  freezePosition: AxisFlags;
+  /** Axes of the world the body does not turn around. */
+  freezeRotation: AxisFlags;
 }
 
 /** Description for creating a collider in the physics world. */
@@ -171,6 +178,13 @@ export interface PhysicsBackendWorld {
    * @param velocity The new angular velocity vector.
    */
   setAngularVelocity(body: number, velocity: vec3): void;
+  /**
+   * Changes the axes of the world a body does not move along or turn around.
+   * @param body The numeric handle of the body.
+   * @param position The axes it does not move along.
+   * @param rotation The axes it does not turn around.
+   */
+  setFrozenAxes(body: number, position: AxisFlags, rotation: AxisFlags): void;
   /**
    * Applies an instantaneous change of momentum (impulse) to a body.
    * @param body The numeric handle of the body.

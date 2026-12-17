@@ -210,6 +210,10 @@
 | `xmlChildren` | `Xml.children` |
 | `xmlDescendants` | `Xml.descendants` |
 
+### Added
+
+- `RigidBodyBehaviour.freezePosition` and `freezeRotation`: the axes of the world a body does not move along or turn around. `freeze()` changes them while the game runs. Other physics backends need the new `setFrozenAxes`.
+
 ### Fixed
 
 - Heights outside the terrain's `heightRange` (-64 to 192 m by default) are no longer cut when the scene is saved or the heightmap exported: the range widens to hold them (`TerrainGrid.fitHeightRange`).
