@@ -10,16 +10,7 @@ import { Vector3 } from '../core/vector';
 import { SkyboxShader } from '../shaders/skybox-shader';
 import { Light } from '../entities/lights/light';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
-
-/**
- * Helper for smooth (ease-in, ease-out) interpolation.
- * @param t The interpolation factor, clamped between 0 and 1.
- * @returns The smoothed value.
- */
-const smoothstep = (t: number): number => {
-  const clamped = Math.max(0, Math.min(1, t));
-  return clamped * clamped * (3 - 2 * clamped);
-};
+import { Smooth } from '../core/smooth';
 
 /**
  * Controls the sun's position, color, and the day/night cycle in the scene.
@@ -404,12 +395,12 @@ export class SunBehaviour extends EntityBehaviour {
     // Fade out before sunset
     if (time >= sunset - fadeDuration && time <= sunset) {
       const fadeProgress = (time - (sunset - fadeDuration)) / fadeDuration;
-      sunAlpha = 1.0 - smoothstep(fadeProgress);
+      sunAlpha = 1.0 - Smooth.step(0, 1, fadeProgress);
     }
     // Fade in before sunrise
     else if (time >= sunrise - fadeDuration && time <= sunrise) {
       const fadeProgress = (time - (sunrise - fadeDuration)) / fadeDuration;
-      sunAlpha = smoothstep(fadeProgress);
+      sunAlpha = Smooth.step(0, 1, fadeProgress);
     }
     // Sun is down
     else if (time > sunset || time < sunrise - fadeDuration) {
@@ -421,7 +412,7 @@ export class SunBehaviour extends EntityBehaviour {
       // Control their strengths (alpha) independently based on time of day.
 
       moonLight.color = this.lighColor.nightColor.clone();
-      const transitionDelta = smoothstep(clampedDelta);
+      const transitionDelta = Smooth.step(0, 1, clampedDelta);
 
       if (time >= sunrise && time < sunset) {
         // Daytime: Sun is controlled by sunAlpha, moon is off.
@@ -495,22 +486,22 @@ export class SunBehaviour extends EntityBehaviour {
       // Fading out day shadow
       const progress =
         (time - sunsetFadeStart) / (this.hours.sunset - sunsetFadeStart);
-      shadowStrength = (1 - smoothstep(progress)) * dayStrength;
+      shadowStrength = (1 - Smooth.step(0, 1, progress)) * dayStrength;
     } else if (time >= this.hours.sunset && time < nightFadeEnd) {
       // Fading in night shadow
       const progress =
         (time - this.hours.sunset) / (nightFadeEnd - this.hours.sunset);
-      shadowStrength = smoothstep(progress) * nightStrength;
+      shadowStrength = Smooth.step(0, 1, progress) * nightStrength;
     } else if (time >= sunriseFadeStart && time < this.hours.sunrise) {
       // Fading out night shadow
       const progress =
         (time - sunriseFadeStart) / (this.hours.sunrise - sunriseFadeStart);
-      shadowStrength = (1 - smoothstep(progress)) * nightStrength;
+      shadowStrength = (1 - Smooth.step(0, 1, progress)) * nightStrength;
     } else if (time >= this.hours.sunrise && time < sunriseFadeEnd) {
       // Fading in day shadow
       const progress =
         (time - this.hours.sunrise) / (sunriseFadeEnd - this.hours.sunrise);
-      shadowStrength = smoothstep(progress) * dayStrength;
+      shadowStrength = Smooth.step(0, 1, progress) * dayStrength;
     } else {
       // Full night
       shadowStrength = nightStrength;

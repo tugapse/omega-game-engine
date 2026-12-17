@@ -7,6 +7,7 @@
 // into its neighbours. Pure TypeScript: the same everywhere, chunks made apart
 // join, and it is tested in Node.
 import { Noise2D } from './terrain-noise';
+import { Smooth } from '../core/smooth';
 
 /** Most biomes a terrain can have (their weights are one RGBA texel). */
 export const MAX_BIOMES = 4;
@@ -78,20 +79,6 @@ export function defaultBiomes(): BiomeOptions {
 }
 
 /**
- * @function smoothstep
- * @description Calculates a smooth interpolation factor between 0 and 1 based on input x relative to range [a, b].
- * @param {number} a - The start of the range.
- * @param {number} b - The end of the range.
- * @param {number} x - The input value.
- * @returns {number} The smoothed value between 0 and 1.
- */
-const smoothstep = (a: number, b: number, x: number) => {
-  if (b <= a) return x < a ? 0 : 1;
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-/**
  * @function softNoise
  * @description Generates a smooth fractal noise value using three octaves. The result is normalized and never clamped.
  * @param {Noise2D} noise - The underlying 2D noise generator.
@@ -136,7 +123,7 @@ export function biomeWeightsFromBase(o: BiomeOptions, base: number, out: Float32
   let below = 1; // how much of the base is above the previous edge
   for (let k = 0; k < n; k++) {
     const last = k === n - 1;
-    const above = last ? 0 : smoothstep(o.biomes[k].upTo - half, o.biomes[k].upTo + half, base);
+    const above = last ? 0 : Smooth.edge(o.biomes[k].upTo - half, o.biomes[k].upTo + half, base);
     out[k] = Math.max(below - above, 0);
     below = above;
   }
@@ -167,7 +154,7 @@ export function applyBiomeOverrides(weights: Float32Array, x: number, z: number,
     if (o.biome < 0 || o.biome >= MAX_BIOMES) continue;
     const dx = Math.max(o.x0 - x, 0, x - o.x1), dz = Math.max(o.z0 - z, 0, z - o.z1);
     const d = Math.hypot(dx, dz);
-    const r = spread > 0 ? 1 - smoothstep(0, spread, d) : d <= 0 ? 1 : 0;
+    const r = spread > 0 ? 1 - Smooth.edge(0, spread, d) : d <= 0 ? 1 : 0;
     if (r > reach[o.biome]) reach[o.biome] = r;
     if (r > strongest) strongest = r;
   }

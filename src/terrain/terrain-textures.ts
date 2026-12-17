@@ -3,6 +3,7 @@
 // tiling height field turned into a colour (alpha = height, for the height
 // blend) and a normal map (alpha = roughness). Pure TypeScript, tested in Node.
 import { Noise2D } from './terrain-noise';
+import { Smooth } from '../core/smooth';
 
 /** The kinds of ground a texture can be generated for. */
 export type GroundKind = 'grass' | 'dirt' | 'rock' | 'snow' | 'sand' | 'gravel';
@@ -38,13 +39,6 @@ type Rgb = [number, number, number];
  */
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 /**
- * Clamps a numeric value between 0 and 1.
- * @param {number} v The value to clamp.
- * @returns {number} The clamped value.
- */
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-
-/**
  * @interface Recipe
  * @description Defines the procedural generation parameters for a specific ground kind.
  */
@@ -78,9 +72,9 @@ interface Recipe {
  */
 const RECIPES: Record<GroundKind, Recipe> = {
   grass: {
-    height: (f, u, v) => clamp01(0.5 + f(u, v, 64) * 0.5 + f(u, v, 16) * 0.25),
+    height: (f, u, v) => Smooth.clamp01(0.5 + f(u, v, 64) * 0.5 + f(u, v, 16) * 0.25),
     color: (h, f, u, v) => {
-      const patch = clamp01(0.5 + f(u, v, 4) * 0.9);
+      const patch = Smooth.clamp01(0.5 + f(u, v, 4) * 0.9);
       const base = mix([0.17, 0.27, 0.08], [0.3, 0.38, 0.13], patch);
       return mix(mix(base, [0.1, 0.17, 0.05], 0.55), mix(base, [0.45, 0.5, 0.22], 0.3), h);
     },
@@ -89,39 +83,39 @@ const RECIPES: Record<GroundKind, Recipe> = {
   dirt: {
     height: (f, u, v) => {
       const pebble = Math.max(0, f(u, v, 64) - 0.35) * 2;
-      return clamp01(0.45 + f(u, v, 8) * 0.2 + f(u, v, 32) * 0.12 + f(u, v, 128) * 0.08 + pebble * 0.35);
+      return Smooth.clamp01(0.45 + f(u, v, 8) * 0.2 + f(u, v, 32) * 0.12 + f(u, v, 128) * 0.08 + pebble * 0.35);
     },
-    color: (h, f, u, v) => mix(mix([0.25, 0.18, 0.12], [0.36, 0.27, 0.18], clamp01(0.5 + f(u, v, 4) + f(u, v, 16) * 0.4)), [0.45, 0.4, 0.34], Math.max(0, h - 0.62) * 1.5),
+    color: (h, f, u, v) => mix(mix([0.25, 0.18, 0.12], [0.36, 0.27, 0.18], Smooth.clamp01(0.5 + f(u, v, 4) + f(u, v, 16) * 0.4)), [0.45, 0.4, 0.34], Math.max(0, h - 0.62) * 1.5),
     roughness: 0.95, bump: 2.2,
   },
   rock: {
     height: (f, u, v) => {
       const ridge = 1 - Math.abs(f(u, v, 6));
       const strata = 0.5 + 0.5 * Math.sin((v * 9 + f(u, v, 4) * 0.8) * Math.PI * 2);
-      return clamp01(ridge * 0.55 + strata * 0.15 + f(u, v, 32) * 0.2 + 0.1);
+      return Smooth.clamp01(ridge * 0.55 + strata * 0.15 + f(u, v, 32) * 0.2 + 0.1);
     },
     color: (h, f, u, v) => {
       const base = mix([0.25, 0.24, 0.23], [0.47, 0.45, 0.42], h);
-      return mix(base, [0.42, 0.37, 0.31], clamp01(0.5 + f(u, v, 3)) * 0.4);
+      return mix(base, [0.42, 0.37, 0.31], Smooth.clamp01(0.5 + f(u, v, 3)) * 0.4);
     },
     roughness: 0.8, bump: 4,
   },
   snow: {
-    height: (f, u, v) => clamp01(0.55 + f(u, v, 4) * 0.25 + f(u, v, 24) * 0.08),
-    color: (h, f, u, v) => mix([0.78, 0.83, 0.92], [0.97, 0.98, 1], clamp01(h * 1.2 + f(u, v, 40) * 0.1)),
+    height: (f, u, v) => Smooth.clamp01(0.55 + f(u, v, 4) * 0.25 + f(u, v, 24) * 0.08),
+    color: (h, f, u, v) => mix([0.78, 0.83, 0.92], [0.97, 0.98, 1], Smooth.clamp01(h * 1.2 + f(u, v, 40) * 0.1)),
     roughness: 0.55, bump: 0.8,
   },
   sand: {
     height: (f, u, v) => {
       const ripples = 0.5 + 0.5 * Math.sin((u * 14 + f(u, v, 3) * 1.2) * Math.PI * 2);
-      return clamp01(ripples * 0.55 + f(u, v, 64) * 0.15 + 0.25);
+      return Smooth.clamp01(ripples * 0.55 + f(u, v, 64) * 0.15 + 0.25);
     },
-    color: (h, f, u, v) => mix([0.66, 0.54, 0.36], [0.86, 0.75, 0.53], clamp01(h * 0.7 + 0.15 + f(u, v, 5) * 0.3)),
+    color: (h, f, u, v) => mix([0.66, 0.54, 0.36], [0.86, 0.75, 0.53], Smooth.clamp01(h * 0.7 + 0.15 + f(u, v, 5) * 0.3)),
     roughness: 0.9, bump: 1.2,
   },
   gravel: {
-    height: (f, u, v) => clamp01(0.5 + Math.abs(f(u, v, 24)) * 0.9 - Math.abs(f(u, v, 48)) * 0.3),
-    color: (h, f, u, v) => mix(mix([0.28, 0.27, 0.26], [0.52, 0.5, 0.47], h), [0.45, 0.38, 0.3], clamp01(0.5 + f(u, v, 12)) * 0.35),
+    height: (f, u, v) => Smooth.clamp01(0.5 + Math.abs(f(u, v, 24)) * 0.9 - Math.abs(f(u, v, 48)) * 0.3),
+    color: (h, f, u, v) => mix(mix([0.28, 0.27, 0.26], [0.52, 0.5, 0.47], h), [0.45, 0.38, 0.3], Smooth.clamp01(0.5 + f(u, v, 12)) * 0.35),
     roughness: 0.85, bump: 3,
   },
 };
@@ -149,9 +143,9 @@ export function groundTexture(kind: GroundKind, size = 256, seed = 1): GroundTex
       const i = y * size + x;
       const h = heights[i];
       const c = recipe.color(h, f, x / size, y / size);
-      albedo[i * 4] = Math.round(clamp01(c[0]) * 255);
-      albedo[i * 4 + 1] = Math.round(clamp01(c[1]) * 255);
-      albedo[i * 4 + 2] = Math.round(clamp01(c[2]) * 255);
+      albedo[i * 4] = Math.round(Smooth.clamp01(c[0]) * 255);
+      albedo[i * 4 + 1] = Math.round(Smooth.clamp01(c[1]) * 255);
+      albedo[i * 4 + 2] = Math.round(Smooth.clamp01(c[2]) * 255);
       albedo[i * 4 + 3] = Math.round(h * 255);
       const dx = (at(x + 1, y) - at(x - 1, y)) * k;
       const dy = (at(x, y + 1) - at(x, y - 1)) * k;

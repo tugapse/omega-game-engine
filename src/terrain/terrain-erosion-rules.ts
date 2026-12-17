@@ -16,6 +16,7 @@ import { MAX_TERRAIN_LAYERS, TerrainChunkData, TerrainGrid } from './terrain-dat
 import { seededRandom } from './terrain-noise';
 import { TerrainBehaviour } from './terrain-behaviour';
 import { touchAround } from './terrain-brush';
+import { Smooth } from '../core/smooth';
 
 /**
  * @interface ErosionRules
@@ -63,30 +64,6 @@ export interface ErosionGround {
 }
 
 /**
- * Calculates a smooth step function.
- * @param a The lower bound.
- * @param b The upper bound.
- * @param x The value to evaluate.
- * @returns The smoothed value between 0 and 1.
- */
-const smoothstep = (a: number, b: number, x: number) => {
-  if (b <= a) return x < a ? 0 : 1;
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-/**
- * Creates a band function that smoothly transitions between 0 and 1 based on a value within a range,
- * fading out near the edges defined by `fade`.
- * @param v The value to test.
- * @param lo The lower bound of the active range.
- * @param hi The upper bound of the active range.
- * @param fade The width of the soft edge.
- * @returns A weight value between 0 and 1.
- */
-const band = (v: number, lo: number, hi: number, fade: number) => smoothstep(lo - fade, lo + fade, v) * (1 - smoothstep(hi - fade, hi + fade, v));
-
-/**
  * Calculates the weight of erosion action at a specific terrain point based on the provided rules and terrain data.
  * @param ground The terrain context containing grid and weight accessors.
  * @param rules The erosion rules to apply.
@@ -100,7 +77,7 @@ export function ruleWeight(ground: ErosionGround, rules: ErosionRules, x: number
   if (h === undefined) return 0;
   const n = ground.grid.normalAt(x, z, scratch.normal as any);
   const slope = n ? Math.acos(Math.min(Math.max(n[1], 0), 1)) * 180 / Math.PI : 0;
-  let w = band(slope, rules.slope[0], rules.slope[1], rules.fade) * band(h, rules.heights[0], rules.heights[1], rules.fade);
+  let w = Smooth.band(slope, rules.slope[0], rules.slope[1], rules.fade) * Smooth.band(h, rules.heights[0], rules.heights[1], rules.fade);
   if (w > 0 && rules.layers.length && ground.layerWeightsAt) {
     ground.layerWeightsAt(x, z, scratch.layers);
     let f = 0;
@@ -209,7 +186,7 @@ export function erodeByRules(ground: ErosionGround, rules: Partial<ErosionRules>
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
       const x = c.originX + i * c.spacing, z = c.originZ + j * c.spacing;
       let w = ruleWeight(ground, r, x, z, scratch);
-      if (w > 0 && others.length) w *= smoothstep(0, edgeFade, toOthers(x, z));
+      if (w > 0 && others.length) w *= Smooth.edge(0, edgeFade, toOthers(x, z));
       weights[j * n1 + i] = w;
       any ||= w > 0;
     }

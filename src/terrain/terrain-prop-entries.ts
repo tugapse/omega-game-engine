@@ -12,6 +12,7 @@ import { Resources } from '../core/resources/resources';
 import { SceneEntity } from '../entities/entity';
 import { propLodAt, propMesh, PropSet } from '../props/prop-set';
 import { LitShader } from '../shaders/lit-shader';
+import { Smooth } from '../core/smooth';
 
 /** One prop in a behaviour's library. */
 export interface TerrainPropEntry {
@@ -122,11 +123,6 @@ export function writePropEntries(entries: TerrainPropEntry[]): TerrainPropEntry[
   return entries.map((e) => structuredClone(e));
 }
 
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
 /**
  * How much a place suits an entry, 0 to 1: its layers' cover there (the
  * behaviour's own layers when it has none; none at all: 0), faded by its
@@ -144,9 +140,9 @@ export function entryFit(entry: TerrainPropEntry, cover: Float32Array, fallback:
   if (fit <= 0) return 0;
   if (entry.heights) {
     const fade = 6;
-    fit *= smoothstep(entry.heights[0] - fade, entry.heights[0] + fade, h) * (1 - smoothstep(entry.heights[1] - fade, entry.heights[1] + fade, h));
+    fit *= Smooth.step(entry.heights[0] - fade, entry.heights[0] + fade, h) * (1 - Smooth.step(entry.heights[1] - fade, entry.heights[1] + fade, h));
   }
-  if (entry.slope !== undefined) fit *= 1 - smoothstep(entry.slope - 6, entry.slope, slope);
+  if (entry.slope !== undefined) fit *= 1 - Smooth.step(entry.slope - 6, entry.slope, slope);
   return Math.min(fit, 1);
 }
 

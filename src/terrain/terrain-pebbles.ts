@@ -29,6 +29,7 @@ import { entryTile, splitVariants } from './terrain-prop-tiles';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { PhysicsWorld } from '../physics/physics-world';
 import { PropSet } from '../props/prop-set';
+import { Smooth } from '../core/smooth';
 
 /** A stone that collides: a sphere in the terrain's space. */
 export interface StoneSphere { x: number; y: number; z: number; r: number }
@@ -115,19 +116,6 @@ export interface PebbleGround {
 }
 
 /**
- * @function smoothstep
- * @description Calculates a smooth interpolation factor between 0 and 1.
- * @param {number} a - The start value.
- * @param {number} b - The end value.
- * @param {number} x - The input value.
- * @returns {number} The smoothed value.
- */
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-/**
  * @function pebbleTile
  * @description Generates the instanced data for pebbles within a specific tile area.
  * @param {PebbleGround} ground - The ground data context for the tile.
@@ -167,7 +155,7 @@ export function pebbleTile(ground: PebbleGround, tx: number, tz: number, size: n
       if (fit <= 0 && painted <= 0) continue;
       const n = ground.grid.normalAt(x, z, normal as any);
       const slope = n ? Math.acos(Math.min(Math.max(n[1], 0), 1)) * 180 / Math.PI : 0;
-      const flat = 1 - smoothstep(o.maxSlope - 8, o.maxSlope, slope);
+      const flat = 1 - Smooth.step(o.maxSlope - 8, o.maxSlope, slope);
       fit = Math.min(fit, 1) * flat;
       // Painted in (towards 1, whatever the layers) or out (towards -1) by hand; the slope and the patches still thin them.
       fit = paintedFit(fit, painted) * (painted > 0 ? flat : 1);

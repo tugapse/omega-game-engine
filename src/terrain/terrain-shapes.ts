@@ -5,6 +5,7 @@
 // TerrainBehaviour has world-space versions (rampAt, terraceAt, stampAt).
 import { brushFalloff, BrushSettings, touchAround, VertexRect } from './terrain-brush';
 import { TerrainGrid } from './terrain-data';
+import { Smooth } from '../core/smooth';
 
 /**
  * The vertices within `r` of terrain-space (x, z), clipped to nothing when empty.
@@ -19,18 +20,6 @@ function around(grid: TerrainGrid, x: number, z: number, r: number): VertexRect 
   return { s, i0: Math.ceil((x - r) / s), i1: Math.floor((x + r) / s), j0: Math.ceil((z - r) / s), j1: Math.floor((z + r) / s) };
 }
 
-/**
- * Calculates a smooth step function value.
- * @param a The start value.
- * @param b The end value.
- * @param t The input value.
- * @returns The smooth step value between 0 and 1.
- */
-const smoothstep = (a: number, b: number, t: number) => {
-  const k = Math.min(Math.max((t - a) / (b - a), 0), 1);
-  return k * k * (3 - 2 * k);
-};
-
 // ---- Terraces ----
 
 /**
@@ -42,7 +31,7 @@ const smoothstep = (a: number, b: number, t: number) => {
  */
 export function terraceHeight(h: number, step: number): number {
   const q = h / step, base = Math.floor(q);
-  return (base + smoothstep(0.38, 0.62, q - base)) * step;
+  return (base + Smooth.step(0.38, 0.62, q - base)) * step;
 }
 
 /**
@@ -92,16 +81,16 @@ export function stampProfile(shape: StampShape, t: number): number {
   if (t >= 1) return 0;
   switch (shape) {
     case 'hill': return 0.5 + 0.5 * Math.cos(Math.PI * t);
-    case 'plateau': return 1 - smoothstep(0.5, 1, t);
+    case 'plateau': return 1 - Smooth.step(0.5, 1, t);
     case 'crater': {
-      const bowl = -0.6 * (1 - smoothstep(0, 0.72, t));
+      const bowl = -0.6 * (1 - Smooth.step(0, 0.72, t));
       const rim = 0.4 * Math.exp(-(((t - 0.72) / 0.13) ** 2));
-      return (bowl + rim) * (1 - smoothstep(0.85, 1, t));
+      return (bowl + rim) * (1 - Smooth.step(0.85, 1, t));
     }
     case 'volcano': {
       const cone = Math.pow(1 - t, 1.4);
-      const caldera = 0.45 * (1 - smoothstep(0, 0.22, t));
-      return (cone - caldera) * (1 - smoothstep(0.9, 1, t));
+      const caldera = 0.45 * (1 - Smooth.step(0, 0.22, t));
+      return (cone - caldera) * (1 - Smooth.step(0.9, 1, t));
     }
   }
 }

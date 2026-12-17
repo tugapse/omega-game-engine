@@ -32,6 +32,7 @@ import {
   BUILTIN_PROP, entryFit, makePropDraw, pickEntry, PropDraw, PropLibrary, readPropEntries, TerrainPropEntry, writePropEntries,
 } from './terrain-prop-entries';
 import { PropSet } from '../props/prop-set';
+import { Smooth } from '../core/smooth';
 
 /**
  * @interface OutcropOptions
@@ -102,28 +103,6 @@ export interface OutcropGround {
 }
 
 /**
- * Smoothstep interpolation function.
- * @param a Start value.
- * @param b End value.
- * @param x Input value.
- * @returns The interpolated value between 0 and 1.
- */
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-/**
- * Creates a band function using smoothstep for localized fading.
- * @param v The value to check.
- * @param lo Lower bound of the band.
- * @param hi Upper bound of the band.
- * @param fade The fade width around the bounds.
- * @returns A value between 0 and 1 representing the band presence.
- */
-const band = (v: number, lo: number, hi: number, fade: number) => smoothstep(lo - fade, lo + fade, v) * (1 - smoothstep(hi - fade, hi + fade, v));
-
-/**
  * @interface OutcropArea
  * @description Defines a rectangular area in terrain space for outcrop generation.
  */
@@ -167,7 +146,7 @@ export function outcropRocks(ground: OutcropGround, area: OutcropArea | TerrainC
       const slope = Math.acos(Math.min(Math.max(n[1], 0), 1)) * 180 / Math.PI;
       let fit = 0;
       if (o.fill) {
-        fit = band(slope, o.slope[0], o.slope[1], 6) * band(h, o.heights[0], o.heights[1], 8);
+        fit = Smooth.band(slope, o.slope[0], o.slope[1], 6) * Smooth.band(h, o.heights[0], o.heights[1], 8);
         if (fit > 0 && o.layers.length) {
           ground.cover(x, z, weights);
           let f = 0;

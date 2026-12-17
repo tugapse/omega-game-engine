@@ -1,3 +1,5 @@
+import { Smooth } from '../core/smooth';
+
 /** Pure maths of 3D sound: how loud and from where, without any audio node. */
 
 /** How the volume falls between the two distances. */
@@ -40,8 +42,6 @@ export interface SpatialMix {
   /** In the listener's space: x right, y up, z back (Web Audio's axes). */
   position: [number, number, number];
 }
-
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
  * Volume at a distance: 1 up to `minDistance`, 0 from `maxDistance` on.
@@ -87,7 +87,7 @@ export function toListenerSpace(offset: ArrayLike<number>, forward: ArrayLike<nu
 export function spatialMix(settings: SpatialSettings, position: ArrayLike<number>, direction: ArrayLike<number>, listener: ListenerPose): SpatialMix {
   const offset = [position[0] - listener.position[0], position[1] - listener.position[1], position[2] - listener.position[2]];
   const distance = Math.hypot(offset[0], offset[1], offset[2]);
-  const spatial = clamp01(settings.spatial);
+  const spatial = Smooth.clamp01(settings.spatial);
   let gain = distanceGain(distance, settings.minDistance, settings.maxDistance, settings.rolloff);
   if (settings.cone && distance > 1e-4) {
     const length = Math.hypot(direction[0], direction[1], direction[2]) || 1;
@@ -96,7 +96,7 @@ export function spatialMix(settings: SpatialSettings, position: ArrayLike<number
     gain *= coneGain(angle, settings.coneInner, settings.coneOuter, settings.coneVolume);
   }
   // On top of the emitter the direction means nothing and would flip from ear to ear: blend to the centre.
-  const near = clamp01(distance / Math.max(1e-3, settings.minDistance * 0.5));
+  const near = Smooth.clamp01(distance / Math.max(1e-3, settings.minDistance * 0.5));
   return {
     panned: spatial * near * gain,
     direct: 1 - spatial + spatial * (1 - near) * gain,

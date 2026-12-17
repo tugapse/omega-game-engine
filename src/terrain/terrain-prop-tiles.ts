@@ -10,6 +10,7 @@ import { INSTANCE_FLOATS, packInstance } from '../core/render/instancing';
 import { paintedFit, TerrainGrid } from './terrain-data';
 import { Noise2D, seededRandom } from './terrain-noise';
 import { ENTRY_VARIANTS, entryFit, pickEntry, TerrainPropEntry } from './terrain-prop-entries';
+import { Smooth } from '../core/smooth';
 
 /** How a tile is scattered. */
 export interface EntryTileOptions {
@@ -47,8 +48,6 @@ interface CoverGrid { n: number; gap: number; fits: Float32Array[] }
 /** Where an entry is painted in its layers do not matter: one layer, fully covering. */
 const ALL_LAYERS = [0];
 const FULL = new Float32Array(8).fill(1);
-
-const smoothstepClamp = (x: number) => Math.min(Math.max(x, 0), 1);
 
 /**
  * Scatters a tile for a library of entries.
@@ -90,7 +89,7 @@ export function entryTile(
       for (let k = 0; k < entries.length; k++) best = Math.max(best, (fits[k] = readFit(grid2, k, (i + r1) * cell, (j + r2) * cell)));
       if (best <= 0) continue;
       let keep = best;
-      if (o.clusters > 0) keep *= 1 - o.clusters + o.clusters * smoothstepClamp(0.5 + patches.get(x / 9, z / 9) * 1.3) * 1.6;
+      if (o.clusters > 0) keep *= 1 - o.clusters + o.clusters * Smooth.clamp01(0.5 + patches.get(x / 9, z / 9) * 1.3) * 1.6;
       if (r0 >= keep * 1.15) continue;
       const k = pickEntry(fits, entries, r6);
       if (k < 0) continue;

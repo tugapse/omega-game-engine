@@ -3,6 +3,7 @@
 // rules") and tested in Node. Keep the two in step.
 import { GroundKind } from './terrain-textures';
 import { MAX_TERRAIN_LAYERS } from './terrain-data';
+import { Smooth } from '../core/smooth';
 
 /**
  * @interface TerrainLayer
@@ -106,18 +107,6 @@ export function noise3D(x: number, y: number, z: number): number {
 }
 
 /**
- * Smoothly interpolates a value between 0 and 1 based on a range [a, b].
- * @param a The lower bound of the range.
- * @param b The upper bound of the range.
- * @param x The input value to evaluate.
- * @returns The smoothed interpolation factor (0 to 1).
- */
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-/**
  * Calculates a blending factor based on a smoothstep function, creating a transition zone.
  * @param x The input value.
  * @param lo The lower threshold of the transition.
@@ -127,7 +116,7 @@ const smoothstep = (a: number, b: number, x: number) => {
  */
 function band(x: number, lo: number, hi: number, blend: number): number {
   const b = Math.max(blend, 0.0001);
-  return smoothstep(lo - b, lo + b, x) * (1 - smoothstep(hi - b, hi + b, x));
+  return Smooth.step(lo - b, lo + b, x) * (1 - Smooth.step(hi - b, hi + b, x));
 }
 
 /**

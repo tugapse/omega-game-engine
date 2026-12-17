@@ -5,6 +5,7 @@
 import { TerrainGrid } from './terrain-data';
 import { gridArea, Heightmap } from './terrain-heightmap';
 import { biomeField, BiomeOptions, BiomeOverride, MAX_BIOMES } from './terrain-biomes';
+import { Smooth } from '../core/smooth';
 
 /**
  * A small seeded random generator (mulberry32).
@@ -180,18 +181,6 @@ export interface ReliefFunctions {
 }
 
 /**
- * Smoothstep interpolation function.
- * @param a The start value.
- * @param b The end value.
- * @param x The input value to interpolate.
- * @returns The interpolated value between 0 and 1.
- */
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-/**
  * A relief as a height function of terrain-space (x, z). With `image` the
  * heights come from it instead of the noise: stretched over `area`, its grey
  * 0 to 1 is base ∓ amplitude/2. `warp` and `island` work on either; the
@@ -257,7 +246,7 @@ export function reliefField(options: ReliefFieldOptions = {}, area?: ReliefArea,
     if (biomes) h += biomes.add(p[0], p[1]);
     if (island > 0) {
       const t = Math.hypot(x - cx, z - cz) / r;
-      const edge = smoothstep(0.45, 1.02, t + noise.get(x * 0.012 + 40, z * 0.012 - 40) * 0.18);
+      const edge = Smooth.step(0.45, 1.02, t + noise.get(x * 0.012 + 40, z * 0.012 - 40) * 0.18);
       h += (floor - h) * edge * island;
     }
     return h;

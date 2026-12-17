@@ -13,6 +13,7 @@
 import { vec3 } from 'gl-matrix';
 import { paintedFit, TerrainChunkData, TerrainGrid } from './terrain-data';
 import { Noise2D, seededRandom } from './terrain-noise';
+import { Smooth } from '../core/smooth';
 
 /**
  * @interface ScatterSpecies
@@ -89,19 +90,6 @@ export interface ScatterItem {
 export type LayerCover = (x: number, z: number, out: Float32Array) => Float32Array;
 
 /**
- * @function smoothstep
- * @description Calculates a smooth interpolation factor between 0 and 1 based on input values.
- * @param {number} a The start value.
- * @param {number} b The end value.
- * @param {number} x The input value.
- * @returns {number} The smoothed value between 0 and 1.
- */
-const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
-/**
  * @function speciesFit
  * @description Calculates how well a given species fits the terrain conditions at a point.
  * @param {ScatterSpecies} s The species definition.
@@ -115,9 +103,9 @@ export function speciesFit(s: ScatterSpecies, cover: Float32Array, h: number, sl
   for (const l of s.layers) fit += cover[l] ?? 0;
   if (s.heights) {
     const f = s.fade ?? 8;
-    fit *= smoothstep(s.heights[0] - f, s.heights[0] + f, h) * (1 - smoothstep(s.heights[1] - f, s.heights[1] + f, h));
+    fit *= Smooth.step(s.heights[0] - f, s.heights[0] + f, h) * (1 - Smooth.step(s.heights[1] - f, s.heights[1] + f, h));
   }
-  if (s.maxSlope !== undefined) fit *= 1 - smoothstep(s.maxSlope - 6, s.maxSlope, slope);
+  if (s.maxSlope !== undefined) fit *= 1 - Smooth.step(s.maxSlope - 6, s.maxSlope, slope);
   return Math.min(fit, 1);
 }
 
@@ -162,7 +150,7 @@ export function scatter(grid: TerrainGrid, c: TerrainChunkData, species: Scatter
         total += fits[k] * (s.weight ?? 1);
       });
       if (total <= 0) continue;
-      const wild = o.woods > 0 ? o.open + (1 - o.open) * smoothstep(-0.1, 0.35, woods.get(x / o.woods, z / o.woods)) : 1;
+      const wild = o.woods > 0 ? o.open + (1 - o.open) * Smooth.step(-0.1, 0.35, woods.get(x / o.woods, z / o.woods)) : 1;
       // Painted-in trees are a wood of their own.
       const wood = painted > 0 ? paintedFit(wild, painted) : wild;
       if (r0 >= best * wood * o.density * 1.6) continue;
