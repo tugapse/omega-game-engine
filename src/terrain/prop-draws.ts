@@ -55,7 +55,9 @@ export class PropDraws {
     if (!mesh) return false;
     draw.lod = lod;
     draw.renderer.mesh.meshData = mesh;
-    if (draw.renderer.shader?.initialized) draw.renderer.shader.initBuffers(gl, mesh);
+    // The program may still be compiling, but the buffers are there since the
+    // renderer was made: with the old ones the new count would cut the mesh.
+    if (draw.renderer.shader?.buffers.position) draw.renderer.shader.initBuffers(gl, mesh);
     return true;
   }
 }

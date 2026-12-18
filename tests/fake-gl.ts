@@ -30,6 +30,9 @@ export function fakeGl(attributes: string[] = ['a_position', 'a_normal', 'a_uv',
     enableVertexAttribArray: () => {},
     disableVertexAttribArray: () => {},
     deleteProgram: () => {},
+    // No shaders: a program asked for never gets ready.
+    createShader: () => null,
+    enable: () => {}, disable: () => {}, depthFunc: () => {}, blendFunc: () => {}, cullFace: () => {}, depthMask: () => {}, frontFace: () => {},
   };
   f.gl = gl as unknown as WebGL2RenderingContext;
   return f;
