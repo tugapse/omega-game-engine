@@ -28,3 +28,5 @@ export * from './resources/builtin-textures';
 export * from './pointer'
 export * from './model/model-part-uri';
 export * from './seeded-random';
+
+export * from './spatial';

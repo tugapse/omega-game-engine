@@ -3,6 +3,9 @@ import { PointLight } from '../../entities/lights/point-light';
 import { SpotLight } from '../../entities/lights/spot-light';
 import { POINT_FACE_FOV_DEGREES, CUBE_FACES } from './shadows';
 
+/** The sun's shadow map follows the camera in steps of this fraction of its width. */
+const SHADOW_STEPS = 32;
+
 /** The views the lights draw their shadows from. */
 export class ShadowMatrices {
   /**
@@ -17,17 +20,21 @@ export class ShadowMatrices {
   static directional(direction: vec3, eye: vec3, distance: number, tileSize: number): mat4 {
     const dir = vec3.normalize(vec3.create(), direction);
     const up = Math.abs(dir[1]) > 0.999 ? vec3.fromValues(0, 0, 1) : vec3.fromValues(0, 1, 0);
-    const position = vec3.scaleAndAdd(vec3.create(), eye, dir, -distance);
-    const view = mat4.lookAt(mat4.create(), position, eye, up);
+    // Around the world's origin first: the turn is then the same wherever the
+    // camera is, to the last bit, which the cached views are compared by.
+    const view = mat4.lookAt(mat4.create(), vec3.scale(vec3.create(), dir, -distance), [0, 0, 0], up);
     const proj = mat4.ortho(mat4.create(), -distance, distance, -distance, distance, 0.1, ShadowMatrices.directionalDepthRange(distance));
     const m = mat4.multiply(mat4.create(), proj, view);
 
-    // Snap: move the projection so the world origin lands on a texel corner.
-    const origin = vec3.transformMat4(vec3.create(), [0, 0, 0], m);
-    const half = tileSize / 2;
-    const dx = (Math.round(origin[0] * half) - origin[0] * half) / half;
-    const dy = (Math.round(origin[1] * half) - origin[1] * half) / half;
-    return mat4.multiply(mat4.create(), mat4.fromTranslation(mat4.create(), [dx, dy, 0]), m);
+    // Then moved to the camera, in steps of whole texels across the light (so
+    // edges do not shimmer) and as big along it: between steps nothing changes.
+    const step = (2 / tileSize) * Math.max(Math.round(tileSize / SHADOW_STEPS), 1);
+    const base = [m[12], m[13], m[14]];
+    for (let i = 0; i < 3; i++) {
+      const toEye = m[i] * eye[0] + m[i + 4] * eye[1] + m[i + 8] * eye[2];
+      m[12 + i] = base[i] - Math.round(toEye / step) * step;
+    }
+    return m;
   }
 
   /**

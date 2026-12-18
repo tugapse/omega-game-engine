@@ -104,6 +104,17 @@ float sampleShadowView(int view, vec3 position, float depthBias) {
     return lit / 16.0;
 }
 
+// How much of the sun's shadow is left here: 1 near the camera, 0 at the edges
+// of its map. The map follows the camera in steps (ShadowMatrices.directional);
+// this goes by the camera itself and ends before the map does on any step, so no
+// strip of shadows appears or goes when it moves.
+float sunShadowFade(int view) {
+    vec3 away = mat3(u_shadowMatrix[view]) * (v_position - u_cameraPosition);
+    // The map reaches 1 to each side, 4/3 away from the light and 2/3 towards it.
+    float along = away.z > 0.0 ? away.z * 0.75 : away.z * -1.5;
+    return 1.0 - smoothstep(0.82, 0.95, max(max(abs(away.x), abs(away.y)), along));
+}
+
 // Light reaching a point from shadow slot `slotF` (-1: no shadow).
 // lightPos (unused for directional lights) gives the distance for a
 // perspective view's texel size and picks a point light's cube face.
@@ -112,6 +123,11 @@ float shadowFactor(float slotF, vec3 normal, vec3 toLight, vec3 lightPos, bool i
     if (slot < 0 || u_receiveShadows == 0 || u_shadowAtlas.z < 0.5) return 1.0;
     vec4 prm = u_shadowParams[slot];
     vec4 extra = u_shadowExtra[slot];
+    float strength = extra.x;
+    if (prm.y < 0.5) {
+        strength *= sunShadowFade(int(prm.w));
+        if (strength <= 0.0) return 1.0;
+    }
     // World size of a shadow-map texel here: the biases are in texels, so they
     // stay just big enough against acne and the shadow keeps touching its object.
     float texel = prm.y > 0.5 ? prm.x * length(v_position - lightPos) : prm.x;
@@ -121,7 +137,7 @@ float shadowFactor(float slotF, vec3 normal, vec3 toLight, vec3 lightPos, bool i
     vec3 position = v_position + normal * (extra.z * texel * sinAngle) + toLight * (extra.y * texel);
     int view = int(prm.w) + (isPoint ? cubeFace(v_position - lightPos) : 0);
     float lit = sampleShadowView(view, position, 0.0);
-    return mix(1.0, lit, extra.x);
+    return mix(1.0, lit, strength);
 }
 
 #ifdef PROP_NORMAL
@@ -143,8 +159,46 @@ vec3 propNormal(vec3 n, vec2 uv) {
 }
 #endif
 
+#ifdef IMPOSTOR
+// Mip levels finer than the planes' slant asks for: it would blur the leaves away.
+#define IMPOSTOR_SHARPEN -1.0
+flat in mat3 v_impostor;
+
+// The normal the photographed prop had there. Where a texel holds leaves turned
+// every way it is shorter than 1, and lit less, as they are together. From
+// behind, the photograph shows the far side: its normals are mirrored through
+// the plane to face the viewer.
+vec3 impostorNormal(vec3 plane, vec2 uv) {
+    vec3 n = v_impostor * (texture(u_normalMap, uv, IMPOSTOR_SHARPEN).rgb * 2.0 - 1.0);
+    return dot(plane, v_position - u_cameraPosition) > 0.0 ? reflect(n, plane) : n;
+}
+#endif
+
+#ifdef ROUND_LIGHT
+in vec3 v_round;
+
+// The normal of a ball around the crown, whatever way its leaves are turned.
+// Below the centre it points outwards, not down: the trunk and the underside
+// are lit as the rest.
+vec3 roundNormal(vec3 plane) {
+    vec3 n = vec3(v_round.x, max(v_round.y, 0.0), v_round.z);
+#ifdef IMPOSTOR
+    // A plane cuts through the ball: what is seen is the ball's near side.
+    float bulge = sqrt(max(1.0 - dot(v_round, v_round), 0.0));
+    n += plane * (dot(plane, v_position - u_cameraPosition) > 0.0 ? -bulge : bulge);
+#endif
+    return length(n) > 0.0001 ? normalize(n) : vec3(0.0, 1.0, 0.0);
+}
+#endif
+
 vec3 getFinalNormal(vec2 uv) {
     vec3 n = normalize(v_normal);
+#ifdef ROUND_LIGHT
+    return roundNormal(n);
+#endif
+#ifdef IMPOSTOR
+    return impostorNormal(n, uv);
+#endif
 #ifdef PROP_NORMAL
     return propNormal(n, uv);
 #endif

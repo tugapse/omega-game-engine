@@ -1,5 +1,35 @@
 # Changelog
 
+## 8.0.0 (2026-12-18)
+
+### Fixed
+
+- Distant trees made of props lost their leaves (and grass and stones of props part of their mesh): a level of detail picked while the shader was still compiling drew the new mesh's index count with the first level's buffers.
+- A lit material's maps are all bound before its draw. They were bound from asynchronous code, the later ones after the draw (with GL errors), and a map still loading was replaced by the white one for good.
+
+### Changed
+
+- Drawing costs much less CPU: each program's uniform and attribute locations are asked for once, uniforms are sent only when their value changes, and each mesh is bound as a vertex array. `Shader.setFloat`, `setVec3`… skip a value the program already has, so a uniform set through them must not also be set with `gl.uniform*` directly.
+- Opaque meshes are drawn nearest first by where the mesh is, not by its entity's position, and cut-out ones (`RendererBehaviour.alphaCutoutDraw`) after the solid ones.
+- The protected `MeshRendererBehaviour` members for map locations and default textures are gone: `LitShader` binds its own maps.
+- Terrain plants and prop rocks are kept in a quadtree of 32 m cells and drawn by one batch per look and level of detail: what is behind the camera is not looked at, each cell has its own level of detail, and the number of draws no longer grows with the number of chunks. `TerrainVegetationBehaviour` has no entity per chunk any more.
+- Shadow casters outside every light's view are not updated, compared or drawn, and plants cast shadows with the next coarser mesh.
+- The ground's shader is compiled for the number of layers the terrain has, not always 8: about a quarter less GPU time with 4 layers, and the same picture.
+- The sun's shadow map moves in steps of 1/32 of its width, so it is reused while the camera moves within one instead of being drawn again every frame. The sun's shadows now fade out before the edge of the map instead of ending in a line, by the distance to the camera.
+- Outcrops made from props use the props' levels of detail (they were always drawn with the finest).
+
+### Added
+
+- Impostors: far away, trees and rocks made from props are drawn as three crossed upright planes and a level one, with photographs of the prop (colours and normals) taken by the engine the first time they are needed, so props baked before have them too. They start at the prop's first level-of-detail distance and the two looks dissolve into each other. `impostors = false` on `TerrainVegetationBehaviour` or `TerrainOutcropsBehaviour` keeps the meshes.
+- `TerrainVegetationBehaviour.roundLight` lights each tree as a ball, with normals from the centre of its crown instead of its leaves' own, in its meshes and its impostor alike: even light. Off by default. (`InstancedMeshRendererBehaviour.roundLight` for other instanced meshes.)
+- `Scene.spatialIndex`: an optional quadtree or octree of the scene's entities, so views and lights do not test every one. `mode` is `none` (the default, and for scenes saved before), `quadtree` or `octree`; `updateInterval` is how many frames the tree waits to be updated for what moved. What is drawn is the same with any of them. Worth it from several thousand entities on. `Transform.version` tells when an entity moved.
+- `QualityProfiles`: a game's own quality levels, named overrides on top of each scene's settings. `load(set)`, `names`, `use(name)`, `current` and `suggested(gl)` (one for computers, one for phones); scenes are not changed.
+- `RenderPipeline.stats`: the last frame's draws and triangles by kind (`ground`, `plants`, `grass`, `rocks`, `pebbles`, `objects`, `shadows`); `RendererBehaviour.statsGroup` names a renderer's.
+- `npm run bench:terrain` measures terrain scenes in headless Chrome: CPU and GPU time, GL calls, and draws by kind.
+- `LooseTree`, `QuadTree`, `Boxes`, `PlantField` and `PlantCells`; `TerrainVegetationBehaviour.drawDistance`, off by default, thins the plants out and stops drawing them past a distance.
+- Renderers can choose what to draw by view: `RendererBehaviour.prepareView()`, `prepareShadows()`, `shadowOnly` and `isEmpty`.
+- `ProgramState`, `FallbackTextures`, `Shader.programState`, `Shader.setVec4Array()`, `Shader.bindVertexArray()` and `Shader.unbindVertexArray()`.
+
 ## 7.1.0 (2026-12-18)
 
 ### Fixed

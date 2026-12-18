@@ -59,6 +59,28 @@ in vec4 a_extra;
 out vec2 v_prop;
 #endif
 
+#ifdef IMPOSTOR
+// Turns the normals in an impostor's photographs to the instance's.
+flat out mat3 v_impostor;
+#endif
+
+#ifdef ROUND_LIGHT
+// Lit as a ball: the height of its centre, its radius and its height above the
+// centre (in the mesh's units).
+uniform vec3 u_round;
+// From the centre, 1 at the outside.
+out vec3 v_round;
+#endif
+
+#ifdef FADE
+// One look dissolves into another over a distance: where it starts, where it
+// ends, and 1 for the look that takes over (0 for the one that leaves).
+uniform vec3 u_fade;
+uniform vec3 u_cameraPosition;
+// How much of the instance is drawn; negative for the look that takes over.
+flat out float v_fade;
+#endif
+
 #ifdef WIND
 // Direction (x, z), strength (m at the top) and speed; bends by the square of
 // the uv's v (0 at the foot), or by a prop's wind level.
@@ -146,4 +168,22 @@ void main() {
   // We multiply the matrices in order (Projection * View * Model) directly in the shader
   gl_Position = u_projectionMatrix * viewPosition;
   gl_PointSize = 10.0;
+#ifdef ROUND_LIGHT
+  {
+    vec3 r = vec3(a_position.x / u_round.y, (a_position.y - u_round.x) / u_round.z, a_position.z / u_round.y);
+    v_round = u_worldInverseTransposeMatrix * vec3(r.x * ic - r.z * isn, r.y, r.x * isn + r.z * ic);
+  }
+#endif
+#ifdef IMPOSTOR
+  v_impostor = u_worldInverseTransposeMatrix * mat3(ic, 0.0, isn, 0.0, 1.0, 0.0, -isn, 0.0, ic);
+#endif
+#ifdef FADE
+  {
+    float away = distance((u_worldMatrix * vec4(a_instanceA.xyz, 1.0)).xyz, u_cameraPosition);
+    float taken = clamp((away - u_fade.x) / (u_fade.y - u_fade.x), 0.0, 1.0);
+    v_fade = u_fade.z > 0.5 ? -taken : 1.0 - taken;
+    // Not drawn at all: every vertex in one place, out of the view.
+    if (v_fade == 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }
+#endif
 }

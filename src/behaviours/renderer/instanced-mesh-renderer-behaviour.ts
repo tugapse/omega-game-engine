@@ -1,3 +1,4 @@
+import { vec3 } from 'gl-matrix';
 import { INSTANCE_FLOATS, Instancing } from '../../core/render/instancing';
 import { Sphere, Culling } from '../../core/render/culling';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
@@ -30,6 +31,20 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   alphaCutoff = 0;
   /** With `prop`: light it with the material's normal map (no tangents needed). Set before initialising. */
   propNormalMap = false;
+  /** The mesh is planes with photographs of a prop (`PropImpostor`), whose normal map holds the prop's own normals. Set before initialising. */
+  impostor = false;
+  /**
+   * Lights the mesh as a ball, with normals from its centre and not its own:
+   * even light on leaf cards and impostors. The centre's height, the radius
+   * and the height above the centre, in the mesh's units. Set before initialising.
+   */
+  roundLight: { center: number; radius: number; height: number } | null = null;
+  /**
+   * Dissolves each instance between two distances from the camera (m): out of
+   * this look, or into it with `into`. Two looks with the same distances
+   * cover each other. Set before initialising.
+   */
+  fade: { start: number; end: number; into: boolean } | null = null;
   /** How many instances to draw (all when null). */
   drawCount: number | null = null;
 
@@ -54,11 +69,18 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * Sets the instance data for the renderer.
    * @param data The Float32Array containing instance data.
    * @param count The number of instances to process (defaults to calculated count).
+   * @param bounds Around them, in the renderer's space, when known already.
    */
-  setInstances(data: Float32Array, count = Math.floor(data.length / INSTANCE_FLOATS)): void {
+  setInstances(data: Float32Array, count = Math.floor(data.length / INSTANCE_FLOATS), bounds?: Sphere): void {
     this.data = data;
     this.total = Math.min(count, Math.floor(data.length / INSTANCE_FLOATS));
     this.version++;
+    if (bounds) {
+      vec3.copy(this.localBounds.center, bounds.center);
+      this.localBounds.radius = bounds.radius;
+      this.hasBounds = this.total > 0;
+      return;
+    }
     const mesh = Culling.localSphere(this.mesh?.meshData);
     this.hasBounds = !!mesh && Instancing.bounds(this.localBounds, data, this.total, mesh);
   }
@@ -74,6 +96,16 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * @returns The effective draw count.
    */
   get instancesDrawn(): number { return Math.max(0, Math.min(this.drawCount ?? this.total, this.total)); }
+
+  /** No instance to draw. */
+  override get isEmpty(): boolean { return this.instancesDrawn === 0; }
+
+  /**
+   * How many instances have to be drawn for a shadow view to get all those in
+   * it: the first ones, up to the last that reaches it.
+   * @param _planes The view's six frustum planes, in world space.
+   */
+  instancesWithin(_planes: Float32Array): number { return this.instancesDrawn; }
 
   /**
    * Gets the current deformation version number.
@@ -100,6 +132,11 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     return texture ? { texture, cutoff: this.alphaCutoff } : null;
   }
 
+  /** Cut-out props are drawn after the solid meshes. */
+  override get alphaCutoutDraw(): boolean {
+    return this.alphaCutoff > 0;
+  }
+
   /**
    * Calculates the world-space bounding sphere for all instances.
    * @param out The Sphere object to populate with the world bounds.
@@ -123,6 +160,9 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
       if (this.prop) add('PROP');
       if (this.prop && this.propNormalMap) add('PROP_NORMAL');
       if (this.alphaCutoff > 0) add('ALPHA_CUT');
+      if (this.impostor) add('IMPOSTOR');
+      if (this.fade) add('FADE');
+      if (this.roundLight) add('ROUND_LIGHT');
     }
     super.initializeShader();
   }
@@ -135,13 +175,14 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     if (!shader || !count || !buffer || !program) return;
     if (this.wind) shader.setVec4('u_wind', this.wind);
     if (this.alphaCutoff > 0) shader.setFloat('u_alphaCutoff', this.alphaCutoff);
+    if (this.roundLight) shader.setVec3('u_round', [this.roundLight.center, this.roundLight.radius, this.roundLight.height]);
+    if (this.fade) shader.setVec3('u_fade', [this.fade.start, this.fade.end, this.fade.into ? 1 : 0]);
     if (this.tipShade > 0) {
       shader.setFloat('u_tipShade', this.tipShade);
       shader.setVec4('u_tipColor', this.tipColor ?? [0, 0, 0, 0]);
     }
-    const locations = Instancing.bind(this._gl, program, buffer);
+    // The instances are in the vertex array the renderer bound.
     this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, shader.indexType, 0, count);
-    Instancing.unbind(this._gl, locations);
   }
 
   /**

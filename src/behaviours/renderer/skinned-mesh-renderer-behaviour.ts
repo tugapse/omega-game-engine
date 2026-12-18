@@ -245,7 +245,7 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     this.shader.use();
     gl.activeTexture(gl.TEXTURE0 + JOINT_TEXTURE_UNIT);
     gl.bindTexture(gl.TEXTURE_2D, this._jointTexture);
-    const location = gl.getUniformLocation(this.shader._shaderProgram, ShaderUniformsEnum.U_JOINT_TEXTURE);
+    const location = this.shader.programState.uniform(ShaderUniformsEnum.U_JOINT_TEXTURE);
     gl.uniform1i(location, JOINT_TEXTURE_UNIT);
     gl.activeTexture(gl.TEXTURE0);
     super.draw();

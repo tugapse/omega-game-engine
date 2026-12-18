@@ -30,6 +30,9 @@ in vec2 v_prop;
 // Texels with less alpha are not drawn (leaf cards); the rest are opaque.
 uniform float u_alphaCutoff;
 #endif
+#ifdef FADE
+flat in float v_fade;
+#endif
 #ifdef GRASS
 // How dark the foot is beside the tip (uv v from 0 at the foot to 1 at the tip).
 uniform float u_tipShade;
@@ -41,8 +44,25 @@ uniform vec4 u_tipColor;
 @INCLUDE_LIGHT_FUNC
 @INCLUDE_FOG_FUNC
 void main() {
+#if defined(FADE) || defined(IMPOSTOR)
+    float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+#endif
+#ifdef IMPOSTOR
+    // A plane seen from its edge gives way to the others.
+    if (smoothstep(0.2, 0.45, abs(dot(normalize(v_position - u_cameraPosition), normalize(v_normal)))) <= dither) discard;
+#endif
+#ifdef FADE
+    {
+        // The two looks keep opposite pixels: together they cover it all.
+        if (v_fade >= 0.0 ? dither >= v_fade : 1.0 - dither > -v_fade) discard;
+    }
+#endif
     vec2 uv = (v_uv * u_uvScale) + u_uvOffset;
+#ifdef IMPOSTOR
+    vec4 sampledTexColor = texture(u_mainTex, uv, IMPOSTOR_SHARPEN);
+#else
     vec4 sampledTexColor = texture(u_mainTex, uv);
+#endif
 #ifdef ALPHA_CUT
     if (sampledTexColor.a < u_alphaCutoff) discard;
     sampledTexColor.a = 1.0;

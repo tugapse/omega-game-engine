@@ -7,7 +7,12 @@ precision highp sampler2DArray;
 // blended by the height of their textures. Keep the rules in step with
 // TerrainLayers.autoWeights in terrain-rules.ts, which bakes them into the splat.
 
-#define MAX_LAYERS 8
+// The material's number of layers, set by TerrainShader: arrays and loops of
+// that size, known when it is compiled, are unrolled and cost only what is used.
+#ifndef LAYERS
+#define LAYERS 8
+#endif
+#define MAX_LAYERS LAYERS
 
 uniform int u_fogEnabled;
 
@@ -19,7 +24,6 @@ uniform sampler2D u_biomeMap;                 // the biomes' weights over the ch
 uniform float u_biomeMapSize;                 // its texels a side
 uniform vec4 u_layerBiome[MAX_LAYERS];        // per layer, 1 where each biome lets the rules place it
 
-uniform int u_layerCount;
 uniform vec4 u_layerTiling[MAX_LAYERS];   // metres per repeat, normal strength, roughness, auto (1/0)
 uniform vec4 u_layerHeight[MAX_LAYERS];   // min, max, blend (m), noise (m)
 uniform vec4 u_layerSlope[MAX_LAYERS];    // min, max, blend (degrees), 0
@@ -184,7 +188,6 @@ void main() {
     float w[MAX_LAYERS];
     for (int i = 0; i < MAX_LAYERS; i++) w[i] = 0.0;
     for (int i = 0; i < MAX_LAYERS; i++) {
-        if (i >= u_layerCount) break;
         float c = ruleCover(i, height, slope, n, biome);
         for (int j = 0; j < i; j++) w[j] *= 1.0 - c;
         w[i] = c;
@@ -194,14 +197,13 @@ void main() {
     float under = smoothstep(0.5, 2.5, v_uv.x);
     float floorCover = smoothstep(0.5, 0.8, geo.y + n * 0.3);
     for (int i = 0; i < MAX_LAYERS; i++) w[i] *= 1.0 - under;
-    w[u_caveLayers.x] += under * (1.0 - floorCover);
-    w[u_caveLayers.y] += under * floorCover;
+    w[min(u_caveLayers.x, MAX_LAYERS - 1)] += under * (1.0 - floorCover);
+    w[min(u_caveLayers.y, MAX_LAYERS - 1)] += under * floorCover;
 #endif
 
     // 2. The painting on top: its weights sum to how much it covers.
     vec4 s0 = texture(u_splat0, v_uv);
     vec4 s1 = texture(u_splat1, v_uv);
-    float painted[MAX_LAYERS] = float[](s0.r, s0.g, s0.b, s0.a, s1.r, s1.g, s1.b, s1.a);
     float cover = clamp(s0.r + s0.g + s0.b + s0.a + s1.r + s1.g + s1.b + s1.a, 0.0, 1.0);
 
     // 3. Sample the layers that show, blended by their texture heights.
@@ -224,15 +226,13 @@ void main() {
     }
     float strongest = 0.0;
     for (int i = 0; i < MAX_LAYERS; i++) {
-        if (i >= u_layerCount) break;
-        w[i] = w[i] * (1.0 - cover) + painted[i];
+        w[i] = w[i] * (1.0 - cover) + (i < 4 ? s0[i & 3] : s1[i & 3]);
         strongest = max(strongest, w[i]);
     }
     // A texel adds at most u_heightBlend to its layer's score, so a layer this
     // far under the strongest can never reach the blend: it is not sampled.
     float least = u_heightBlend > 0.0 ? strongest - 2.0 * u_heightBlend - 0.12 : 0.0;
     for (int i = 0; i < MAX_LAYERS; i++) {
-        if (i >= u_layerCount) break;
         if (w[i] < 0.004 || w[i] <= least) continue;
         albedo[i] = sampleLayer(u_layerAlbedo, i, v_position, tb, tri);
         score[i] = w[i] + albedo[i].a * u_heightBlend;
@@ -245,7 +245,6 @@ void main() {
     float rough = 0.0;
     float total = 0.0;
     for (int i = 0; i < MAX_LAYERS; i++) {
-        if (i >= u_layerCount) break;
         if (score[i] < 0.0) continue;
         float b = u_heightBlend > 0.0 ? max(score[i] - floorScore, 0.0) : w[i];
         if (b <= 0.0) continue;

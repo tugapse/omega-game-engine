@@ -11,6 +11,9 @@ import { ObjectInstanciator } from '../core';
 import { ShaderSources } from './shader-sources';
 import { SkinnedMeshData } from '../core/model/model-data';
 import { PackedMeshData } from '../core/packed-mesh';
+import { Instancing } from '../core/render/instancing';
+import { ProgramState } from '../core/render/program-state';
+import { VertexArray } from './vertex-array';
 import { InterleavedLayout, SharedMeshBuffers, SharedMeshes } from '../core/render/mesh-buffers';
 
 /**
@@ -149,6 +152,7 @@ export class Shader extends JsonSerializable {
     public vertexUri: string = ShaderSources.vertex.default,
   ) {
     super('Shader');
+    this._serializationIgnoreKeys.push('vertexArray');
     this._uuid = uuidv4();
   }
 
@@ -367,6 +371,27 @@ export class Shader extends JsonSerializable {
   }
 
   /**
+   * Binds the vertex array of the buffers (and instances): what `bindBuffers`
+   * sets, recorded once. Call `unbindVertexArray` after drawing.
+   * @param instances The instances' buffer, read by the program's instance attributes.
+   */
+  public bindVertexArray(instances: WebGLBuffer | null = null): void {
+    if (!this.gl || !this._shaderProgram) return;
+    this.vertexArray ??= new VertexArray(this.gl);
+    this.vertexArray.bind(this._shaderProgram, this._buffers, instances, () => {
+      this.bindBuffers();
+      if (instances) Instancing.bind(this.gl, this._shaderProgram, instances);
+    });
+  }
+
+  /** Leaves the vertex array bound by `bindVertexArray`. */
+  public unbindVertexArray(): void {
+    this.vertexArray?.unbind();
+  }
+
+  private vertexArray: VertexArray | null = null;
+
+  /**
    * Points one float attribute of the program at a buffer, or turns it off (it then reads its default) without one.
    * @param name The attribute.
    * @param buffer The buffer, or null.
@@ -375,7 +400,7 @@ export class Shader extends JsonSerializable {
    * @param offset Bytes to the first value.
    */
   private bindAttribute(name: string, buffer: WebGLBuffer | null, size: number, stride: number, offset: number): void {
-    const location = this.gl.getAttribLocation(this._shaderProgram, name);
+    const location = this.programState.attribute(name);
     if (location === -1) return;
     if (!buffer) {
       this.gl.disableVertexAttribArray(location);
@@ -392,8 +417,9 @@ export class Shader extends JsonSerializable {
    */
   public bindSkinAttributes(program: WebGLProgram): void {
     const gl = this.gl;
-    const joints = gl.getAttribLocation(program, ShaderUniformsEnum.A_JOINTS);
-    const weights = gl.getAttribLocation(program, ShaderUniformsEnum.A_WEIGHTS);
+    const state = ProgramState.of(gl, program);
+    const joints = state.attribute(ShaderUniformsEnum.A_JOINTS);
+    const weights = state.attribute(ShaderUniformsEnum.A_WEIGHTS);
     if (joints !== -1) {
       if (this._buffers.joints) {
         gl.bindBuffer(gl.ARRAY_BUFFER, this._buffers.joints);
@@ -442,11 +468,7 @@ export class Shader extends JsonSerializable {
    * @param value The mat4 value.
    */
   public setMat4(name: string, value: mat4): void {
-    const location = this.gl.getUniformLocation(this._shaderProgram, name);
-    if (location) {
-      this.use();
-      this.gl.uniformMatrix4fv(location, false, Float32Array.from(value));
-    }
+    this.send(name, value, (location) => this.gl.uniformMatrix4fv(location, false, value as Float32Array));
   }
 
   /**
@@ -455,10 +477,7 @@ export class Shader extends JsonSerializable {
    * @param value The mat3 value.
    */
   public setMat3(name: string, value: mat3): void {
-    const location = this.gl.getUniformLocation(this._shaderProgram, name);
-    if (location) {
-      this.gl.uniformMatrix3fv(location, false, Float32Array.from(value));
-    }
+    this.send(name, value, (location) => this.gl.uniformMatrix3fv(location, false, value as Float32Array));
   }
 
   /**
@@ -467,10 +486,7 @@ export class Shader extends JsonSerializable {
    * @param vec The vec4 value.
    */
   public setVec4(name: string, vec: vec4): void {
-    const location = this.gl.getUniformLocation(this._shaderProgram, name);
-    if (location) {
-      this.gl.uniform4fv(location, Float32Array.from(vec));
-    }
+    this.send(name, vec, (location) => this.gl.uniform4fv(location, vec as Float32Array));
   }
 
   /**
@@ -479,10 +495,7 @@ export class Shader extends JsonSerializable {
    * @param vec The vec3 value.
    */
   public setVec3(name: string, vec: vec3): void {
-    const location = this.gl.getUniformLocation(this._shaderProgram, name);
-    if (location) {
-      this.gl.uniform3fv(location, Float32Array.from(vec));
-    }
+    this.send(name, vec, (location) => this.gl.uniform3fv(location, vec as Float32Array));
   }
 
   /**
@@ -491,10 +504,7 @@ export class Shader extends JsonSerializable {
    * @param vec The vec2 value.
    */
   public setVec2(name: string, vec: vec2): void {
-    const location = this.gl.getUniformLocation(this._shaderProgram, name);
-    if (location) {
-      this.gl.uniform2fv(location, Float32Array.from(vec));
-    }
+    this.send(name, vec, (location) => this.gl.uniform2fv(location, vec as Float32Array));
   }
 
   /**
@@ -503,10 +513,7 @@ export class Shader extends JsonSerializable {
    * @param num The float value.
    */
   public setFloat(name: string, num: number): void {
-    const location = this.gl.getUniformLocation(this._shaderProgram, name);
-    if (location) {
-      this.gl.uniform1f(location, num);
-    }
+    this.send(name, num, (location) => this.gl.uniform1f(location, num));
   }
 
   /**
@@ -515,11 +522,29 @@ export class Shader extends JsonSerializable {
    * @param num The integer value.
    */
   setInt(name: string, num: number) {
+    this.send(name, num, (location) => this.gl.uniform1i(location, num));
+  }
+
+  /**
+   * Sets a uniform array of vec4 (or one vec4).
+   * @param name The name of the uniform; an array is known by its plain name.
+   * @param values Four floats per element.
+   */
+  public setVec4Array(name: string, values: Float32Array | number[]): void {
+    this.send(name, values, (location) => this.gl.uniform4fv(location, values));
+  }
+
+  /** Sends a uniform's value, when the program has it and not that value already. */
+  protected send(name: string, value: number | ArrayLike<number>, upload: (location: WebGLUniformLocation) => void): void {
+    const state = this.programState, location = state.uniform(name);
+    if (location === null || !state.changes(name, value)) return;
     this.use();
-    const location = this.gl.getUniformLocation(this._shaderProgram, name);
-    if (location) {
-      this.gl.uniform1i(location, num);
-    }
+    upload(location);
+  }
+
+  /** The program's locations and last uniform values. */
+  public get programState(): ProgramState {
+    return ProgramState.of(this.gl, this._shaderProgram);
   }
 
   /**
@@ -534,7 +559,7 @@ export class Shader extends JsonSerializable {
     textureIndex: number,
   ): void {
     this.use();
-    const location = this.gl.getUniformLocation(this._shaderProgram, name);
+    const location = this.programState.uniform(name);
     if (location) {
       this.gl.activeTexture(this.gl.TEXTURE0 + textureIndex);
       this.gl.bindTexture(this.gl.TEXTURE_2D, texture.glTexture);
@@ -663,6 +688,7 @@ export class Shader extends JsonSerializable {
    * Releases all associated WebGL resources (buffers and program).
    */
   public destroy(): void {
+    this.vertexArray?.destroy();
     if (!this.sharedBuffers) this.deleteBuffers();
     if (this._shaderProgram && !this.usesSharedProgram) this.gl.deleteProgram(this._shaderProgram);
     this._initialized = false;

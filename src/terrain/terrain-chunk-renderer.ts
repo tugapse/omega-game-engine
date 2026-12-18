@@ -24,6 +24,7 @@ import { TERRAIN_LODS, ChunkMesh } from './terrain-mesh';
  */
 export class TerrainChunkRenderer extends MeshRendererBehaviour {
   protected override _className = 'TerrainChunkRenderer';
+  override statsGroup = 'ground';
 
   /**
    * @property {number[]} lodDistances - Distances (m) up to which levels 0, 1, 2 are drawn; level 3 beyond.

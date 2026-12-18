@@ -349,6 +349,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
       PropTiles.splitVariants(g, set.lods.length).forEach((v, variant) => {
         if (!v.count) return;
         const draw = PropDraws.create(this.gl, this.parent!, set, variant, v.data, v.count, { name: `Grass ${tx},${tz}`, wind: this.wind, shadows: false, lod: 0 });
+        draw.renderer.statsGroup = 'grass';
         this.parent!.scene!.addEntity(draw.entity);
         parts.push({ entity: draw.entity, renderer: draw.renderer, count: v.count, draw });
       });
@@ -362,6 +363,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     e.transient = true;
     e.transform.setParent(this.transform);
     const r = new InstancedMeshRendererBehaviour(this.gl);
+    r.statsGroup = 'grass';
     r.mesh = new Mesh();
     kind.mesh.sharesBuffers = true;
     r.mesh.meshData = kind.mesh;

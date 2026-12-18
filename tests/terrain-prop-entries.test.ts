@@ -145,11 +145,11 @@ describe('behaviours', () => {
       await (v as any).library.ready(['asset://oak']);
       v.refresh();
       expect(v.count).toBeGreaterThan(10);
-      const draws = (v as any).chunks.get('0,0').props as { renderer: InstancedMeshRendererBehaviour; lod: number }[];
-      expect(draws.length).toBe(1);
-      const mesh = draws[0].renderer.mesh.meshData;
-      expect(mesh).toBeInstanceOf(PackedMeshData);
-      expect(draws[0].renderer.prop).toBe(true);
+      // One look, drawn by a batch per level of detail, for the view and for the shadows.
+      const batches = (v as any).field.batches as InstancedMeshRendererBehaviour[];
+      expect(batches.length).toBe(4);
+      for (const b of batches) expect(b.mesh.meshData).toBeInstanceOf(PackedMeshData);
+      expect(batches.every((b) => b.prop)).toBe(true);
       // Pushed out of a trunk by its prop's footprint.
       const it0 = v.itemsOf(0, 0)[0];
       const p = new Float32Array([it0.x + 0.1, 0, it0.z]);

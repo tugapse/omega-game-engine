@@ -1,4 +1,4 @@
-import { mat3, mat4 } from "gl-matrix";
+import { mat3, mat4, vec3 } from "gl-matrix";
 import { Vector3 } from "../../core";
 import { CanvasViewport } from "../../core/canvas-viewport";
 import { Mesh } from "../../core/mesh";
@@ -17,6 +17,11 @@ import { ColorMaterial as Material } from "../../materials";
 import { Shader } from "../../shaders/shader";
 import { Sphere, Culling } from "../../core/render/culling";
 import { EntityBehaviour } from "../entity-behaviour";
+
+// Reused by every draw.
+const inverseTranspose = mat4.create();
+const modelViewProjection = mat4.create();
+const normalMatrix = mat3.create();
 
 /**
  * The base class for all renderer behaviours, responsible for drawing meshes to the canvas.
@@ -207,14 +212,13 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {void}
    */
   protected setCameraMatrices(): void {
-    if (this.shader) {
-      const camera = Camera.mainCamera;
-      const mvpMatrix = mat4.create();
-      this.parent.transform.updateMatrices();
-      mat4.multiply(mvpMatrix, camera.projectionMatrix, camera.viewMatrix);
-      mat4.multiply(mvpMatrix, mvpMatrix, this.parent.transform.modelMatrix);
-      this.shader.setMat4(ShaderUniformsEnum.U_MVP_MATRIX, mvpMatrix);
-    }
+    if (!this.shader) return;
+    this.parent.transform.updateMatrices();
+    if (!this.shader.programState.uniform(ShaderUniformsEnum.U_MVP_MATRIX)) return;
+    const camera = Camera.mainCamera;
+    mat4.multiply(modelViewProjection, camera.projectionMatrix, camera.viewMatrix);
+    mat4.multiply(modelViewProjection, modelViewProjection, this.parent.transform.modelMatrix);
+    this.shader.setMat4(ShaderUniformsEnum.U_MVP_MATRIX, modelViewProjection);
   }
 
   /**
@@ -223,18 +227,15 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {void}
    */
   protected setModelWorldMatrices(): void {
-    if (this._worldMatrixUniformLocation) {
-      this._gl.uniformMatrix4fv(this._worldMatrixUniformLocation, false, new Float32Array(this.parent.transform.modelMatrix));
-    }
+    if (!this.shader) return;
+    // Only what the shader has: the editor's gizmos draw without an entity.
+    if (!this._worldMatrixUniformLocation && !this._worldInverseTransposeMatrixUniformLocation) return;
+    const world = this.parent.transform.modelMatrix;
+    if (this._worldMatrixUniformLocation) this.shader.setMat4(ShaderUniformsEnum.U_WORLD_MATRIX, world);
     if (this._worldInverseTransposeMatrixUniformLocation) {
-      const worldInverseTransposeMatrix = mat4.create();
-      mat4.invert(worldInverseTransposeMatrix, this.parent.transform.modelMatrix);
-      mat4.transpose(worldInverseTransposeMatrix, worldInverseTransposeMatrix);
-
-      const normalMatrixAsMat3 = mat3.create();
-      mat3.fromMat4(normalMatrixAsMat3, worldInverseTransposeMatrix);
-
-      this._gl.uniformMatrix3fv(this._worldInverseTransposeMatrixUniformLocation, false, new Float32Array(normalMatrixAsMat3));
+      mat4.invert(inverseTranspose, world);
+      mat4.transpose(inverseTranspose, inverseTranspose);
+      this.shader.setMat3(ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX, mat3.fromMat4(normalMatrix, inverseTranspose));
     }
   }
 
@@ -498,8 +499,9 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       return;
     }
     this.shader.use();
-    this.shader.bindBuffers();
+    this.shader.bindVertexArray(this.instancing?.buffer ?? null);
     this.issueDraw();
+    this.shader.unbindVertexArray();
     this.shader.release();
   }
 
@@ -510,6 +512,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   }
 
 
+  /** What its draws are counted as in the pipeline's `stats`. */
+  public statsGroup = 'objects';
+
+  /** Triangles (or other primitives) it draws now. */
+  public get trianglesDrawn(): number {
+    return (this.indexCount / 3) * (this.instancing?.count ?? 1);
+  }
+
   /**
    * How many indices of the bound index buffer a draw uses (the mesh's by
    * default; a terrain chunk changes it with its level of detail). The shadow
@@ -517,6 +527,31 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    */
   public get indexCount(): number {
     return this.mesh?.meshData?.indexCount ?? 0;
+  }
+
+  /**
+   * Called before a view is culled, for renderers that choose what to draw by
+   * what the view sees.
+   * @param _planes The view's six frustum planes, in world space.
+   * @param _eye Where the camera is.
+   */
+  public prepareView(_planes: Float32Array, _eye: vec3): void {}
+
+  /**
+   * The same for what is drawn into the shadow maps.
+   * @param _views Six frustum planes per shadow view.
+   * @param _eye Where the camera is (not the light).
+   */
+  public prepareShadows(_views: readonly Float32Array[], _eye: vec3): void {}
+
+  /** Only casts shadows: never drawn itself. */
+  public get shadowOnly(): boolean {
+    return false;
+  }
+
+  /** Nothing to draw now: not a caster either. */
+  public get isEmpty(): boolean {
+    return false;
   }
 
   /**
@@ -558,6 +593,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    */
   public get alphaCut(): { texture: WebGLTexture; cutoff: number } | null {
     return null;
+  }
+
+  /**
+   * The shader throws texels away (leaf cards): the GPU cannot skip its hidden
+   * pixels early, so the opaque pass draws it last.
+   */
+  public get alphaCutoutDraw(): boolean {
+    return false;
   }
 
   /** Whether the mesh data is saved in the scene (false when it comes from a model file). */
