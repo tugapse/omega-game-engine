@@ -14,6 +14,8 @@
 - The protected `MeshRendererBehaviour` members for map locations and default textures are gone: `LitShader` binds its own maps.
 - Terrain plants and prop rocks are kept in a quadtree of 32 m cells and drawn by one batch per look and level of detail: what is behind the camera is not looked at, each cell has its own level of detail, and the number of draws no longer grows with the number of chunks. `TerrainVegetationBehaviour` has no entity per chunk any more.
 - Shadow casters outside every light's view are not updated, compared or drawn, and plants cast shadows with the next coarser mesh.
+- The ground's shader is compiled for the number of layers the terrain has, not always 8: about a quarter less GPU time with 4 layers, and the same picture.
+- The sun's shadow map moves in steps of 1/32 of its width, so it is reused while the camera moves within one instead of being drawn again every frame.
 - Outcrops made from props use the props' levels of detail (they were always drawn with the finest).
 
 ### Added
