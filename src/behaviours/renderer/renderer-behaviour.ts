@@ -510,6 +510,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   }
 
 
+  /** What its draws are counted as in the pipeline's `stats`. */
+  public statsGroup = 'objects';
+
+  /** Triangles (or other primitives) it draws now. */
+  public get trianglesDrawn(): number {
+    return (this.indexCount / 3) * (this.instancing?.count ?? 1);
+  }
+
   /**
    * How many indices of the bound index buffer a draw uses (the mesh's by
    * default; a terrain chunk changes it with its level of detail). The shadow

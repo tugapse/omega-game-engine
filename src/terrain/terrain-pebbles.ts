@@ -330,6 +330,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
       PropTiles.splitVariants(g, set.lods.length).forEach((v, variant) => {
         if (!v.count) return;
         const draw = PropDraws.create(this.gl, this.parent!, set, variant, v.data, v.count, { name: `Pebbles ${tx},${tz}`, wind: null, shadows: false, lod: 0 });
+        draw.renderer.statsGroup = 'pebbles';
         this.parent!.scene!.addEntity(draw.entity);
         parts.push({ entity: draw.entity, renderer: draw.renderer, count: v.count, draw });
       });
@@ -375,6 +376,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     e.transient = true;
     e.transform.setParent(this.transform);
     const r = new InstancedMeshRendererBehaviour(this.gl);
+    r.statsGroup = 'pebbles';
     r.mesh = new Mesh();
     this.meshes[variant].sharesBuffers = true;
     r.mesh.meshData = this.meshes[variant];

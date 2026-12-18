@@ -52,6 +52,8 @@ export interface ShadowStats {
   redrawn: number;
   /** Caster draw calls this frame. */
   draws: number;
+  /** Triangles in them. */
+  triangles: number;
 }
 
 /** A shadow-caster program and its locations. */
@@ -103,7 +105,7 @@ export class ShadowAtlasPass {
   /** False to redraw every view every frame (no cache). */
   public cacheViews = true;
   /** Statistics tracking for the pass. */
-  public readonly stats: ShadowStats = { views: 0, redrawn: 0, draws: 0 };
+  public readonly stats: ShadowStats = { views: 0, redrawn: 0, draws: 0, triangles: 0 };
 
   /** Cache storing the state of each shadow view. */
   private cache: (CachedView | null)[] = [];
@@ -154,7 +156,7 @@ export class ShadowAtlasPass {
    * Zeroes `stats`; the pipeline calls it at the start of each frame.
    */
   resetStats(): void {
-    this.stats.views = this.stats.redrawn = this.stats.draws = 0;
+    this.stats.views = this.stats.redrawn = this.stats.draws = this.stats.triangles = 0;
   }
 
   /**
@@ -204,7 +206,7 @@ export class ShadowAtlasPass {
         for (const entity of casters) {
           const state = this.casters.get(entity);
           if (state?.hasBounds && !Culling.sphereInFrustum(this.planes, state.bounds.center, state.bounds.radius)) continue;
-          if (this.drawDepth(entity, view.matrix)) this.stats.draws++;
+          this.drawDepth(entity, view.matrix);
         }
         this.cache[i] = { light: view.light, matrix: Float32Array.from(view.matrix) };
         this.stats.redrawn++;
@@ -322,22 +324,23 @@ export class ShadowAtlasPass {
    * Draws the depth map for a single entity from the perspective of a light view.
    * @param entity The scene entity to render.
    * @param lightMatrix The combined light view and projection matrix.
-   * @returns Whether anything was drawn.
    */
-  private drawDepth(entity: SceneEntity, lightMatrix: mat4): boolean {
+  private drawDepth(entity: SceneEntity, lightMatrix: mat4): void {
     const gl = this.gl;
     const renderer = entity.getBehaviour(RendererBehaviour);
     const shader = renderer?.shader;
     const buffers = shader?.buffers;
     const count = renderer?.indexCount ?? 0;
-    if (!shader || !buffers?.position || !buffers.indices || !count) return false;
+    if (!shader || !buffers?.position || !buffers.indices || !count) return;
 
     const jointTexture = renderer.jointTexture;
     const instances = renderer.instancing;
     const instanceCount = instances && renderer instanceof InstancedMeshRendererBehaviour ? renderer.instancesWithin(this.planes) : instances?.count ?? 0;
-    if (instances && !instanceCount) return false;
+    if (instances && !instanceCount) return;
     const cut = instances ? renderer.alphaCut : null;
     const caster = cut ? this.instancedCut : instances ? this.instanced : jointTexture && buffers.joints ? this.skinned : this.plain;
+    this.stats.draws++;
+    this.stats.triangles += (count / 3) * (instances ? instanceCount : 1);
     gl.useProgram(caster.program);
     mat4.multiply(this.modelLight, lightMatrix, entity.transform.modelMatrix);
     gl.uniformMatrix4fv(caster.matrix, false, this.modelLight as Float32Array);
@@ -369,11 +372,10 @@ export class ShadowAtlasPass {
       gl.drawElementsInstanced(gl.TRIANGLES, count, shader.indexType, 0, instanceCount);
       Instancing.unbind(gl, locations);
       if (cut && caster.uv >= 0) gl.disableVertexAttribArray(caster.uv);
-      return true;
+      return;
     }
     gl.drawElements(gl.TRIANGLES, count, shader.indexType, 0);
     if (caster === this.skinned) ShadowAtlasPass.disableSkinAttributes(gl, caster.program);
-    return true;
   }
 
   /**

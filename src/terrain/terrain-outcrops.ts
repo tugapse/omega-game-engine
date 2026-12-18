@@ -211,7 +211,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
       this.looksMade++;
       this.dirty = true;
     }
-    const field = (this.field ??= new PlantField(this.gl, this.parent!));
+    const field = (this.field ??= new PlantField(this.gl, this.parent!, 'rocks'));
     field.options.castShadows = this.castShadows;
     const want = new Set<string>();
     let made = 0;
@@ -367,6 +367,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
       e.transient = true;
       e.transform.setParent(this.transform);
       const r = new InstancedMeshRendererBehaviour(this.gl);
+      r.statsGroup = 'rocks';
       r.mesh = new Mesh();
       r.mesh.meshData = mesh;
       if (material) {

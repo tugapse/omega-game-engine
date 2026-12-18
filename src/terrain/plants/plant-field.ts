@@ -53,8 +53,9 @@ export class PlantField implements BatchOwner {
   /**
    * @param gl The context.
    * @param terrain The terrain's entity: the batches are its transient children.
+   * @param statsGroup What its draws are counted as.
    */
-  constructor(private readonly gl: WebGL2RenderingContext, private readonly terrain: SceneEntity) {}
+  constructor(private readonly gl: WebGL2RenderingContext, private readonly terrain: SceneEntity, private readonly statsGroup = 'plants') {}
 
   /** How many plants the last view drew. */
   get drawn(): number {
@@ -192,6 +193,7 @@ export class PlantField implements BatchOwner {
     e.transient = true;
     e.transform.setParent(this.terrain.transform);
     const b = new PlantBatch(this.gl, this, use, l.group, level);
+    b.statsGroup = this.statsGroup;
     e.addBehaviour(b);
     this.terrain.scene?.addEntity(e);
     l.entities.push(e);
