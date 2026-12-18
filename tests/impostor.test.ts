@@ -5,7 +5,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import { vec3 } from 'gl-matrix';
-import { IMPOSTOR_SIDES, IMPOSTOR_VIEWS, ImpostorBaker, ImpostorPlanes, PackedMeshData } from '../src';
+import { IMPOSTOR_SIDES, IMPOSTOR_VIEWS, ImpostorBaker, ImpostorPlanes, InstancedMeshRendererBehaviour, LitMaterial, PackedMeshData, PropDraws, TerrainVegetationBehaviour } from '../src';
 
 function mesh(points: number[][]): PackedMeshData {
   const v = new Float32Array(points.length * 12);
@@ -58,5 +58,33 @@ describe('ImpostorBaker', () => {
     expect([ImpostorBaker.of({} as any, s), ImpostorBaker.of({} as any, s)]).toEqual([null, null]);
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+});
+
+describe('round light', () => {
+  const tall = new Float32Array(3 * 12);
+  [[0, 0, 0], [2, 4, 0], [-2, 4, 0]].forEach((p, i) => tall.set(p, i * 12));
+  const level = () => PackedMeshData.fromInterleaved(tall, new Uint16Array([0, 1, 2]));
+  const set = () => ({
+    uri: 'p', header: { lod: [40], levels: 1, shadows: true, wind: 'none' }, lods: [[level()]], material: new LitMaterial(),
+    impostor: { start: 40, end: 46, meshes: [level()], material: new LitMaterial() },
+  }) as any;
+  const ball = (roundLight: boolean) => {
+    const g = PropDraws.group({} as any, 'k', set(), 0, { wind: null, impostors: true, roundLight });
+    return g.levels.map((_, l) => { const r = new InstancedMeshRendererBehaviour({} as any); g.dress(r, l); return [r.impostor, r.roundLight]; });
+  };
+
+  it('is the same ball, around the crown, for the mesh and its impostor, and off unless asked for', () => {
+    const around = { center: 4, radius: 2, height: 1e-3 };
+    expect(ball(true)).toEqual([[false, around], [true, around]]);
+    expect(ball(false)).toEqual([[false, null], [true, null]]);
+  });
+
+  it('is saved with the trees', () => {
+    const a = new TerrainVegetationBehaviour({} as any), b = new TerrainVegetationBehaviour({} as any);
+    expect(a.roundLight).toBe(false);
+    a.roundLight = true;
+    b.fromJson(JSON.parse(JSON.stringify(a.toJsonObject())));
+    expect(b.roundLight).toBe(true);
   });
 });

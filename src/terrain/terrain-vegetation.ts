@@ -47,6 +47,9 @@ export interface VegetationSpecies extends ScatterSpecies {
   prop?: string;
 }
 
+/** The ball plants made of parts are lit as, in plant units. */
+const PLANT_BALL = { center: 0.55, radius: 1, height: 0.45 };
+
 /** The layers trees grow on when an entry names none (the built-in trees' own). */
 export const TREE_LAYERS = [0];
 
@@ -116,6 +119,8 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   castShadows = true;
   /** Far away, draws props as crossed planes with photographs of them instead of their meshes. */
   impostors = true;
+  /** Lights each tree as a ball, with normals from the centre of its crown: even light, whatever way its leaves (or planes) are turned. */
+  roundLight = false;
   /** No plants beyond this distance (m); they thin out over its last quarter. 0: no limit. */
   drawDistance = 0;
   /** Wind for props baked with wind (direction x, z, strength in m, speed), or null for still trees. */
@@ -227,7 +232,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     const density = Math.min(EngineQuality.scale(this.density, 'treeDensity'), 1);
     const options: Partial<ScatterOptions> = { seed: this.seed, density, cell: this.cell, water: this.water, woods: this.woods, open: this.open, fill: this.autoFill };
     const species = this.resolveSpecies();
-    const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.autoFill}:${this.speciesVersion}:${this.impostors}:${this.libraryKey}`;
+    const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.autoFill}:${this.speciesVersion}:${this.impostors}:${this.roundLight}:${this.libraryKey}`;
     const present = new Set<string>();
     let built = 0;
     for (const c of terrain.grid.all()) {
@@ -299,7 +304,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
    * @param items The plants scattered on it.
    */
   private pack(items: readonly ScatterItem[]): PackedPlant[] {
-    const key = `${this.speciesVersion}:${this.libraryKey}:${this.wind?.join()}:${this.impostors}`;
+    const key = `${this.speciesVersion}:${this.libraryKey}:${this.wind?.join()}:${this.impostors}:${this.roundLight}`;
     if (key !== this.looksKey) {
       this.looksKey = key;
       this.looks.clear();
@@ -326,7 +331,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
 
   /** The look of a prop's variant. */
   private propLook(species: number, variant: number, set: PropSet): PlantGroup {
-    return this.lookFor(`${species}:${variant}`, (key) => PropDraws.group(this.gl, key, set, variant, this.wind, this.impostors));
+    return this.lookFor(`${species}:${variant}`, (key) => PropDraws.group(this.gl, key, set, variant, this));
   }
 
   /** The look of one part of a plant made of meshes. */
@@ -339,6 +344,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
         // One program for every renderer of a part: compiled once.
         shader.shareProgram = true;
         r.shader = shader;
+        if (this.roundLight) r.roundLight = PLANT_BALL;
       },
     }));
   }
