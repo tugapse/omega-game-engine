@@ -18,6 +18,11 @@ import { Shader } from "../../shaders/shader";
 import { Sphere, Culling } from "../../core/render/culling";
 import { EntityBehaviour } from "../entity-behaviour";
 
+// Reused by every draw.
+const inverseTranspose = mat4.create();
+const modelViewProjection = mat4.create();
+const normalMatrix = mat3.create();
+
 /**
  * The base class for all renderer behaviours, responsible for drawing meshes to the canvas.
  * This class handles the core rendering logic, including setting up WebGL states, managing shaders, and drawing meshes.
@@ -207,14 +212,13 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {void}
    */
   protected setCameraMatrices(): void {
-    if (this.shader) {
-      const camera = Camera.mainCamera;
-      const mvpMatrix = mat4.create();
-      this.parent.transform.updateMatrices();
-      mat4.multiply(mvpMatrix, camera.projectionMatrix, camera.viewMatrix);
-      mat4.multiply(mvpMatrix, mvpMatrix, this.parent.transform.modelMatrix);
-      this.shader.setMat4(ShaderUniformsEnum.U_MVP_MATRIX, mvpMatrix);
-    }
+    if (!this.shader) return;
+    this.parent.transform.updateMatrices();
+    if (!this.shader.programState.uniform(ShaderUniformsEnum.U_MVP_MATRIX)) return;
+    const camera = Camera.mainCamera;
+    mat4.multiply(modelViewProjection, camera.projectionMatrix, camera.viewMatrix);
+    mat4.multiply(modelViewProjection, modelViewProjection, this.parent.transform.modelMatrix);
+    this.shader.setMat4(ShaderUniformsEnum.U_MVP_MATRIX, modelViewProjection);
   }
 
   /**
@@ -223,18 +227,13 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {void}
    */
   protected setModelWorldMatrices(): void {
-    if (this._worldMatrixUniformLocation) {
-      this._gl.uniformMatrix4fv(this._worldMatrixUniformLocation, false, new Float32Array(this.parent.transform.modelMatrix));
-    }
+    if (!this.shader) return;
+    const world = this.parent.transform.modelMatrix;
+    if (this._worldMatrixUniformLocation) this.shader.setMat4(ShaderUniformsEnum.U_WORLD_MATRIX, world);
     if (this._worldInverseTransposeMatrixUniformLocation) {
-      const worldInverseTransposeMatrix = mat4.create();
-      mat4.invert(worldInverseTransposeMatrix, this.parent.transform.modelMatrix);
-      mat4.transpose(worldInverseTransposeMatrix, worldInverseTransposeMatrix);
-
-      const normalMatrixAsMat3 = mat3.create();
-      mat3.fromMat4(normalMatrixAsMat3, worldInverseTransposeMatrix);
-
-      this._gl.uniformMatrix3fv(this._worldInverseTransposeMatrixUniformLocation, false, new Float32Array(normalMatrixAsMat3));
+      mat4.invert(inverseTranspose, world);
+      mat4.transpose(inverseTranspose, inverseTranspose);
+      this.shader.setMat3(ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX, mat3.fromMat4(normalMatrix, inverseTranspose));
     }
   }
 
@@ -498,8 +497,9 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       return;
     }
     this.shader.use();
-    this.shader.bindBuffers();
+    this.shader.bindVertexArray(this.instancing?.buffer ?? null);
     this.issueDraw();
+    this.shader.unbindVertexArray();
     this.shader.release();
   }
 
@@ -558,6 +558,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    */
   public get alphaCut(): { texture: WebGLTexture; cutoff: number } | null {
     return null;
+  }
+
+  /**
+   * The shader throws texels away (leaf cards): the GPU cannot skip its hidden
+   * pixels early, so the opaque pass draws it last.
+   */
+  public get alphaCutoutDraw(): boolean {
+    return false;
   }
 
   /** Whether the mesh data is saved in the scene (false when it comes from a model file). */

@@ -100,6 +100,11 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     return texture ? { texture, cutoff: this.alphaCutoff } : null;
   }
 
+  /** Cut-out props are drawn after the solid meshes. */
+  override get alphaCutoutDraw(): boolean {
+    return this.alphaCutoff > 0;
+  }
+
   /**
    * Calculates the world-space bounding sphere for all instances.
    * @param out The Sphere object to populate with the world bounds.
@@ -139,9 +144,8 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
       shader.setFloat('u_tipShade', this.tipShade);
       shader.setVec4('u_tipColor', this.tipColor ?? [0, 0, 0, 0]);
     }
-    const locations = Instancing.bind(this._gl, program, buffer);
+    // The instances are in the vertex array the renderer bound.
     this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, shader.indexType, 0, count);
-    Instancing.unbind(this._gl, locations);
   }
 
   /**

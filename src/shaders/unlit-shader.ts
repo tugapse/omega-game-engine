@@ -1,3 +1,4 @@
+import { FallbackTextures } from "../core/render/fallback-textures";
 import { ShaderUniformsEnum } from "../enums/shader-uniforms.enum";
 import { UnlitMaterial } from "../materials/unlit-material";
 import { Shader } from "./shader";
@@ -58,10 +59,10 @@ export class UnlitShader extends Shader {
     } else {
       // Without a texture bound, unit 0 holds whatever was bound last, often a
       // render target being drawn into (a feedback loop: nothing is drawn).
-      const location = this.gl.getUniformLocation(this._shaderProgram, ShaderUniformsEnum.U_MAIN_TEX);
+      const location = this.programState.uniform(ShaderUniformsEnum.U_MAIN_TEX);
       if (location) {
         this.gl.activeTexture(this.gl.TEXTURE0);
-        this.gl.bindTexture(this.gl.TEXTURE_2D, UnlitShader.whiteTexture(this.gl));
+        this.gl.bindTexture(this.gl.TEXTURE_2D, FallbackTextures.get(this.gl, 'white'));
         this.gl.uniform1i(location, 0);
       }
     }
@@ -77,20 +78,4 @@ export class UnlitShader extends Shader {
     if(this.material?.mainTex)
       this.material.mainTex.unBind();
   }
-
-  /** A 1 × 1 white texture per context, made at once (the shared built-in one loads asynchronously). */
-  private static whiteTexture(gl: WebGL2RenderingContext): WebGLTexture {
-    let tex = whites.get(gl);
-    if (!tex) {
-      tex = gl.createTexture()!;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-      whites.set(gl, tex);
-    }
-    return tex;
-  }
 }
-
-const whites = new WeakMap<WebGL2RenderingContext, WebGLTexture>();

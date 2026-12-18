@@ -172,7 +172,7 @@ export class SkyboxShader extends Shader {
    * @returns {void}
    */
   public override setTexture(name: string, texture: CubemapTexture, textureIndex: number): void {
-    const location = this.gl.getUniformLocation(this._shaderProgram, name);
+    const location = this.programState.uniform(name);
     if (location) {
       this.gl.activeTexture(this.gl.TEXTURE0 + textureIndex);
       texture.bind();

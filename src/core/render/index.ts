@@ -13,5 +13,8 @@ export * from "./frame-data";
 export * from "./post-effect";
 export * from "./lights-ubo";
 export * from "./shadows";
-export * from "./instancing";export * from "./mesh-buffers";
+export * from "./instancing";
+export * from "./program-state";
+export * from "./fallback-textures";
+export * from "./mesh-buffers";
 export * from './shadow-matrices'
