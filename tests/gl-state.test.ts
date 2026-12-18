@@ -87,3 +87,12 @@ describe('the opaque order', () => {
     expect(frame.opaque.map((e) => e.name)).toEqual(['near', 'middle', 'far', 'leaves']);
   });
 });
+
+describe('A renderer without an entity (the editor\'s gizmos)', () => {
+  it('sets no world matrices when its shader has none', () => {
+    const r = new RendererBehaviour({} as any), setMat4 = vi.fn();
+    Object.assign(r, { shader: { setMat4, setMat3: setMat4 } });
+    expect(() => (r as any).setModelWorldMatrices()).not.toThrow();
+    expect(setMat4).not.toHaveBeenCalled();
+  });
+});

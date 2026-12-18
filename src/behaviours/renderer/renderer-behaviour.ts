@@ -228,6 +228,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    */
   protected setModelWorldMatrices(): void {
     if (!this.shader) return;
+    // Only what the shader has: the editor's gizmos draw without an entity.
+    if (!this._worldMatrixUniformLocation && !this._worldInverseTransposeMatrixUniformLocation) return;
     const world = this.parent.transform.modelMatrix;
     if (this._worldMatrixUniformLocation) this.shader.setMat4(ShaderUniformsEnum.U_WORLD_MATRIX, world);
     if (this._worldInverseTransposeMatrixUniformLocation) {
