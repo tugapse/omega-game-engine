@@ -163,7 +163,10 @@ export class LitShader extends Shader {
    * @property EXTRA_MAP_DEFAULTS
    * @description The built-in textures bound in empty extra map slots (the same as `LitMaterial.EXTRA_MAP_DEFAULTS`).
    */
-  static readonly EXTRA_MAP_DEFAULTS: Record<ExtraMap, string> = LitMaterial.EXTRA_MAP_DEFAULTS;
+  // A getter: read when the class is made, LitMaterial may not be loaded yet (bundles order modules their own way).
+  static get EXTRA_MAP_DEFAULTS(): Record<ExtraMap, string> {
+    return LitMaterial.EXTRA_MAP_DEFAULTS;
+  }
 
   /**
    * @method fromJson
