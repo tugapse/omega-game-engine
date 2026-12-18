@@ -22,6 +22,7 @@ import { PostEffect, RetroEffect } from "./post-effect";
 import { IRenderPass, RenderContext } from "./render-pass.interface";
 import { RenderTarget, RenderTargetColor } from "./render-target";
 import { Resources } from "../resources/resources";
+import { ShadowCasters } from "./shadow-casters";
 import { FrameDataBuilder } from "./frame-data";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
@@ -399,9 +400,6 @@ export class RenderPipeline extends JsonSerializable {
     // Bring every matrix up to date first: culling reads world bounds.
     for (const o of this.scene.objects) if (!o.transform.parent) o.transform.updateMatrices();
     const frame = FrameDataBuilder.build(this.scene, camera, time);
-    for (const entity of new Set([...frame.opaque, ...frame.transparent, ...frame.shadowCasters])) {
-      entity.getBehaviour(RendererBehaviour)?.beforeRender();
-    }
     const ctx: RenderContext = { gl, frame, target };
 
     // The atlas is shared, so each view redraws it around its own camera.
@@ -413,7 +411,11 @@ export class RenderPipeline extends JsonSerializable {
         point: EngineQuality.pick(this.settings.maxPointShadows.value, "maxPointShadows"),
       },
     });
-    this._shadowmapPass.render(shadows, frame.shadowCasters);
+    const casters = ShadowCasters.reaching(frame.shadowCasters, this._shadowmapPass.enabled ? shadows.views : [], camera.transform.worldPosition);
+    for (const entity of new Set([...frame.opaque, ...frame.transparent, ...casters])) {
+      entity.getBehaviour(RendererBehaviour)?.beforeRender();
+    }
+    this._shadowmapPass.render(shadows, casters);
     this._shadowmapPass.bindAtlas();
 
     this.ubo.update(camera.viewMatrix, camera.projectionMatrix);

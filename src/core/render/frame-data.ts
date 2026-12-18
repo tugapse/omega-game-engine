@@ -67,7 +67,10 @@ export class FrameDataBuilder {
         continue;
       }
       if (renderer.castShadows) shadowCasters.push(entity);
+      if (renderer.shadowOnly) continue;
       if (layer !== RenderLayer.OPAQUE && layer !== RenderLayer.TRANSPARENT) continue;
+      renderer.prepareView(planes, eye);
+      if (renderer.isEmpty) continue;
       const bounded = renderer.worldBounds(bounds);
       if (cull && bounded && !Culling.sphereInFrustum(planes, bounds.center, bounds.radius)) continue;
       if (layer === RenderLayer.TRANSPARENT) {

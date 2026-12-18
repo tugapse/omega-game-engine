@@ -1,3 +1,4 @@
+import { vec3 } from 'gl-matrix';
 import { INSTANCE_FLOATS, Instancing } from '../../core/render/instancing';
 import { Sphere, Culling } from '../../core/render/culling';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
@@ -54,11 +55,18 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * Sets the instance data for the renderer.
    * @param data The Float32Array containing instance data.
    * @param count The number of instances to process (defaults to calculated count).
+   * @param bounds Around them, in the renderer's space, when known already.
    */
-  setInstances(data: Float32Array, count = Math.floor(data.length / INSTANCE_FLOATS)): void {
+  setInstances(data: Float32Array, count = Math.floor(data.length / INSTANCE_FLOATS), bounds?: Sphere): void {
     this.data = data;
     this.total = Math.min(count, Math.floor(data.length / INSTANCE_FLOATS));
     this.version++;
+    if (bounds) {
+      vec3.copy(this.localBounds.center, bounds.center);
+      this.localBounds.radius = bounds.radius;
+      this.hasBounds = this.total > 0;
+      return;
+    }
     const mesh = Culling.localSphere(this.mesh?.meshData);
     this.hasBounds = !!mesh && Instancing.bounds(this.localBounds, data, this.total, mesh);
   }
@@ -74,6 +82,16 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * @returns The effective draw count.
    */
   get instancesDrawn(): number { return Math.max(0, Math.min(this.drawCount ?? this.total, this.total)); }
+
+  /** No instance to draw. */
+  override get isEmpty(): boolean { return this.instancesDrawn === 0; }
+
+  /**
+   * How many instances have to be drawn for a shadow view to get all those in
+   * it: the first ones, up to the last that reaches it.
+   * @param _planes The view's six frustum planes, in world space.
+   */
+  instancesWithin(_planes: Float32Array): number { return this.instancesDrawn; }
 
   /**
    * Gets the current deformation version number.

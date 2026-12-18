@@ -12,9 +12,14 @@
 - Drawing costs much less CPU: each program's uniform and attribute locations are asked for once, uniforms are sent only when their value changes, and each mesh is bound as a vertex array. `Shader.setFloat`, `setVec3`… skip a value the program already has, so a uniform set through them must not also be set with `gl.uniform*` directly.
 - Opaque meshes are drawn nearest first by where the mesh is, not by its entity's position, and cut-out ones (`RendererBehaviour.alphaCutoutDraw`) after the solid ones.
 - The protected `MeshRendererBehaviour` members for map locations and default textures are gone: `LitShader` binds its own maps.
+- Terrain plants and prop rocks are kept in a quadtree of 32 m cells and drawn by one batch per look and level of detail: what is behind the camera is not looked at, each cell has its own level of detail, and the number of draws no longer grows with the number of chunks. `TerrainVegetationBehaviour` has no entity per chunk any more.
+- Shadow casters outside every light's view are not updated, compared or drawn, and plants cast shadows with the next coarser mesh.
+- Outcrops made from props use the props' levels of detail (they were always drawn with the finest).
 
 ### Added
 
+- `QuadTree`, `Boxes`, `PlantField` and `PlantCells`; `TerrainVegetationBehaviour.drawDistance`, off by default, thins the plants out and stops drawing them past a distance.
+- Renderers can choose what to draw by view: `RendererBehaviour.prepareView()`, `prepareShadows()`, `shadowOnly` and `isEmpty`.
 - `ProgramState`, `FallbackTextures`, `Shader.programState`, `Shader.setVec4Array()`, `Shader.bindVertexArray()` and `Shader.unbindVertexArray()`.
 
 ## 7.1.0 (2026-12-18)

@@ -1,3 +1,4 @@
+import { InstancedMeshRendererBehaviour } from '../../../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { ProgramState } from '../program-state';
 import { mat4 } from "gl-matrix";
 import { RendererBehaviour } from "../../../behaviours";
@@ -203,8 +204,7 @@ export class ShadowAtlasPass {
         for (const entity of casters) {
           const state = this.casters.get(entity);
           if (state?.hasBounds && !Culling.sphereInFrustum(this.planes, state.bounds.center, state.bounds.radius)) continue;
-          this.drawDepth(entity, view.matrix);
-          this.stats.draws++;
+          if (this.drawDepth(entity, view.matrix)) this.stats.draws++;
         }
         this.cache[i] = { light: view.light, matrix: Float32Array.from(view.matrix) };
         this.stats.redrawn++;
@@ -322,18 +322,20 @@ export class ShadowAtlasPass {
    * Draws the depth map for a single entity from the perspective of a light view.
    * @param entity The scene entity to render.
    * @param lightMatrix The combined light view and projection matrix.
+   * @returns Whether anything was drawn.
    */
-  private drawDepth(entity: SceneEntity, lightMatrix: mat4): void {
+  private drawDepth(entity: SceneEntity, lightMatrix: mat4): boolean {
     const gl = this.gl;
     const renderer = entity.getBehaviour(RendererBehaviour);
     const shader = renderer?.shader;
     const buffers = shader?.buffers;
     const count = renderer?.indexCount ?? 0;
-    if (!shader || !buffers?.position || !buffers.indices || !count) return;
+    if (!shader || !buffers?.position || !buffers.indices || !count) return false;
 
     const jointTexture = renderer.jointTexture;
     const instances = renderer.instancing;
-    if (instances && !instances.count) return;
+    const instanceCount = instances && renderer instanceof InstancedMeshRendererBehaviour ? renderer.instancesWithin(this.planes) : instances?.count ?? 0;
+    if (instances && !instanceCount) return false;
     const cut = instances ? renderer.alphaCut : null;
     const caster = cut ? this.instancedCut : instances ? this.instanced : jointTexture && buffers.joints ? this.skinned : this.plain;
     gl.useProgram(caster.program);
@@ -364,13 +366,14 @@ export class ShadowAtlasPass {
     if (instances) {
       const locations = Instancing.bind(gl, caster.program, instances.buffer);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
-      gl.drawElementsInstanced(gl.TRIANGLES, count, shader.indexType, 0, instances.count);
+      gl.drawElementsInstanced(gl.TRIANGLES, count, shader.indexType, 0, instanceCount);
       Instancing.unbind(gl, locations);
       if (cut && caster.uv >= 0) gl.disableVertexAttribArray(caster.uv);
-      return;
+      return true;
     }
     gl.drawElements(gl.TRIANGLES, count, shader.indexType, 0);
     if (caster === this.skinned) ShadowAtlasPass.disableSkinAttributes(gl, caster.program);
+    return true;
   }
 
   /**

@@ -1,4 +1,4 @@
-import { mat3, mat4 } from "gl-matrix";
+import { mat3, mat4, vec3 } from "gl-matrix";
 import { Vector3 } from "../../core";
 import { CanvasViewport } from "../../core/canvas-viewport";
 import { Mesh } from "../../core/mesh";
@@ -517,6 +517,31 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    */
   public get indexCount(): number {
     return this.mesh?.meshData?.indexCount ?? 0;
+  }
+
+  /**
+   * Called before a view is culled, for renderers that choose what to draw by
+   * what the view sees.
+   * @param _planes The view's six frustum planes, in world space.
+   * @param _eye Where the camera is.
+   */
+  public prepareView(_planes: Float32Array, _eye: vec3): void {}
+
+  /**
+   * The same for what is drawn into the shadow maps.
+   * @param _views Six frustum planes per shadow view.
+   * @param _eye Where the camera is (not the light).
+   */
+  public prepareShadows(_views: readonly Float32Array[], _eye: vec3): void {}
+
+  /** Only casts shadows: never drawn itself. */
+  public get shadowOnly(): boolean {
+    return false;
+  }
+
+  /** Nothing to draw now: not a caster either. */
+  public get isEmpty(): boolean {
+    return false;
   }
 
   /**
