@@ -39,4 +39,14 @@ describe('ShadowMatrices.directional', () => {
       expect(Math.abs(texels - Math.round(texels))).toBeLessThan(0.01);
     }
   });
+
+  it('covers everything the shader still shadows (sunShadowFade, light.frag), on any step', () => {
+    const END = 0.95; // where the fade ends, as a share of the way to the map's edges
+    for (let x = -3000; x < 3000; x += 317.7) {
+      const c = vec3.transformMat4(vec3.create(), [x, 20, 1234.5], at(x));
+      for (const k of [0, 1]) expect(Math.abs(c[k]) + END).toBeLessThan(1);
+      expect(c[2] + (END * 4) / 3).toBeLessThan(1);
+      expect(c[2] - (END * 2) / 3).toBeGreaterThan(-1);
+    }
+  });
 });
