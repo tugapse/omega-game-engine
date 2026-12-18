@@ -75,6 +75,12 @@ export class TerrainShader extends LitShader {
 
   /** Whether the program in use has the TRIPLANAR define. */
   private compiledTriplanar = false;
+  /** The number of layers the program in use was compiled for. */
+  private compiledLayers = 0;
+
+  private get layerCount(): number {
+    return Math.min(Math.max(this.material.layers.length, 1), 8);
+  }
 
   private splatTextures: [WebGLTexture | null, WebGLTexture | null] = [null, null];
   private splatVersion = -1;
@@ -104,9 +110,11 @@ export class TerrainShader extends LitShader {
   override async initialize(): Promise<boolean> {
     if (this._initialized) return true;
     this.compiledTriplanar = this.triplanar;
+    this.compiledLayers = this.layerCount;
     // Drawn instanced (InstancedMeshRendererBehaviour adds it before initialising): kept.
     const instanced = this.defines.includes('INSTANCED');
     this.defines = [
+      `LAYERS ${this.compiledLayers}`,
       ...(instanced ? ['INSTANCED'] : []),
       ...(this.compiledTriplanar ? ['TRIPLANAR'] : []),
       ...(this.cave ? ['CAVE'] : []),
@@ -162,8 +170,8 @@ export class TerrainShader extends LitShader {
    */
   override loadDataIntoShader(): void {
     if (!this.material || !this._shaderProgram) return;
-    // The host's triplanar changed: one recompile (programs are shared per defines), this frame drawn as before.
-    if (this._initialized && this.triplanar !== this.compiledTriplanar) this.recompile();
+    // The host's triplanar or the number of layers changed: one recompile (programs are shared per defines), this frame drawn as before.
+    if (this._initialized && (this.triplanar !== this.compiledTriplanar || this.layerCount !== this.compiledLayers)) this.recompile();
     Shader.prototype.loadDataIntoShader.call(this);
     const gl = this.gl;
     const m = this.material;
@@ -171,7 +179,6 @@ export class TerrainShader extends LitShader {
     const loc = (name: string) => state.uniform(name);
 
     const u = m.uniforms();
-    this.setInt('u_layerCount', Math.min(m.layers.length, 8));
     this.setVec4Array('u_layerTiling', u.tiling);
     this.setVec4Array('u_layerHeight', u.height);
     this.setVec4Array('u_layerSlope', u.slope);
