@@ -411,7 +411,9 @@ export class RenderPipeline extends JsonSerializable {
         point: EngineQuality.pick(this.settings.maxPointShadows.value, "maxPointShadows"),
       },
     });
-    const casters = ShadowCasters.reaching(frame.shadowCasters, this._shadowmapPass.enabled ? shadows.views : [], camera.transform.worldPosition);
+    const views = this._shadowmapPass.enabled ? shadows.views : [], index = this.scene.spatialIndex;
+    if (index.enabled) frame.shadowCasters = ShadowCasters.among(index.queryLights(views));
+    const casters = ShadowCasters.reaching(frame.shadowCasters, views, camera.transform.worldPosition);
     for (const entity of new Set([...frame.opaque, ...frame.transparent, ...casters])) {
       entity.getBehaviour(RendererBehaviour)?.beforeRender();
     }

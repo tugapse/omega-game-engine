@@ -20,7 +20,10 @@ export interface FrameData {
   transparent: SceneEntity[];
   /** Active, shown lights. */
   lights: Light[];
-  /** Entities whose renderer casts shadows. */
+  /**
+   * Entities whose renderer casts shadows; when the scene has a spatial index,
+   * only those seen by the camera until the pipeline adds the rest the lights reach.
+   */
   shadowCasters: SceneEntity[];
   /** Seconds since the pipeline started, for animated effects. */
   time: number;
@@ -57,7 +60,9 @@ export class FrameDataBuilder {
     Culling.frustumPlanes(viewProjection, planes);
     const opaque: Drawable[] = [], transparent: Drawable[] = [];
     const skybox: SceneEntity[] = [], shadowCasters: SceneEntity[] = [];
-    for (const entity of scene.objects) {
+    const index = scene.spatialIndex;
+    index.sync(scene.objects);
+    for (const entity of cull && index.enabled ? index.query([planes]) : scene.objects) {
       if (!entity.active || !entity.show) continue;
       const renderer = entity.getBehaviour(RendererBehaviour);
       if (!renderer) continue;

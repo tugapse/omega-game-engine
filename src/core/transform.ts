@@ -41,6 +41,13 @@ export class Transform extends JsonSerializable {
     this._dirty = true;
   }
 
+  private _version = 0;
+
+  /** Goes up each time the model matrix is worked out again: the same number, the same place. */
+  public get version(): number {
+    return this._version;
+  }
+
   /**
    * Gets the model matrix of the transform. This matrix is recomputed only when the transform state changes.
    * @returns The current model matrix (mat4).
@@ -331,6 +338,7 @@ export class Transform extends JsonSerializable {
       } else {
         mat4.copy(this._modelMatrix, this._localMatrix);
       }
+      this._version++;
       // Clean before the children run: they read this matrix through `current`.
       this._dirty = false;
     }

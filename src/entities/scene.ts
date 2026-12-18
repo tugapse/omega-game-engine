@@ -2,6 +2,7 @@ import { ResourceHandle } from '../core/resources/resource-cache';
 import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
 import { Color, Colors, ObjectInstanciator, SceneFog } from '../core';
 import { RenderPipeline } from '../core/render';
+import { SceneIndex } from '../core/render/scene-index';
 import { RenderQuality, TerrainQuality } from '../core/render/engine-quality';
 import { EntityType } from '../enums/entity-type.enum';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
@@ -38,6 +39,9 @@ export class Scene extends SceneEntity {
    * @type {SceneFog}
    */
   public sceneFog: SceneFog;
+
+  /** Finds what each view sees without testing every entity. Off unless its `mode` is set. */
+  public readonly spatialIndex = new SceneIndex();
 
   protected _renderPipeline: RenderPipeline;
 
@@ -291,6 +295,7 @@ export class Scene extends SceneEntity {
     this._renderPipeline.initialize(this);
 
     this.sceneFog.fromJson(jsonObject);
+    this.spatialIndex.fromJson(jsonObject['spatialIndex']);
     for (const entity of jsonObject['objects']) {
       this.addEntity(entity);
     }
@@ -324,6 +329,8 @@ export class Scene extends SceneEntity {
       ...this.getBaseJsonInfo(),
       renderPipeline: this._renderPipeline.toJsonObject(),
       sceneFog: this.sceneFog.toJsonObject(),
+      // Only when there is one: other scenes are saved as they always were.
+      ...(this.spatialIndex.enabled ? { spatialIndex: this.spatialIndex.toJson() } : {}),
       objects: this.objects.filter((o) => !o.transient).map((o) => o.toJsonObject()),
       meshMaps,
       textureMaps,
