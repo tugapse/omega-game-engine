@@ -1,5 +1,17 @@
 # Changelog
 
+## 7.1.0 (2026-12-18)
+
+### Fixed
+
+- `LitMaterial` saves and loads its specular, roughness, ambient occlusion and emissive maps itself, so a material saved alone (in a prefab or a material file) keeps them. Its `specularStrength` is loaded again: it was saved but every material came back with the default shine. Files saved before, with the maps beside the material in `LitShader`, load as before.
+- Renderers save how they draw: `renderLayer`, `castShadows`, `enableBlend`, `blendMode`, `enableCullFace`, `cullFace`, `faceWinding`, `enableDephTest`, `dephMode` and `writeToDephBuffer`. A transparent object turned opaque when its scene was saved and opened again. Scenes saved before keep each renderer's defaults.
+- Fog is measured per pixel. It was measured at the vertices and interpolated, so a large triangle with the camera near its middle took the colour of the fog of its far corners (a big ground plane looked all fogged).
+
+### Added
+
+- `LitMaterial.EXTRA_MAP_DEFAULTS`, `LitMaterial.extraMapKeys()` and `LitMaterial.extraMapsFromJson()`; `RendererBehaviour.DRAW_SETTINGS` and `RendererBehaviour.drawSettingsOf()`.
+
 ## 7.0.0 (2026-12-17)
 
 ### Changed

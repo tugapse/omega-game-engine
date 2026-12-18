@@ -347,7 +347,42 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       shader: this.shader?.toJsonObject(),
       // Meshes from model files are not saved (and may still be loading).
       mesh: this.serializesMesh && this.mesh?.meshData ? this.mesh.toJsonObject() : undefined,
+      ...RendererBehaviour.drawSettingsOf(this),
     };
+  }
+
+  /** The keys of the draw settings saved with a renderer. */
+  static readonly DRAW_SETTINGS = [
+    'renderLayer',
+    'castShadows',
+    'enableBlend',
+    'blendMode',
+    'enableCullFace',
+    'cullFace',
+    'faceWinding',
+    'enableDephTest',
+    'dephMode',
+    'writeToDephBuffer',
+  ] as const;
+
+  /** How a renderer draws: its layer, shadows, blending, culling and depth settings. */
+  static drawSettingsOf(renderer: RendererBehaviour): JsonSerializedData {
+    const json: JsonSerializedData = {};
+    for (const key of RendererBehaviour.DRAW_SETTINGS) {
+      const value = renderer[key];
+      json[key] = typeof value === 'object' && value ? { ...value } : value;
+    }
+    return json;
+  }
+
+  /** Restores the draw settings saved in `jsonObject`; a setting missing from older files keeps the renderer's own default. */
+  protected readDrawSettings(jsonObject: JsonSerializedData): void {
+    const self = this as Record<string, any>;
+    for (const key of RendererBehaviour.DRAW_SETTINGS) {
+      const value = jsonObject[key];
+      if (value === undefined || value === null) continue;
+      self[key] = typeof value === 'object' ? { ...value } : value;
+    }
   }
 
   /**
@@ -365,6 +400,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     this.shader = ObjectInstanciator.instanciateObjectFromJsonData(jsonObject["shader"].className, [this._gl, material]);
     this.shader?.fromJson(jsonObject["shader"]);
     if (jsonObject["mesh"]) this.mesh.fromJson(jsonObject["mesh"]);
+    this.readDrawSettings(jsonObject);
   }
 
   /**

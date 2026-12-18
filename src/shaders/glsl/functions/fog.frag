@@ -3,7 +3,7 @@ uniform float u_FogDensity;
 uniform int u_fogType; 
 uniform float u_FogHeightFalloff; 
 uniform float u_FogBaseHeight;    
-in float v_fogDistance;
+in float v_fogOffset;
 
 
 float calculateLinearFogFactor(float distance, float fogStart, float fogEnd) {
@@ -36,8 +36,11 @@ vec3 applyExponentialSquaredFog(vec3 originalColor, vec3 fogColor, float distanc
     return mix(originalColor, fogColor, fogFactor);
 }
 
-vec3 applyFog(vec3 originalColor, float distance, vec3 fragPos, vec3 camPos, int numLights, vec3 lightDir, vec3 lightColor) {
+// The fog over a pixel at fragPos (world space) seen from camPos; fogOffset is
+// added to its distance from the camera.
+vec3 applyFog(vec3 originalColor, float fogOffset, vec3 fragPos, vec3 camPos, int numLights, vec3 lightDir, vec3 lightColor) {
     vec3 effectiveFogColor = u_FogColor;
+    float distance = length(fragPos - camPos) + fogOffset;
 
     if (numLights > 0) {
         vec3 viewDir = normalize(fragPos - camPos);

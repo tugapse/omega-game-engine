@@ -1,4 +1,5 @@
 import { Resources } from '../core/resources/resources';
+import { BuiltinTextures } from '../core/resources/builtin-textures';
 import { JsonSerializedData } from "../interfaces/json-serialized-data";
 import { Texture } from "../textures/texture";
 import { UnlitMaterial } from "./unlit-material";
@@ -9,6 +10,17 @@ import { UnlitMaterial } from "./unlit-material";
  */
 export class LitMaterial extends UnlitMaterial {
   protected override _className = "LitMaterial";
+
+  /**
+   * The built-in texture a shader binds in each empty extra map slot. A slot
+   * holding it has no map of its own, so it is not saved.
+   */
+  static readonly EXTRA_MAP_DEFAULTS: Record<LitExtraMap, string> = {
+    specularTex: BuiltinTextures.white,
+    roughnessTex: BuiltinTextures.white,
+    aoTex: BuiltinTextures.white,
+    emissiveTex: BuiltinTextures.black,
+  };
 
   /**
    * The strength of specular highlights.
@@ -52,10 +64,41 @@ export class LitMaterial extends UnlitMaterial {
     return {
       ...super.toJsonObject(),
       normalTex: this.normalTex?.toJsonObject(),
+      ...this.extraMapsToJson(),
       specularStrength: this.specularStrength,
       roughness: this.roughness,
       normalMapStrength: this.normalMapStrength,
     };
+  }
+
+  /** The extra maps set on the material, by key; the built-in fillers are left out. */
+  private extraMapsToJson(): JsonSerializedData {
+    const json: JsonSerializedData = {};
+    for (const key of LitMaterial.extraMapKeys()) {
+      const tex = this[key];
+      if (tex && tex.textureUri !== LitMaterial.EXTRA_MAP_DEFAULTS[key]) json[key] = tex.toJsonObject();
+    }
+    return json;
+  }
+
+  /**
+   * Loads the extra maps found in a saved object. Used by the material and by
+   * LitShader, for older files that have them beside the material.
+   * @param jsonObject The object holding `specularTex`, `roughnessTex`, `aoTex` or `emissiveTex`.
+   */
+  public async extraMapsFromJson(jsonObject: JsonSerializedData): Promise<void> {
+    for (const key of LitMaterial.extraMapKeys()) {
+      const json = jsonObject?.[key];
+      if (!json?.url || json.url === LitMaterial.EXTRA_MAP_DEFAULTS[key]) continue;
+      const tex = await Resources.for().getTexture(json.url);
+      tex.fromJson(json);
+      this[key] = tex;
+    }
+  }
+
+  /** The keys of the extra map slots. */
+  static extraMapKeys(): LitExtraMap[] {
+    return Object.keys(LitMaterial.EXTRA_MAP_DEFAULTS) as LitExtraMap[];
   }
 
   /**
@@ -70,9 +113,11 @@ export class LitMaterial extends UnlitMaterial {
       this.normalTex = await Resources.for().getTexture(jsonObject["normalTex"].url);
       this.normalTex.fromJson(jsonObject['normalTex']);
     }
-    this.roughness = jsonObject['roughness'];
-    this.normalMapStrength = jsonObject['normalMapStrength'];
-    
+    await this.extraMapsFromJson(jsonObject);
+    // Files saved without a value keep the defaults.
+    this.specularStrength = jsonObject['specularStrength'] ?? this.specularStrength;
+    this.roughness = jsonObject['roughness'] ?? this.roughness;
+    this.normalMapStrength = jsonObject['normalMapStrength'] ?? this.normalMapStrength;
   }
 
   /**
@@ -94,3 +139,6 @@ export class LitMaterial extends UnlitMaterial {
     }
   }
 }
+
+/** The texture slots of a LitMaterial beside its main and normal maps. */
+export type LitExtraMap = 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex';

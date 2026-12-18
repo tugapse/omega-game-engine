@@ -72,7 +72,7 @@ out vec3 v_position;
 out vec3 v_position_view;
 out vec3 v_tangent;
 out vec3 v_bitangent;
-out float v_fogDistance;
+out float v_fogOffset;
 
 void main() {
   vec4 localPosition = vec4(a_position, 1.0);
@@ -139,8 +139,9 @@ void main() {
   v_bitangent = u_worldInverseTransposeMatrix * localBitangent;
   v_uv = a_uv;
 
-  // Calculate the distance for fog (using true radial distance from the camera)
-  v_fogDistance = length(viewPosition.xyz) + u_fogDistance;
+  // The fog's distance is measured per pixel (fog.frag): measured here and
+  // interpolated, it is wrong across large triangles. Only the offset passes.
+  v_fogOffset = u_fogDistance;
 
   // We multiply the matrices in order (Projection * View * Model) directly in the shader
   gl_Position = u_projectionMatrix * viewPosition;
