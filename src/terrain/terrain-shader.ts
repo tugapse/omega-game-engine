@@ -167,29 +167,29 @@ export class TerrainShader extends LitShader {
     Shader.prototype.loadDataIntoShader.call(this);
     const gl = this.gl;
     const m = this.material;
-    const prog = this._shaderProgram;
-    const loc = (name: string) => gl.getUniformLocation(prog, name);
+    const state = this.programState;
+    const loc = (name: string) => state.uniform(name);
 
     const u = m.uniforms();
-    gl.uniform1i(loc('u_layerCount'), Math.min(m.layers.length, 8));
-    gl.uniform4fv(loc('u_layerTiling'), u.tiling);
-    gl.uniform4fv(loc('u_layerHeight'), u.height);
-    gl.uniform4fv(loc('u_layerSlope'), u.slope);
-    gl.uniform4fv(loc('u_layerTint'), u.tint);
-    gl.uniform1f(loc('u_heightBlend'), m.heightBlend);
-    gl.uniform1f(loc('u_macroVariation'), m.macroVariation);
-    gl.uniform1f(loc('u_terrainBaseY'), this.baseY);
-    gl.uniform4fv(loc('u_brush'), m.brush);
-    gl.uniform1f(loc('u_detailDistance'), Math.max(EngineQuality.terrainDetailDistance, 1));
+    this.setInt('u_layerCount', Math.min(m.layers.length, 8));
+    this.setVec4Array('u_layerTiling', u.tiling);
+    this.setVec4Array('u_layerHeight', u.height);
+    this.setVec4Array('u_layerSlope', u.slope);
+    this.setVec4Array('u_layerTint', u.tint);
+    this.setFloat('u_heightBlend', m.heightBlend);
+    this.setFloat('u_macroVariation', m.macroVariation);
+    this.setFloat('u_terrainBaseY', this.baseY);
+    this.setVec4Array('u_brush', m.brush);
+    this.setFloat('u_detailDistance', Math.max(EngineQuality.terrainDetailDistance, 1));
     if (!this.cave) {
       const c = this.caveShapes;
-      gl.uniform1i(loc('u_caveCount'), c?.count ?? 0);
+      this.setInt('u_caveCount', c?.count ?? 0);
       if (c?.count) {
         // From world to terrain space: the terrain's position and scale (it is not turned).
         const mm = this.terrainMatrix;
         gl.uniform4f(loc('u_caveFrame'), mm ? mm[12] : 0, mm ? mm[13] : 0, mm ? mm[14] : 0, mm ? 1 / (Math.hypot(mm[0], mm[1], mm[2]) || 1) : 1);
-        gl.uniform4fv(loc('u_caveA[0]'), c.a);
-        gl.uniform4fv(loc('u_caveB[0]'), c.b);
+        this.setVec4Array('u_caveA[0]', c.a);
+        this.setVec4Array('u_caveB[0]', c.b);
         gl.uniform1fv(loc('u_caveGroup[0]'), c.group);
         gl.uniform2fv(loc('u_caveNoise[0]'), c.noise);
       }
@@ -197,31 +197,31 @@ export class TerrainShader extends LitShader {
     if (this.cave) {
       const [wall, floor] = TerrainShader.caveLayers(m);
       gl.uniform2i(loc('u_caveLayers'), wall, floor);
-      gl.uniform2f(loc('u_caveDark'), this.caveDarkDepth, this.caveDarkness);
+      this.setVec2('u_caveDark', [this.caveDarkDepth, this.caveDarkness]);
     }
     this.setVec3(ShaderUniformsEnum.U_CAMERA_POSITION, Camera.mainCamera.transform.worldPosition);
 
     const arrays = m.textures(gl);
     arrays.albedo.bind(TERRAIN_UNITS.albedo);
-    gl.uniform1i(loc('u_layerAlbedo'), TERRAIN_UNITS.albedo);
+    this.setInt('u_layerAlbedo', TERRAIN_UNITS.albedo);
     arrays.normal.bind(TERRAIN_UNITS.normal);
-    gl.uniform1i(loc('u_layerNormal'), TERRAIN_UNITS.normal);
+    this.setInt('u_layerNormal', TERRAIN_UNITS.normal);
 
     this.updateSplat();
     gl.activeTexture(gl.TEXTURE0 + TERRAIN_UNITS.splat0);
     gl.bindTexture(gl.TEXTURE_2D, this.splatTextures[0]);
-    gl.uniform1i(loc('u_splat0'), TERRAIN_UNITS.splat0);
+    this.setInt('u_splat0', TERRAIN_UNITS.splat0);
     gl.activeTexture(gl.TEXTURE0 + TERRAIN_UNITS.splat1);
     gl.bindTexture(gl.TEXTURE_2D, this.splatTextures[1]);
-    gl.uniform1i(loc('u_splat1'), TERRAIN_UNITS.splat1);
+    this.setInt('u_splat1', TERRAIN_UNITS.splat1);
 
     this.updateBiome();
     gl.activeTexture(gl.TEXTURE0 + TERRAIN_UNITS.biome);
     gl.bindTexture(gl.TEXTURE_2D, this.biomeTexture);
-    gl.uniform1i(loc('u_biomeMap'), TERRAIN_UNITS.biome);
-    gl.uniform1f(loc('u_biomeMapSize'), this.biomeSize);
+    this.setInt('u_biomeMap', TERRAIN_UNITS.biome);
+    this.setFloat('u_biomeMapSize', this.biomeSize);
     // Caves and chunks without a map: every layer allowed.
-    gl.uniform4fv(loc('u_layerBiome'), !this.cave && this.chunk?.biomeMap ? m.biomeLayers : NO_BIOME_MASKS);
+    this.setVec4Array('u_layerBiome', !this.cave && this.chunk?.biomeMap ? m.biomeLayers : NO_BIOME_MASKS);
   }
 
   /**

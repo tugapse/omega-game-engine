@@ -5,6 +5,17 @@
 ### Fixed
 
 - Distant trees made of props lost their leaves (and grass and stones of props part of their mesh): a level of detail picked while the shader was still compiling drew the new mesh's index count with the first level's buffers.
+- A lit material's maps are all bound before its draw. They were bound from asynchronous code, the later ones after the draw (with GL errors), and a map still loading was replaced by the white one for good.
+
+### Changed
+
+- Drawing costs much less CPU: each program's uniform and attribute locations are asked for once, uniforms are sent only when their value changes, and each mesh is bound as a vertex array. `Shader.setFloat`, `setVec3`… skip a value the program already has, so a uniform set through them must not also be set with `gl.uniform*` directly.
+- Opaque meshes are drawn nearest first by where the mesh is, not by its entity's position, and cut-out ones (`RendererBehaviour.alphaCutoutDraw`) after the solid ones.
+- The protected `MeshRendererBehaviour` members for map locations and default textures are gone: `LitShader` binds its own maps.
+
+### Added
+
+- `ProgramState`, `FallbackTextures`, `Shader.programState`, `Shader.setVec4Array()`, `Shader.bindVertexArray()` and `Shader.unbindVertexArray()`.
 
 ## 7.1.0 (2026-12-18)
 

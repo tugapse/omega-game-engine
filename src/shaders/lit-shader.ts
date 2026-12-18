@@ -1,5 +1,6 @@
 import { Resources } from "../core/resources/resources";
 import { BuiltinTextures } from "../core/resources/builtin-textures";
+import { FallbackTexture, FallbackTextures } from "../core/render/fallback-textures";
 import { Camera } from "../entities/camera";
 import { ShaderUniformsEnum } from "../enums/shader-uniforms.enum";
 import { JsonSerializedData } from "../interfaces";
@@ -7,6 +8,27 @@ import { LitMaterial } from "../materials/lit-material";
 import { Texture } from "../textures/texture";
 import { Shader } from "./shader";
 import { ShaderSources } from "./shader-sources";
+
+type LitMapKey = 'mainTex' | 'normalTex' | 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex';
+
+/** A map of the lit material: where it is bound and what stands in for it. */
+interface LitMap {
+  key: LitMapKey;
+  uniform: string;
+  unit: number;
+  builtin: string;
+  fallback: FallbackTexture;
+}
+
+// Unit 2 is the shadow atlas.
+const LIT_MAPS: readonly LitMap[] = [
+  { key: 'mainTex', uniform: ShaderUniformsEnum.U_MAIN_TEX, unit: 0, builtin: BuiltinTextures.white, fallback: 'white' },
+  { key: 'normalTex', uniform: ShaderUniformsEnum.U_NORMAL_TEX, unit: 1, builtin: BuiltinTextures.normal, fallback: 'normal' },
+  { key: 'specularTex', uniform: 'u_specularMap', unit: 3, builtin: BuiltinTextures.white, fallback: 'white' },
+  { key: 'roughnessTex', uniform: 'u_roughnessMap', unit: 4, builtin: BuiltinTextures.white, fallback: 'white' },
+  { key: 'aoTex', uniform: 'u_aoMap', unit: 5, builtin: BuiltinTextures.white, fallback: 'white' },
+  { key: 'emissiveTex', uniform: 'u_emissiveMap', unit: 6, builtin: BuiltinTextures.black, fallback: 'black' },
+];
 
 /**
  * @class LitShader
@@ -17,12 +39,8 @@ export class LitShader extends Shader {
 
   protected override _className = "LitShader"
 
-  protected _emissiveMapUniformLocation: WebGLUniformLocation | null = null;
-  protected _tangentAttributeLocation: GLint = -1;
-  protected _bitangentAttributeLocation: GLint = -1;
-
-  // Add this property to cache our generated 1x1 textures
-  private _defaultTextures: { [key: string]: WebGLTexture } = {};
+  /** The empty maps whose built-in texture was already asked for. */
+  private readonly askedDefaults = new Set<LitMap>();
 
   /**
    * @static
@@ -59,7 +77,7 @@ export class LitShader extends Shader {
   public override loadDataIntoShader(): void {
     if (!this.material) return;
 
-    this.checkAndLoadTextures();
+    this.bindMaps();
     
     super.loadDataIntoShader();
     this.setVec4(ShaderUniformsEnum.U_MAT_COLOR, this.material.color.toVec4());
@@ -74,60 +92,44 @@ export class LitShader extends Shader {
   }
 
   /**
-   * @method checkAndLoadTextures
-   * @description Asynchronously checks if required textures are loaded. If not, it attempts to load them
-   * or falls back to predefined built-in textures, binding them to the correct texture units.
-   * @returns {Promise<void>} A promise that resolves when all texture bindings are complete.
+   * Binds the material's maps for this draw. All of it happens before the draw:
+   * a map still loading is drawn with its one-texel stand-in until it is ready.
    */
-  protected async checkAndLoadTextures(): Promise<void> {
-    /**
-     * @private
-     * @param {Texture | undefined | null} tex The texture instance to bind.
-     * @param {string | ShaderUniformsEnum} uniformName The name of the uniform in the shader.
-     * @param {number} unit The texture unit index (e.g., 0, 1, 2...).
-     * @param {(gl: WebGL2RenderingContext) => Promise<Texture> | Texture} defaultGetter A function to retrieve a default texture.
-     * @returns {Promise<Texture>} The active texture instance.
-     */
-    const bindMap = async (
-      tex: Texture | undefined | null,
-      uniformName: string | ShaderUniformsEnum,
-      unit: number,
-      defaultGetter: (gl: WebGL2RenderingContext) => Promise<Texture> | Texture
-    ) => {
-      let activeTex = tex;
+  protected bindMaps(): void {
+    const gl = this.gl, state = this.programState;
+    for (const map of LIT_MAPS) {
+      const texture = this.mapTexture(map);
+      const location = state.uniform(map.uniform);
+      if (location === null) continue;
+      gl.activeTexture(gl.TEXTURE0 + map.unit);
+      if (texture?.glTexture) gl.bindTexture(gl.TEXTURE_2D, texture.glTexture);
+      else if (texture) texture.bind();
+      else gl.bindTexture(gl.TEXTURE_2D, FallbackTextures.get(gl, map.fallback));
+      this.setInt(map.uniform, map.unit);
+    }
+    gl.activeTexture(gl.TEXTURE0);
+  }
 
-      if (!activeTex || !activeTex.isImageLoaded) {
-        if (activeTex && !activeTex.isImageLoaded) {
-          activeTex.setGL(this.gl);
-          activeTex.load(); // Start loading, but use fallback for this frame
-        }
-        activeTex = await defaultGetter(this.gl);
-      }
+  /** The texture a map is drawn with, or null while there is none ready (it starts to load). */
+  private mapTexture(map: LitMap): Texture | null {
+    const texture = this.material[map.key];
+    if (!texture) {
+      this.askDefault(map);
+      return null;
+    }
+    if (texture.isImageLoaded) return texture;
+    texture.setGL(this.gl);
+    void texture.load();
+    return null;
+  }
 
-      // Explicitly secure the WebGL state to prevent texture unit collisions
-      if (this._shaderProgram && activeTex) {
-        const location = this.gl.getUniformLocation(this._shaderProgram, uniformName as string);
-        if (location !== null) {
-          this.gl.activeTexture(this.gl.TEXTURE0 + unit);
-          
-          if ((activeTex as any).glTexture) {
-            this.gl.bindTexture(this.gl.TEXTURE_2D, (activeTex as any).glTexture);
-          } else {
-            activeTex.bind(); 
-          }
-          
-          this.gl.uniform1i(location, unit);
-        }
-      }
-      return activeTex;
-    };
-    
-    this.material.mainTex = await bindMap(this.material.mainTex, ShaderUniformsEnum.U_MAIN_TEX, 0, (gl: WebGL2RenderingContext) => Resources.for(gl).getTexture(BuiltinTextures.white));
-    this.material.normalTex = await bindMap(this.material.normalTex, ShaderUniformsEnum.U_NORMAL_TEX, 1, (gl: WebGL2RenderingContext) => Resources.for(gl).getTexture(BuiltinTextures.normal));
-    this.material.specularTex = await bindMap(this.material.specularTex, "u_specularMap", 3, (gl: WebGL2RenderingContext) => Resources.for(gl).getTexture(BuiltinTextures.white));
-    this.material.roughnessTex = await bindMap(this.material.roughnessTex, "u_roughnessMap", 4, (gl: WebGL2RenderingContext) => Resources.for(gl).getTexture(BuiltinTextures.white));
-    this.material.aoTex = await bindMap(this.material.aoTex, "u_aoMap", 5, (gl: WebGL2RenderingContext) => Resources.for(gl).getTexture(BuiltinTextures.white));
-    this.material.emissiveTex = await bindMap(this.material.emissiveTex, "u_emissiveMap", 6, (gl: WebGL2RenderingContext) => Resources.for(gl).getTexture(BuiltinTextures.black));
+  /** Gives an empty map its built-in texture, once it is there, so the material can show and save it. */
+  private askDefault(map: LitMap): void {
+    if (this.askedDefaults.has(map)) return;
+    this.askedDefaults.add(map);
+    void Promise.resolve(Resources.for(this.gl).getTexture(map.builtin)).then((texture) => {
+      this.material[map.key] ??= texture;
+    }, () => undefined);
   }
 
   /**

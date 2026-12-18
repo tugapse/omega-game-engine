@@ -26,6 +26,15 @@ export interface FrameData {
   time: number;
 }
 
+/** An entity to draw and what orders it. */
+interface Drawable {
+  entity: SceneEntity;
+  /** 1 for cut-out leaves and the like, drawn after the solid meshes that may hide them. */
+  late: number;
+  /** From the camera (m). */
+  distance: number;
+}
+
 const viewProjection = mat4.create();
 const planes = new Float32Array(24);
 const bounds = Culling.sphere();
@@ -46,24 +55,38 @@ export class FrameDataBuilder {
     const eye = camera.transform.worldPosition;
     mat4.multiply(viewProjection, camera.projectionMatrix, camera.viewMatrix);
     Culling.frustumPlanes(viewProjection, planes);
-    const visible = scene.objects.filter((o) => o.active && o.show);
-    const withRenderer = visible
-      .map((entity) => ({ entity, renderer: entity.getBehaviour(RendererBehaviour), distance: vec3.distance(entity.transform.worldPosition, eye) }))
-      .filter((e) => !!e.renderer);
-    const inView = (e: (typeof withRenderer)[number]) =>
-      !cull || !e.renderer!.worldBounds(bounds) || Culling.sphereInFrustum(planes, bounds.center, bounds.radius);
-
-    const layer = (l: RenderLayer) => withRenderer.filter((e) => e.renderer!.renderLayer === l);
+    const opaque: Drawable[] = [], transparent: Drawable[] = [];
+    const skybox: SceneEntity[] = [], shadowCasters: SceneEntity[] = [];
+    for (const entity of scene.objects) {
+      if (!entity.active || !entity.show) continue;
+      const renderer = entity.getBehaviour(RendererBehaviour);
+      if (!renderer) continue;
+      const layer = renderer.renderLayer;
+      if (layer === RenderLayer.SKYBOX) {
+        skybox.push(entity);
+        continue;
+      }
+      if (renderer.castShadows) shadowCasters.push(entity);
+      if (layer !== RenderLayer.OPAQUE && layer !== RenderLayer.TRANSPARENT) continue;
+      const bounded = renderer.worldBounds(bounds);
+      if (cull && bounded && !Culling.sphereInFrustum(planes, bounds.center, bounds.radius)) continue;
+      if (layer === RenderLayer.TRANSPARENT) {
+        transparent.push({ entity, late: 0, distance: vec3.distance(entity.transform.worldPosition, eye) });
+      } else {
+        // By where the mesh is: a terrain's plants all have the terrain's position.
+        const distance = vec3.distance(bounded ? bounds.center : entity.transform.worldPosition, eye);
+        opaque.push({ entity, late: renderer.alphaCutoutDraw ? 1 : 0, distance });
+      }
+    }
+    opaque.sort((a, b) => a.late - b.late || a.distance - b.distance);
+    transparent.sort((a, b) => b.distance - a.distance);
     return {
       camera,
-      opaque: layer(RenderLayer.OPAQUE).filter(inView).sort((a, b) => a.distance - b.distance).map((e) => e.entity),
-      skybox: layer(RenderLayer.SKYBOX).map((e) => e.entity),
-      transparent: layer(RenderLayer.TRANSPARENT).filter(inView).sort((a, b) => b.distance - a.distance).map((e) => e.entity),
+      opaque: opaque.map((d) => d.entity),
+      skybox,
+      transparent: transparent.map((d) => d.entity),
       lights: scene.lights.filter((l) => l.active && l.show),
-      // The skybox surrounds everything: it never casts a shadow.
-      shadowCasters: withRenderer
-        .filter((e) => e.renderer!.castShadows && e.renderer!.renderLayer !== RenderLayer.SKYBOX)
-        .map((e) => e.entity),
+      shadowCasters,
       time,
     };
   }

@@ -1,3 +1,4 @@
+import { ProgramState } from '../program-state';
 import { mat4 } from "gl-matrix";
 import { RendererBehaviour } from "../../../behaviours";
 import { SceneEntity } from "../../../entities";
@@ -402,7 +403,7 @@ export class ShadowAtlasPass {
    */
   static disableSkinAttributes(gl: WebGL2RenderingContext, program: WebGLProgram): void {
     for (const name of [ShaderUniformsEnum.A_JOINTS, ShaderUniformsEnum.A_WEIGHTS]) {
-      const location = gl.getAttribLocation(program, name);
+      const location = ProgramState.of(gl, program).attribute(name);
       if (location >= 0) gl.disableVertexAttribArray(location);
     }
   }

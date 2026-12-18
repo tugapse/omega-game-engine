@@ -3,6 +3,7 @@
 // and a turn about y; a_instanceB = width scale (x and z), height scale (y),
 // a tint (0.5 draws the colour as it is, 0 darker, 1 lighter) and a phase (for
 // wind). Shaders compiled with INSTANCED read them (default.vert, shadow-caster.vert).
+import { ProgramState } from './program-state';
 import { vec3 } from 'gl-matrix';
 import { Sphere } from './culling';
 
@@ -80,7 +81,7 @@ export class Instancing {
   static bind(gl: WebGL2RenderingContext, program: WebGLProgram, buffer: WebGLBuffer): number[] {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     return INSTANCE_ATTRIBUTES.map((name, n) => {
-      const loc = gl.getAttribLocation(program, name);
+      const loc = ProgramState.of(gl, program).attribute(name);
       if (loc < 0) return loc;
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, n * 16);
