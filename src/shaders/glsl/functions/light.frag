@@ -158,8 +158,28 @@ vec3 impostorNormal(vec3 plane, vec2 uv) {
 }
 #endif
 
+#ifdef ROUND_LIGHT
+in vec3 v_round;
+
+// The normal of a ball around the crown, whatever way its leaves are turned.
+// Below the centre it points outwards, not down: the trunk and the underside
+// are lit as the rest.
+vec3 roundNormal(vec3 plane) {
+    vec3 n = vec3(v_round.x, max(v_round.y, 0.0), v_round.z);
+#ifdef IMPOSTOR
+    // A plane cuts through the ball: what is seen is the ball's near side.
+    float bulge = sqrt(max(1.0 - dot(v_round, v_round), 0.0));
+    n += plane * (dot(plane, v_position - u_cameraPosition) > 0.0 ? -bulge : bulge);
+#endif
+    return length(n) > 0.0001 ? normalize(n) : vec3(0.0, 1.0, 0.0);
+}
+#endif
+
 vec3 getFinalNormal(vec2 uv) {
     vec3 n = normalize(v_normal);
+#ifdef ROUND_LIGHT
+    return roundNormal(n);
+#endif
 #ifdef IMPOSTOR
     return impostorNormal(n, uv);
 #endif

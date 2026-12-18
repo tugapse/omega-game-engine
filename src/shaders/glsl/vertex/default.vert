@@ -64,6 +64,14 @@ out vec2 v_prop;
 flat out mat3 v_impostor;
 #endif
 
+#ifdef ROUND_LIGHT
+// Lit as a ball: the height of its centre, its radius and its height above the
+// centre (in the mesh's units).
+uniform vec3 u_round;
+// From the centre, 1 at the outside.
+out vec3 v_round;
+#endif
+
 #ifdef FADE
 // One look dissolves into another over a distance: where it starts, where it
 // ends, and 1 for the look that takes over (0 for the one that leaves).
@@ -160,6 +168,12 @@ void main() {
   // We multiply the matrices in order (Projection * View * Model) directly in the shader
   gl_Position = u_projectionMatrix * viewPosition;
   gl_PointSize = 10.0;
+#ifdef ROUND_LIGHT
+  {
+    vec3 r = vec3(a_position.x / u_round.y, (a_position.y - u_round.x) / u_round.z, a_position.z / u_round.y);
+    v_round = u_worldInverseTransposeMatrix * vec3(r.x * ic - r.z * isn, r.y, r.x * isn + r.z * ic);
+  }
+#endif
 #ifdef IMPOSTOR
   v_impostor = u_worldInverseTransposeMatrix * mat3(ic, 0.0, isn, 0.0, 1.0, 0.0, -isn, 0.0, ic);
 #endif
