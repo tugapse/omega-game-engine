@@ -37,7 +37,9 @@ export class PlantBatch extends InstancedMeshRendererBehaviour {
     const mesh = group.levels[level];
     mesh.sharesBuffers = true;
     this.mesh.meshData = mesh;
-    group.dress(this);
+    group.dress(this, level);
+    // The shadows are never dissolved: they are coarse as they are.
+    if (use === 'view' && group.impostor) this.fade = { ...group.impostor, into: level === group.levels.length - 1 };
     this.castShadows = use === 'shadows';
   }
 

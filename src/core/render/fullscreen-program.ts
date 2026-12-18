@@ -16,13 +16,14 @@ export class FullscreenProgram {
    * Creates an instance of FullscreenProgram.
    * @param gl The WebGL2RenderingContext to use for program creation.
    * @param fragUri The URI key for the fragment shader source.
+   * @param vertUri The same for the vertex shader; the full-screen triangle's by default.
    * @throws {Error} If the required vertex or fragment shader sources are not embedded.
    */
-  constructor(private readonly gl: WebGL2RenderingContext, fragUri: string) {
-    const vertexSource = EMBEDDED_SHADERS[ShaderSources.vertex.fullscreen];
+  constructor(private readonly gl: WebGL2RenderingContext, fragUri: string, vertUri: string = ShaderSources.vertex.fullscreen) {
+    const vertexSource = EMBEDDED_SHADERS[vertUri];
     const fragmentSource = EMBEDDED_SHADERS[fragUri];
     if (!vertexSource || !fragmentSource) {
-      throw new Error(`FullscreenProgram: shader not embedded: ${fragmentSource ? ShaderSources.vertex.fullscreen : fragUri}`);
+      throw new Error(`FullscreenProgram: shader not embedded: ${fragmentSource ? vertUri : fragUri}`);
     }
     this.program = FullscreenProgram.link(gl, vertexSource, fragmentSource);
     // WebGL2 needs a bound VAO to draw, even with no attributes.

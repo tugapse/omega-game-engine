@@ -143,8 +143,26 @@ vec3 propNormal(vec3 n, vec2 uv) {
 }
 #endif
 
+#ifdef IMPOSTOR
+// Mip levels finer than the planes' slant asks for: it would blur the leaves away.
+#define IMPOSTOR_SHARPEN -1.0
+flat in mat3 v_impostor;
+
+// The normal the photographed prop had there. Where a texel holds leaves turned
+// every way it is shorter than 1, and lit less, as they are together. From
+// behind, the photograph shows the far side: its normals are mirrored through
+// the plane to face the viewer.
+vec3 impostorNormal(vec3 plane, vec2 uv) {
+    vec3 n = v_impostor * (texture(u_normalMap, uv, IMPOSTOR_SHARPEN).rgb * 2.0 - 1.0);
+    return dot(plane, v_position - u_cameraPosition) > 0.0 ? reflect(n, plane) : n;
+}
+#endif
+
 vec3 getFinalNormal(vec2 uv) {
     vec3 n = normalize(v_normal);
+#ifdef IMPOSTOR
+    return impostorNormal(n, uv);
+#endif
 #ifdef PROP_NORMAL
     return propNormal(n, uv);
 #endif

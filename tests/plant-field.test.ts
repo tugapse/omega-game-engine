@@ -127,6 +127,17 @@ describe('PlantField', () => {
     expect(drawn('view')).toEqual([0, 1, 0]);
   });
 
+  it('draws a plant that is dissolving in both looks, and beyond only as its impostor', () => {
+    const far = group('oak', { levels: [quad(), quad()], distances: [], impostor: { start: 100, end: 120 } });
+    const { f, drawn } = field([plant(far, 0, -60), plant(far, 0, -110), plant(far, 0, -260)]);
+    f.prepareView(ahead, eye);
+    expect(drawn('view')).toEqual([2, 2]);
+    expect(f.batches.filter((b) => b.use === 'view').map((b) => b.fade)).toEqual([{ start: 100, end: 120, into: false }, { start: 100, end: 120, into: true }]);
+    // The shadows take one or the other, and never coarser than the meshes where they are seen.
+    f.prepareShadows([ahead], eye);
+    expect(drawn('shadows')).toEqual([1, 2]);
+  });
+
   it('drops the batches of looks no plant has any more', () => {
     const { f, scene } = field([plant(g, 0, -20)]);
     const before = scene.objects.length;

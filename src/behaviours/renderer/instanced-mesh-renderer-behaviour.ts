@@ -31,6 +31,14 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   alphaCutoff = 0;
   /** With `prop`: light it with the material's normal map (no tangents needed). Set before initialising. */
   propNormalMap = false;
+  /** The mesh is planes with photographs of a prop (`PropImpostor`), whose normal map holds the prop's own normals. Set before initialising. */
+  impostor = false;
+  /**
+   * Dissolves each instance between two distances from the camera (m): out of
+   * this look, or into it with `into`. Two looks with the same distances
+   * cover each other. Set before initialising.
+   */
+  fade: { start: number; end: number; into: boolean } | null = null;
   /** How many instances to draw (all when null). */
   drawCount: number | null = null;
 
@@ -146,6 +154,8 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
       if (this.prop) add('PROP');
       if (this.prop && this.propNormalMap) add('PROP_NORMAL');
       if (this.alphaCutoff > 0) add('ALPHA_CUT');
+      if (this.impostor) add('IMPOSTOR');
+      if (this.fade) add('FADE');
     }
     super.initializeShader();
   }
@@ -158,6 +168,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     if (!shader || !count || !buffer || !program) return;
     if (this.wind) shader.setVec4('u_wind', this.wind);
     if (this.alphaCutoff > 0) shader.setFloat('u_alphaCutoff', this.alphaCutoff);
+    if (this.fade) shader.setVec3('u_fade', [this.fade.start, this.fade.end, this.fade.into ? 1 : 0]);
     if (this.tipShade > 0) {
       shader.setFloat('u_tipShade', this.tipShade);
       shader.setVec4('u_tipColor', this.tipColor ?? [0, 0, 0, 0]);

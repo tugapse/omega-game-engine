@@ -2,6 +2,7 @@ import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced
 import { Mesh, MeshData } from '../core/mesh';
 import { SceneEntity } from '../entities/entity';
 import { PlantGroup } from './plants/plant-group';
+import { IMPOSTOR_CUTOFF, ImpostorBaker, PropImpostor } from '../props/impostor/impostor-baker';
 import { PropSet, PropSets } from '../props/prop-set';
 import { LitShader } from '../shaders/lit-shader';
 import { PropDraw, PropDrawOptions } from './terrain-prop-entries';
@@ -54,6 +55,17 @@ export class PropDraws {
     r.shader = shader;
   }
 
+  /** Gives a renderer a prop's impostor: still, cut out, and seen from both sides. */
+  private static dressImpostor(gl: WebGL2RenderingContext, r: InstancedMeshRendererBehaviour, impostor: PropImpostor): void {
+    r.prop = true;
+    r.impostor = true;
+    r.alphaCutoff = IMPOSTOR_CUTOFF;
+    r.enableCullFace = false;
+    const shader = new LitShader(gl, impostor.material);
+    shader.shareProgram = true;
+    r.shader = shader;
+  }
+
   /**
    * A prop's variant as a look of plants.
    * @param gl The context.
@@ -61,17 +73,26 @@ export class PropDraws {
    * @param set The prop, loaded.
    * @param variant Which variant.
    * @param wind Wind for props baked with wind, or null.
+   * @param impostors Replace it with planes far away.
    */
-  static group(gl: WebGL2RenderingContext, key: string, set: PropSet, variant: number, wind: PropDrawOptions['wind']): PlantGroup {
-    const h = set.header, levels: MeshData[] = [], distances: number[] = [];
+  static group(gl: WebGL2RenderingContext, key: string, set: PropSet, variant: number, wind: PropDrawOptions['wind'], impostors = true): PlantGroup {
+    const h = set.header, levels: MeshData[] = [], distances: number[] = [], far = impostors ? ImpostorBaker.of(gl, set) : null;
     for (let l = 0; l < Math.max(h.levels, 1); l++) {
+      const from = l ? h.lod[l - 1] ?? Infinity : 0;
+      if (far && from >= far.start) break;
       const mesh = PropSets.mesh(set, variant, l);
       // A level the prop has no mesh for is drawn with the one before.
       if (!mesh || mesh === levels[levels.length - 1]) continue;
-      if (levels.length) distances.push(h.lod[l - 1] ?? Infinity);
+      if (levels.length) distances.push(from);
       levels.push(mesh);
     }
-    return { key, levels, distances, shadows: h.shadows, dress: (r) => PropDraws.dress(gl, r, set, wind) };
+    const planes = far?.meshes[variant];
+    if (!far || !planes) return { key, levels, distances, shadows: h.shadows, dress: (r) => PropDraws.dress(gl, r, set, wind) };
+    levels.push(planes);
+    return {
+      key, levels, distances, shadows: h.shadows, impostor: { start: far.start, end: far.end },
+      dress: (r, level) => (level === levels.length - 1 ? PropDraws.dressImpostor(gl, r, far) : PropDraws.dress(gl, r, set, wind)),
+    };
   }
 
   /**

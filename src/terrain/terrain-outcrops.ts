@@ -74,6 +74,8 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
   /** The plain colour (0 to 1). */
   color: [number, number, number] = [0.42, 0.4, 0.37];
   castShadows = true;
+  /** Far away, draws props as crossed planes with photographs of them instead of their meshes. */
+  impostors = true;
   /** Metres from the camera with outcrops (scaled by the quality's grass radius). */
   radius = 250;
   /** A tile's side (m). */
@@ -335,7 +337,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
       const set = enabled[k] ? this.library.get(enabled[k].asset) : null;
       if (!set?.lods.length) continue;
       let group = this.propLooks.get(key);
-      if (!group) this.propLooks.set(key, (group = PropDraws.group(this.gl, `rocks:${this.looksMade}:${key}`, set, variant, null)));
+      if (!group) this.propLooks.set(key, (group = PropDraws.group(this.gl, `rocks:${this.looksMade}:${key}`, set, variant, null, this.impostors)));
       for (let i = 0; i < data.length; i += INSTANCE_FLOATS) rocks.push({ group, data: data.subarray(i, i + INSTANCE_FLOATS) });
     }
     return PlantCells.cut(rocks);
