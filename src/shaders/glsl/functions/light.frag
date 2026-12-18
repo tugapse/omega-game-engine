@@ -104,6 +104,17 @@ float sampleShadowView(int view, vec3 position, float depthBias) {
     return lit / 16.0;
 }
 
+// How much of the sun's shadow is left here: 1 near the camera, 0 at the edges
+// of its map. The map follows the camera in steps (ShadowMatrices.directional);
+// this goes by the camera itself and ends before the map does on any step, so no
+// strip of shadows appears or goes when it moves.
+float sunShadowFade(int view) {
+    vec3 away = mat3(u_shadowMatrix[view]) * (v_position - u_cameraPosition);
+    // The map reaches 1 to each side, 4/3 away from the light and 2/3 towards it.
+    float along = away.z > 0.0 ? away.z * 0.75 : away.z * -1.5;
+    return 1.0 - smoothstep(0.82, 0.95, max(max(abs(away.x), abs(away.y)), along));
+}
+
 // Light reaching a point from shadow slot `slotF` (-1: no shadow).
 // lightPos (unused for directional lights) gives the distance for a
 // perspective view's texel size and picks a point light's cube face.
@@ -112,6 +123,11 @@ float shadowFactor(float slotF, vec3 normal, vec3 toLight, vec3 lightPos, bool i
     if (slot < 0 || u_receiveShadows == 0 || u_shadowAtlas.z < 0.5) return 1.0;
     vec4 prm = u_shadowParams[slot];
     vec4 extra = u_shadowExtra[slot];
+    float strength = extra.x;
+    if (prm.y < 0.5) {
+        strength *= sunShadowFade(int(prm.w));
+        if (strength <= 0.0) return 1.0;
+    }
     // World size of a shadow-map texel here: the biases are in texels, so they
     // stay just big enough against acne and the shadow keeps touching its object.
     float texel = prm.y > 0.5 ? prm.x * length(v_position - lightPos) : prm.x;
@@ -121,7 +137,7 @@ float shadowFactor(float slotF, vec3 normal, vec3 toLight, vec3 lightPos, bool i
     vec3 position = v_position + normal * (extra.z * texel * sinAngle) + toLight * (extra.y * texel);
     int view = int(prm.w) + (isPoint ? cubeFace(v_position - lightPos) : 0);
     float lit = sampleShadowView(view, position, 0.0);
-    return mix(1.0, lit, extra.x);
+    return mix(1.0, lit, strength);
 }
 
 #ifdef PROP_NORMAL
