@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Distant trees made of props lost their leaves (and grass and stones of props part of their mesh): a level of detail picked while the shader was still compiling drew the new mesh's index count with the first level's buffers.
+
 ## 7.1.0 (2026-12-18)
 
 ### Fixed
