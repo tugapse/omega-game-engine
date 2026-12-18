@@ -24,7 +24,8 @@ import { TerrainGrid } from './terrain-data';
 import { SceneEntity } from '../entities/entity';
 import { TerrainBehaviour } from './terrain-behaviour';
 import { TerrainShader } from './terrain-shader';
-import { BUILTIN_PROP, PropDraw, PropLibrary, TerrainPropEntry } from './terrain-prop-entries';
+import { BUILTIN_PROP, PropLibrary, TerrainPropEntry } from './terrain-prop-entries';
+import { PackedPlant, PlantCell, PlantCells, PlantField, PlantGroup } from './plants';
 import { PropDraws } from './prop-draws';
 import { PropEntries } from './prop-entries';
 import { Biomes } from './terrain-biomes';
@@ -90,7 +91,10 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
 
   private readonly tiles = new Map<string, OutcropTile>();
   private library: PropLibrary;
-  private readonly propDraws = new Map<string, PropDraw>();
+  /** Draws the props' rocks; made with the first. */
+  private field: PlantField | null = null;
+  private readonly propLooks = new Map<string, PlantGroup>();
+  private looksMade = 0;
   private propsKey = '';
   private meshes: MeshData[] = [];
   private renderers: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour }[] = [];
@@ -105,7 +109,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
   constructor(public gl: WebGL2RenderingContext) {
     super();
     this.library = new PropLibrary(gl);
-    this._serializationIgnoreKeys.push('gl', 'tiles', 'meshes', 'renderers', 'looks', 'dirty', 'version', 'library', 'entries', 'propDraws', 'propsKey');
+    this._serializationIgnoreKeys.push('gl', 'tiles', 'meshes', 'renderers', 'looks', 'dirty', 'version', 'library', 'entries', 'field', 'propLooks', 'looksMade', 'propsKey');
   }
 
   /**
@@ -165,6 +169,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
    */
   rebuild(): void {
     this.tiles.clear();
+    this.field?.destroy();
     this.dirty = true;
     this.version++;
   }
@@ -197,12 +202,15 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
     const size = Math.max(this.tile, 16), hold = this.holdDuringStrokes && terrain.history.isOpen;
     const numbers = JSON.stringify([this.seed, this.density, this.cell, this.size, this.slope, this.heights, this.layers, this.clusters, this.sink,
       this.water, this.autoFill, size, this.version, this.libraryKey]);
-    // Other entries: the props' renderers are made again.
+    // Other entries: the props' looks are made again.
     if (this.libraryKey !== this.propsKey) {
       this.propsKey = this.libraryKey;
-      this.dropPropDraws();
+      this.propLooks.clear();
+      this.looksMade++;
       this.dirty = true;
     }
+    const field = (this.field ??= new PlantField(this.gl, this.parent!));
+    field.options.castShadows = this.castShadows;
     const want = new Set<string>();
     let made = 0;
     if (this.density > 0 && reach > 0) {
@@ -226,6 +234,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
         if (old?.key === key || hold || made >= this.perFrame) continue;
         made++;
         this.tiles.set(id, this.make(terrain, { x: tx * size, z: tz * size, size }, key));
+        this.field?.set(id, this.propCells(this.tiles.get(id)!));
         if (old?.rocks || this.tiles.get(id)!.rocks || old?.props.size || this.tiles.get(id)!.props.size) this.dirty = true;
       }
     }
@@ -233,7 +242,9 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
       if (want.has(id)) continue;
       if (t.rocks || t.props.size) this.dirty = true;
       this.tiles.delete(id);
+      this.field?.set(id, []);
     }
+    field.settle();
     if (this.dirty) this.upload();
   }
 
@@ -243,7 +254,8 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
    */
   override destroy(): void {
     this.dropRenderers();
-    this.dropPropDraws();
+    this.field?.destroy();
+    this.field = null;
     this.tiles.clear();
     super.destroy();
   }
@@ -313,51 +325,20 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
       }
       renderer.setInstances(data, n / INSTANCE_FLOATS);
     });
-    this.uploadProps();
   }
 
-  /** The props' instances of every tile, one renderer per entry and variant for them all. */
-  private uploadProps(): void {
-    const totals = new Map<string, number>();
-    for (const t of this.tiles.values()) for (const [key, p] of t.props) totals.set(key, (totals.get(key) ?? 0) + p.length);
-    for (const [key, draw] of this.propDraws) {
-      if (totals.has(key)) continue;
-      this.parent?.scene?.removeEntity(draw.entity);
-      draw.entity.transform.setParent(null);
-      this.propDraws.delete(key);
+  /** A tile's prop rocks, cut into cells with their looks. */
+  private propCells(tile: OutcropTile): PlantCell[] {
+    const enabled = this.entries.filter((e) => e.enabled), rocks: PackedPlant[] = [];
+    for (const [key, data] of tile.props) {
+      const [k, variant] = key.split(':').map(Number);
+      const set = enabled[k] ? this.library.get(enabled[k].asset) : null;
+      if (!set?.lods.length) continue;
+      let group = this.propLooks.get(key);
+      if (!group) this.propLooks.set(key, (group = PropDraws.group(this.gl, `rocks:${this.looksMade}:${key}`, set, variant, null)));
+      for (let i = 0; i < data.length; i += INSTANCE_FLOATS) rocks.push({ group, data: data.subarray(i, i + INSTANCE_FLOATS) });
     }
-    const enabled = this.entries.filter((e) => e.enabled);
-    for (const [key, total] of totals) {
-      const data = new Float32Array(total);
-      let at = 0;
-      for (const t of this.tiles.values()) {
-        const p = t.props.get(key);
-        if (p) { data.set(p, at); at += p.length; }
-      }
-      let draw = this.propDraws.get(key);
-      if (!draw) {
-        const [k, variant] = key.split(':').map(Number);
-        const set = enabled[k] ? this.library.get(enabled[k].asset) : null;
-        if (!set) continue;
-        draw = PropDraws.create(this.gl, this.parent!, set, variant, data, total / INSTANCE_FLOATS, { name: `Outcrops ${key}`, wind: null, shadows: this.castShadows, lod: 0 });
-        this.parent!.scene!.addEntity(draw.entity);
-        this.propDraws.set(key, draw);
-      } else draw.renderer.setInstances(data, total / INSTANCE_FLOATS);
-      draw.count = total / INSTANCE_FLOATS;
-    }
-  }
-
-  /** Changes with the entries and as their props load: the tiles are made again then. */
-  private get libraryKey(): string {
-    return this.entries.some((e) => e.enabled) ? `${JSON.stringify(this.entries)}:${this.library.version}` : '';
-  }
-
-  private dropPropDraws(): void {
-    for (const draw of this.propDraws.values()) {
-      this.parent?.scene?.removeEntity(draw.entity);
-      draw.entity.transform.setParent(null);
-    }
-    this.propDraws.clear();
+    return PlantCells.cut(rocks);
   }
 
   /**

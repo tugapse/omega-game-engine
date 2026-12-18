@@ -1,6 +1,7 @@
 import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
-import { Mesh } from '../core/mesh';
+import { Mesh, MeshData } from '../core/mesh';
 import { SceneEntity } from '../entities/entity';
+import { PlantGroup } from './plants/plant-group';
 import { PropSet, PropSets } from '../props/prop-set';
 import { LitShader } from '../shaders/lit-shader';
 import { PropDraw, PropDrawOptions } from './terrain-prop-entries';
@@ -26,19 +27,51 @@ export class PropDraws {
     const r = new InstancedMeshRendererBehaviour(gl);
     r.mesh = new Mesh();
     r.mesh.meshData = PropSets.mesh(set, variant, o.lod)!;
+    PropDraws.dress(gl, r, set, o.wind);
+    r.castShadows = o.shadows && h.shadows;
+    r.setInstances(data, count);
+    e.addBehaviour(r);
+    return { entity: e, renderer: r, set, variant, lod: o.lod, count };
+  }
+
+  /**
+   * Gives a renderer a prop's material and how it is drawn.
+   * @param gl The context.
+   * @param r The renderer, not initialised yet.
+   * @param set The prop.
+   * @param wind Wind for props baked with wind, or null.
+   */
+  static dress(gl: WebGL2RenderingContext, r: InstancedMeshRendererBehaviour, set: PropSet, wind: PropDrawOptions['wind']): void {
+    const h = set.header;
     r.prop = true;
     r.propNormalMap = !!set.normal;
     r.alphaCutoff = h.alphaCutoff ?? 0;
-    if (h.wind !== 'none' && o.wind) r.wind = o.wind;
+    if (h.wind !== 'none' && wind) r.wind = wind;
+    r.enableCullFace = !h.doubleSided;
     const shader = new LitShader(gl, set.material);
     // One program for every renderer of the same kind: compiled once.
     shader.shareProgram = true;
     r.shader = shader;
-    r.castShadows = o.shadows && h.shadows;
-    r.enableCullFace = !h.doubleSided;
-    r.setInstances(data, count);
-    e.addBehaviour(r);
-    return { entity: e, renderer: r, set, variant, lod: o.lod, count };
+  }
+
+  /**
+   * A prop's variant as a look of plants.
+   * @param gl The context.
+   * @param key The look's key.
+   * @param set The prop, loaded.
+   * @param variant Which variant.
+   * @param wind Wind for props baked with wind, or null.
+   */
+  static group(gl: WebGL2RenderingContext, key: string, set: PropSet, variant: number, wind: PropDrawOptions['wind']): PlantGroup {
+    const h = set.header, levels: MeshData[] = [], distances: number[] = [];
+    for (let l = 0; l < Math.max(h.levels, 1); l++) {
+      const mesh = PropSets.mesh(set, variant, l);
+      // A level the prop has no mesh for is drawn with the one before.
+      if (!mesh || mesh === levels[levels.length - 1]) continue;
+      if (levels.length) distances.push(h.lod[l - 1] ?? Infinity);
+      levels.push(mesh);
+    }
+    return { key, levels, distances, shadows: h.shadows, dress: (r) => PropDraws.dress(gl, r, set, wind) };
   }
 
   /**
