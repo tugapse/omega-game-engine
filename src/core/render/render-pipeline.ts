@@ -22,6 +22,7 @@ import { PostEffect, RetroEffect } from "./post-effect";
 import { IRenderPass, RenderContext } from "./render-pass.interface";
 import { RenderTarget, RenderTargetColor } from "./render-target";
 import { Resources } from "../resources/resources";
+import { RenderStats } from "./render-stats";
 import { ShadowCasters } from "./shadow-casters";
 import { FrameDataBuilder } from "./frame-data";
 
@@ -178,6 +179,8 @@ export class RenderPipelineSettings extends JsonSerializable {
  * @extends JsonSerializable
  */
 export class RenderPipeline extends JsonSerializable {
+  /** What the last frame drew, by kind. */
+  public readonly stats = new RenderStats();
   /**
    * Creates a new instance of the RenderPipeline.
    * @returns {RenderPipeline} A new RenderPipeline instance.
@@ -215,6 +218,7 @@ export class RenderPipeline extends JsonSerializable {
   constructor(public override name: string = "Render Pipeline") {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
+      'stats',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
       "_passes", "_retro", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
@@ -316,6 +320,7 @@ export class RenderPipeline extends JsonSerializable {
     this.applySettings();
     this.adjustResolution(now);
     this._shadowmapPass.resetStats();
+    this.stats.reset();
 
     const resources = Resources.for(gl);
     for (const camera of this.textureCameras(main)) {
@@ -417,7 +422,10 @@ export class RenderPipeline extends JsonSerializable {
     for (const entity of new Set([...frame.opaque, ...frame.transparent, ...casters])) {
       entity.getBehaviour(RendererBehaviour)?.beforeRender();
     }
+    const { draws, triangles } = this._shadowmapPass.stats;
     this._shadowmapPass.render(shadows, casters);
+    this.stats.add('shadows', this._shadowmapPass.stats.draws - draws, this._shadowmapPass.stats.triangles - triangles);
+    for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list);
     this._shadowmapPass.bindAtlas();
 
     this.ubo.update(camera.viewMatrix, camera.projectionMatrix);
