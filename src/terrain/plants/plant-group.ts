@@ -13,22 +13,51 @@ export interface PlantGroup {
   readonly distances: readonly number[];
   /** Its own say on casting shadows. */
   readonly shadows: boolean;
-  /** Dresses a renderer with the look (material, wind, cut-out…); the mesh is set already. */
-  dress(renderer: InstancedMeshRendererBehaviour): void;
+  /** The last level stands in for the plant from `start` on (m); both are drawn, dissolving, until `end`. */
+  readonly impostor?: { start: number; end: number } | null;
+  /** Dresses a renderer with the look at a level of detail (material, wind, cut-out…); the mesh is set already. */
+  dress(renderer: InstancedMeshRendererBehaviour, level: number): void;
 }
 
 /** Levels of detail and reach of a look. */
 export class PlantGroups {
   /**
-   * The level of detail at a distance.
+   * The levels drawn for plants between two distances: usually one, and two
+   * where some of them are dissolving into their impostor.
+   * @param g The look.
+   * @param near To the nearest of them (m).
+   * @param far To the farthest (m).
+   * @param out Where to write them.
+   */
+  static levels(g: PlantGroup, near: number, far: number, out: number[]): number[] {
+    out.length = 0;
+    const o = g.impostor;
+    if (!o || near < o.end) out.push(PlantGroups.levelAt(g, near));
+    if (o && far > o.start) out.push(g.levels.length - 1);
+    return out;
+  }
+
+  /**
+   * The mesh for the shadows at a distance: the impostor only where it is seen too.
+   * @param g The look.
+   * @param distance From the camera (m).
+   * @param coarser Levels to add.
+   */
+  static shadowLevel(g: PlantGroup, distance: number, coarser: number): number {
+    return g.impostor && distance >= g.impostor.start ? g.levels.length - 1 : PlantGroups.levelAt(g, distance, coarser);
+  }
+
+  /**
+   * The level of detail at a distance, without the impostor.
    * @param g The look.
    * @param distance From the camera (m).
    * @param coarser Levels to add (shadows can do with less).
    */
   static levelAt(g: PlantGroup, distance: number, coarser = 0): number {
+    const last = g.levels.length - (g.impostor ? 2 : 1);
     let level = 0;
-    while (level < g.distances.length && level + 1 < g.levels.length && distance >= g.distances[level]) level++;
-    return Math.min(level + coarser, g.levels.length - 1);
+    while (level < last && distance >= g.distances[level]) level++;
+    return Math.min(level + coarser, last);
   }
 
   /** How far from its foot the look's meshes reach, at scale 1 (m). */

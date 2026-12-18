@@ -7,6 +7,7 @@ import type { LoadedImage, ResourceLoader } from '../core/resources/resource-loa
 import { LitMaterial } from '../materials/lit-material';
 import { Texture, TextureWrapMode } from '../textures/texture';
 import { PropBin, PropBinHeader, PropBinFile } from './prop-bin-reader';
+import type { PropImpostor } from './impostor/impostor-baker';
 import { SharedMeshes } from '../core/render/mesh-buffers';
 
 /** A baked prop, read and ready to draw. */
@@ -22,6 +23,8 @@ export interface PropSet {
   normal: Texture | null;
   /** White, with the atlas as its main texture. Shared by every renderer of the prop. */
   material: LitMaterial;
+  /** What stands in for it far away, or null when it is simple enough as it is; undefined until asked for (`ImpostorBaker.of`). */
+  impostor?: PropImpostor | null;
 }
 
 /** Loads baked props and gives their meshes. */
@@ -121,6 +124,10 @@ export class PropSets {
     for (const levels of set.lods) for (const m of levels) if (m) SharedMeshes.release(gl, m);
     set.texture?.destroy();
     set.normal?.destroy();
+    if (!set.impostor) return;
+    for (const m of set.impostor.meshes) SharedMeshes.release(gl, m);
+    set.impostor.material.mainTex?.destroy();
+    set.impostor.material.normalTex?.destroy();
   }
 
   /** One of the file's images as a texture (not flipped: uv v = 0 is its first row), or null when it has none. */

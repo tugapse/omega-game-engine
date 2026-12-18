@@ -133,21 +133,25 @@ export class PlantField implements BatchOwner {
 
   /** The plants to draw, nearest cells first. */
   private pick(use: BatchUse, views: Float32Array[], eye: vec3): Pick[] {
+    // Distances are in metres, the cells in the terrain's space.
+    const model = this.terrain.transform.modelMatrix, scale = Math.hypot(model[0], model[1], model[2]) || 1;
     const found: { cell: PlantCell; distance: number }[] = [];
     this.tree!.query(views, (cell) => {
-      const distance = Boxes.distance(cell.box, eye[0], eye[1], eye[2]);
+      const distance = Boxes.distance(cell.box, eye[0], eye[1], eye[2]) * scale;
       if (this.share(distance) > 0) found.push({ cell, distance });
     });
     const step = (d: number) => Math.floor(d / SORT_STEP);
     found.sort((a, b) => step(a.distance) - step(b.distance) || a.cell.id - b.cell.id);
     const picks: Pick[] = [];
+    let levels: number[] = [];
     for (const { cell, distance } of found) {
-      const share = this.share(distance);
+      const share = this.share(distance), reach = Boxes.reach(cell.box, eye[0], eye[1], eye[2]) * scale;
       for (const { group, data, count } of cell.parts) {
         if (use === 'shadows' && !group.shadows) continue;
         const batches = this.looks.get(group.key)![use];
-        const batch = batches[PlantGroups.levelAt(group, distance, use === 'shadows' ? this.options.shadowCoarser : 0)];
-        picks.push({ cell, data, count: Math.ceil(count * share), batch });
+        if (use === 'shadows') levels = [PlantGroups.shadowLevel(group, distance, this.options.shadowCoarser)];
+        else PlantGroups.levels(group, distance, reach, levels);
+        for (const level of levels) picks.push({ cell, data, count: Math.ceil(count * share), batch: batches[level] });
       }
     }
     return picks;

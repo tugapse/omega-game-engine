@@ -114,6 +114,8 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   /** Waits for a stroke to end before building the chunks it changed. */
   holdDuringStrokes = true;
   castShadows = true;
+  /** Far away, draws props as crossed planes with photographs of them instead of their meshes. */
+  impostors = true;
   /** No plants beyond this distance (m); they thin out over its last quarter. 0: no limit. */
   drawDistance = 0;
   /** Wind for props baked with wind (direction x, z, strength in m, speed), or null for still trees. */
@@ -225,7 +227,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     const density = Math.min(EngineQuality.scale(this.density, 'treeDensity'), 1);
     const options: Partial<ScatterOptions> = { seed: this.seed, density, cell: this.cell, water: this.water, woods: this.woods, open: this.open, fill: this.autoFill };
     const species = this.resolveSpecies();
-    const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.autoFill}:${this.speciesVersion}:${this.libraryKey}`;
+    const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.autoFill}:${this.speciesVersion}:${this.impostors}:${this.libraryKey}`;
     const present = new Set<string>();
     let built = 0;
     for (const c of terrain.grid.all()) {
@@ -297,7 +299,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
    * @param items The plants scattered on it.
    */
   private pack(items: readonly ScatterItem[]): PackedPlant[] {
-    const key = `${this.speciesVersion}:${this.libraryKey}:${this.wind?.join()}`;
+    const key = `${this.speciesVersion}:${this.libraryKey}:${this.wind?.join()}:${this.impostors}`;
     if (key !== this.looksKey) {
       this.looksKey = key;
       this.looks.clear();
@@ -324,7 +326,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
 
   /** The look of a prop's variant. */
   private propLook(species: number, variant: number, set: PropSet): PlantGroup {
-    return this.lookFor(`${species}:${variant}`, (key) => PropDraws.group(this.gl, key, set, variant, this.wind));
+    return this.lookFor(`${species}:${variant}`, (key) => PropDraws.group(this.gl, key, set, variant, this.wind, this.impostors));
   }
 
   /** The look of one part of a plant made of meshes. */

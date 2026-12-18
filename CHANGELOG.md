@@ -18,6 +18,7 @@
 
 ### Added
 
+- Impostors: far away, trees and rocks made from props are drawn as three crossed upright planes and a level one, with photographs of the prop (colours and normals) taken by the engine the first time they are needed, so props baked before have them too. They start at the prop's first level-of-detail distance and the two looks dissolve into each other. `impostors = false` on `TerrainVegetationBehaviour` or `TerrainOutcropsBehaviour` keeps the meshes.
 - `QuadTree`, `Boxes`, `PlantField` and `PlantCells`; `TerrainVegetationBehaviour.drawDistance`, off by default, thins the plants out and stops drawing them past a distance.
 - Renderers can choose what to draw by view: `RendererBehaviour.prepareView()`, `prepareShadows()`, `shadowOnly` and `isEmpty`.
 - `ProgramState`, `FallbackTextures`, `Shader.programState`, `Shader.setVec4Array()`, `Shader.bindVertexArray()` and `Shader.unbindVertexArray()`.

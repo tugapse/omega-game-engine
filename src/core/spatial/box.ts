@@ -37,6 +37,11 @@ export class Boxes {
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
   }
 
+  /** The distance from a point to the farthest corner of a box. */
+  static reach(b: Box, x: number, y: number, z: number): number {
+    return Math.hypot(Math.max(x - b[0], b[3] - x), Math.max(y - b[1], b[4] - y), Math.max(z - b[2], b[5] - z));
+  }
+
   /**
    * How much of a box is within six planes (`Culling.frustumPlanes`). A box near
    * a corner of the frustum may count as partly in though it is out.
