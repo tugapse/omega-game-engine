@@ -16,6 +16,7 @@ export * from "./shadows";
 export * from "./instancing";
 export * from "./program-state";
 export * from "./shadow-casters";
+export * from "./scene-index";
 export * from "./fallback-textures";
 export * from "./mesh-buffers";
 export * from './shadow-matrices'

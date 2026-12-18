@@ -3,12 +3,24 @@
 import { mat4, vec3 } from 'gl-matrix';
 import { RendererBehaviour } from '../../behaviours/renderer/renderer-behaviour';
 import { SceneEntity } from '../../entities/entity';
+import { RenderLayer } from '../../enums/render-layer.enum';
 import { Culling } from './culling';
 
 const bounds = Culling.sphere();
 
 /** Choosing a frame's shadow casters. */
 export class ShadowCasters {
+  /**
+   * The entities that cast shadows.
+   * @param entities Where to look.
+   */
+  static among(entities: readonly SceneEntity[]): SceneEntity[] {
+    return entities.filter((e) => {
+      const r = e.active && e.show ? e.getBehaviour(RendererBehaviour) : undefined;
+      return !!r && r.castShadows && r.renderLayer !== RenderLayer.SKYBOX;
+    });
+  }
+
   /**
    * The casters within any of the lights' views (and those of unknown size).
    * @param casters The entities that cast shadows.
