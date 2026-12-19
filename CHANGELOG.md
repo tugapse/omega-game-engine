@@ -4,11 +4,12 @@
 
 ### Added
 
-- Skies can have an atmosphere (`SkyboxMaterial.atmosphere`): their colours come from the sun's height through air like the Earth's, with `turbidity`, `airDensity`, `airColor`, `skyBrightness`, `nightColor` and `altitude`. Clouds are lit by that sun and sky. Off by default and in skies saved before, which draw as they did.
+- Skies can have an atmosphere (`SkyboxMaterial.atmosphere`): their colours come from the sun's height through air like the Earth's, with `turbidity`, `airDensity`, `airColor`, `skyBrightness`, `nightColor` and `altitude`. Off by default and in skies saved before, which draw as they did.
 - In such a sky `SunBehaviour` gives the sun's light the colour and strength the air leaves it (`sun.colorFromSky`), and the fog the colour of the horizon. Without a `SunBehaviour`, the sun is where the scene's directional light comes from.
+- The clouds of a sky with an atmosphere are a layer over a round Earth, lit by the sun through themselves (or by the moon at night), with their own edges and relief, that goes into the air far away. `weather` is how much they cover, `speed` the wind in km/s, and there is thin ice over them: `SunBehaviour.clouds.thickness` and `cirrus`. They cost about as much as the plain sky's.
 - The fog of a scene whose sky has an atmosphere takes the colour of the sky behind it, in every direction: far things go into the sky (`SceneFog.colorFromSky`, on by default; off, it has `color`).
 - Clouds have a seed and a wind: `SunBehaviour.clouds.seed` and `windDirection`, and `SkyboxShader.clouds.cloudSeed` (which did nothing before) and `windDirection`.
-- `npm run bench:sky` times the sky, looks for jumps along a day and draws it at several hours (`--atmosphere` for a sky with one).
+- `npm run bench:sky` times the sky, looks for jumps along a day and draws it at several hours (`--atmosphere` for a sky with one, `--clouds` for its clouds).
 
 ### Changed
 

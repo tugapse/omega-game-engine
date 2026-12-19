@@ -131,6 +131,10 @@ export class SunBehaviour extends EntityBehaviour {
     windDirection: new NumberRange(225, 0, 360, 1),
     /** More layers of finer detail. */
     repetition: new NumberRange(1, 0, 10, 1),
+    /** In a sky with an atmosphere: how much light the clouds stop. */
+    thickness: new NumberRange(1, 0, 3, 0.05),
+    /** In a sky with an atmosphere: thin ice clouds, high over the others. */
+    cirrus: new NumberRange(0.4, 0, 1, 0.01),
   };
 
   /** Settings for starfield appearance. */
@@ -637,6 +641,8 @@ export class SunBehaviour extends EntityBehaviour {
       shader.clouds.cloudSparsity = this.clouds.sparsity.value;
       shader.clouds.cloudRepetition = this.clouds.repetition.value;
       shader.clouds.wheatherCondition = this.clouds.weather.value;
+      shader.clouds.thickness = this.clouds.thickness.value;
+      shader.clouds.cirrus = this.clouds.cirrus.value;
     }
     shader.stars.useStars = this.stars.show;
     if (this.stars.show) {

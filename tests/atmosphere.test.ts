@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { Air, AIR_HEIGHT, AIR_WIDTH, Atmosphere, AtmosphereOptions, CloudColoring, Color, DirectionalLight, FogSkies, MeshRendererBehaviour, Scene, SceneEntity, SceneFog, SkyboxMaterial, SkyboxRenderer, SkyboxShader, SunBehaviour } from '../src';
+import { Air, AIR_HEIGHT, AIR_WIDTH, Atmosphere, AtmosphereOptions, CloudColoring, Color, DirectionalLight, FogSkies, MeshRendererBehaviour, Scene, SceneEntity, SceneFog, SkyboxMaterial, SkyboxRenderer, SkyboxShader, SkyMotion, SunBehaviour } from '../src';
 import { fakeGl } from './fake-gl';
 
 const CLEAR: AtmosphereOptions = { turbidity: 2, density: 1, altitude: 200, ground: [0.2, 0.2, 0.2] };
@@ -85,16 +85,45 @@ describe('the sky of an atmosphere', () => {
 });
 
 describe('clouds', () => {
+  const DAY = [0.6, 0.7, 0.8], WHITE = [1, 1, 1], HIGH = [0, 1, 0];
+
   it('keep the colours they had under a plain sky', () => {
     const { light, shade } = CloudColoring.plain([0.8, 0.8, 0.8], [1, 0.5, 0], 0);
     expect(light.map((v) => +v.toFixed(3))).toEqual([1, 0.85, 0.7]);
     expect(shade.map((v) => +v.toFixed(3))).toEqual([0.64, 0.64, 0.64]);
   });
 
-  it('are dark at night and in a storm', () => {
-    const day = CloudColoring.lit([0.6, 0.7, 0.8], [1, 0.9, 0.8], 0), storm = CloudColoring.lit([0.6, 0.7, 0.8], [1, 0.9, 0.8], 1), night = CloudColoring.lit([0.01, 0.02, 0.04], [0, 0, 0], 0);
-    expect(day.light[0]).toBeGreaterThan(storm.light[0] * 1.5);
-    expect(night.light[2]).toBeLessThan(0.05);
+  it('are darker in a storm, in the light and out of it', () => {
+    const fair = CloudColoring.lit(DAY, WHITE, 0.4), storm = CloudColoring.lit(DAY, WHITE, 1);
+    expect(fair.light[0]).toBeGreaterThan(storm.light[0] * 2);
+    expect(fair.shade[0]).toBeGreaterThan(storm.shade[0] * 1.5);
+  });
+
+  it('keep the sun after the ground has lost it, and turn red', () => {
+    const air = at(-0.02), [r, , b] = air.cloudLight(-0.02);
+    expect(air.sunlight(-0.04).strength).toBe(0);
+    expect(r).toBeGreaterThan(0.1);
+    expect(r).toBeGreaterThan(b * 5);
+    expect(Math.max(...air.cloudLight(-0.1))).toBeLessThan(0.001);
+  });
+
+  it('go from the sun\'s light to the moon\'s when there is neither', () => {
+    const light: [number, number, number] = [0.5, 0.2, 0.1];
+    expect(CloudColoring.source([0, 0.2, 1], light, HIGH, WHITE)).toEqual({ towards: [0, 0.2, 1], light });
+    expect(CloudColoring.source([0, -0.1, 1], light, HIGH, WHITE)).toEqual({ towards: HIGH, light: [0, 0, 0] });
+    expect(CloudColoring.source([0, -0.5, 1], light, HIGH, WHITE).light[0]).toBeGreaterThan(0.05);
+    expect(CloudColoring.source([0, -0.5, 1], light, null, WHITE).light).toEqual([0, 0, 0]);
+  });
+
+  it('cover more the worse the weather, and go where the wind does', () => {
+    const cover = (weather: number, sparsity = 0) => SkyMotion.cloudShape(0.05, weather, sparsity, 1, 1)[1];
+    expect(cover(1)).toBeCloseTo(1, 5);
+    expect(cover(0.2)).toBeLessThan(cover(0.6));
+    expect(cover(1, 1)).toBe(0);
+    const [x0, z0] = SkyMotion.cloudDrift(0, 0.01, 90, 10), [x1, z1] = SkyMotion.cloudDrift(100, 0.01, 90, 10);
+    // What is over a place comes from where the wind does.
+    expect(x1 - x0).toBeCloseTo(0, 5);
+    expect(z1 - z0).toBeCloseTo(-1, 5);
   });
 });
 

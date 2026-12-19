@@ -9,6 +9,12 @@ new DependencyManager().registerDependencies();
 
 interface Look { hour: number; towards?: 'sun' | 'moon' | number; up?: number; clouds?: boolean; stars?: boolean; weather?: number; layers?: number }
 
+/** What went wrong, for the script to show. */
+const errors = new Set<string>();
+addEventListener('unhandledrejection', (e) => errors.add(String(e.reason?.stack ?? e.reason)));
+const report = console.error;
+console.error = (...a) => { errors.add(a.join(' ')); report(...a); };
+
 const SHOTS: Record<string, Look> = {
   '12h': { hour: 12, up: 20 },
   '12h clear': { hour: 12, up: 20, clouds: false },
@@ -19,6 +25,18 @@ const SHOTS: Record<string, Look> = {
   '19h05': { hour: 19.08, towards: 'sun', up: 8 },
   '0h moon': { hour: 0, towards: 'moon', up: 40 },
   '0h stars': { hour: 0, towards: 90, up: 40, clouds: false },
+};
+/** The clouds of an atmosphere, drawn instead of SHOTS with `--clouds`. */
+const CLOUD_SHOTS: Record<string, Look> = {
+  '10h weather 0.1': { hour: 10, towards: 60, up: 18, weather: 0.1 },
+  '10h weather 0.4': { hour: 10, towards: 60, up: 18, weather: 0.4 },
+  '10h weather 0.7': { hour: 10, towards: 60, up: 18, weather: 0.7 },
+  '12h up': { hour: 12, towards: 0, up: 60 },
+  '16h sun': { hour: 16, towards: 'sun', up: 22 },
+  '17h45 sun': { hour: 17.75, towards: 'sun', up: 14 },
+  '18h05 away': { hour: 18.08, towards: 60, up: 14 },
+  '18h20 sun': { hour: 18.33, towards: 'sun', up: 14 },
+  '0h moon': { hour: 0, towards: 'moon', up: 35 },
 };
 const COSTS: Record<string, Look | null> = {
   'no sky': null,
@@ -80,7 +98,7 @@ async function start(atmosphere = false): Promise<void> {
   await settle();
 }
 
-async function shots(): Promise<string> {
+async function shots(clouds = false): Promise<string> {
   const width = 800, height = 450, sheet = document.createElement('canvas');
   resize(width, height);
   sheet.width = width * 3;
@@ -89,7 +107,7 @@ async function shots(): Promise<string> {
   paint.font = '26px sans-serif';
   paint.fillStyle = '#f0f';
   let i = 0;
-  for (const [name, at] of Object.entries(SHOTS)) {
+  for (const [name, at] of Object.entries(clouds ? CLOUD_SHOTS : SHOTS)) {
     look(at);
     await settle();
     frame();
@@ -143,4 +161,4 @@ async function day(step: number): Promise<{ hour: number; change: number }[]> {
   return found.sort((a, b) => b.change - a.change).slice(0, 6);
 }
 
-Object.assign(window, { bench: { start, shots, cost, day, error: () => gl.getError() } });
+Object.assign(window, { bench: { start, shots, cost, day, error: () => [...errors, ...(gl.getError() ? ['GL error'] : [])].slice(0, 5) } });

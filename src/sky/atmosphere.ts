@@ -15,6 +15,9 @@ const SUNLIGHT = 9;
 /** How much brighter the twilight is drawn than it is, as eyes get used to it. */
 const TWILIGHT = 5;
 
+/** Where the clouds' light is worked out (km): near their tops. */
+const CLOUD_HEIGHT = 4;
+
 /** What an atmosphere is made from. */
 export interface AtmosphereOptions {
   turbidity: number;
@@ -70,9 +73,21 @@ export class Atmosphere {
     return { color: [now[0] / most, now[1] / most, now[2] / most], strength: (most / overhead) * Smooth.step(-0.03, 0.04, sunUp) };
   }
 
+  /** The sunlight that gets to the clouds, next to a sun overhead: they keep it for a while after the ground has lost it. */
+  cloudLight(sunUp: number): Rgb {
+    if (!this.air) return [1, 1, 1];
+    const light = this.air.sunlight(CLOUD_HEIGHT, sunUp), overhead = Math.max(...this.air.sunlight(CLOUD_HEIGHT, 1)), k = Atmosphere.adapted(sunUp) / overhead;
+    return [light[0] * k, light[1] * k, light[2] * k];
+  }
+
+  /** How much brighter the light of a low sun is drawn. */
+  private static adapted(sunUp: number): number {
+    return 1 + (TWILIGHT - 1) * Smooth.step(0.12, -0.12, sunUp);
+  }
+
   private fill(air: Air, ground: Rgb): void {
     const { texels } = this, sunUp = Math.min(Math.max(this.sunUp, -1), 1), sunAcross = Math.sqrt(1 - sunUp * sunUp);
-    const strength = SUNLIGHT * (1 + (TWILIGHT - 1) * Smooth.step(0.12, -0.12, sunUp));
+    const strength = SUNLIGHT * Atmosphere.adapted(sunUp);
     const seen: Scattered = { air: [0, 0, 0], haze: [0, 0, 0] }, spread: Rgb = [0, 0, 0], haze = AIR_WIDTH * AIR_HEIGHT * 4;
     air.prepare(sunUp, ground);
     this.around.fill(0);

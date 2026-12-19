@@ -12,6 +12,9 @@ const MAX_OCTAVES = 8;
 /** The seed that leaves the clouds where they are, and where that is: a place in the noise with the sparse clouds the sky always started with. */
 const PLAIN_SEED = 10, PLACE = [26.249, 1.206, 21.662];
 
+/** How much sky the clouds' map covers with their usual size (km). */
+const MAP_SPAN = 14;
+
 /** Turns the sky's settings into what its shader reads. */
 export class SkyMotion {
   /** The stars' turn. */
@@ -37,6 +40,26 @@ export class SkyMotion {
     const angle = (heading * Math.PI) / 180, way = time * speed, along = way * Math.SQRT2, other = seed - PLAIN_SEED;
     // They also change shape as they go (y).
     return vec3.fromValues(PLACE[0] + other * 1.37 - along * Math.cos(angle), PLACE[1] + other * 0.73 + way, PLACE[2] + other * 1.91 - along * Math.sin(angle));
+  }
+
+  /**
+   * For the clouds of an atmosphere: the map's repeats per km, how much of the
+   * sky they cover, their thickness and how eaten their edges are.
+   * @param weather 0 a few clouds, 1 all covered.
+   */
+  static cloudShape(tiling: number, weather: number, sparsity: number, thickness: number, repetition: number): [number, number, number, number] {
+    const cover = Math.max((0.15 + 0.85 * weather) * (1 - sparsity), 0);
+    return [tiling / 0.05 / MAP_SPAN, cover, thickness * (1 + weather), Math.min(0.35 + 0.05 * repetition, 0.8)];
+  }
+
+  /**
+   * For the clouds of an atmosphere: where the wind has taken them (x and z, km)
+   * and how far their shapes have changed (repeats of the map).
+   * @param speed Of the wind (km/s).
+   */
+  static cloudDrift(time: number, speed: number, heading: number, seed: number): [number, number, number, number] {
+    const angle = (heading * Math.PI) / 180, along = time * speed;
+    return [seed * 7.31 - along * Math.cos(angle), seed * 3.77 - along * Math.sin(angle), seed * 0.37 + along * 0.012, seed * 0.61 - along * 0.007];
   }
 
   /** Layers of noise for a `cloudRepetition`. */

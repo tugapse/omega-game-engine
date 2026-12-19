@@ -70,7 +70,7 @@ describe('the sky\'s program', () => {
 
   it('finds every piece it asks for', () => {
     const asked = EMBEDDED_SHADERS['assets/shaders/frag/skybox.frag'].match(/@INCLUDE_\w+/g)!;
-    expect(asked.length).toBe(7);
+    expect(asked.length).toBe(8);
     for (const line of asked) expect(EMBEDDED_SHADERS[SHADER_INCLUDES[line]], line).toBeTruthy();
   });
 });

@@ -4,6 +4,7 @@ import { ShaderUniformsEnum } from "../enums";
 import { CubemapMaterial, SkyboxMaterial } from "../materials";
 import { Atmosphere } from "../sky/atmosphere";
 import { ATMOSPHERE_UNIT, AtmosphereTexture } from "../sky/atmosphere-texture";
+import { CLOUD_MAP_UNIT, CloudMap } from "../sky/cloud-map";
 import { CloudColoring } from "../sky/cloud-colors";
 import { FOG_SKY_UNITS, FogSky } from "../sky/fog-sky";
 import { SkyMotion } from "../sky/sky-motion";
@@ -135,6 +136,10 @@ export class SkyboxShader extends Shader {
     windDirection: 225,
     /** More layers of finer detail. */
     cloudRepetition: 0,
+    /** With an atmosphere: how much light the clouds stop. */
+    thickness: 1,
+    /** With an atmosphere: thin ice high over them, from 0 to 1. */
+    cirrus: 0.4,
     cloudTiling: 0.4,
     /** Other clouds for each number. */
     cloudSeed: 10.0,
@@ -215,7 +220,7 @@ export class SkyboxShader extends Shader {
     this.setVec4(ShaderUniformsEnum.U_HORIZON_COLOR, [...this.horizon, 1]);
     this.loadSun(sunDirection);
     this.loadMoon();
-    this.loadClouds();
+    this.loadClouds(sunDirection);
     this.loadStars(sunDirection[1]);
     this.release();
   }
@@ -273,9 +278,10 @@ export class SkyboxShader extends Shader {
     this.setFloat(ShaderUniformsEnum.U_MOON_TERMINATOR_SOFTNESS, moon.moonTerminatorSoftness);
   }
 
-  private loadClouds(): void {
-    const { clouds } = this, { r, g, b, a } = this.sun.sunColor, weather = clouds.wheatherCondition;
-    const colors = this.material.atmosphere ? CloudColoring.lit(this.horizon, [r * a, g * a, b * a], weather) : CloudColoring.plain(this.horizon, [r, g, b], weather);
+  private loadClouds(sunDirection: vec3): void {
+    const { clouds } = this, { r, g, b } = this.sun.sunColor, weather = clouds.wheatherCondition;
+    if (this.material.atmosphere) return this.loadCloudLayers(sunDirection);
+    const colors = CloudColoring.plain(this.horizon, [r, g, b], weather);
     this.setVec3(ShaderUniformsEnum.U_CLOUD_LIGHT, colors.light);
     this.setVec3(ShaderUniformsEnum.U_CLOUD_SHADE, colors.shade);
     this.setVec3(ShaderUniformsEnum.U_CLOUD_OFFSET, SkyMotion.cloudOffset(this._time, clouds.cloudSpeed, clouds.windDirection, clouds.cloudSeed));
@@ -283,6 +289,25 @@ export class SkyboxShader extends Shader {
     this.setFloat(ShaderUniformsEnum.U_CLOUD_TILING, clouds.cloudTiling);
     this.setFloat(ShaderUniformsEnum.U_WHEATHER_CONDITION, clouds.wheatherCondition);
     this.setFloat(ShaderUniformsEnum.U_CLOUD_SPARSITY, clouds.cloudSparsity);
+  }
+
+  /** The clouds of an atmosphere: the same settings, read as sizes and speeds of real ones. */
+  private loadCloudLayers(sun: vec3): void {
+    const { clouds: c } = this, weather = c.wheatherCondition;
+    const { moon } = this, { r, g, b } = moon.moonColor, full = 0.5 + 0.5 * Math.cos(moon.moonPhase * Math.PI * 2);
+    const towardsMoon = moon.useMoon ? vec3.normalize(vec3.create(), moon.moonDirection.vector) : null;
+    const source = CloudColoring.source(sun, this._atmosphere.cloudLight(sun[1]), towardsMoon, [r * full, g * full, b * full]);
+    const { light, shade } = CloudColoring.lit(this.horizon, source.light, weather);
+    this.setVec3(ShaderUniformsEnum.U_CLOUD_SUN, source.towards as vec3);
+    CloudMap.bind(this.gl);
+    this.setInt(ShaderUniformsEnum.U_CLOUD_MAP, CLOUD_MAP_UNIT);
+    this.setVec3(ShaderUniformsEnum.U_CLOUD_LIGHT, light);
+    this.setVec3(ShaderUniformsEnum.U_CLOUD_SHADE, shade);
+    this.setVec4(ShaderUniformsEnum.U_CLOUD_SHAPE, SkyMotion.cloudShape(c.cloudTiling, weather, c.cloudSparsity, c.thickness, c.cloudRepetition));
+    this.setVec4(ShaderUniformsEnum.U_CLOUD_MOVE, SkyMotion.cloudDrift(this._time, c.cloudSpeed, c.windDirection, c.cloudSeed));
+    this.setFloat(ShaderUniformsEnum.U_CIRRUS, c.cirrus);
+    // What is only seen in reflections needs less.
+    this.setInt(ShaderUniformsEnum.U_CLOUD_STEPS, this.withoutSunDisc ? 1 : 4);
   }
 
   private loadStars(sunHeight: number): void {
