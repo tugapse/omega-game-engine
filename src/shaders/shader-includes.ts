@@ -1,0 +1,20 @@
+// The GLSL functions shaders share, by the line that asks for each.
+import { EMBEDDED_SHADERS } from './embedded-shaders';
+import { ShaderSources } from './shader-sources';
+
+export const SHADER_INCLUDES: { [key: string]: string } = {
+  '@INCLUDE_FOG_FUNC': ShaderSources.frag.fog,
+  '@INCLUDE_LIGHT_FUNC': ShaderSources.frag.light,
+  '@INCLUDE_MIRROR_FUNC': ShaderSources.frag.scene_mirror,
+  '@INCLUDE_NOISE_FUNC': ShaderSources.frag.water_noise,
+  '@INCLUDE_REFLECTION_FUNC': ShaderSources.frag.reflections,
+  '@INCLUDE_UTIL_FUNC': ShaderSources.frag.functions,
+  '@INCLUDE_WAVES_FUNC': ShaderSources.frag.waves,
+};
+
+/** A shader's source with the embedded functions it asks for in place. */
+export function withIncludes(source: string): string {
+  for (const [line, uri] of Object.entries(SHADER_INCLUDES))
+    if (source.includes(line)) source = source.replace(line, () => EMBEDDED_SHADERS[uri]);
+  return source;
+}

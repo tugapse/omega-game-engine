@@ -12,7 +12,7 @@ import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
 
 import { ShadowFilter, ShadowPlanner } from "./shadows";
-import { EngineQuality, PipelineQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
+import { EngineQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
 
 /**
  * @export { RenderQuality, ShadowMapSize } from "./engine-quality";
@@ -23,11 +23,20 @@ import { IRenderPass, RenderContext } from "./render-pass.interface";
 import { RenderTarget, RenderTargetColor } from "./render-target";
 import { SceneCopy } from "./scene-copy";
 import { Resources } from "../resources/resources";
+import { mat4 } from "gl-matrix";
+import { Culling } from "./culling";
 import { RenderStats } from "./render-stats";
 import { ShadowCasters } from "./shadow-casters";
-import { FrameDataBuilder } from "./frame-data";
+import { FrameData, FrameDataBuilder } from "./frame-data";
 import { Font } from "../../text/font";
 import { UiPass } from "../../ui/ui-pass";
+import { SkyboxRenderer } from "../../behaviours/renderer/skybox-renderer";
+import { SkyboxShader } from "../../shaders/skybox-shader";
+import { ActiveProbes } from "../../reflections/active-probes";
+import { ProbeRenderer } from "../../reflections/probe-renderer";
+import { ReflectionProbe } from "../../reflections/reflection-probe";
+import { UnderwaterEffect } from "../../water/underwater-effect";
+import { SkyReflection } from "../../reflections/sky-reflection";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
 interface ViewTargets {
@@ -40,6 +49,9 @@ interface ViewTargets {
 
 /** Key of the canvas view in `_views`. */
 const CANVAS_VIEW = "";
+
+/** Key of the view the reflection probes photograph through (no render texture has it). */
+const PROBE_VIEW = " probe";
 
 /** How the final copy maps HDR colour to the screen. */
 export enum ToneMapping {
@@ -91,6 +103,8 @@ export class RenderPipelineSettings extends JsonSerializable {
    * maps, triplanar sides or fine rule noise (they fade out over the last 30%).
    */
   public terrainDetailDistance = new NumberRange(EngineQuality.DEFAULT_DETAIL_DISTANCE, 20, 1000, 10);
+  /** What reflective surfaces and water show. */
+  public reflections: ReflectionQuality = ReflectionQuality.Screen;
 
   constructor() {
     super("RenderPipelineSettings");
@@ -120,6 +134,7 @@ export class RenderPipelineSettings extends JsonSerializable {
     this.maxSpotShadows.value = p.maxSpotShadows;
     this.maxPointShadows.value = p.maxPointShadows;
     this.terrainDetailDistance.value = p.terrainDetailDistance;
+    this.reflections = p.reflections;
     this.cacheShadows = true;
   }
 
@@ -135,6 +150,7 @@ export class RenderPipelineSettings extends JsonSerializable {
       maxSpotShadows: this.maxSpotShadows.value,
       maxPointShadows: this.maxPointShadows.value,
       terrainDetailDistance: this.terrainDetailDistance.value,
+      reflections: this.reflections,
     };
   }
 
@@ -207,8 +223,13 @@ export class RenderPipeline extends JsonSerializable {
   /** Targets per view: the canvas (`CANVAS_VIEW`) and each render texture. */
   protected _views = new Map<string, ViewTargets>();
   protected _copy: FullscreenProgram | null = null;
+  private readonly _sky = new SkyReflection();
+  private readonly _probes = new ProbeRenderer();
+  private _reflectionProbes: ReflectionProbe[] = [];
   private _passes: IRenderPass[] = [];
   private _retro = new RetroEffect();
+  /** First of the effects while the camera is under water. */
+  private readonly _underwater = new UnderwaterEffect();
   /** Post effects in order; disabled ones are skipped. */
   public readonly effects: PostEffect[] = [this._retro];
   private _startTime = performance.now();
@@ -225,9 +246,9 @@ export class RenderPipeline extends JsonSerializable {
   constructor(public override name: string = "Render Pipeline") {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
-      'stats', 'ui',
+      'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
-      "_passes", "_retro", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
+      "_passes", "_retro", "_underwater", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
   }
 
@@ -289,6 +310,8 @@ export class RenderPipeline extends JsonSerializable {
     this.applySettings();
 
     this.disposeTargets();
+    this._sky.setGl(gl);
+    this._probes.setGl(gl);
     this._copy?.dispose();
     this._copy = new FullscreenProgram(gl, ShaderSources.frag.copy_with_depth);
     for (const pass of this._passes) pass.initialize(gl);
@@ -330,6 +353,8 @@ export class RenderPipeline extends JsonSerializable {
     this.stats.reset();
     Font.beginFrame();
 
+    this._reflectionProbes = ProbeRenderer.of(this.scene);
+
     const resources = Resources.for(gl);
     for (const camera of this.textureCameras(main)) {
       const texture = resources.getRenderTexture(camera.targetTexture);
@@ -350,7 +375,28 @@ export class RenderPipeline extends JsonSerializable {
 
     const scale = this.currentRenderScale;
     this.renderView(main, CANVAS_VIEW, gl.drawingBufferWidth * scale, gl.drawingBufferHeight * scale, clearColor, time, null);
+    this.updateProbes(main, clearColor, time, now);
     this.ui.render(gl, this.scene, this.stats);
+  }
+
+  /** The next step of the reflection probes' photographs, after the views: they leave the meshes' levels of detail as a probe needs them. */
+  private updateProbes(main: Camera, clearColor: Float32Array, time: number, now: number): void {
+    if (EngineQuality.reflections < ReflectionQuality.Probes) return;
+    const gl = this._gl, planes = new Float32Array(24);
+    Culling.frustumPlanes(mat4.multiply(mat4.create(), main.projectionMatrix, main.viewMatrix), planes);
+    const drew = this._probes.step(this.scene, this._reflectionProbes, now, planes, (camera, size, ownShadows) => {
+      const view = this.ensureView(PROBE_VIEW, size, size);
+      Camera.setMainCamera(camera);
+      try {
+        this.drawScene(camera, view, clearColor, time, { ownShadows });
+      } finally {
+        Camera.setMainCamera(main);
+      }
+      return view.scene;
+    });
+    if (!drew) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
   }
 
   /**
@@ -408,14 +454,66 @@ export class RenderPipeline extends JsonSerializable {
     time: number,
     output: RenderTarget | null,
   ): void {
+    const view = this.ensureView(key, width, height), target = view.scene;
+    const ctx = this.drawScene(camera, view, clearColor, time);
+
+    // Post effects ping-pong between two colour targets; the depth stays in
+    // the scene target for the final copy.
+    let source = target;
+    const effects = this.effects.filter((e) => e.enabled);
+    if (this._underwater.find(this.scene, camera)) effects.unshift(this._underwater);
+    if (effects.length) this.withFullscreenState(() => {
+      for (const effect of effects) {
+        const destination = this.postTarget(view, source === view.post[0] ? 1 : 0);
+        effect.render({ ...ctx, depth: target.depthTexture, source, target: destination });
+        source = destination;
+      }
+    });
+
+    this.copyTo(output, source, target);
+  }
+
+  /**
+   * The scene into a view's target: shadows, meshes and the added passes.
+   * @param probe For a reflection probe: only what they see, with no passes nor
+   * reflections of probes; `ownShadows` draws the shadows around it, else the
+   * last view's are used. Its draws count as `reflections`.
+   */
+  private drawScene(camera: Camera, view: ViewTargets, clearColor: Float32Array, time: number, probe: { ownShadows: boolean } | null = null): RenderContext {
     const gl = this._gl;
-    const view = this.ensureView(key, width, height);
     const target = view.scene;
     // Bring every matrix up to date first: culling reads world bounds.
     for (const o of this.scene.objects) if (!o.transform.parent) o.transform.updateMatrices();
-    const frame = FrameDataBuilder.build(this.scene, camera, time);
+    const frame = FrameDataBuilder.build(this.scene, camera, time, true, !!probe);
+    ActiveProbes.use(probe || EngineQuality.reflections < ReflectionQuality.Probes ? [] : this._reflectionProbes);
     const ctx: RenderContext = { gl, frame, target, sceneCopy: view.copy };
 
+    const shadows = probe && !probe.ownShadows ? null : this.drawShadows(frame, camera);
+    for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list, probe ? 'reflections' : undefined);
+    this._shadowmapPass.bindAtlas();
+    const skyLight = this.updateSky(frame, clearColor);
+    ctx.skyLight = skyLight;
+
+    this.ubo.update(camera.viewMatrix, camera.projectionMatrix);
+    if (shadows) this.lightsUbo!.update(frame.lights, shadows.slotOf, skyLight);
+    target.bind();
+    target.clear(clearColor);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
+    // The lights' own glint is the sun in what reflects: with its disc in the photographs there would be two.
+    const sky = probe ? frame.skybox[0]?.getBehaviour(RendererBehaviour)?.shader : null;
+    if (sky instanceof SkyboxShader) sky.withoutSunDisc = true;
+    try {
+      this._geometryPass.execute(this.scene, ctx);
+    } finally {
+      if (sky instanceof SkyboxShader) sky.withoutSunDisc = false;
+    }
+    if (!probe) for (const pass of this._passes) pass.execute(this.scene, ctx);
+    return ctx;
+  }
+
+  /** Draws the shadow maps a view needs, and tells where each light's are. */
+  private drawShadows(frame: FrameData, camera: Camera): ReturnType<typeof ShadowPlanner.plan> {
     // The atlas is shared, so each view redraws it around its own camera.
     const shadows = ShadowPlanner.plan(frame.lights, camera.transform.worldPosition, {
       directionalDistance: EngineQuality.scale(this.settings.shadowDistance.value, "shadowDistance"),
@@ -434,31 +532,7 @@ export class RenderPipeline extends JsonSerializable {
     const { draws, triangles } = this._shadowmapPass.stats;
     this._shadowmapPass.render(shadows, casters);
     this.stats.add('shadows', this._shadowmapPass.stats.draws - draws, this._shadowmapPass.stats.triangles - triangles);
-    for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list);
-    this._shadowmapPass.bindAtlas();
-
-    this.ubo.update(camera.viewMatrix, camera.projectionMatrix);
-    this.lightsUbo!.update(frame.lights, shadows.slotOf);
-    target.bind();
-    target.clear(clearColor);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LESS);
-    this._geometryPass.execute(this.scene, ctx);
-    for (const pass of this._passes) pass.execute(this.scene, ctx);
-
-    // Post effects ping-pong between two colour targets; the depth stays in
-    // the scene target for the final copy.
-    let source = target;
-    const effects = this.effects.filter((e) => e.enabled);
-    if (effects.length) this.withFullscreenState(() => {
-      for (const effect of effects) {
-        const destination = this.postTarget(view, source === view.post[0] ? 1 : 0);
-        effect.render({ ...ctx, source, target: destination });
-        source = destination;
-      }
-    });
-
-    this.copyTo(output, source, target);
+    return shadows;
   }
 
   /**
@@ -481,9 +555,12 @@ export class RenderPipeline extends JsonSerializable {
    */
   public destroy(): void {
     this.disposeTargets();
+    this._sky.dispose();
+    this._probes.dispose();
     this._copy?.dispose();
     this.lightsUbo?.dispose();
     for (const effect of this.effects) effect.dispose();
+    this._underwater.dispose();
     this._shadowmapPass?.dispose();
     for (const pass of this._passes) pass.cleanup();
     this._copy = null;
@@ -575,6 +652,17 @@ export class RenderPipeline extends JsonSerializable {
     }
     view.scene.resize(width, height);
     return view;
+  }
+
+  /** Keeps the sky's cubemap up to date while something uses it. Returns the light the sky gives the scene, if it does. */
+  private updateSky(frame: FrameData, background: Float32Array): Float32Array | null {
+    const renderer = frame.skybox[0]?.getBehaviour(RendererBehaviour) ?? undefined;
+    const sky = renderer instanceof SkyboxRenderer && renderer.lightsScene ? renderer : null;
+    if (!sky && !frame.reflectsSky) return null;
+    const draws = this._sky.update(renderer, background, performance.now());
+    this.stats.add('reflections', draws, draws);
+    const light = sky && this._sky.light;
+    return light ? light.map((v) => v * sky.lightIntensity.value) : null;
   }
 
   /**

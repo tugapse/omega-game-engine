@@ -22,6 +22,7 @@ export class ShaderSources {
     fog: 'assets/shaders/functions/fog.frag',
     functions: 'assets/shaders/functions/functions.frag',
     light: 'assets/shaders/functions/light.frag',
+    reflections: 'assets/shaders/functions/reflections.frag',
     impostor_bake: 'assets/shaders/impostor/bake.frag',
     impostor_resolve: 'assets/shaders/impostor/resolve.frag',
     copy_with_depth: 'assets/shaders/post-processing/copy-with-depth.frag',
@@ -33,6 +34,10 @@ export class ShaderSources {
     quad: 'assets/shaders/quads/quad.frag',
     water: 'assets/shaders/water/water.frag',
     waves: 'assets/shaders/water/waves.glsl',
+    water_noise: 'assets/shaders/water/noise.glsl',
+    underwater: 'assets/shaders/water/underwater.frag',
+    scene_mirror: 'assets/shaders/water/scene-mirror.glsl',
+    cube_filter: 'assets/shaders/reflections/cube-filter.frag',
   };
   /**
    * @property {Object.<string, string>} vertex - Map of vertex shader names to their relative asset paths.

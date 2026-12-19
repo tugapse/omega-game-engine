@@ -1,3 +1,5 @@
+import { NumberRange } from '../../core/range';
+import { JsonSerializedData } from '../../interfaces/json-serialized-data';
 import { Resources } from '../../core/resources/resources';
 import { mat4 } from "gl-matrix";
 import { Camera } from "../../entities";
@@ -14,6 +16,12 @@ import { MeshRendererBehaviour } from "./mesh-renderer-behaviour";
  * @augments {MeshRendererBehaviour}
  */
 export class SkyboxRenderer extends MeshRendererBehaviour {
+  /** The sky lights the scene with its own colours: the sky's from above, the horizon's from the sides, the ground's from below. An ambient light adds to it. */
+  public lightsScene = false;
+
+  /** Strength of that light. */
+  public lightIntensity = new NumberRange(1, 0, 4, 0.05);
+
   /**
    * Creates a new instance of the SkyboxRenderer.
    * @param {WebGL2RenderingContext} gl - The WebGL2 rendering context.
@@ -136,4 +144,17 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
     this.setCameraMatrices();
   }
 
+  override toJsonObject(): JsonSerializedData {
+    return { ...super.toJsonObject(), lightsScene: this.lightsScene, lightIntensity: this.lightIntensity.value };
+  }
+
+  override fromJson(jsonObject: JsonSerializedData): void {
+    super.fromJson(jsonObject);
+    this.lightsScene = !!jsonObject['lightsScene'];
+    this.lightIntensity.value = jsonObject['lightIntensity'] ?? this.lightIntensity.value;
+    // A sky saved with no picture is drawn by its colours alone, over white.
+    const { material } = this;
+    if (!jsonObject['shader']?.material?.mainTex)
+      void Resources.for(this._gl).getWhiteCubemap().then((white) => (material.mainTex ??= white));
+  }
 }

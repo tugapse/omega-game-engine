@@ -9,6 +9,7 @@ import { Texture } from '../textures/texture';
 import { v4 as uuidv4 } from 'uuid';
 import { ObjectInstanciator } from '../core';
 import { ShaderSources } from './shader-sources';
+import { SHADER_INCLUDES } from './shader-includes';
 import { SkinnedMeshData } from '../core/model/model-data';
 import { PackedMeshData } from '../core/packed-mesh';
 import { Instancing } from '../core/render/instancing';
@@ -45,12 +46,7 @@ export class Shader extends JsonSerializable {
     A map of string keys to URLs for reusable shader function files.
    * @type {{ [key: string]: string }}
    */
-  public static SHADER_FUNCTIONS: { [key: string]: string } = {
-      '@INCLUDE_FOG_FUNC': ShaderSources.frag.fog,
-      '@INCLUDE_LIGHT_FUNC': ShaderSources.frag.light,
-      '@INCLUDE_UTIL_FUNC': ShaderSources.frag.functions,
-      '@INCLUDE_WAVES_FUNC': ShaderSources.frag.waves,
-  };
+  public static SHADER_FUNCTIONS: { [key: string]: string } = SHADER_INCLUDES;
 
   /**
    * Pre-fetches all reusable shader functions defined in SHADER_FUNCTIONS to ensure they are loaded by the resource manager.

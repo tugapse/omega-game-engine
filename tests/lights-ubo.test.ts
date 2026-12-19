@@ -9,9 +9,9 @@ const light = (entityType: EntityType, extra: object = {}) =>
 const vec4 = (data: Float32Array, slot: number) => Array.from(data.slice(slot * 4, slot * 4 + 4));
 
 describe('LightsUBO.pack', () => {
-  it('fits the std140 block the shader declares (172 vec4 = 2752 bytes)', () => {
-    expect(L.slots).toBe(172);
-    expect(LightsUBO.pack([]).byteLength).toBe(2752);
+  it('fits the std140 block the shader declares (181 vec4 = 2896 bytes)', () => {
+    expect(L.slots).toBe(181);
+    expect(LightsUBO.pack([]).byteLength).toBe(2896);
   });
 
   it('writes the counts as ints and a dim default ambient', () => {
@@ -19,6 +19,16 @@ describe('LightsUBO.pack', () => {
     const ints = new Int32Array(data.buffer);
     expect(Array.from(ints.slice(L.counts * 4, L.counts * 4 + 3))).toEqual([0, 1, 0]);
     expect(vec4(data, L.ambient).map((v) => +v.toFixed(2))).toEqual([0.01, 0.01, 0.01, 1]);
+  });
+
+  it('takes the sky\'s light in place of the default ambient, and beside an ambient light', () => {
+    const sky = Float32Array.from({ length: 36 }, (_, i) => i);
+    const alone = LightsUBO.pack([], undefined, undefined, sky), both = LightsUBO.pack([light(EntityType.LIGHT_AMBIENT)], undefined, undefined, sky);
+    expect(vec4(alone, L.ambient).slice(0, 3)).toEqual([0, 0, 0]);
+    expect(vec4(both, L.ambient)[0]).toBe(1);
+    expect(vec4(alone, L.sky)).toEqual([0, 1, 2, 1]);
+    expect(vec4(alone, L.sky + 8)).toEqual([32, 33, 34, 35]);
+    expect(vec4(LightsUBO.pack([]), L.sky)[3]).toBe(0);
   });
 
   it('premultiplies colour by intensity and puts range and shadow slot in w', () => {

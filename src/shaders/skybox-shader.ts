@@ -36,6 +36,13 @@ export class SkyboxShader extends Shader {
   public declare material: SkyboxMaterial;
 
   /**
+   * Draws the light around the sun but not its disc, nor its rays: for
+   * cubemaps of the sky, where the lights' own highlights are the sun. Not saved.
+   * @type {boolean}
+   */
+  public withoutSunDisc = false;
+
+  /**
     Configuration object for the sun rendering effects.
    */
   public sun = {
@@ -128,7 +135,7 @@ export class SkyboxShader extends Shader {
     this.setVec4(ShaderUniformsEnum.U_SUN_COLOR, this.sun.sunColor.toVec4());
     this.setFloat(ShaderUniformsEnum.U_SUN_SIZE, this.sun.sunSize);
     this.setFloat(ShaderUniformsEnum.U_SUN_FALLOFF, this.sun.sunFalloff);
-    this.setInt(ShaderUniformsEnum.U_USE_SUN, this.sun.useSun ? 1 : 0);
+    this.setInt(ShaderUniformsEnum.U_USE_SUN, this.sun.useSun ? (this.withoutSunDisc ? 2 : 1) : 0);
 
     this.setVec3(ShaderUniformsEnum.U_MOON_DIRECTION, this.moon.moonDirection.vector);
     this.setVec4(ShaderUniformsEnum.U_MOON_COLOR, this.moon.moonColor.toVec4());

@@ -20,6 +20,8 @@ uniform vec3 u_deepColor;
 // Depth (m) at which the colour is all the deep one; how far one sees through
 // the water (m); how much it bends what is under it; strength of the ripples.
 uniform vec4 u_body;
+// Whether it mirrors what is around it, tinted by the colour; else the colour alone.
+uniform int u_reflectsSky;
 uniform vec3 u_reflectionColor;
 // Strength of the reflected colour, strength of the lights' glint.
 uniform vec2 u_shine;
@@ -38,9 +40,11 @@ in vec3 v_bitangent;
 out vec4 fragColor;
 
 @INCLUDE_UTIL_FUNC
+@INCLUDE_REFLECTION_FUNC
 @INCLUDE_LIGHT_FUNC
 @INCLUDE_FOG_FUNC
 @INCLUDE_WAVES_FUNC
+@INCLUDE_NOISE_FUNC
 
 vec3 linear(vec3 c) {
     return pow(c + 0.0001, vec3(2.2));
@@ -55,15 +59,7 @@ float viewDistance(float depth) {
         : (u_projectionMatrix[3][2] - ndc) / u_projectionMatrix[2][2];
 }
 
-// Smooth noise and its slopes.
-vec3 slopeNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-    vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
-    float a = rand(i), b = rand(i + vec2(1.0, 0.0)), c = rand(i + vec2(0.0, 1.0)), d = rand(i + vec2(1.0, 1.0));
-    float k1 = b - a, k2 = c - a, k4 = a - b - c + d;
-    return vec3(a + k1 * u.x + k2 * u.y + k4 * u.x * u.y, du * (vec2(k1, k2) + k4 * u.yx));
-}
+@INCLUDE_MIRROR_FUNC
 
 // One layer of ripples, turned by an angle (its cosine and sine).
 vec2 rippleLayer(vec2 p, vec2 turn, float scale, vec2 drift) {
@@ -104,11 +100,24 @@ float foamAt(vec2 p, float near, float crest) {
     vec2 q = p / max(u_foam.z, 0.01);
     q += (slopeNoise(q * 0.35 + phase * 0.1).x - 0.5) * 1.2;
     float pattern = froth(q, phase) * 0.65 + froth(q * 2.3 + 5.1, phase * 1.4) * 0.35;
+    // Patches with more of it and patches with less: an even band would draw the shore's outline.
+    near *= 0.45 + 0.75 * (slopeNoise(p * 0.09 + phase * 0.01).x * 0.6 + slopeNoise(p.yx * 0.31 - phase * 0.02).x * 0.4);
     // Lines of foam that run up the shore and fade as they arrive.
     float line = sin((near * 2.2 - phase * 0.25) * 6.2831853 + slopeNoise(p * 0.4).x * 4.0);
     float cover = near + 0.22 * smoothstep(0.3, 1.0, line) * near * (1.0 - near) * 4.0;
-    cover = max(cover, crest);
-    return smoothstep(1.0 - cover, 1.25 - cover, pattern + 0.12);
+    // Never all covered, so that the bubbles still show; thin foam has no outline.
+    cover = min(max(cover, crest), 0.85);
+    return smoothstep(1.0 - cover, 1.6 - cover, pattern + 0.12) * smoothstep(0.0, 0.35, cover);
+}
+
+// What is mirrored in a direction. Far away each pixel holds many waves turned
+// every way: together they mirror a blurred sky.
+vec3 aroundAt(vec3 direction, float away, float mirror) {
+    direction.y = abs(direction.y);
+    // Looking down into the water what it mirrors is too faint to look for.
+    vec4 scene = mirror > 0.04 ? sceneMirror(v_position, direction) * smoothstep(0.04, 0.07, mirror) : vec4(0.0);
+    vec3 around = scene.a < 1.0 ? environmentAt(v_position, direction, mix(0.1, 0.5, smoothstep(20.0, 250.0, away))) : vec3(0.0);
+    return around * (1.0 - scene.a) + scene.rgb;
 }
 
 void main() {
@@ -147,8 +156,14 @@ void main() {
     vec3 under = texture(u_sceneColor, bent).rgb;
 
     if (below) {
-        // From under it: the scene above through a film of water.
-        fragColor = vec4(mix(under, linear(u_shallowColor) * (u_lightAmbient.rgb + 0.3), 0.45), 1.0);
+        // From under it: straight up the scene above shows through a film of
+        // water; at a low angle (past 48 degrees) the surface mirrors the water.
+        vec3 light = ambientAt(vec3(0.0, 1.0, 0.0));
+        for (int i = 0; i < u_lightCounts.x; ++i) light += u_dirColor[i].rgb * clamp(-normalize(u_dirDirection[i].xyz).y * 5.0, 0.0, 1.0);
+        float window = smoothstep(0.58, 0.74, dot(ray, normal));
+        // As bright as the water beyond it (underwater.frag).
+        vec3 mirrored = linear(u_shallowColor) * light * mix(0.95, 1.35, smoothstep(0.0, 0.9, ray.y));
+        fragColor = vec4(mix(mirrored, mix(under, linear(u_shallowColor) * light, 0.2), window), 1.0);
         return;
     }
 
@@ -160,8 +175,9 @@ void main() {
         vec3 toLight = normalize(-u_dirDirection[i].xyz);
         glint += pow(max(dot(normal, normalize(toLight + toEye)), 0.0), 800.0) * step(0.0, toLight.y) * u_dirColor[i].rgb;
     }
-    // Where the sun's shadow falls there is no glint: the spread light tells.
-    glint *= u_shine.y * 1.2 * smoothstep(0.15, 0.6, dot(spread, vec3(0.333)));
+    // Where the sun's shadow falls there is no glint: the spread light tells, without the sky's.
+    vec3 direct = u_skyLight[0].w > 0.5 ? spread - skyLightAt(vec3(0.0, 1.0, 0.0)) : spread;
+    glint *= u_shine.y * 1.2 * smoothstep(0.15, 0.6, dot(direct, vec3(0.333)));
 
     float bentDepth = bentThrough * max(-ray.y, 0.0);
     vec3 body = mix(linear(u_shallowColor), linear(u_deepColor), smoothstep(0.0, 1.0, bentDepth / max(u_body.x, 0.01)));
@@ -169,11 +185,14 @@ void main() {
 
     float facing = max(dot(normal, toEye), 0.0);
     float mirror = (0.02 + 0.98 * pow(1.0 - facing, 5.0)) * u_shine.x;
-    vec3 sky = linear(u_reflectionColor) * clamp(dot(spread, vec3(0.333)), 0.0, 1.2);
+    vec3 sky = linear(u_reflectionColor);
+    sky *= u_reflectsSky == 1 ? aroundAt(reflect(ray, normal), away, mirror) : vec3(clamp(dot(spread, vec3(0.333)), 0.0, 1.2));
 
     float near = u_foam.y > 0.0 ? 1.0 - clamp(depth / u_foam.y, 0.0, 1.0) : 0.0;
     float crest = u_crestFoam.x * smoothstep(0.35, 0.95, wave.x / max(u_crestFoam.y, 0.001));
-    float foam = foamAt(v_position.xz, near, crest) * u_foam.x * (1.0 - smoothstep(150.0, 400.0, away) * 0.6);
+    // It thins out into the water's edge, or it would end there in a line.
+    float edge = smoothstep(0.0, clamp(u_foam.y * 0.2, 0.05, 0.5), depth);
+    float foam = foamAt(v_position.xz, near, crest) * edge * u_foam.x * (1.0 - smoothstep(150.0, 400.0, away) * 0.6);
 
     vec3 color = mix(body * spread, sky, mirror) + glint * (1.0 - foam);
     float cover = murk + (1.0 - murk) * mirror;
@@ -186,7 +205,7 @@ void main() {
         color = applyFog(color, v_fogOffset, v_position, u_cameraPosition, u_lightCounts.x, sunDirection, sunColor);
     }
     // A film at the very edge, so the water does not end in a hard line.
-    cover *= smoothstep(0.0, 0.03, depth);
+    cover *= smoothstep(0.0, 0.15, depth);
     // The glint shows on clear water too.
     fragColor = vec4(max(mix(under, color, clamp(cover + dot(glint, vec3(0.333)) * (1.0 - cover), 0.0, 1.0)), 0.0), 1.0);
 }

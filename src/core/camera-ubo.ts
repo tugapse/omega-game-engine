@@ -50,4 +50,15 @@ export class CameraUBO {
     this.gl.bufferSubData(this.gl.UNIFORM_BUFFER, 0, this.data);
     this.gl.bindBuffer(this.gl.UNIFORM_BUFFER, null);
   }
+
+  /** Makes this the camera every shader reads (the last one created or bound is). */
+  public bind(): void {
+    this.gl.bindBufferBase(this.gl.UNIFORM_BUFFER, this.BINDING_POINT, this.ubo);
+    this.gl.bindBuffer(this.gl.UNIFORM_BUFFER, null);
+  }
+
+  /** Frees the buffer. */
+  public dispose(): void {
+    this.gl.deleteBuffer(this.ubo);
+  }
 }

@@ -1,6 +1,7 @@
 // The water's shader: the lights and shadows of LitShader, the copy of the
 // scene behind it (SceneCopy) and the settings of its WaterBehaviour.
 import { SCENE_COPY_UNITS } from '../core/render/scene-copy';
+import { EngineQuality } from '../core/render/engine-quality';
 import { LitMaterial } from '../materials/lit-material';
 import { LitShader } from '../shaders/lit-shader';
 import { ShaderSources } from '../shaders/shader-sources';
@@ -21,6 +22,9 @@ export class WaterShader extends LitShader {
     const w = this.water;
     this.setInt('u_sceneColor', SCENE_COPY_UNITS.color);
     this.setInt('u_sceneDepth', SCENE_COPY_UNITS.depth);
+    this.setInt('u_smallDepth', SCENE_COPY_UNITS.smallDepth);
+    this.setInt('u_mirrorSteps', w.reflectionSource === 'scene' ? EngineQuality.mirrorSteps : 0);
+    this.setInt('u_reflectsSky', w.reflectsSky ? 1 : 0);
     const waves = this.programState.uniform('u_waves[0]') ?? this.programState.uniform('u_waves');
     if (waves) this.gl.uniform4fv(waves, w.waves.packed);
     this.setFloat('u_waveCrest', w.waves.crest);

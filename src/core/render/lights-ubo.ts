@@ -35,6 +35,7 @@ export const LIGHTS_LAYOUT = (() => {
     spotColor: take(MAX_SPOT_LIGHTS), // w: shadow slot
     spotCone: take(MAX_SPOT_LIGHTS), // cos inner, cos outer
     spotAtten: take(MAX_SPOT_LIGHTS),
+    sky: take(9), // AmbientHarmonics; w of the first: 1 when the sky lights the scene
     slots: slot,
   };
 })();
@@ -67,8 +68,8 @@ export class LightsUBO {
    * @param {Light[]} lights - The array of lights to pack.
    * @param {Map<Light, number>} [shadowSlots] - Optional map of lights to their shadow slot indices.
    */
-  update(lights: Light[], shadowSlots?: Map<Light, number>): void {
-    LightsUBO.pack(lights, shadowSlots, this.data);
+  update(lights: Light[], shadowSlots?: Map<Light, number>, sky: ArrayLike<number> | null = null): void {
+    LightsUBO.pack(lights, shadowSlots, this.data, sky);
     const gl = this.gl;
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.buffer);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, this.data);
@@ -91,7 +92,7 @@ export class LightsUBO {
    * @param {Float32Array} [out] - Optional pre-allocated Float32Array to write the packed data into.
    * @returns {Float32Array} The packed light data buffer.
    */
-  static pack(lights: Light[], shadowSlots: Map<Light, number> = new Map(), out?: Float32Array): Float32Array {
+  static pack(lights: Light[], shadowSlots: Map<Light, number> = new Map(), out?: Float32Array, sky: ArrayLike<number> | null = null): Float32Array {
     const L = LIGHTS_LAYOUT;
     const data = out ?? new Float32Array(L.slots * 4);
     data.fill(0);
@@ -101,7 +102,11 @@ export class LightsUBO {
     const slotOf = (l: Light) => shadowSlots.get(l) ?? -1;
 
     const ambient = lights.find((l) => l.entityType === EntityType.LIGHT_AMBIENT);
-    data.set(ambient ? ambient.color.toVec4() : DEFAULT_AMBIENT, L.ambient * 4);
+    data.set(ambient ? ambient.color.toVec4() : sky ? [0, 0, 0, 1] : DEFAULT_AMBIENT, L.ambient * 4);
+    if (sky) {
+      data.set(sky, L.sky * 4);
+      data[L.sky * 4 + 3] = 1;
+    }
 
     const dirs = lights.filter((l) => l.entityType === EntityType.LIGHT_DIRECTIONAL).slice(0, MAX_DIRECTIONAL_LIGHTS) as DirectionalLight[];
     const points = lights.filter((l) => l.entityType === EntityType.LIGHT_POINT).slice(0, MAX_POINT_LIGHTS) as PointLight[];

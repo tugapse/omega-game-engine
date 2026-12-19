@@ -1,0 +1,51 @@
+// The sky's light on the scene: what its cubemap gives in each direction,
+// changing smoothly from one capture to the next.
+import { AMBIENT_FLOATS, AmbientHarmonics } from './ambient-harmonics';
+import { CubeReader } from './cube-reader';
+import { CubeTarget } from './cube-target';
+
+/** Side (texels) of the level that is added up: the light is too soft to need more. */
+const SIDE = 8;
+
+/** How long the light takes to get most of the way to a new sky's (s). */
+const EASE = 0.3;
+
+/** One scene's sky light. */
+export class SkyLight {
+  private readonly reader: CubeReader;
+  private readonly shown = new Float32Array(AMBIENT_FLOATS);
+  private target: Float32Array | null = null;
+  private last = 0;
+
+  constructor(gl: WebGL2RenderingContext) {
+    this.reader = new CubeReader(gl);
+  }
+
+  /** The light now (`AmbientHarmonics`), or null before the first sky. */
+  get current(): Float32Array | null {
+    return this.target ? this.shown : null;
+  }
+
+  /** Takes the light of a captured sky, its levels already averaged. Changes the bound framebuffer. */
+  capture(from: CubeTarget): void {
+    const level = Math.log2(from.size / SIDE);
+    if (this.target) return this.reader.ask(from, level);
+    // The first one at once, or the scene would start unlit.
+    this.target = AmbientHarmonics.of(this.reader.now(from, level), SIDE);
+    this.shown.set(this.target);
+  }
+
+  /** Moves towards the newest sky. @param now The time (ms). */
+  update(now: number): void {
+    const faces = this.reader.take();
+    if (faces) this.target = AmbientHarmonics.of(faces, SIDE);
+    const step = 1 - Math.exp(-Math.max(now - this.last, 0) / 1000 / EASE);
+    this.last = now;
+    if (this.target) for (let i = 0; i < AMBIENT_FLOATS; i++) this.shown[i] += (this.target[i] - this.shown[i]) * step;
+  }
+
+  dispose(): void {
+    this.reader.dispose();
+    this.target = null;
+  }
+}

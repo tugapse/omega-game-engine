@@ -12,6 +12,18 @@ export enum ShadowMapSize {
   Large = 4096,
 }
 
+/** What reflective surfaces show, each adding to the one before. Water that mirrors the scene follows it too. */
+export enum ReflectionQuality {
+  /** The sky. */
+  Sky = 0,
+  /** And what the reflection probes see. */
+  Probes = 1,
+  /** And, in water, what is on the screen. */
+  Screen = 2,
+  /** The same, looked for in smaller steps. */
+  Fine = 3,
+}
+
 /** Presets for `RenderPipelineSettings.applyQuality` and `Scene.applyQuality`. */
 export enum RenderQuality {
   /** Phones and weak integrated GPUs. */
@@ -41,6 +53,7 @@ export interface QualityOverrides {
   maxPointShadows?: number;
   /** Metres: replaces `terrainDetailDistance`. */
   terrainDetailDistance?: number;
+  reflections?: ReflectionQuality;
   /** Multiplies every terrain's `lodBias`. */
   terrainLodBias?: number;
   triplanar?: boolean;
@@ -63,6 +76,7 @@ export interface PipelineQuality {
   maxSpotShadows: number;
   maxPointShadows: number;
   terrainDetailDistance: number;
+  reflections: ReflectionQuality;
 }
 
 /**
@@ -92,7 +106,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
     pipeline: {
       renderScale: 0.5, dynamicResolution: true, shadowsEnabled: true, shadowDistance: 40,
       shadowMapSize: ShadowMapSize.Small, shadowFilter: ShadowFilter.Soft, maxSpotShadows: 1, maxPointShadows: 0,
-      terrainDetailDistance: 60,
+      terrainDetailDistance: 60, reflections: ReflectionQuality.Sky,
     },
     terrain: { lodBias: 0.6, triplanar: false, grassRadius: 35, grassDensity: 1.5, treeShadows: false },
   },
@@ -100,7 +114,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
     pipeline: {
       renderScale: 0.75, dynamicResolution: true, shadowsEnabled: true, shadowDistance: 50,
       shadowMapSize: ShadowMapSize.Medium, shadowFilter: ShadowFilter.Soft, maxSpotShadows: 2, maxPointShadows: 1,
-      terrainDetailDistance: 100,
+      terrainDetailDistance: 100, reflections: ReflectionQuality.Probes,
     },
     terrain: { lodBias: 0.8, triplanar: true, grassRadius: 45, grassDensity: 2, treeShadows: true },
   },
@@ -108,7 +122,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
     pipeline: {
       renderScale: 1, dynamicResolution: false, shadowsEnabled: true, shadowDistance: 60,
       shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 4, maxPointShadows: 2,
-      terrainDetailDistance: 150,
+      terrainDetailDistance: 150, reflections: ReflectionQuality.Screen,
     },
     terrain: { lodBias: 1, triplanar: true, grassRadius: 60, grassDensity: 2.5, treeShadows: true },
   },
@@ -116,20 +130,30 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
     pipeline: {
       renderScale: 1, dynamicResolution: false, shadowsEnabled: true, shadowDistance: 120,
       shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 4, maxPointShadows: 2,
-      terrainDetailDistance: 400,
+      terrainDetailDistance: 400, reflections: ReflectionQuality.Fine,
     },
     terrain: { lodBias: 1.5, triplanar: true, grassRadius: 90, grassDensity: 3.5, treeShadows: true },
   },
 };
 
 /** Settings that carry the terrain detail distance (the scene's render pipeline settings). */
-interface DetailSource { terrainDetailDistance: { value: number } }
+interface DetailSource { terrainDetailDistance: { value: number }; reflections?: ReflectionQuality }
 
 /**
  * Manages the current rendering quality settings, allowing for scene-specific
  * presets and host-level overrides.
  */
 export class EngineQuality {
+  /** How much reflective surfaces show now. */
+  public static get reflections(): ReflectionQuality {
+    return EngineQuality.host.reflections ?? EngineQuality.current?.reflections ?? ReflectionQuality.Screen;
+  }
+
+  /** How many steps water looks for what it mirrors on the screen; 0: it does not. */
+  public static get mirrorSteps(): number {
+    return [0, 0, 16, 40][EngineQuality.reflections] ?? 0;
+  }
+
   /** Set by the host, never saved. Replace it or change its fields: both take effect on the next frame. */
   public static host: QualityOverrides = {};
 

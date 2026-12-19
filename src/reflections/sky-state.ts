@@ -1,0 +1,39 @@
+// What the sky looks like, as numbers: the sky's cubemap is taken again only
+// when they change.
+import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
+import { SkyboxShader } from '../shaders/skybox-shader';
+
+/** Values that change whenever the picture of the sky does. */
+export class SkyState {
+  /**
+   * The state of a sky.
+   * @param sky Its renderer, or null when the scene has none to draw yet.
+   * @param background The colour seen where there is no sky.
+   */
+  static of(sky: RendererBehaviour | null, background: ArrayLike<number>): unknown[] {
+    if (!sky) return [background[0], background[1], background[2]];
+    const shader = sky.shader;
+    // Someone's own sky: nothing tells when it changes, so it always may have.
+    if (!(shader instanceof SkyboxShader)) return [sky, {}];
+    const { material: m, sun, moon, clouds, stars } = shader;
+    const state: unknown[] = [sky, m.mainTex?.glTexture, m.exponent];
+    for (const c of [m.color, m.skyColor, m.horizonColor, m.groundColor, sun.sunColor, moon.moonColor]) state.push(c.r, c.g, c.b);
+    for (const group of [sun, moon, clouds, stars])
+      for (const value of Object.values(group)) if (typeof value !== 'object') state.push(value);
+    for (const v of [sun.sunDirection, moon.moonDirection]) state.push(v.x, v.y, v.z);
+    const moves = clouds.useClouds || stars.useStars || (moon.useMoon && moon.moonEnableRotation);
+    if (moves) state.push(sky.time);
+    return state;
+  }
+
+  static same(a: readonly unknown[] | null, b: readonly unknown[]): boolean {
+    return !!a && a.length === b.length && a.every((v, i) => v === b[i]);
+  }
+
+  /** The sky's renderer once it can be drawn: its shader is compiled and its pictures are in. */
+  static ready(sky: RendererBehaviour | undefined): RendererBehaviour | null {
+    if (!sky?.shader?._shaderProgram || !sky.mesh?.meshData) return null;
+    if (sky.shader instanceof SkyboxShader && !sky.shader.material?.mainTex?.isImageLoaded) return null;
+    return sky;
+  }
+}

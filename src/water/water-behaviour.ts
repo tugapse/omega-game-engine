@@ -2,21 +2,29 @@
 // z, in metres). It is drawn over a copy of the scene, so its colour follows
 // the depth of what is under it, and foam gathers where that is shallow: at the
 // shore and around whatever stands in it.
+import { mat4, vec3 } from 'gl-matrix';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { Color } from '../core/color';
 import { Culling, Sphere } from '../core/render/culling';
 import { RenderLayer } from '../enums';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
+import { Camera } from '../entities/camera';
 import { WaterMesh } from './water-mesh';
 import { WaterShader } from './water-shader';
 import { WaterWaves, WaveSettings } from './water-waves';
 
+/** What the water mirrors: one colour everywhere, the sky, or the sky and what is on the screen (the shore, trees, boats). */
+export type WaterReflection = 'color' | 'sky' | 'scene';
+
+const inverse = mat4.create(), point = vec3.create();
+
 /** The settings saved as they are. */
 const PLAIN = [
   'waveHeight', 'waveLength', 'waveDirection', 'waveSpeed', 'choppiness', 'ripples',
-  'colorDepth', 'clarity', 'refraction', 'reflection', 'glint',
+  'colorDepth', 'clarity', 'refraction', 'reflectionSource', 'reflection', 'glint',
   'foam', 'foamDepth', 'foamSize', 'foamSpeed', 'crestFoam',
+  'underwater', 'underwaterSight', 'underwaterSway', 'caustics', 'sunRays',
   'receiveShadows', 'playInEditor',
 ] as const;
 const COLORS = ['shallowColor', 'deepColor', 'reflectionColor', 'foamColor'] as const;
@@ -53,8 +61,10 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
   /** How much the waves bend what is under them. */
   refraction = 0.5;
 
-  /** The sky's colour in it, seen at a low angle. */
-  reflectionColor = new Color(0.66, 0.8, 0.92);
+  /** What it mirrors, seen at a low angle. */
+  reflectionSource: WaterReflection = 'scene';
+  /** That colour; with the others, what tints it (white: as it is). */
+  reflectionColor = new Color(1, 1, 1);
   /** Strength of that reflection (0 to 1). */
   reflection = 0.8;
   /** Strength of the sun's glint. */
@@ -72,6 +82,17 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
   foamSpeed = 1;
   /** Foam on the crests (0 to 1). */
   crestFoam = 0;
+
+  /** Strength of the look of everything while the camera is under the surface (0: none; 1: all of it). */
+  underwater = 1;
+  /** How far one sees from under it (m). */
+  underwaterSight = 25;
+  /** How much the picture sways under it. */
+  underwaterSway = 0.5;
+  /** Strength of the net of light the waves draw on what is under them, seen from there. */
+  caustics = 0.6;
+  /** Strength of the shafts of sunlight in the water. */
+  sunRays = 0.5;
 
   /** The waves move while the scene is edited too. */
   playInEditor = true;
@@ -98,6 +119,11 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
 
   override get readsScene(): boolean {
     return true;
+  }
+
+  /** Keeps the sky's cubemap up to date while the water mirrors it. */
+  override get reflectsSky(): boolean {
+    return this.reflectionSource !== 'color' && this.reflection > 0;
   }
 
   override get serializesMesh(): boolean {
@@ -146,6 +172,18 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
   }
 
   /**
+   * The point of the sheet nearest the camera: one sheet can be the water of
+   * many places, each with its own probe.
+   */
+  protected override reflectionPoint(): vec3 {
+    const matrix = this.transform.modelMatrix, toSheet = mat4.invert(inverse, matrix);
+    if (!toSheet) return this.transform.worldPosition;
+    const [x, , z] = vec3.transformMat4(point, Camera.mainCamera.transform.worldPosition, toSheet);
+    const onSheet = (v: number) => Math.min(Math.max(v, -0.5), 0.5);
+    return vec3.transformMat4(point, vec3.set(point, onSheet(x), 0, onSheet(z)), matrix);
+  }
+
+  /**
    * The world height of the surface over a point, waves included: to float
    * things on it, or to tell what is under it.
    * @param x World x.
@@ -164,6 +202,12 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     return m[13] + this.waves.heightAt(x, z, this.cell);
   }
 
+  /** Whether a point of the world is in the water: under its surface as it is now. */
+  isUnder(point: ArrayLike<number>): boolean {
+    const height = this.heightAt(point[0], point[2]);
+    return height !== undefined && point[1] < height;
+  }
+
   // Not the renderers' own: its mesh, its shader and how it is drawn are always the same.
   override toJsonObject(): JsonSerializedData {
     const json: JsonSerializedData = EntityBehaviour.prototype.toJsonObject.call(this);
@@ -174,6 +218,8 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
 
   override fromJson(json: JsonSerializedData): void {
     EntityBehaviour.prototype.fromJson.call(this, json);
+    // Waters saved before they could mirror the sky keep their colour.
+    if (json['reflectionColor'] && !json['reflectionSource']) this.reflectionSource = 'color';
     const self = this as Record<string, unknown>;
     for (const key of PLAIN) if (json[key] !== undefined && json[key] !== null) self[key] = json[key];
     for (const key of COLORS) if (json[key]) this[key].fromJson(json[key]);
