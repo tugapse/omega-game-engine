@@ -238,6 +238,17 @@ describe('the pointer', () => {
     expect(clicked).toHaveBeenCalledTimes(1);
   });
 
+  it('forgets the elements of a canvas that goes away', () => {
+    const left = stage(), right = stage();
+    const e = left.add('button');
+    left.fit();
+    right.fit();
+    UiInteraction.focus(e.getBehaviour(UiButton)!);
+    left.canvas.destroy();
+    expect(UiInteraction.focused).toBe(null);
+    expect(UiInteraction.canvases).toEqual([right.canvas]);
+  });
+
   it('does not click when it goes up elsewhere, or when the button is off', () => {
     const { add, at, fit } = stage();
     const e = add('button'), b = e.getBehaviour(UiButton)!, clicked = vi.fn(), released = vi.fn();

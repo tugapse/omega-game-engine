@@ -49,6 +49,9 @@ export class UiInteraction {
   static remove(canvas: UiCanvas): void {
     const i = UiInteraction.canvases.indexOf(canvas);
     if (i >= 0) UiInteraction.canvases.splice(i, 1);
+    // Its elements go with it.
+    if (UiInteraction._focused && canvas.nodeOf(UiInteraction._focused.parent)) UiInteraction.focus(null);
+    if (UiInteraction.hovered && canvas.nodeOf(UiInteraction.hovered.parent)) UiInteraction.setHovered(null);
     for (const [id, s] of UiInteraction.sessions) if (s.canvas === canvas) UiInteraction.sessions.delete(id);
     if (UiInteraction.canvases.length) return;
     UiInteraction.focus(null);
