@@ -142,6 +142,8 @@ export class SunBehaviour extends EntityBehaviour {
     thickness: new NumberRange(1, 0, 3, 0.05),
     /** In a sky with an atmosphere: thin ice clouds, high over the others. */
     cirrus: new NumberRange(0.4, 0, 1, 0.01),
+    /** In a sky with an atmosphere: how dark their shadow on the scene is. 0 for none. */
+    shadows: new NumberRange(0.8, 0, 1, 0.01),
   };
 
   /** Settings for starfield appearance. */
@@ -646,6 +648,7 @@ export class SunBehaviour extends EntityBehaviour {
       shader.clouds.wheatherCondition = this.clouds.weather.value;
       shader.clouds.thickness = this.clouds.thickness.value;
       shader.clouds.cirrus = this.clouds.cirrus.value;
+      shader.clouds.shadows = this.clouds.shadows.value;
     }
     shader.stars.useStars = this.stars.show;
     if (this.stars.show) {

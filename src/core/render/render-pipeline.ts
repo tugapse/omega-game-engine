@@ -36,6 +36,7 @@ import { ActiveProbes } from "../../reflections/active-probes";
 import { ProbeRenderer } from "../../reflections/probe-renderer";
 import { ReflectionProbe } from "../../reflections/reflection-probe";
 import { UnderwaterEffect } from "../../water/underwater-effect";
+import { CloudShadows } from "../../sky/cloud-shadow-map";
 import { FogSkies } from "../../sky/fog-sky";
 import { SkyReflection } from "../../reflections/sky-reflection";
 
@@ -492,7 +493,7 @@ export class RenderPipeline extends JsonSerializable {
     const shadows = probe && !probe.ownShadows ? null : this.drawShadows(frame, camera);
     for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list, probe ? 'reflections' : undefined);
     this._shadowmapPass.bindAtlas();
-    this.updateFog(frame);
+    this.updateFog(frame, camera);
     const skyLight = this.updateSky(frame, clearColor);
     ctx.skyLight = skyLight;
 
@@ -656,10 +657,12 @@ export class RenderPipeline extends JsonSerializable {
     return view;
   }
 
-  /** Gives the fog the sky it takes its colour from. */
-  private updateFog(frame: FrameData): void {
-    const { sceneFog: fog } = this.scene, sky = frame.skybox[0]?.getBehaviour(RendererBehaviour);
-    FogSkies.set(fog, fog.enabled && fog.colorFromSky && sky instanceof SkyboxRenderer ? sky.bindFogSky() : null);
+  /** Gives the fog the sky it takes its colour from, and the scene the shadow of its clouds. */
+  private updateFog(frame: FrameData, camera: Camera): void {
+    const { sceneFog: fog } = this.scene, renderer = frame.skybox[0]?.getBehaviour(RendererBehaviour);
+    const sky = renderer instanceof SkyboxRenderer ? renderer : null, pictures = sky?.bindFogSky() ?? null;
+    FogSkies.set(fog, fog.enabled && fog.colorFromSky ? pictures : null);
+    CloudShadows.set(fog, pictures && sky!.drawCloudShadow(camera.transform.worldPosition));
   }
 
   /** Keeps the sky's cubemap up to date while something uses it. Returns the light the sky gives the scene, if it does. */

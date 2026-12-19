@@ -11,6 +11,8 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_SKY_ATMOSPHERE_FUNC': ShaderSources.frag.sky_atmosphere,
   '@INCLUDE_SKY_AIR_FUNC': ShaderSources.frag.sky_air, // after the fog's and the atmosphere's, which ask for it
   '@INCLUDE_SKY_CLOUD_LAYERS_FUNC': ShaderSources.frag.sky_cloud_layers,
+  '@INCLUDE_SKY_CLOUD_PUFFS_FUNC': ShaderSources.frag.sky_cloud_puffs, // after the layers', which ask for it
+  '@INCLUDE_SKY_CLOUD_SHADOW_FUNC': ShaderSources.frag.sky_cloud_shadow, // after the light's
   '@INCLUDE_SKY_CLOUDS_FUNC': ShaderSources.frag.sky_clouds,
   '@INCLUDE_SKY_MOON_FUNC': ShaderSources.frag.sky_moon,
   '@INCLUDE_SKY_NOISE_FUNC': ShaderSources.frag.sky_noise,

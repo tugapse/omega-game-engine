@@ -239,13 +239,15 @@ vec2 calculateBlinnPhong(vec3 lightDir, vec3 viewDir, vec3 normal, float shinine
     return vec2(diffuseIntensity, specularIntensity);
 }
 
+@INCLUDE_SKY_CLOUD_SHADOW_FUNC
+
 vec3 applyDirectionalLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal, float shininess, float specStrength) {
     vec3 lightDir = normalize(-u_dirDirection[index].xyz);
     vec2 intensities = calculateBlinnPhong(lightDir, viewDir, normal, shininess, specStrength);
     
     if (intensities.x <= 0.0) return vec3(0.0);
 
-    float shadow = shadowFactor(u_dirColor[index].w, normal, lightDir, vec3(0.0), false);
+    float shadow = shadowFactor(u_dirColor[index].w, normal, lightDir, vec3(0.0), false) * cloudShadowAt(v_position, lightDir);
 
     vec3 diffuse = baseColor * intensities.x;
     vec3 specular = vec3(1.0) * intensities.y;

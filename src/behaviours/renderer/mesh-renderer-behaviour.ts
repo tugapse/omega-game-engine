@@ -1,3 +1,4 @@
+import { CloudShadows } from '../../sky/cloud-shadow-map';
 import { FOG_SKY_UNITS, FogSkies } from '../../sky/fog-sky';
 import { vec3 } from 'gl-matrix';
 import { SceneFog } from '../../core';
@@ -92,6 +93,9 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     if (this.shader instanceof LitShader) {
       this.shader.setInt('u_receiveShadows', this.receiveShadows ? 1 : 0);
       this.shader.setInt('u_shadowAtlasMap', SHADOW_ATLAS_UNIT);
+      const clouds = CloudShadows.of(this.fog);
+      this.shader.setVec4('u_cloudShadow', clouds?.place ?? [0, 0, 0, 0]);
+      if (clouds) this.shader.setVec3('u_cloudShadowSun', clouds.sun);
       ActiveProbes.bind(this._gl, this.shader, ActiveProbes.any ? this.reflectionPoint() : null);
     }
     this.getWorldMatrixLocations();
