@@ -37,7 +37,11 @@ float aboveHorizon(vec3 viewDir) {
 @INCLUDE_SKY_STARS_FUNC
 #endif
 #ifdef CLOUDS
+  #ifdef ATMOSPHERE
+@INCLUDE_SKY_CLOUD_LAYERS_FUNC
+  #else
 @INCLUDE_SKY_CLOUDS_FUNC
+  #endif
 #endif
 #ifdef SUN
 @INCLUDE_SKY_SUN_FUNC

@@ -20,6 +20,8 @@ export class ShaderSources {
     skybox: 'assets/shaders/frag/skybox.frag',
     sky_air: 'assets/shaders/sky/air.glsl',
     sky_atmosphere: 'assets/shaders/sky/atmosphere.glsl',
+    cloud_map: 'assets/shaders/sky/cloud-map.frag',
+    sky_cloud_layers: 'assets/shaders/sky/cloud-layers.glsl',
     sky_clouds: 'assets/shaders/sky/clouds.glsl',
     sky_moon: 'assets/shaders/sky/moon.glsl',
     sky_noise: 'assets/shaders/sky/noise.glsl',

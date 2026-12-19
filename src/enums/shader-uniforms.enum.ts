@@ -439,6 +439,13 @@ export enum ShaderUniformsEnum {
   /** The clouds' colours in the light and in their shade. */
   U_CLOUD_LIGHT = "u_cloudLight",
   U_CLOUD_SHADE = "u_cloudShade",
+  /** The clouds of an atmosphere (glsl/sky/cloud-layers.glsl). */
+  U_CLOUD_MAP = "u_cloudMap",
+  U_CLOUD_SUN = "u_cloudSun",
+  U_CLOUD_SHAPE = "u_cloudShape",
+  U_CLOUD_MOVE = "u_cloudMove",
+  U_CLOUD_STEPS = "u_cloudSteps",
+  U_CIRRUS = "u_cirrus",
   /** Strength of the light around the sun, which lasts a while after it sets. */
   U_SUN_GLOW = "u_sunGlow",
   /** Where the moon's light comes from, by its phase. */
