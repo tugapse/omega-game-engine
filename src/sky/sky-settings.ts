@@ -1,5 +1,4 @@
-// The sun, moon, clouds and stars of a sky as saved with its renderer, for
-// skies that no SunBehaviour sets.
+// The sun, moon, clouds and stars of a sky, as saved with its renderer.
 import { Color } from '../core/color';
 import { Vector3 } from '../core/vector';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
