@@ -141,6 +141,15 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   public override renderLayer: RenderLayer = RenderLayer.OPAQUE;
 
   public castShadows = true;
+
+  /**
+   * The height of a level surface that everything transparent is either above or
+   * below (water); null for the others. How far its middle is says nothing of
+   * what is in front of it.
+   */
+  public get levelHeight(): number | null {
+    return null;
+  }
  
   /**
    * Creates an instance of RendererBehaviour.
@@ -600,6 +609,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * pixels early, so the opaque pass draws it last.
    */
   public get alphaCutoutDraw(): boolean {
+    return false;
+  }
+
+  /**
+   * A transparent mesh whose shader reads the scene behind it, from the textures
+   * at SCENE_COPY_UNITS: views that draw one copy their colour and depth first.
+   */
+  public get readsScene(): boolean {
     return false;
   }
 

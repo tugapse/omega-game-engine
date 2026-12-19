@@ -210,7 +210,7 @@ export class SceneEntity extends JsonSerializable {
    * @returns {T[]} - An array of behaviours of the specified type.
    */
   public getBehaviours<T extends EntityBehaviour>(
-    constructor: new (...args: any[]) => T,
+    constructor: abstract new (...args: any[]) => T,
   ): T[] {
     return this.behaviours.filter((o): o is T => o instanceof constructor);
   }
@@ -222,7 +222,7 @@ export class SceneEntity extends JsonSerializable {
    * @returns {T | undefined} - The first behaviour found of the specified type, or undefined if none is found.
    */
   public getBehaviour<T extends EntityBehaviour>(
-    constructor: new (...args: any[]) => T,
+    constructor: abstract new (...args: any[]) => T,
   ): T | undefined {
     return this.behaviours.find((o): o is T => o instanceof constructor);
   }

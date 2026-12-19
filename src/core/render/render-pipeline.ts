@@ -21,16 +21,21 @@ export { RenderQuality, ShadowMapSize } from "./engine-quality";
 import { PostEffect, RetroEffect } from "./post-effect";
 import { IRenderPass, RenderContext } from "./render-pass.interface";
 import { RenderTarget, RenderTargetColor } from "./render-target";
+import { SceneCopy } from "./scene-copy";
 import { Resources } from "../resources/resources";
 import { RenderStats } from "./render-stats";
 import { ShadowCasters } from "./shadow-casters";
 import { FrameDataBuilder } from "./frame-data";
+import { Font } from "../../text/font";
+import { UiPass } from "../../ui/ui-pass";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
 interface ViewTargets {
   scene: RenderTarget;
   /** Colour-only targets the post effects write into, in turn. */
   post: RenderTarget[];
+  /** For transparent meshes that read what is behind them; empty until one is drawn. */
+  copy: SceneCopy;
 }
 
 /** Key of the canvas view in `_views`. */
@@ -181,6 +186,8 @@ export class RenderPipelineSettings extends JsonSerializable {
 export class RenderPipeline extends JsonSerializable {
   /** What the last frame drew, by kind. */
   public readonly stats = new RenderStats();
+  /** The interface drawn over the picture. */
+  public readonly ui = new UiPass();
   /**
    * Creates a new instance of the RenderPipeline.
    * @returns {RenderPipeline} A new RenderPipeline instance.
@@ -218,7 +225,7 @@ export class RenderPipeline extends JsonSerializable {
   constructor(public override name: string = "Render Pipeline") {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
-      'stats',
+      'stats', 'ui',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
       "_passes", "_retro", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
@@ -321,6 +328,7 @@ export class RenderPipeline extends JsonSerializable {
     this.adjustResolution(now);
     this._shadowmapPass.resetStats();
     this.stats.reset();
+    Font.beginFrame();
 
     const resources = Resources.for(gl);
     for (const camera of this.textureCameras(main)) {
@@ -342,6 +350,7 @@ export class RenderPipeline extends JsonSerializable {
 
     const scale = this.currentRenderScale;
     this.renderView(main, CANVAS_VIEW, gl.drawingBufferWidth * scale, gl.drawingBufferHeight * scale, clearColor, time, null);
+    this.ui.render(gl, this.scene, this.stats);
   }
 
   /**
@@ -405,7 +414,7 @@ export class RenderPipeline extends JsonSerializable {
     // Bring every matrix up to date first: culling reads world bounds.
     for (const o of this.scene.objects) if (!o.transform.parent) o.transform.updateMatrices();
     const frame = FrameDataBuilder.build(this.scene, camera, time);
-    const ctx: RenderContext = { gl, frame, target };
+    const ctx: RenderContext = { gl, frame, target, sceneCopy: view.copy };
 
     // The atlas is shared, so each view redraws it around its own camera.
     const shadows = ShadowPlanner.plan(frame.lights, camera.transform.worldPosition, {
@@ -560,6 +569,7 @@ export class RenderPipeline extends JsonSerializable {
       view = {
         scene: new RenderTarget(this._gl, width, height, { color: this.colorFormat(), depth: "texture" }),
         post: [],
+        copy: new SceneCopy(this._gl),
       };
       this._views.set(key, view);
     }
@@ -590,6 +600,7 @@ export class RenderPipeline extends JsonSerializable {
    */
   private disposeView(view: ViewTargets): void {
     view.scene.dispose();
+    view.copy.dispose();
     for (const t of view.post) t.dispose();
   }
 
