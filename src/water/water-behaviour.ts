@@ -12,10 +12,13 @@ import { WaterMesh } from './water-mesh';
 import { WaterShader } from './water-shader';
 import { WaterWaves, WaveSettings } from './water-waves';
 
+/** What the water mirrors: one colour everywhere, or the scene's sky. */
+export type WaterReflection = 'color' | 'sky';
+
 /** The settings saved as they are. */
 const PLAIN = [
   'waveHeight', 'waveLength', 'waveDirection', 'waveSpeed', 'choppiness', 'ripples',
-  'colorDepth', 'clarity', 'refraction', 'reflection', 'glint',
+  'colorDepth', 'clarity', 'refraction', 'reflectionSource', 'reflection', 'glint',
   'foam', 'foamDepth', 'foamSize', 'foamSpeed', 'crestFoam',
   'receiveShadows', 'playInEditor',
 ] as const;
@@ -53,8 +56,10 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
   /** How much the waves bend what is under them. */
   refraction = 0.5;
 
-  /** The sky's colour in it, seen at a low angle. */
-  reflectionColor = new Color(0.66, 0.8, 0.92);
+  /** What it mirrors, seen at a low angle. */
+  reflectionSource: WaterReflection = 'sky';
+  /** That colour; with the sky, what tints it (white: as it is). */
+  reflectionColor = new Color(1, 1, 1);
   /** Strength of that reflection (0 to 1). */
   reflection = 0.8;
   /** Strength of the sun's glint. */
@@ -98,6 +103,11 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
 
   override get readsScene(): boolean {
     return true;
+  }
+
+  /** Keeps the sky's cubemap up to date while the water mirrors it. */
+  override get reflectsSky(): boolean {
+    return this.reflectionSource === 'sky' && this.reflection > 0;
   }
 
   override get serializesMesh(): boolean {
@@ -174,6 +184,8 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
 
   override fromJson(json: JsonSerializedData): void {
     EntityBehaviour.prototype.fromJson.call(this, json);
+    // Waters saved before they could mirror the sky keep their colour.
+    if (json['reflectionColor'] && !json['reflectionSource']) this.reflectionSource = 'color';
     const self = this as Record<string, unknown>;
     for (const key of PLAIN) if (json[key] !== undefined && json[key] !== null) self[key] = json[key];
     for (const key of COLORS) if (json[key]) this[key].fromJson(json[key]);

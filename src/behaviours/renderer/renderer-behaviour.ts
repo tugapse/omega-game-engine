@@ -620,6 +620,19 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     return false;
   }
 
+  /**
+   * A mesh whose shader reads the sky's cubemap, at SKY_REFLECTION_UNIT: it is
+   * kept up to date while one of them is in sight.
+   */
+  public get reflectsSky(): boolean {
+    return false;
+  }
+
+  /** The time (s) its shader animates by. */
+  public get time(): number {
+    return this._time;
+  }
+
   /** Whether the mesh data is saved in the scene (false when it comes from a model file). */
   public get serializesMesh(): boolean {
     return true;

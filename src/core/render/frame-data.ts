@@ -27,6 +27,8 @@ export interface FrameData {
   shadowCasters: SceneEntity[];
   /** Seconds since the pipeline started, for animated effects. */
   time: number;
+  /** Whether something in sight reflects the sky (`RendererBehaviour.reflectsSky`). */
+  reflectsSky?: boolean;
 }
 
 /** An entity to draw and what orders it. */
@@ -60,6 +62,7 @@ export class FrameDataBuilder {
     Culling.frustumPlanes(viewProjection, planes);
     const opaque: Drawable[] = [], transparent: Drawable[] = [], levels = new Map<SceneEntity, number>();
     const skybox: SceneEntity[] = [], shadowCasters: SceneEntity[] = [];
+    let reflectsSky = false;
     const index = scene.spatialIndex;
     index.sync(scene.objects);
     for (const entity of cull && index.enabled ? index.query([planes]) : scene.objects) {
@@ -78,6 +81,7 @@ export class FrameDataBuilder {
       if (renderer.isEmpty) continue;
       const bounded = renderer.worldBounds(bounds);
       if (cull && bounded && !Culling.sphereInFrustum(planes, bounds.center, bounds.radius)) continue;
+      reflectsSky ||= renderer.reflectsSky;
       if (layer === RenderLayer.TRANSPARENT) {
         transparent.push({ entity, late: 0, distance: vec3.distance(entity.transform.worldPosition, eye) });
         if (renderer.levelHeight !== null) levels.set(entity, renderer.levelHeight);
@@ -98,6 +102,7 @@ export class FrameDataBuilder {
       lights: scene.lights.filter((l) => l.active && l.show),
       shadowCasters,
       time,
+      reflectsSky,
     };
   }
 
