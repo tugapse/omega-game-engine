@@ -91,7 +91,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     if (this.shader instanceof LitShader) {
       this.shader.setInt('u_receiveShadows', this.receiveShadows ? 1 : 0);
       this.shader.setInt('u_shadowAtlasMap', SHADOW_ATLAS_UNIT);
-      ActiveProbes.bind(this._gl, this.shader, ActiveProbes.any ? this.middle() : null);
+      ActiveProbes.bind(this._gl, this.shader, ActiveProbes.any ? this.reflectionPoint() : null);
     }
     this.getWorldMatrixLocations();
 
@@ -127,8 +127,8 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     super.draw();
   }
 
-  /** Where its mesh is, for choosing its reflection probe. */
-  private middle(): vec3 {
+  /** The point whose reflection probe it uses: the middle of its mesh. */
+  protected reflectionPoint(): vec3 {
     return this.worldBounds(middle) ? middle.center : this.transform.worldPosition;
   }
 

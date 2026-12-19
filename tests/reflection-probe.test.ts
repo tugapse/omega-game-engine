@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { ActiveProbes, LitMaterial, ProbeSchedule, ProbeUpdate, QualityProfiles, ReflectionProbe, ReflectionQuality, SceneEntity } from '../src';
+import { ActiveProbes, Camera, LitMaterial, ProbeSchedule, ProbeUpdate, QualityProfiles, ReflectionProbe, ReflectionQuality, SceneEntity, WaterBehaviour } from '../src';
+import { fakeGl } from './fake-gl';
 
 const make = (position: vec3, size: vec3) => {
   const entity = new SceneEntity('Probe'), probe = new ReflectionProbe();
@@ -38,6 +39,24 @@ describe('a probe\'s box', () => {
     hall.cube = null;
     ActiveProbes.use([hall]);
     expect(ActiveProbes.any).toBe(false);
+  });
+});
+
+describe('the probe of a sheet of water', () => {
+  it('is that of the place of the sheet nearest the camera', () => {
+    const entity = new SceneEntity('Water'), water = new WaterBehaviour(fakeGl().gl), camera = new Camera();
+    entity.addBehaviour(water);
+    entity.transform.setLocalPosition(0, 2, 0);
+    entity.transform.setLocalScale(1000, 1, 400);
+    entity.transform.updateMatrices();
+    const from = (x: number, y: number, z: number) => {
+      camera.transform.setLocalPosition(x, y, z);
+      camera.transform.updateMatrices();
+      Camera.setMainCamera(camera);
+      return [...(water as any).reflectionPoint()].map((v) => Math.round(v) + 0);
+    };
+    expect(from(300, 80, -50)).toEqual([300, 2, -50]);
+    expect(from(0, 5, 900)).toEqual([0, 2, 200]);
   });
 });
 
