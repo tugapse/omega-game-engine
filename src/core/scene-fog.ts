@@ -37,6 +37,8 @@ export class SceneFog extends JsonSerializable {
   baseHeight: number = 0.0;
   /** The color of the fog. */
   color: Color = Colors.grey;
+  /** When the scene's sky has an atmosphere, the fog has the colour of the sky behind it and not `color`. */
+  colorFromSky: boolean = true;
   
   /**
    * Creates an instance of SceneFog.

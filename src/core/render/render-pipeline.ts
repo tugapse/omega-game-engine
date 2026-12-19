@@ -36,6 +36,7 @@ import { ActiveProbes } from "../../reflections/active-probes";
 import { ProbeRenderer } from "../../reflections/probe-renderer";
 import { ReflectionProbe } from "../../reflections/reflection-probe";
 import { UnderwaterEffect } from "../../water/underwater-effect";
+import { FogSkies } from "../../sky/fog-sky";
 import { SkyReflection } from "../../reflections/sky-reflection";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
@@ -491,6 +492,7 @@ export class RenderPipeline extends JsonSerializable {
     const shadows = probe && !probe.ownShadows ? null : this.drawShadows(frame, camera);
     for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list, probe ? 'reflections' : undefined);
     this._shadowmapPass.bindAtlas();
+    this.updateFog(frame);
     const skyLight = this.updateSky(frame, clearColor);
     ctx.skyLight = skyLight;
 
@@ -652,6 +654,12 @@ export class RenderPipeline extends JsonSerializable {
     }
     view.scene.resize(width, height);
     return view;
+  }
+
+  /** Gives the fog the sky it takes its colour from. */
+  private updateFog(frame: FrameData): void {
+    const { sceneFog: fog } = this.scene, sky = frame.skybox[0]?.getBehaviour(RendererBehaviour);
+    FogSkies.set(fog, fog.enabled && fog.colorFromSky && sky instanceof SkyboxRenderer ? sky.bindFogSky() : null);
   }
 
   /** Keeps the sky's cubemap up to date while something uses it. Returns the light the sky gives the scene, if it does. */

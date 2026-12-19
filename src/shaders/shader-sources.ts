@@ -18,6 +18,7 @@ export class ShaderSources {
     depth_only: 'assets/shaders/frag/depth-only.frag',
     screen_blit: 'assets/shaders/frag/screen-blit.frag',
     skybox: 'assets/shaders/frag/skybox.frag',
+    sky_air: 'assets/shaders/sky/air.glsl',
     sky_atmosphere: 'assets/shaders/sky/atmosphere.glsl',
     sky_clouds: 'assets/shaders/sky/clouds.glsl',
     sky_moon: 'assets/shaders/sky/moon.glsl',

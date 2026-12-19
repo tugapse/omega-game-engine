@@ -1,3 +1,4 @@
+import { FOG_SKY_UNITS, FogSkies } from '../../sky/fog-sky';
 import { vec3 } from 'gl-matrix';
 import { SceneFog } from '../../core';
 import { Camera } from '../../entities';
@@ -102,7 +103,15 @@ export class MeshRendererBehaviour extends RendererBehaviour {
       ShaderUniformsEnum.U_FOG_ENABLED,
       this.fog.enabled ? 1 : 0,
     );
+    // Always, as every sampler of another kind needs its own unit.
+    this.shader.setInt('u_fogSky', this.readsScene ? FOG_SKY_UNITS.sceneReaders : FOG_SKY_UNITS.common);
     if (this.fog.enabled) {
+      const sky = FogSkies.of(this.fog);
+      this.shader.setVec4('u_fogSun', sky ? [sky.sun[0], sky.sun[1], sky.sun[2], 1] : [0, 1, 0, 0]);
+      if (sky) {
+        this.shader.setVec3('u_fogAirTint', sky.tint);
+        this.shader.setVec3('u_fogNight', sky.night);
+      }
       this.shader.setVec3(
         ShaderUniformsEnum.U_FOG_COLOR,
         this.fog.color.toVec3(),

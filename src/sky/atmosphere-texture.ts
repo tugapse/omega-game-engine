@@ -11,10 +11,10 @@ export class AtmosphereTexture {
 
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
-  /** Binds them to ATMOSPHERE_UNIT, sending them again if they changed. Leaves unit 0 active. */
-  bind(from: Atmosphere): void {
+  /** Binds them to a unit, sending them again if they changed. Leaves unit 0 active. */
+  bind(from: Atmosphere, unit: number = ATMOSPHERE_UNIT): void {
     const { gl } = this;
-    gl.activeTexture(gl.TEXTURE0 + ATMOSPHERE_UNIT);
+    gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, (this.texture ??= this.create()));
     if (this.version !== from.version) this.send(from);
     gl.activeTexture(gl.TEXTURE0);
