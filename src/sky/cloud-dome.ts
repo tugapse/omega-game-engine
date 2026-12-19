@@ -32,6 +32,8 @@ export interface CloudVolume {
   move: Vec4;
   /** From their base to their tops (km). */
   height: number;
+  /** How wide they are, 1 with the default settings (`SkyMotion.cloudSize`). */
+  size: number;
   /** Towards what lights them. */
   sun: ArrayLike<number>;
 }
@@ -117,8 +119,8 @@ export class CloudDome {
   }
 
   private begin(volume: CloudVolume): void {
-    const { shape, move, height, sun } = volume;
-    this.now = { shape: [...shape], move: [...move], height, sun: [sun[0], sun[1], sun[2]] };
+    const { shape, move, height, size, sun } = volume;
+    this.now = { shape: [...shape], move: [...move], height, size, sun: [sun[0], sun[1], sun[2]] };
     this.done = 0;
     this.turn = (this.turn + 1) % 8;
   }
@@ -168,6 +170,7 @@ export class CloudDome {
     gl.uniform4fv(program.uniform('u_cloudMove'), volume.move);
     gl.uniform3f(program.uniform('u_cloudSun'), volume.sun[0], volume.sun[1], volume.sun[2]);
     gl.uniform1f(program.uniform('u_cloudHeight'), volume.height);
+    gl.uniform1f(program.uniform('u_cloudSize'), volume.size);
     gl.uniform1f(program.uniform('u_turn'), this.turn);
     program.draw();
     guard.restore();

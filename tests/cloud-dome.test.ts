@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { CloudDome, CloudQuality, CloudVolume, EngineQuality, SkyboxMaterial, SkyboxShader } from '../src';
+import { CloudDome, SkyMotion, CloudQuality, CloudVolume, EngineQuality, SkyboxMaterial, SkyboxShader } from '../src';
 import { fakeGl } from './fake-gl';
 
-const VOLUME: CloudVolume = { shape: [0.07, 0.5, 1, 0.4], move: [0, 0, 0, 0], height: 1.6, sun: [0, 1, 0] };
+const VOLUME: CloudVolume = { shape: [0.07, 0.5, 1, 0.4], move: [0, 0, 0, 0], height: 1.6, size: 1, sun: [0, 1, 0] };
 
 /** Pictures that only write down the rows drawn. */
 function dome() {
@@ -63,6 +63,14 @@ describe('the pictures of the clouds', () => {
     expect(turn({ ...VOLUME, shape: [0.07, 0.9, 1, 0.4] })).toBeLessThanOrEqual(9);
     expect(CloudDome.changed(VOLUME, { ...VOLUME, sun: [0.1, 0.99, 0] })).toBe(true);
     expect(CloudDome.changed(VOLUME, { ...VOLUME, move: [3, 0, 0, 0] })).toBe(true);
+  });
+});
+
+describe('the size of the clouds', () => {
+  it('is 1 by default, and goes down with their detail to a limit', () => {
+    expect(SkyMotion.cloudSize(0.05)).toBe(1);
+    expect(SkyMotion.cloudSize(0.2)).toBeCloseTo(0.25, 5);
+    expect(SkyMotion.cloudSize(2)).toBe(0.15);
   });
 });
 
