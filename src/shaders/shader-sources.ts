@@ -33,6 +33,7 @@ export class ShaderSources {
     quad: 'assets/shaders/quads/quad.frag',
     water: 'assets/shaders/water/water.frag',
     waves: 'assets/shaders/water/waves.glsl',
+    cube_filter: 'assets/shaders/reflections/cube-filter.frag',
   };
   /**
    * @property {Object.<string, string>} vertex - Map of vertex shader names to their relative asset paths.

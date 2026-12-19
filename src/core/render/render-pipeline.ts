@@ -28,6 +28,7 @@ import { ShadowCasters } from "./shadow-casters";
 import { FrameDataBuilder } from "./frame-data";
 import { Font } from "../../text/font";
 import { UiPass } from "../../ui/ui-pass";
+import { SkyReflection } from "../../reflections/sky-reflection";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
 interface ViewTargets {
@@ -207,6 +208,7 @@ export class RenderPipeline extends JsonSerializable {
   /** Targets per view: the canvas (`CANVAS_VIEW`) and each render texture. */
   protected _views = new Map<string, ViewTargets>();
   protected _copy: FullscreenProgram | null = null;
+  private readonly _sky = new SkyReflection();
   private _passes: IRenderPass[] = [];
   private _retro = new RetroEffect();
   /** Post effects in order; disabled ones are skipped. */
@@ -225,7 +227,7 @@ export class RenderPipeline extends JsonSerializable {
   constructor(public override name: string = "Render Pipeline") {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
-      'stats', 'ui',
+      'stats', 'ui', '_sky',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
       "_passes", "_retro", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
@@ -289,6 +291,7 @@ export class RenderPipeline extends JsonSerializable {
     this.applySettings();
 
     this.disposeTargets();
+    this._sky.setGl(gl);
     this._copy?.dispose();
     this._copy = new FullscreenProgram(gl, ShaderSources.frag.copy_with_depth);
     for (const pass of this._passes) pass.initialize(gl);
@@ -436,6 +439,10 @@ export class RenderPipeline extends JsonSerializable {
     this.stats.add('shadows', this._shadowmapPass.stats.draws - draws, this._shadowmapPass.stats.triangles - triangles);
     for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list);
     this._shadowmapPass.bindAtlas();
+    if (frame.reflectsSky) {
+      const draws = this._sky.update(frame.skybox[0]?.getBehaviour(RendererBehaviour) ?? undefined, clearColor, performance.now());
+      this.stats.add('reflections', draws, draws);
+    }
 
     this.ubo.update(camera.viewMatrix, camera.projectionMatrix);
     this.lightsUbo!.update(frame.lights, shadows.slotOf);
@@ -481,6 +488,7 @@ export class RenderPipeline extends JsonSerializable {
    */
   public destroy(): void {
     this.disposeTargets();
+    this._sky.dispose();
     this._copy?.dispose();
     this.lightsUbo?.dispose();
     for (const effect of this.effects) effect.dispose();

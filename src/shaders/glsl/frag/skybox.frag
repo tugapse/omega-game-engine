@@ -16,7 +16,7 @@ uniform vec4 u_groundColor;
 uniform float u_exponent;
 
 // --- SUN UNIFORMS ---
-uniform int u_useSun;
+uniform int u_useSun;      // 2: only the light around it, without the disc
 uniform vec3 u_sunDirection;
 uniform vec4 u_sunColor;
 uniform float u_sunSize;    
@@ -102,7 +102,7 @@ void main() {
     }
 
     // Sun is only visible when it's above the horizon
-    if (u_useSun == 1 && u_sunDirection.y > -0.1) {
+    if (u_useSun >= 1 && u_sunDirection.y > -0.1) {
         float sunOcclusion = 1.0 - (g_cloudAlpha * 0.95); 
         finalColor += drawSun(viewDir) * sunOcclusion;
     }
@@ -289,6 +289,10 @@ vec3 drawSun(vec3 viewDir) {
     
     if (sunDot < 0.7) {
         return vec3(0.0);
+    }
+
+    if (u_useSun == 2) {
+        return pow(sunDot, c_wideGlarePower) * c_wideGlareScale * vec3(0.92, 0.42, 0.3) * u_sunColor.rgb;
     }
 
     float sunCore = smoothstep(u_sunSize - u_sunFalloff, u_sunSize, sunDot);

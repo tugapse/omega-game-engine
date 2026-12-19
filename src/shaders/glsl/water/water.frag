@@ -20,6 +20,10 @@ uniform vec3 u_deepColor;
 // Depth (m) at which the colour is all the deep one; how far one sees through
 // the water (m); how much it bends what is under it; strength of the ripples.
 uniform vec4 u_body;
+// The sky, blurrier in each level (reflections/sky-reflection.ts); when it is
+// not reflected the colour alone stands for it, else the colour tints it.
+uniform samplerCube u_skyMap;
+uniform int u_reflectsSky;
 uniform vec3 u_reflectionColor;
 // Strength of the reflected colour, strength of the lights' glint.
 uniform vec2 u_shine;
@@ -111,6 +115,13 @@ float foamAt(vec2 p, float near, float crest) {
     return smoothstep(1.0 - cover, 1.25 - cover, pattern + 0.12);
 }
 
+// The sky in a direction. Far away each pixel holds many waves turned every way:
+// together they reflect a blurred sky.
+vec3 skyAt(vec3 direction, float away) {
+    direction.y = abs(direction.y);
+    return textureLod(u_skyMap, direction, mix(0.5, 2.5, smoothstep(20.0, 250.0, away))).rgb;
+}
+
 void main() {
     vec2 texel = 1.0 / vec2(textureSize(u_sceneDepth, 0));
     vec2 screen = gl_FragCoord.xy * texel;
@@ -169,7 +180,8 @@ void main() {
 
     float facing = max(dot(normal, toEye), 0.0);
     float mirror = (0.02 + 0.98 * pow(1.0 - facing, 5.0)) * u_shine.x;
-    vec3 sky = linear(u_reflectionColor) * clamp(dot(spread, vec3(0.333)), 0.0, 1.2);
+    vec3 sky = linear(u_reflectionColor);
+    sky *= u_reflectsSky == 1 ? skyAt(reflect(ray, normal), away) : vec3(clamp(dot(spread, vec3(0.333)), 0.0, 1.2));
 
     float near = u_foam.y > 0.0 ? 1.0 - clamp(depth / u_foam.y, 0.0, 1.0) : 0.0;
     float crest = u_crestFoam.x * smoothstep(0.35, 0.95, wave.x / max(u_crestFoam.y, 0.001));
