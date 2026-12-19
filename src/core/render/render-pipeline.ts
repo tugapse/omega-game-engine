@@ -35,6 +35,7 @@ import { SkyboxShader } from "../../shaders/skybox-shader";
 import { ActiveProbes } from "../../reflections/active-probes";
 import { ProbeRenderer } from "../../reflections/probe-renderer";
 import { ReflectionProbe } from "../../reflections/reflection-probe";
+import { UnderwaterEffect } from "../../water/underwater-effect";
 import { SkyReflection } from "../../reflections/sky-reflection";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
@@ -227,6 +228,8 @@ export class RenderPipeline extends JsonSerializable {
   private _reflectionProbes: ReflectionProbe[] = [];
   private _passes: IRenderPass[] = [];
   private _retro = new RetroEffect();
+  /** First of the effects while the camera is under water. */
+  private readonly _underwater = new UnderwaterEffect();
   /** Post effects in order; disabled ones are skipped. */
   public readonly effects: PostEffect[] = [this._retro];
   private _startTime = performance.now();
@@ -245,7 +248,7 @@ export class RenderPipeline extends JsonSerializable {
     this._serializationIgnoreKeys.push(
       'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
-      "_passes", "_retro", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
+      "_passes", "_retro", "_underwater", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
   }
 
@@ -458,10 +461,11 @@ export class RenderPipeline extends JsonSerializable {
     // the scene target for the final copy.
     let source = target;
     const effects = this.effects.filter((e) => e.enabled);
+    if (this._underwater.find(this.scene, camera)) effects.unshift(this._underwater);
     if (effects.length) this.withFullscreenState(() => {
       for (const effect of effects) {
         const destination = this.postTarget(view, source === view.post[0] ? 1 : 0);
-        effect.render({ ...ctx, source, target: destination });
+        effect.render({ ...ctx, depth: target.depthTexture, source, target: destination });
         source = destination;
       }
     });
@@ -488,6 +492,7 @@ export class RenderPipeline extends JsonSerializable {
     for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list, probe ? 'reflections' : undefined);
     this._shadowmapPass.bindAtlas();
     const skyLight = this.updateSky(frame, clearColor);
+    ctx.skyLight = skyLight;
 
     this.ubo.update(camera.viewMatrix, camera.projectionMatrix);
     if (shadows) this.lightsUbo!.update(frame.lights, shadows.slotOf, skyLight);
@@ -555,6 +560,7 @@ export class RenderPipeline extends JsonSerializable {
     this._copy?.dispose();
     this.lightsUbo?.dispose();
     for (const effect of this.effects) effect.dispose();
+    this._underwater.dispose();
     this._shadowmapPass?.dispose();
     for (const pass of this._passes) pass.cleanup();
     this._copy = null;

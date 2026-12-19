@@ -44,6 +44,7 @@ out vec4 fragColor;
 @INCLUDE_LIGHT_FUNC
 @INCLUDE_FOG_FUNC
 @INCLUDE_WAVES_FUNC
+@INCLUDE_NOISE_FUNC
 
 vec3 linear(vec3 c) {
     return pow(c + 0.0001, vec3(2.2));
@@ -59,16 +60,6 @@ float viewDistance(float depth) {
 }
 
 @INCLUDE_MIRROR_FUNC
-
-// Smooth noise and its slopes.
-vec3 slopeNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-    vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
-    float a = rand(i), b = rand(i + vec2(1.0, 0.0)), c = rand(i + vec2(0.0, 1.0)), d = rand(i + vec2(1.0, 1.0));
-    float k1 = b - a, k2 = c - a, k4 = a - b - c + d;
-    return vec3(a + k1 * u.x + k2 * u.y + k4 * u.x * u.y, du * (vec2(k1, k2) + k4 * u.yx));
-}
 
 // One layer of ripples, turned by an angle (its cosine and sine).
 vec2 rippleLayer(vec2 p, vec2 turn, float scale, vec2 drift) {
@@ -165,8 +156,14 @@ void main() {
     vec3 under = texture(u_sceneColor, bent).rgb;
 
     if (below) {
-        // From under it: the scene above through a film of water.
-        fragColor = vec4(mix(under, linear(u_shallowColor) * (ambientAt(vec3(0.0, 1.0, 0.0)) + 0.3), 0.45), 1.0);
+        // From under it: straight up the scene above shows through a film of
+        // water; at a low angle (past 48 degrees) the surface mirrors the water.
+        vec3 light = ambientAt(vec3(0.0, 1.0, 0.0));
+        for (int i = 0; i < u_lightCounts.x; ++i) light += u_dirColor[i].rgb * clamp(-normalize(u_dirDirection[i].xyz).y * 5.0, 0.0, 1.0);
+        float window = smoothstep(0.58, 0.74, dot(ray, normal));
+        // As bright as the water beyond it (underwater.frag).
+        vec3 mirrored = linear(u_shallowColor) * light * mix(0.95, 1.35, smoothstep(0.0, 0.9, ray.y));
+        fragColor = vec4(mix(mirrored, mix(under, linear(u_shallowColor) * light, 0.2), window), 1.0);
         return;
     }
 

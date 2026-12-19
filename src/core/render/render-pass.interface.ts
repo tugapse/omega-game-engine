@@ -18,6 +18,10 @@ export interface RenderContext {
   source?: RenderTarget;
   /** Where the view is copied for transparent meshes that read what is behind them. */
   sceneCopy?: SceneCopy;
+  /** The sky's light (`AmbientHarmonics`), when it lights the scene. */
+  skyLight?: Float32Array | null;
+  /** The view's depth, for full-screen passes. */
+  depth?: WebGLTexture | null;
 }
 
 /**

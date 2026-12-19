@@ -24,6 +24,7 @@ const PLAIN = [
   'waveHeight', 'waveLength', 'waveDirection', 'waveSpeed', 'choppiness', 'ripples',
   'colorDepth', 'clarity', 'refraction', 'reflectionSource', 'reflection', 'glint',
   'foam', 'foamDepth', 'foamSize', 'foamSpeed', 'crestFoam',
+  'underwater', 'underwaterSight', 'underwaterSway', 'caustics', 'sunRays',
   'receiveShadows', 'playInEditor',
 ] as const;
 const COLORS = ['shallowColor', 'deepColor', 'reflectionColor', 'foamColor'] as const;
@@ -81,6 +82,17 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
   foamSpeed = 1;
   /** Foam on the crests (0 to 1). */
   crestFoam = 0;
+
+  /** Strength of the look of everything while the camera is under the surface (0: none; 1: all of it). */
+  underwater = 1;
+  /** How far one sees from under it (m). */
+  underwaterSight = 25;
+  /** How much the picture sways under it. */
+  underwaterSway = 0.5;
+  /** Strength of the net of light the waves draw on what is under them, seen from there. */
+  caustics = 0.6;
+  /** Strength of the shafts of sunlight in the water. */
+  sunRays = 0.5;
 
   /** The waves move while the scene is edited too. */
   playInEditor = true;
@@ -188,6 +200,12 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     if (Math.abs(u) > 0.5 || Math.abs(v) > 0.5) return undefined;
     this.waves.set(this, this._time);
     return m[13] + this.waves.heightAt(x, z, this.cell);
+  }
+
+  /** Whether a point of the world is in the water: under its surface as it is now. */
+  isUnder(point: ArrayLike<number>): boolean {
+    const height = this.heightAt(point[0], point[2]);
+    return height !== undefined && point[1] < height;
   }
 
   // Not the renderers' own: its mesh, its shader and how it is drawn are always the same.
