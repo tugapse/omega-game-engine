@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { Air, AIR_HEIGHT, AIR_WIDTH, Atmosphere, AtmosphereOptions, CloudColoring, Color, DirectionalLight, MeshRendererBehaviour, Scene, SceneEntity, SkyboxMaterial, SkyboxRenderer, SkyboxShader, SunBehaviour } from '../src';
+import { Air, AIR_HEIGHT, AIR_WIDTH, Atmosphere, AtmosphereOptions, CloudColoring, Color, DirectionalLight, FogSkies, MeshRendererBehaviour, Scene, SceneEntity, SceneFog, SkyboxMaterial, SkyboxRenderer, SkyboxShader, SunBehaviour } from '../src';
 import { fakeGl } from './fake-gl';
 
 const CLEAR: AtmosphereOptions = { turbidity: 2, density: 1, altitude: 200, ground: [0.2, 0.2, 0.2] };
@@ -165,5 +165,37 @@ describe('a sky with an atmosphere', () => {
     const way = vec3.normalize(vec3.create(), vec3.negate(vec3.create(), light.direction)), { sunDirection: d } = shader.sun;
     expect(shader.sun.useSun).toBe(true);
     [d.x, d.y, d.z].forEach((v, i) => expect(v).toBeCloseTo(way[i], 5));
+  });
+});
+
+describe('the fog of a sky with an atmosphere', () => {
+  const sky = { sun: [0, 1, 0], tint: [1, 1, 1] as [number, number, number], night: [0, 0, 0] as [number, number, number] };
+
+  it('takes the sky\'s colour unless it is told not to, or there is none', () => {
+    const fog = new SceneFog();
+    expect(FogSkies.of(fog)).toBeNull();
+    FogSkies.set(fog, sky);
+    expect(FogSkies.of(fog)).toBe(sky);
+    fog.colorFromSky = false;
+    expect(FogSkies.of(fog)).toBeNull();
+    fog.colorFromSky = true;
+    FogSkies.set(fog, null);
+    expect(FogSkies.of(fog)).toBeNull();
+  });
+
+  it('is saved with the scene, and on in scenes saved before it', () => {
+    const fog = new SceneFog(), read = new SceneFog(), old = new SceneFog();
+    fog.colorFromSky = false;
+    const json = JSON.parse(JSON.stringify(fog.toJsonObject()));
+    read.fromJson(json);
+    expect(read.colorFromSky).toBe(false);
+    delete json.colorFromSky;
+    old.fromJson(json);
+    expect(old.colorFromSky).toBe(true);
+  });
+
+  it('has none from a sky of plain colours', () => {
+    const shader = new SkyboxShader(fakeGl().gl, new SkyboxMaterial());
+    expect(shader.bindFogSky()).toBeNull();
   });
 });

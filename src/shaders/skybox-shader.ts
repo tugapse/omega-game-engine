@@ -5,6 +5,7 @@ import { CubemapMaterial, SkyboxMaterial } from "../materials";
 import { Atmosphere } from "../sky/atmosphere";
 import { ATMOSPHERE_UNIT, AtmosphereTexture } from "../sky/atmosphere-texture";
 import { CloudColoring } from "../sky/cloud-colors";
+import { FOG_SKY_UNITS, FogSky } from "../sky/fog-sky";
 import { SkyMotion } from "../sky/sky-motion";
 import { SKY_NOISE_UNIT, SkyNoise } from "../sky/sky-noise";
 import { CubemapTexture } from "../textures";
@@ -219,13 +220,31 @@ export class SkyboxShader extends Shader {
     this.release();
   }
 
-  private loadAtmosphere(sunUp: number): void {
+  /** The sky for the fog, with its pictures in FOG_SKY_UNITS, or null without an atmosphere. */
+  public bindFogSky(): FogSky | null {
+    if (!this.material?.atmosphere) return null;
+    const sun = vec3.normalize(vec3.create(), this.sun.sunDirection.vector);
+    this.updateAtmosphere(sun[1]);
+    for (const unit of Object.values(FOG_SKY_UNITS)) this.atmosphereTexture.bind(this._atmosphere, unit);
+    return { sun, ...this.air };
+  }
+
+  private get atmosphereTexture(): AtmosphereTexture {
+    return (this._atmosphereTexture ??= new AtmosphereTexture(this.gl));
+  }
+
+  private get air(): Pick<FogSky, 'tint' | 'night'> {
     const { airColor: a, nightColor: n, skyBrightness } = this.material, light = skyBrightness.value;
+    return { tint: [a.r * light, a.g * light, a.b * light], night: [n.r, n.g, n.b] };
+  }
+
+  private loadAtmosphere(sunUp: number): void {
+    const { tint, night } = this.air;
     this.updateAtmosphere(sunUp);
-    (this._atmosphereTexture ??= new AtmosphereTexture(this.gl)).bind(this._atmosphere);
+    this.atmosphereTexture.bind(this._atmosphere);
     this.setInt(ShaderUniformsEnum.U_ATMOSPHERE, ATMOSPHERE_UNIT);
-    this.setVec3(ShaderUniformsEnum.U_AIR_TINT, [a.r * light, a.g * light, a.b * light]);
-    this.setVec3(ShaderUniformsEnum.U_NIGHT_COLOR, [n.r, n.g, n.b]);
+    this.setVec3(ShaderUniformsEnum.U_AIR_TINT, tint);
+    this.setVec3(ShaderUniformsEnum.U_NIGHT_COLOR, night);
   }
 
   private loadSun(direction: vec3): void {

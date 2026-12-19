@@ -4,6 +4,13 @@ uniform int u_fogType;
 uniform float u_FogHeightFalloff; 
 uniform float u_FogBaseHeight;    
 in float v_fogOffset;
+// The sky the fog takes its colour from (FogSkies), when u_fogSun.w is 1.
+uniform highp sampler2DArray u_fogSky;
+uniform vec4 u_fogSun;
+uniform vec3 u_fogAirTint;
+uniform vec3 u_fogNight;
+
+@INCLUDE_SKY_AIR_FUNC
 
 
 float calculateLinearFogFactor(float distance, float fogStart, float fogEnd) {
@@ -42,7 +49,12 @@ vec3 applyFog(vec3 originalColor, float fogOffset, vec3 fragPos, vec3 camPos, in
     vec3 effectiveFogColor = u_FogColor;
     float distance = length(fragPos - camPos) + fogOffset;
 
-    if (numLights > 0) {
+    if (u_fogSun.w > 0.5) {
+        // Under the horizon it is the colour just over it, where the ground ends. The sun's glow is in it already.
+        vec3 way = fragPos - camPos;
+        way.y = max(way.y, 0.001 * length(way.xz) + 1e-4);
+        effectiveFogColor = airLight(u_fogSky, normalize(way), u_fogSun.xyz, u_fogAirTint, u_fogNight);
+    } else if (numLights > 0) {
         vec3 viewDir = normalize(fragPos - camPos);
         vec3 lDir = normalize(-lightDir);
         

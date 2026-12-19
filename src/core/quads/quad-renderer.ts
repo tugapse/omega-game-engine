@@ -2,6 +2,8 @@
 import { mat4 } from 'gl-matrix';
 import { GlyphAtlas } from '../../text/glyph-atlas';
 import { EMBEDDED_SHADERS } from '../../shaders/embedded-shaders';
+import { withIncludes } from '../../shaders/shader-includes';
+import { FOG_SKY_UNITS, FogSkies } from '../../sky/fog-sky';
 import { ShaderSources } from '../../shaders/shader-sources';
 import { FullscreenProgram } from '../render/fullscreen-program';
 import { FallbackTextures } from '../render/fallback-textures';
@@ -114,7 +116,14 @@ export class QuadRenderer {
     gl.uniformMatrix4fv(program.uniform('u_model'), false, world.model as Float32Array);
     gl.uniform3f(program.uniform('u_eye'), world.eye[0], world.eye[1], world.eye[2]);
     gl.uniform1i(program.uniform('u_fog'), on ? 1 : 0);
+    gl.uniform1i(program.uniform('u_fogSky'), FOG_SKY_UNITS.common);
     if (!on) return;
+    const sky = FogSkies.of(fog!);
+    gl.uniform4f(program.uniform('u_fogSun'), sky?.sun[0] ?? 0, sky?.sun[1] ?? 1, sky?.sun[2] ?? 0, sky ? 1 : 0);
+    if (sky) {
+      gl.uniform3fv(program.uniform('u_fogAirTint'), sky.tint);
+      gl.uniform3fv(program.uniform('u_fogNight'), sky.night);
+    }
     gl.uniform3fv(program.uniform('u_FogColor'), fog!.color.toVec3() as Float32Array);
     gl.uniform1f(program.uniform('u_FogDensity'), fog!.density);
     gl.uniform1i(program.uniform('u_fogType'), fog!.fogType);
@@ -130,7 +139,7 @@ export class QuadRenderer {
     let built = programs.get(key);
     if (!built) {
       const source = (uri: string) => {
-        const text = EMBEDDED_SHADERS[uri].replace('@INCLUDE_FOG_FUNC', EMBEDDED_SHADERS[ShaderSources.frag.fog]);
+        const text = withIncludes(EMBEDDED_SHADERS[uri]);
         return world ? text.replace(/^(#version[^\n]*\n)/, '$1#define WORLD\n') : text;
       };
       const program = FullscreenProgram.link(gl, source(ShaderSources.vertex.quad), source(ShaderSources.frag.quad));

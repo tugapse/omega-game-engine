@@ -7,6 +7,7 @@ import { RenderLayer, ShaderUniformsEnum } from "../../enums";
 import { SkyboxMaterial } from "../../materials";
 import { CubePrimitive } from "../../primitives";
 import { SkyboxShader } from "../../shaders";
+import { FogSky } from "../../sky/fog-sky";
 import { MeshRendererBehaviour } from "./mesh-renderer-behaviour";
 
 
@@ -141,15 +142,23 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
 
     if (this.shader instanceof SkyboxShader) {
       this.shader.time = this._time;
-      if (this.material?.atmosphere && !this.shader.followsSunBehaviour) this.followLight(this.shader);
+      this.followLight(this.shader);
     }
     super.setShaderVariables();
     this.setGlSettings();
     this.setCameraMatrices();
   }
 
+  /** Gets the sky ready for the scene's fog to take its colour from (`FogSkies`). Null when it has no atmosphere. */
+  public bindFogSky(): FogSky | null {
+    if (!(this.shader instanceof SkyboxShader)) return null;
+    this.followLight(this.shader);
+    return this.shader.bindFogSky();
+  }
+
   /** An atmosphere with no SunBehaviour has its sun where the scene's directional light comes from. */
   private followLight(shader: SkyboxShader): void {
+    if (!this.material?.atmosphere || shader.followsSunBehaviour) return;
     const light = this.parent?.scene?.lights.find((l) => l instanceof DirectionalLight && l.active) as DirectionalLight | undefined;
     if (!light) return;
     shader.sun.useSun = true;
