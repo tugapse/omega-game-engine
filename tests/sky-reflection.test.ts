@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { Camera, AmbientHarmonics, CubeFilter, CubeViews, DependencyManager, FrameDataBuilder, LitMaterial, LitShader, Scene, SceneEntity, REFLECTION_UNITS, SkyboxRenderer, SkyReflection, WaterBehaviour } from '../src';
+import { Camera, AmbientHarmonics, CubeFilter, CubeViews, DependencyManager, FrameDataBuilder, LitMaterial, LitShader, Scene, SceneEntity, REFLECTION_UNITS, Resources, SkyboxRenderer, SkyReflection, WaterBehaviour } from '../src';
 import { fakeGl } from './fake-gl';
 
 /** A context that counts draws and remembers what is bound to each unit. */
@@ -127,6 +127,7 @@ describe('the light of the sky', () => {
   it('is off in skies saved before it, and saved with them', () => {
     const { gl } = cubeGl();
     new DependencyManager().registerDependencies();
+    vi.spyOn(Resources.for(gl), 'getWhiteCubemap').mockResolvedValue({ isImageLoaded: true } as never);
     // Without its pictures, which need a browser.
     class PlainSky extends SkyboxRenderer { protected override async createDefaultSkybox(): Promise<void> {} }
     const sky = new PlainSky(gl);
@@ -139,5 +140,16 @@ describe('the light of the sky', () => {
     delete json.lightsScene;
     read.fromJson(json);
     expect(read.lightsScene).toBe(false);
+  });
+
+  it('a sky saved with no picture gets the white one, so that it can be photographed', async () => {
+    const { gl } = cubeGl(), white = { isImageLoaded: true };
+    new DependencyManager().registerDependencies();
+    const asked = vi.spyOn(Resources.for(gl), 'getWhiteCubemap').mockResolvedValue(white as never);
+    class PlainSky extends SkyboxRenderer { protected override async createDefaultSkybox(): Promise<void> {} }
+    const sky = new PlainSky(gl);
+    sky.fromJson({ shader: JSON.parse(JSON.stringify(new LitShader(gl, new LitMaterial()).toJsonObject())) });
+    await vi.waitFor(() => expect(sky.material.mainTex).toBe(white));
+    expect(asked).toHaveBeenCalledTimes(1);
   });
 });
