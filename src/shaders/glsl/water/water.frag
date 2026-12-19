@@ -159,7 +159,7 @@ void main() {
 
     if (below) {
         // From under it: the scene above through a film of water.
-        fragColor = vec4(mix(under, linear(u_shallowColor) * (u_lightAmbient.rgb + 0.3), 0.45), 1.0);
+        fragColor = vec4(mix(under, linear(u_shallowColor) * (ambientAt(vec3(0.0, 1.0, 0.0)) + 0.3), 0.45), 1.0);
         return;
     }
 

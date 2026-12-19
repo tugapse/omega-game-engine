@@ -7,6 +7,7 @@ import { CubeFilter } from './cube-filter';
 import { CubeTarget } from './cube-target';
 import { FACE_COUNT } from './cube-views';
 import { SkyCapture } from './sky-capture';
+import { SkyLight } from './sky-light';
 import { SkyState } from './sky-state';
 
 /** The texture unit the sky's cubemap is bound to while a view is drawn. */
@@ -23,6 +24,7 @@ export class SkyReflection {
   private gl: WebGL2RenderingContext | null = null;
   private capture: SkyCapture | null = null;
   private filter: CubeFilter | null = null;
+  private skyLight: SkyLight | null = null;
   private sharp: CubeTarget | null = null;
   /** What surfaces read, and the one being filled. */
   private shown: CubeTarget | null = null;
@@ -34,6 +36,11 @@ export class SkyReflection {
   /** The cubemap in use, or null before the first one. Its levels go by roughness. */
   get texture(): WebGLTexture | null {
     return this.shown?.texture ?? null;
+  }
+
+  /** The light the sky gives in each direction (`AmbientHarmonics`), or null while there is none to see. */
+  get light(): Float32Array | null {
+    return this.skyLight?.current ?? null;
   }
 
   setGl(gl: WebGL2RenderingContext): void {
@@ -56,13 +63,14 @@ export class SkyReflection {
     // There is nothing to show until the first one is complete.
     const steps = this.steps.splice(0, this.shown ? 1 : this.steps.length);
     if (steps.length) this.withPlainState(gl, () => steps.forEach((step) => step()));
+    this.skyLight?.update(now);
     this.bind(gl);
     return steps.length;
   }
 
   dispose(): void {
-    for (const part of [this.capture, this.filter, this.sharp, this.shown, this.next]) part?.dispose();
-    this.capture = this.filter = this.sharp = this.shown = this.next = this.state = null;
+    for (const part of [this.capture, this.filter, this.skyLight, this.sharp, this.shown, this.next]) part?.dispose();
+    this.capture = this.filter = this.skyLight = this.sharp = this.shown = this.next = this.state = null;
     this.steps = [];
     this.started = -Infinity;
   }
@@ -81,6 +89,7 @@ export class SkyReflection {
       sharp.average();
       filter.draw(sharp, next, 0);
     });
+    if (sky) this.steps.push(() => (this.skyLight ??= new SkyLight(this.gl!)).capture(sharp));
     for (let level = 1; level < LEVELS; level++) this.steps.push(() => filter.draw(sharp, next, level));
     this.steps.push(() => {
       this.next = this.shown;

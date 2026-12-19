@@ -6,6 +6,7 @@
 
 - Water mirrors the scene's sky: its colours, clouds, moon and the light around the sun, as they change with the time of day (`WaterBehaviour.reflectionSource`, `'sky'` in new waters). `reflectionColor` tints it. Waters saved before keep their single colour (`'color'`).
 - `SkyReflection`: the sky as a cubemap with a level for each roughness, at the texture unit `SKY_REFLECTION_UNIT`, for renderers whose `reflectsSky` is true. It is taken only while one of them is in sight and only when the sky changes, a little each frame.
+- Sky light: with `SkyboxRenderer.lightsScene` the sky lights everything with its own colours, the sky's from above, the horizon's from the sides and the ground's from below, as they change (`lightIntensity` for how much). It takes the place of the single ambient colour; an ambient light in the scene adds to it. Off in skies saved before.
 
 ## 8.1.0 (2026-12-19)
 

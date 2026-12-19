@@ -11,7 +11,7 @@ export class CubeTarget {
    * @param levels How many levels it has, the first included.
    * @param hdr Whether it keeps light above 1 (needs EXT_color_buffer_float).
    */
-  constructor(private readonly gl: WebGL2RenderingContext, readonly size: number, readonly levels: number, hdr: boolean) {
+  constructor(private readonly gl: WebGL2RenderingContext, readonly size: number, readonly levels: number, readonly hdr: boolean) {
     this.texture = gl.createTexture()!;
     this.framebuffer = gl.createFramebuffer()!;
     gl.activeTexture(gl.TEXTURE0);
