@@ -7,6 +7,7 @@ import { RenderLayer, ShaderUniformsEnum } from "../../enums";
 import { SkyboxMaterial } from "../../materials";
 import { CubePrimitive } from "../../primitives";
 import { SkyboxShader } from "../../shaders";
+import { SkySettings } from "../../sky/sky-settings";
 import { FogSky } from "../../sky/fog-sky";
 import { MeshRendererBehaviour } from "./mesh-renderer-behaviour";
 
@@ -166,12 +167,13 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
   }
 
   override toJsonObject(): JsonSerializedData {
-    return { ...super.toJsonObject(), lightsScene: this.lightsScene, lightIntensity: this.lightIntensity.value };
+    return { ...super.toJsonObject(), lightsScene: this.lightsScene, lightIntensity: this.lightIntensity.value, ...(this.shader instanceof SkyboxShader ? { sky: SkySettings.toJson(this.shader) } : {}) };
   }
 
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.lightsScene = !!jsonObject['lightsScene'];
+    if (this.shader instanceof SkyboxShader) SkySettings.read(this.shader, jsonObject['sky']);
     this.lightIntensity.value = jsonObject['lightIntensity'] ?? this.lightIntensity.value;
     // A sky saved with no picture is drawn by its colours alone, over white.
     const { material } = this;

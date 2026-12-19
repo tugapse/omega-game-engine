@@ -1,13 +1,13 @@
 // The page the sky's benchmark runs in: a scene with nothing but a sky that
 // follows the sun. `shots()` draws it at several hours, `cost()` times it and
 // `day()` goes through a whole day looking for jumps between frames.
-import { Camera, CanvasViewport, DependencyManager, DirectionalLight, Engine, Scene, SceneEntity, SkyboxRenderer, SunBehaviour } from '../../src';
+import { Camera, CanvasViewport, DependencyManager, DirectionalLight, Engine, Scene, SceneEntity, SkyboxRenderer, SkyboxShader, SunBehaviour } from '../../src';
 
 const canvas = document.querySelector('canvas')!;
 const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })!;
 new DependencyManager().registerDependencies();
 
-interface Look { hour: number; towards?: 'sun' | 'moon' | number; up?: number; clouds?: boolean; stars?: boolean; weather?: number; layers?: number }
+interface Look { hour: number; towards?: 'sun' | 'moon' | number; up?: number; clouds?: boolean; stars?: boolean; weather?: number; phase?: number; layers?: number }
 
 /** What went wrong, for the script to show. */
 const errors = new Set<string>();
@@ -38,6 +38,18 @@ const CLOUD_SHOTS: Record<string, Look> = {
   '18h20 sun': { hour: 18.33, towards: 'sun', up: 14 },
   '0h moon': { hour: 0, towards: 'moon', up: 35 },
 };
+/** The sun, the moon and the stars of an atmosphere, with `--night`. */
+const NIGHT_SHOTS: Record<string, Look> = {
+  '15h sun': { hour: 15, towards: 'sun', up: 32, clouds: false },
+  '17h50 sun': { hour: 17.85, towards: 'sun', up: 8, clouds: false },
+  '18h15 sun': { hour: 18.1, towards: 'sun', up: 8, clouds: false },
+  '0h full': { hour: 0, towards: 'moon', up: 46, clouds: false },
+  '19h quarter': { hour: 19, towards: 'moon', up: 40, clouds: false, phase: 0.75 },
+  '19h crescent': { hour: 18.8, towards: 'moon', up: 18, clouds: false, phase: 0.6 },
+  '10h moon': { hour: 10, towards: 'moon', up: 25, clouds: false, phase: 0.3 },
+  '0h stars': { hour: 0, towards: 90, up: 40, clouds: false, phase: 0.5 },
+  '3h clouds': { hour: 3, towards: 0, up: 50, weather: 0.15, phase: 0.5 },
+};
 const COSTS: Record<string, Look | null> = {
   'no sky': null,
   'day, clear': { hour: 12, clouds: false },
@@ -67,15 +79,16 @@ function resize(width: number, height: number): void {
   camera.updateProjectionMatrix();
 }
 
-function look({ hour, towards = 0, up = 15, clouds = true, stars = true, weather = 0.4, layers = 1 }: Look): void {
+function look({ hour, towards = 0, up = 15, clouds = true, stars = true, weather = 0.4, layers = 1, phase = 0 }: Look): void {
   sun.dayCycleSettings.timeOfDay.value = hour;
   sun.clouds.show = clouds;
   sun.stars.show = stars;
   sun.clouds.weather.value = weather;
   sun.clouds.repetition.value = layers;
+  sun.moon.phase.value = phase;
   sun.update(0);
   const at = light.transform.worldPosition, side = towards === 'moon' ? -1 : 1;
-  const yaw = typeof towards === 'number' ? (towards * Math.PI) / 180 : Math.atan2(at[0] * side, -at[2] * side), pitch = (up * Math.PI) / 180;
+  const yaw = typeof towards === 'number' ? (towards * Math.PI) / 180 : towards === 'moon' && phase ? Math.atan2((sky.shader as SkyboxShader).moon.moonDirection.x, -(sky.shader as SkyboxShader).moon.moonDirection.z) : Math.atan2(at[0] * side, -at[2] * side), pitch = (up * Math.PI) / 180;
   camera.transform.setLocalPosition(0, 0, 0);
   camera.transform.lookAt([Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)]);
 }
@@ -98,7 +111,7 @@ async function start(atmosphere = false): Promise<void> {
   await settle();
 }
 
-async function shots(clouds = false): Promise<string> {
+async function shots(which = ''): Promise<string> {
   const width = 800, height = 450, sheet = document.createElement('canvas');
   resize(width, height);
   sheet.width = width * 3;
@@ -107,7 +120,7 @@ async function shots(clouds = false): Promise<string> {
   paint.font = '26px sans-serif';
   paint.fillStyle = '#f0f';
   let i = 0;
-  for (const [name, at] of Object.entries(clouds ? CLOUD_SHOTS : SHOTS)) {
+  for (const [name, at] of Object.entries(which === 'clouds' ? CLOUD_SHOTS : which === 'night' ? NIGHT_SHOTS : SHOTS)) {
     look(at);
     await settle();
     frame();
@@ -118,21 +131,26 @@ async function shots(clouds = false): Promise<string> {
   return sheet.toDataURL('image/png');
 }
 
+/** The best of some rounds (ms a frame), once its program is ready. */
+async function time(frames: number): Promise<number> {
+  await settle();
+  let best = Infinity;
+  for (let round = 0; round < 4; round++) {
+    const from = performance.now();
+    for (let i = 0; i < frames; i++) frame();
+    finish();
+    best = Math.min(best, (performance.now() - from) / frames);
+  }
+  return +best.toFixed(2);
+}
+
 async function cost(frames: number): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
   resize(1920, 1080);
   for (const [name, at] of Object.entries(COSTS)) {
     skyEntity.active = !!at;
     if (at) look(at);
-    await settle();
-    let best = Infinity;
-    for (let round = 0; round < 4; round++) {
-      const from = performance.now();
-      for (let i = 0; i < frames; i++) frame();
-      finish();
-      best = Math.min(best, (performance.now() - from) / frames);
-    }
-    out[name] = +best.toFixed(2);
+    out[name] = await time(frames);
   }
   skyEntity.active = true;
   return out;
