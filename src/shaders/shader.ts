@@ -177,8 +177,8 @@ export class Shader extends JsonSerializable {
       if (fsSource.includes(obkey) || vsSource.includes(obkey)) {
         const url: string = Shader.SHADER_FUNCTIONS[obkey] as string;
         const text = await Resources.for().getShader(url);
-        fsSource = fsSource.replace(obkey, text);
-        vsSource = vsSource.replace(obkey, text);
+        fsSource = fsSource.replaceAll(obkey, text);
+        vsSource = vsSource.replaceAll(obkey, text);
       }
     }
     

@@ -25,7 +25,9 @@ vec3 drawMoon(vec3 sky, vec3 viewDir, vec4 clouds) {
     if (away >= radius + HALO || viewDir.y < -0.01) return sky;
     float above = aboveHorizon(viewDir);
 #ifdef ATMOSPHERE
-    if (away > radius * 1.1) return sky + u_moonColor.rgb * 0.05 * above * pow(1.0 - (away - radius) / HALO, 3.0) * smoothstep(-1.0, 1.0, dot(u_moonLight, u_moonDirection)) * (1.0 - clouds.a * 0.7);
+    vec3 glow = u_moonColor.rgb * 0.05 * above * pow(1.0 - max(away - radius, 0.0) / HALO, 3.0) * smoothstep(-1.0, 1.0, dot(u_moonLight, u_moonDirection)) * (1.0 - clouds.a * 0.7);
+    if (away > radius * 1.1) return sky + glow;
+    sky += glow * blocked;         // through clouds there is only its glow, also where it is
 #else
     if (away > radius) return mix(sky, u_horizonColor.rgb, 0.1 * above * (1.0 - (away - radius) / HALO));
 #endif
@@ -44,7 +46,7 @@ vec3 drawMoon(vec3 sky, vec3 viewDir, vec4 clouds) {
 
 #ifdef ATMOSPHERE
     // Its light adds to the sky's: by day its dark side is the sky's blue.
-    return sky + ground * smoothstep(u_moonSize - u_moonFalloff, u_moonSize + u_moonFalloff, facing) * above * (1.0 - clouds.a * 0.95);
+    return sky + ground * smoothstep(u_moonSize - u_moonFalloff, u_moonSize + u_moonFalloff, facing) * above * (1.0 - blocked);
 #endif
 
     float low = 1.0 - max(0.0, viewDir.y);

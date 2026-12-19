@@ -12,7 +12,7 @@ import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
 
 import { ShadowFilter, ShadowPlanner } from "./shadows";
-import { EngineQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
+import { CloudQuality, EngineQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
 
 /**
  * @export { RenderQuality, ShadowMapSize } from "./engine-quality";
@@ -107,6 +107,8 @@ export class RenderPipelineSettings extends JsonSerializable {
   public terrainDetailDistance = new NumberRange(EngineQuality.DEFAULT_DETAIL_DISTANCE, 20, 1000, 10);
   /** What reflective surfaces and water show. */
   public reflections: ReflectionQuality = ReflectionQuality.Screen;
+  /** How the clouds of skies that give them a volume are drawn. */
+  public clouds: CloudQuality = CloudQuality.Volume;
 
   constructor() {
     super("RenderPipelineSettings");
@@ -137,6 +139,7 @@ export class RenderPipelineSettings extends JsonSerializable {
     this.maxPointShadows.value = p.maxPointShadows;
     this.terrainDetailDistance.value = p.terrainDetailDistance;
     this.reflections = p.reflections;
+    this.clouds = p.clouds;
     this.cacheShadows = true;
   }
 
@@ -153,6 +156,7 @@ export class RenderPipelineSettings extends JsonSerializable {
       maxPointShadows: this.maxPointShadows.value,
       terrainDetailDistance: this.terrainDetailDistance.value,
       reflections: this.reflections,
+      clouds: this.clouds,
     };
   }
 
@@ -494,6 +498,7 @@ export class RenderPipeline extends JsonSerializable {
     for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list, probe ? 'reflections' : undefined);
     this._shadowmapPass.bindAtlas();
     this.updateFog(frame, camera);
+    if (!probe) this.updateClouds(frame, time);
     const skyLight = this.updateSky(frame, clearColor);
     ctx.skyLight = skyLight;
 
@@ -663,6 +668,12 @@ export class RenderPipeline extends JsonSerializable {
     const sky = renderer instanceof SkyboxRenderer ? renderer : null, pictures = sky?.bindFogSky() ?? null;
     FogSkies.set(fog, fog.enabled && fog.colorFromSky ? pictures : null);
     CloudShadows.set(fog, pictures && sky!.drawCloudShadow(camera.transform.worldPosition));
+  }
+
+  /** The next strip of the sky's clouds, around the main camera. */
+  private updateClouds(frame: FrameData, time: number): void {
+    const renderer = frame.skybox[0]?.getBehaviour(RendererBehaviour), eye = Camera.mainCamera?.transform.worldPosition;
+    if (eye && renderer instanceof SkyboxRenderer) renderer.drawCloudVolume(eye, time);
   }
 
   /** Keeps the sky's cubemap up to date while something uses it. Returns the light the sky gives the scene, if it does. */

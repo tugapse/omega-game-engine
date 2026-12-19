@@ -40,6 +40,7 @@ vec4 cloudsAt(vec3 viewDir) {
     float cover = smoothstep(from, from + mix(0.35, 0.15, u_weatherCondition), noise) * edgeFade;
     if (cover <= 0.0) return vec4(0.0);
 
+    blocked = cover * 0.95;
     return vec4(mix(u_cloudShade, u_cloudLight, smoothstep(0.2, 0.8, noise)), cover);
 }
 
