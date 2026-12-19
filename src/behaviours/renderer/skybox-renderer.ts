@@ -139,6 +139,7 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
       return;
     }
 
+    if (this.shader instanceof SkyboxShader) this.shader.time = this._time;
     super.setShaderVariables();
     this.setGlSettings();
     this.setCameraMatrices();

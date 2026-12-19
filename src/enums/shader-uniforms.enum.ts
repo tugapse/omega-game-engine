@@ -426,6 +426,22 @@ export enum ShaderUniformsEnum {
   U_STAR_SCALE = "u_starScale",
   U_STAR_SPARSITY = "u_starSparsity",
   U_STAR_SPEED = "u_starSpeed",
+  /** Noise the clouds, the stars' patches and the moon's ground are made of (SkyNoise). */
+  U_SKY_NOISE = "u_skyNoise",
+  /** Strength of the light around the sun, which lasts a while after it sets. */
+  U_SUN_GLOW = "u_sunGlow",
+  /** Where the moon's light comes from, by its phase. */
+  U_MOON_LIGHT = "u_moonLight",
+  /** Sine and cosine of the moon's turn. */
+  U_MOON_SPIN = "u_moonSpin",
+  /** Where the wind and the seed put the clouds. */
+  U_CLOUD_OFFSET = "u_cloudOffset",
+  /** Layers of noise in the clouds. */
+  U_CLOUD_OCTAVES = "u_cloudOctaves",
+  /** The stars' turn. */
+  U_STAR_ROTATION = "u_starRotation",
+  /** How much the stars show: 0 by day, 1 at night. */
+  U_STAR_FADE = "u_starFade",
   U_MOON_EARTHSHINE = "u_moonEarthshine",
   U_MOON_TERMINATOR_SOFTNESS = "u_moonTerminatorSoftness",
   U_MOON_ENABLE_ROTATION = "u_moonEnableRotation",

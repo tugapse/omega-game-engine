@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Clouds have a seed and a wind: `SunBehaviour.clouds.seed` and `windDirection`, and `SkyboxShader.clouds.cloudSeed` (which did nothing before) and `windDirection`.
+- `npm run bench:sky` times the sky, looks for jumps along a day and draws it at several hours.
+
+### Changed
+
+- The sky costs about half with clouds or at night: its noise is read from a small texture (`SkyNoise`), and the parts a sky does not have are left out of its program. Clouds keep their look and how much they cover, but not their exact shapes.
+- `cloudRepetition` adds finer layers to the clouds (up to 8 in all). Before it repeated nearly the same one, which only made more clouds.
+
+### Fixed
+
+- The sun and the moon are hidden by the horizon instead of being drawn over the ground.
+- Nightfall and dawn without jumps: the light around the sun fades after it sets, the stars come out little by little, and the strengths of the sun's light and of the moon's change smoothly.
+- The stars keep their shapes as they turn.
+- `SunBehaviour.moon.phase`: the documentation had it backwards. 0 is the full moon and 0.5 the new one.
+
 ## 8.2.0 (2026-12-19)
 
 ### Added
