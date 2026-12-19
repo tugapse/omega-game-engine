@@ -10,6 +10,7 @@ import { Vector3 } from '../core/vector';
 import { SkyboxShader } from '../shaders/skybox-shader';
 import { Light } from '../entities/lights/light';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
+import { SunPath } from '../sky/sun-path';
 import { Smooth } from '../core/smooth';
 
 /**
@@ -78,6 +79,8 @@ export class SunBehaviour extends EntityBehaviour {
     sunSize: new NumberRange(0.999, 0.8, 1.04, 0.00000001),
     /** The falloff/softness of the sun's glow in the skybox. */
     sunFalloff: new NumberRange(0.01, 0.00001, 0.2, 0.000001),
+    /** In a sky with an atmosphere, in place of the two above: how wide the disc is (degrees). The real one is 0.53. */
+    size: new NumberRange(2, 0.2, 20, 0.1),
   };
 
   /** Settings for the moon's appearance and cycle. */
@@ -90,6 +93,10 @@ export class SunBehaviour extends EntityBehaviour {
     color: new Color(0.85, 0.9, 0.95, 1.0), // Pale, cool white
     /** The current phase of the moon, from 0 (full moon) through 0.5 (new moon) to 1 (full moon again). */
     phase: new NumberRange(0, 0, 1.01, 0.01),
+    /** In a sky with an atmosphere the moon is where its phase puts it: across from the sun when full, beside it when new. Off, it is always across. */
+    followsPhase: true,
+    /** In a sky with an atmosphere: how wide the disc is (degrees). The real one is 0.52. */
+    size: new NumberRange(3, 0.2, 20, 0.1),
     /** Uses a directional light a moon light, if not present it creates one at runtime */
     useDirectionalLight: false,
     /** Brightness of the moon's dark side (from reflected light). */
@@ -148,6 +155,10 @@ export class SunBehaviour extends EntityBehaviour {
     sparsity: new NumberRange(34.0, 10, 100, 1),
     /** The rotational speed of the starfield. */
     speed: new NumberRange(0.0004, 0, 0.02, 0.0001),
+    /** In a sky with an atmosphere: how much they twinkle. */
+    twinkle: new NumberRange(0.6, 0, 1, 0.01),
+    /** In a sky with an atmosphere: how much of the Milky Way shows. */
+    milkyWay: new NumberRange(1, 0, 4, 0.05),
   };
 
   /**
@@ -271,28 +282,21 @@ export class SunBehaviour extends EntityBehaviour {
     moonLight: DirectionalLight | undefined,
   ): void {
     if (!light) return;
-    const sunDistance = 1.0;
-    const tiltAngle = Math.acos(this.sun.sunHeight.value);
-
-    // Convert time of day to an angle for the sun's circular path.
-    // The -0.25 offset places noon (0.5) at the top of the arc (Math.PI / 2).
-    const dailyAngle =
-      (this.dayCycleSettings.timeOfDay.value / 24.0 - 0.25) * Math.PI * 2;
-    const x2d = Math.cos(dailyAngle) * sunDistance;
-    const y2d = Math.sin(dailyAngle) * sunDistance;
-
-    // Rotate the 2D position around the X-axis to apply the tilt, creating a 3D arc.
-    const x = x2d;
-    const y = y2d * Math.cos(tiltAngle);
-    const z = -y2d * Math.sin(tiltAngle);
-
+    const [x, y, z] = SunPath.sun(this.dayCycleSettings.timeOfDay.value, this.sun.sunHeight.value);
     light.transform.setWorldPosition(x, y, z);
     light.transform.lookAt(new Vector3(0, 0, 0));
 
     if (moonLight) {
-      moonLight.transform.setWorldPosition(-x, -y, -z);
+      const [mx, my, mz] = this.moonPlace();
+      moonLight.transform.setWorldPosition(mx, my, mz);
       moonLight.transform.lookAt(new Vector3(0, 0, 0));
     }
+  }
+
+  /** Towards the moon. */
+  private moonPlace(): vec3 {
+    const shader = this._skyboxRenderer?.shader, real = this.moon.followsPhase && shader instanceof SkyboxShader && shader.material?.atmosphere;
+    return SunPath.moon(this.dayCycleSettings.timeOfDay.value, this.sun.sunHeight.value, real ? this.moon.phase.value : 0);
   }
 
   /**
@@ -600,6 +604,7 @@ export class SunBehaviour extends EntityBehaviour {
     shader.moon.useMoon = this.moon.show;
     shader.sun.sunSize = this.sun.sunSize.value;
     shader.sun.sunFalloff = this.sun.sunFalloff.value;
+    shader.sun.size = this.sun.size.value;
 
     const normalizedDir = vec3.normalize(
       vec3.create(),
@@ -618,12 +623,10 @@ export class SunBehaviour extends EntityBehaviour {
     }
 
     if (this.moon.show) {
-      // Place the moon exactly opposite to the sun
-      shader.moon.moonDirection.set(
-        -normalizedDir[0],
-        -normalizedDir[1],
-        -normalizedDir[2],
-      );
+      const [x, y, z] = this.moonPlace();
+      shader.moon.moonDirection.set(x, y, z);
+      shader.moon.litBySun = this.moon.followsPhase;
+      shader.moon.size = this.moon.size.value;
       shader.moon.moonPhase = this.moon.phase.value;
       shader.moon.moonColor = atmosphere ? this.moon.color : Color.lerp(this.moon.color, light.color, 0.4);
       shader.moon.moonEarthshine = this.moon.earthshine.value;
@@ -650,6 +653,8 @@ export class SunBehaviour extends EntityBehaviour {
       shader.stars.starScale = this.stars.scale.value;
       shader.stars.starSparsity = this.stars.sparsity.value;
       shader.stars.starSpeed = this.stars.speed.value;
+      shader.stars.twinkle = this.stars.twinkle.value;
+      shader.stars.milkyWay = this.stars.milkyWay.value;
     }
   }
 

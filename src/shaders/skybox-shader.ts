@@ -7,6 +7,7 @@ import { ATMOSPHERE_UNIT, AtmosphereTexture } from "../sky/atmosphere-texture";
 import { CLOUD_MAP_UNIT, CloudMap } from "../sky/cloud-map";
 import { CloudColoring } from "../sky/cloud-colors";
 import { FOG_SKY_UNITS, FogSky } from "../sky/fog-sky";
+import { SunPath } from "../sky/sun-path";
 import { SkyMotion } from "../sky/sky-motion";
 import { SKY_NOISE_UNIT, SkyNoise } from "../sky/sky-noise";
 import { CubemapTexture } from "../textures";
@@ -106,7 +107,8 @@ export class SkyboxShader extends Shader {
     sunColor: new Color(1, 1, 1, 1),
     sunSize: 0.999,
     sunFalloff: 0.03,
-    
+    /** With an atmosphere: how wide it is in the sky (degrees). The real one is 0.53. */
+    size: 2,
   }
 
   /**
@@ -124,6 +126,10 @@ export class SkyboxShader extends Shader {
     moonTerminatorSoftness: 0.5,
     moonEnableRotation: 1,
     moonRotationSpeed: 0.05,
+    /** With an atmosphere: its phase is what the sun lights of it, and not `moonPhase`. */
+    litBySun: false,
+    /** With an atmosphere: how wide it is in the sky (degrees). The real one is 0.52. */
+    size: 3,
   }
 
   /**
@@ -156,6 +162,9 @@ export class SkyboxShader extends Shader {
     starScale: 200.0,
     starSparsity: 34.0,
     starSpeed: 0.004,
+    /** With an atmosphere: how much they twinkle, and how much of the Milky Way shows. */
+    twinkle: 0.6,
+    milkyWay: 1,
   }
 
 
@@ -219,7 +228,7 @@ export class SkyboxShader extends Shader {
     if (this.material.atmosphere) this.loadAtmosphere(sunDirection[1]);
     this.setVec4(ShaderUniformsEnum.U_HORIZON_COLOR, [...this.horizon, 1]);
     this.loadSun(sunDirection);
-    this.loadMoon();
+    this.loadMoon(sunDirection);
     this.loadClouds(sunDirection);
     this.loadStars(sunDirection[1]);
     this.release();
@@ -254,8 +263,8 @@ export class SkyboxShader extends Shader {
 
   private loadSun(direction: vec3): void {
     const { sun } = this, c = sun.sunColor;
-    // The air already has the haze around the sun; its colour is for the disc.
-    this.setVec4(ShaderUniformsEnum.U_SUN_TINT, this.material.atmosphere ? [c.r, c.g, c.b, 0] : [1, 1, 1, 1]);
+    this.setVec4(ShaderUniformsEnum.U_SUN_TINT, this.material.atmosphere ? [c.r, c.g, c.b, c.a] : [1, 1, 1, 1]);
+    this.setFloat(ShaderUniformsEnum.U_SUN_RADIUS, (sun.size * Math.PI) / 360);
     this.setVec3(ShaderUniformsEnum.U_SUN_DIRECTION, direction);
     this.setVec4(ShaderUniformsEnum.U_SUN_COLOR, sun.sunColor.toVec4());
     this.setFloat(ShaderUniformsEnum.U_SUN_SIZE, sun.sunSize);
@@ -264,7 +273,17 @@ export class SkyboxShader extends Shader {
     this.setInt(ShaderUniformsEnum.U_USE_SUN, this.withoutSunDisc ? 2 : 1);
   }
 
-  private loadMoon(): void {
+  /** The moon of an atmosphere: lit from where the sun is, and reddened by the air when it is low. */
+  private loadLitMoon(direction: vec3, sun: vec3): void {
+    const { moon } = this, { r, g, b } = moon.moonColor, { color, strength } = this._atmosphere.sunlight(direction[1]);
+    const size = Math.cos((moon.size * Math.PI) / 360), light = strength * (0.35 + 0.85 * SkyMotion.starFade(sun[1]));
+    this.setVec4(ShaderUniformsEnum.U_MOON_COLOR, [r * color[0] * light, g * color[1] * light, b * color[2] * light, 1]);
+    this.setFloat(ShaderUniformsEnum.U_MOON_SIZE, size);
+    this.setFloat(ShaderUniformsEnum.U_MOON_FALLOFF, (1 - size) * 0.06);
+    this.setVec3(ShaderUniformsEnum.U_MOON_LIGHT, moon.litBySun ? SunPath.moonLight(direction, sun) : SkyMotion.moonLight(direction, moon.moonPhase));
+  }
+
+  private loadMoon(sun: vec3): void {
     const { moon } = this, direction = vec3.normalize(vec3.create(), moon.moonDirection.vector);
     const turn = moon.moonEnableRotation ? this._time * moon.moonRotationSpeed : 0;
     this.setVec3(ShaderUniformsEnum.U_MOON_DIRECTION, direction);
@@ -276,6 +295,7 @@ export class SkyboxShader extends Shader {
     this.setVec2(ShaderUniformsEnum.U_MOON_SPIN, [Math.sin(turn), Math.cos(turn)]);
     this.setFloat(ShaderUniformsEnum.U_MOON_EARTHSHINE, moon.moonEarthshine);
     this.setFloat(ShaderUniformsEnum.U_MOON_TERMINATOR_SOFTNESS, moon.moonTerminatorSoftness);
+    if (this.material.atmosphere) this.loadLitMoon(direction, sun);
   }
 
   private loadClouds(sunDirection: vec3): void {
@@ -294,8 +314,8 @@ export class SkyboxShader extends Shader {
   /** The clouds of an atmosphere: the same settings, read as sizes and speeds of real ones. */
   private loadCloudLayers(sun: vec3): void {
     const { clouds: c } = this, weather = c.wheatherCondition;
-    const { moon } = this, { r, g, b } = moon.moonColor, full = 0.5 + 0.5 * Math.cos(moon.moonPhase * Math.PI * 2);
-    const towardsMoon = moon.useMoon ? vec3.normalize(vec3.create(), moon.moonDirection.vector) : null;
+    const { moon } = this, { r, g, b } = moon.moonColor, towardsMoon = moon.useMoon ? vec3.normalize(vec3.create(), moon.moonDirection.vector) : null;
+    const full = towardsMoon && moon.litBySun ? SunPath.moonLit(towardsMoon, sun) : 0.5 + 0.5 * Math.cos(moon.moonPhase * Math.PI * 2);
     const source = CloudColoring.source(sun, this._atmosphere.cloudLight(sun[1]), towardsMoon, [r * full, g * full, b * full]);
     const { light, shade } = CloudColoring.lit(this.horizon, source.light, weather);
     this.setVec3(ShaderUniformsEnum.U_CLOUD_SUN, source.towards as vec3);
@@ -317,6 +337,8 @@ export class SkyboxShader extends Shader {
     this.setFloat(ShaderUniformsEnum.U_STAR_INTENSITY, stars.starIntensity);
     this.setFloat(ShaderUniformsEnum.U_STAR_SCALE, stars.starScale);
     this.setFloat(ShaderUniformsEnum.U_STAR_SPARSITY, stars.starSparsity);
+    this.setFloat(ShaderUniformsEnum.U_STAR_TIME, this._time % 1000);
+    this.setVec2(ShaderUniformsEnum.U_STAR_LOOK, [stars.twinkle, stars.milkyWay]);
   }
 
 
