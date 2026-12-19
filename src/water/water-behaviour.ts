@@ -2,18 +2,22 @@
 // z, in metres). It is drawn over a copy of the scene, so its colour follows
 // the depth of what is under it, and foam gathers where that is shallow: at the
 // shore and around whatever stands in it.
+import { mat4, vec3 } from 'gl-matrix';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { Color } from '../core/color';
 import { Culling, Sphere } from '../core/render/culling';
 import { RenderLayer } from '../enums';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
+import { Camera } from '../entities/camera';
 import { WaterMesh } from './water-mesh';
 import { WaterShader } from './water-shader';
 import { WaterWaves, WaveSettings } from './water-waves';
 
 /** What the water mirrors: one colour everywhere, the sky, or the sky and what is on the screen (the shore, trees, boats). */
 export type WaterReflection = 'color' | 'sky' | 'scene';
+
+const inverse = mat4.create(), point = vec3.create();
 
 /** The settings saved as they are. */
 const PLAIN = [
@@ -153,6 +157,18 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     Culling.transformSphere(out, local, this.parent.transform.modelMatrix);
     out.radius += Math.abs(this.waveHeight);
     return true;
+  }
+
+  /**
+   * The point of the sheet nearest the camera: one sheet can be the water of
+   * many places, each with its own probe.
+   */
+  protected override reflectionPoint(): vec3 {
+    const matrix = this.transform.modelMatrix, toSheet = mat4.invert(inverse, matrix);
+    if (!toSheet) return this.transform.worldPosition;
+    const [x, , z] = vec3.transformMat4(point, Camera.mainCamera.transform.worldPosition, toSheet);
+    const onSheet = (v: number) => Math.min(Math.max(v, -0.5), 0.5);
+    return vec3.transformMat4(point, vec3.set(point, onSheet(x), 0, onSheet(z)), matrix);
   }
 
   /**
