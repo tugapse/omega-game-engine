@@ -28,6 +28,7 @@
 - The sun and the moon are hidden by the horizon instead of being drawn over the ground.
 - Nightfall and dawn without jumps: the light around the sun fades after it sets, the stars come out little by little, and the strengths of the sun's light and of the moon's change smoothly.
 - The stars keep their shapes as they turn.
+- `SunBehaviour` saved a whole copy of the scene's sky inside itself.
 - The moon's phase: the documentation had it backwards. 0 is the full moon and 0.5 the new one.
 
 ## 8.2.0 (2026-12-19)

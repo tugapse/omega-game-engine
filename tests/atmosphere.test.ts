@@ -184,6 +184,22 @@ describe('a sky with an atmosphere', () => {
     expect(shader.moon.moonColor).toBe(moonColor);
   });
 
+  it('is saved without the sky, and finds it again in a scene that was saved with a copy', () => {
+    const { sun } = build(true), { sun: read, shader } = build(true);
+    sun.update(0);
+    const json = JSON.parse(JSON.stringify(sun.toJsonObject()));
+    expect(Object.keys(json)).not.toContain('_skyboxRenderer');
+    const fresh = new SunBehaviour();
+    fresh.fromJson({ ...json, _skyboxRenderer: { className: 'SkyboxRenderer' }, clouds: { show: true } });
+    expect(Object.keys(fresh)).not.toContain('clouds');
+    const { parent } = read;
+    parent.removeBehaviour(read);
+    parent.addBehaviour(fresh);
+    fresh.dayCycleSettings.timeOfDay.value = 12;
+    fresh.update(0);
+    expect(shader.sun.sunDirection.y).toBeCloseTo(0.725, 3);
+  });
+
   it('leaves skies of plain colours as they were', () => {
     const { scene, sun, shader } = build(false);
     sun.dayCycleSettings.timeOfDay.value = 12;

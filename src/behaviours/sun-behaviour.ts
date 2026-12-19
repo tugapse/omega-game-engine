@@ -33,6 +33,12 @@ export class SunBehaviour extends EntityBehaviour {
   private _skyboxRenderer: SkyboxRenderer | undefined;
   protected moonLight: DirectionalLight | undefined;
 
+  constructor() {
+    super();
+    // They are of the scene, which saves them.
+    this._serializationIgnoreKeys.push('_skyboxRenderer', 'moonLight');
+  }
+
   /** Settings related to the passage of time in the day/night cycle. */
   public dayCycleSettings = {
     /** The speed multiplier for the time of day progression. */
@@ -101,7 +107,6 @@ export class SunBehaviour extends EntityBehaviour {
    */
   override initialize(): boolean {
     if (!this.parent?.scene) return false;
-    this._serializationIgnoreKeys.push('moonLight');
     this.update(0);
     return super.initialize();
   }
