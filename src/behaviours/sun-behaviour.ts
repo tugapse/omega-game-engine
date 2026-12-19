@@ -10,6 +10,7 @@ import { Vector3 } from '../core/vector';
 import { SkyboxShader } from '../shaders/skybox-shader';
 import { Light } from '../entities/lights/light';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
+import { SunPath } from '../sky/sun-path';
 import { Smooth } from '../core/smooth';
 
 /**
@@ -31,6 +32,12 @@ export class SunBehaviour extends EntityBehaviour {
   protected override _className = 'SunBehaviour';
   private _skyboxRenderer: SkyboxRenderer | undefined;
   protected moonLight: DirectionalLight | undefined;
+
+  constructor() {
+    super();
+    // They are of the scene, which saves them.
+    this._serializationIgnoreKeys.push('_skyboxRenderer', 'moonLight');
+  }
 
   /** Settings related to the passage of time in the day/night cycle. */
   public dayCycleSettings = {
@@ -66,38 +73,22 @@ export class SunBehaviour extends EntityBehaviour {
     nightSkyColor: new Color(0.04, 0.06, 0.12, 1.0),
     nightHorizonColor: new Color(0.08, 0.12, 0.2, 1.0),
   };
-  /** Settings for the sun's appearance and path. */
+  /** Where the sun goes, and the light it gives. How it looks is the sky's (`SkyboxShader.sun`). */
   public sun = {
-    /** Toggles the visibility and effect of the sun in the skybox. */
-    show: true,
-    /** Controls the height of the sun's arc at noon. 0 is on the horizon, 1 is directly overhead. */
+    /** With an atmosphere: the sun's light has the colour and strength the air leaves it, in place of `lighColor`. */
+    colorFromSky: true,
+    /** The sine of its height at noon. */
     sunHeight: new NumberRange(0.725, 0, 0.9, 0.015),
-    /** The size of the sun's disc in the skybox. */
-    sunSize: new NumberRange(0.999, 0.8, 1.04, 0.00000001),
-    /** The falloff/softness of the sun's glow in the skybox. */
-    sunFalloff: new NumberRange(0.01, 0.00001, 0.2, 0.000001),
   };
 
-  /** Settings for the moon's appearance and cycle. */
+  /** Where the moon goes, and the light it gives. How it looks, its phase too, is the sky's (`SkyboxShader.moon`). */
   public moon = {
-    /** Toggles the visibility and effect of the moon in the skybox. */
-    show: true,
-    /** The speed at which the moon's phase changes. */
+    /** How fast its phase changes while the game runs. */
     phaseSpeed: 0.0005,
-    /** The base color of the moon. */
-    color: new Color(0.85, 0.9, 0.95, 1.0), // Pale, cool white
-    /** The current phase of the moon, from 0 (new moon) to 1 (new moon again). */
-    phase: new NumberRange(0, 0, 1.01, 0.01),
-    /** Uses a directional light a moon light, if not present it creates one at runtime */
+    /** With an atmosphere: across from the sun when it is full and beside it when new. Off: always across from it. */
+    followsPhase: true,
+    /** A second directional light at night, from where the moon is. */
     useDirectionalLight: false,
-    /** Brightness of the moon's dark side (from reflected light). */
-    earthshine: new NumberRange(0.02, 0, 0.4, 0.001),
-    /** Softness of the shadow transition on the moon's surface. */
-    terminatorSoftness: new NumberRange(0.5, 0.01, 1, 0.01),
-    /** Enables the rotation of the moon's surface texture. */
-    enableRotation: true,
-    /** The speed at which the moon's surface texture rotates. */
-    rotationSpeed: new NumberRange(0.05, 0, 0.5, 0.001),
   };
 
   /** Settings for shadow appearance during the day/night cycle. */
@@ -110,53 +101,23 @@ export class SunBehaviour extends EntityBehaviour {
     fadeDuration: new NumberRange(1.2, 0, 2, 0.1),
   };
 
-  /** Settings for cloud appearance and movement. */
-  public clouds = {
-    /** Toggles the visibility of clouds in the skybox. */
-    show: true,
-    /** The speed at which clouds drift across the sky. */
-    speed: new NumberRange(0.01, 0.001, 0.5, 0.000001),
-    /** The tiling/scale of the cloud noise. Higher values make clouds smaller and more repetitive. */
-    tiling: new NumberRange(0.05, 0.0001, 2, 0.000001),
-
-    /** The sparsity of clouds. Higher values make clouds more sparse and scattered. */
-    sparsity: new NumberRange(0.01, 0, 1, 0.000001),
-    /** The overall weather condition, from clear (0) to stormy (1). */
-    weather: new NumberRange(0.4, 0, 1, 0.000001),
-    /** The number of tmer to loop the noise */
-    repetition: new NumberRange(1, 0, 10, 1),
-  };
-
-  /** Settings for starfield appearance. */
-  public stars = {
-    show: true,
-    /** The overall brightness of the stars. */
-    intensity: new NumberRange(3.0, 0, 20, 0.1),
-    /** Size/frequency of star cells. Higher values result in smaller, more numerous stars. */
-    scale: new NumberRange(200.0, 10, 500, 1),
-    /** The density of stars. Higher values mean fewer stars are visible. */
-    sparsity: new NumberRange(34.0, 10, 100, 1),
-    /** The rotational speed of the starfield. */
-    speed: new NumberRange(0.0004, 0, 0.02, 0.0001),
-  };
-
   /**
    * Initializes the SunBehaviour. Finds necessary scene components like SkyboxRenderer.
    * @returns {boolean} True if initialization was successful, false otherwise.
    */
   override initialize(): boolean {
     if (!this.parent?.scene) return false;
-    this._serializationIgnoreKeys.push('moonLight');
-    this._skyboxRenderer = this.parent.getBehaviour(SkyboxRenderer);
-
-    if (!this._skyboxRenderer) {
-      this._skyboxRenderer = this.parent.scene?.objects
-        .find((o: SceneEntity) => o.getBehaviour(SkyboxRenderer))
-        ?.getBehaviour(SkyboxRenderer);
-    }
-
     this.update(0);
     return super.initialize();
+  }
+
+  /** The scene's sky, that this moves the sun and the moon of. */
+  private get skyShader(): SkyboxShader | undefined {
+    this._skyboxRenderer ??= this.parent.getBehaviour(SkyboxRenderer) ?? this.parent.scene?.objects
+      .find((o: SceneEntity) => o.getBehaviour(SkyboxRenderer))
+      ?.getBehaviour(SkyboxRenderer);
+    const shader = this._skyboxRenderer?.shader;
+    return shader instanceof SkyboxShader ? shader : undefined;
   }
 
   /**
@@ -236,16 +197,8 @@ export class SunBehaviour extends EntityBehaviour {
       if (this.dayCycleSettings.timeOfDay.value < 0.0) {
         this.dayCycleSettings.timeOfDay.value += 24.0;
       }
-    }
-
-    if (this.moon.show) {
-      this.moon.phase.value += elapsed * this.moon.phaseSpeed * 0.01;
-      if (this.moon.phase.value > 1.0) {
-        this.moon.phase.value -= 1.0;
-      }
-      if (this.moon.phase.value < 0.0) {
-        this.moon.phase.value += 1.0;
-      }
+      const moon = this.skyShader?.moon;
+      if (moon) moon.moonPhase = (((moon.moonPhase + elapsed * this.moon.phaseSpeed * 0.01) % 1) + 1) % 1;
     }
   }
 
@@ -261,28 +214,21 @@ export class SunBehaviour extends EntityBehaviour {
     moonLight: DirectionalLight | undefined,
   ): void {
     if (!light) return;
-    const sunDistance = 1.0;
-    const tiltAngle = Math.acos(this.sun.sunHeight.value);
-
-    // Convert time of day to an angle for the sun's circular path.
-    // The -0.25 offset places noon (0.5) at the top of the arc (Math.PI / 2).
-    const dailyAngle =
-      (this.dayCycleSettings.timeOfDay.value / 24.0 - 0.25) * Math.PI * 2;
-    const x2d = Math.cos(dailyAngle) * sunDistance;
-    const y2d = Math.sin(dailyAngle) * sunDistance;
-
-    // Rotate the 2D position around the X-axis to apply the tilt, creating a 3D arc.
-    const x = x2d;
-    const y = y2d * Math.cos(tiltAngle);
-    const z = -y2d * Math.sin(tiltAngle);
-
+    const [x, y, z] = SunPath.sun(this.dayCycleSettings.timeOfDay.value, this.sun.sunHeight.value);
     light.transform.setWorldPosition(x, y, z);
     light.transform.lookAt(new Vector3(0, 0, 0));
 
     if (moonLight) {
-      moonLight.transform.setWorldPosition(-x, -y, -z);
+      const [mx, my, mz] = this.moonPlace();
+      moonLight.transform.setWorldPosition(mx, my, mz);
       moonLight.transform.lookAt(new Vector3(0, 0, 0));
     }
+  }
+
+  /** Towards the moon. */
+  private moonPlace(): vec3 {
+    const sky = this.skyShader, phase = this.moon.followsPhase && sky?.material?.atmosphere ? sky.moon.moonPhase : 0;
+    return SunPath.moon(this.dayCycleSettings.timeOfDay.value, this.sun.sunHeight.value, phase);
   }
 
   /**
@@ -390,21 +336,22 @@ export class SunBehaviour extends EntityBehaviour {
     light.color = Color.lerp(fromLightColor, toLightColor, clampedDelta);
 
     const fadeDuration = 0.5; // 30 minutes for fade in/out
+    const nightAlpha = 0.1; // what is left of it at night
     let sunAlpha = 1.0;
 
     // Fade out before sunset
     if (time >= sunset - fadeDuration && time <= sunset) {
       const fadeProgress = (time - (sunset - fadeDuration)) / fadeDuration;
-      sunAlpha = 1.0 - Smooth.step(0, 1, fadeProgress);
+      sunAlpha = 1.0 - (1.0 - nightAlpha) * Smooth.step(0, 1, fadeProgress);
     }
     // Fade in before sunrise
     else if (time >= sunrise - fadeDuration && time <= sunrise) {
       const fadeProgress = (time - (sunrise - fadeDuration)) / fadeDuration;
-      sunAlpha = Smooth.step(0, 1, fadeProgress);
+      sunAlpha = nightAlpha + (1.0 - nightAlpha) * Smooth.step(0, 1, fadeProgress);
     }
     // Sun is down
     else if (time > sunset || time < sunrise - fadeDuration) {
-      sunAlpha = 0.1;
+      sunAlpha = nightAlpha;
     }
 
     if (moonLight) {
@@ -418,15 +365,14 @@ export class SunBehaviour extends EntityBehaviour {
         // Daytime: Sun is controlled by sunAlpha, moon is off.
         light.color.a = sunAlpha;
         moonLight.color.a = 0.05;
-      } else if (time >= sunset && time < night - fadeDuration) {
+      } else if (time >= sunset && time < night) {
         // Sunset to Night: Fade out sun, fade in moon.
         light.color.a = sunAlpha;
-        moonLight.color.a = transitionDelta * this.lighColor.nightColor.a;
+        moonLight.color.a = Math.max(0.05, transitionDelta * this.lighColor.nightColor.a);
       } else {
         // Night to Sunrise: Fade in sun, fade out moon.
         light.color.a = sunAlpha;
-        moonLight.color.a =
-          (1.0 - transitionDelta) * this.lighColor.nightColor.a;
+        moonLight.color.a = Math.max(0.05, (1.0 - transitionDelta) * this.lighColor.nightColor.a);
       }
     } else {
       // If there's no moon light, just apply the sun alpha
@@ -538,15 +484,10 @@ export class SunBehaviour extends EntityBehaviour {
       return;
     }
 
-    if (!this._skyboxRenderer) {
-      this._skyboxRenderer = scene.objects
-        .find((o: SceneEntity) => o.getBehaviour(SkyboxRenderer))
-        ?.getBehaviour(SkyboxRenderer);
-    }
-
-    if (this._skyboxRenderer?.shader instanceof SkyboxShader) {
+    const shader = this.skyShader;
+    if (shader) {
       this._updateSkyboxShaderVariables(
-        this._skyboxRenderer,
+        shader,
         light,
         fromSkyColor,
         toSkyColor,
@@ -560,11 +501,11 @@ export class SunBehaviour extends EntityBehaviour {
 
   /**
    * Passes calculated sun and moon data to the Skybox shader as uniforms.
-   * @param skyboxRenderer The renderer containing the skybox shader.
+   * @param shader The sky's shader.
    * @param light The main directional light.
    */
   private _updateSkyboxShaderVariables(
-    skyboxRenderer: SkyboxRenderer,
+    shader: SkyboxShader,
     light: Light,
     fromSkyColor: Color,
     toSkyColor: Color,
@@ -573,19 +514,17 @@ export class SunBehaviour extends EntityBehaviour {
     delta: number,
     isSunDown: boolean,
   ): void {
-    const shader = skyboxRenderer.shader as SkyboxShader;
-    shader.material.color = Color.lerp(fromSkyColor, toSkyColor, delta);
-    shader.material.horizonColor = Color.lerp(
-      fromHorizonColor,
-      toHorizonColor,
-      delta,
-    );
-    this.parent.scene.sceneFog.color = shader.material.horizonColor;
-
-    shader.sun.useSun = this.sun.show;
-    shader.moon.useMoon = this.moon.show;
-    shader.sun.sunSize = this.sun.sunSize.value;
-    shader.sun.sunFalloff = this.sun.sunFalloff.value;
+    const { atmosphere } = shader.material;
+    shader.followsSunBehaviour = true;
+    if (!atmosphere) {
+      shader.material.color = Color.lerp(fromSkyColor, toSkyColor, delta);
+      shader.material.horizonColor = Color.lerp(
+        fromHorizonColor,
+        toHorizonColor,
+        delta,
+      );
+      this.parent.scene.sceneFog.color = shader.material.horizonColor;
+    }
 
     const normalizedDir = vec3.normalize(
       vec3.create(),
@@ -597,37 +536,15 @@ export class SunBehaviour extends EntityBehaviour {
       normalizedDir[2],
     );
     shader.sun.sunColor = light.color;
-
-    if (this.moon.show) {
-      // Place the moon exactly opposite to the sun
-      shader.moon.moonDirection.set(
-        -normalizedDir[0],
-        -normalizedDir[1],
-        -normalizedDir[2],
-      );
-      shader.moon.moonPhase = this.moon.phase.value;
-      shader.moon.moonColor = Color.lerp(this.moon.color, light.color, 0.4);
-      shader.moon.moonEarthshine = this.moon.earthshine.value;
-      shader.moon.moonTerminatorSoftness = this.moon.terminatorSoftness.value;
-      shader.moon.moonEnableRotation = this.moon.enableRotation ? 1 : 0;
-      shader.moon.moonRotationSpeed = this.moon.rotationSpeed.value;
+    if (atmosphere) {
+      const { color, horizon } = shader.placeSun(normalizedDir);
+      this.parent.scene.sceneFog.color = horizon;
+      if (this.sun.colorFromSky) light.color = color;
     }
 
-    shader.clouds.useClouds = this.clouds.show;
-    if (this.clouds.show) {
-      shader.clouds.cloudSpeed = this.clouds.speed.value;
-      shader.clouds.cloudTiling = this.clouds.tiling.value;
-      shader.clouds.cloudSparsity = this.clouds.sparsity.value;
-      shader.clouds.cloudRepetition = this.clouds.repetition.value;
-      shader.clouds.wheatherCondition = this.clouds.weather.value;
-    }
-    shader.stars.useStars = this.stars.show;
-    if (this.stars.show) {
-      shader.stars.starIntensity = this.stars.intensity.value;
-      shader.stars.starScale = this.stars.scale.value;
-      shader.stars.starSparsity = this.stars.sparsity.value;
-      shader.stars.starSpeed = this.stars.speed.value;
-    }
+    const [x, y, z] = this.moonPlace();
+    shader.moon.moonDirection.set(x, y, z);
+    shader.moon.litBySun = this.moon.followsPhase;
   }
 
   /**

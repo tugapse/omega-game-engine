@@ -1,5 +1,39 @@
 # Changelog
 
+## 9.0.0 (2026-12-19)
+
+### Added
+
+- Skies can have an atmosphere (`SkyboxMaterial.atmosphere`): their colours come from the sun's height through air like the Earth's, with `turbidity`, `airDensity`, `airColor`, `skyBrightness`, `nightColor` and `altitude`. Off by default and in skies saved before, which draw as they did.
+- In such a sky `SunBehaviour` gives the sun's light the colour and strength the air leaves it (`sun.colorFromSky`), and the fog the colour of the horizon. Without a `SunBehaviour`, the sun is where the scene's directional light comes from.
+- The clouds of a sky with an atmosphere are a layer over a round Earth, lit by the sun through themselves (or by the moon at night), with their own edges and relief, that goes into the air far away. `weather` is how much they cover, `speed` the wind in km/s, and there is thin ice over them: `SkyboxShader.clouds.thickness` and `cirrus`. They cost about as much as the plain sky's.
+- The sun, moon and stars of a sky with an atmosphere: a sun as wide as `SkyboxShader.sun.size` (degrees), brighter than white and darker at its edge; a moon lit from where the sun is, whose phase tells where it is in the sky (`SunBehaviour.moon.followsPhase`, `SkyboxShader.moon.size`); stars of many strengths and colours that twinkle, and the Milky Way (`stars.twinkle`, `stars.milkyWay`).
+- The clouds of a sky with an atmosphere shade the terrain, the water and lit materials under them, as dark as `SkyboxShader.clouds.shadows`. The clouds stay over their place in the world as the camera moves.
+- Clouds with a volume, for skies with an atmosphere: `SkyboxShader.clouds.volumetric` (off by default) and `height`. They are drawn over the whole sky a strip a frame, so they cost about as much as the flat ones whatever the size of the screen; they are where the flat ones and their shadow are, and reflections have them. They are seen from under them: the camera cannot go through them. `EngineQuality.clouds` (`CloudQuality`: `Flat`, `Volume`, `Fine`) is a field of the quality presets, the pipeline's settings and the game's own levels.
+- Rays of the sun between clouds, trees and hills, in skies with an atmosphere: `SkyboxShader.sun.rays` (0, none, by default). Only the main camera's view has them.
+- `SkyboxMaterial.panorama`: a picture of the whole sky, twice as wide as high, from an `.hdr` or any image, with `panoramaRotation` and `panoramaExposure`. It also gives the reflections and the light from all around. `HdrImage` reads the files.
+- The sun, moon, clouds and stars of a sky are saved with its renderer. Before, only a `SunBehaviour` kept them.
+- The fog of a scene whose sky has an atmosphere takes the colour of the sky behind it, in every direction: far things go into the sky (`SceneFog.colorFromSky`, on by default; off, it has `color`).
+- Clouds have a seed and a wind: `SkyboxShader.clouds.cloudSeed` (which did nothing before) and `windDirection`.
+- `npm run bench:sky` times the sky, looks for jumps along a day and draws it at several hours (`--atmosphere` for a sky with one, `--clouds` for its clouds).
+
+### Changed
+
+- **Breaking:** how the sky looks is set in one place, the sky (`SkyboxShader.sun`, `moon`, `clouds`, `stars`). `SunBehaviour` had its own copy and wrote it over the sky's; now it has only the day: the time, where the sun and the moon go, the light and the shadows. Gone from it: `clouds`, `stars`, `sun.show`, `sunSize`, `sunFalloff`, and `moon.show`, `color`, `phase`, `earthshine`, `terminatorSoftness`, `enableRotation` and `rotationSpeed`. Scenes that had them need them set in their sky, and scripts change the sky's: `shader.clouds.wheatherCondition` for `sun.clouds.weather.value`.
+- The moon's phase (`SkyboxShader.moon.moonPhase`) goes on only while the game runs, and not in an editor.
+- `SkyboxShader` starts with the values `SunBehaviour` had for the clouds, stars, moon and sun.
+- The sky costs about half with clouds or at night: its noise is read from a small texture (`SkyNoise`), and the parts a sky does not have are left out of its program. Clouds keep their look and how much they cover, but not their exact shapes.
+- `cloudRepetition` adds finer layers to the clouds (up to 8 in all). Before it repeated nearly the same one, which only made more clouds.
+
+### Fixed
+
+- The sun and the moon are hidden by the horizon instead of being drawn over the ground.
+- Nightfall and dawn without jumps: the light around the sun fades after it sets, the stars come out little by little, and the strengths of the sun's light and of the moon's change smoothly.
+- The stars keep their shapes as they turn.
+- A part of a shader that is asked for twice is included in both places.
+- `SunBehaviour` saved a whole copy of the scene's sky inside itself.
+- The moon's phase: the documentation had it backwards. 0 is the full moon and 0.5 the new one.
+
 ## 8.2.0 (2026-12-19)
 
 ### Added

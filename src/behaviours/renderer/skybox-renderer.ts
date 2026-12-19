@@ -1,12 +1,15 @@
 import { NumberRange } from '../../core/range';
 import { JsonSerializedData } from '../../interfaces/json-serialized-data';
 import { Resources } from '../../core/resources/resources';
-import { mat4 } from "gl-matrix";
-import { Camera } from "../../entities";
+import { mat4, vec3 } from "gl-matrix";
+import { Camera, DirectionalLight } from "../../entities";
 import { RenderLayer, ShaderUniformsEnum } from "../../enums";
 import { SkyboxMaterial } from "../../materials";
 import { CubePrimitive } from "../../primitives";
 import { SkyboxShader } from "../../shaders";
+import { SkySettings } from "../../sky/sky-settings";
+import { CloudShadow } from "../../sky/cloud-shadow-map";
+import { FogSky } from "../../sky/fog-sky";
 import { MeshRendererBehaviour } from "./mesh-renderer-behaviour";
 
 
@@ -139,18 +142,50 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
       return;
     }
 
+    if (this.shader instanceof SkyboxShader) {
+      this.shader.time = this._time;
+      this.followLight(this.shader);
+    }
     super.setShaderVariables();
     this.setGlSettings();
     this.setCameraMatrices();
   }
 
+  /** Gets the sky ready for the scene's fog to take its colour from (`FogSkies`). Null when it has no atmosphere. */
+  public bindFogSky(): FogSky | null {
+    if (!(this.shader instanceof SkyboxShader)) return null;
+    this.shader.time = this._time;
+    this.followLight(this.shader);
+    return this.shader.bindFogSky();
+  }
+
+  /** Draws the shadow of the clouds around a place, after `bindFogSky`. Null when there is none. */
+  public drawCloudShadow(eye: vec3): CloudShadow | null {
+    return this.shader instanceof SkyboxShader ? this.shader.drawCloudShadow(eye) : null;
+  }
+
+  /** Draws a bit of the clouds that have a volume, after `bindFogSky`. `frame` is another number each frame. */
+  public drawCloudVolume(eye: vec3, frame: number): void {
+    if (this.shader instanceof SkyboxShader) this.shader.drawCloudVolume(eye, frame);
+  }
+
+  /** An atmosphere with no SunBehaviour has its sun where the scene's directional light comes from. */
+  private followLight(shader: SkyboxShader): void {
+    if (!this.material?.atmosphere || shader.followsSunBehaviour) return;
+    const light = this.parent?.scene?.lights.find((l) => l instanceof DirectionalLight && l.active) as DirectionalLight | undefined;
+    if (!light) return;
+    shader.sun.useSun = true;
+    shader.placeSun(vec3.normalize(vec3.create(), vec3.negate(vec3.create(), light.direction)));
+  }
+
   override toJsonObject(): JsonSerializedData {
-    return { ...super.toJsonObject(), lightsScene: this.lightsScene, lightIntensity: this.lightIntensity.value };
+    return { ...super.toJsonObject(), lightsScene: this.lightsScene, lightIntensity: this.lightIntensity.value, ...(this.shader instanceof SkyboxShader ? { sky: SkySettings.toJson(this.shader) } : {}) };
   }
 
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.lightsScene = !!jsonObject['lightsScene'];
+    if (this.shader instanceof SkyboxShader) SkySettings.read(this.shader, jsonObject['sky']);
     this.lightIntensity.value = jsonObject['lightIntensity'] ?? this.lightIntensity.value;
     // A sky saved with no picture is drawn by its colours alone, over white.
     const { material } = this;

@@ -12,7 +12,7 @@ import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
 
 import { ShadowFilter, ShadowPlanner } from "./shadows";
-import { EngineQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
+import { CloudQuality, EngineQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
 
 /**
  * @export { RenderQuality, ShadowMapSize } from "./engine-quality";
@@ -35,7 +35,10 @@ import { SkyboxShader } from "../../shaders/skybox-shader";
 import { ActiveProbes } from "../../reflections/active-probes";
 import { ProbeRenderer } from "../../reflections/probe-renderer";
 import { ReflectionProbe } from "../../reflections/reflection-probe";
+import { SunRaysEffect } from "../../sky/sun-rays-effect";
 import { UnderwaterEffect } from "../../water/underwater-effect";
+import { CloudShadows } from "../../sky/cloud-shadow-map";
+import { FogSkies } from "../../sky/fog-sky";
 import { SkyReflection } from "../../reflections/sky-reflection";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
@@ -105,6 +108,8 @@ export class RenderPipelineSettings extends JsonSerializable {
   public terrainDetailDistance = new NumberRange(EngineQuality.DEFAULT_DETAIL_DISTANCE, 20, 1000, 10);
   /** What reflective surfaces and water show. */
   public reflections: ReflectionQuality = ReflectionQuality.Screen;
+  /** How the clouds of skies that give them a volume are drawn. */
+  public clouds: CloudQuality = CloudQuality.Volume;
 
   constructor() {
     super("RenderPipelineSettings");
@@ -135,6 +140,7 @@ export class RenderPipelineSettings extends JsonSerializable {
     this.maxPointShadows.value = p.maxPointShadows;
     this.terrainDetailDistance.value = p.terrainDetailDistance;
     this.reflections = p.reflections;
+    this.clouds = p.clouds;
     this.cacheShadows = true;
   }
 
@@ -151,6 +157,7 @@ export class RenderPipelineSettings extends JsonSerializable {
       maxPointShadows: this.maxPointShadows.value,
       terrainDetailDistance: this.terrainDetailDistance.value,
       reflections: this.reflections,
+      clouds: this.clouds,
     };
   }
 
@@ -230,6 +237,8 @@ export class RenderPipeline extends JsonSerializable {
   private _retro = new RetroEffect();
   /** First of the effects while the camera is under water. */
   private readonly _underwater = new UnderwaterEffect();
+  /** Drawn first while the sun is in front of the main camera, in skies that have rays. */
+  private readonly _sunRays = new SunRaysEffect();
   /** Post effects in order; disabled ones are skipped. */
   public readonly effects: PostEffect[] = [this._retro];
   private _startTime = performance.now();
@@ -248,7 +257,7 @@ export class RenderPipeline extends JsonSerializable {
     this._serializationIgnoreKeys.push(
       'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
-      "_passes", "_retro", "_underwater", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
+      "_passes", "_retro", "_underwater", "_sunRays", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
   }
 
@@ -462,6 +471,7 @@ export class RenderPipeline extends JsonSerializable {
     let source = target;
     const effects = this.effects.filter((e) => e.enabled);
     if (this._underwater.find(this.scene, camera)) effects.unshift(this._underwater);
+    else if (!output && this.findSunRays(ctx.frame, camera)) effects.unshift(this._sunRays);
     if (effects.length) this.withFullscreenState(() => {
       for (const effect of effects) {
         const destination = this.postTarget(view, source === view.post[0] ? 1 : 0);
@@ -491,6 +501,8 @@ export class RenderPipeline extends JsonSerializable {
     const shadows = probe && !probe.ownShadows ? null : this.drawShadows(frame, camera);
     for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list, probe ? 'reflections' : undefined);
     this._shadowmapPass.bindAtlas();
+    this.updateFog(frame, camera);
+    if (!probe) this.updateClouds(frame, time);
     const skyLight = this.updateSky(frame, clearColor);
     ctx.skyLight = skyLight;
 
@@ -561,6 +573,7 @@ export class RenderPipeline extends JsonSerializable {
     this.lightsUbo?.dispose();
     for (const effect of this.effects) effect.dispose();
     this._underwater.dispose();
+    this._sunRays.dispose();
     this._shadowmapPass?.dispose();
     for (const pass of this._passes) pass.cleanup();
     this._copy = null;
@@ -652,6 +665,25 @@ export class RenderPipeline extends JsonSerializable {
     }
     view.scene.resize(width, height);
     return view;
+  }
+
+  /** Gives the fog the sky it takes its colour from, and the scene the shadow of its clouds. */
+  private updateFog(frame: FrameData, camera: Camera): void {
+    const { sceneFog: fog } = this.scene, renderer = frame.skybox[0]?.getBehaviour(RendererBehaviour);
+    const sky = renderer instanceof SkyboxRenderer ? renderer : null, pictures = sky?.bindFogSky() ?? null;
+    FogSkies.set(fog, fog.enabled && fog.colorFromSky ? pictures : null);
+    CloudShadows.set(fog, pictures && sky!.drawCloudShadow(camera.transform.worldPosition));
+  }
+
+  private findSunRays(frame: FrameData, camera: Camera): boolean {
+    const sky = frame.skybox[0]?.getBehaviour(RendererBehaviour)?.shader;
+    return this._sunRays.find(sky instanceof SkyboxShader ? sky.sunRays : null, camera);
+  }
+
+  /** The next strip of the sky's clouds, around the main camera. */
+  private updateClouds(frame: FrameData, time: number): void {
+    const renderer = frame.skybox[0]?.getBehaviour(RendererBehaviour), eye = Camera.mainCamera?.transform.worldPosition;
+    if (eye && renderer instanceof SkyboxRenderer) renderer.drawCloudVolume(eye, time);
   }
 
   /** Keeps the sky's cubemap up to date while something uses it. Returns the light the sky gives the scene, if it does. */

@@ -426,6 +426,52 @@ export enum ShaderUniformsEnum {
   U_STAR_SCALE = "u_starScale",
   U_STAR_SPARSITY = "u_starSparsity",
   U_STAR_SPEED = "u_starSpeed",
+  /** Noise the clouds, the stars' patches and the moon's ground are made of (SkyNoise). */
+  U_SKY_NOISE = "u_skyNoise",
+  /** The pictures of the sky's light (Atmosphere). */
+  U_ATMOSPHERE = "u_atmosphere",
+  /** The air's colour times its brightness. */
+  U_AIR_TINT = "u_airTint",
+  /** The light the sky has at night. */
+  U_NIGHT_COLOR = "u_nightColor",
+  /** What the sun's disc is multiplied by, and how much haze is drawn around it. */
+  U_SUN_TINT = "u_sunTint",
+  /** The clouds' colours in the light and in their shade. */
+  U_CLOUD_LIGHT = "u_cloudLight",
+  U_CLOUD_SHADE = "u_cloudShade",
+  /** The clouds of an atmosphere (glsl/sky/cloud-layers.glsl). */
+  U_CLOUD_MAP = "u_cloudMap",
+  U_CLOUD_SUN = "u_cloudSun",
+  U_CLOUD_SHAPE = "u_cloudShape",
+  U_CLOUD_MOVE = "u_cloudMove",
+  U_CLOUD_STEPS = "u_cloudSteps",
+  /** Clouds with a volume (glsl/sky/cloud-volume-sky.glsl). */
+  U_CLOUD_DOME = "u_cloudDome",
+  U_CLOUD_DOME_MOVED = "u_cloudDomeMoved",
+  U_CLOUD_DOME_SHOWN = "u_cloudDomeShown",
+  U_CIRRUS = "u_cirrus",
+  /** A picture of the whole sky, and how it is shown. */
+  U_PANORAMA = "u_panorama",
+  U_PANORAMA_LOOK = "u_panoramaLook",
+  /** The sun of an atmosphere: half its width in the sky (radians). */
+  U_SUN_RADIUS = "u_sunRadius",
+  /** The stars of an atmosphere: the time, and how much they twinkle and the Milky Way shows. */
+  U_STAR_TIME = "u_starTime",
+  U_STAR_LOOK = "u_starLook",
+  /** Strength of the light around the sun, which lasts a while after it sets. */
+  U_SUN_GLOW = "u_sunGlow",
+  /** Where the moon's light comes from, by its phase. */
+  U_MOON_LIGHT = "u_moonLight",
+  /** Sine and cosine of the moon's turn. */
+  U_MOON_SPIN = "u_moonSpin",
+  /** Where the wind and the seed put the clouds. */
+  U_CLOUD_OFFSET = "u_cloudOffset",
+  /** Layers of noise in the clouds. */
+  U_CLOUD_OCTAVES = "u_cloudOctaves",
+  /** The stars' turn. */
+  U_STAR_ROTATION = "u_starRotation",
+  /** How much the stars show: 0 by day, 1 at night. */
+  U_STAR_FADE = "u_starFade",
   U_MOON_EARTHSHINE = "u_moonEarthshine",
   U_MOON_TERMINATOR_SOFTNESS = "u_moonTerminatorSoftness",
   U_MOON_ENABLE_ROTATION = "u_moonEnableRotation",
