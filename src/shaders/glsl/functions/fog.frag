@@ -5,7 +5,10 @@ uniform float u_FogHeightFalloff;
 uniform float u_FogBaseHeight;    
 in float v_fogOffset;
 // The sky the fog takes its colour from (FogSkies), when u_fogSun.w is 1.
+#ifndef SKY_PICTURES
+#define SKY_PICTURES
 uniform highp sampler2DArray u_fogSky;
+#endif
 uniform vec4 u_fogSun;
 uniform vec3 u_fogAirTint;
 uniform vec3 u_fogNight;

@@ -1,10 +1,12 @@
 import { vec3 } from "gl-matrix";
 import { Vector3, Color } from "../core";
 import { ShaderUniformsEnum } from "../enums";
+import { Camera } from "../entities/camera";
 import { CubemapMaterial, SkyboxMaterial } from "../materials";
 import { Atmosphere } from "../sky/atmosphere";
 import { ATMOSPHERE_UNIT, AtmosphereTexture } from "../sky/atmosphere-texture";
 import { CLOUD_MAP_UNIT, CloudMap } from "../sky/cloud-map";
+import { CloudShadow, CloudShadowMap } from "../sky/cloud-shadow-map";
 import { CloudColoring } from "../sky/cloud-colors";
 import { FOG_SKY_UNITS, FogSky } from "../sky/fog-sky";
 import { Panorama, PANORAMA_UNIT } from "../sky/panorama";
@@ -64,6 +66,7 @@ export class SkyboxShader extends Shader {
   private readonly _atmosphere = new Atmosphere();
   private _atmosphereTexture: AtmosphereTexture | null = null;
   private _panorama: Panorama | null = null;
+  private _cloudShadow: CloudShadowMap | null = null;
   /** A SunBehaviour says where the sun is and what the sky has. Without one it is the scene's directional light (SkyboxRenderer). */
   public get followsSunBehaviour(): boolean {
     return this._followsSunBehaviour;
@@ -148,6 +151,8 @@ export class SkyboxShader extends Shader {
     thickness: 1,
     /** With an atmosphere: thin ice high over them, from 0 to 1. */
     cirrus: 0.4,
+    /** With an atmosphere: how dark their shadow on the scene is, from 0 (none) to 1. */
+    shadows: 0.8,
     cloudTiling: 0.4,
     /** Other clouds for each number. */
     cloudSeed: 10.0,
@@ -266,6 +271,27 @@ export class SkyboxShader extends Shader {
     return { sun, ...this.air };
   }
 
+  /**
+   * Draws the shadow the clouds make around `eye`, in the pictures `bindFogSky`
+   * has just bound. Null when there is none.
+   */
+  public drawCloudShadow(eye: vec3): CloudShadow | null {
+    const pictures = this._atmosphereTexture?.layers, { clouds } = this;
+    if (!this.material?.atmosphere || !clouds.useClouds || !pictures) return null;
+    const sun = vec3.normalize(vec3.create(), this.sun.sunDirection.vector);
+    return (this._cloudShadow ??= new CloudShadowMap(this.gl)).update(pictures, eye, sun, clouds.shadows, this.cloudShape, this.cloudDrift);
+  }
+
+  private get cloudShape(): [number, number, number, number] {
+    const { clouds: c } = this;
+    return SkyMotion.cloudShape(c.cloudTiling, c.wheatherCondition, c.cloudSparsity, c.thickness, c.cloudRepetition);
+  }
+
+  private get cloudDrift(): [number, number, number, number] {
+    const { clouds: c } = this;
+    return SkyMotion.cloudDrift(this._time, c.cloudSpeed, c.windDirection, c.cloudSeed);
+  }
+
   private get atmosphereTexture(): AtmosphereTexture {
     return (this._atmosphereTexture ??= new AtmosphereTexture(this.gl));
   }
@@ -346,8 +372,10 @@ export class SkyboxShader extends Shader {
     this.setInt(ShaderUniformsEnum.U_CLOUD_MAP, CLOUD_MAP_UNIT);
     this.setVec3(ShaderUniformsEnum.U_CLOUD_LIGHT, light);
     this.setVec3(ShaderUniformsEnum.U_CLOUD_SHADE, shade);
-    this.setVec4(ShaderUniformsEnum.U_CLOUD_SHAPE, SkyMotion.cloudShape(c.cloudTiling, weather, c.cloudSparsity, c.thickness, c.cloudRepetition));
-    this.setVec4(ShaderUniformsEnum.U_CLOUD_MOVE, SkyMotion.cloudDrift(this._time, c.cloudSpeed, c.windDirection, c.cloudSeed));
+    this.setVec4(ShaderUniformsEnum.U_CLOUD_SHAPE, this.cloudShape);
+    // They stay over their place in the world, where their shadow is.
+    const [x, z, ...change] = this.cloudDrift, eye = Camera.mainCamera?.transform.worldPosition ?? [0, 0, 0];
+    this.setVec4(ShaderUniformsEnum.U_CLOUD_MOVE, [x + eye[0] / 1000, z + eye[2] / 1000, ...change]);
     this.setFloat(ShaderUniformsEnum.U_CIRRUS, c.cirrus);
     // What is only seen in reflections needs less.
     this.setInt(ShaderUniformsEnum.U_CLOUD_STEPS, this.withoutSunDisc ? 1 : 4);
@@ -385,6 +413,7 @@ export class SkyboxShader extends Shader {
   public override destroy(): void {
     this._atmosphereTexture?.dispose();
     this._panorama?.dispose();
+    this._cloudShadow?.dispose();
     super.destroy();
   }
 

@@ -15,6 +15,8 @@ vec3 airLight(highp sampler2DArray pictures, vec3 viewDir, vec3 sunDir, vec3 tin
     float around = acos(clamp(dot(view, sun) * inversesqrt(max(dot(view, view) * dot(sun, sun), 1e-10)), -1.0, 1.0)) / 3.14159265;
     float height = asin(clamp(viewDir.y, -1.0, 1.0)) / 1.57079633;
     vec2 uv = vec2((around * (SIZE.x - 1.0) + 0.5) / SIZE.x, 0.5 + 0.5 * sign(height) * sqrt(abs(height)));
+    // They are in a corner of their texture (AtmosphereTexture).
+    uv = clamp(uv * SIZE, vec2(0.5), SIZE - 0.5) / vec2(textureSize(pictures, 0).xy);
     vec3 light = textureLod(pictures, vec3(uv, 0.0), 0.0).rgb;
     light += textureLod(pictures, vec3(uv, 1.0), 0.0).rgb * hazePhase(dot(viewDir, sunDir));
     // At night the air still has a little light of its own, more of it low in the sky.

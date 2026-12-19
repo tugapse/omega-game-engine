@@ -8,6 +8,7 @@ import { SkyboxMaterial } from "../../materials";
 import { CubePrimitive } from "../../primitives";
 import { SkyboxShader } from "../../shaders";
 import { SkySettings } from "../../sky/sky-settings";
+import { CloudShadow } from "../../sky/cloud-shadow-map";
 import { FogSky } from "../../sky/fog-sky";
 import { MeshRendererBehaviour } from "./mesh-renderer-behaviour";
 
@@ -153,8 +154,14 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
   /** Gets the sky ready for the scene's fog to take its colour from (`FogSkies`). Null when it has no atmosphere. */
   public bindFogSky(): FogSky | null {
     if (!(this.shader instanceof SkyboxShader)) return null;
+    this.shader.time = this._time;
     this.followLight(this.shader);
     return this.shader.bindFogSky();
+  }
+
+  /** Draws the shadow of the clouds around a place, after `bindFogSky`. Null when there is none. */
+  public drawCloudShadow(eye: vec3): CloudShadow | null {
+    return this.shader instanceof SkyboxShader ? this.shader.drawCloudShadow(eye) : null;
   }
 
   /** An atmosphere with no SunBehaviour has its sun where the scene's directional light comes from. */
