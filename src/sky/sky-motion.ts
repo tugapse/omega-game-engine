@@ -15,6 +15,9 @@ const PLAIN_SEED = 10, PLACE = [26.249, 1.206, 21.662];
 /** How much sky the clouds' map covers with their usual size (km). */
 const MAP_SPAN = 14;
 
+/** The default `SkyboxShader.clouds.cloudTiling`. */
+const TILING = 0.05;
+
 /** Turns the sky's settings into what its shader reads. */
 export class SkyMotion {
   /** The stars' turn. */
@@ -49,7 +52,12 @@ export class SkyMotion {
    */
   static cloudShape(tiling: number, weather: number, sparsity: number, thickness: number, repetition: number): [number, number, number, number] {
     const cover = Math.max((0.15 + 0.85 * weather) * (1 - sparsity), 0);
-    return [tiling / 0.05 / MAP_SPAN, cover, thickness * (1 + weather), Math.min(0.35 + 0.05 * repetition, 0.8)];
+    return [tiling / TILING / MAP_SPAN, cover, thickness * (1 + weather), Math.min(0.35 + 0.05 * repetition, 0.8)];
+  }
+
+  /** How wide the clouds of an atmosphere are: 1 with the default settings. Those with a volume are as much lower, or small ones would be columns. */
+  static cloudSize(tiling: number): number {
+    return Math.min(Math.max(TILING / Math.max(tiling, 1e-3), 0.15), 1.5);
   }
 
   /**

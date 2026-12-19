@@ -12,6 +12,7 @@ out vec4 fragColor;
 uniform highp sampler3D u_cloudNoise;  // CloudNoise
 uniform vec3 u_cloudSun;               // towards what lights them
 uniform float u_cloudHeight;           // from their base to their tops
+uniform float u_cloudSize;             // how wide they are: 1 with the default settings
 uniform float u_turn;                  // another for each picture: where the steps start
 
 const float PLANET = 6360.0, BASE = 1.3, SEEN = 45.0, SCALE = 2.5;
@@ -57,7 +58,7 @@ float lobe(float facing, float g) {
 // What of the sun gets to a place and is sent on: light goes on bouncing in
 // clouds, which is as if some of it went through them with less in its way.
 float sunlightAt(vec3 at, float facing, float absorbs, float blur) {
-    float through = 0.0, from = 0.0, to = 0.06;
+    float through = 0.0, from = 0.0, to = 0.06 * u_cloudSize;
     for (int i = 0; i < LIGHT_STEPS; i++) {
         vec3 p = at + u_cloudSun * mix(from, to, 0.5);
         through += densityAt(p, heightAt(p), blur + 1.0, false) * (to - from);
@@ -75,9 +76,9 @@ float sunlightAt(vec3 at, float facing, float absorbs, float blur) {
 
 void main() {
     vec3 way = fromDome(v_uv);
-    float from = toHeight(way, BASE), to = min(toHeight(way, BASE + u_cloudHeight), from + 14.0);
+    float from = toHeight(way, BASE), to = min(toHeight(way, BASE + u_cloudHeight), from + max(14.0 * u_cloudSize, 5.0));
     float large = (to - from) * LARGE, facing = dot(way, u_cloudSun);
-    float absorbs = 17.0 * u_cloudShape.z;
+    float absorbs = 17.0 * u_cloudShape.z / u_cloudSize; // small ones are as thick to look at
     // The size of a texel up there chooses the map's level.
     float blur = max(log2(from * 0.0016 * u_cloudShape.x * 512.0), 0.0);
     // Where each texel starts, so that steps do not show as rings.

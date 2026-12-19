@@ -157,7 +157,7 @@ export class SkyboxShader extends Shader {
     thickness: 1,
     /** With an atmosphere: they have a volume, and not only a place, where the quality allows it (`EngineQuality.clouds`). */
     volumetric: false,
-    /** With a volume: how high the highest are (km). */
+    /** With a volume: how high the highest are (km), at the default `cloudTiling`; smaller clouds are as much lower. */
     height: 1.6,
     /** With an atmosphere: thin ice high over them, from 0 to 1. */
     cirrus: 0.4,
@@ -312,9 +312,9 @@ export class SkyboxShader extends Shader {
       this._cloudDome = null;
       return;
     }
-    const sun = vec3.normalize(vec3.create(), this.sun.sunDirection.vector);
+    const sun = vec3.normalize(vec3.create(), this.sun.sunDirection.vector), size = SkyMotion.cloudSize(this.clouds.cloudTiling);
     (this._cloudDome ??= new CloudDome(this.gl)).step(
-      { shape: this.cloudShape, move: this.cloudPlace(eye), height: Math.max(this.clouds.height, 0.2), sun: this.cloudSource(sun).towards },
+      { shape: this.cloudShape, move: this.cloudPlace(eye), height: Math.max(this.clouds.height, 0.2) * size, size, sun: this.cloudSource(sun).towards },
       EngineQuality.clouds === CloudQuality.Fine ? 2048 : 1024, frame);
   }
 
