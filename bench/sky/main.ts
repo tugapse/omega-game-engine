@@ -68,12 +68,13 @@ const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
 /** Lets a program with other parts compile. */
 const settle = async () => { for (let i = 0; i < 8; i++) { frame(); finish(); await new Promise((r) => setTimeout(r, 10)); } };
 
-async function start(): Promise<void> {
+async function start(atmosphere = false): Promise<void> {
   resize(1920, 1080);
   engine.initialize(canvas);
   engine.loadScene(scene);
   scene.isRunning = true;
   for (let i = 0; i < 100 && !(sky.shader?._shaderProgram && sky.material?.mainTex); i++) await new Promise((r) => setTimeout(r, 50));
+  (sky.material as unknown as { atmosphere: boolean }).atmosphere = atmosphere;
   look({ hour: 12 });
   frame(50); // the clouds and the stars have moved from where they start
   await settle();

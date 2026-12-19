@@ -428,6 +428,17 @@ export enum ShaderUniformsEnum {
   U_STAR_SPEED = "u_starSpeed",
   /** Noise the clouds, the stars' patches and the moon's ground are made of (SkyNoise). */
   U_SKY_NOISE = "u_skyNoise",
+  /** The pictures of the sky's light (Atmosphere). */
+  U_ATMOSPHERE = "u_atmosphere",
+  /** The air's colour times its brightness. */
+  U_AIR_TINT = "u_airTint",
+  /** The light the sky has at night. */
+  U_NIGHT_COLOR = "u_nightColor",
+  /** What the sun's disc is multiplied by, and how much haze is drawn around it. */
+  U_SUN_TINT = "u_sunTint",
+  /** The clouds' colours in the light and in their shade. */
+  U_CLOUD_LIGHT = "u_cloudLight",
+  U_CLOUD_SHADE = "u_cloudShade",
   /** Strength of the light around the sun, which lasts a while after it sets. */
   U_SUN_GLOW = "u_sunGlow",
   /** Where the moon's light comes from, by its phase. */

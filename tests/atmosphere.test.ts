@@ -1,0 +1,169 @@
+/** The sky's atmosphere: what it makes of the sun's light, and the skies that have one. */
+import { vec3 } from 'gl-matrix';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.hoisted(() => {
+  (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
+});
+import { Air, AIR_HEIGHT, AIR_WIDTH, Atmosphere, AtmosphereOptions, CloudColoring, Color, DirectionalLight, MeshRendererBehaviour, Scene, SceneEntity, SkyboxMaterial, SkyboxRenderer, SkyboxShader, SunBehaviour } from '../src';
+import { fakeGl } from './fake-gl';
+
+const CLEAR: AtmosphereOptions = { turbidity: 2, density: 1, altitude: 200, ground: [0.2, 0.2, 0.2] };
+const at = (sunUp: number, options = CLEAR) => { const a = new Atmosphere(); a.update(sunUp, options); return a; };
+const texel = (a: Atmosphere, x: number, y: number) => [...a.texels.slice((y * AIR_WIDTH + x) * 4, (y * AIR_WIDTH + x) * 4 + 3)];
+const UP = AIR_HEIGHT - 1, HORIZON = AIR_HEIGHT / 2 + 3;
+
+describe('the air', () => {
+  it('lets less blue through the lower the sun is, and nothing from under the ground', () => {
+    const air = new Air(CLEAR), high = air.sunlight(0, 1), low = air.sunlight(0, 0.05);
+    expect(high[2] / high[0]).toBeGreaterThan(0.6);
+    expect(low[2] / low[0]).toBeLessThan(0.2);
+    expect(air.sunlight(0, -0.2)).toEqual([0, 0, 0]);
+    for (const c of [...high, ...low]) { expect(c).toBeGreaterThan(0); expect(c).toBeLessThan(1); }
+  });
+
+  it('spreads all the light the haze gets, most of it forwards', () => {
+    let sum = 0;
+    for (let i = 0; i < 4000; i++) sum += (Air.hazePhase(-1 + (2 * (i + 0.5)) / 4000) * 2 * Math.PI * 2) / 4000;
+    expect(sum).toBeCloseTo(1, 2);
+    expect(Air.hazePhase(1)).toBeGreaterThan(Air.hazePhase(0) * 20);
+  });
+});
+
+describe('the sky of an atmosphere', () => {
+  it('is blue at noon, and paler at the horizon', () => {
+    const noon = at(0.8), [r, , b] = texel(noon, 16, UP), low = texel(noon, 16, HORIZON);
+    expect(b).toBeGreaterThan(r * 3);
+    expect(low[0]).toBeGreaterThan(r * 3);
+    expect(low[2] / low[0]).toBeLessThan(b / r);
+  });
+
+  it('is red at sunset, more so on the sun\'s side', () => {
+    const sunset = at(0.01), near = texel(sunset, 0, HORIZON), far = texel(sunset, AIR_WIDTH - 1, HORIZON);
+    expect(near[0]).toBeGreaterThan(near[2] * 3);
+    expect(near[0]).toBeGreaterThan(far[0] * 1.5);
+  });
+
+  it('goes dark after the sun, without jumps', () => {
+    const air = new Atmosphere();
+    let last = Infinity;
+    for (let up = 0.3; up > -0.35; up -= 0.001) {
+      air.update(up, CLEAR);
+      const [r] = air.horizon;
+      expect(r).toBeGreaterThanOrEqual(0);
+      if (last < Infinity) expect(Math.abs(r - last)).toBeLessThan(0.015);
+      last = r;
+    }
+    expect(last).toBeLessThan(0.001);
+  });
+
+  it('has no value that is not a number, at any height of the sun or of the place', () => {
+    for (const up of [1, 0.3, 0, -0.1, -1]) for (const altitude of [0, 50000]) for (const turbidity of [0, 20])
+      expect(at(up, { ...CLEAR, altitude, turbidity }).texels.every((v) => Number.isFinite(v) && v >= 0)).toBe(true);
+    expect(at(0.5, { ...CLEAR, density: 0, turbidity: 0 }).texels.every(Number.isFinite)).toBe(true);
+  });
+
+  it('is made again only when something changed', () => {
+    const air = at(0.5);
+    air.update(0.5001, CLEAR);
+    expect(air.version).toBe(1);
+    air.update(0.51, CLEAR);
+    expect(air.version).toBe(2);
+    air.update(0.51, { ...CLEAR, turbidity: 5 });
+    air.update(0.51, { ...CLEAR, turbidity: 5, altitude: 3000 });
+    expect(air.version).toBe(4);
+  });
+
+  it('gives the ground a white sun overhead and a weak red one at the horizon', () => {
+    const air = at(0.5), noon = air.sunlight(1), low = air.sunlight(0.03);
+    expect(noon.strength).toBeCloseTo(1, 2);
+    expect(noon.color[0]).toBeCloseTo(1, 5);
+    expect(low.strength).toBeLessThan(0.5);
+    expect(low.color[2]).toBeLessThan(0.1);
+    expect(air.sunlight(-0.1).strength).toBe(0);
+  });
+});
+
+describe('clouds', () => {
+  it('keep the colours they had under a plain sky', () => {
+    const { light, shade } = CloudColoring.plain([0.8, 0.8, 0.8], [1, 0.5, 0], 0);
+    expect(light.map((v) => +v.toFixed(3))).toEqual([1, 0.85, 0.7]);
+    expect(shade.map((v) => +v.toFixed(3))).toEqual([0.64, 0.64, 0.64]);
+  });
+
+  it('are dark at night and in a storm', () => {
+    const day = CloudColoring.lit([0.6, 0.7, 0.8], [1, 0.9, 0.8], 0), storm = CloudColoring.lit([0.6, 0.7, 0.8], [1, 0.9, 0.8], 1), night = CloudColoring.lit([0.01, 0.02, 0.04], [0, 0, 0], 0);
+    expect(day.light[0]).toBeGreaterThan(storm.light[0] * 1.5);
+    expect(night.light[2]).toBeLessThan(0.05);
+  });
+});
+
+describe('a sky with an atmosphere', () => {
+  it('is saved, and is off in skies saved before it', async () => {
+    const material = new SkyboxMaterial();
+    expect(material.atmosphere).toBe(false);
+    material.atmosphere = true;
+    material.turbidity.value = 7;
+    material.airColor = new Color(1, 0.5, 0.2);
+    const json = { ...JSON.parse(JSON.stringify(material.toJsonObject())), mainTex: undefined }, read = new SkyboxMaterial();
+    await read.fromJson(json);
+    expect([read.atmosphere, read.turbidity.value, +read.airColor.g.toFixed(2)]).toEqual([true, 7, 0.5]);
+    for (const key of ['atmosphere', 'turbidity', 'airDensity', 'airColor', 'skyBrightness', 'nightColor', 'altitude']) delete json[key];
+    const old = new SkyboxMaterial();
+    await old.fromJson(json);
+    expect([old.atmosphere, old.turbidity.value]).toEqual([false, 2]);
+  });
+
+  const build = (atmosphere: boolean) => {
+    const { gl } = fakeGl(), shader = new SkyboxShader(gl, new SkyboxMaterial());
+    shader.material.atmosphere = atmosphere;
+    class PlainSky extends SkyboxRenderer { protected override async createDefaultSkybox(): Promise<void> { this.shader = shader; } }
+    const scene = new Scene(), sky = new SceneEntity('Sky'), light = new DirectionalLight('Sun'), sun = new SunBehaviour();
+    sky.addBehaviour(new PlainSky(gl));
+    scene.addEntity(sky);
+    light.addBehaviour(sun);
+    scene.addEntity(light);
+    return { scene, light, sun, shader };
+  };
+
+  it('gives its colours to the sun\'s light and to the fog', () => {
+    const { scene, light, sun, shader } = build(true);
+    sun.dayCycleSettings.timeOfDay.value = 17.7;
+    sun.update(0);
+    expect(shader.followsSunBehaviour).toBe(true);
+    expect(light.color.b).toBeLessThan(light.color.r * 0.4);
+    expect(scene.sceneFog.color.r).toBeGreaterThan(scene.sceneFog.color.b);
+    sun.sun.colorFromSky = false;
+    sun.update(0);
+    expect(light.color.b).toBeGreaterThan(0.3);
+  });
+
+  it('leaves skies of plain colours as they were', () => {
+    const { scene, sun, shader } = build(false);
+    sun.dayCycleSettings.timeOfDay.value = 12;
+    sun.update(0);
+    expect(scene.sceneFog.color.r).toBeCloseTo(0.86, 2);
+    expect(shader.material.color.g).toBeCloseTo(0.81, 2);
+  });
+
+  it('puts the sun where the directional light comes from when there is no SunBehaviour', () => {
+    const { gl } = fakeGl(), shader = new SkyboxShader(gl, new SkyboxMaterial());
+    shader._shaderProgram = {} as WebGLProgram;
+    shader.material.atmosphere = true;
+    class PlainSky extends SkyboxRenderer {
+      protected override async createDefaultSkybox(): Promise<void> { this.shader = shader; }
+      override setCameraMatrices(): void {}
+    }
+    const scene = new Scene(), sky = new SceneEntity('Sky'), light = new DirectionalLight('Sun'), renderer = new PlainSky(gl);
+    sky.addBehaviour(renderer);
+    scene.addEntity(sky);
+    scene.addEntity(light);
+    light.transform.setLocalRotation(-30, 40, 0);
+    const upload = vi.spyOn(MeshRendererBehaviour.prototype, 'setShaderVariables').mockImplementation(() => {});
+    renderer.setShaderVariables();
+    upload.mockRestore();
+    const way = vec3.normalize(vec3.create(), vec3.negate(vec3.create(), light.direction)), { sunDirection: d } = shader.sun;
+    expect(shader.sun.useSun).toBe(true);
+    [d.x, d.y, d.z].forEach((v, i) => expect(v).toBeCloseTo(way[i], 5));
+  });
+});
