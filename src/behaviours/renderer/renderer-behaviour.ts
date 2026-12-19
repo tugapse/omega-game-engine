@@ -141,6 +141,15 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   public override renderLayer: RenderLayer = RenderLayer.OPAQUE;
 
   public castShadows = true;
+
+  /**
+   * The height of a level surface that everything transparent is either above or
+   * below (water); null for the others. How far its middle is says nothing of
+   * what is in front of it.
+   */
+  public get levelHeight(): number | null {
+    return null;
+  }
  
   /**
    * Creates an instance of RendererBehaviour.

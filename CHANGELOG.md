@@ -5,6 +5,10 @@
 ### Added
 
 - Water: `WaterBehaviour` makes its entity a sheet of water as big as its scale. It has waves, a colour that goes from shallow to deep with the depth of what is under it, refraction, the sun's glint, and foam where it is shallow: at the shore and around what stands in it. `heightAt(x, z)` gives the surface's height, waves included, to float things on it.
+- Transparent things above water are drawn over it and those below are seen through it, wherever the middle of the water is.
+- Interface: `UiCanvas` draws the elements under its entity on the screen, over the finished picture (sharp at any render scale, and tone mapping does not touch it), or on a plane in the world. Elements are entities with a `UiRect` (anchors, pivot, position, size) and what they are: `UiPanel`, `UiImage` (nine slices, filled in part), `UiText`, `UiProgress`, `UiButton`, `UiToggle`, `UiSlider`, `UiInput`, `UiLayout` (row, column, grid), `UiScroll`, and `UiAppear` for how they come in. `UiFactory` makes them ready to use, and `canvas.tweens` moves their numbers over time.
+- The interface gets the pointer before the game: `PointerState.overUi` and `Pointer.overUi` tell, and `Mouse` does not see presses or wheel turns it took. A canvas with `modal` takes all the input while it is shown, and is also used with the arrows, Tab and Enter, or a gamepad.
+- Text: `TextBehaviour` writes in the world, at its entity's place, with any font file of the project (`font: 'asset://…'`) or of the device, outline, shadow and wrapping, and can always face the camera. Characters are turned into distances when they are first needed, so they stay sharp at any size and any alphabet the font has works (scripts that join their letters, such as Arabic, do not).
 - Transparent meshes can read the scene behind them: a renderer whose `readsScene` is true finds the view's colour and depth at `SCENE_COPY_UNITS`. They are copied only in views that draw one.
 
 ## 8.0.0 (2026-12-18)

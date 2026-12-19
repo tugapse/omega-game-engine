@@ -84,6 +84,8 @@ export class Mouse {
  * It tracks the pressed, down, and up states of each key.
  */
 export class Keybord {
+  /** What sees the keys before the game does: the interface. True: it used the key. */
+  public static router: ((event: KeyboardEvent) => boolean) | null = null;
   /**
     A map that stores which keys are currently held down.
 

@@ -42,6 +42,7 @@ export class EngineEventManager {
     this.canvas.addEventListener('pointermove', this.onPointerMove);
     this.canvas.addEventListener('pointerup', this.onPointerUp);
     this.canvas.addEventListener('pointercancel', this.onPointerUp);
+    this.canvas.addEventListener('pointerleave', () => Pointer.router?.hover(null));
 
     // Global event listeners
     document.addEventListener(
@@ -76,7 +77,13 @@ export class EngineEventManager {
    * @param event The PointerEvent that occurred during movement.
    */
   private onPointerMove = (event: PointerEvent): void => {
-    if (!Pointer.active.has(event.pointerId)) return;
+    if (!Pointer.active.has(event.pointerId)) {
+      if (event.pointerType === 'mouse' && Pointer.router) {
+        const [x, y] = this.pointerXY(event);
+        Pointer.router.hover({ x, y });
+      }
+      return;
+    }
     // Coalesced events keep the full path of fast swipes.
     const events = event.getCoalescedEvents?.() ?? [];
     for (const e of events.length ? events : [event]) Pointer._move(event.pointerId, ...this.pointerXY(e), e.timeStamp);
@@ -87,7 +94,7 @@ export class EngineEventManager {
    * @param event The PointerEvent that occurred on pointer up.
    */
   private onPointerUp = (event: PointerEvent): void => {
-    Pointer._up(event.pointerId, ...this.pointerXY(event), event.timeStamp);
+    Pointer._up(event.pointerId, ...this.pointerXY(event), event.timeStamp, event.type === 'pointercancel');
   };
 
   /**
@@ -118,6 +125,11 @@ export class EngineEventManager {
    * @param event The KeyboardEvent for the key down action.
    */
   private onEngineKeyDown = (event: KeyboardEvent): void => {
+    if (Keybord.router?.(event)) {
+      // The page would scroll, or Tab would leave the game.
+      event.preventDefault();
+      return;
+    }
     Keybord.keyDown[event.key.toLowerCase()] = true;
   };
 
@@ -153,6 +165,8 @@ export class EngineEventManager {
     if (this.engine.isFocused) {
       event.preventDefault();
     }
+    // The interface has this press: scripts that only ask for the buttons do not see it.
+    if (Pointer.overUi) return;
     Mouse.mouseButtonDown[event.button] = true;
   };
 
@@ -194,6 +208,8 @@ export class EngineEventManager {
    * @param event The WheelEvent containing delta values.
    */
   private onEngineMouseScroll = (event: WheelEvent): void => {
+    const rect = this.canvas.getBoundingClientRect();
+    if (Pointer.router?.wheel(event.clientX - rect.left, event.clientY - rect.top, event.deltaX, event.deltaY)) return;
     if (!this.engine.isFocused) return;
     Mouse.wheelY = event.deltaY;
     Mouse.wheelX = event.deltaX;

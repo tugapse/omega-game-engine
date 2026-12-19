@@ -7,6 +7,8 @@ import { TerrainPebblesBehaviour } from '../terrain/terrain-pebbles';
 import { TerrainOutcropsBehaviour } from '../terrain/terrain-outcrops';
 import { TerrainErosionBehaviour } from '../terrain/terrain-erosion-rules';
 import { WaterBehaviour } from '../water/water-behaviour';
+import { TextBehaviour } from '../text/text-behaviour';
+import { UiCanvas, UiRect, UiPanel, UiImage, UiText, UiProgress, UiButton, UiToggle, UiSlider, UiInput, UiLayout, UiScroll, UiAppear } from '../ui';
 import { AudioEmitterBehaviour } from '../audio/audio-emitter-behaviour';
 import { AudioListenerBehaviour } from '../audio/audio-listener-behaviour';
 import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mesh-renderer-behaviour';
@@ -318,6 +320,30 @@ export class DependencyManager {
       path: 'Behaviours/Water',
       description: 'A sheet of water as big as the entity\'s scale: waves, a colour that changes with the depth, and foam at the shore.',
     });
+    ObjectInstanciator.addDependency('TextBehaviour', TextBehaviour.instanciate, {
+      name: 'TextBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Text',
+      description: 'Text in the world, at the entity\'s place: signs, names over characters.',
+    });
+    const ui: [string, Function, string][] = [
+      ['UiCanvas', UiCanvas.instanciate, 'The root of an interface: what is under its entity is drawn on the screen, or on a plane in the world.'],
+      ['UiRect', UiRect.instanciate, 'Where an interface element is: anchors to its parent, position and size.'],
+      ['UiPanel', UiPanel.instanciate, 'A box with a colour or a gradient, round corners and a border.'],
+      ['UiImage', UiImage.instanciate, 'An image: stretched, cut to its box or in nine slices, whole or filled in part.'],
+      ['UiText', UiText.instanciate, 'Text of the interface, in the rectangle of its element.'],
+      ['UiProgress', UiProgress.instanciate, 'A bar that shows how much there is of something.'],
+      ['UiButton', UiButton.instanciate, 'Makes the element a button; scripts beside it get onUiClick().'],
+      ['UiToggle', UiToggle.instanciate, 'A tick box, a switch or one of a group of choices.'],
+      ['UiSlider', UiSlider.instanciate, 'A value the player drags between two ends.'],
+      ['UiInput', UiInput.instanciate, 'A field to write in.'],
+      ['UiLayout', UiLayout.instanciate, 'Puts the children in a row, a column or a grid.'],
+      ['UiScroll', UiScroll.instanciate, 'Its children are seen through it and slide.'],
+      ['UiAppear', UiAppear.instanciate, 'How the element comes in when it is shown: fading, sliding or growing.'],
+    ];
+    for (const [name, make, description] of ui) {
+      ObjectInstanciator.addDependency(name, make, { name, type: ClassType.EntityBehaviour, path: 'Behaviours/UI', description });
+    }
     ObjectInstanciator.addDependency('RigidBodyBehaviour', RigidBodyBehaviour.instanciate, {
       name: 'RigidBodyBehaviour',
       type: ClassType.EntityBehaviour,

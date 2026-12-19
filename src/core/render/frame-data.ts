@@ -32,7 +32,7 @@ export interface FrameData {
 /** An entity to draw and what orders it. */
 interface Drawable {
   entity: SceneEntity;
-  /** 1 for cut-out leaves and the like, drawn after the solid meshes that may hide them. */
+  /** What is drawn after the others: 1 for cut-out leaves and the like, after the solid meshes that may hide them. */
   late: number;
   /** From the camera (m). */
   distance: number;
@@ -58,7 +58,7 @@ export class FrameDataBuilder {
     const eye = camera.transform.worldPosition;
     mat4.multiply(viewProjection, camera.projectionMatrix, camera.viewMatrix);
     Culling.frustumPlanes(viewProjection, planes);
-    const opaque: Drawable[] = [], transparent: Drawable[] = [];
+    const opaque: Drawable[] = [], transparent: Drawable[] = [], levels = new Map<SceneEntity, number>();
     const skybox: SceneEntity[] = [], shadowCasters: SceneEntity[] = [];
     const index = scene.spatialIndex;
     index.sync(scene.objects);
@@ -80,6 +80,7 @@ export class FrameDataBuilder {
       if (cull && bounded && !Culling.sphereInFrustum(planes, bounds.center, bounds.radius)) continue;
       if (layer === RenderLayer.TRANSPARENT) {
         transparent.push({ entity, late: 0, distance: vec3.distance(entity.transform.worldPosition, eye) });
+        if (renderer.levelHeight !== null) levels.set(entity, renderer.levelHeight);
       } else {
         // By where the mesh is: a terrain's plants all have the terrain's position.
         const distance = vec3.distance(bounded ? bounds.center : entity.transform.worldPosition, eye);
@@ -87,7 +88,8 @@ export class FrameDataBuilder {
       }
     }
     opaque.sort((a, b) => a.late - b.late || a.distance - b.distance);
-    transparent.sort((a, b) => b.distance - a.distance);
+    if (levels.size) FrameDataBuilder.splitByLevels(transparent, levels, eye[1]);
+    transparent.sort((a, b) => a.late - b.late || b.distance - a.distance);
     return {
       camera,
       opaque: opaque.map((d) => d.entity),
@@ -98,5 +100,17 @@ export class FrameDataBuilder {
       time,
     };
   }
-}
 
+  /** What is on the other side of a level surface is drawn before it, and what is on the camera's side after it. */
+  private static splitByLevels(drawables: Drawable[], levels: ReadonlyMap<SceneEntity, number>, eye: number): void {
+    const heights = [...levels.values()];
+    for (const d of drawables) {
+      if (levels.has(d.entity)) {
+        d.late = 1;
+        continue;
+      }
+      const y = d.entity.transform.worldPosition[1];
+      d.late = heights.some((h) => y < h !== eye < h) ? 0 : 2;
+    }
+  }
+}
