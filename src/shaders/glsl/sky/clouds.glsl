@@ -3,6 +3,8 @@ uniform float u_weatherCondition;  // 0 clear, 1 storm
 uniform float u_cloudSparsity;
 uniform vec3 u_cloudOffset;        // where the wind and the seed put them
 uniform int u_cloudOctaves;
+uniform vec3 u_cloudLight;         // their colours (CloudColoring)
+uniform vec3 u_cloudShade;
 
 // Layers of noise, each twice as fine and half as strong. From 0 to 1, whatever their number.
 float cloudLayers(vec3 p) {
@@ -38,10 +40,7 @@ vec4 cloudsAt(vec3 viewDir) {
     float cover = smoothstep(from, from + mix(0.35, 0.15, u_weatherCondition), noise) * edgeFade;
     if (cover <= 0.0) return vec4(0.0);
 
-    vec3 horizon = u_horizonColor.rgb;
-    vec3 shade = mix(horizon * 0.8, mix(horizon * 0.8, vec3(0.45, 0.47, 0.50), 0.3), u_weatherCondition);
-    vec3 light = mix(mix(vec3(1.0), u_sunColor.rgb, 0.3), mix(horizon * 1.5, vec3(0.75, 0.77, 0.80), 0.3), u_weatherCondition);
-    return vec4(mix(shade, light, smoothstep(0.2, 0.8, noise)), cover);
+    return vec4(mix(u_cloudShade, u_cloudLight, smoothstep(0.2, 0.8, noise)), cover);
 }
 
 // How much of what is behind them clouds hide at most.

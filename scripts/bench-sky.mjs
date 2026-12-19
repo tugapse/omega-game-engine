@@ -1,6 +1,7 @@
 // Measures and draws the sky of bench/sky in headless Chrome.
 //   npm run bench:sky                       times, and jumps along a day
 //   npm run bench:sky -- --shots sky.png    and a picture of several hours
+//   npm run bench:sky -- --atmosphere       of a sky with an atmosphere
 // Times are whole frames at 1920x1080 with the sky filling the view: take "no
 // sky" from the others. Compare two versions on the same machine, one after
 // the other, with nothing else using the GPU.
@@ -20,7 +21,7 @@ try {
   const { port } = await context.serve({ servedir: 'bench/sky', host: '127.0.0.1' });
   browser = await startBrowser();
   const page = await browser.open(`http://127.0.0.1:${port}/`);
-  await page.run('for (let i = 0; !window.bench && i < 100; i++) await new Promise((r) => setTimeout(r, 100)); await bench.start()');
+  await page.run('for (let i = 0; !window.bench && i < 100; i++) await new Promise((r) => setTimeout(r, 100)); await bench.start(' + args.includes('--atmosphere') + ')');
   if (shots) writeFileSync(shots, Buffer.from((await page.run('return bench.shots()')).split(',')[1], 'base64'));
   console.table(await page.run('return bench.cost(40)'));
   console.log('Biggest changes between steps of 0.01 h:');

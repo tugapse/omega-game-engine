@@ -2,6 +2,9 @@ import { vec3 } from "gl-matrix";
 import { Vector3, Color } from "../core";
 import { ShaderUniformsEnum } from "../enums";
 import { CubemapMaterial, SkyboxMaterial } from "../materials";
+import { Atmosphere } from "../sky/atmosphere";
+import { ATMOSPHERE_UNIT, AtmosphereTexture } from "../sky/atmosphere-texture";
+import { CloudColoring } from "../sky/cloud-colors";
 import { SkyMotion } from "../sky/sky-motion";
 import { SKY_NOISE_UNIT, SkyNoise } from "../sky/sky-noise";
 import { CubemapTexture } from "../textures";
@@ -53,6 +56,44 @@ export class SkyboxShader extends Shader {
     this._time = seconds;
   }
   private _time = 0;
+
+  private readonly _atmosphere = new Atmosphere();
+  private _atmosphereTexture: AtmosphereTexture | null = null;
+  /** A SunBehaviour says where the sun is and what the sky has. Without one it is the scene's directional light (SkyboxRenderer). */
+  public get followsSunBehaviour(): boolean {
+    return this._followsSunBehaviour;
+  }
+  public set followsSunBehaviour(follows: boolean) {
+    this._followsSunBehaviour = follows;
+  }
+  private _followsSunBehaviour = false;
+
+  /**
+   * Places the sun, and tells what an atmosphere makes of it: the light that
+   * gets to the ground and the colour of the horizon, for lights and fog.
+   * Only for skies whose material has `atmosphere` on.
+   * @param direction Towards the sun, with a length of 1.
+   */
+  public placeSun(direction: vec3): { color: Color; horizon: Color } {
+    this.sun.sunDirection.set(direction[0], direction[1], direction[2]);
+    this.updateAtmosphere(direction[1]);
+    const { color, strength } = this._atmosphere.sunlight(direction[1]), h = this.horizon;
+    this.sun.sunColor = new Color(color[0], color[1], color[2], strength);
+    return { color: this.sun.sunColor.clone(), horizon: new Color(h[0], h[1], h[2], 1) };
+  }
+
+  private updateAtmosphere(sunUp: number): void {
+    const { groundColor: g, turbidity, airDensity, altitude } = this.material;
+    this._atmosphere.update(sunUp, { turbidity: turbidity.value, density: airDensity.value, altitude: altitude.value, ground: [g.r, g.g, g.b] });
+  }
+
+  /** The colour at the horizon (linear). */
+  private get horizon(): [number, number, number] {
+    const { material: m } = this;
+    if (!m.atmosphere) return [m.horizonColor.r, m.horizonColor.g, m.horizonColor.b];
+    const [r, g, b] = this._atmosphere.horizon, { airColor: a, nightColor: n } = m, light = m.skyBrightness.value;
+    return [r * a.r * light + n.r * 1.6, g * a.g * light + n.g * 1.6, b * a.b * light + n.b * 1.6];
+  }
 
   /**
     Configuration object for the sun rendering effects.
@@ -128,8 +169,8 @@ export class SkyboxShader extends Shader {
 
   /** The parts this sky has, as its program's defines: the others cost nothing. */
   private get features(): string[] {
-    const { sun, moon, clouds, stars } = this;
-    const parts: [string, unknown][] = [['SUN', sun.useSun], ['MOON', moon.useMoon], ['CLOUDS', clouds.useClouds], ['STARS', stars.useStars]];
+    const { sun, moon, clouds, stars, material } = this;
+    const parts: [string, unknown][] = [['ATMOSPHERE', material?.atmosphere], ['SUN', sun.useSun], ['MOON', moon.useMoon], ['CLOUDS', clouds.useClouds], ['STARS', stars.useStars]];
     return parts.filter(([, used]) => used).map(([name]) => name);
   }
 
@@ -166,10 +207,11 @@ export class SkyboxShader extends Shader {
     this.setInt(ShaderUniformsEnum.U_SKY_NOISE, SKY_NOISE_UNIT);
     SkyNoise.bind(this.gl);
     this.setVec4(ShaderUniformsEnum.U_SKY_COLOR, this.material.skyColor.toVec4());
-    this.setVec4(ShaderUniformsEnum.U_HORIZON_COLOR, this.material.horizonColor.toVec4());
     this.setVec4(ShaderUniformsEnum.U_GROUND_COLOR, this.material.groundColor.toVec4());
     this.setFloat(ShaderUniformsEnum.U_EXPONENT, this.material.exponent);
     const sunDirection = vec3.normalize(vec3.create(), this.sun.sunDirection.vector);
+    if (this.material.atmosphere) this.loadAtmosphere(sunDirection[1]);
+    this.setVec4(ShaderUniformsEnum.U_HORIZON_COLOR, [...this.horizon, 1]);
     this.loadSun(sunDirection);
     this.loadMoon();
     this.loadClouds();
@@ -177,8 +219,19 @@ export class SkyboxShader extends Shader {
     this.release();
   }
 
+  private loadAtmosphere(sunUp: number): void {
+    const { airColor: a, nightColor: n, skyBrightness } = this.material, light = skyBrightness.value;
+    this.updateAtmosphere(sunUp);
+    (this._atmosphereTexture ??= new AtmosphereTexture(this.gl)).bind(this._atmosphere);
+    this.setInt(ShaderUniformsEnum.U_ATMOSPHERE, ATMOSPHERE_UNIT);
+    this.setVec3(ShaderUniformsEnum.U_AIR_TINT, [a.r * light, a.g * light, a.b * light]);
+    this.setVec3(ShaderUniformsEnum.U_NIGHT_COLOR, [n.r, n.g, n.b]);
+  }
+
   private loadSun(direction: vec3): void {
-    const { sun } = this;
+    const { sun } = this, c = sun.sunColor;
+    // The air already has the haze around the sun; its colour is for the disc.
+    this.setVec4(ShaderUniformsEnum.U_SUN_TINT, this.material.atmosphere ? [c.r, c.g, c.b, 0] : [1, 1, 1, 1]);
     this.setVec3(ShaderUniformsEnum.U_SUN_DIRECTION, direction);
     this.setVec4(ShaderUniformsEnum.U_SUN_COLOR, sun.sunColor.toVec4());
     this.setFloat(ShaderUniformsEnum.U_SUN_SIZE, sun.sunSize);
@@ -202,7 +255,10 @@ export class SkyboxShader extends Shader {
   }
 
   private loadClouds(): void {
-    const { clouds } = this;
+    const { clouds } = this, { r, g, b, a } = this.sun.sunColor, weather = clouds.wheatherCondition;
+    const colors = this.material.atmosphere ? CloudColoring.lit(this.horizon, [r * a, g * a, b * a], weather) : CloudColoring.plain(this.horizon, [r, g, b], weather);
+    this.setVec3(ShaderUniformsEnum.U_CLOUD_LIGHT, colors.light);
+    this.setVec3(ShaderUniformsEnum.U_CLOUD_SHADE, colors.shade);
     this.setVec3(ShaderUniformsEnum.U_CLOUD_OFFSET, SkyMotion.cloudOffset(this._time, clouds.cloudSpeed, clouds.windDirection, clouds.cloudSeed));
     this.setInt(ShaderUniformsEnum.U_CLOUD_OCTAVES, SkyMotion.cloudOctaves(clouds.cloudRepetition));
     this.setFloat(ShaderUniformsEnum.U_CLOUD_TILING, clouds.cloudTiling);
@@ -235,6 +291,11 @@ export class SkyboxShader extends Shader {
       texture.bind();
       this.gl.uniform1i(location, textureIndex);
     }
+  }
+
+  public override destroy(): void {
+    this._atmosphereTexture?.dispose();
+    super.destroy();
   }
 
   /**

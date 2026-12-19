@@ -4,7 +4,8 @@
 // and turns the stars into streaks. The hashes themselves avoid sin() (functions.frag).
 precision highp float;
 
-// SUN, MOON, CLOUDS and STARS are defined for the parts the sky has (SkyboxShader).
+// SUN, MOON, CLOUDS and STARS are defined for the parts the sky has, and ATMOSPHERE
+// when its colours come from the sun's place and not from the gradient (SkyboxShader).
 
 uniform samplerCube u_mainTex;
 uniform vec4 u_matColor;
@@ -29,6 +30,9 @@ float aboveHorizon(vec3 viewDir) {
 }
 
 @INCLUDE_SKY_NOISE_FUNC
+#ifdef ATMOSPHERE
+@INCLUDE_SKY_ATMOSPHERE_FUNC
+#endif
 #ifdef STARS
 @INCLUDE_SKY_STARS_FUNC
 #endif
@@ -45,10 +49,14 @@ float aboveHorizon(vec3 viewDir) {
 void main() {
     vec3 viewDir = normalize(v_viewDirection);
 
+#ifdef ATMOSPHERE
+    vec3 color = atmosphereAt(viewDir);
+#else
     // The gradient, tinted by the picture and the material's colour (sRGB to linear).
     vec3 picture = pow(texture(u_mainTex, viewDir).rgb + 0.0001, vec3(2.2)) * pow(u_matColor.rgb + 0.0001, vec3(2.2));
     vec3 end = viewDir.y > 0.0 ? u_skyColor.rgb : u_groundColor.rgb;
     vec3 color = mix(u_horizonColor.rgb, end, pow(abs(viewDir.y), u_exponent)) * picture;
+#endif
 
     vec4 clouds = vec4(0.0);
     float hidden = 0.0;

@@ -1,8 +1,8 @@
 import { NumberRange } from '../../core/range';
 import { JsonSerializedData } from '../../interfaces/json-serialized-data';
 import { Resources } from '../../core/resources/resources';
-import { mat4 } from "gl-matrix";
-import { Camera } from "../../entities";
+import { mat4, vec3 } from "gl-matrix";
+import { Camera, DirectionalLight } from "../../entities";
 import { RenderLayer, ShaderUniformsEnum } from "../../enums";
 import { SkyboxMaterial } from "../../materials";
 import { CubePrimitive } from "../../primitives";
@@ -139,10 +139,21 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
       return;
     }
 
-    if (this.shader instanceof SkyboxShader) this.shader.time = this._time;
+    if (this.shader instanceof SkyboxShader) {
+      this.shader.time = this._time;
+      if (this.material?.atmosphere && !this.shader.followsSunBehaviour) this.followLight(this.shader);
+    }
     super.setShaderVariables();
     this.setGlSettings();
     this.setCameraMatrices();
+  }
+
+  /** An atmosphere with no SunBehaviour has its sun where the scene's directional light comes from. */
+  private followLight(shader: SkyboxShader): void {
+    const light = this.parent?.scene?.lights.find((l) => l instanceof DirectionalLight && l.active) as DirectionalLight | undefined;
+    if (!light) return;
+    shader.sun.useSun = true;
+    shader.placeSun(vec3.normalize(vec3.create(), vec3.negate(vec3.create(), light.direction)));
   }
 
   override toJsonObject(): JsonSerializedData {

@@ -70,6 +70,8 @@ export class SunBehaviour extends EntityBehaviour {
   public sun = {
     /** Toggles the visibility and effect of the sun in the skybox. */
     show: true,
+    /** In a sky with an atmosphere, the sun's light takes the colour and strength the air leaves it, and not the ones of `lighColor`. */
+    colorFromSky: true,
     /** Controls the height of the sun's arc at noon. 0 is on the horizon, 1 is directly overhead. */
     sunHeight: new NumberRange(0.725, 0, 0.9, 0.015),
     /** The size of the sun's disc in the skybox. */
@@ -578,13 +580,17 @@ export class SunBehaviour extends EntityBehaviour {
     isSunDown: boolean,
   ): void {
     const shader = skyboxRenderer.shader as SkyboxShader;
-    shader.material.color = Color.lerp(fromSkyColor, toSkyColor, delta);
-    shader.material.horizonColor = Color.lerp(
-      fromHorizonColor,
-      toHorizonColor,
-      delta,
-    );
-    this.parent.scene.sceneFog.color = shader.material.horizonColor;
+    const { atmosphere } = shader.material;
+    shader.followsSunBehaviour = true;
+    if (!atmosphere) {
+      shader.material.color = Color.lerp(fromSkyColor, toSkyColor, delta);
+      shader.material.horizonColor = Color.lerp(
+        fromHorizonColor,
+        toHorizonColor,
+        delta,
+      );
+      this.parent.scene.sceneFog.color = shader.material.horizonColor;
+    }
 
     shader.sun.useSun = this.sun.show;
     shader.moon.useMoon = this.moon.show;
@@ -601,6 +607,11 @@ export class SunBehaviour extends EntityBehaviour {
       normalizedDir[2],
     );
     shader.sun.sunColor = light.color;
+    if (atmosphere) {
+      const { color, horizon } = shader.placeSun(normalizedDir);
+      this.parent.scene.sceneFog.color = horizon;
+      if (this.sun.colorFromSky) light.color = color;
+    }
 
     if (this.moon.show) {
       // Place the moon exactly opposite to the sun
@@ -610,7 +621,7 @@ export class SunBehaviour extends EntityBehaviour {
         -normalizedDir[2],
       );
       shader.moon.moonPhase = this.moon.phase.value;
-      shader.moon.moonColor = Color.lerp(this.moon.color, light.color, 0.4);
+      shader.moon.moonColor = atmosphere ? this.moon.color : Color.lerp(this.moon.color, light.color, 0.4);
       shader.moon.moonEarthshine = this.moon.earthshine.value;
       shader.moon.moonTerminatorSoftness = this.moon.terminatorSoftness.value;
       shader.moon.moonEnableRotation = this.moon.enableRotation ? 1 : 0;
