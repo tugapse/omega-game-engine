@@ -7,6 +7,7 @@ import { ATMOSPHERE_UNIT, AtmosphereTexture } from "../sky/atmosphere-texture";
 import { CLOUD_MAP_UNIT, CloudMap } from "../sky/cloud-map";
 import { CloudColoring } from "../sky/cloud-colors";
 import { FOG_SKY_UNITS, FogSky } from "../sky/fog-sky";
+import { Panorama, PANORAMA_UNIT } from "../sky/panorama";
 import { SunPath } from "../sky/sun-path";
 import { SkyMotion } from "../sky/sky-motion";
 import { SKY_NOISE_UNIT, SkyNoise } from "../sky/sky-noise";
@@ -62,6 +63,7 @@ export class SkyboxShader extends Shader {
 
   private readonly _atmosphere = new Atmosphere();
   private _atmosphereTexture: AtmosphereTexture | null = null;
+  private _panorama: Panorama | null = null;
   /** A SunBehaviour says where the sun is and what the sky has. Without one it is the scene's directional light (SkyboxRenderer). */
   public get followsSunBehaviour(): boolean {
     return this._followsSunBehaviour;
@@ -185,8 +187,27 @@ export class SkyboxShader extends Shader {
   /** The parts this sky has, as its program's defines: the others cost nothing. */
   private get features(): string[] {
     const { sun, moon, clouds, stars, material } = this;
-    const parts: [string, unknown][] = [['ATMOSPHERE', material?.atmosphere], ['SUN', sun.useSun], ['MOON', moon.useMoon], ['CLOUDS', clouds.useClouds], ['STARS', stars.useStars]];
+    const parts: [string, unknown][] = [['ATMOSPHERE', material?.atmosphere], ['PANORAMA', this.showsPanorama], ['SUN', sun.useSun], ['MOON', moon.useMoon], ['CLOUDS', clouds.useClouds], ['STARS', stars.useStars]];
     return parts.filter(([, used]) => used).map(([name]) => name);
+  }
+
+  private get showsPanorama(): boolean {
+    return !this.material?.atmosphere && !!this._panorama?.ready;
+  }
+
+  /** Goes up every time the sky's picture changes. */
+  public get panoramaVersion(): number {
+    return this._panorama?.version ?? 0;
+  }
+
+  private loadPanorama(): void {
+    const { panorama, panoramaRotation, panoramaExposure } = this.material, shown = this._panorama!;
+    shown.use(panorama);
+    if (!shown.ready) return;
+    shown.bind();
+    this.setInt(ShaderUniformsEnum.U_PANORAMA, PANORAMA_UNIT);
+    // In reflections and in the sky's light its sun would be a speck far too strong: the scene's own light is the sun.
+    this.setVec4(ShaderUniformsEnum.U_PANORAMA_LOOK, [panoramaRotation.value / 360, panoramaExposure.value, shown.width, this.withoutSunDisc ? 20 : 64000]);
   }
 
   /** While a program with other parts compiles the sky goes on with the one it has. */
@@ -202,6 +223,7 @@ export class SkyboxShader extends Shader {
    */
   public override async loadDataIntoShader(): Promise<void> {
     if (!this.material) return; // Material must be present
+    if (this.material.panorama) this._panorama ??= new Panorama(this.gl);
     // A part was turned on or off: this frame is drawn as before.
     if (this._initialized && this.features.join() !== this.defines.join()) this.recompile();
     this.use()
@@ -226,6 +248,7 @@ export class SkyboxShader extends Shader {
     this.setFloat(ShaderUniformsEnum.U_EXPONENT, this.material.exponent);
     const sunDirection = vec3.normalize(vec3.create(), this.sun.sunDirection.vector);
     if (this.material.atmosphere) this.loadAtmosphere(sunDirection[1]);
+    if (this._panorama) this.loadPanorama();
     this.setVec4(ShaderUniformsEnum.U_HORIZON_COLOR, [...this.horizon, 1]);
     this.loadSun(sunDirection);
     this.loadMoon(sunDirection);
@@ -361,6 +384,7 @@ export class SkyboxShader extends Shader {
 
   public override destroy(): void {
     this._atmosphereTexture?.dispose();
+    this._panorama?.dispose();
     super.destroy();
   }
 

@@ -5,7 +5,8 @@
 precision highp float;
 
 // SUN, MOON, CLOUDS and STARS are defined for the parts the sky has, and ATMOSPHERE
-// when its colours come from the sun's place and not from the gradient (SkyboxShader).
+// when its colours come from the sun's place and not from the gradient, or PANORAMA when they
+// are a picture's (SkyboxShader).
 
 uniform samplerCube u_mainTex;
 uniform vec4 u_matColor;
@@ -32,6 +33,9 @@ float aboveHorizon(vec3 viewDir) {
 @INCLUDE_SKY_NOISE_FUNC
 #ifdef ATMOSPHERE
 @INCLUDE_SKY_ATMOSPHERE_FUNC
+#endif
+#ifdef PANORAMA
+@INCLUDE_SKY_PANORAMA_FUNC
 #endif
 #ifdef STARS
   #ifdef ATMOSPHERE
@@ -63,6 +67,8 @@ void main() {
 
 #ifdef ATMOSPHERE
     vec3 color = atmosphereAt(viewDir);
+#elif defined(PANORAMA)
+    vec3 color = panoramaAt(viewDir);
 #else
     // The gradient, tinted by the picture and the material's colour (sRGB to linear).
     vec3 picture = pow(texture(u_mainTex, viewDir).rgb + 0.0001, vec3(2.2)) * pow(u_matColor.rgb + 0.0001, vec3(2.2));

@@ -2,12 +2,13 @@
 // follows the sun. `shots()` draws it at several hours, `cost()` times it and
 // `day()` goes through a whole day looking for jumps between frames.
 import { Camera, CanvasViewport, DependencyManager, DirectionalLight, Engine, Scene, SceneEntity, SkyboxRenderer, SkyboxShader, SunBehaviour } from '../../src';
+import { madePanorama } from './panorama';
 
 const canvas = document.querySelector('canvas')!;
 const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' })!;
 new DependencyManager().registerDependencies();
 
-interface Look { hour: number; towards?: 'sun' | 'moon' | number; up?: number; clouds?: boolean; stars?: boolean; weather?: number; phase?: number; layers?: number }
+interface Look { hour: number; towards?: 'sun' | 'moon' | number; up?: number; clouds?: boolean; stars?: boolean; weather?: number; phase?: number; layers?: number; turn?: number; exposure?: number }
 
 /** What went wrong, for the script to show. */
 const errors = new Set<string>();
@@ -50,6 +51,19 @@ const NIGHT_SHOTS: Record<string, Look> = {
   '0h stars': { hour: 0, towards: 90, up: 40, clouds: false, phase: 0.5 },
   '3h clouds': { hour: 3, towards: 0, up: 50, weather: 0.15, phase: 0.5 },
 };
+/** A picture of a sky, with `--panorama` or `--png`. */
+const bare = { hour: 12, clouds: false, stars: false };
+const PANORAMA_SHOTS: Record<string, Look> = {
+  'front, red': { ...bare },
+  'right, green': { ...bare, towards: 90 },
+  'behind, blue': { ...bare, towards: 180 },
+  'left, yellow': { ...bare, towards: 270 },
+  'up': { ...bare, up: 88 },
+  'down': { ...bare, up: -88 },
+  'turned 90': { ...bare, turn: 90 },
+  'exposure 0.3': { ...bare, exposure: 0.3 },
+  'clouds': { ...bare, clouds: true },
+};
 const COSTS: Record<string, Look | null> = {
   'no sky': null,
   'day, clear': { hour: 12, clouds: false },
@@ -79,7 +93,9 @@ function resize(width: number, height: number): void {
   camera.updateProjectionMatrix();
 }
 
-function look({ hour, towards = 0, up = 15, clouds = true, stars = true, weather = 0.4, layers = 1, phase = 0 }: Look): void {
+function look({ hour, towards = 0, up = 15, clouds = true, stars = true, weather = 0.4, layers = 1, phase = 0, turn = 0, exposure = 1 }: Look): void {
+  sky.material!.panoramaRotation.value = turn;
+  sky.material!.panoramaExposure.value = exposure;
   sun.dayCycleSettings.timeOfDay.value = hour;
   sun.clouds.show = clouds;
   sun.stars.show = stars;
@@ -99,13 +115,14 @@ const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
 /** Lets a program with other parts compile. */
 const settle = async () => { for (let i = 0; i < 8; i++) { frame(); finish(); await new Promise((r) => setTimeout(r, 10)); } };
 
-async function start(atmosphere = false): Promise<void> {
+async function start(atmosphere = false, panorama = ''): Promise<void> {
   resize(1920, 1080);
   engine.initialize(canvas);
   engine.loadScene(scene);
   scene.isRunning = true;
   for (let i = 0; i < 100 && !(sky.shader?._shaderProgram && sky.material?.mainTex); i++) await new Promise((r) => setTimeout(r, 50));
   (sky.material as unknown as { atmosphere: boolean }).atmosphere = atmosphere;
+  if (panorama) sky.material!.panorama = await madePanorama(panorama === 'hdr');
   look({ hour: 12 });
   frame(50); // the clouds and the stars have moved from where they start
   await settle();
@@ -120,7 +137,7 @@ async function shots(which = ''): Promise<string> {
   paint.font = '26px sans-serif';
   paint.fillStyle = '#f0f';
   let i = 0;
-  for (const [name, at] of Object.entries(which === 'clouds' ? CLOUD_SHOTS : which === 'night' ? NIGHT_SHOTS : SHOTS)) {
+  for (const [name, at] of Object.entries(which === 'clouds' ? CLOUD_SHOTS : which === 'night' ? NIGHT_SHOTS : which === 'panorama' ? PANORAMA_SHOTS : SHOTS)) {
     look(at);
     await settle();
     frame();
