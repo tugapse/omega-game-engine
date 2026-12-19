@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { Camera, AmbientHarmonics, CubeFilter, CubeViews, DependencyManager, FrameDataBuilder, LitMaterial, LitShader, Scene, SceneEntity, SKY_REFLECTION_UNIT, SkyboxRenderer, SkyReflection, WaterBehaviour } from '../src';
+import { Camera, AmbientHarmonics, CubeFilter, CubeViews, DependencyManager, FrameDataBuilder, LitMaterial, LitShader, Scene, SceneEntity, REFLECTION_UNITS, Resources, SkyboxRenderer, SkyReflection, WaterBehaviour } from '../src';
 import { fakeGl } from './fake-gl';
 
 /** A context that counts draws and remembers what is bound to each unit. */
@@ -51,7 +51,7 @@ describe('the reflected sky', () => {
     const { sky, log } = make();
     expect(sky.update(undefined, [0.1, 0.2, 0.3, 1], 0)).toBeGreaterThan(6);
     expect(sky.texture).not.toBeNull();
-    expect(log.units.get(SKY_REFLECTION_UNIT)).toBe(sky.texture);
+    expect(log.units.get(REFLECTION_UNITS.sky)).toBe(sky.texture);
     expect([log.clears, log.filters]).toEqual([6, 36]);
     for (let t = 1; t < 50; t++) expect(sky.update(undefined, [0.1, 0.2, 0.3, 1], t * 100)).toBe(0);
   });
@@ -84,7 +84,8 @@ describe('what water mirrors', () => {
   it('is saved, and is a colour in water saved before it could be the sky', () => {
     const { gl } = fakeGl(), json = JSON.parse(JSON.stringify(new WaterBehaviour(gl).toJsonObject()));
     const read = (from: object) => { const w = new WaterBehaviour(gl); w.fromJson(from as never); return w.reflectionSource; };
-    expect(read(json)).toBe('sky');
+    expect(read(json)).toBe('scene');
+    expect(read({ ...json, reflectionSource: 'sky' })).toBe('sky');
     delete json.reflectionSource;
     expect(read(json)).toBe('color');
   });
@@ -126,6 +127,7 @@ describe('the light of the sky', () => {
   it('is off in skies saved before it, and saved with them', () => {
     const { gl } = cubeGl();
     new DependencyManager().registerDependencies();
+    vi.spyOn(Resources.for(gl), 'getWhiteCubemap').mockResolvedValue({ isImageLoaded: true } as never);
     // Without its pictures, which need a browser.
     class PlainSky extends SkyboxRenderer { protected override async createDefaultSkybox(): Promise<void> {} }
     const sky = new PlainSky(gl);
@@ -138,5 +140,16 @@ describe('the light of the sky', () => {
     delete json.lightsScene;
     read.fromJson(json);
     expect(read.lightsScene).toBe(false);
+  });
+
+  it('a sky saved with no picture gets the white one, so that it can be photographed', async () => {
+    const { gl } = cubeGl(), white = { isImageLoaded: true };
+    new DependencyManager().registerDependencies();
+    const asked = vi.spyOn(Resources.for(gl), 'getWhiteCubemap').mockResolvedValue(white as never);
+    class PlainSky extends SkyboxRenderer { protected override async createDefaultSkybox(): Promise<void> {} }
+    const sky = new PlainSky(gl);
+    sky.fromJson({ shader: JSON.parse(JSON.stringify(new LitShader(gl, new LitMaterial()).toJsonObject())) });
+    await vi.waitFor(() => expect(sky.material.mainTex).toBe(white));
+    expect(asked).toHaveBeenCalledTimes(1);
   });
 });

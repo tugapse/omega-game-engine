@@ -13,9 +13,10 @@ import { physicsScene } from './scenes/physics';
 import { terrainScene } from './scenes/terrain';
 import { textScene } from './scenes/text';
 import { uiScene } from './scenes/ui';
+import { reflectionsScene } from './scenes/reflections';
 import { waterScene } from './scenes/water';
 
-const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene, uiScene, waterScene];
+const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene, uiScene, waterScene, reflectionsScene];
 
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('view') as HTMLCanvasElement;

@@ -56,7 +56,7 @@ export class FrameDataBuilder {
    * @param {boolean} [cull=true] Whether to perform frustum culling.
    * @returns {FrameData} The structured data for the current frame.
    */
-  static build(scene: Scene, camera: Camera, time: number, cull = true): FrameData {
+  static build(scene: Scene, camera: Camera, time: number, cull = true, forProbe = false): FrameData {
     const eye = camera.transform.worldPosition;
     mat4.multiply(viewProjection, camera.projectionMatrix, camera.viewMatrix);
     Culling.frustumPlanes(viewProjection, planes);
@@ -68,7 +68,7 @@ export class FrameDataBuilder {
     for (const entity of cull && index.enabled ? index.query([planes]) : scene.objects) {
       if (!entity.active || !entity.show) continue;
       const renderer = entity.getBehaviour(RendererBehaviour);
-      if (!renderer) continue;
+      if (!renderer || (forProbe && !renderer.inReflections)) continue;
       const layer = renderer.renderLayer;
       if (layer === RenderLayer.SKYBOX) {
         skybox.push(entity);

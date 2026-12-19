@@ -17,11 +17,11 @@ export class RenderStats {
     this.counts = new Map();
   }
 
-  /** Counts a view's entities. */
-  addEntities(entities: readonly SceneEntity[]): void {
+  /** Counts a view's entities, each with its kind or all as `group`. */
+  addEntities(entities: readonly SceneEntity[], group?: string): void {
     for (const e of entities) {
       const r = e.getBehaviour(RendererBehaviour);
-      if (r && !r.isEmpty) this.add(r.statsGroup, 1, r.trianglesDrawn);
+      if (r && !r.isEmpty) this.add(group ?? r.statsGroup, 1, r.trianglesDrawn);
     }
   }
 

@@ -142,6 +142,9 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
 
   public castShadows = true;
 
+  /** Whether the reflection probes see it. */
+  public inReflections: boolean = true;
+
   /**
    * The height of a level surface that everything transparent is either above or
    * below (water); null for the others. How far its middle is says nothing of
@@ -365,6 +368,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   static readonly DRAW_SETTINGS = [
     'renderLayer',
     'castShadows',
+    'inReflections',
     'enableBlend',
     'blendMode',
     'enableCullFace',
@@ -621,7 +625,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   }
 
   /**
-   * A mesh whose shader reads the sky's cubemap, at SKY_REFLECTION_UNIT: it is
+   * A mesh whose shader reads the sky's cubemap, at REFLECTION_UNITS.sky: it is
    * kept up to date while one of them is in sight.
    */
   public get reflectsSky(): boolean {

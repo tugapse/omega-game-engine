@@ -39,6 +39,20 @@ export class LitMaterial extends UnlitMaterial {
    */
   public normalMapStrength: number = 0.1;
   /**
+   * How much the surface reflects what is around it (0 to 1): the sky, and
+   * inside a reflection probe's box what the probe sees. `roughness` blurs it.
+   * @type {number}
+   */
+  public reflection: number = 0;
+
+  /**
+   * How much of a metal the surface is (0 to 1), where it reflects: a metal's
+   * reflection has its colour, and little other colour of its own.
+   * @type {number}
+   */
+  public metallic: number = 0;
+
+  /**
    * The normal map texture object.
    * @type {Texture}
    */
@@ -68,6 +82,8 @@ export class LitMaterial extends UnlitMaterial {
       specularStrength: this.specularStrength,
       roughness: this.roughness,
       normalMapStrength: this.normalMapStrength,
+      reflection: this.reflection,
+      metallic: this.metallic,
     };
   }
 
@@ -118,6 +134,8 @@ export class LitMaterial extends UnlitMaterial {
     this.specularStrength = jsonObject['specularStrength'] ?? this.specularStrength;
     this.roughness = jsonObject['roughness'] ?? this.roughness;
     this.normalMapStrength = jsonObject['normalMapStrength'] ?? this.normalMapStrength;
+    this.reflection = jsonObject['reflection'] ?? this.reflection;
+    this.metallic = jsonObject['metallic'] ?? this.metallic;
   }
 
   /**

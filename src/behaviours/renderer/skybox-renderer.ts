@@ -152,5 +152,9 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
     super.fromJson(jsonObject);
     this.lightsScene = !!jsonObject['lightsScene'];
     this.lightIntensity.value = jsonObject['lightIntensity'] ?? this.lightIntensity.value;
+    // A sky saved with no picture is drawn by its colours alone, over white.
+    const { material } = this;
+    if (!jsonObject['shader']?.material?.mainTex)
+      void Resources.for(this._gl).getWhiteCubemap().then((white) => (material.mainTex ??= white));
   }
 }

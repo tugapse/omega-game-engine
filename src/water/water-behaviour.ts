@@ -12,8 +12,8 @@ import { WaterMesh } from './water-mesh';
 import { WaterShader } from './water-shader';
 import { WaterWaves, WaveSettings } from './water-waves';
 
-/** What the water mirrors: one colour everywhere, or the scene's sky. */
-export type WaterReflection = 'color' | 'sky';
+/** What the water mirrors: one colour everywhere, the sky, or the sky and what is on the screen (the shore, trees, boats). */
+export type WaterReflection = 'color' | 'sky' | 'scene';
 
 /** The settings saved as they are. */
 const PLAIN = [
@@ -57,8 +57,8 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
   refraction = 0.5;
 
   /** What it mirrors, seen at a low angle. */
-  reflectionSource: WaterReflection = 'sky';
-  /** That colour; with the sky, what tints it (white: as it is). */
+  reflectionSource: WaterReflection = 'scene';
+  /** That colour; with the others, what tints it (white: as it is). */
   reflectionColor = new Color(1, 1, 1);
   /** Strength of that reflection (0 to 1). */
   reflection = 0.8;
@@ -107,7 +107,7 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
 
   /** Keeps the sky's cubemap up to date while the water mirrors it. */
   override get reflectsSky(): boolean {
-    return this.reflectionSource === 'sky' && this.reflection > 0;
+    return this.reflectionSource !== 'color' && this.reflection > 0;
   }
 
   override get serializesMesh(): boolean {

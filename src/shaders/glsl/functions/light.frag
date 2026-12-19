@@ -315,7 +315,11 @@ vec3 calculateLitColorWithNormal(vec3 baseColor, vec3 finalNormal, float finalSp
     float clampedRoughness = clamp(finalRoughness * finalRoughness, 0.001, 0.999);
     float shininess = (2.0 / clampedRoughness) - 2.0;
 
-    vec3 totalLitColorRGB = (ambientAt(finalNormal) * baseColor * ao) + emissive;
+    vec3 ambient = ambientAt(finalNormal);
+#ifdef REFLECTIONS
+    ambient = probeAmbient(ambient, v_position, finalNormal);
+#endif
+    vec3 totalLitColorRGB = (ambient * baseColor * ao) + emissive;
 
     for (int i = 0; i < u_lightCounts.x; ++i) {
         totalLitColorRGB += applyDirectionalLight(i, baseColor, viewDir, finalNormal, shininess, finalSpecularStrength);
@@ -346,5 +350,16 @@ vec3 calculateTotalLitColor(vec3 baseColor, vec2 uv) {
     float ao = texture(u_aoMap, uv).r;
     vec3 emissive = texture(u_emissiveMap, uv).rgb;
 
+#ifdef REFLECTIONS
+    if (u_reflection > 0.0) {
+        vec3 toEye = normalize(u_cameraPosition - v_position);
+        // The back of a plane reflects what is behind it.
+        vec3 facing = dot(finalNormal, toEye) < 0.0 ? -finalNormal : finalNormal;
+        vec3 share = mirrored(mix(vec3(0.04), baseColor, u_metallic), finalRoughness, dot(facing, toEye));
+        vec3 around = environmentAt(v_position, reflect(-toEye, facing), finalRoughness);
+        vec3 own = calculateLitColorWithNormal(baseColor * (1.0 - u_metallic * u_reflection), finalNormal, finalSpecularStrength, finalRoughness, ao, emissive);
+        return own + around * share * (ao * u_reflection);
+    }
+#endif
     return calculateLitColorWithNormal(baseColor, finalNormal, finalSpecularStrength, finalRoughness, ao, emissive);
 }

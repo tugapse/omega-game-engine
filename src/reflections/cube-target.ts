@@ -32,6 +32,15 @@ export class CubeTarget {
     gl.viewport(0, 0, side, side);
   }
 
+  /** Copies a drawn picture of the same size into a face. */
+  copyFace(face: number, from: { framebuffer: WebGLFramebuffer | null; width: number; height: number }): void {
+    const gl = this.gl;
+    this.bindFace(face);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from.framebuffer);
+    gl.blitFramebuffer(0, 0, from.width, from.height, 0, 0, this.size, this.size, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+  }
+
   /** Makes every other level from the first, averaging. */
   average(): void {
     const gl = this.gl;
