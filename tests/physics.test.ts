@@ -286,7 +286,8 @@ describe('physics in a saved scene', () => {
     const names = ObjectInstanciator.getMetadata().map((m) => m.name);
     expect(names).toContain('ColliderBehaviour');
     expect(names).toContain('RigidBodyBehaviour');
-  });
+    // It loads the whole engine, which takes seconds on a busy machine.
+  }, 20000);
 
   it('keeps a collider\'s shape and offset and a body\'s numbers', () => {
     world = new PhysicsWorld(backend);

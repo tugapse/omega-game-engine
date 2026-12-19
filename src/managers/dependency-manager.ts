@@ -6,6 +6,7 @@ import { TerrainGrassBehaviour } from '../terrain/terrain-grass';
 import { TerrainPebblesBehaviour } from '../terrain/terrain-pebbles';
 import { TerrainOutcropsBehaviour } from '../terrain/terrain-outcrops';
 import { TerrainErosionBehaviour } from '../terrain/terrain-erosion-rules';
+import { ReflectionProbe } from '../reflections/reflection-probe';
 import { WaterBehaviour } from '../water/water-behaviour';
 import { TextBehaviour } from '../text/text-behaviour';
 import { UiCanvas, UiRect, UiPanel, UiImage, UiText, UiProgress, UiButton, UiToggle, UiSlider, UiInput, UiLayout, UiScroll, UiAppear } from '../ui';
@@ -313,6 +314,12 @@ export class DependencyManager {
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Terrain',
       description: 'Erosion with rules (slopes, heights, layers, biomes) for the terrain beside it: on demand, after Generate, on new chunks.',
+    });
+    ObjectInstanciator.addDependency('ReflectionProbe', ReflectionProbe.instanciate, {
+      name: 'ReflectionProbe',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Light',
+      description: 'Photographs the scene around it for the surfaces inside its box to reflect.',
     });
     ObjectInstanciator.addDependency('WaterBehaviour', WaterBehaviour.instanciate, {
       name: 'WaterBehaviour',

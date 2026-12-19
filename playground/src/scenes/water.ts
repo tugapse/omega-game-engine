@@ -68,7 +68,7 @@ export const waterScene: DemoScene = {
     ui.check('Lights the scene', skybox.lightsScene, (v) => (skybox.lightsScene = v));
     ui.slider('Sky light', 1, 0, 4, 0.05, (v) => (skybox.lightIntensity.value = v));
     ui.group('Water');
-    ui.select('Mirrors', water.reflectionSource, [['sky', 'the sky'], ['color', 'a colour']], (v) => (water.reflectionSource = v));
+    ui.select('Mirrors', water.reflectionSource, [['scene', 'sky and scene'], ['sky', 'the sky'], ['color', 'a colour']], (v) => (water.reflectionSource = v));
     ui.slider('Reflection', water.reflection, 0, 1, 0.01, (v) => (water.reflection = v));
     ui.slider('Waves', water.waveHeight, 0, 2, 0.01, (v) => (water.waveHeight = v));
     ui.slider('Ripples', water.ripples, 0, 2, 0.01, (v) => (water.ripples = v));

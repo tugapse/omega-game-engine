@@ -4,9 +4,13 @@
 
 ### Added
 
-- Water mirrors the scene's sky: its colours, clouds, moon and the light around the sun, as they change with the time of day (`WaterBehaviour.reflectionSource`, `'sky'` in new waters). `reflectionColor` tints it. Waters saved before keep their single colour (`'color'`).
-- `SkyReflection`: the sky as a cubemap with a level for each roughness, at the texture unit `SKY_REFLECTION_UNIT`, for renderers whose `reflectsSky` is true. It is taken only while one of them is in sight and only when the sky changes, a little each frame.
+- Water mirrors the scene's sky: its colours, clouds, moon and the light around the sun, as they change with the time of day (`WaterBehaviour.reflectionSource`). `reflectionColor` tints it. Waters saved before keep their single colour (`'color'`).
+- `SkyReflection`: the sky as a cubemap with a level for each roughness, at the texture unit `REFLECTION_UNITS.sky`, for renderers whose `reflectsSky` is true. It is taken only while one of them is in sight and only when the sky changes, a little each frame.
 - Sky light: with `SkyboxRenderer.lightsScene` the sky lights everything with its own colours, the sky's from above, the horizon's from the sides and the ground's from below, as they change (`lightIntensity` for how much). It takes the place of the single ambient colour; an ambient light in the scene adds to it. Off in skies saved before.
+- New waters also mirror what stands around them (`reflectionSource = 'scene'`): what is on the screen is found by following the reflected ray through it, and the rest comes from the reflection probe or the sky.
+- `LitMaterial.reflection` and `metallic`: lit materials reflect what is around them, sharper the smoother they are, and metals tint it with their colour. Both are 0 by default, which draws as before.
+- `ReflectionProbe`: photographs the scene around its entity, and lit materials and water inside its box (the entity's scale) reflect that in place of the sky, with the walls where they are. It can give the light from all around too (`ambient`). `updateMode` says when it photographs: once the scene has loaded, every so many frames while it is in sight (`everyFrames`: 1 keeps renewing, more for places where little moves), or when a script calls `capture()`. A renewal is spread over 13 frames. `RendererBehaviour.inReflections = false` leaves a renderer out.
+- Quality setting `reflections` (`ReflectionQuality`: the sky, probes, the screen, the screen finely), in the presets and in `QualityProfiles`.
 
 ## 8.1.0 (2026-12-19)
 

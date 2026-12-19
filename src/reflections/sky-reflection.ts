@@ -6,12 +6,10 @@ import { RenderTarget } from '../core/render/render-target';
 import { CubeFilter } from './cube-filter';
 import { CubeTarget } from './cube-target';
 import { FACE_COUNT } from './cube-views';
+import { REFLECTION_UNITS } from './reflection-units';
 import { SkyCapture } from './sky-capture';
 import { SkyLight } from './sky-light';
 import { SkyState } from './sky-state';
-
-/** The texture unit the sky's cubemap is bound to while a view is drawn. */
-export const SKY_REFLECTION_UNIT = 14;
 
 /** Side of a face (texels), and the levels from the sharpest to the roughest (4 texels). */
 const SIZE = 128, LEVELS = 6;
@@ -50,7 +48,7 @@ export class SkyReflection {
 
   /**
    * Brings the cubemap up to date, or a step closer, and binds it to
-   * SKY_REFLECTION_UNIT. Changes the bound framebuffer.
+   * REFLECTION_UNITS.sky. Changes the bound framebuffer.
    * @param sky The renderer of the scene's sky, if it has one.
    * @param background The colour (linear) seen where there is no sky.
    * @param now The time (ms).
@@ -108,7 +106,7 @@ export class SkyReflection {
   }
 
   private bind(gl: WebGL2RenderingContext): void {
-    gl.activeTexture(gl.TEXTURE0 + SKY_REFLECTION_UNIT);
+    gl.activeTexture(gl.TEXTURE0 + REFLECTION_UNITS.sky);
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, this.texture);
     gl.activeTexture(gl.TEXTURE0);
   }

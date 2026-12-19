@@ -5,16 +5,20 @@
 import { RenderTarget } from './render-target';
 
 /** Texture units the copy is bound to while transparent meshes are drawn. */
-export const SCENE_COPY_UNITS = { color: 12, depth: 13 } as const;
+export const SCENE_COPY_UNITS = { color: 12, depth: 13, smallDepth: 11 } as const;
+
+/** How many times smaller the small depth is, each way: quick to search through. */
+const SMALLER = 4;
 
 /** One view's copy of its colour and depth. */
 export class SceneCopy {
   private target: RenderTarget | null = null;
+  private small: RenderTarget | null = null;
 
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
   /**
-   * Copies `source`, binds the copy to SCENE_COPY_UNITS and leaves `source`
+   * Copies `source` (and its depth again, a quarter of the size), binds the copy to SCENE_COPY_UNITS and leaves `source`
    * bound for drawing again.
    * @param source The view's target, with a depth texture.
    */
@@ -28,18 +32,26 @@ export class SceneCopy {
       0, 0, copy.width, copy.height,
       gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST,
     );
+    const small = (this.small ??= new RenderTarget(gl, 1, 1, { color: null, depth: 'texture' }));
+    small.resize(Math.ceil(source.width / SMALLER), Math.ceil(source.height / SMALLER));
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, copy.framebuffer);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, small.framebuffer);
+    gl.blitFramebuffer(0, 0, copy.width, copy.height, 0, 0, small.width, small.height, gl.DEPTH_BUFFER_BIT, gl.NEAREST);
     source.bind();
     gl.activeTexture(gl.TEXTURE0 + SCENE_COPY_UNITS.color);
     gl.bindTexture(gl.TEXTURE_2D, copy.colorTexture);
     gl.activeTexture(gl.TEXTURE0 + SCENE_COPY_UNITS.depth);
     gl.bindTexture(gl.TEXTURE_2D, copy.depthTexture);
+    gl.activeTexture(gl.TEXTURE0 + SCENE_COPY_UNITS.smallDepth);
+    gl.bindTexture(gl.TEXTURE_2D, small.depthTexture);
     gl.activeTexture(gl.TEXTURE0);
   }
 
   /** Frees the copy's textures. */
   dispose(): void {
     this.target?.dispose();
-    this.target = null;
+    this.small?.dispose();
+    this.target = this.small = null;
   }
 
   private targetLike(source: RenderTarget): RenderTarget {

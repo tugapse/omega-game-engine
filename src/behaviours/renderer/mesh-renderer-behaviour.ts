@@ -1,3 +1,4 @@
+import { vec3 } from 'gl-matrix';
 import { SceneFog } from '../../core';
 import { Camera } from '../../entities';
 import { GLPrimitiveType, ShaderUniformsEnum } from '../../enums';
@@ -6,7 +7,11 @@ import { RendererBehaviour } from './renderer-behaviour';
 import { SHADOW_ATLAS_UNIT } from '../../core/render/pass/shadow-atlas-pass';
 import { Resources } from '../../core/resources/resources';
 import { JsonSerializedData } from '../../interfaces/json-serialized-data';
+import { Culling } from '../../core/render/culling';
+import { ActiveProbes } from '../../reflections/active-probes';
 import { ModelPartUri } from '../../core/model/model-part-uri';
+
+const middle = Culling.sphere();
 
 /**
  * A renderer for mesh-based objects that supports normal maps, lighting, and shadow mapping.
@@ -86,6 +91,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     if (this.shader instanceof LitShader) {
       this.shader.setInt('u_receiveShadows', this.receiveShadows ? 1 : 0);
       this.shader.setInt('u_shadowAtlasMap', SHADOW_ATLAS_UNIT);
+      ActiveProbes.bind(this._gl, this.shader, ActiveProbes.any ? this.middle() : null);
     }
     this.getWorldMatrixLocations();
 
@@ -119,6 +125,16 @@ export class MeshRendererBehaviour extends RendererBehaviour {
 
     this.setShaderVariables();
     super.draw();
+  }
+
+  /** Where its mesh is, for choosing its reflection probe. */
+  private middle(): vec3 {
+    return this.worldBounds(middle) ? middle.center : this.transform.worldPosition;
+  }
+
+  /** Lit materials that reflect. */
+  override get reflectsSky(): boolean {
+    return this.shader instanceof LitShader && this.shader.material?.reflection > 0;
   }
 
   /**

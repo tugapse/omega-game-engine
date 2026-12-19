@@ -1,3 +1,4 @@
+import { REFLECTION_UNITS } from '../reflections/reflection-units';
 import { Resources } from "../core/resources/resources";
 import { BuiltinTextures } from "../core/resources/builtin-textures";
 import { FallbackTexture, FallbackTextures } from "../core/render/fallback-textures";
@@ -87,6 +88,12 @@ export class LitShader extends Shader {
     this.setFloat(ShaderUniformsEnum.U_SPECULAR_STRENGTH, this.material.specularStrength);
     this.setFloat(ShaderUniformsEnum.U_ROUGHNESS, Math.max(this.material.roughness, 0.01));
     this.setFloat(ShaderUniformsEnum.U_NORMAL_MAP_STRENGTH, this.material.normalMapStrength);
+
+    this.setFloat('u_reflection', this.material.reflection);
+    this.setFloat('u_metallic', this.material.metallic);
+    // Always: cubemaps and plain textures must not share a unit, used or not.
+    this.setInt('u_skyMap', REFLECTION_UNITS.sky);
+    this.setInt('u_probeMap', REFLECTION_UNITS.probe);
 
     this.setVec3(ShaderUniformsEnum.U_CAMERA_POSITION, Camera.mainCamera.transform.worldPosition);
   }

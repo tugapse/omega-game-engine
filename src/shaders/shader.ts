@@ -48,6 +48,8 @@ export class Shader extends JsonSerializable {
   public static SHADER_FUNCTIONS: { [key: string]: string } = {
       '@INCLUDE_FOG_FUNC': ShaderSources.frag.fog,
       '@INCLUDE_LIGHT_FUNC': ShaderSources.frag.light,
+      '@INCLUDE_MIRROR_FUNC': ShaderSources.frag.scene_mirror,
+      '@INCLUDE_REFLECTION_FUNC': ShaderSources.frag.reflections,
       '@INCLUDE_UTIL_FUNC': ShaderSources.frag.functions,
       '@INCLUDE_WAVES_FUNC': ShaderSources.frag.waves,
   };

@@ -20,9 +20,7 @@ uniform vec3 u_deepColor;
 // Depth (m) at which the colour is all the deep one; how far one sees through
 // the water (m); how much it bends what is under it; strength of the ripples.
 uniform vec4 u_body;
-// The sky, blurrier in each level (reflections/sky-reflection.ts); when it is
-// not reflected the colour alone stands for it, else the colour tints it.
-uniform samplerCube u_skyMap;
+// Whether it mirrors what is around it, tinted by the colour; else the colour alone.
 uniform int u_reflectsSky;
 uniform vec3 u_reflectionColor;
 // Strength of the reflected colour, strength of the lights' glint.
@@ -42,6 +40,7 @@ in vec3 v_bitangent;
 out vec4 fragColor;
 
 @INCLUDE_UTIL_FUNC
+@INCLUDE_REFLECTION_FUNC
 @INCLUDE_LIGHT_FUNC
 @INCLUDE_FOG_FUNC
 @INCLUDE_WAVES_FUNC
@@ -58,6 +57,8 @@ float viewDistance(float depth) {
         ? u_projectionMatrix[3][2] / (ndc + u_projectionMatrix[2][2])
         : (u_projectionMatrix[3][2] - ndc) / u_projectionMatrix[2][2];
 }
+
+@INCLUDE_MIRROR_FUNC
 
 // Smooth noise and its slopes.
 vec3 slopeNoise(vec2 p) {
@@ -115,11 +116,14 @@ float foamAt(vec2 p, float near, float crest) {
     return smoothstep(1.0 - cover, 1.25 - cover, pattern + 0.12);
 }
 
-// The sky in a direction. Far away each pixel holds many waves turned every way:
-// together they reflect a blurred sky.
-vec3 skyAt(vec3 direction, float away) {
+// What is mirrored in a direction. Far away each pixel holds many waves turned
+// every way: together they mirror a blurred sky.
+vec3 aroundAt(vec3 direction, float away, float mirror) {
     direction.y = abs(direction.y);
-    return textureLod(u_skyMap, direction, mix(0.5, 2.5, smoothstep(20.0, 250.0, away))).rgb;
+    // Looking down into the water what it mirrors is too faint to look for.
+    vec4 scene = mirror > 0.04 ? sceneMirror(v_position, direction) * smoothstep(0.04, 0.07, mirror) : vec4(0.0);
+    vec3 around = scene.a < 1.0 ? environmentAt(v_position, direction, mix(0.1, 0.5, smoothstep(20.0, 250.0, away))) : vec3(0.0);
+    return around * (1.0 - scene.a) + scene.rgb;
 }
 
 void main() {
@@ -171,8 +175,9 @@ void main() {
         vec3 toLight = normalize(-u_dirDirection[i].xyz);
         glint += pow(max(dot(normal, normalize(toLight + toEye)), 0.0), 800.0) * step(0.0, toLight.y) * u_dirColor[i].rgb;
     }
-    // Where the sun's shadow falls there is no glint: the spread light tells.
-    glint *= u_shine.y * 1.2 * smoothstep(0.15, 0.6, dot(spread, vec3(0.333)));
+    // Where the sun's shadow falls there is no glint: the spread light tells, without the sky's.
+    vec3 direct = u_skyLight[0].w > 0.5 ? spread - skyLightAt(vec3(0.0, 1.0, 0.0)) : spread;
+    glint *= u_shine.y * 1.2 * smoothstep(0.15, 0.6, dot(direct, vec3(0.333)));
 
     float bentDepth = bentThrough * max(-ray.y, 0.0);
     vec3 body = mix(linear(u_shallowColor), linear(u_deepColor), smoothstep(0.0, 1.0, bentDepth / max(u_body.x, 0.01)));
@@ -181,7 +186,7 @@ void main() {
     float facing = max(dot(normal, toEye), 0.0);
     float mirror = (0.02 + 0.98 * pow(1.0 - facing, 5.0)) * u_shine.x;
     vec3 sky = linear(u_reflectionColor);
-    sky *= u_reflectsSky == 1 ? skyAt(reflect(ray, normal), away) : vec3(clamp(dot(spread, vec3(0.333)), 0.0, 1.2));
+    sky *= u_reflectsSky == 1 ? aroundAt(reflect(ray, normal), away, mirror) : vec3(clamp(dot(spread, vec3(0.333)), 0.0, 1.2));
 
     float near = u_foam.y > 0.0 ? 1.0 - clamp(depth / u_foam.y, 0.0, 1.0) : 0.0;
     float crest = u_crestFoam.x * smoothstep(0.35, 0.95, wave.x / max(u_crestFoam.y, 0.001));

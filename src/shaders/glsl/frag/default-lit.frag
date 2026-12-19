@@ -41,6 +41,7 @@ uniform vec4 u_tipColor;
 #endif
 
 @INCLUDE_UTIL_FUNC
+@INCLUDE_REFLECTION_FUNC
 @INCLUDE_LIGHT_FUNC
 @INCLUDE_FOG_FUNC
 void main() {
