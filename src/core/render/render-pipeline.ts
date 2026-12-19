@@ -35,6 +35,7 @@ import { SkyboxShader } from "../../shaders/skybox-shader";
 import { ActiveProbes } from "../../reflections/active-probes";
 import { ProbeRenderer } from "../../reflections/probe-renderer";
 import { ReflectionProbe } from "../../reflections/reflection-probe";
+import { SunRaysEffect } from "../../sky/sun-rays-effect";
 import { UnderwaterEffect } from "../../water/underwater-effect";
 import { CloudShadows } from "../../sky/cloud-shadow-map";
 import { FogSkies } from "../../sky/fog-sky";
@@ -236,6 +237,8 @@ export class RenderPipeline extends JsonSerializable {
   private _retro = new RetroEffect();
   /** First of the effects while the camera is under water. */
   private readonly _underwater = new UnderwaterEffect();
+  /** Drawn first while the sun is in front of the main camera, in skies that have rays. */
+  private readonly _sunRays = new SunRaysEffect();
   /** Post effects in order; disabled ones are skipped. */
   public readonly effects: PostEffect[] = [this._retro];
   private _startTime = performance.now();
@@ -254,7 +257,7 @@ export class RenderPipeline extends JsonSerializable {
     this._serializationIgnoreKeys.push(
       'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
-      "_passes", "_retro", "_underwater", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
+      "_passes", "_retro", "_underwater", "_sunRays", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
   }
 
@@ -468,6 +471,7 @@ export class RenderPipeline extends JsonSerializable {
     let source = target;
     const effects = this.effects.filter((e) => e.enabled);
     if (this._underwater.find(this.scene, camera)) effects.unshift(this._underwater);
+    else if (!output && this.findSunRays(ctx.frame, camera)) effects.unshift(this._sunRays);
     if (effects.length) this.withFullscreenState(() => {
       for (const effect of effects) {
         const destination = this.postTarget(view, source === view.post[0] ? 1 : 0);
@@ -569,6 +573,7 @@ export class RenderPipeline extends JsonSerializable {
     this.lightsUbo?.dispose();
     for (const effect of this.effects) effect.dispose();
     this._underwater.dispose();
+    this._sunRays.dispose();
     this._shadowmapPass?.dispose();
     for (const pass of this._passes) pass.cleanup();
     this._copy = null;
@@ -668,6 +673,11 @@ export class RenderPipeline extends JsonSerializable {
     const sky = renderer instanceof SkyboxRenderer ? renderer : null, pictures = sky?.bindFogSky() ?? null;
     FogSkies.set(fog, fog.enabled && fog.colorFromSky ? pictures : null);
     CloudShadows.set(fog, pictures && sky!.drawCloudShadow(camera.transform.worldPosition));
+  }
+
+  private findSunRays(frame: FrameData, camera: Camera): boolean {
+    const sky = frame.skybox[0]?.getBehaviour(RendererBehaviour)?.shader;
+    return this._sunRays.find(sky instanceof SkyboxShader ? sky.sunRays : null, camera);
   }
 
   /** The next strip of the sky's clouds, around the main camera. */

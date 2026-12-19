@@ -69,6 +69,7 @@ const COSTS: Record<string, Look | null> = {
   'day, clear': { hour: 12, clouds: false },
   'day, clouds': { hour: 12 },
   'day, clouds, more layers': { hour: 12, layers: 5 },
+  'towards the sun, clouds': { hour: 16, towards: 'sun', up: 22 },
   'night, clear': { hour: 0, towards: 'moon', up: 40, clouds: false },
   'night, clouds': { hour: 0, towards: 'moon', up: 40 },
 };
@@ -100,6 +101,7 @@ function look({ hour, towards = 0, up = 15, clouds = true, stars = true, weather
   const shader = sky.shader as SkyboxShader;
   shader.sun.useSun = shader.moon.useMoon = true;
   shader.stars.useStars = stars;
+  shader.sun.rays = rays;
   Object.assign(shader.clouds, { useClouds: clouds, wheatherCondition: weather, cloudRepetition: layers, volumetric: volume });
   shader.moon.moonPhase = phase;
   sun.update(0);
@@ -117,9 +119,12 @@ const settle = async () => { for (let i = 0; i < (volume ? 30 : 8); i++) { frame
 
 /** Whether the clouds have a volume, with `--volume`. */
 let volume = false;
+/** How strong the sun's rays are, with `--rays`. */
+let rays = 0;
 
-async function start(atmosphere = false, panorama = '', volumetric = false): Promise<void> {
+async function start(atmosphere = false, panorama = '', volumetric = false, sunRays = 0): Promise<void> {
   volume = volumetric;
+  rays = sunRays;
   resize(1920, 1080);
   engine.initialize(canvas);
   engine.loadScene(scene);
