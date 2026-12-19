@@ -9,6 +9,7 @@
 - The clouds of a sky with an atmosphere are a layer over a round Earth, lit by the sun through themselves (or by the moon at night), with their own edges and relief, that goes into the air far away. `weather` is how much they cover, `speed` the wind in km/s, and there is thin ice over them: `SkyboxShader.clouds.thickness` and `cirrus`. They cost about as much as the plain sky's.
 - The sun, moon and stars of a sky with an atmosphere: a sun as wide as `SkyboxShader.sun.size` (degrees), brighter than white and darker at its edge; a moon lit from where the sun is, whose phase tells where it is in the sky (`SunBehaviour.moon.followsPhase`, `SkyboxShader.moon.size`); stars of many strengths and colours that twinkle, and the Milky Way (`stars.twinkle`, `stars.milkyWay`).
 - The clouds of a sky with an atmosphere shade the terrain, the water and lit materials under them, as dark as `SkyboxShader.clouds.shadows`. The clouds stay over their place in the world as the camera moves.
+- Clouds with a volume, for skies with an atmosphere: `SkyboxShader.clouds.volumetric` (off by default) and `height`. They are drawn over the whole sky a strip a frame, so they cost about as much as the flat ones whatever the size of the screen; they are where the flat ones and their shadow are, and reflections have them. They are seen from under them: the camera cannot go through them. `EngineQuality.clouds` (`CloudQuality`: `Flat`, `Volume`, `Fine`) is a field of the quality presets, the pipeline's settings and the game's own levels.
 - `SkyboxMaterial.panorama`: a picture of the whole sky, twice as wide as high, from an `.hdr` or any image, with `panoramaRotation` and `panoramaExposure`. It also gives the reflections and the light from all around. `HdrImage` reads the files.
 - The sun, moon, clouds and stars of a sky are saved with its renderer. Before, only a `SunBehaviour` kept them.
 - The fog of a scene whose sky has an atmosphere takes the colour of the sky behind it, in every direction: far things go into the sky (`SceneFog.colorFromSky`, on by default; off, it has `color`).
@@ -28,6 +29,7 @@
 - The sun and the moon are hidden by the horizon instead of being drawn over the ground.
 - Nightfall and dawn without jumps: the light around the sun fades after it sets, the stars come out little by little, and the strengths of the sun's light and of the moon's change smoothly.
 - The stars keep their shapes as they turn.
+- A part of a shader that is asked for twice is included in both places.
 - `SunBehaviour` saved a whole copy of the scene's sky inside itself.
 - The moon's phase: the documentation had it backwards. 0 is the full moon and 0.5 the new one.
 

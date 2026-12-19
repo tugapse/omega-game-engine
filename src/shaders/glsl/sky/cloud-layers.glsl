@@ -1,23 +1,12 @@
 // The clouds of a sky with an atmosphere: a layer of puffs lit by the sun
 // through themselves, and thin ice above them. Distances are in kilometres.
 @INCLUDE_SKY_CLOUD_PUFFS_FUNC
-uniform float u_cirrus;
+@INCLUDE_SKY_CLOUD_ICE_FUNC
 uniform int u_cloudSteps;          // looks towards the sun
-uniform vec3 u_cloudSun;           // towards what lights them: the sun, or the moon at night
-uniform vec3 u_cloudLight;         // its light up there (CloudColoring)
-uniform vec3 u_cloudShade;         // the light of the sky
-
-// Where a direction meets a layer over a round planet: x and z, and how far it is.
-vec3 onLayer(vec3 viewDir, float height) {
-    const float PLANET = 6360.0;
-    float down = PLANET * max(viewDir.y, 0.0);
-    float away = sqrt(down * down + 2.0 * PLANET * height + height * height) - down;
-    return vec3(viewDir.xz * away, away);
-}
 
 // Their colour, and in alpha how much of the sky behind them they hide.
 vec4 cloudsAt(vec3 viewDir) {
-    const float HEIGHT = 1.6, ICE_HEIGHT = 8.0, SEEN = 45.0;
+    const float HEIGHT = 1.6;
 
     vec3 at = onLayer(viewDir, HEIGHT), ice = onLayer(viewDir, ICE_HEIGHT);
     // The map's level by the size of a pixel up there: worked out here, as branches have no derivatives.
@@ -29,18 +18,11 @@ vec4 cloudsAt(vec3 viewDir) {
     float facing = dot(viewDir, u_cloudSun), forward = max(facing, 0.0);
     forward *= forward; forward *= forward;
 
-    vec4 thin = vec4(0.0);
-    if (u_cirrus > 0.0) {
-        vec2 p = (ice.xy + u_cloudMove.xy * 1.6) * 0.022;
-        float wisps = textureLod(u_cloudMap, p, max(blur - 1.0, 0.0)).b * mix(0.4, 1.0, textureLod(u_cloudMap, p * 3.1, blur).b);
-        float patches = textureLod(u_cloudMap, p.yx * 0.37, 0.0).a;
-        thin.a = smoothstep(0.75 - 0.6 * u_cirrus, 1.15, wisps * (0.4 + patches)) * 0.75 * exp(-ice.z / (SEEN * 3.0));
-        thin.rgb = u_cloudLight * (0.75 + 0.8 * forward) + u_cloudShade * 0.6;
-    }
-
+    vec4 thin = iceAt(ice, blur, forward);
     vec2 place = at.xy + u_cloudMove.xy;
     float thick = puffsAt(place, blur);
     if (thick > 0.0) thick = eaten(thick, place, blur);
+    blocked = thin.a * 0.95;
     if (thick <= 0.0) return thin;
 
     // What the sunlight goes through before it gets here: the clouds on the sun's side.
@@ -57,9 +39,10 @@ vec4 cloudsAt(vec3 viewDir) {
     vec3 color = u_cloudLight * (sun + rim) + u_cloudShade * mix(1.05, 0.5, min(under, 1.2) / 1.2);
 
     // Far ones go into the air.
-    float cover = (1.0 - exp(-depth * 6.0)) * exp(-at.z / SEEN);
-    float all = cover + thin.a * (1.0 - cover);
-    return vec4((color * cover + thin.rgb * thin.a * (1.0 - cover)) / max(all, 1e-5), all);
+    float cover = (1.0 - exp(-depth * 6.0)) * exp(-at.z / CLOUDS_SEEN);
+    vec4 all = overIce(color, cover, thin);
+    blocked = all.a * 0.95;
+    return all;
 }
 
 float cloudOpacity() {

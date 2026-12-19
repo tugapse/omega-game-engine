@@ -445,6 +445,10 @@ export enum ShaderUniformsEnum {
   U_CLOUD_SHAPE = "u_cloudShape",
   U_CLOUD_MOVE = "u_cloudMove",
   U_CLOUD_STEPS = "u_cloudSteps",
+  /** Clouds with a volume (glsl/sky/cloud-volume-sky.glsl). */
+  U_CLOUD_DOME = "u_cloudDome",
+  U_CLOUD_DOME_MOVED = "u_cloudDomeMoved",
+  U_CLOUD_DOME_SHOWN = "u_cloudDomeShown",
   U_CIRRUS = "u_cirrus",
   /** A picture of the whole sky, and how it is shown. */
   U_PANORAMA = "u_panorama",

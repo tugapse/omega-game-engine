@@ -164,6 +164,11 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
     return this.shader instanceof SkyboxShader ? this.shader.drawCloudShadow(eye) : null;
   }
 
+  /** Draws a bit of the clouds that have a volume, after `bindFogSky`. `frame` is another number each frame. */
+  public drawCloudVolume(eye: vec3, frame: number): void {
+    if (this.shader instanceof SkyboxShader) this.shader.drawCloudVolume(eye, frame);
+  }
+
   /** An atmosphere with no SunBehaviour has its sun where the scene's directional light comes from. */
   private followLight(shader: SkyboxShader): void {
     if (!this.material?.atmosphere || shader.followsSunBehaviour) return;

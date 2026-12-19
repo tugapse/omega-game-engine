@@ -8,12 +8,14 @@ import { ATMOSPHERE_UNIT, AtmosphereTexture } from "../sky/atmosphere-texture";
 import { CLOUD_MAP_UNIT, CloudMap } from "../sky/cloud-map";
 import { CloudShadow, CloudShadowMap } from "../sky/cloud-shadow-map";
 import { CloudColoring } from "../sky/cloud-colors";
+import { CLOUD_DOME_UNIT, CloudDome } from "../sky/cloud-dome";
 import { FOG_SKY_UNITS, FogSky } from "../sky/fog-sky";
 import { Panorama, PANORAMA_UNIT } from "../sky/panorama";
 import { SunPath } from "../sky/sun-path";
 import { SkyMotion } from "../sky/sky-motion";
 import { SKY_NOISE_UNIT, SkyNoise } from "../sky/sky-noise";
 import { CubemapTexture } from "../textures";
+import { CloudQuality, EngineQuality } from "../core/render/engine-quality";
 import { Shader } from "./shader";
 import { ShaderSources } from "./shader-sources";
 
@@ -67,6 +69,7 @@ export class SkyboxShader extends Shader {
   private _atmosphereTexture: AtmosphereTexture | null = null;
   private _panorama: Panorama | null = null;
   private _cloudShadow: CloudShadowMap | null = null;
+  private _cloudDome: CloudDome | null = null;
   /** A SunBehaviour says where the sun and the moon are. Without one the sun is where the scene's directional light comes from (SkyboxRenderer). */
   public get followsSunBehaviour(): boolean {
     return this._followsSunBehaviour;
@@ -149,6 +152,10 @@ export class SkyboxShader extends Shader {
     cloudRepetition: 1,
     /** With an atmosphere: how much light the clouds stop. */
     thickness: 1,
+    /** With an atmosphere: they have a volume, and not only a place, where the quality allows it (`EngineQuality.clouds`). */
+    volumetric: false,
+    /** With a volume: how high the highest are (km). */
+    height: 1.6,
     /** With an atmosphere: thin ice high over them, from 0 to 1. */
     cirrus: 0.4,
     /** With an atmosphere: how dark their shadow on the scene is, from 0 (none) to 1. */
@@ -192,8 +199,18 @@ export class SkyboxShader extends Shader {
   /** The parts this sky has, as its program's defines: the others cost nothing. */
   private get features(): string[] {
     const { sun, moon, clouds, stars, material } = this;
-    const parts: [string, unknown][] = [['ATMOSPHERE', material?.atmosphere], ['PANORAMA', this.showsPanorama], ['SUN', sun.useSun], ['MOON', moon.useMoon], ['CLOUDS', clouds.useClouds], ['STARS', stars.useStars]];
+    const parts: [string, unknown][] = [['ATMOSPHERE', material?.atmosphere], ['PANORAMA', this.showsPanorama], ['SUN', sun.useSun], ['MOON', moon.useMoon], ['CLOUDS', clouds.useClouds], ['CLOUD_VOLUME', this.showsVolume], ['STARS', stars.useStars]];
     return parts.filter(([, used]) => used).map(([name]) => name);
+  }
+
+  private get hasVolume(): boolean {
+    const { clouds } = this;
+    return !!this.material?.atmosphere && clouds.useClouds && clouds.volumetric && EngineQuality.clouds > CloudQuality.Flat;
+  }
+
+  /** Until their first picture is drawn the clouds are flat. */
+  private get showsVolume(): boolean {
+    return this.hasVolume && !!this._cloudDome?.ready;
   }
 
   private get showsPanorama(): boolean {
@@ -282,6 +299,35 @@ export class SkyboxShader extends Shader {
     return (this._cloudShadow ??= new CloudShadowMap(this.gl)).update(pictures, eye, sun, clouds.shadows, this.cloudShape, this.cloudDrift);
   }
 
+  /**
+   * Draws a bit of the clouds that have a volume, once a frame, after `bindFogSky`.
+   * @param frame A number that is another each frame.
+   */
+  public drawCloudVolume(eye: vec3, frame: number): void {
+    if (!this.hasVolume) {
+      this._cloudDome?.dispose();
+      this._cloudDome = null;
+      return;
+    }
+    const sun = vec3.normalize(vec3.create(), this.sun.sunDirection.vector);
+    (this._cloudDome ??= new CloudDome(this.gl)).step(
+      { shape: this.cloudShape, move: this.cloudPlace(eye), height: Math.max(this.clouds.height, 0.2), sun: this.cloudSource(sun).towards },
+      EngineQuality.clouds === CloudQuality.Fine ? 2048 : 1024, frame);
+  }
+
+  /** Where the clouds over a place are in their map: they stay over the world, where their shadow is. */
+  private cloudPlace(eye: ArrayLike<number>): [number, number, number, number] {
+    const [x, z, ...change] = this.cloudDrift;
+    return [x + eye[0] / 1000, z + eye[2] / 1000, ...change];
+  }
+
+  /** What lights the clouds: the sun, or the moon. */
+  private cloudSource(sun: vec3): ReturnType<typeof CloudColoring.source> {
+    const { moon } = this, { r, g, b } = moon.moonColor, towardsMoon = moon.useMoon ? vec3.normalize(vec3.create(), moon.moonDirection.vector) : null;
+    const full = towardsMoon && moon.litBySun ? SunPath.moonLit(towardsMoon, sun) : 0.5 + 0.5 * Math.cos(moon.moonPhase * Math.PI * 2);
+    return CloudColoring.source(sun, this._atmosphere.cloudLight(sun[1]), towardsMoon, [r * full, g * full, b * full]);
+  }
+
   private get cloudShape(): [number, number, number, number] {
     const { clouds: c } = this;
     return SkyMotion.cloudShape(c.cloudTiling, c.wheatherCondition, c.cloudSparsity, c.thickness, c.cloudRepetition);
@@ -365,9 +411,7 @@ export class SkyboxShader extends Shader {
   /** The clouds of an atmosphere: the same settings, read as sizes and speeds of real ones. */
   private loadCloudLayers(sun: vec3): void {
     const { clouds: c } = this, weather = c.wheatherCondition;
-    const { moon } = this, { r, g, b } = moon.moonColor, towardsMoon = moon.useMoon ? vec3.normalize(vec3.create(), moon.moonDirection.vector) : null;
-    const full = towardsMoon && moon.litBySun ? SunPath.moonLit(towardsMoon, sun) : 0.5 + 0.5 * Math.cos(moon.moonPhase * Math.PI * 2);
-    const source = CloudColoring.source(sun, this._atmosphere.cloudLight(sun[1]), towardsMoon, [r * full, g * full, b * full]);
+    const source = this.cloudSource(sun);
     const { light, shade } = CloudColoring.lit(this.horizon, source.light, weather);
     this.setVec3(ShaderUniformsEnum.U_CLOUD_SUN, source.towards as vec3);
     CloudMap.bind(this.gl);
@@ -375,12 +419,22 @@ export class SkyboxShader extends Shader {
     this.setVec3(ShaderUniformsEnum.U_CLOUD_LIGHT, light);
     this.setVec3(ShaderUniformsEnum.U_CLOUD_SHADE, shade);
     this.setVec4(ShaderUniformsEnum.U_CLOUD_SHAPE, this.cloudShape);
-    // They stay over their place in the world, where their shadow is.
-    const [x, z, ...change] = this.cloudDrift, eye = Camera.mainCamera?.transform.worldPosition ?? [0, 0, 0];
-    this.setVec4(ShaderUniformsEnum.U_CLOUD_MOVE, [x + eye[0] / 1000, z + eye[2] / 1000, ...change]);
+    const place = this.cloudPlace(Camera.mainCamera?.transform.worldPosition ?? [0, 0, 0]);
+    this.setVec4(ShaderUniformsEnum.U_CLOUD_MOVE, place);
     this.setFloat(ShaderUniformsEnum.U_CIRRUS, c.cirrus);
+    if (this.defines.includes('CLOUD_VOLUME')) return this.loadCloudDome(place);
     // What is only seen in reflections needs less.
     this.setInt(ShaderUniformsEnum.U_CLOUD_STEPS, this.withoutSunDisc ? 1 : 4);
+  }
+
+  private loadCloudDome(place: [number, number, number, number]): void {
+    const dome = this._cloudDome;
+    if (!dome?.ready) return;
+    const { moved, shown } = dome.view(place);
+    dome.bind();
+    this.setInt(ShaderUniformsEnum.U_CLOUD_DOME, CLOUD_DOME_UNIT);
+    this.setVec4(ShaderUniformsEnum.U_CLOUD_DOME_MOVED, moved);
+    this.setVec3(ShaderUniformsEnum.U_CLOUD_DOME_SHOWN, shown);
   }
 
   private loadStars(sunHeight: number): void {
@@ -416,6 +470,7 @@ export class SkyboxShader extends Shader {
     this._atmosphereTexture?.dispose();
     this._panorama?.dispose();
     this._cloudShadow?.dispose();
+    this._cloudDome?.dispose();
     super.destroy();
   }
 

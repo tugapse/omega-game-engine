@@ -6,7 +6,7 @@ precision highp float;
 
 // SUN, MOON, CLOUDS and STARS are defined for the parts the sky has, and ATMOSPHERE
 // when its colours come from the sun's place and not from the gradient, or PANORAMA when they
-// are a picture's (SkyboxShader).
+// are a picture's. CLOUD_VOLUME: the clouds of an atmosphere are CloudDome's (SkyboxShader).
 
 uniform samplerCube u_mainTex;
 uniform vec4 u_matColor;
@@ -30,6 +30,9 @@ float aboveHorizon(vec3 viewDir) {
     return smoothstep(-0.003, 0.003, viewDir.y);
 }
 
+// How much of the sun and the moon the clouds hide.
+float blocked = 0.0;
+
 @INCLUDE_SKY_NOISE_FUNC
 #ifdef ATMOSPHERE
 @INCLUDE_SKY_ATMOSPHERE_FUNC
@@ -45,7 +48,9 @@ float aboveHorizon(vec3 viewDir) {
   #endif
 #endif
 #ifdef CLOUDS
-  #ifdef ATMOSPHERE
+  #ifdef CLOUD_VOLUME
+@INCLUDE_SKY_CLOUD_VOLUME_FUNC
+  #elif defined(ATMOSPHERE)
 @INCLUDE_SKY_CLOUD_LAYERS_FUNC
   #else
 @INCLUDE_SKY_CLOUDS_FUNC
@@ -84,7 +89,7 @@ void main() {
 #endif
 
 #ifdef STARS
-    bool open = hidden < 0.95;
+    bool open = max(hidden, blocked) < 0.95;
   #ifdef MOON
     open = open && fromMoon(viewDir) > moonRadius();
   #endif
@@ -94,7 +99,7 @@ void main() {
     color = mix(color, clouds.rgb, hidden);
 
 #ifdef SUN
-    color += drawSun(viewDir) * (1.0 - clouds.a * 0.95);
+    color += drawSun(viewDir) * (1.0 - blocked);
 #endif
 #ifdef MOON
     color = drawMoon(color, viewDir, clouds);

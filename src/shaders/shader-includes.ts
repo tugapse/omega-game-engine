@@ -11,7 +11,11 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_SKY_ATMOSPHERE_FUNC': ShaderSources.frag.sky_atmosphere,
   '@INCLUDE_SKY_AIR_FUNC': ShaderSources.frag.sky_air, // after the fog's and the atmosphere's, which ask for it
   '@INCLUDE_SKY_CLOUD_LAYERS_FUNC': ShaderSources.frag.sky_cloud_layers,
-  '@INCLUDE_SKY_CLOUD_PUFFS_FUNC': ShaderSources.frag.sky_cloud_puffs, // after the layers', which ask for it
+  '@INCLUDE_SKY_CLOUD_VOLUME_FUNC': ShaderSources.frag.sky_cloud_volume,
+  // After the two above, which ask for them.
+  '@INCLUDE_SKY_CLOUD_PUFFS_FUNC': ShaderSources.frag.sky_cloud_puffs,
+  '@INCLUDE_SKY_CLOUD_ICE_FUNC': ShaderSources.frag.sky_cloud_ice,
+  '@INCLUDE_SKY_CLOUD_DOME_FUNC': ShaderSources.frag.sky_cloud_dome,
   '@INCLUDE_SKY_CLOUD_SHADOW_FUNC': ShaderSources.frag.sky_cloud_shadow, // after the light's
   '@INCLUDE_SKY_CLOUDS_FUNC': ShaderSources.frag.sky_clouds,
   '@INCLUDE_SKY_MOON_FUNC': ShaderSources.frag.sky_moon,
@@ -28,6 +32,6 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
 /** A shader's source with the embedded functions it asks for in place. */
 export function withIncludes(source: string): string {
   for (const [line, uri] of Object.entries(SHADER_INCLUDES))
-    if (source.includes(line)) source = source.replace(line, () => EMBEDDED_SHADERS[uri]);
+    if (source.includes(line)) source = source.replaceAll(line, () => EMBEDDED_SHADERS[uri]); // two versions of a part may share one
   return source;
 }

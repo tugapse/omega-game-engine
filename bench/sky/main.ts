@@ -1,7 +1,7 @@
 // The page the sky's benchmark runs in: a scene with nothing but a sky that
 // follows the sun. `shots()` draws it at several hours, `cost()` times it and
 // `day()` goes through a whole day looking for jumps between frames.
-import { Camera, CanvasViewport, DependencyManager, DirectionalLight, Engine, Scene, SceneEntity, SkyboxRenderer, SkyboxShader, SunBehaviour } from '../../src';
+import { Camera, CanvasViewport, DependencyManager, DirectionalLight, Engine, EngineQuality, Scene, SceneEntity, SkyboxRenderer, SkyboxShader, SunBehaviour } from '../../src';
 import { madePanorama } from './panorama';
 
 const canvas = document.querySelector('canvas')!;
@@ -100,7 +100,7 @@ function look({ hour, towards = 0, up = 15, clouds = true, stars = true, weather
   const shader = sky.shader as SkyboxShader;
   shader.sun.useSun = shader.moon.useMoon = true;
   shader.stars.useStars = stars;
-  Object.assign(shader.clouds, { useClouds: clouds, wheatherCondition: weather, cloudRepetition: layers });
+  Object.assign(shader.clouds, { useClouds: clouds, wheatherCondition: weather, cloudRepetition: layers, volumetric: volume });
   shader.moon.moonPhase = phase;
   sun.update(0);
   const at = light.transform.worldPosition, side = towards === 'moon' ? -1 : 1;
@@ -113,9 +113,13 @@ const frame = (elapsed = 0) => { engine.update(elapsed); engine.render(); };
 const pixel = new Uint8Array(4);
 const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
 /** Lets a program with other parts compile. */
-const settle = async () => { for (let i = 0; i < 8; i++) { frame(); finish(); await new Promise((r) => setTimeout(r, 10)); } };
+const settle = async () => { for (let i = 0; i < (volume ? 30 : 8); i++) { frame(); finish(); await new Promise((r) => setTimeout(r, 10)); } };
 
-async function start(atmosphere = false, panorama = ''): Promise<void> {
+/** Whether the clouds have a volume, with `--volume`. */
+let volume = false;
+
+async function start(atmosphere = false, panorama = '', volumetric = false): Promise<void> {
+  volume = volumetric;
   resize(1920, 1080);
   engine.initialize(canvas);
   engine.loadScene(scene);
@@ -196,4 +200,4 @@ async function day(step: number): Promise<{ hour: number; change: number }[]> {
   return found.sort((a, b) => b.change - a.change).slice(0, 6);
 }
 
-Object.assign(window, { bench: { start, shots, cost, day, error: () => [...errors, ...(gl.getError() ? ['GL error'] : [])].slice(0, 5) } });
+Object.assign(window, { bench: { start, shots, cost, day, sky, scene, EngineQuality, error: () => [...errors, ...(gl.getError() ? ['GL error'] : [])].slice(0, 5) } });
