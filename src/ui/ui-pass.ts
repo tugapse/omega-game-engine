@@ -26,12 +26,20 @@ export class UiPass {
     if (!this.enabled || !UiInteraction.canvases.length) return;
     const canvases = UiPass.screenCanvases(scene);
     if (!canvases.length) return;
+    this.draw(gl, canvases, stats);
+  }
+
+  /** Draws some canvases over what there is (the editor draws those it shows). */
+  draw(gl: WebGL2RenderingContext, canvases: readonly UiCanvas[], stats?: RenderStats): void {
     const width = gl.drawingBufferWidth, height = gl.drawingBufferHeight;
     const css = (gl.canvas as HTMLCanvasElement)?.clientWidth;
     const view = this.view ?? { width, height, density: css ? width / css : 1, x: 0, y: 0, zoom: 1 };
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
-    for (const canvas of canvases) stats.add('ui', canvas.drawScreen(view, width, height), canvas.trianglesDrawn);
+    for (const canvas of canvases) {
+      const draws = canvas.drawScreen(view, width, height);
+      stats?.add('ui', draws, canvas.trianglesDrawn);
+    }
     gl.enable(gl.DEPTH_TEST);
   }
 }

@@ -115,3 +115,29 @@ describe('the copy of the scene', () => {
     expect(draw(new Scene())).toEqual([]);
   });
 });
+
+describe('transparent things around water', () => {
+  it('are drawn before it when it is between them and the camera, else after it', () => {
+    const { scene, entity, gl } = water();
+    const add = (name: string, y: number) => {
+      const e = new SceneEntity(name), r = new WaterBehaviour(gl);
+      // Any transparent renderer without a level of its own.
+      Object.defineProperty(r, 'levelHeight', { value: null });
+      e.addBehaviour(r);
+      e.transform.setLocalPosition(12, y, -20);
+      scene.addEntity(e);
+      e.transform.updateMatrices();
+    };
+    add('above', 7);
+    add('below', 3);
+    const order = (height: number) => {
+      const camera = new Camera();
+      camera.transform.setLocalPosition(0, height, 10);
+      camera.transform.updateMatrices();
+      return FrameDataBuilder.build(scene, camera, 0, false).transparent.map((e) => e.name);
+    };
+    expect(entity.name).toBe('Water');
+    expect(order(8)).toEqual(['below', 'Water', 'above']);
+    expect(order(0)).toEqual(['above', 'Water', 'below']);
+  });
+});

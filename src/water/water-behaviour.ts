@@ -92,6 +92,10 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     this._serializationIgnoreKeys.push('waves');
   }
 
+  override get levelHeight(): number {
+    return this.parent.transform.worldPosition[1];
+  }
+
   override get readsScene(): boolean {
     return true;
   }

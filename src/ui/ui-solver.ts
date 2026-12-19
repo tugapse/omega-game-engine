@@ -79,10 +79,10 @@ export class UiSolver {
       clip = [Math.max(clip[0], b[0]), Math.max(clip[1], b[1]), Math.min(clip[2], b[2]), Math.min(clip[3], b[3])];
       matrix = Affine.multiply(matrix, [1, 0, 0, 1, -scroll.offset.x, -scroll.offset.y]);
     }
-    for (const child of children) this.node(child, boxes.get(child)!, { ...place, matrix, clip });
+    for (const child of children) this.node(child, boxes.get(child)!, { ...place, matrix, clip }, !!layout?.active && !child.rect.ignoreLayout);
   }
 
-  private node({ entity, rect }: Child, box: UiBox, place: Place): void {
+  private node({ entity, rect }: Child, box: UiBox, place: Place, inLayout: boolean): void {
     const t = entity.transform, scale = t.localScale, { pivot } = rect;
     const come = this.running ? entity.getBehaviour(UiAppear)?.at(this.time, UiSolver.frame) : null;
     const px = box.width * pivot.x, py = box.height * pivot.y, s = come?.scale ?? 1;
@@ -91,7 +91,7 @@ export class UiSolver {
     const opacity = place.opacity * rect.opacity * (come?.opacity ?? 1) * (control && !control.interactable ? control.disabledOpacity : 1);
     const node: UiNode = {
       entity, rect, parent: place.node, x: box.x, y: box.y, width: box.width, height: box.height,
-      matrix: Affine.multiply(place.matrix, own), clip: place.clip, opacity,
+      matrix: Affine.multiply(place.matrix, own), space: place.matrix, room: { x: place.width, y: place.height }, inLayout, clip: place.clip, opacity,
     };
     this.nodes.push(node);
     this.children(entity, { width: box.width, height: box.height, matrix: node.matrix, clip: place.clip, opacity, node });

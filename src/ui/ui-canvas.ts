@@ -3,6 +3,7 @@
 import { mat4, vec3 } from 'gl-matrix';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
+import type { AffineMatrix } from '../core/quads/affine';
 import { QuadRenderer } from '../core/quads/quad-renderer';
 import type { Sphere } from '../core/render/culling';
 import { SavedFields } from '../core/saved-fields';
@@ -172,15 +173,21 @@ export class UiCanvas extends RendererBehaviour {
     return this.quads.draw(this._painter!.batch, matrix);
   }
 
-  /** Works out its size in units and places its elements for a screen. */
+  /** From its units to pixels of the buffer, as it was last drawn on a screen. */
+  get onScreen(): AffineMatrix {
+    return [this._scale, 0, 0, this._scale, this._origin.x, this._origin.y];
+  }
+
+  /** Works out its size in units and places its elements for a screen. One of the world is as big as its plane. */
   fit(view: UiViewport): void {
-    const unit = view.density * view.zoom * UiCanvas.scaleFor(this, view.width / view.density, view.height / view.density);
+    const onPlane = this.mode === 'world';
+    const unit = view.density * view.zoom * (onPlane ? 1 : UiCanvas.scaleFor(this, view.width / view.density, view.height / view.density));
     this._scale = unit;
     this._density = view.density;
     this._origin = { x: view.x, y: view.y };
     const inner = unit / view.zoom, width = view.width / inner, height = view.height / inner;
     const box = { x: 0, y: 0, width, height };
-    if (this.safeArea) {
+    if (this.safeArea && !onPlane) {
       const i = SafeArea.insets, k = view.density / inner;
       Object.assign(box, { x: i.left * k, y: i.top * k, width: width - (i.left + i.right) * k, height: height - (i.top + i.bottom) * k });
     }

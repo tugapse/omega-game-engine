@@ -98,6 +98,16 @@ describe('canvas', () => {
     expect(canvas.pointAt(450, 325)).toMatchObject({ x: 800, y: 600 });
   });
 
+  it('tells an editor where elements are, also of a canvas of the world', () => {
+    const { add, at, canvas } = stage({ mode: 'world', worldSize: { x: 400, y: 200 } });
+    const list = add('layout'), row = add('button', list);
+    canvas.fit({ width: 400, height: 200, density: 1, x: 10, y: 20, zoom: 2 });
+    expect([canvas.width, canvas.height, canvas.onScreen]).toEqual([400, 200, [2, 0, 0, 2, 10, 20]]);
+    expect([at(list).inLayout, at(row).inLayout]).toEqual([false, true]);
+    expect(at(row).room).toEqual({ x: 260, y: 320 });
+    expect(at(row).space).toEqual(at(list).matrix);
+  });
+
   it('leaves out what is hidden, and what is in it', () => {
     const { add, at, fit } = stage();
     const outer = add('panel'), inner = add('text', outer);

@@ -2,7 +2,7 @@
 import type { AffineMatrix } from '../core/quads/affine';
 import type { QuadClip } from '../core/quads/quad-batch';
 import type { SceneEntity } from '../entities/entity';
-import type { UiRect } from './ui-rect';
+import type { UiPoint, UiRect } from './ui-rect';
 
 export interface UiNode {
   entity: SceneEntity;
@@ -17,6 +17,11 @@ export interface UiNode {
   y: number;
   /** From its space to the canvas's. */
   matrix: AffineMatrix;
+  /** From its parent's space to the canvas's, and its parent's size. */
+  space: AffineMatrix;
+  room: UiPoint;
+  /** Its parent's layout puts it there, not its anchors. */
+  inLayout: boolean;
   /** Where it can be seen, in the canvas's space. */
   clip: QuadClip;
   opacity: number;
