@@ -17,6 +17,20 @@ export interface PointerState {
   startTime: number;
   /** Recent samples, oldest first (the last {@link Pointer.historyMs} ms). */
   history: PointerSample[];
+  /** It went down on the interface (UiCanvas): the game should ignore it until it goes up. */
+  overUi: boolean;
+}
+
+/** What sees the pointer before the game does: the interface. */
+export interface PointerRouter {
+  /** A pointer went down. True: it is the interface's. */
+  down(pointer: PointerState): boolean;
+  move(pointer: PointerState): void;
+  up(pointer: PointerState, cancelled: boolean): void;
+  /** The mouse moved with no button down; null: it left the canvas. */
+  hover(position: { x: number; y: number } | null): void;
+  /** The wheel turned. True: something in the interface slid. */
+  wheel(x: number, y: number, deltaX: number, deltaY: number): boolean;
 }
 
 /**
@@ -35,6 +49,14 @@ export class Pointer {
   static historyMs = 250;
   /** Pointers held now, by id. */
   static readonly active = new Map<number, PointerState>();
+  /** The interface, once there is one. */
+  static router: PointerRouter | null = null;
+
+  /** Whether the interface has one of the pointers. */
+  static get overUi(): boolean {
+    for (const pointer of this.active.values()) if (pointer.overUi) return true;
+    return false;
+  }
 
   private static readonly downListeners = new Set<PointerListener>();
   private static readonly moveListeners = new Set<PointerListener>();
@@ -106,8 +128,9 @@ export class Pointer {
    * @param time The time of the event.
    */
   static _down(id: number, type: string, x: number, y: number, time: number): void {
-    const state: PointerState = { id, type, x, y, startX: x, startY: y, startTime: time, history: [{ x, y, time }] };
+    const state: PointerState = { id, type, x, y, startX: x, startY: y, startTime: time, history: [{ x, y, time }], overUi: false };
     this.active.set(id, state);
+    state.overUi = this.router?.down(state) ?? false;
     for (const l of this.downListeners) l(state);
   }
 
@@ -125,6 +148,7 @@ export class Pointer {
     state.y = y;
     state.history.push({ x, y, time });
     while (state.history.length > 2 && time - state.history[0].time > this.historyMs) state.history.shift();
+    if (state.overUi) this.router?.move(state);
     for (const l of this.moveListeners) l(state);
   }
 
@@ -134,11 +158,13 @@ export class Pointer {
    * @param x The final X coordinate.
    * @param y The final Y coordinate.
    * @param time The time of the event.
+   * @param cancelled The browser took the pointer away: nothing was clicked.
    */
-  static _up(id: number, x: number, y: number, time: number): void {
+  static _up(id: number, x: number, y: number, time: number, cancelled = false): void {
     const state = this.active.get(id);
     if (!state) return;
     this._move(id, x, y, time);
+    if (state.overUi) this.router?.up(state, cancelled);
     this.active.delete(id);
     for (const l of this.upListeners) l(state);
   }

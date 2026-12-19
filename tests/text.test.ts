@@ -162,7 +162,7 @@ describe('text in the world', () => {
     const { text } = sign();
     Object.assign(text, { text: 'ab cd', size: 2, align: 'left', verticalAlign: 'top' });
     await Font.get(text).whenReady();
-    text.beforeRender();
+    for (let i = 0; i < 6; i++) { Font.beginFrame(); text.beforeRender(); }
     const xs = text.mesh.meshData.vertices.map((v) => v[0]), ys = text.mesh.meshData.vertices.map((v) => v[1]);
     expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)].map((v) => +v.toFixed(5) + 0)).toEqual([0, 5, -2, 0]);
     expect(text.trianglesDrawn).toBe(8);
@@ -173,7 +173,8 @@ describe('text in the world', () => {
     const { text } = sign();
     await Font.get(text).whenReady();
     const batch = (text as any)._batch as QuadBatch;
-    text.beforeRender();
+    // Characters wait for another frame when the machine is slow.
+    for (let i = 0; i < 6; i++) { Font.beginFrame(); text.beforeRender(); }
     const { version } = batch;
     text.beforeRender();
     expect(batch.version).toBe(version);
@@ -187,7 +188,11 @@ describe('text in the world', () => {
     const { text } = sign(), block = new TextBlock(), batch = new QuadBatch();
     Object.assign(text, { text: 'ab', outline: 0.02, shadow: true });
     await Font.get(text).whenReady();
-    block.paint(batch, text, block.layout(text)!, { matrix: Affine.identity() });
+    for (let i = 0; i < 6; i++) {
+      Font.beginFrame();
+      batch.clear();
+      block.paint(batch, text, block.layout(text)!, { matrix: Affine.identity() });
+    }
     expect(Array.from({ length: batch.count }, (_, i) => +(batch.data[i * QUAD_FLOATS + 29] > 0))).toEqual([1, 1, 1, 1, 0, 0]);
   });
 

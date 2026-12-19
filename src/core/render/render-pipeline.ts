@@ -27,6 +27,7 @@ import { RenderStats } from "./render-stats";
 import { ShadowCasters } from "./shadow-casters";
 import { FrameDataBuilder } from "./frame-data";
 import { Font } from "../../text/font";
+import { UiPass } from "../../ui/ui-pass";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
 interface ViewTargets {
@@ -185,6 +186,8 @@ export class RenderPipelineSettings extends JsonSerializable {
 export class RenderPipeline extends JsonSerializable {
   /** What the last frame drew, by kind. */
   public readonly stats = new RenderStats();
+  /** The interface drawn over the picture. */
+  public readonly ui = new UiPass();
   /**
    * Creates a new instance of the RenderPipeline.
    * @returns {RenderPipeline} A new RenderPipeline instance.
@@ -222,7 +225,7 @@ export class RenderPipeline extends JsonSerializable {
   constructor(public override name: string = "Render Pipeline") {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
-      'stats',
+      'stats', 'ui',
       "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
       "_passes", "_retro", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
@@ -347,6 +350,7 @@ export class RenderPipeline extends JsonSerializable {
 
     const scale = this.currentRenderScale;
     this.renderView(main, CANVAS_VIEW, gl.drawingBufferWidth * scale, gl.drawingBufferHeight * scale, clearColor, time, null);
+    this.ui.render(gl, this.scene, this.stats);
   }
 
   /**

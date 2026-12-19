@@ -4,7 +4,7 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { mat4, vec3, vec4 } from 'gl-matrix';
 import {
-  Camera, CanvasViewport, Color, DefaultResourceLoader, DependencyManager, Engine, PhysicsWorld, RapierBackend,
+  Camera, CanvasViewport, Color, DefaultResourceLoader, DependencyManager, Engine, PhysicsWorld, Pointer, RapierBackend,
   RenderPipelineSettings, RenderQuality, Resources, Scene, ToneMapping,
 } from '../../src';
 import { Ctx, DemoScene, Orbit, Panel } from './kit';
@@ -12,8 +12,9 @@ import { lightsScene } from './scenes/lights';
 import { physicsScene } from './scenes/physics';
 import { terrainScene } from './scenes/terrain';
 import { textScene } from './scenes/text';
+import { uiScene } from './scenes/ui';
 
-const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene];
+const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene, uiScene];
 
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('view') as HTMLCanvasElement;
@@ -111,6 +112,7 @@ function moveTarget(right: number, forward: number): void {
 let drag: { x: number; y: number; pan: boolean; moved: number } | null = null;
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => {
+  if (Pointer.overUi) return; // the engine's own listener came first
   canvas.focus();
   canvas.setPointerCapture(e.pointerId);
   drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.button === 1 || e.shiftKey, moved: 0 };
