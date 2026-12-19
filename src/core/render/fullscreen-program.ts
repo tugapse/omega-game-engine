@@ -87,7 +87,7 @@ export class FullscreenProgram {
    * @returns {WebGLProgram} The linked WebGL program.
    * @throws {Error} If shader compilation or program linking fails.
    */
-  private static link(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram {
+  static link(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram {
     const compile = (type: number, source: string) => {
       const shader = gl.createShader(type)!;
       gl.shaderSource(shader, source);

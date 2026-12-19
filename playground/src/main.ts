@@ -11,8 +11,9 @@ import { Ctx, DemoScene, Orbit, Panel } from './kit';
 import { lightsScene } from './scenes/lights';
 import { physicsScene } from './scenes/physics';
 import { terrainScene } from './scenes/terrain';
+import { textScene } from './scenes/text';
 
-const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene];
+const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene];
 
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('view') as HTMLCanvasElement;

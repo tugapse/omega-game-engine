@@ -5,6 +5,7 @@
 ### Added
 
 - Water: `WaterBehaviour` makes its entity a sheet of water as big as its scale. It has waves, a colour that goes from shallow to deep with the depth of what is under it, refraction, the sun's glint, and foam where it is shallow: at the shore and around what stands in it. `heightAt(x, z)` gives the surface's height, waves included, to float things on it.
+- Text: `TextBehaviour` writes in the world, at its entity's place, with any font file of the project (`font: 'asset://…'`) or of the device, outline, shadow and wrapping, and can always face the camera. Characters are turned into distances when they are first needed, so they stay sharp at any size and any alphabet the font has works (scripts that join their letters, such as Arabic, do not).
 - Transparent meshes can read the scene behind them: a renderer whose `readsScene` is true finds the view's colour and depth at `SCENE_COPY_UNITS`. They are copied only in views that draw one.
 
 ## 8.0.0 (2026-12-18)

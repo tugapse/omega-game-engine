@@ -7,6 +7,7 @@ import { TerrainPebblesBehaviour } from '../terrain/terrain-pebbles';
 import { TerrainOutcropsBehaviour } from '../terrain/terrain-outcrops';
 import { TerrainErosionBehaviour } from '../terrain/terrain-erosion-rules';
 import { WaterBehaviour } from '../water/water-behaviour';
+import { TextBehaviour } from '../text/text-behaviour';
 import { AudioEmitterBehaviour } from '../audio/audio-emitter-behaviour';
 import { AudioListenerBehaviour } from '../audio/audio-listener-behaviour';
 import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mesh-renderer-behaviour';
@@ -317,6 +318,12 @@ export class DependencyManager {
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Water',
       description: 'A sheet of water as big as the entity\'s scale: waves, a colour that changes with the depth, and foam at the shore.',
+    });
+    ObjectInstanciator.addDependency('TextBehaviour', TextBehaviour.instanciate, {
+      name: 'TextBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Text',
+      description: 'Text in the world, at the entity\'s place: signs, names over characters.',
     });
     ObjectInstanciator.addDependency('RigidBodyBehaviour', RigidBodyBehaviour.instanciate, {
       name: 'RigidBodyBehaviour',

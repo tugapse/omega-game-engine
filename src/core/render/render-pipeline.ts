@@ -26,6 +26,7 @@ import { Resources } from "../resources/resources";
 import { RenderStats } from "./render-stats";
 import { ShadowCasters } from "./shadow-casters";
 import { FrameDataBuilder } from "./frame-data";
+import { Font } from "../../text/font";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
 interface ViewTargets {
@@ -324,6 +325,7 @@ export class RenderPipeline extends JsonSerializable {
     this.adjustResolution(now);
     this._shadowmapPass.resetStats();
     this.stats.reset();
+    Font.beginFrame();
 
     const resources = Resources.for(gl);
     for (const camera of this.textureCameras(main)) {
