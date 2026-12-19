@@ -97,14 +97,14 @@ function look({ hour, towards = 0, up = 15, clouds = true, stars = true, weather
   sky.material!.panoramaRotation.value = turn;
   sky.material!.panoramaExposure.value = exposure;
   sun.dayCycleSettings.timeOfDay.value = hour;
-  sun.clouds.show = clouds;
-  sun.stars.show = stars;
-  sun.clouds.weather.value = weather;
-  sun.clouds.repetition.value = layers;
-  sun.moon.phase.value = phase;
+  const shader = sky.shader as SkyboxShader;
+  shader.sun.useSun = shader.moon.useMoon = true;
+  shader.stars.useStars = stars;
+  Object.assign(shader.clouds, { useClouds: clouds, wheatherCondition: weather, cloudRepetition: layers });
+  shader.moon.moonPhase = phase;
   sun.update(0);
   const at = light.transform.worldPosition, side = towards === 'moon' ? -1 : 1;
-  const yaw = typeof towards === 'number' ? (towards * Math.PI) / 180 : towards === 'moon' && phase ? Math.atan2((sky.shader as SkyboxShader).moon.moonDirection.x, -(sky.shader as SkyboxShader).moon.moonDirection.z) : Math.atan2(at[0] * side, -at[2] * side), pitch = (up * Math.PI) / 180;
+  const yaw = typeof towards === 'number' ? (towards * Math.PI) / 180 : towards === 'moon' && phase ? Math.atan2(shader.moon.moonDirection.x, -shader.moon.moonDirection.z) : Math.atan2(at[0] * side, -at[2] * side), pitch = (up * Math.PI) / 180;
   camera.transform.setLocalPosition(0, 0, 0);
   camera.transform.lookAt([Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)]);
 }

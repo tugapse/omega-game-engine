@@ -167,6 +167,39 @@ describe('a sky with an atmosphere', () => {
     expect(light.color.b).toBeGreaterThan(0.3);
   });
 
+  it('moves the sun and the moon, and leaves the rest of the sky as it is set', () => {
+    const { scene, sun, shader } = build(true);
+    Object.assign(shader.clouds, { useClouds: true, wheatherCondition: 0.8 });
+    Object.assign(shader.moon, { moonPhase: 0.75, size: 7 });
+    const { moonColor } = shader.moon;
+    sun.dayCycleSettings.timeOfDay.value = 18;
+    sun.update(1);
+    expect(shader.moon.moonPhase).toBe(0.75); // it waits for the game
+    expect(shader.moon.moonDirection.y).toBeGreaterThan(0.6);
+    scene.isRunning = true;
+    sun.moon.phaseSpeed = 30;
+    sun.update(1);
+    expect(shader.moon.moonPhase).toBeCloseTo(0.05, 5);
+    expect([shader.clouds.useClouds, shader.clouds.wheatherCondition, shader.stars.useStars, shader.moon.size]).toEqual([true, 0.8, false, 7]);
+    expect(shader.moon.moonColor).toBe(moonColor);
+  });
+
+  it('is saved without the sky, and finds it again in a scene that was saved with a copy', () => {
+    const { sun } = build(true), { sun: read, shader } = build(true);
+    sun.update(0);
+    const json = JSON.parse(JSON.stringify(sun.toJsonObject()));
+    expect(Object.keys(json)).not.toContain('_skyboxRenderer');
+    const fresh = new SunBehaviour();
+    fresh.fromJson({ ...json, _skyboxRenderer: { className: 'SkyboxRenderer' }, clouds: { show: true } });
+    expect(Object.keys(fresh)).not.toContain('clouds');
+    const { parent } = read;
+    parent.removeBehaviour(read);
+    parent.addBehaviour(fresh);
+    fresh.dayCycleSettings.timeOfDay.value = 12;
+    fresh.update(0);
+    expect(shader.sun.sunDirection.y).toBeCloseTo(0.725, 3);
+  });
+
   it('leaves skies of plain colours as they were', () => {
     const { scene, sun, shader } = build(false);
     sun.dayCycleSettings.timeOfDay.value = 12;

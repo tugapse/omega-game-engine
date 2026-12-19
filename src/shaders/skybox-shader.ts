@@ -67,7 +67,7 @@ export class SkyboxShader extends Shader {
   private _atmosphereTexture: AtmosphereTexture | null = null;
   private _panorama: Panorama | null = null;
   private _cloudShadow: CloudShadowMap | null = null;
-  /** A SunBehaviour says where the sun is and what the sky has. Without one it is the scene's directional light (SkyboxRenderer). */
+  /** A SunBehaviour says where the sun and the moon are. Without one the sun is where the scene's directional light comes from (SkyboxRenderer). */
   public get followsSunBehaviour(): boolean {
     return this._followsSunBehaviour;
   }
@@ -111,7 +111,7 @@ export class SkyboxShader extends Shader {
     sunDirection: new Vector3(0, 0.3, -10),
     sunColor: new Color(1, 1, 1, 1),
     sunSize: 0.999,
-    sunFalloff: 0.03,
+    sunFalloff: 0.01,
     /** With an atmosphere: how wide it is in the sky (degrees). The real one is 0.53. */
     size: 2,
   }
@@ -122,7 +122,7 @@ export class SkyboxShader extends Shader {
   public moon = {
     useMoon:false,
     moonDirection: new Vector3(0, -1, 0),
-    moonColor: new Color(0.8, 0.9, 1.0, 1.0), // Pale bluish-white
+    moonColor: new Color(0.85, 0.9, 0.95, 1.0), // Pale, cool white
     moonSize: 0.998,     // Slightly smaller than the sun
     moonFalloff: 0.002,  // Crisper edge than the sun
     /** 0 full, 0.5 new, 1 full again. */
@@ -142,18 +142,18 @@ export class SkyboxShader extends Shader {
    */
   clouds = {
     useClouds:false,
-    cloudSpeed: 0.1,
+    cloudSpeed: 0.01,
     /** Where the wind takes them (degrees, from +X to +Z). */
     windDirection: 225,
     /** More layers of finer detail. */
-    cloudRepetition: 0,
+    cloudRepetition: 1,
     /** With an atmosphere: how much light the clouds stop. */
     thickness: 1,
     /** With an atmosphere: thin ice high over them, from 0 to 1. */
     cirrus: 0.4,
     /** With an atmosphere: how dark their shadow on the scene is, from 0 (none) to 1. */
     shadows: 0.8,
-    cloudTiling: 0.4,
+    cloudTiling: 0.05,
     /** Other clouds for each number. */
     cloudSeed: 10.0,
     cloudSparsity: 0.01,
@@ -168,7 +168,7 @@ export class SkyboxShader extends Shader {
     starIntensity: 3.0,
     starScale: 200.0,
     starSparsity: 34.0,
-    starSpeed: 0.004,
+    starSpeed: 0.0004,
     /** With an atmosphere: how much they twinkle, and how much of the Milky Way shows. */
     twinkle: 0.6,
     milkyWay: 1,
@@ -336,7 +336,9 @@ export class SkyboxShader extends Shader {
     const { moon } = this, direction = vec3.normalize(vec3.create(), moon.moonDirection.vector);
     const turn = moon.moonEnableRotation ? this._time * moon.moonRotationSpeed : 0;
     this.setVec3(ShaderUniformsEnum.U_MOON_DIRECTION, direction);
-    this.setVec4(ShaderUniformsEnum.U_MOON_COLOR, moon.moonColor.toVec4());
+    // In a sky of plain colours that has a day, the moon takes some of the light's colour.
+    const color = this._followsSunBehaviour ? Color.lerp(moon.moonColor, this.sun.sunColor, 0.4) : moon.moonColor;
+    this.setVec4(ShaderUniformsEnum.U_MOON_COLOR, color.toVec4());
     this.setFloat(ShaderUniformsEnum.U_MOON_SIZE, moon.moonSize);
     this.setFloat(ShaderUniformsEnum.U_MOON_FALLOFF, moon.moonFalloff);
     this.setFloat(ShaderUniformsEnum.U_MOON_PHASE, moon.moonPhase);
