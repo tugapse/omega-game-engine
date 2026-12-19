@@ -14,6 +14,7 @@ export const waterScene: DemoScene = {
     const { gl, scene, ui, setSky } = ctx;
     setSky(0.6, 0.7, 0.8);
     const sky = new SceneEntity('Sky'), skybox = new SkyboxRenderer(gl);
+    skybox.lightsScene = true;
     sky.addBehaviour(skybox);
     scene.addEntity(sky);
 
@@ -64,6 +65,8 @@ export const waterScene: DemoScene = {
     ui.slider('Hour', hour, 0, 24, 0.1, (v) => { hour = v; apply(); });
     ui.check('Time passes', running, (v) => (running = v));
     ui.check('Clouds', clouds, (v) => { clouds = v; apply(); });
+    ui.check('Lights the scene', skybox.lightsScene, (v) => (skybox.lightsScene = v));
+    ui.slider('Sky light', 1, 0, 4, 0.05, (v) => (skybox.lightIntensity.value = v));
     ui.group('Water');
     ui.select('Mirrors', water.reflectionSource, [['sky', 'the sky'], ['color', 'a colour']], (v) => (water.reflectionSource = v));
     ui.slider('Reflection', water.reflection, 0, 1, 0.01, (v) => (water.reflection = v));

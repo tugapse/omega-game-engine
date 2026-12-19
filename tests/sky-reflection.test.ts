@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { Camera, CubeFilter, CubeViews, FrameDataBuilder, Scene, SceneEntity, SKY_REFLECTION_UNIT, SkyReflection, WaterBehaviour } from '../src';
+import { Camera, AmbientHarmonics, CubeFilter, CubeViews, DependencyManager, FrameDataBuilder, LitMaterial, LitShader, Scene, SceneEntity, SKY_REFLECTION_UNIT, SkyboxRenderer, SkyReflection, WaterBehaviour } from '../src';
 import { fakeGl } from './fake-gl';
 
 /** A context that counts draws and remembers what is bound to each unit. */
@@ -87,5 +87,56 @@ describe('what water mirrors', () => {
     expect(read(json)).toBe('sky');
     delete json.reflectionSource;
     expect(read(json)).toBe('color');
+  });
+});
+
+describe('the light of the sky', () => {
+  const SIZE = 8;
+  /** Faces painted by direction, as the GPU gives them. */
+  const paint = (color: (d: vec3) => number[]) => [0, 1, 2, 3, 4, 5].map((face) => {
+    const texels = new Float32Array(SIZE * SIZE * 4), turn = CubeViews.toWorld(face);
+    for (let i = 0; i < SIZE * SIZE; i++) {
+      const u = (((i % SIZE) + 0.5) / SIZE) * 2 - 1, v = ((Math.floor(i / SIZE) + 0.5) / SIZE) * 2 - 1;
+      texels.set(color(vec3.normalize(vec3.create(), vec3.transformMat3(vec3.create(), [u, v, -1], turn))), i * 4);
+    }
+    return texels;
+  });
+  const close = (a: number[], b: number[], digits = 2) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], digits));
+
+  it('is the sky\'s colour when it is the same everywhere', () => {
+    const light = AmbientHarmonics.of(paint(() => [0.2, 0.5, 1]), SIZE);
+    for (const n of [[0, 1, 0], [1, 0, 0], [0, -1, 0], [0.6, 0, -0.8]]) close(AmbientHarmonics.at(light, n), [0.2, 0.5, 1]);
+  });
+
+  it('comes from where the colour is', () => {
+    const light = AmbientHarmonics.of(paint((d) => (d[1] > 0 ? [0, 0, 1] : [1, 0, 0])), SIZE);
+    const up = AmbientHarmonics.at(light, [0, 1, 0]), down = AmbientHarmonics.at(light, [0, -1, 0]), side = AmbientHarmonics.at(light, [1, 0, 0]);
+    close(up, [0, 0, 1], 1);
+    close(down, [1, 0, 0], 1);
+    close(side, [0.5, 0, 0.5], 1);
+  });
+
+  it('is the cosine of the angle to a small light, about', () => {
+    // A light from +x of irradiance PI gives a surface facing it 1.
+    const light = AmbientHarmonics.of(paint((d) => [d[0] > 0 ? 2 * d[0] : 0, 0, 0]), SIZE);
+    expect(AmbientHarmonics.at(light, [1, 0, 0])[0]).toBeCloseTo(4 / 3 * 1, 1);
+    expect(AmbientHarmonics.at(light, [-1, 0, 0])[0]).toBeLessThan(0.1);
+  });
+
+  it('is off in skies saved before it, and saved with them', () => {
+    const { gl } = cubeGl();
+    new DependencyManager().registerDependencies();
+    // Without its pictures, which need a browser.
+    class PlainSky extends SkyboxRenderer { protected override async createDefaultSkybox(): Promise<void> {} }
+    const sky = new PlainSky(gl);
+    expect(sky.lightsScene).toBe(false);
+    sky.lightsScene = true;
+    sky.lightIntensity.value = 0.5;
+    const json = { ...JSON.parse(JSON.stringify(sky.toJsonObject())), shader: JSON.parse(JSON.stringify(new LitShader(gl, new LitMaterial()).toJsonObject())) }, read = new PlainSky(gl);
+    read.fromJson(json);
+    expect([read.lightsScene, read.lightIntensity.value]).toEqual([true, 0.5]);
+    delete json.lightsScene;
+    read.fromJson(json);
+    expect(read.lightsScene).toBe(false);
   });
 });

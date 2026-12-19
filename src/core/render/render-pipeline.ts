@@ -25,9 +25,10 @@ import { SceneCopy } from "./scene-copy";
 import { Resources } from "../resources/resources";
 import { RenderStats } from "./render-stats";
 import { ShadowCasters } from "./shadow-casters";
-import { FrameDataBuilder } from "./frame-data";
+import { FrameData, FrameDataBuilder } from "./frame-data";
 import { Font } from "../../text/font";
 import { UiPass } from "../../ui/ui-pass";
+import { SkyboxRenderer } from "../../behaviours/renderer/skybox-renderer";
 import { SkyReflection } from "../../reflections/sky-reflection";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
@@ -439,13 +440,10 @@ export class RenderPipeline extends JsonSerializable {
     this.stats.add('shadows', this._shadowmapPass.stats.draws - draws, this._shadowmapPass.stats.triangles - triangles);
     for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list);
     this._shadowmapPass.bindAtlas();
-    if (frame.reflectsSky) {
-      const draws = this._sky.update(frame.skybox[0]?.getBehaviour(RendererBehaviour) ?? undefined, clearColor, performance.now());
-      this.stats.add('reflections', draws, draws);
-    }
+    const skyLight = this.updateSky(frame, clearColor);
 
     this.ubo.update(camera.viewMatrix, camera.projectionMatrix);
-    this.lightsUbo!.update(frame.lights, shadows.slotOf);
+    this.lightsUbo!.update(frame.lights, shadows.slotOf, skyLight);
     target.bind();
     target.clear(clearColor);
     gl.enable(gl.DEPTH_TEST);
@@ -591,6 +589,17 @@ export class RenderPipeline extends JsonSerializable {
    * @param i The index of the post target (0 or 1).
    * @returns {RenderTarget} The post target.
    */
+  /** Keeps the sky's cubemap up to date while something uses it. Returns the light the sky gives the scene, if it does. */
+  private updateSky(frame: FrameData, background: Float32Array): Float32Array | null {
+    const renderer = frame.skybox[0]?.getBehaviour(RendererBehaviour) ?? undefined;
+    const sky = renderer instanceof SkyboxRenderer && renderer.lightsScene ? renderer : null;
+    if (!sky && !frame.reflectsSky) return null;
+    const draws = this._sky.update(renderer, background, performance.now());
+    this.stats.add('reflections', draws, draws);
+    const light = sky && this._sky.light;
+    return light ? light.map((v) => v * sky.lightIntensity.value) : null;
+  }
+
   private postTarget(view: ViewTargets, i: number): RenderTarget {
     const like = view.scene;
     let t = view.post[i];
