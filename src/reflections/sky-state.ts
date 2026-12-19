@@ -16,7 +16,7 @@ export class SkyState {
     // Someone's own sky: nothing tells when it changes, so it always may have.
     if (!(shader instanceof SkyboxShader)) return [sky, {}];
     const { material: m, sun, moon, clouds, stars } = shader;
-    const state: unknown[] = [sky, m.mainTex?.glTexture, shader._shaderProgram, m.exponent, m.atmosphere, m.turbidity.value, m.airDensity.value, m.skyBrightness.value, m.altitude.value];
+    const state: unknown[] = [sky, m.mainTex?.glTexture, shader._shaderProgram, m.exponent, m.atmosphere, m.turbidity.value, m.airDensity.value, m.skyBrightness.value, m.altitude.value, shader.panoramaVersion, m.panoramaRotation.value, m.panoramaExposure.value];
     for (const c of [m.color, m.skyColor, m.horizonColor, m.groundColor, sun.sunColor, moon.moonColor, m.airColor, m.nightColor]) state.push(c.r, c.g, c.b);
     for (const group of [sun, moon, clouds, stars])
       for (const value of Object.values(group)) if (typeof value !== 'object') state.push(value);

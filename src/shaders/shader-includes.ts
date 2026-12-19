@@ -14,6 +14,7 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_SKY_CLOUDS_FUNC': ShaderSources.frag.sky_clouds,
   '@INCLUDE_SKY_MOON_FUNC': ShaderSources.frag.sky_moon,
   '@INCLUDE_SKY_NOISE_FUNC': ShaderSources.frag.sky_noise,
+  '@INCLUDE_SKY_PANORAMA_FUNC': ShaderSources.frag.sky_panorama,
   '@INCLUDE_SKY_STAR_FIELD_FUNC': ShaderSources.frag.sky_star_field,
   '@INCLUDE_SKY_SUN_DISC_FUNC': ShaderSources.frag.sky_sun_disc,
   '@INCLUDE_SKY_STARS_FUNC': ShaderSources.frag.sky_stars,

@@ -446,6 +446,9 @@ export enum ShaderUniformsEnum {
   U_CLOUD_MOVE = "u_cloudMove",
   U_CLOUD_STEPS = "u_cloudSteps",
   U_CIRRUS = "u_cirrus",
+  /** A picture of the whole sky, and how it is shown. */
+  U_PANORAMA = "u_panorama",
+  U_PANORAMA_LOOK = "u_panoramaLook",
   /** The sun of an atmosphere: half its width in the sky (radians). */
   U_SUN_RADIUS = "u_sunRadius",
   /** The stars of an atmosphere: the time, and how much they twinkle and the Milky Way shows. */

@@ -59,6 +59,13 @@ export class SkyboxMaterial extends CubemapMaterial {
   /** Height of the place over the sea (m): the higher, the darker the sky. */
   public altitude = new NumberRange(200, 0, 50000, 100);
 
+  /** A picture of the whole sky, twice as wide as high, in place of the colours: the URI of an .hdr or of an image. An atmosphere comes first. */
+  public panorama = '';
+  /** Turns it around (degrees). */
+  public panoramaRotation = new NumberRange(0, 0, 360, 1);
+  /** Multiplies its light. */
+  public panoramaExposure = new NumberRange(1, 0, 8, 0.05);
+
 
   /**
    * Serializes the SkyboxMaterial instance into a JSON-compatible data structure.
@@ -78,6 +85,9 @@ export class SkyboxMaterial extends CubemapMaterial {
       skyBrightness: this.skyBrightness.toJsonObject(),
       nightColor: this.nightColor.toJsonObject(),
       altitude: this.altitude.toJsonObject(),
+      panorama: this.panorama,
+      panoramaRotation: this.panoramaRotation.toJsonObject(),
+      panoramaExposure: this.panoramaExposure.toJsonObject(),
     }
   }
 
@@ -94,7 +104,8 @@ export class SkyboxMaterial extends CubemapMaterial {
     this.exponent = jsonObject['exponent'] || this.exponent;
     // Skies saved before there was an atmosphere keep their colours.
     this.atmosphere = !!jsonObject['atmosphere'];
-    for (const key of ['turbidity', 'airDensity', 'airColor', 'skyBrightness', 'nightColor', 'altitude'] as const)
+    this.panorama = jsonObject['panorama'] ?? '';
+    for (const key of ['turbidity', 'airDensity', 'airColor', 'skyBrightness', 'nightColor', 'altitude', 'panoramaRotation', 'panoramaExposure'] as const)
       if (jsonObject[key]) this[key].fromJson(jsonObject[key]);
   }
 
