@@ -1,6 +1,9 @@
+import { vec3 } from "gl-matrix";
 import { Vector3, Color } from "../core";
 import { ShaderUniformsEnum } from "../enums";
 import { CubemapMaterial, SkyboxMaterial } from "../materials";
+import { SkyMotion } from "../sky/sky-motion";
+import { SKY_NOISE_UNIT, SkyNoise } from "../sky/sky-noise";
 import { CubemapTexture } from "../textures";
 import { Shader } from "./shader";
 import { ShaderSources } from "./shader-sources";
@@ -42,6 +45,15 @@ export class SkyboxShader extends Shader {
    */
   public withoutSunDisc = false;
 
+  /** Seconds since the sky started: moves the clouds, the stars and the moon. Its renderer sets it before each draw. */
+  public get time(): number {
+    return this._time;
+  }
+  public set time(seconds: number) {
+    this._time = seconds;
+  }
+  private _time = 0;
+
   /**
     Configuration object for the sun rendering effects.
    */
@@ -63,6 +75,7 @@ export class SkyboxShader extends Shader {
     moonColor: new Color(0.8, 0.9, 1.0, 1.0), // Pale bluish-white
     moonSize: 0.998,     // Slightly smaller than the sun
     moonFalloff: 0.002,  // Crisper edge than the sun
+    /** 0 full, 0.5 new, 1 full again. */
     moonPhase: 0.0,
     moonEarthshine: 0.02,
     moonTerminatorSoftness: 0.5,
@@ -76,8 +89,12 @@ export class SkyboxShader extends Shader {
   clouds = {
     useClouds:false,
     cloudSpeed: 0.1,
+    /** Where the wind takes them (degrees, from +X to +Z). */
+    windDirection: 225,
+    /** More layers of finer detail. */
     cloudRepetition: 0,
     cloudTiling: 0.4,
+    /** Other clouds for each number. */
     cloudSeed: 10.0,
     cloudSparsity: 0.01,
     wheatherCondition: 0.4,
@@ -104,7 +121,21 @@ export class SkyboxShader extends Shader {
   public override initialize(): Promise<boolean> {
     this.fragUri = ShaderSources.frag.skybox;
     this.vertexUri = ShaderSources.vertex.skybox;
+    this.shareProgram = true;
+    this.defines = this.features;
     return super.initialize();
+  }
+
+  /** The parts this sky has, as its program's defines: the others cost nothing. */
+  private get features(): string[] {
+    const { sun, moon, clouds, stars } = this;
+    const parts: [string, unknown][] = [['SUN', sun.useSun], ['MOON', moon.useMoon], ['CLOUDS', clouds.useClouds], ['STARS', stars.useStars]];
+    return parts.filter(([, used]) => used).map(([name]) => name);
+  }
+
+  /** While a program with other parts compiles the sky goes on with the one it has. */
+  public override use(): void {
+    if (this._shaderProgram) this.gl.useProgram(this._shaderProgram);
   }
 
   /**
@@ -115,6 +146,8 @@ export class SkyboxShader extends Shader {
    */
   public override async loadDataIntoShader(): Promise<void> {
     if (!this.material) return; // Material must be present
+    // A part was turned on or off: this frame is drawn as before.
+    if (this._initialized && this.features.join() !== this.defines.join()) this.recompile();
     this.use()
     // Await texture loading
     if (this.material.mainTex) {
@@ -130,43 +163,60 @@ export class SkyboxShader extends Shader {
 
     super.loadDataIntoShader();
 
-    // Set sun uniforms from the shader's properties
-    this.setVec3(ShaderUniformsEnum.U_SUN_DIRECTION, this.sun.sunDirection.vector);
-    this.setVec4(ShaderUniformsEnum.U_SUN_COLOR, this.sun.sunColor.toVec4());
-    this.setFloat(ShaderUniformsEnum.U_SUN_SIZE, this.sun.sunSize);
-    this.setFloat(ShaderUniformsEnum.U_SUN_FALLOFF, this.sun.sunFalloff);
-    this.setInt(ShaderUniformsEnum.U_USE_SUN, this.sun.useSun ? (this.withoutSunDisc ? 2 : 1) : 0);
-
-    this.setVec3(ShaderUniformsEnum.U_MOON_DIRECTION, this.moon.moonDirection.vector);
-    this.setVec4(ShaderUniformsEnum.U_MOON_COLOR, this.moon.moonColor.toVec4());
-    this.setFloat(ShaderUniformsEnum.U_MOON_SIZE, this.moon.moonSize);
-    this.setFloat(ShaderUniformsEnum.U_MOON_FALLOFF, this.moon.moonFalloff);
-    this.setFloat(ShaderUniformsEnum.U_MOON_PHASE, this.moon.moonPhase);
-    this.setFloat(ShaderUniformsEnum.U_MOON_EARTHSHINE, this.moon.moonEarthshine);
-    this.setFloat(ShaderUniformsEnum.U_MOON_TERMINATOR_SOFTNESS, this.moon.moonTerminatorSoftness);
-    this.setInt(ShaderUniformsEnum.U_MOON_ENABLE_ROTATION, this.moon.moonEnableRotation);
-    this.setFloat(ShaderUniformsEnum.U_MOON_ROTATION_SPEED, this.moon.moonRotationSpeed);
-    this.setInt(ShaderUniformsEnum.U_USE_MOON, this.moon.useMoon ? 1 : 0);
-    
+    this.setInt(ShaderUniformsEnum.U_SKY_NOISE, SKY_NOISE_UNIT);
+    SkyNoise.bind(this.gl);
     this.setVec4(ShaderUniformsEnum.U_SKY_COLOR, this.material.skyColor.toVec4());
     this.setVec4(ShaderUniformsEnum.U_HORIZON_COLOR, this.material.horizonColor.toVec4());
     this.setVec4(ShaderUniformsEnum.U_GROUND_COLOR, this.material.groundColor.toVec4());
     this.setFloat(ShaderUniformsEnum.U_EXPONENT, this.material.exponent);
-    
-    this.setInt(ShaderUniformsEnum.U_CLOUD_REPETITION, this.clouds.cloudRepetition);
-    this.setFloat(ShaderUniformsEnum.U_CLOUD_SPEED, this.clouds.cloudSpeed);
-    this.setFloat(ShaderUniformsEnum.U_CLOUD_TILING, this.clouds.cloudTiling);
-    this.setFloat(ShaderUniformsEnum.U_CLOUD_SEED, this.clouds.cloudSeed);
-    this.setInt(ShaderUniformsEnum.U_USE_CLOUDS, this.clouds.useClouds ? 1 : 0);
-    this.setFloat(ShaderUniformsEnum.U_WHEATHER_CONDITION, this.clouds.wheatherCondition);
-    this.setFloat(ShaderUniformsEnum.U_CLOUD_SPARSITY, this.clouds.cloudSparsity);
-
-    this.setInt(ShaderUniformsEnum.U_USE_STARS, this.stars.useStars ? 1 : 0);
-    this.setFloat(ShaderUniformsEnum.U_STAR_INTENSITY, this.stars.starIntensity);
-    this.setFloat(ShaderUniformsEnum.U_STAR_SCALE, this.stars.starScale);
-    this.setFloat(ShaderUniformsEnum.U_STAR_SPARSITY, this.stars.starSparsity);
-    this.setFloat(ShaderUniformsEnum.U_STAR_SPEED, this.stars.starSpeed);
+    const sunDirection = vec3.normalize(vec3.create(), this.sun.sunDirection.vector);
+    this.loadSun(sunDirection);
+    this.loadMoon();
+    this.loadClouds();
+    this.loadStars(sunDirection[1]);
     this.release();
+  }
+
+  private loadSun(direction: vec3): void {
+    const { sun } = this;
+    this.setVec3(ShaderUniformsEnum.U_SUN_DIRECTION, direction);
+    this.setVec4(ShaderUniformsEnum.U_SUN_COLOR, sun.sunColor.toVec4());
+    this.setFloat(ShaderUniformsEnum.U_SUN_SIZE, sun.sunSize);
+    this.setFloat(ShaderUniformsEnum.U_SUN_FALLOFF, sun.sunFalloff);
+    this.setFloat(ShaderUniformsEnum.U_SUN_GLOW, SkyMotion.sunGlow(direction[1]));
+    this.setInt(ShaderUniformsEnum.U_USE_SUN, this.withoutSunDisc ? 2 : 1);
+  }
+
+  private loadMoon(): void {
+    const { moon } = this, direction = vec3.normalize(vec3.create(), moon.moonDirection.vector);
+    const turn = moon.moonEnableRotation ? this._time * moon.moonRotationSpeed : 0;
+    this.setVec3(ShaderUniformsEnum.U_MOON_DIRECTION, direction);
+    this.setVec4(ShaderUniformsEnum.U_MOON_COLOR, moon.moonColor.toVec4());
+    this.setFloat(ShaderUniformsEnum.U_MOON_SIZE, moon.moonSize);
+    this.setFloat(ShaderUniformsEnum.U_MOON_FALLOFF, moon.moonFalloff);
+    this.setFloat(ShaderUniformsEnum.U_MOON_PHASE, moon.moonPhase);
+    this.setVec3(ShaderUniformsEnum.U_MOON_LIGHT, SkyMotion.moonLight(direction, moon.moonPhase));
+    this.setVec2(ShaderUniformsEnum.U_MOON_SPIN, [Math.sin(turn), Math.cos(turn)]);
+    this.setFloat(ShaderUniformsEnum.U_MOON_EARTHSHINE, moon.moonEarthshine);
+    this.setFloat(ShaderUniformsEnum.U_MOON_TERMINATOR_SOFTNESS, moon.moonTerminatorSoftness);
+  }
+
+  private loadClouds(): void {
+    const { clouds } = this;
+    this.setVec3(ShaderUniformsEnum.U_CLOUD_OFFSET, SkyMotion.cloudOffset(this._time, clouds.cloudSpeed, clouds.windDirection, clouds.cloudSeed));
+    this.setInt(ShaderUniformsEnum.U_CLOUD_OCTAVES, SkyMotion.cloudOctaves(clouds.cloudRepetition));
+    this.setFloat(ShaderUniformsEnum.U_CLOUD_TILING, clouds.cloudTiling);
+    this.setFloat(ShaderUniformsEnum.U_WHEATHER_CONDITION, clouds.wheatherCondition);
+    this.setFloat(ShaderUniformsEnum.U_CLOUD_SPARSITY, clouds.cloudSparsity);
+  }
+
+  private loadStars(sunHeight: number): void {
+    const { stars } = this;
+    this.setFloat(ShaderUniformsEnum.U_STAR_FADE, SkyMotion.starFade(sunHeight));
+    this.setMat3(ShaderUniformsEnum.U_STAR_ROTATION, SkyMotion.starRotation(this._time, stars.starSpeed));
+    this.setFloat(ShaderUniformsEnum.U_STAR_INTENSITY, stars.starIntensity);
+    this.setFloat(ShaderUniformsEnum.U_STAR_SCALE, stars.starScale);
+    this.setFloat(ShaderUniformsEnum.U_STAR_SPARSITY, stars.starSparsity);
   }
 
 

@@ -8,6 +8,11 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_MIRROR_FUNC': ShaderSources.frag.scene_mirror,
   '@INCLUDE_NOISE_FUNC': ShaderSources.frag.water_noise,
   '@INCLUDE_REFLECTION_FUNC': ShaderSources.frag.reflections,
+  '@INCLUDE_SKY_CLOUDS_FUNC': ShaderSources.frag.sky_clouds,
+  '@INCLUDE_SKY_MOON_FUNC': ShaderSources.frag.sky_moon,
+  '@INCLUDE_SKY_NOISE_FUNC': ShaderSources.frag.sky_noise,
+  '@INCLUDE_SKY_STARS_FUNC': ShaderSources.frag.sky_stars,
+  '@INCLUDE_SKY_SUN_FUNC': ShaderSources.frag.sky_sun,
   '@INCLUDE_UTIL_FUNC': ShaderSources.frag.functions,
   '@INCLUDE_WAVES_FUNC': ShaderSources.frag.waves,
 };

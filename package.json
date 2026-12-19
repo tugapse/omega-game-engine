@@ -23,7 +23,8 @@
     "test:watch": "vitest",
     "build:types": "dts-bundle-generator -o dist/omega-game-engine.d.ts src/index.ts --no-check --export-referenced-types false",
     "playground": "node scripts/playground.mjs",
-    "bench:terrain": "node scripts/bench-terrain.mjs"
+    "bench:terrain": "node scripts/bench-terrain.mjs",
+    "bench:sky": "node scripts/bench-sky.mjs"
   },
   "keywords": [
     "webgl2",

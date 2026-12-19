@@ -86,7 +86,7 @@ export class SunBehaviour extends EntityBehaviour {
     phaseSpeed: 0.0005,
     /** The base color of the moon. */
     color: new Color(0.85, 0.9, 0.95, 1.0), // Pale, cool white
-    /** The current phase of the moon, from 0 (new moon) to 1 (new moon again). */
+    /** The current phase of the moon, from 0 (full moon) through 0.5 (new moon) to 1 (full moon again). */
     phase: new NumberRange(0, 0, 1.01, 0.01),
     /** Uses a directional light a moon light, if not present it creates one at runtime */
     useDirectionalLight: false,
@@ -123,7 +123,11 @@ export class SunBehaviour extends EntityBehaviour {
     sparsity: new NumberRange(0.01, 0, 1, 0.000001),
     /** The overall weather condition, from clear (0) to stormy (1). */
     weather: new NumberRange(0.4, 0, 1, 0.000001),
-    /** The number of tmer to loop the noise */
+    /** Which clouds there are: other ones for each number. */
+    seed: new NumberRange(10, 0, 100, 1),
+    /** Where the wind takes them (degrees, from +X to +Z). */
+    windDirection: new NumberRange(225, 0, 360, 1),
+    /** More layers of finer detail. */
     repetition: new NumberRange(1, 0, 10, 1),
   };
 
@@ -390,21 +394,22 @@ export class SunBehaviour extends EntityBehaviour {
     light.color = Color.lerp(fromLightColor, toLightColor, clampedDelta);
 
     const fadeDuration = 0.5; // 30 minutes for fade in/out
+    const nightAlpha = 0.1; // what is left of it at night
     let sunAlpha = 1.0;
 
     // Fade out before sunset
     if (time >= sunset - fadeDuration && time <= sunset) {
       const fadeProgress = (time - (sunset - fadeDuration)) / fadeDuration;
-      sunAlpha = 1.0 - Smooth.step(0, 1, fadeProgress);
+      sunAlpha = 1.0 - (1.0 - nightAlpha) * Smooth.step(0, 1, fadeProgress);
     }
     // Fade in before sunrise
     else if (time >= sunrise - fadeDuration && time <= sunrise) {
       const fadeProgress = (time - (sunrise - fadeDuration)) / fadeDuration;
-      sunAlpha = Smooth.step(0, 1, fadeProgress);
+      sunAlpha = nightAlpha + (1.0 - nightAlpha) * Smooth.step(0, 1, fadeProgress);
     }
     // Sun is down
     else if (time > sunset || time < sunrise - fadeDuration) {
-      sunAlpha = 0.1;
+      sunAlpha = nightAlpha;
     }
 
     if (moonLight) {
@@ -418,15 +423,14 @@ export class SunBehaviour extends EntityBehaviour {
         // Daytime: Sun is controlled by sunAlpha, moon is off.
         light.color.a = sunAlpha;
         moonLight.color.a = 0.05;
-      } else if (time >= sunset && time < night - fadeDuration) {
+      } else if (time >= sunset && time < night) {
         // Sunset to Night: Fade out sun, fade in moon.
         light.color.a = sunAlpha;
-        moonLight.color.a = transitionDelta * this.lighColor.nightColor.a;
+        moonLight.color.a = Math.max(0.05, transitionDelta * this.lighColor.nightColor.a);
       } else {
         // Night to Sunrise: Fade in sun, fade out moon.
         light.color.a = sunAlpha;
-        moonLight.color.a =
-          (1.0 - transitionDelta) * this.lighColor.nightColor.a;
+        moonLight.color.a = Math.max(0.05, (1.0 - transitionDelta) * this.lighColor.nightColor.a);
       }
     } else {
       // If there's no moon light, just apply the sun alpha
@@ -616,6 +620,8 @@ export class SunBehaviour extends EntityBehaviour {
     shader.clouds.useClouds = this.clouds.show;
     if (this.clouds.show) {
       shader.clouds.cloudSpeed = this.clouds.speed.value;
+      shader.clouds.cloudSeed = this.clouds.seed.value;
+      shader.clouds.windDirection = this.clouds.windDirection.value;
       shader.clouds.cloudTiling = this.clouds.tiling.value;
       shader.clouds.cloudSparsity = this.clouds.sparsity.value;
       shader.clouds.cloudRepetition = this.clouds.repetition.value;
