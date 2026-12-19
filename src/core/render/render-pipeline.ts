@@ -31,6 +31,7 @@ import { FrameData, FrameDataBuilder } from "./frame-data";
 import { Font } from "../../text/font";
 import { UiPass } from "../../ui/ui-pass";
 import { SkyboxRenderer } from "../../behaviours/renderer/skybox-renderer";
+import { SkyboxShader } from "../../shaders/skybox-shader";
 import { ActiveProbes } from "../../reflections/active-probes";
 import { ProbeRenderer } from "../../reflections/probe-renderer";
 import { ReflectionProbe } from "../../reflections/reflection-probe";
@@ -494,7 +495,14 @@ export class RenderPipeline extends JsonSerializable {
     target.clear(clearColor);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LESS);
-    this._geometryPass.execute(this.scene, ctx);
+    // The lights' own glint is the sun in what reflects: with its disc in the photographs there would be two.
+    const sky = probe ? frame.skybox[0]?.getBehaviour(RendererBehaviour)?.shader : null;
+    if (sky instanceof SkyboxShader) sky.withoutSunDisc = true;
+    try {
+      this._geometryPass.execute(this.scene, ctx);
+    } finally {
+      if (sky instanceof SkyboxShader) sky.withoutSunDisc = false;
+    }
     if (!probe) for (const pass of this._passes) pass.execute(this.scene, ctx);
     return ctx;
   }
