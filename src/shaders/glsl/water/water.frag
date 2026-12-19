@@ -109,11 +109,14 @@ float foamAt(vec2 p, float near, float crest) {
     vec2 q = p / max(u_foam.z, 0.01);
     q += (slopeNoise(q * 0.35 + phase * 0.1).x - 0.5) * 1.2;
     float pattern = froth(q, phase) * 0.65 + froth(q * 2.3 + 5.1, phase * 1.4) * 0.35;
+    // Patches with more of it and patches with less: an even band would draw the shore's outline.
+    near *= 0.45 + 0.75 * (slopeNoise(p * 0.09 + phase * 0.01).x * 0.6 + slopeNoise(p.yx * 0.31 - phase * 0.02).x * 0.4);
     // Lines of foam that run up the shore and fade as they arrive.
     float line = sin((near * 2.2 - phase * 0.25) * 6.2831853 + slopeNoise(p * 0.4).x * 4.0);
     float cover = near + 0.22 * smoothstep(0.3, 1.0, line) * near * (1.0 - near) * 4.0;
-    cover = max(cover, crest);
-    return smoothstep(1.0 - cover, 1.25 - cover, pattern + 0.12);
+    // Never all covered, so that the bubbles still show; thin foam has no outline.
+    cover = min(max(cover, crest), 0.85);
+    return smoothstep(1.0 - cover, 1.6 - cover, pattern + 0.12) * smoothstep(0.0, 0.35, cover);
 }
 
 // What is mirrored in a direction. Far away each pixel holds many waves turned
@@ -190,7 +193,9 @@ void main() {
 
     float near = u_foam.y > 0.0 ? 1.0 - clamp(depth / u_foam.y, 0.0, 1.0) : 0.0;
     float crest = u_crestFoam.x * smoothstep(0.35, 0.95, wave.x / max(u_crestFoam.y, 0.001));
-    float foam = foamAt(v_position.xz, near, crest) * u_foam.x * (1.0 - smoothstep(150.0, 400.0, away) * 0.6);
+    // It thins out into the water's edge, or it would end there in a line.
+    float edge = smoothstep(0.0, clamp(u_foam.y * 0.2, 0.05, 0.5), depth);
+    float foam = foamAt(v_position.xz, near, crest) * edge * u_foam.x * (1.0 - smoothstep(150.0, 400.0, away) * 0.6);
 
     vec3 color = mix(body * spread, sky, mirror) + glint * (1.0 - foam);
     float cover = murk + (1.0 - murk) * mirror;
@@ -203,7 +208,7 @@ void main() {
         color = applyFog(color, v_fogOffset, v_position, u_cameraPosition, u_lightCounts.x, sunDirection, sunColor);
     }
     // A film at the very edge, so the water does not end in a hard line.
-    cover *= smoothstep(0.0, 0.03, depth);
+    cover *= smoothstep(0.0, 0.15, depth);
     // The glint shows on clear water too.
     fragColor = vec4(max(mix(under, color, clamp(cover + dot(glint, vec3(0.333)) * (1.0 - cover), 0.0, 1.0)), 0.0), 1.0);
 }

@@ -12,6 +12,10 @@
 - `ReflectionProbe`: photographs the scene around its entity, and lit materials and water inside its box (the entity's scale) reflect that in place of the sky, with the walls where they are. It can give the light from all around too (`ambient`). `updateMode` says when it photographs: once the scene has loaded, every so many frames while it is in sight (`everyFrames`: 1 keeps renewing, more for places where little moves), or when a script calls `capture()`. Water uses the probe at the place of its sheet nearest the camera, so one sheet can be many lakes. A renewal is spread over 13 frames. `RendererBehaviour.inReflections = false` leaves a renderer out.
 - Quality setting `reflections` (`ReflectionQuality`: the sky, probes, the screen, the screen finely), in the presets and in `QualityProfiles`.
 
+### Changed
+
+- Softer foam on water: it comes in patches, its bubbles show all over it, and it thins out into the water's edge instead of ending there in a line.
+
 ## 8.1.0 (2026-12-19)
 
 ### Added
