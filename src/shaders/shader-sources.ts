@@ -25,6 +25,8 @@ export class ShaderSources {
     sky_clouds: 'assets/shaders/sky/clouds.glsl',
     sky_moon: 'assets/shaders/sky/moon.glsl',
     sky_noise: 'assets/shaders/sky/noise.glsl',
+    sun_rays: 'assets/shaders/sky/sun-rays.frag',
+    sun_rays_add: 'assets/shaders/sky/sun-rays-add.frag',
     sky_cloud_dome: 'assets/shaders/sky/cloud-dome.glsl',
     sky_cloud_ice: 'assets/shaders/sky/cloud-ice.glsl',
     sky_cloud_volume: 'assets/shaders/sky/cloud-volume-sky.glsl',

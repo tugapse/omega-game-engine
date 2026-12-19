@@ -7,6 +7,7 @@ import { Atmosphere } from "../sky/atmosphere";
 import { ATMOSPHERE_UNIT, AtmosphereTexture } from "../sky/atmosphere-texture";
 import { CLOUD_MAP_UNIT, CloudMap } from "../sky/cloud-map";
 import { CloudShadow, CloudShadowMap } from "../sky/cloud-shadow-map";
+import type { SunRays } from "../sky/sun-rays-effect";
 import { CloudColoring } from "../sky/cloud-colors";
 import { CLOUD_DOME_UNIT, CloudDome } from "../sky/cloud-dome";
 import { FOG_SKY_UNITS, FogSky } from "../sky/fog-sky";
@@ -117,6 +118,8 @@ export class SkyboxShader extends Shader {
     sunFalloff: 0.01,
     /** With an atmosphere: how wide it is in the sky (degrees). The real one is 0.53. */
     size: 2,
+    /** With an atmosphere: the rays it sends between clouds, trees and hills. 0: none; 1: strong. */
+    rays: 0,
   }
 
   /**
@@ -313,6 +316,14 @@ export class SkyboxShader extends Shader {
     (this._cloudDome ??= new CloudDome(this.gl)).step(
       { shape: this.cloudShape, move: this.cloudPlace(eye), height: Math.max(this.clouds.height, 0.2), sun: this.cloudSource(sun).towards },
       EngineQuality.clouds === CloudQuality.Fine ? 2048 : 1024, frame);
+  }
+
+  /** The sun's rays, after `bindFogSky`; null: none. */
+  public get sunRays(): SunRays | null {
+    const { sun } = this;
+    if (!this.material?.atmosphere || !sun.useSun || sun.rays <= 0) return null;
+    const towards = vec3.normalize(vec3.create(), sun.sunDirection.vector);
+    return { towards, light: this._atmosphere.cloudLight(towards[1]) as [number, number, number], strength: sun.rays };
   }
 
   /** Where the clouds over a place are in their map: they stay over the world, where their shadow is. */
