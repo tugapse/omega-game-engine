@@ -603,6 +603,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     return false;
   }
 
+  /**
+   * A transparent mesh whose shader reads the scene behind it, from the textures
+   * at SCENE_COPY_UNITS: views that draw one copy their colour and depth first.
+   */
+  public get readsScene(): boolean {
+    return false;
+  }
+
   /** Whether the mesh data is saved in the scene (false when it comes from a model file). */
   public get serializesMesh(): boolean {
     return true;

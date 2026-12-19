@@ -1,6 +1,7 @@
 import { Scene } from "../../entities";
 import { FrameData } from "./frame-data";
 import { RenderTarget } from "./render-target";
+import { SceneCopy } from "./scene-copy";
 
 /**
  * @description What a pass gets each frame.
@@ -15,6 +16,8 @@ export interface RenderContext {
   target: RenderTarget;
   /** What a full-screen pass reads (the previous result), if any. */
   source?: RenderTarget;
+  /** Where the view is copied for transparent meshes that read what is behind them. */
+  sceneCopy?: SceneCopy;
 }
 
 /**

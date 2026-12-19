@@ -49,6 +49,7 @@ export class Shader extends JsonSerializable {
       '@INCLUDE_FOG_FUNC': ShaderSources.frag.fog,
       '@INCLUDE_LIGHT_FUNC': ShaderSources.frag.light,
       '@INCLUDE_UTIL_FUNC': ShaderSources.frag.functions,
+      '@INCLUDE_WAVES_FUNC': ShaderSources.frag.waves,
   };
 
   /**
@@ -177,10 +178,11 @@ export class Shader extends JsonSerializable {
     }
 
     for (const obkey of keys) {
-      if (fsSource.includes(obkey)) {
+      if (fsSource.includes(obkey) || vsSource.includes(obkey)) {
         const url: string = Shader.SHADER_FUNCTIONS[obkey] as string;
         const text = await Resources.for().getShader(url);
         fsSource = fsSource.replace(obkey, text);
+        vsSource = vsSource.replace(obkey, text);
       }
     }
     

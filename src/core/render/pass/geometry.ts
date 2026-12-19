@@ -1,5 +1,6 @@
 import { JsonSerializable } from "../../json-serializable";
 import { CameraUBO } from "../../camera-ubo";
+import { RendererBehaviour } from "../../../behaviours/renderer/renderer-behaviour";
 import { Scene } from "../../../entities";
 import { JsonSerializedData } from "../../../interfaces";
 import { IRenderPass, RenderContext } from "../render-pass.interface";
@@ -43,7 +44,14 @@ export class GeometryPass extends JsonSerializable implements IRenderPass {
     this.ubo.update(frame.camera.viewMatrix, frame.camera.projectionMatrix);
     for (const entity of frame.opaque) entity.draw();
     for (const entity of frame.skybox) entity.draw();
-    for (const entity of frame.transparent) entity.draw();
+    let copied = false;
+    for (const entity of frame.transparent) {
+      if (!copied && entity.getBehaviour(RendererBehaviour)?.readsScene) {
+        ctx.sceneCopy?.capture(ctx.target);
+        copied = true;
+      }
+      entity.draw();
+    }
   }
 
   /**

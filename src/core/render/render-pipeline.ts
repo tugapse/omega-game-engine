@@ -21,6 +21,7 @@ export { RenderQuality, ShadowMapSize } from "./engine-quality";
 import { PostEffect, RetroEffect } from "./post-effect";
 import { IRenderPass, RenderContext } from "./render-pass.interface";
 import { RenderTarget, RenderTargetColor } from "./render-target";
+import { SceneCopy } from "./scene-copy";
 import { Resources } from "../resources/resources";
 import { RenderStats } from "./render-stats";
 import { ShadowCasters } from "./shadow-casters";
@@ -31,6 +32,8 @@ interface ViewTargets {
   scene: RenderTarget;
   /** Colour-only targets the post effects write into, in turn. */
   post: RenderTarget[];
+  /** For transparent meshes that read what is behind them; empty until one is drawn. */
+  copy: SceneCopy;
 }
 
 /** Key of the canvas view in `_views`. */
@@ -405,7 +408,7 @@ export class RenderPipeline extends JsonSerializable {
     // Bring every matrix up to date first: culling reads world bounds.
     for (const o of this.scene.objects) if (!o.transform.parent) o.transform.updateMatrices();
     const frame = FrameDataBuilder.build(this.scene, camera, time);
-    const ctx: RenderContext = { gl, frame, target };
+    const ctx: RenderContext = { gl, frame, target, sceneCopy: view.copy };
 
     // The atlas is shared, so each view redraws it around its own camera.
     const shadows = ShadowPlanner.plan(frame.lights, camera.transform.worldPosition, {
@@ -560,6 +563,7 @@ export class RenderPipeline extends JsonSerializable {
       view = {
         scene: new RenderTarget(this._gl, width, height, { color: this.colorFormat(), depth: "texture" }),
         post: [],
+        copy: new SceneCopy(this._gl),
       };
       this._views.set(key, view);
     }
@@ -590,6 +594,7 @@ export class RenderPipeline extends JsonSerializable {
    */
   private disposeView(view: ViewTargets): void {
     view.scene.dispose();
+    view.copy.dispose();
     for (const t of view.post) t.dispose();
   }
 

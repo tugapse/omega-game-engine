@@ -30,6 +30,8 @@ export class ShaderSources {
     normal: 'assets/shaders/tools/normal.frag',
     tangent: 'assets/shaders/tools/tangent.frag',
     uv: 'assets/shaders/tools/uv.frag',
+    water: 'assets/shaders/water/water.frag',
+    waves: 'assets/shaders/water/waves.glsl',
   };
   /**
    * @property {Object.<string, string>} vertex - Map of vertex shader names to their relative asset paths.
@@ -43,5 +45,6 @@ export class ShaderSources {
     screen_quad: 'assets/shaders/vertex/screen-quad.vert',
     shadow_caster: 'assets/shaders/vertex/shadow-caster.vert',
     skybox: 'assets/shaders/vertex/skybox.vert',
+    water: 'assets/shaders/water/water.vert',
   };
 }
