@@ -72,6 +72,12 @@ export const waterScene: DemoScene = {
     ui.slider('Reflection', water.reflection, 0, 1, 0.01, (v) => (water.reflection = v));
     ui.slider('Waves', water.waveHeight, 0, 2, 0.01, (v) => (water.waveHeight = v));
     ui.slider('Ripples', water.ripples, 0, 2, 0.01, (v) => (water.ripples = v));
+    ui.group('Under water');
+    ui.slider('Strength', water.underwater, 0, 1, 0.01, (v) => (water.underwater = v));
+    ui.slider('Sight', water.underwaterSight, 1, 100, 1, (v) => (water.underwaterSight = v));
+    ui.slider('Sway', water.underwaterSway, 0, 2, 0.01, (v) => (water.underwaterSway = v));
+    ui.slider('Caustics', water.caustics, 0, 2, 0.01, (v) => (water.caustics = v));
+    ui.slider('Sun rays', water.sunRays, 0, 2, 0.01, (v) => (water.sunRays = v));
   },
   update: (dt) => advance?.(dt),
   dispose: () => void (advance = null),

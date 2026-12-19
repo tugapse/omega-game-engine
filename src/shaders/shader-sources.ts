@@ -34,6 +34,8 @@ export class ShaderSources {
     quad: 'assets/shaders/quads/quad.frag',
     water: 'assets/shaders/water/water.frag',
     waves: 'assets/shaders/water/waves.glsl',
+    water_noise: 'assets/shaders/water/noise.glsl',
+    underwater: 'assets/shaders/water/underwater.frag',
     scene_mirror: 'assets/shaders/water/scene-mirror.glsl',
     cube_filter: 'assets/shaders/reflections/cube-filter.frag',
   };

@@ -1,4 +1,5 @@
 import { EMBEDDED_SHADERS } from '../../shaders/embedded-shaders';
+import { withIncludes } from '../../shaders/shader-includes';
 import { ShaderSources } from '../../shaders/shader-sources';
 
 /**
@@ -25,7 +26,7 @@ export class FullscreenProgram {
     if (!vertexSource || !fragmentSource) {
       throw new Error(`FullscreenProgram: shader not embedded: ${fragmentSource ? vertUri : fragUri}`);
     }
-    this.program = FullscreenProgram.link(gl, vertexSource, fragmentSource);
+    this.program = FullscreenProgram.link(gl, vertexSource, withIncludes(fragmentSource));
     // WebGL2 needs a bound VAO to draw, even with no attributes.
     this.vao = gl.createVertexArray()!;
   }
