@@ -6,6 +6,7 @@ import { TerrainGrassBehaviour } from '../terrain/terrain-grass';
 import { TerrainPebblesBehaviour } from '../terrain/terrain-pebbles';
 import { TerrainOutcropsBehaviour } from '../terrain/terrain-outcrops';
 import { TerrainErosionBehaviour } from '../terrain/terrain-erosion-rules';
+import { WaterBehaviour } from '../water/water-behaviour';
 import { AudioEmitterBehaviour } from '../audio/audio-emitter-behaviour';
 import { AudioListenerBehaviour } from '../audio/audio-listener-behaviour';
 import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mesh-renderer-behaviour';
@@ -310,6 +311,12 @@ export class DependencyManager {
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Terrain',
       description: 'Erosion with rules (slopes, heights, layers, biomes) for the terrain beside it: on demand, after Generate, on new chunks.',
+    });
+    ObjectInstanciator.addDependency('WaterBehaviour', WaterBehaviour.instanciate, {
+      name: 'WaterBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Water',
+      description: 'A sheet of water as big as the entity\'s scale: waves, a colour that changes with the depth, and foam at the shore.',
     });
     ObjectInstanciator.addDependency('RigidBodyBehaviour', RigidBodyBehaviour.instanciate, {
       name: 'RigidBodyBehaviour',
