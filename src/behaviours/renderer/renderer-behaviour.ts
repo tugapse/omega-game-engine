@@ -208,6 +208,16 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @protected
    * @returns {void}
    */
+  /**
+   * Draws with another shader from now on, set up for this renderer's mesh.
+   * The shader before is left as it is, so it can be put back (an editor's undo).
+   * @param shader The shader.
+   */
+  public useShader(shader: Shader): void {
+    this.shader = shader;
+    if (this._initialized) this.initializeShader();
+  }
+
   protected initializeShader(): void {
     if (!this.shader) return;
     this.shader.initialize();

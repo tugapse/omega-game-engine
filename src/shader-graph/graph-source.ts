@@ -2,6 +2,8 @@
  * @fileoverview Puts a compiled graph into the graph shaders' GLSL template,
  * and gives its textures their units.
  */
+import { EMBEDDED_SHADERS } from '../shaders/embedded-shaders';
+import { ShaderSources } from '../shaders/shader-sources';
 import { CompiledShaderGraph, GraphProperty } from './compiled-shader-graph';
 
 /**
@@ -36,4 +38,14 @@ export function graphTextureUnits(properties: readonly GraphProperty[]): Map<str
   if (textures.length > GRAPH_TEXTURE_UNITS.length)
     throw new Error(`A shader graph may use ${GRAPH_TEXTURE_UNITS.length} textures, this one has ${textures.length}.`);
   return new Map(textures.map((p, index) => [p.uniform, GRAPH_TEXTURE_UNITS[index]!]));
+}
+
+/**
+ * The GLSL every graph is compiled against (glsl/graph/graph-input.glsl):
+ * `GraphInput`, `GraphOutput`, `graphInput()` and the two markers. For tools
+ * that draw a graph outside the engine, such as an editor's preview.
+ * @returns The source.
+ */
+export function graphInputSource(): string {
+  return EMBEDDED_SHADERS[ShaderSources.frag.graph_input]!;
 }

@@ -74,10 +74,12 @@ export class GraphMaterial extends LitMaterial {
   }
 
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
-    await super.fromJson(jsonObject);
+    // Read before anything is awaited: renderers do not wait for their material, and
+    // the shader asks for the graph as soon as it initializes.
     this.graphUri = jsonObject['graphUri'] ?? '';
     this.graph = jsonObject['graph'] ? parseCompiledShaderGraph(jsonObject['graph']) : null;
     this.values = structuredClone(jsonObject['values'] ?? {});
+    await super.fromJson(jsonObject);
     this.textures = {};
     for (const [name, json] of Object.entries((jsonObject['graphTextures'] ?? {}) as Record<string, JsonSerializedData>)) {
       if (!json?.['url']) continue;

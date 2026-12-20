@@ -143,4 +143,14 @@ describe('GraphMaterial', () => {
     expect(ObjectInstanciator.instanciateObjectFromJsonData('GraphShader', [gl, m])).toBeInstanceOf(GraphShader);
     expect(ObjectInstanciator.instanciateObjectFromJsonData('GraphUnlitShader', [gl, m])).toBeInstanceOf(GraphUnlitShader);
   });
+  it('a material knows its graph before its textures load', () => {
+    const saved = new GraphMaterial();
+    saved.graphUri = 'asset://g';
+    saved.values = { Tint: [1, 0, 0, 1] };
+    const material = new GraphMaterial();
+    const loading = material.fromJson(saved.toJsonObject());
+    expect(material.graphUri).toBe('asset://g');
+    expect(material.values['Tint']).toEqual([1, 0, 0, 1]);
+    return loading;
+  });
 });
