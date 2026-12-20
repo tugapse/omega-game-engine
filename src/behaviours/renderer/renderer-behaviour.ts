@@ -15,6 +15,9 @@ import { JsonSerializedData } from "../../interfaces/json-serialized-data";
 import { IRendererBehaviour } from "../../interfaces/renderer-behaviour";
 import { ColorMaterial as Material } from "../../materials";
 import { Shader } from "../../shaders/shader";
+import { Resources } from "../../core/resources/resources";
+import type { ResourceHandle } from "../../core/resources/resource-cache";
+import { MaterialAssets } from "../../materials/material-assets";
 import { Sphere, Culling } from "../../core/render/culling";
 import { EntityBehaviour } from "../entity-behaviour";
 
@@ -215,7 +218,57 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    */
   public useShader(shader: Shader): void {
     this.shader = shader;
+    // A material file is held only while a shader draws it.
+    if (this.materialHandle && shader.material !== this.materialHandle.value) {
+      this.materialHandle.release();
+      this.materialHandle = null;
+    }
     if (this._initialized) this.initializeShader();
+  }
+
+  /** The material file this renderer draws with, while it does. */
+  private materialHandle: ResourceHandle<Material> | null = null;
+
+  /**
+   * Draws with a material file (`.mat`), the one material every renderer naming
+   * it shares: a change to it shows on all of them.
+   * @param uri The file.
+   * @param settings A saved shader whose settings (sources, defines…) the new one takes, when of the same class.
+   * @returns The shader that draws it.
+   */
+  public async useMaterialAsset(uri: string, settings?: JsonSerializedData): Promise<Shader> {
+    const handle = await Resources.for(this._gl).materials.acquire(uri);
+    try {
+      const shader = await MaterialAssets.shaderFor(this._gl, handle.value, settings);
+      this.useShader(shader);
+      this.materialHandle?.release();
+      this.materialHandle = handle;
+      return shader;
+    } catch (error) {
+      handle.release();
+      throw error;
+    }
+  }
+
+  /** Deletes the buffers a shader no longer drawn got from this renderer. */
+  private dropBuffers(shader: Shader | undefined): void {
+    if (!shader || shader === this.shader || this.mesh?.meshData?.sharesBuffers) return;
+    for (const key of ['position', 'uv', 'indices'] as const) {
+      const buffer = shader.buffers[key];
+      if (buffer) this._gl.deleteBuffer(buffer);
+      shader.buffers[key] = null;
+    }
+  }
+
+  /** The material file this renderer draws with, or ''. */
+  public get materialAssetUri(): string {
+    return this.materialHandle ? this.shader?.material?.assetUri ?? '' : '';
+  }
+
+  override destroy(): void {
+    super.destroy();
+    this.materialHandle?.release();
+    this.materialHandle = null;
   }
 
   protected initializeShader(): void {
@@ -423,6 +476,13 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     material!.fromJson(materialData);
     this.shader = ObjectInstanciator.instanciateObjectFromJsonData(jsonObject["shader"].className, [this._gl, material]);
     this.shader?.fromJson(jsonObject["shader"]);
+    // Drawn with the copy the scene keeps until the shared file is loaded.
+    if (material?.assetUri && this._gl) {
+      const uri = material.assetUri;
+      const copy = this.shader;
+      this.useMaterialAsset(uri, jsonObject["shader"]).then(() => this.dropBuffers(copy)).catch((error) =>
+        console.warn(`Material ${uri} could not be loaded; the scene's copy is drawn.`, error));
+    }
     if (jsonObject["mesh"]) this.mesh.fromJson(jsonObject["mesh"]);
     this.readDrawSettings(jsonObject);
   }
