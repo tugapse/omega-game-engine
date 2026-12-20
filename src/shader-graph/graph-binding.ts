@@ -1,0 +1,91 @@
+import { BuiltinTextures } from '../core/resources/builtin-textures';
+import { Resources } from '../core/resources/resources';
+import { FallbackTexture, FallbackTextures } from '../core/render/fallback-textures';
+import { Shader } from '../shaders/shader';
+import { Texture } from '../textures/texture';
+import { CompiledShaderGraph, GraphProperty } from './compiled-shader-graph';
+import { GraphMaterial } from './graph-material';
+import { graphTextureUnits } from './graph-source';
+
+/** The clock graphs read (`GraphInput.time`): seconds, wrapping every hour so floats keep their precision. */
+export function graphTime(): number {
+  return (performance.now() / 1000) % 3600;
+}
+
+/**
+ * Sends a graph material's properties to its shader for a draw: the numbers,
+ * and each texture on its unit. Shared by the lit and unlit graph shaders.
+ */
+export class GraphBinding {
+  private readonly units: Map<string, number>;
+  /** The graph's default textures, loaded once (not stored in the material, so not saved). */
+  private readonly defaults = new Map<string, Texture | null>();
+
+  constructor(private readonly gl: WebGL2RenderingContext, public readonly graph: CompiledShaderGraph) {
+    this.units = graphTextureUnits(graph.properties);
+  }
+
+  /**
+   * Sends every property of the graph for this draw.
+   * @param shader The graph shader, its program in use.
+   * @param material The material drawn.
+   */
+  public apply(shader: Shader, material: GraphMaterial): void {
+    shader.setFloat('u_time', graphTime());
+    for (const property of this.graph.properties) {
+      if (property.type === 'texture') this.bindTexture(shader, material, property);
+      else this.sendNumbers(shader, property, material.numbersOf(property));
+    }
+    this.gl.activeTexture(this.gl.TEXTURE0);
+  }
+
+  private sendNumbers(shader: Shader, property: GraphProperty, n: number[]): void {
+    switch (property.type) {
+      case 'float': shader.setFloat(property.uniform, n[0]!); break;
+      case 'vec2': shader.setVec2(property.uniform, n as unknown as Float32Array); break;
+      case 'vec3': shader.setVec3(property.uniform, n as unknown as Float32Array); break;
+      default: shader.setVec4(property.uniform, n as unknown as Float32Array);
+    }
+  }
+
+  private bindTexture(shader: Shader, material: GraphMaterial, property: GraphProperty): void {
+    const unit = this.units.get(property.uniform)!;
+    const location = shader.programState.uniform(property.uniform);
+    if (location === null) return;
+    const texture = this.ready(material.textures[property.name]) ?? this.ready(this.defaultOf(property));
+    this.gl.activeTexture(this.gl.TEXTURE0 + unit);
+    if (texture?.glTexture) this.gl.bindTexture(this.gl.TEXTURE_2D, texture.glTexture);
+    else if (texture) texture.bind();
+    else this.gl.bindTexture(this.gl.TEXTURE_2D, FallbackTextures.get(this.gl, fallbackOf(property)));
+    shader.setInt(property.uniform, unit);
+  }
+
+  /** The texture when it can be drawn; otherwise null, and it starts to load. */
+  private ready(texture: Texture | null | undefined): Texture | null {
+    if (!texture) return null;
+    if (texture.isImageLoaded) return texture;
+    texture.setGL(this.gl);
+    void texture.load();
+    return null;
+  }
+
+  private defaultOf(property: GraphProperty): Texture | null {
+    const uri = property.default as string;
+    if (!uri) return null;
+    if (!this.defaults.has(property.uniform)) {
+      this.defaults.set(property.uniform, null);
+      void Promise.resolve(Resources.for(this.gl).getTexture(uri)).then(
+        (texture) => this.defaults.set(property.uniform, texture),
+        () => undefined,
+      );
+    }
+    return this.defaults.get(property.uniform) ?? null;
+  }
+}
+
+/** What a texture property shows while its texture loads. */
+function fallbackOf(property: GraphProperty): FallbackTexture {
+  if (property.default === BuiltinTextures.normal) return 'normal';
+  if (property.default === BuiltinTextures.black) return 'black';
+  return 'white';
+}

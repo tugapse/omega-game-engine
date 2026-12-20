@@ -1,0 +1,64 @@
+import { ShaderSources } from '../shaders/shader-sources';
+import { Shader } from '../shaders/shader';
+import { ShaderUniformsEnum } from '../enums/shader-uniforms.enum';
+import { Camera } from '../entities/camera';
+import { JsonSerializedData } from '../interfaces/json-serialized-data';
+import { GraphBinding } from './graph-binding';
+import { GraphMaterial } from './graph-material';
+import { fillGraphTemplate } from './graph-source';
+
+/**
+ * Draws an unlit surface made by a shader graph: only its colour, emission
+ * and alpha count; no light and no fog.
+ * @augments {Shader}
+ */
+export class GraphUnlitShader extends Shader {
+  protected override _className = 'GraphUnlitShader';
+  private binding: GraphBinding | null = null;
+
+  public static override instanciate(gl: WebGL2RenderingContext, material: GraphMaterial): GraphUnlitShader {
+    return new GraphUnlitShader(gl, material);
+  }
+
+  constructor(override gl: WebGL2RenderingContext, override material: GraphMaterial) {
+    super(gl, material, ShaderSources.frag.graph_unlit, ShaderSources.vertex.default);
+    this.shareProgram = true;
+  }
+
+  public override async initialize(): Promise<boolean> {
+    if (this._initialized) return true;
+    try {
+      this.binding = new GraphBinding(this.gl, await this.material.loadGraph());
+    } catch (error) {
+      console.error('[GraphUnlitShader]', error);
+      return false;
+    }
+    return super.initialize();
+  }
+
+  /**
+   * Compiles the material's graph again, after it changed (the editor).
+   * @returns Whether the new program compiled.
+   */
+  public async rebuild(): Promise<boolean> {
+    this.binding = null;
+    this._initialized = false;
+    return this.initialize();
+  }
+
+  protected override editSource(source: string, stage: 'vertex' | 'fragment'): string {
+    return stage === 'fragment' && this.binding ? fillGraphTemplate(source, this.binding.graph) : source;
+  }
+
+  public override loadDataIntoShader(): void {
+    if (!this.material) return;
+    super.loadDataIntoShader();
+    this.setVec3(ShaderUniformsEnum.U_CAMERA_POSITION, Camera.mainCamera.transform.worldPosition);
+    this.binding?.apply(this, this.material);
+  }
+
+  override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
+    await super.fromJson(jsonObject);
+    if (jsonObject['material']) await this.material.fromJson(jsonObject['material']);
+  }
+}

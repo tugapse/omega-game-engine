@@ -1,0 +1,92 @@
+/**
+ * @fileoverview What the editor writes when it compiles a shader graph, and
+ * what a game loads: the graph's GLSL and its properties. The nodes stay in
+ * the editor; the engine never sees them.
+ */
+
+/** The version of the compiled form this engine reads. */
+export const COMPILED_SHADER_GRAPH_VERSION = 1;
+
+/** How a graph's surface is drawn: lit by the scene's lights, or as it is. */
+export type ShaderGraphMode = 'lit' | 'unlit';
+
+/** The kinds of value a graph property holds. Colours are sRGB vec4s. */
+export type GraphPropertyType = 'float' | 'vec2' | 'vec3' | 'vec4' | 'color' | 'texture';
+
+/** A value a material gives a property: numbers, or a texture's URI. */
+export type GraphPropertyValue = number[] | string;
+
+/** A value of the graph that each material may set (an exposed property). */
+export interface GraphProperty {
+  /** The name the editor shows, unique in the graph. */
+  name: string;
+  /** The GLSL uniform that holds it (declared in `declarations`). */
+  uniform: string;
+  type: GraphPropertyType;
+  /** Numbers for the vector kinds, a texture URI (or built-in) for textures. */
+  default: GraphPropertyValue;
+}
+
+/** A shader graph compiled to GLSL (a `.shader.json` asset). */
+export interface CompiledShaderGraph {
+  version: number;
+  mode: ShaderGraphMode;
+  /** GLSL at file scope: the graph's uniforms and helper functions. */
+  declarations: string;
+  /**
+   * GLSL statements of `void graphSurface(GraphInput i, inout GraphOutput o)`
+   * (see glsl/graph/graph-input.glsl for what `i` and `o` hold).
+   */
+  body: string;
+  properties: GraphProperty[];
+}
+
+const MODES: readonly ShaderGraphMode[] = ['lit', 'unlit'];
+const TYPES: readonly GraphPropertyType[] = ['float', 'vec2', 'vec3', 'vec4', 'color', 'texture'];
+const UNIFORM_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/** How many numbers a value of each vector kind has. */
+export function graphPropertySize(type: GraphPropertyType): number {
+  switch (type) {
+    case 'float': return 1;
+    case 'vec2': return 2;
+    case 'vec3': return 3;
+    case 'vec4':
+    case 'color': return 4;
+    case 'texture': return 0;
+  }
+}
+
+/**
+ * Reads a compiled graph from its file's text or parsed JSON, checking its
+ * shape so a broken file fails here and not in the GL compiler.
+ * @param data The file's text, or the object it holds.
+ * @returns The compiled graph.
+ * @throws Error when the data is not a compiled graph this engine reads.
+ */
+export function parseCompiledShaderGraph(data: string | unknown): CompiledShaderGraph {
+  const value = typeof data === 'string' ? JSON.parse(data) as unknown : data;
+  if (!value || typeof value !== 'object') throw new Error('Compiled shader graph: not an object.');
+  const graph = value as Partial<CompiledShaderGraph>;
+  if (graph.version !== COMPILED_SHADER_GRAPH_VERSION)
+    throw new Error(`Compiled shader graph: version ${String(graph.version)} is not ${COMPILED_SHADER_GRAPH_VERSION}.`);
+  if (!MODES.includes(graph.mode as ShaderGraphMode)) throw new Error(`Compiled shader graph: unknown mode ${String(graph.mode)}.`);
+  if (typeof graph.declarations !== 'string' || typeof graph.body !== 'string')
+    throw new Error('Compiled shader graph: declarations and body must be text.');
+  if (!Array.isArray(graph.properties)) throw new Error('Compiled shader graph: properties must be a list.');
+  const uniforms = new Set<string>();
+  for (const p of graph.properties) checkProperty(p, uniforms);
+  return graph as CompiledShaderGraph;
+}
+
+function checkProperty(p: GraphProperty, uniforms: Set<string>): void {
+  if (!p || typeof p.name !== 'string' || !UNIFORM_NAME.test(p.uniform ?? ''))
+    throw new Error(`Compiled shader graph: property ${JSON.stringify(p?.name)} has no valid uniform.`);
+  if (uniforms.has(p.uniform)) throw new Error(`Compiled shader graph: uniform ${p.uniform} is used twice.`);
+  uniforms.add(p.uniform);
+  if (!TYPES.includes(p.type)) throw new Error(`Compiled shader graph: property ${p.name} has unknown type ${String(p.type)}.`);
+  const ok = p.type === 'texture'
+    ? typeof p.default === 'string'
+    : Array.isArray(p.default) && p.default.length === graphPropertySize(p.type) && p.default.every((n) => typeof n === 'number');
+  if (!ok) throw new Error(`Compiled shader graph: property ${p.name} has a default that is not a ${p.type}.`);
+}

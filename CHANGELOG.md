@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Shader graphs, as a game gets them: the editor compiles a graph of nodes into a `.shader.json` file (`CompiledShaderGraph`: the mode, the GLSL and the properties a material may set), and the engine draws it. `GraphMaterial` names the file (`graphUri`) or holds the graph (`graph`) and has its own `values` and `textures` for the graph's properties; `GraphShader` lights the surface as `LitShader` does (shadows, reflections, fog) and `GraphUnlitShader` draws it as it is. Renderers with the same graph share one program, and `rebuild()` compiles a changed graph again. Up to 8 textures a graph (`GRAPH_TEXTURE_UNITS`).
+- The playground's "Shader graph" scene, with a lit and an unlit graph.
+
+### Changed
+
+- The lit shader shades a `Surface` (glsl `defaultSurface`, `shadeSurface`): the same look, the lighting no longer reads the material's maps itself. `Shader.editSource` lets a subclass change a stage's GLSL before it compiles.
+
 ## 9.0.0 (2026-12-19)
 
 ### Added
