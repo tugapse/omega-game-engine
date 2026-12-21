@@ -7,6 +7,7 @@
 - What a shader graph may read of the scene (`glsl/graph/graph-scene.glsl`, in the lit and unlit graph shaders): `graphObjectPosition()`, `graphObjectScale()`, `graphScreenUv(position)`, `graphScreenAspect()`, `graphCameraForward()`, `graphMainLightDirection()`, `graphMainLightColor()` and `graphAmbientLight(normal)`. Unlit graphs now have the frame's lights too.
 - A shader graph may read what is drawn behind it: a compiled graph with `readsScene: true` gets the scene's colour and depth copy (`graphSceneUv()`, `graphSceneColor(uv)`, `graphSceneDistance(uv)`, `graphPixelDistance(position)`), on the transparent render layer. `Shader.readsScene` tells the renderer, as water does.
 - Lit shader graphs may light themselves (toon, custom lighting): `glsl/graph/graph-lighting.glsl` gives `graphDirectLight(normal)` (every light, with shadows), `graphLocalLight(normal)` (point and spot lights) and `graphMainShadow(normal)`; with `#define GRAPH_LIT_COLOR` in its declarations, a graph's `GraphOutput.litColor` replaces the engine's lighting (emission and fog still added).
+- `ShaderGlobals.set(name, value)`: values a game sets once for every shader graph that reads them (a number, a vector or a colour: the player's position, a water level). A compiled graph lists them in `globals`, with the default it uses until the game sets one.
 
 ### Changed
 

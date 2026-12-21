@@ -8,3 +8,4 @@ export * from './graph-binding';
 export * from './graph-material';
 export * from './graph-shader';
 export * from './graph-unlit-shader';
+export * from './shader-globals';

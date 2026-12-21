@@ -14,7 +14,7 @@ const SCENE_FUNCTIONS = [
   'graphSceneUv()', 'graphSceneColor(vec2 screenUv)', 'graphSceneDistance(vec2 screenUv)', 'graphPixelDistance(vec3 position)',
 ];
 
-import { parseCompiledShaderGraph } from '../src';
+import { parseCompiledShaderGraph } from '../src/shader-graph/compiled-shader-graph';
 
 describe('graph scene functions', () => {
   it('a compiled graph may say it reads the scene behind it', () => {
