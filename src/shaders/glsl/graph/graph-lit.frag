@@ -29,6 +29,8 @@ flat in float v_fade;
 @INCLUDE_LIGHT_FUNC
 @INCLUDE_FOG_FUNC
 @INCLUDE_GRAPH_SCENE
+@INCLUDE_MIRROR_FUNC
+@INCLUDE_GRAPH_REFLECTION
 @INCLUDE_GRAPH_LIGHTING
 @INCLUDE_GRAPH_INPUT
 
@@ -80,10 +82,12 @@ void main() {
 #else
     vec3 color = max(shadeSurface(s), 0.0);
 #endif
+#ifndef GRAPH_NO_FOG
     if (u_fogEnabled == 1) {
         vec3 mainLightDir = u_lightCounts.x > 0 ? u_dirDirection[0].xyz : vec3(0.0);
         vec3 mainLightCol = u_lightCounts.x > 0 ? u_dirColor[0].rgb : vec3(0.0);
         color = applyFog(color, v_fogOffset, v_position, u_cameraPosition, u_lightCounts.x, mainLightDir, mainLightCol);
     }
+#endif
     fragColor = vec4(max(color, 0.0), s.alpha);
 }

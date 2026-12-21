@@ -86,3 +86,8 @@ float graphSceneDistance(vec2 screenUv) {
 float graphPixelDistance(vec3 position) {
     return -(u_viewMatrix * vec4(position, 1.0)).z;
 }
+
+// The same as graphViewDistanceOf, by the name scene-mirror.glsl asks for.
+float viewDistance(float depth) {
+    return graphViewDistanceOf(depth);
+}

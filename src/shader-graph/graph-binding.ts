@@ -8,6 +8,7 @@ import { ShaderGlobals } from './shader-globals';
 import { GraphMaterial } from './graph-material';
 import { graphTextureUnits } from './graph-source';
 import { SCENE_COPY_UNITS } from '../core/render/scene-copy';
+import { EngineQuality } from '../core/render/engine-quality';
 
 /** The clock graphs read (`GraphInput.time`): seconds, wrapping every hour so floats keep their precision. */
 export function graphTime(): number {
@@ -44,6 +45,9 @@ export class GraphBinding {
     if (this.graph.readsScene) {
       shader.setInt('u_sceneColor', SCENE_COPY_UNITS.color);
       shader.setInt('u_sceneDepth', SCENE_COPY_UNITS.depth);
+      // The scene reflection node: its ray goes through the small depth, as the quality allows.
+      shader.setInt('u_smallDepth', SCENE_COPY_UNITS.smallDepth);
+      shader.setInt('u_mirrorSteps', EngineQuality.mirrorSteps);
     }
     for (const property of this.graph.properties) {
       if (property.type === 'texture') this.bindTexture(shader, material, property);

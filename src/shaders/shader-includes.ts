@@ -6,6 +6,7 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_FOG_FUNC': ShaderSources.frag.fog,
   '@INCLUDE_GRAPH_INPUT': ShaderSources.frag.graph_input,
   '@INCLUDE_GRAPH_LIGHTING': ShaderSources.frag.graph_lighting,
+  '@INCLUDE_GRAPH_REFLECTION': ShaderSources.frag.graph_reflection,
   '@INCLUDE_GRAPH_SCENE': ShaderSources.frag.graph_scene,
   '@INCLUDE_LIGHT_FUNC': ShaderSources.frag.light,
   '@INCLUDE_LIGHTS_BLOCK': ShaderSources.frag.lights_block, // after the light's, which asks for it
