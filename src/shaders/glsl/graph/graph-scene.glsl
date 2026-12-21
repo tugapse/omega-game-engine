@@ -53,3 +53,36 @@ vec3 graphMainLightColor() {
 vec3 graphAmbientLight(vec3 n) {
     return pow(max(ambientAt(normalize(n)), 0.0), vec3(1.0 / 2.2));
 }
+
+// What is drawn behind the pixel, for transparent objects (the graph's
+// readsScene): a copy of the view's colour and depth, made before them.
+uniform sampler2D u_sceneColor;
+uniform highp sampler2D u_sceneDepth;
+
+// The pixel's place in the copy of the scene: 0,0 bottom left, 1,1 top right.
+vec2 graphSceneUv() {
+    return gl_FragCoord.xy / vec2(textureSize(u_sceneColor, 0));
+}
+
+// The colour drawn behind, at a place on the screen (as a graph's colours are).
+vec3 graphSceneColor(vec2 screenUv) {
+    return pow(max(texture(u_sceneColor, clamp(screenUv, 0.0, 1.0)).rgb, 0.0), vec3(1.0 / 2.2));
+}
+
+// How far from the camera, along its view, a depth of the copy is (metres).
+float graphViewDistanceOf(float depth) {
+    float ndc = depth * 2.0 - 1.0;
+    return u_projectionMatrix[3][3] < 0.5
+        ? u_projectionMatrix[3][2] / (ndc + u_projectionMatrix[2][2])
+        : (u_projectionMatrix[3][2] - ndc) / u_projectionMatrix[2][2];
+}
+
+// How far from the camera, along its view, what is drawn behind is (metres).
+float graphSceneDistance(vec2 screenUv) {
+    return graphViewDistanceOf(texture(u_sceneDepth, clamp(screenUv, 0.0, 1.0)).r);
+}
+
+// How far from the camera, along its view, a world position is (metres).
+float graphPixelDistance(vec3 position) {
+    return -(u_viewMatrix * vec4(position, 1.0)).z;
+}

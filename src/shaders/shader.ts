@@ -80,6 +80,14 @@ export class Shader extends JsonSerializable {
   public _shaderProgram!: WebGLProgram;
 
   /**
+   * Whether it reads the scene behind the mesh (SCENE_COPY_UNITS), as a shader
+   * graph with scene colour or depth does. Its renderer then asks for the copy.
+   */
+  public get readsScene(): boolean {
+    return false;
+  }
+
+  /**
    * Checks if the shader has been successfully initialized.
    * @returns {boolean} True if initialized, false otherwise.
    */

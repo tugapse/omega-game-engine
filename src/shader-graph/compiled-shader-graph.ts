@@ -39,6 +39,11 @@ export interface CompiledShaderGraph {
    */
   body: string;
   properties: GraphProperty[];
+  /**
+   * The graph reads what is drawn behind it (graphSceneColor, graphSceneDistance):
+   * only on transparent objects, whose view copies its colour and depth first.
+   */
+  readsScene?: boolean;
 }
 
 const MODES: readonly ShaderGraphMode[] = ['lit', 'unlit'];
@@ -74,6 +79,7 @@ export function parseCompiledShaderGraph(data: string | unknown): CompiledShader
   if (typeof graph.declarations !== 'string' || typeof graph.body !== 'string')
     throw new Error('Compiled shader graph: declarations and body must be text.');
   if (!Array.isArray(graph.properties)) throw new Error('Compiled shader graph: properties must be a list.');
+  if (graph.readsScene !== undefined && typeof graph.readsScene !== 'boolean') throw new Error('Compiled shader graph: readsScene must be true or false.');
   const uniforms = new Set<string>();
   for (const p of graph.properties) checkProperty(p, uniforms);
   return graph as CompiledShaderGraph;
