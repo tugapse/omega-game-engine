@@ -37,6 +37,11 @@ export class GraphUnlitShader extends Shader {
   }
 
   /** Its graph reads what is drawn behind it: its renderer asks for a copy of the scene. */
+  /** Its graph moves the vertices: as far as its vertex stage says they go. */
+  public override get boundsMargin(): number {
+    return this.binding?.graph.vertex?.reach ?? 0;
+  }
+
   public override get readsScene(): boolean {
     return !!this.binding?.graph.readsScene;
   }
