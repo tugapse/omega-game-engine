@@ -12,6 +12,7 @@ import { ModelData } from '../model/model-data';
 import type { LoadedImage } from './resource-loader';
 // Loaded when a prop is first asked for: the props module pulls in materials and GL enums.
 import type { PropSet } from '../../props/prop-set';
+import type { ColorMaterial } from '../../materials/color-material';
 import { FbxReader } from '../../parsers/fbx/fbx-reader';
 import { FbxParser } from '../../parsers/fbx/fbx-parser';
 import { ColladaParser } from '../../parsers/collada/collada-parser';
@@ -28,6 +29,7 @@ export interface ResourceManagerStats {
   shaders: ResourceCacheStats;
   models: ResourceCacheStats;
   props: ResourceCacheStats;
+  materials: ResourceCacheStats;
 }
 
 /**
@@ -48,6 +50,8 @@ export class ResourceManager {
   readonly models: ResourceCache<ModelData>;
   /** Baked props (.prop.bin from the editor): meshes, atlas and numbers, shared by every terrain entry using one. */
   readonly props: ResourceCache<PropSet>;
+  /** Material files (.mat), one material shared by every renderer naming it. */
+  readonly materials: ResourceCache<ColorMaterial>;
 
   private readonly objParser = new ObjParser();
   /** Textures cameras render into, by URI. They live until `dispose()`. */
@@ -111,6 +115,12 @@ export class ResourceManager {
       },
       dispose: (set) => {
         if (this.gl) void import('../../props/prop-set').then(({ PropSets }) => PropSets.dispose(this.gl!, set));
+      },
+    });
+    this.materials = new ResourceCache<ColorMaterial>({
+      load: async (uri) => {
+        const { MaterialAssets } = await import('../../materials/material-assets');
+        return MaterialAssets.parse(await this.loader.loadText(uri), uri);
       },
     });
     this.shaders = new ResourceCache<string>({
@@ -300,6 +310,7 @@ export class ResourceManager {
       shaders: this.shaders.stats(),
       models: this.models.stats(),
       props: this.props.stats(),
+      materials: this.materials.stats(),
     };
   }
 
@@ -308,7 +319,7 @@ export class ResourceManager {
    * @returns {number} The total count of resources that were successfully freed.
    */
   trim(): number {
-    return this.textures.trim() + this.cubemaps.trim() + this.meshes.trim() + this.shaders.trim() + this.models.trim() + this.props.trim();
+    return this.textures.trim() + this.cubemaps.trim() + this.meshes.trim() + this.shaders.trim() + this.models.trim() + this.props.trim() + this.materials.trim();
   }
 
   /**
@@ -321,6 +332,7 @@ export class ResourceManager {
     this.shaders.clear();
     this.models.clear();
     this.props.clear();
+    this.materials.clear();
     for (const texture of this.renderTextures.values()) texture.destroy();
     this.renderTextures.clear();
   }

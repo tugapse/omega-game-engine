@@ -338,30 +338,67 @@ vec3 calculateLitColorWithNormal(vec3 baseColor, vec3 finalNormal, float finalSp
     return totalLitColorRGB;
 }
 
-vec3 calculateTotalLitColor(vec3 baseColor, vec2 uv) {
-    vec3 finalNormal = getFinalNormal(uv);
+// What a surface is at this pixel, before the lights: the lit shader fills it
+// from the material's maps (defaultSurface), a shader graph from its nodes.
+struct Surface {
+    vec3 baseColor;    // linear colour
+    float alpha;
+    vec3 normal;       // world space, normalised
+    float specular;    // specular strength (faded on rough surfaces when lit)
+    float roughness;
+    float metallic;
+    float reflection;  // 0 to 1, used with the REFLECTIONS define
+    float ao;
+    vec3 emissive;     // linear, added to the light
+};
 
-    float sampledSpecular = texture(u_specularMap, uv).r;
-    float sampledRoughness = texture(u_roughnessMap, uv).r;
+// The material's surface: its maps scaled by its values.
+Surface defaultSurface(vec3 baseColor, vec2 uv) {
+    Surface s;
+    s.baseColor = baseColor;
+    s.alpha = 1.0;
+    s.normal = getFinalNormal(uv);
+    s.roughness = texture(u_roughnessMap, uv).r * u_roughness;
+    s.specular = texture(u_specularMap, uv).r * u_specularStrength;
+    s.ao = texture(u_aoMap, uv).r;
+    s.emissive = texture(u_emissiveMap, uv).rgb;
+#ifdef REFLECTIONS
+    s.reflection = u_reflection;
+    s.metallic = u_metallic;
+#else
+    s.reflection = 0.0;
+    s.metallic = 0.0;
+#endif
+    return s;
+}
 
-    float finalRoughness = sampledRoughness * u_roughness;
+// Light leaving a surface towards the camera: ambient, every light of the
+// frame with its shadows, emission and (with REFLECTIONS) what it reflects.
+vec3 shadeSurface(Surface s) {
+    vec3 baseColor = s.baseColor;
+    vec3 finalNormal = s.normal;
+    float finalRoughness = s.roughness;
 
     // Fade out specular intensity completely on rough surfaces to prevent the milky wash
-    float finalSpecularStrength = sampledSpecular * u_specularStrength * (1.0 - finalRoughness);
+    float finalSpecularStrength = s.specular * (1.0 - finalRoughness);
 
-    float ao = texture(u_aoMap, uv).r;
-    vec3 emissive = texture(u_emissiveMap, uv).rgb;
+    float ao = s.ao;
+    vec3 emissive = s.emissive;
 
 #ifdef REFLECTIONS
-    if (u_reflection > 0.0) {
+    if (s.reflection > 0.0) {
         vec3 toEye = normalize(u_cameraPosition - v_position);
         // The back of a plane reflects what is behind it.
         vec3 facing = dot(finalNormal, toEye) < 0.0 ? -finalNormal : finalNormal;
-        vec3 share = mirrored(mix(vec3(0.04), baseColor, u_metallic), finalRoughness, dot(facing, toEye));
+        vec3 share = mirrored(mix(vec3(0.04), baseColor, s.metallic), finalRoughness, dot(facing, toEye));
         vec3 around = environmentAt(v_position, reflect(-toEye, facing), finalRoughness);
-        vec3 own = calculateLitColorWithNormal(baseColor * (1.0 - u_metallic * u_reflection), finalNormal, finalSpecularStrength, finalRoughness, ao, emissive);
-        return own + around * share * (ao * u_reflection);
+        vec3 own = calculateLitColorWithNormal(baseColor * (1.0 - s.metallic * s.reflection), finalNormal, finalSpecularStrength, finalRoughness, ao, emissive);
+        return own + around * share * (ao * s.reflection);
     }
 #endif
     return calculateLitColorWithNormal(baseColor, finalNormal, finalSpecularStrength, finalRoughness, ao, emissive);
+}
+
+vec3 calculateTotalLitColor(vec3 baseColor, vec2 uv) {
+    return shadeSurface(defaultSurface(baseColor, uv));
 }

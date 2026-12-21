@@ -1,3 +1,4 @@
+import { GraphMaterial, GraphShader, GraphUnlitShader } from '../shader-graph';
 import { TerrainBehaviour } from '../terrain/terrain-behaviour';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { RigidBodyBehaviour } from '../physics/rigid-body-behaviour';
@@ -216,6 +217,18 @@ export class DependencyManager {
       description:
         'A shader for rendering unlit materials not affected by scene lights.',
     });
+    ObjectInstanciator.addDependency('GraphShader', GraphShader.instanciate, {
+      name: 'GraphShader',
+      type: ClassType.Shader,
+      path: 'Shaders',
+      description: 'A lit shader made by a shader graph.',
+    });
+    ObjectInstanciator.addDependency('GraphUnlitShader', GraphUnlitShader.instanciate, {
+      name: 'GraphUnlitShader',
+      type: ClassType.Shader,
+      path: 'Shaders',
+      description: 'An unlit shader made by a shader graph.',
+    });
     ObjectInstanciator.addDependency('LitShader', LitShader.instanciate, {
       name: 'LitShader',
       type: ClassType.Shader,
@@ -415,6 +428,12 @@ export class DependencyManager {
           'A material used for unlit shaders, ignoring scene lighting.',
       },
     );
+    ObjectInstanciator.addDependency('GraphMaterial', GraphMaterial.instanciate, {
+      name: 'GraphMaterial',
+      type: ClassType.Material,
+      path: 'Materials/Graph',
+      description: 'A material drawn by a shader graph compiled in the editor, with its own values for the graph\'s properties.',
+    });
     ObjectInstanciator.addDependency('LitMaterial', LitMaterial.instanciate, {
       name: 'LitMaterial',
       type: ClassType.Material,

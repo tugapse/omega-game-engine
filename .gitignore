@@ -2,3 +2,6 @@ dist
 node_modules
 tests/fixtures/local/
 playground/build/
+CLAUDE.md
+CLAUDE.local.md
+PLAN.md

@@ -4,6 +4,7 @@ import { ShaderSources } from './shader-sources';
 
 export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_FOG_FUNC': ShaderSources.frag.fog,
+  '@INCLUDE_GRAPH_INPUT': ShaderSources.frag.graph_input,
   '@INCLUDE_LIGHT_FUNC': ShaderSources.frag.light,
   '@INCLUDE_MIRROR_FUNC': ShaderSources.frag.scene_mirror,
   '@INCLUDE_NOISE_FUNC': ShaderSources.frag.water_noise,

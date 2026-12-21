@@ -182,6 +182,8 @@ export class Shader extends JsonSerializable {
       }
     }
     
+    vsSource = this.editSource(vsSource, 'vertex');
+    fsSource = this.editSource(fsSource, 'fragment');
     vsSource = Shader.withDefines(vsSource, this.defines);
     fsSource = Shader.withDefines(fsSource, this.defines);
 
@@ -225,6 +227,19 @@ export class Shader extends JsonSerializable {
     }
     this._initialized = true;
     return true;
+  }
+
+  /**
+   * Changes a stage's source after its includes are in place and before the
+   * defines: subclasses that put code of their own into a template (the
+   * shader graph's) override it.
+   * @param source The stage's source.
+   * @param stage Which stage it is.
+   * @returns The source to compile.
+   */
+  protected editSource(source: string, stage: 'vertex' | 'fragment'): string {
+    void stage;
+    return source;
   }
 
   /**
