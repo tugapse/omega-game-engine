@@ -38,6 +38,13 @@ export class ColorMaterial extends JsonSerializable {
   public color: Color = new Color();
 
   /**
+   * The material file (`.mat`) this material is, when renderers share it;
+   * '' for a material of its own. Scenes keep a copy of the material beside
+   * the name, drawn until the file is loaded.
+   */
+  public assetUri = '';
+
+  /**
    * Serializes the material's state to a JSON object.
    * @override
    * @returns {JsonSerializedData} The JSON object representation.
@@ -47,6 +54,7 @@ export class ColorMaterial extends JsonSerializable {
       ...super.toJsonObject(),
       name:this.name,
       color: this.color.toJsonObject(),
+      ...(this.assetUri ? { assetUri: this.assetUri } : {}),
     };
   }
 
@@ -58,6 +66,7 @@ export class ColorMaterial extends JsonSerializable {
    */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
+    this.assetUri = jsonObject['assetUri'] ?? this.assetUri;
     this.name = jsonObject['name'];
     this.color = Color.createFromJsonData(jsonObject['color']);
   }
