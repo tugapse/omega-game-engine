@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 9.2.0 (2026-12-21)
 
 ### Added
 
@@ -9,6 +9,9 @@
 - Lit shader graphs may light themselves (toon, custom lighting): `glsl/graph/graph-lighting.glsl` gives `graphDirectLight(normal)` (every light, with shadows), `graphLocalLight(normal)` (point and spot lights) and `graphMainShadow(normal)`; with `#define GRAPH_LIT_COLOR` in its declarations, a graph's `GraphOutput.litColor` replaces the engine's lighting (emission and fog still added).
 - `ShaderGlobals.set(name, value)`: values a game sets once for every shader graph that reads them (a number, a vector or a colour: the player's position, a water level). A compiled graph lists them in `globals`, with the default it uses until the game sets one.
 - Shader graphs may move their vertices: a compiled graph's `vertex` stage (declarations and a body that sets `offset`, in world space) is added to `default.vert` under `GRAPH_VERTEX` (`fillGraphVertex`, `graphVertexSource`). Shadows still use the mesh as it is.
+- Shader graph functions for water and glass (lit and unlit graphs, `@INCLUDE_GRAPH_REFLECTION`): `graphSceneReflection(from, direction)` (the scene on the screen mirrored, with how sure the hit is); and in lit graphs `graphEnvironment(position, direction, blur)` (the sky and probes), `graphFog(color, position)` and `graphHighlight(normal, toEye, sharpness)` (the directional lights' glints). `#define GRAPH_NO_FOG` leaves a lit graph's fog to the graph.
+- A compiled graph's vertex stage may say how far it moves the vertices (`vertex.reach`, in metres): `Shader.boundsMargin` grows the renderers' culling bounds by as much, so moved meshes are not cut while still in view.
+- `WaterVolumeBehaviour`: the water under a surface drawn by something else (a shader graph), as big as its entity's scale: the view from under water, `heightAt`/`isUnder` with waves of its own, and `levelGlobal`, which gives its level to shader graphs as a global value. `UnderwaterEffect` takes any `UnderwaterSource` (the engine's water or a volume); `sheetHeightAt` is the shared sheet maths.
 
 ### Changed
 
