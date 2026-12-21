@@ -2,7 +2,8 @@
 precision highp float;
 
 // An unlit surface made by a shader graph (GraphUnlitShader): only the
-// colour, the emission and the alpha count; no light, no fog.
+// colour, the emission and the alpha count; no light, no fog. Its scene nodes
+// still read the frame's lights.
 
 uniform vec4 u_matColor;
 uniform vec3 u_cameraPosition;
@@ -20,6 +21,8 @@ out vec4 fragColor;
 in float v_tint;
 #endif
 
+@INCLUDE_LIGHTS_BLOCK
+@INCLUDE_GRAPH_SCENE
 @INCLUDE_GRAPH_INPUT
 
 void main() {
