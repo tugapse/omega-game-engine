@@ -59,7 +59,12 @@ export interface CompiledShaderGraph {
    * Its vertex stage, when it moves the vertices: GLSL at file scope, and the
    * statements that set `vec3 offset` (world space) from `GraphInput i`.
    */
-  vertex?: { declarations: string; body: string };
+  vertex?: {
+    declarations: string;
+    body: string;
+    /** How far (m) the offset may move a vertex: the renderer's culling bounds grow by as much. */
+    reach?: number;
+  };
 }
 
 const MODES: readonly ShaderGraphMode[] = ['lit', 'unlit'];
@@ -104,6 +109,8 @@ export function parseCompiledShaderGraph(data: string | unknown): CompiledShader
   }
   if (graph.vertex !== undefined && (typeof graph.vertex?.declarations !== 'string' || typeof graph.vertex?.body !== 'string'))
     throw new Error('Compiled shader graph: vertex must have declarations and body as text.');
+  if (graph.vertex?.reach !== undefined && !(Number.isFinite(graph.vertex.reach) && graph.vertex.reach >= 0))
+    throw new Error('Compiled shader graph: vertex reach must be a number of metres, 0 or more.');
   return graph as CompiledShaderGraph;
 }
 

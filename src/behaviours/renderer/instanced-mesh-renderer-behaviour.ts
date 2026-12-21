@@ -145,6 +145,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   override worldBounds(out: Sphere): boolean {
     if (!this.hasBounds || !this.parent) return false;
     Culling.transformSphere(out, this.localBounds, this.parent.transform.modelMatrix);
+    out.radius += this.shader?.boundsMargin ?? 0;
     return true;
   }
 
