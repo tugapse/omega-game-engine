@@ -26,6 +26,7 @@ struct GraphOutput {
     float reflection;
     float ao;
     float alphaClip;  // pixels with less alpha are not drawn
+    vec3 litColor;    // with GRAPH_LIT_COLOR: the lit colour, in place of the engine's lighting
 };
 
 uniform float u_time;

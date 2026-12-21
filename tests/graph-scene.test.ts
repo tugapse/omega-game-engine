@@ -39,6 +39,19 @@ describe('graph scene functions', () => {
     });
   }
 
+  it('only the lit graph has the lighting functions, after the lights', () => {
+    const lit = withIncludes(EMBEDDED_SHADERS[ShaderSources.frag.graph_lit]!);
+    const unlit = withIncludes(EMBEDDED_SHADERS[ShaderSources.frag.graph_unlit]!);
+    for (const fn of ['graphDirectLight(vec3 n)', 'graphLocalLight(vec3 n)', 'graphMainShadow(vec3 n)']) {
+      expect(lit).toContain(fn);
+      expect(unlit).not.toContain(fn);
+    }
+    expect(lit.indexOf('vec3 applySpotLight(')).toBeLessThan(lit.indexOf('vec3 graphDirectLight('));
+    expect(lit.indexOf('vec3 graphDirectLight(')).toBeLessThan(lit.indexOf('void graphSurface('));
+    expect(lit).toContain('#ifdef GRAPH_LIT_COLOR');
+    expect(count(unlit, 'o.litColor = vec3(0.0);')).toBe(1);
+  });
+
   it('the lit shader still reads the lights through the block', () => {
     const lit = withIncludes(EMBEDDED_SHADERS[ShaderSources.frag.default_lit]!);
     expect(count(lit, 'uniform LightsBlock')).toBe(1);
