@@ -5,7 +5,7 @@ import { Camera } from '../entities/camera';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { GraphBinding } from './graph-binding';
 import { GraphMaterial } from './graph-material';
-import { fillGraphTemplate } from './graph-source';
+import { fillGraphTemplate, fillGraphVertex } from './graph-source';
 
 /**
  * Draws an unlit surface made by a shader graph: only its colour, emission
@@ -52,7 +52,8 @@ export class GraphUnlitShader extends Shader {
   }
 
   protected override editSource(source: string, stage: 'vertex' | 'fragment'): string {
-    return stage === 'fragment' && this.binding ? fillGraphTemplate(source, this.binding.graph) : source;
+    if (!this.binding) return source;
+    return stage === 'fragment' ? fillGraphTemplate(source, this.binding.graph) : fillGraphVertex(source, this.binding.graph);
   }
 
   public override loadDataIntoShader(): void {

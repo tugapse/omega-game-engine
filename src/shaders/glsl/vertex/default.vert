@@ -14,6 +14,12 @@ uniform vec2 u_screenResolution;
 
 uniform float u_fogDistance;
 
+#ifdef GRAPH_VERTEX
+// A shader graph's vertex offset in the world: the graph shaders add its body
+// after main (graph-source.ts, graphVertexSource).
+vec3 graphVertexOffset(vec3 position, vec3 normal, vec2 uv);
+#endif
+
 in vec3 a_position;
 in vec3 a_normal;
 in vec2 a_uv;
@@ -151,7 +157,11 @@ void main() {
     worldPosition.xz += u_wind.xy * (sway * 0.6 + 0.4) * u_wind.z * bend;
   }
 #endif
-  
+
+#ifdef GRAPH_VERTEX
+  worldPosition.xyz += graphVertexOffset(worldPosition.xyz, normalize(u_worldInverseTransposeMatrix * localNormal), a_uv);
+#endif
+
   vec4 viewPosition = u_viewMatrix * worldPosition;
 
   v_position = worldPosition.xyz;

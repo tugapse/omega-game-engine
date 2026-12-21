@@ -55,6 +55,11 @@ export interface CompiledShaderGraph {
   readsScene?: boolean;
   /** The globals it reads (ShaderGlobals): sent on every draw. */
   globals?: GraphGlobal[];
+  /**
+   * Its vertex stage, when it moves the vertices: GLSL at file scope, and the
+   * statements that set `vec3 offset` (world space) from `GraphInput i`.
+   */
+  vertex?: { declarations: string; body: string };
 }
 
 const MODES: readonly ShaderGraphMode[] = ['lit', 'unlit'];
@@ -97,6 +102,8 @@ export function parseCompiledShaderGraph(data: string | unknown): CompiledShader
     if (!Array.isArray(graph.globals)) throw new Error('Compiled shader graph: globals must be a list.');
     for (const g of graph.globals) checkGlobal(g, uniforms);
   }
+  if (graph.vertex !== undefined && (typeof graph.vertex?.declarations !== 'string' || typeof graph.vertex?.body !== 'string'))
+    throw new Error('Compiled shader graph: vertex must have declarations and body as text.');
   return graph as CompiledShaderGraph;
 }
 
