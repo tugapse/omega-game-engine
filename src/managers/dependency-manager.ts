@@ -9,6 +9,7 @@ import { TerrainOutcropsBehaviour } from '../terrain/terrain-outcrops';
 import { TerrainErosionBehaviour } from '../terrain/terrain-erosion-rules';
 import { ReflectionProbe } from '../reflections/reflection-probe';
 import { WaterBehaviour } from '../water/water-behaviour';
+import { WaterVolumeBehaviour } from '../water/water-volume-behaviour';
 import { TextBehaviour } from '../text/text-behaviour';
 import { UiCanvas, UiRect, UiPanel, UiImage, UiText, UiProgress, UiButton, UiToggle, UiSlider, UiInput, UiLayout, UiScroll, UiAppear } from '../ui';
 import { AudioEmitterBehaviour } from '../audio/audio-emitter-behaviour';
@@ -339,6 +340,12 @@ export class DependencyManager {
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Water',
       description: 'A sheet of water as big as the entity\'s scale: waves, a colour that changes with the depth, and foam at the shore.',
+    });
+    ObjectInstanciator.addDependency('WaterVolumeBehaviour', WaterVolumeBehaviour.instanciate, {
+      name: 'WaterVolumeBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Water',
+      description: 'The water under a surface drawn by a shader graph, as big as the entity\'s scale: the view under water, floating, and its level as a global value.',
     });
     ObjectInstanciator.addDependency('TextBehaviour', TextBehaviour.instanciate, {
       name: 'TextBehaviour',
