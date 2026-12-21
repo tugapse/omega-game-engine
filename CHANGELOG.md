@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- What a shader graph may read of the scene (`glsl/graph/graph-scene.glsl`, in the lit and unlit graph shaders): `graphObjectPosition()`, `graphObjectScale()`, `graphScreenUv(position)`, `graphScreenAspect()`, `graphCameraForward()`, `graphMainLightDirection()`, `graphMainLightColor()` and `graphAmbientLight(normal)`. Unlit graphs now have the frame's lights too.
+
+### Changed
+
+- The frame's lights block (`LightsBlock`, `skyLightAt`, `ambientAt`) is its own include, `@INCLUDE_LIGHTS_BLOCK`; `light.frag` asks for it.
+
 ## 9.1.0 (2026-12-21)
 
 ### Added
