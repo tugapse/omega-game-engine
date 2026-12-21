@@ -45,6 +45,7 @@ export class ShaderSources {
     graph_input: 'assets/shaders/graph/graph-input.glsl',
     graph_scene: 'assets/shaders/graph/graph-scene.glsl',
     graph_lighting: 'assets/shaders/graph/graph-lighting.glsl',
+    graph_reflection: 'assets/shaders/graph/graph-reflection.glsl',
     graph_lit: 'assets/shaders/graph/graph-lit.frag',
     graph_unlit: 'assets/shaders/graph/graph-unlit.frag',
     functions: 'assets/shaders/functions/functions.frag',
