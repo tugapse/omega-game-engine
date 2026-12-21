@@ -6,6 +6,7 @@ import { Texture } from '../textures/texture';
 import { CompiledShaderGraph, GraphProperty } from './compiled-shader-graph';
 import { GraphMaterial } from './graph-material';
 import { graphTextureUnits } from './graph-source';
+import { SCENE_COPY_UNITS } from '../core/render/scene-copy';
 
 /** The clock graphs read (`GraphInput.time`): seconds, wrapping every hour so floats keep their precision. */
 export function graphTime(): number {
@@ -32,6 +33,10 @@ export class GraphBinding {
    */
   public apply(shader: Shader, material: GraphMaterial): void {
     shader.setFloat('u_time', graphTime());
+    if (this.graph.readsScene) {
+      shader.setInt('u_sceneColor', SCENE_COPY_UNITS.color);
+      shader.setInt('u_sceneDepth', SCENE_COPY_UNITS.depth);
+    }
     for (const property of this.graph.properties) {
       if (property.type === 'texture') this.bindTexture(shader, material, property);
       else this.sendNumbers(shader, property, material.numbersOf(property));

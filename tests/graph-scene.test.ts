@@ -11,9 +11,19 @@ const count = (text: string, part: string) => text.split(part).length - 1;
 const SCENE_FUNCTIONS = [
   'graphObjectPosition()', 'graphObjectScale()', 'graphScreenUv(vec3 position)', 'graphScreenAspect()',
   'graphCameraForward()', 'graphMainLightDirection()', 'graphMainLightColor()', 'graphAmbientLight(vec3 n)',
+  'graphSceneUv()', 'graphSceneColor(vec2 screenUv)', 'graphSceneDistance(vec2 screenUv)', 'graphPixelDistance(vec3 position)',
 ];
 
+import { parseCompiledShaderGraph } from '../src';
+
 describe('graph scene functions', () => {
+  it('a compiled graph may say it reads the scene behind it', () => {
+    const base = { version: 1, mode: 'unlit', declarations: '', body: '', properties: [] };
+    expect(parseCompiledShaderGraph({ ...base, readsScene: true }).readsScene).toBe(true);
+    expect(parseCompiledShaderGraph(base).readsScene).toBeUndefined();
+    expect(() => parseCompiledShaderGraph({ ...base, readsScene: 'yes' })).toThrow();
+  });
+
   for (const stage of ['graph_lit', 'graph_unlit'] as const) {
     const source = withIncludes(EMBEDDED_SHADERS[ShaderSources.frag[stage]]!);
 

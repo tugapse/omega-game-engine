@@ -5,6 +5,7 @@
 ### Added
 
 - What a shader graph may read of the scene (`glsl/graph/graph-scene.glsl`, in the lit and unlit graph shaders): `graphObjectPosition()`, `graphObjectScale()`, `graphScreenUv(position)`, `graphScreenAspect()`, `graphCameraForward()`, `graphMainLightDirection()`, `graphMainLightColor()` and `graphAmbientLight(normal)`. Unlit graphs now have the frame's lights too.
+- A shader graph may read what is drawn behind it: a compiled graph with `readsScene: true` gets the scene's colour and depth copy (`graphSceneUv()`, `graphSceneColor(uv)`, `graphSceneDistance(uv)`, `graphPixelDistance(position)`), on the transparent render layer. `Shader.readsScene` tells the renderer, as water does.
 
 ### Changed
 

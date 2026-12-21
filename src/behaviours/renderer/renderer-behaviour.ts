@@ -691,7 +691,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * at SCENE_COPY_UNITS: views that draw one copy their colour and depth first.
    */
   public get readsScene(): boolean {
-    return false;
+    return this.shader?.readsScene ?? false;
   }
 
   /**

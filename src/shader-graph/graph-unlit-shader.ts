@@ -36,6 +36,11 @@ export class GraphUnlitShader extends Shader {
     return super.initialize();
   }
 
+  /** Its graph reads what is drawn behind it: its renderer asks for a copy of the scene. */
+  public override get readsScene(): boolean {
+    return !!this.binding?.graph.readsScene;
+  }
+
   /**
    * Compiles the material's graph again, after it changed (the editor).
    * @returns Whether the new program compiled.
