@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 9.1.0 (2026-12-21)
 
 ### Added
 
