@@ -80,6 +80,22 @@ export class Shader extends JsonSerializable {
   public _shaderProgram!: WebGLProgram;
 
   /**
+   * How far (m) its vertex stage may move the mesh's vertices from where the
+   * mesh has them: its renderer's culling bounds grow by as much.
+   */
+  public get boundsMargin(): number {
+    return 0;
+  }
+
+  /**
+   * Whether it reads the scene behind the mesh (SCENE_COPY_UNITS), as a shader
+   * graph with scene colour or depth does. Its renderer then asks for the copy.
+   */
+  public get readsScene(): boolean {
+    return false;
+  }
+
+  /**
    * Checks if the shader has been successfully initialized.
    * @returns {boolean} True if initialized, false otherwise.
    */

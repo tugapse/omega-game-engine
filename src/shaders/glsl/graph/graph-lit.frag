@@ -28,6 +28,10 @@ flat in float v_fade;
 @INCLUDE_REFLECTION_FUNC
 @INCLUDE_LIGHT_FUNC
 @INCLUDE_FOG_FUNC
+@INCLUDE_GRAPH_SCENE
+@INCLUDE_MIRROR_FUNC
+@INCLUDE_GRAPH_REFLECTION
+@INCLUDE_GRAPH_LIGHTING
 @INCLUDE_GRAPH_INPUT
 
 void main() {
@@ -50,6 +54,7 @@ void main() {
     o.reflection = u_reflection;
     o.ao = 1.0;
     o.alphaClip = 0.0;
+    o.litColor = vec3(0.0);
     graphSurface(i, o);
     if (o.alpha < o.alphaClip) discard;
 
@@ -68,11 +73,21 @@ void main() {
     s.ao = clamp(o.ao, 0.0, 1.0);
 
     // Linear and unclamped: the pipeline's final copy tone maps and gamma-encodes.
+#ifdef GRAPH_LIT_COLOR
+    // The graph lights itself (its lighting nodes): only the emission is added.
+    vec3 color = pow(max(o.litColor, 0.0) + 0.0001, vec3(2.2)) - 0.0001 + s.emissive;
+#ifdef INSTANCED
+    color *= 0.7 + 0.6 * v_tint;
+#endif
+#else
     vec3 color = max(shadeSurface(s), 0.0);
+#endif
+#ifndef GRAPH_NO_FOG
     if (u_fogEnabled == 1) {
         vec3 mainLightDir = u_lightCounts.x > 0 ? u_dirDirection[0].xyz : vec3(0.0);
         vec3 mainLightCol = u_lightCounts.x > 0 ? u_dirColor[0].rgb : vec3(0.0);
         color = applyFog(color, v_fogOffset, v_position, u_cameraPosition, u_lightCounts.x, mainLightDir, mainLightCol);
     }
+#endif
     fragColor = vec4(max(color, 0.0), s.alpha);
 }

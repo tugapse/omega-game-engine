@@ -13,6 +13,8 @@ import { Camera } from '../entities/camera';
 import { WaterMesh } from './water-mesh';
 import { WaterShader } from './water-shader';
 import { WaterWaves, WaveSettings } from './water-waves';
+import { sheetHeightAt } from './water-sheet';
+import { UnderwaterSource } from './underwater-source';
 
 /** What the water mirrors: one colour everywhere, the sky, or the sky and what is on the screen (the shore, trees, boats). */
 export type WaterReflection = 'color' | 'sky' | 'scene';
@@ -29,7 +31,7 @@ const PLAIN = [
 ] as const;
 const COLORS = ['shallowColor', 'deepColor', 'reflectionColor', 'foamColor'] as const;
 
-export class WaterBehaviour extends MeshRendererBehaviour implements WaveSettings {
+export class WaterBehaviour extends MeshRendererBehaviour implements WaveSettings, UnderwaterSource {
   static override instanciate(gl: WebGL2RenderingContext): WaterBehaviour {
     return new WaterBehaviour(gl);
   }
@@ -192,14 +194,13 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
    */
   heightAt(x: number, z: number): number | undefined {
     this.parent.transform.updateMatrices();
-    const m = this.parent.transform.modelMatrix;
-    // Into the 1 × 1 m square: the sheet turns only around y.
-    const dx = x - m[12], dz = z - m[14], det = m[0] * m[10] - m[8] * m[2];
-    if (!det) return undefined;
-    const u = (dx * m[10] - dz * m[8]) / det, v = (dz * m[0] - dx * m[2]) / det;
-    if (Math.abs(u) > 0.5 || Math.abs(v) > 0.5) return undefined;
     this.waves.set(this, this._time);
-    return m[13] + this.waves.heightAt(x, z, this.cell);
+    return sheetHeightAt(this.parent.transform.modelMatrix, this.waves, this.cell, x, z);
+  }
+
+  /** Its sheet's model matrix (for the view under it). */
+  get sheetMatrix(): mat4 {
+    return this.transform.modelMatrix;
   }
 
   /** Whether a point of the world is in the water: under its surface as it is now. */

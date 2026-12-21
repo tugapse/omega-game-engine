@@ -653,6 +653,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     const local = Culling.localSphere(this.mesh?.meshData);
     if (!local || !this.parent) return false;
     Culling.transformSphere(out, local, this.parent.transform.modelMatrix);
+    // A shader that moves the vertices (a graph's vertex offset) may draw beyond the mesh.
+    out.radius += this.shader?.boundsMargin ?? 0;
     return true;
   }
 
@@ -691,7 +693,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * at SCENE_COPY_UNITS: views that draw one copy their colour and depth first.
    */
   public get readsScene(): boolean {
-    return false;
+    return this.shader?.readsScene ?? false;
   }
 
   /**

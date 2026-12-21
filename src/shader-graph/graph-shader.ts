@@ -2,7 +2,7 @@ import { ShaderSources } from '../shaders/shader-sources';
 import { LitShader } from '../shaders/lit-shader';
 import { GraphBinding } from './graph-binding';
 import { GraphMaterial } from './graph-material';
-import { fillGraphTemplate } from './graph-source';
+import { fillGraphTemplate, fillGraphVertex } from './graph-source';
 
 /**
  * Draws a lit surface made by a shader graph: the graph fills the surface,
@@ -35,6 +35,16 @@ export class GraphShader extends LitShader {
     return super.initialize();
   }
 
+  /** Its graph reads what is drawn behind it: its renderer asks for a copy of the scene. */
+  /** Its graph moves the vertices: as far as its vertex stage says they go. */
+  public override get boundsMargin(): number {
+    return this.binding?.graph.vertex?.reach ?? 0;
+  }
+
+  public override get readsScene(): boolean {
+    return !!this.binding?.graph.readsScene;
+  }
+
   /**
    * Compiles the material's graph again, after it changed (the editor).
    * @returns Whether the new program compiled.
@@ -46,7 +56,8 @@ export class GraphShader extends LitShader {
   }
 
   protected override editSource(source: string, stage: 'vertex' | 'fragment'): string {
-    return stage === 'fragment' && this.binding ? fillGraphTemplate(source, this.binding.graph) : source;
+    if (!this.binding) return source;
+    return stage === 'fragment' ? fillGraphTemplate(source, this.binding.graph) : fillGraphVertex(source, this.binding.graph);
   }
 
   /** A graph binds its own textures, not the lit maps. */

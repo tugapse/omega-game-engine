@@ -10,7 +10,9 @@ import type { Scene } from '../entities/scene';
 import { EntityType } from '../enums/entity-type.enum';
 import { AmbientHarmonics } from '../reflections/ambient-harmonics';
 import { ShaderSources } from '../shaders/shader-sources';
+import { UnderwaterSource } from './underwater-source';
 import { WaterBehaviour } from './water-behaviour';
+import { WaterVolumeBehaviour } from './water-volume-behaviour';
 
 const UP = [0, 1, 0];
 /** The sun's height (its sine) at which its light goes through the surface whole. */
@@ -26,7 +28,7 @@ interface WaterLight {
 export class UnderwaterEffect extends PostEffect {
   readonly name = 'Underwater';
   protected readonly fragUri = ShaderSources.frag.underwater;
-  private water: WaterBehaviour | null = null;
+  private water: UnderwaterSource | null = null;
   private readonly fromClip = mat4.create();
   private readonly toSheet = mat4.create();
 
@@ -39,7 +41,8 @@ export class UnderwaterEffect extends PostEffect {
     const eye = camera.transform.worldPosition;
     for (const entity of scene.objects) {
       if (!entity.active || !entity.show || !entity.behaviours.length) continue;
-      const water = entity.getBehaviour(WaterBehaviour);
+      // The engine's water, or the volume under a surface of one's own (a graph's).
+      const water: UnderwaterSource | undefined = entity.getBehaviour(WaterBehaviour) ?? entity.getBehaviour(WaterVolumeBehaviour);
       if (water?.active && water.underwater > 0 && UnderwaterEffect.reaches(water, eye, camera.nearPlane)) {
         this.water = water;
         return true;
@@ -49,7 +52,7 @@ export class UnderwaterEffect extends PostEffect {
   }
 
   /** Whether the lens, a little around the eye, touches the water. */
-  private static reaches(water: WaterBehaviour, eye: vec3, near: number): boolean {
+  private static reaches(water: UnderwaterSource, eye: vec3, near: number): boolean {
     // Not worth working out the waves when it is clearly above them.
     const lens = near * 3;
     if (eye[1] - lens > water.levelHeight + Math.abs(water.waveHeight)) return false;
@@ -69,7 +72,7 @@ export class UnderwaterEffect extends PostEffect {
     color('u_eye', camera.transform.worldPosition);
     gl.uniform1f(at('u_time'), ctx.frame.time % 3600);
 
-    mat4.invert(this.toSheet, w.transform.modelMatrix);
+    mat4.invert(this.toSheet, w.sheetMatrix);
     gl.uniformMatrix4fv(at('u_toSheet'), false, this.toSheet as Float32Array);
     gl.uniform1f(at('u_level'), w.levelHeight);
     gl.uniform1f(at('u_cell'), w.cell);

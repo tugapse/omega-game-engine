@@ -28,6 +28,58 @@ export function fillGraphTemplate(template: string, graph: CompiledShaderGraph):
 }
 
 /**
+ * The graph's vertex stage, to add after a vertex shader's main: the body of
+ * `graphVertexOffset` (see glsl/vertex/default.vert), with GraphInput filled
+ * as the vertex knows it (no tangents).
+ * @param graph The compiled graph; it has a vertex stage.
+ * @returns GLSL.
+ */
+export function graphVertexSource(graph: CompiledShaderGraph): string {
+  return `
+// The shader graph's vertex stage.
+struct GraphInput {
+    vec2 uv;
+    vec3 position;
+    vec3 normal;
+    vec3 tangent;
+    vec3 bitangent;
+    vec3 viewDir;
+    float time;
+};
+#ifndef FADE
+uniform vec3 u_cameraPosition;
+#endif
+${graph.vertex?.declarations ?? ''}
+vec3 graphVertexOffset(vec3 position, vec3 normal, vec2 uv) {
+    GraphInput i;
+    i.uv = uv;
+    i.position = position;
+    i.normal = normal;
+    i.tangent = vec3(0.0);
+    i.bitangent = vec3(0.0);
+    vec3 toCamera = u_cameraPosition - position;
+    i.viewDir = length(toCamera) > 0.0001 ? normalize(toCamera) : vec3(0.0, 0.0, 1.0);
+    i.time = u_time;
+    vec3 offset = vec3(0.0);
+${graph.vertex?.body ?? ''}
+    return offset;
+}
+`;
+}
+
+/**
+ * A vertex shader with the graph's vertex stage: GRAPH_VERTEX defined and
+ * graphVertexOffset added at the end. Unchanged when the graph has none.
+ * @param source The vertex shader (default.vert), its includes already in.
+ * @param graph The compiled graph.
+ */
+export function fillGraphVertex(source: string, graph: CompiledShaderGraph): string {
+  if (!graph.vertex) return source;
+  const end = source.indexOf('\n');
+  return `${source.slice(0, end + 1)}#define GRAPH_VERTEX\n${source.slice(end + 1)}\n${graphVertexSource(graph)}`;
+}
+
+/**
  * The unit of each texture property, in the order the graph lists them.
  * @param properties The graph's properties.
  * @returns Uniform name to unit.

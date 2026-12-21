@@ -162,7 +162,7 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     }
     if (minX > maxX) return false;
     vec3.set(out.center, (minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
-    out.radius = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) / 2;
+    out.radius = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) / 2 + (this.shader?.boundsMargin ?? 0);
     return true;
   }
 
