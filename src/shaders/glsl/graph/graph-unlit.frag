@@ -38,6 +38,7 @@ void main() {
     o.reflection = 0.0;
     o.ao = 1.0;
     o.alphaClip = 0.0;
+    o.litColor = vec3(0.0);
     graphSurface(i, o);
     if (o.alpha < o.alphaClip) discard;
 
