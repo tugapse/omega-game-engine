@@ -3,7 +3,8 @@ import { Resources } from '../core/resources/resources';
 import { FallbackTexture, FallbackTextures } from '../core/render/fallback-textures';
 import { Shader } from '../shaders/shader';
 import { Texture } from '../textures/texture';
-import { CompiledShaderGraph, GraphProperty } from './compiled-shader-graph';
+import { CompiledShaderGraph, GraphGlobal, GraphProperty } from './compiled-shader-graph';
+import { ShaderGlobals } from './shader-globals';
 import { GraphMaterial } from './graph-material';
 import { graphTextureUnits } from './graph-source';
 import { SCENE_COPY_UNITS } from '../core/render/scene-copy';
@@ -11,6 +12,13 @@ import { SCENE_COPY_UNITS } from '../core/render/scene-copy';
 /** The clock graphs read (`GraphInput.time`): seconds, wrapping every hour so floats keep their precision. */
 export function graphTime(): number {
   return (performance.now() / 1000) % 3600;
+}
+
+/** A global's value as its uniform takes it: the game's, sized to its type, or the graph's default. */
+export function globalValue(global: GraphGlobal): number[] {
+  const set = ShaderGlobals.get(global.name);
+  if (!set) return global.default;
+  return global.default.map((d, i) => set[i] ?? (i === 3 ? 1 : 0));
 }
 
 /**
@@ -41,10 +49,11 @@ export class GraphBinding {
       if (property.type === 'texture') this.bindTexture(shader, material, property);
       else this.sendNumbers(shader, property, material.numbersOf(property));
     }
+    for (const global of this.graph.globals ?? []) this.sendNumbers(shader, global, globalValue(global));
     this.gl.activeTexture(this.gl.TEXTURE0);
   }
 
-  private sendNumbers(shader: Shader, property: GraphProperty, n: number[]): void {
+  private sendNumbers(shader: Shader, property: Pick<GraphProperty, 'uniform' | 'type'>, n: number[]): void {
     switch (property.type) {
       case 'float': shader.setFloat(property.uniform, n[0]!); break;
       case 'vec2': shader.setVec2(property.uniform, n as unknown as Float32Array); break;

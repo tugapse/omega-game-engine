@@ -28,6 +28,15 @@ export interface GraphProperty {
 }
 
 /** A shader graph compiled to GLSL (a `.shader.json` asset). */
+/** A value the game sets for every graph (ShaderGlobals), read by a graph's uniform. */
+export interface GraphGlobal {
+  name: string;
+  uniform: string;
+  type: 'float' | 'vec2' | 'vec3' | 'vec4';
+  /** Used until the game sets the global. */
+  default: number[];
+}
+
 export interface CompiledShaderGraph {
   version: number;
   mode: ShaderGraphMode;
@@ -44,6 +53,8 @@ export interface CompiledShaderGraph {
    * only on transparent objects, whose view copies its colour and depth first.
    */
   readsScene?: boolean;
+  /** The globals it reads (ShaderGlobals): sent on every draw. */
+  globals?: GraphGlobal[];
 }
 
 const MODES: readonly ShaderGraphMode[] = ['lit', 'unlit'];
@@ -82,6 +93,10 @@ export function parseCompiledShaderGraph(data: string | unknown): CompiledShader
   if (graph.readsScene !== undefined && typeof graph.readsScene !== 'boolean') throw new Error('Compiled shader graph: readsScene must be true or false.');
   const uniforms = new Set<string>();
   for (const p of graph.properties) checkProperty(p, uniforms);
+  if (graph.globals !== undefined) {
+    if (!Array.isArray(graph.globals)) throw new Error('Compiled shader graph: globals must be a list.');
+    for (const g of graph.globals) checkGlobal(g, uniforms);
+  }
   return graph as CompiledShaderGraph;
 }
 
@@ -95,4 +110,16 @@ function checkProperty(p: GraphProperty, uniforms: Set<string>): void {
     ? typeof p.default === 'string'
     : Array.isArray(p.default) && p.default.length === graphPropertySize(p.type) && p.default.every((n) => typeof n === 'number');
   if (!ok) throw new Error(`Compiled shader graph: property ${p.name} has a default that is not a ${p.type}.`);
+}
+
+const GLOBAL_TYPES: readonly GraphGlobal['type'][] = ['float', 'vec2', 'vec3', 'vec4'];
+
+function checkGlobal(g: GraphGlobal, uniforms: Set<string>): void {
+  if (!g || typeof g.name !== 'string' || !g.name || !UNIFORM_NAME.test(g.uniform ?? ''))
+    throw new Error(`Compiled shader graph: global ${JSON.stringify(g?.name)} has no valid uniform.`);
+  if (uniforms.has(g.uniform)) throw new Error(`Compiled shader graph: uniform ${g.uniform} is used twice.`);
+  uniforms.add(g.uniform);
+  if (!GLOBAL_TYPES.includes(g.type)) throw new Error(`Compiled shader graph: global ${g.name} has unknown type ${String(g.type)}.`);
+  if (!Array.isArray(g.default) || g.default.length !== graphPropertySize(g.type) || !g.default.every((n) => typeof n === 'number'))
+    throw new Error(`Compiled shader graph: global ${g.name} has a default that is not a ${g.type}.`);
 }
