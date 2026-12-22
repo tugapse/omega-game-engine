@@ -99,7 +99,7 @@ export class Keybord {
    */
   public static keyUp: { [key: string]: boolean } = {};
   /**
-    A map that stores which keys were pressed in the last frame.
+    A map that stores which keys went down in this frame (not repeated while held).
 
    * @type {{ [key: string]: boolean }}
    */
@@ -111,16 +111,16 @@ export class Keybord {
    * @returns True if the key is down, false otherwise.
    */
   public static isKeyDown(key: string): boolean {
-    return this.keyPress[key.toLowerCase()] === true;
+    return this.keyDown[key.toLowerCase()] === true;
   }
 
   /**
-   * Checks if a key was pressed down in the current frame.
+   * Checks if a key went down in the current frame (once per press, not while it is held).
    * @param key The key to check. Case-insensitive.
    * @returns True if the key was pressed, false otherwise.
    */
   public static isKeyPressed(key: string): boolean {
-    return this.keyDown[key.toLowerCase()] === true;
+    return this.keyPress[key.toLowerCase()] === true;
   }
 
   /**
