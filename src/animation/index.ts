@@ -5,3 +5,5 @@
 export * from './animation-clip'
 export * from './animator'
 export * from './animation-sampler'
+export * from './controller/animator-controller'
+export * from './controller/animator-state-machine'

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Animator controller: `animator.controller` holds states (a clip each, with speed and loop), transitions (from a state or any state, blend time, exit time, conditions) and float/bool/trigger parameters; scripts drive it with `set`, `get`, `trigger`, `resetTrigger`, `enterState`, `state` and `onStateChanged`. Saved with the Animator; `AnimatorControllers` and `AnimatorStateMachine` are pure and exported.
 - 2D games: `SpriteRendererBehaviour` (an image or a frame of a sprite sheet in the XY plane, sized by `pixelsPerUnit`, with pivot, flips, tint and `pixelArt` nearest filtering), `SpriteAnimatorBehaviour` (named clips of frames, `play(name)`), `TilemapBehaviour` (a grid of tiles from a tile set drawn as one mesh; `solid` tiles become as few box colliders as cover them while the game runs), and the pure `SpriteSheet`, `SpriteMesh`, `SpriteClipPlayer` and `TileGrid`.
 - Built-in sprite shapes `BuiltinTextures.spriteSquare`, `spriteCircle` and `spriteTriangle` (64 × 64 white; one unit wide at 64 pixels per unit).
 - `SortingLayers`: named layers, back to front, that 2D renderers are drawn in; `RendererBehaviour.drawOrder` sorts the transparent list before distance (0 for every renderer that is not 2D).
