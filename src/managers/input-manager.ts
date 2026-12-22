@@ -63,24 +63,26 @@ export class InputManager {
    * @private
    * @method onEngineKeyDown
    * @param event The KeyboardEvent triggered when a key is pressed.
-   * @description Sets the corresponding key state in Keybord.keyDown to true.
+   * @description Sets Keybord.keyDown, and Keybord.keyPress for this frame on the first keydown of a press.
    * @returns {void}
    */
   private onEngineKeyDown = (event: KeyboardEvent): void => {
-    Keybord.keyDown[event.key.toLowerCase()] = true;
+    const key = event.key.toLowerCase();
+    // Held keys repeat keydown: only the first one is a press.
+    if (!Keybord.keyDown[key]) Keybord.keyPress[key] = true;
+    Keybord.keyDown[key] = true;
   };
 
   /**
    * @private
    * @method onEngineKeyUp
    * @param event The KeyboardEvent triggered when a key is released.
-   * @description Updates the key states in Keybord.keyUp and Keybord.keyPress, and resets keyDown.
+   * @description Sets Keybord.keyUp for this frame (if the key was down) and resets keyDown.
    * @returns {void}
    */
   private onEngineKeyUp = (event: KeyboardEvent): void => {
     if (Keybord.keyDown[event.key.toLowerCase()]) {
       Keybord.keyUp[event.key.toLowerCase()] = true;
-      Keybord.keyPress[event.key.toLowerCase()] = true;
     }
     Keybord.keyDown[event.key.toLowerCase()] = false;
   };

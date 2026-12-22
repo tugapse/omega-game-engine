@@ -1,5 +1,32 @@
 # Changelog
 
+## 9.3.0 (2026-12-22)
+
+### Added
+
+- Animator controller: `animator.controller` holds states (a clip each, with speed and loop), transitions (from a state or any state, blend time, exit time, conditions) and float/bool/trigger parameters; scripts drive it with `set`, `get`, `trigger`, `resetTrigger`, `enterState`, `state` and `onStateChanged`. Saved with the Animator; `AnimatorControllers` and `AnimatorStateMachine` are pure and exported.
+- 2D games: `SpriteRendererBehaviour` (an image or a frame of a sprite sheet in the XY plane, sized by `pixelsPerUnit`, with pivot, flips, tint and `pixelArt` nearest filtering), `SpriteAnimatorBehaviour` (named clips of frames, `play(name)`), `TilemapBehaviour` (a grid of tiles from a tile set drawn as one mesh; `solid` tiles become as few box colliders as cover them while the game runs), and the pure `SpriteSheet`, `SpriteMesh`, `SpriteClipPlayer` and `TileGrid`.
+- Built-in sprite shapes `BuiltinTextures.spriteSquare`, `spriteCircle` and `spriteTriangle` (64 × 64 white; one unit wide at 64 pixels per unit).
+- `SortingLayers`: named layers, back to front, that 2D renderers are drawn in; `RendererBehaviour.drawOrder` sorts the transparent list before distance (0 for every renderer that is not 2D).
+- `Camera.drawSkybox` (off leaves the sky out of that camera's view) and `Camera.background` (the colour its view clears to, sRGB; null keeps the canvas's): what 2D scenes and the editor's 2D view use.
+- `Rapier2DBackend`: Rapier 2D (`@dimforge/rapier2d-compat`, an optional peer dependency) behind the same `PhysicsBackend`: bodies move in the XY plane and turn around Z, keep their depth, and 3D collider shapes are cut by the plane.
+- 2D lighting: `SpriteShader` draws sprites, tilemaps and sprite shapes; with their `lit` switch on, the scene's ambient, point, spot and directional lights light them in the XY plane (by the distance across the plane, so a light at any depth works). Scenes saved with the unlit shader move to it as they load.
+- `SpriteShapeBehaviour`: a shape through points (closed or open, straight or a Catmull-Rom curve) filled with a repeating image and edged with another along its outline; `solid` shapes collide while the game runs (the inside, or a strip along an open line). With the pure `ShapePath`, `ShapeFill` (ear clipping) and `SpriteShapeMesh`.
+- Inspector attributes (`src/core/inspector/`): decorators a script puts on its fields to shape how an editor shows them, as Unity's do: `@header`, `@space`, `@label`, `@tooltip`, `@description` (also on a class), `@hidden`, `@readOnly`, `@range`, `@min`, `@max`, `@unit`, `@enumOf` and `@order`. They only write to the class's decorator metadata (`Symbol.metadata` gets the shared `Symbol.for` stand-in when the engine loads) and change nothing in how a field is saved. `defineInspector<T>()` declares the same as a static `inspector`, with the field names checked and no decorators; `getInspectorSpec(classOrInstance)` reads both, with every parent class merged in field by field.
+- Inspector specs on `RendererBehaviour`, `MeshRendererBehaviour`, `InstancedMeshRendererBehaviour`, `ColorMaterial`, `UnlitMaterial` and `LitMaterial` (namespaces `renderer` and `material`): sections, lists for the drawing enums, sliders for the lit surface, runtime state hidden. `defineInspector<T, Extra>` names private fields in `Extra`; fields with the same `header` share one section, and `order` sorts inside it.
+- `PhysicsWorld.raycast(origin, direction, maxDistance, solid, ignore)`: the ray passes through the colliders of the entity `ignore` (a character looking for the ground or a wall from inside its own body), in 2D and 3D.
+- `MeshRendererBehaviour.useMeshUri(uri)`: draws a mesh of a model file from now on (an editor's mesh slot), before or after the renderer starts.
+- OBJ models: `ObjModelParser` reads a Wavefront `.obj` file as a model (a node and a mesh for each object, group and material; faces of any size; relative indices; normals made when the file has none), so `Resources.model`, `ModelInstantiator` and `Prefabs.fromModel` take OBJ as they take FBX and COLLADA. The `.mtl` file it names is not read: its materials are white, by name.
+- `Animator.clipNames`: the name each clip of `clipUris` plays by (saved only when one is given), as clips of different files often share one; `Animator.reloadClips()` loads them again after the lists change.
+
+### Fixed
+
+- `Keybord.isKeyDown()` is true while the key is held (it read the keys released in this frame), and `Keybord.isKeyPressed()` only in the frame the key goes down (it was true while held; auto-repeat no longer counts).
+- A linked prefab instance whose prefab was made again with new ids (a model imported again) lost every override when the scene opened: `PrefabInstances.refreshAll` now matches the ids by place (`PrefabInstances.rekey`), and `PrefabIdMatch.keepIds` lets a re-import keep the ids of the prefab it replaces.
+
+- An Animator playing in the editor no longer turns on its entity's `updateInEditor`, which ran every behaviour of the entity (game scripts included) while editing: behaviours now say `updatesInEditor`, and the scene updates only those on entities not set to update in the editor.
+- A tilemap painted while empty is drawn (its mesh is built before the frame leaves out empty renderers), and its colliders join the physics world even when the world's backend loads after the scene starts.
+
 ## 9.2.0 (2026-12-21)
 
 ### Added

@@ -173,8 +173,12 @@ export class Scene extends SceneEntity {
     this.behaviours.forEach((behaviour) => behaviour.beforeUpdate(ellapsed));
 
     if (!this.isRunning && this.inEditMode && this.objects?.length) {
-      const toUpdate = this.objects.filter((ob) => ob.updateInEditor);
-      toUpdate.forEach((entity) => entity.update(ellapsed));
+      // An entity set to update in the editor runs all its behaviours; the others only those
+      // that preview in the editor (an animator playing in the editor).
+      for (const entity of this.objects) {
+        if (entity.updateInEditor) entity.update(ellapsed);
+        else entity.updateInEditMode(ellapsed);
+      }
       this.behaviours.forEach((behaviour) => behaviour.update(ellapsed));
     }
 

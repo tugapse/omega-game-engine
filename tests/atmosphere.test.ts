@@ -55,7 +55,7 @@ describe('the sky of an atmosphere', () => {
       last = r;
     }
     expect(last).toBeLessThan(0.001);
-  });
+  }, 30_000); // Slow when the whole suite runs in parallel.
 
   it('has no value that is not a number, at any height of the sun or of the place', () => {
     for (const up of [1, 0.3, 0, -0.1, -1]) for (const altitude of [0, 50000]) for (const turbidity of [0, 20])

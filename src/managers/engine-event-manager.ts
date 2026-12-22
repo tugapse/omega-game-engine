@@ -130,17 +130,19 @@ export class EngineEventManager {
       event.preventDefault();
       return;
     }
-    Keybord.keyDown[event.key.toLowerCase()] = true;
+    const key = event.key.toLowerCase();
+    // Held keys repeat keydown: only the first one is a press.
+    if (!Keybord.keyDown[key]) Keybord.keyPress[key] = true;
+    Keybord.keyDown[key] = true;
   };
 
   /**
-   * Registers a key release event, updating both keyUp and keyPress states if the key was previously pressed.
+   * Registers a key release event: keyUp for this frame, if the key was down.
    * @param event The KeyboardEvent for the key up action.
    */
   private onEngineKeyUp = (event: KeyboardEvent): void => {
     if (Keybord.keyDown[event.key.toLowerCase()]) {
       Keybord.keyUp[event.key.toLowerCase()] = true;
-      Keybord.keyPress[event.key.toLowerCase()] = true;
     }
     Keybord.keyDown[event.key.toLowerCase()] = false;
   };

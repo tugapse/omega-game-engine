@@ -4,9 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
+import { EntityBehaviour, Scene } from '../src';
 import { SceneEntity } from '../src/entities/entity';
 import { Animator } from '../src/animation/animator';
 import { AnimationClip } from '../src/animation/animation-clip';
+import { ResourceManager } from '../src/core/resources/resource-manager';
 
 /** A root with a Hips bone and an Animator holding a 1 s clip that walks Hips 2 units along X and bobs Y. */
 function rig(clips: AnimationClip[]) {
@@ -78,5 +80,55 @@ describe('Animator', () => {
     animator.addClip(new AnimationClip('Dae', [{ target: 'mixamorig_Hips', property: 'translation', interpolation: 'STEP', times: Float32Array.from([0]), values: Float32Array.from([1, 2, 3]) }]));
     animator.play('Dae');
     expect(Array.from(hips.transform.localPosition)).toEqual([1, 2, 3]);
+  });
+
+  it('plays clips of other files by the names it gives them, and loads them again', async () => {
+    const shared = new AnimationClip('Animation', walk.channels);
+    const getModel = vi.spyOn(ResourceManager.prototype, 'getModel').mockImplementation(async () => ({ clips: [shared] }) as any);
+    try {
+      const { animator } = rig([]);
+      animator.clipUris = ['asset://run#anim/0', 'asset://walk#anim/0'];
+      animator.clipNames = ['Run'];
+      animator.initialize();
+      await animator.whenLoaded();
+      expect(animator.clipList.map((c) => c.name)).toEqual(['Run', 'Animation']);
+      expect(shared.name).toBe('Animation');
+      expect(animator.toJsonObject()['clipNames']).toEqual(['Run', '']);
+
+      animator.clipNames = ['Run', 'Walk'];
+      await animator.reloadClips();
+      expect(animator.clipList.map((c) => c.name)).toEqual(['Run', 'Walk']);
+
+      const copy = new Animator();
+      copy.fromJson(animator.toJsonObject());
+      expect(copy.clipNames).toEqual(['Run', 'Walk']);
+      animator.clipNames = [];
+      expect('clipNames' in animator.toJsonObject()).toBe(false);
+    } finally {
+      getModel.mockRestore();
+    }
+  });
+
+  it('animates in the editor on its own, without running the other behaviours of its entity', () => {
+    const { hips, animator } = rig([walk]);
+    const ticks: number[] = [];
+    class Script extends EntityBehaviour {
+      override update(elapsed: number): void { ticks.push(elapsed); }
+    }
+    const root = animator.parent;
+    root.addBehaviour(new Script());
+    const scene = new Scene();
+    scene.inEditMode = true;
+    (scene.objects as SceneEntity[]).push(root, hips);
+    animator.play('Walk');
+    animator.playInEditor = true;
+    scene.update(0.5);
+    expect(hips.transform.localPosition[0]).toBeCloseTo(1);
+    expect(ticks).toEqual([]);
+    expect(root.updateInEditor).toBe(false);
+
+    animator.playInEditor = false;
+    scene.update(0.25);
+    expect(hips.transform.localPosition[0]).toBeCloseTo(1);
   });
 });

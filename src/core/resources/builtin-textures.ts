@@ -22,6 +22,10 @@ const NORMAL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFc
  * @description The data URL for the missing texture.
  */
 const MISSING = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z/D/PwAG/gL+0yubzgAAAABJRU5ErkJggg==';
+/** 64 × 64 white shapes for 2D sprites (64 pixels per unit makes them one unit wide). */
+const CIRCLE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABbElEQVR42u2baw2EMBCEkVAJlYAUJCChEuoACUhBAhIqAQlzvaSXkDueB4XSnUn2F+GxH2XZtrsFgCKyaW+VN+utCzbgV8PouA3n6NjPF+vCpbfGm8NxuXCtMnUAyps5yeklGCbcKxkAKgzZAddpCPdUdwMwFzs+BcLcAUCHYJWKun8D5j/O1ze/9aXRUMcG0CJ9tbEAPMH53RC2Ot/jeerPAtDiuWqPAniy85sgrEX7XFTvBaAT/dUd+UXqPQA65KduKwCDfGXWAKjMhv7Up6CWAFjkLzsHIPe3PzkKpHz7s7FgDMAJAuC+AZSQp3IMoBEIoBkDcAIBuA8ADbnSbwCVYACVlORnNinKdeKzeYJEAELS39m0uIBwEQABEACDIPMA6QDEp8LiJ0Pip8PiF0S4JAYuinJZnBsj4NYYN0e5PQ4WSLBEhkVSYJkcCyVZKgsWS7Ncng0TYMsMm6bYNgc2TrJ1ls3TyLx9/gX+W1e5FJeGaQAAAABJRU5ErkJggg==';
+const TRIANGLE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABQUlEQVR42uXSWQqDQBREUZfmzl2aIZCI4tTTG6qq4f03de60rusUePPvwv4wBQ+w/E5ygK/8/82KAyy7ARa1Afb6oRVk0A+tIIt+WAVZ9MMqyKQfUkEm/ZAKsum7V5BN372CjPquFWTUd60gq75bBVn13SrIrO9SQWZ9lwqy65tXkF3fvAIEfdMKEPRNK0DRN6sARd+sAiR9kwqQ9E0qQNMfXgGa/vAKEPWHVoCoP7QCVP1hFaDqD6sAWX9IBcj6QypA1++uAF2/uwIG/a4KGPS7KmDRb66ARb+5Aib9pgqY9JsqYNOvroBNv7oCRv2qChj1qypg1S+ugFW/uAJm/aIKmPWLKmDXf62AXf+1AgX9xwoU9B8rUNG/rUBF/7YCJf3LCpT0LytQ0z9VoKZ/qkBR/1CBov6hAlX9rQJV/a2CD6AXyzoWQ9R4AAAAAElFTkSuQmCC';
+const SQUARE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAYElEQVR42u3QAQ0AAAwCIPuX1hzfIQLpcxEgQIAAAQIECBAgQIAAAQIECBAgQIAAAQIECBAgQIAAAQIECBAgQIAAAQIECBAgQIAAAQIECBAgQIAAAQIECBAgQIAAAQLuG0bQw7Ko2TvAAAAAAElFTkSuQmCC';
 
 /**
  * @typedef {object} BuiltinTextures
@@ -40,6 +44,9 @@ export const BuiltinTextures = {
   normal: 'builtin://normal',
   /** Magenta, for a texture that is missing or not chosen yet. */
   missing: 'builtin://missing',
+  spriteSquare: 'builtin://sprite-square',
+  spriteCircle: 'builtin://sprite-circle',
+  spriteTriangle: 'builtin://sprite-triangle',
 } as const;
 
 /**
@@ -51,6 +58,9 @@ const BUILTIN_URLS: { readonly [uri: string]: string } = {
   [BuiltinTextures.black]: BLACK,
   [BuiltinTextures.normal]: NORMAL,
   [BuiltinTextures.missing]: MISSING,
+  [BuiltinTextures.spriteSquare]: SQUARE,
+  [BuiltinTextures.spriteCircle]: CIRCLE,
+  [BuiltinTextures.spriteTriangle]: TRIANGLE,
 };
 
 /** The images of the engine's own textures. */

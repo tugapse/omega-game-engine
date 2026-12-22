@@ -2,6 +2,7 @@ import { vec3 } from 'gl-matrix';
 import { INSTANCE_FLOATS, Instancing } from '../../core/render/instancing';
 import { Sphere, Culling } from '../../core/render/culling';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
+import { defineInspector } from '../../core/inspector/inspector-spec';
 
 /**
  * A mesh drawn many times in one call: each instance has a place, a turn
@@ -18,6 +19,21 @@ import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
  */
 export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
   protected override _className = 'InstancedMeshRendererBehaviour';
+
+  static readonly inspector = defineInspector<InstancedMeshRendererBehaviour, 'total' | 'version' | 'hasBounds'>({
+    namespace: 'renderer',
+    fields: {
+      tipShade: { header: 'Instances', range: { min: 0, max: 1, step: 0.01 }, unit: '%', label: 'Darker foot', tooltip: 'How much darker the foot of each instance is than its top' },
+      alphaCutoff: { header: 'Instances', range: { min: 0, max: 1, step: 0.01 }, unit: '%', readOnly: true, label: 'Alpha cutoff', tooltip: 'Texels with less alpha are not drawn: set before it starts' },
+      prop: { header: 'Instances', readOnly: true, label: 'Baked prop' },
+      propNormalMap: { header: 'Instances', readOnly: true, label: 'Prop relief' },
+      impostor: { header: 'Instances', readOnly: true, label: 'Impostor' },
+      drawCount: { header: 'Instances', min: 0, label: 'Instances drawn' },
+      total: { hidden: true },
+      version: { hidden: true },
+      hasBounds: { hidden: true },
+    },
+  });
 
   /** Direction (x, z), strength (m at the top) and speed, or null for none. */
   wind: [number, number, number, number] | null = null;

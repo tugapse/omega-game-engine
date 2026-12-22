@@ -12,6 +12,8 @@ import { JsonSerializedData } from '../../interfaces/json-serialized-data';
 import { Culling } from '../../core/render/culling';
 import { ActiveProbes } from '../../reflections/active-probes';
 import { ModelPartUri } from '../../core/model/model-part-uri';
+import { defineInspector } from '../../core/inspector/inspector-spec';
+import { Mesh } from '../../core/mesh';
 
 const middle = Culling.sphere();
 
@@ -32,6 +34,14 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     return new MeshRendererBehaviour(gl);
   }
   protected override _className = 'MeshRendererBehaviour';
+
+  static readonly inspector = defineInspector<MeshRendererBehaviour>({
+    namespace: 'renderer',
+    fields: {
+      receiveShadows: { header: 'Shadows and reflections', order: 1, label: 'Receives shadows' },
+      meshUri: { header: 'Files', readOnly: true, label: 'Mesh', tooltip: 'The model file the mesh comes from' },
+    },
+  });
 
   /** Determines if this object should receive shadows from the scene. */
   public receiveShadows = true;
@@ -167,6 +177,20 @@ export class MeshRendererBehaviour extends RendererBehaviour {
   }
 
   /**
+   * Draws a mesh of a model file from now on, saved as that reference (`<model>#mesh/<n>`).
+   * An editor's mesh slot: it can be called before or after the renderer starts.
+   * @param uri The mesh, as `ModelPartUri.of(model, 'mesh', index)`.
+   * @returns A promise that resolves when the mesh is loaded (and its buffers filled).
+   * @throws {Error} If the uri is not a mesh of a model, or the model has no such mesh.
+   */
+  async useMeshUri(uri: string): Promise<void> {
+    this.meshUri = uri;
+    this.mesh ??= new Mesh();
+    this._meshLoading = this.loadMesh();
+    await this._meshLoading;
+  }
+
+  /**
    * Reads the mesh named by meshUri from its model file asynchronously.
    * @returns {Promise<void>} A promise that resolves when the mesh data is loaded and buffers are initialized.
    * @throws {Error} If the meshUri format is incorrect or the model/mesh cannot be found.
@@ -178,7 +202,8 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     const meshData = model.meshes[part.index];
     if (!meshData) throw new Error(`${this.meshUri}: the model has no mesh ${part.index}`);
     this.mesh.meshData = meshData;
-    if (this.shader) this.shader.initBuffers(this._gl, meshData);
+    // Before it starts, initialising fills the buffers.
+    if (this.shader && this._initialized) this.shader.initBuffers(this._gl, meshData);
   }
 
   /**

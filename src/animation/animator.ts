@@ -6,6 +6,8 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { AnimationChannel, AnimationClip } from './animation-clip';
 import { AnimationSampler } from './animation-sampler';
 import { ModelPartUri } from '../core/model/model-part-uri';
+import { AnimatorControllerData, AnimatorControllers, AnimatorState } from './controller/animator-controller';
+import { AnimatorStateMachine } from './controller/animator-state-machine';
 
 /** A minimal typed event: `subscribe` returns a function that unsubscribes. */
 export class AnimationEvent<T> {
@@ -39,6 +41,10 @@ interface PlayState {
   targets: (Transform | null)[];
   loop: boolean;
   finished: boolean;
+  /** Multiplies the Animator's speed (a controller state's speed). */
+  speed: number;
+  /** Clip time played since it started, never wrapped: how far a controller state has gone. */
+  played: number;
   /** Index of the root bone's translation channel (-1 if none), for `inPlace`. */
   rootChannel: number;
 }
@@ -56,6 +62,13 @@ interface PlayState {
  * anim.play('Walk');
  * anim.crossFade('Run', 0.25);
  * ```
+ *
+ * With a `controller`, a state machine picks the clips: a script only sets its parameters.
+ *
+ * ```ts
+ * anim.set('speed', 3.2);
+ * anim.trigger('jump');
+ * ```
  */
 export class Animator extends EntityBehaviour {
   /**
@@ -69,6 +82,11 @@ export class Animator extends EntityBehaviour {
 
   /** The clips this animator can play, as model part URIs (`<model>#anim/<n>`). */
   public clipUris: string[] = [];
+  /**
+   * The name each clip of `clipUris` plays by, at the same place; empty (or missing) keeps the
+   * name in its file. Clips from different files often share one ("Animation", "mixamo.com").
+   */
+  public clipNames: string[] = [];
   /** The clip played on start: a clip name, or empty for the first clip. */
   public defaultClip = '';
   public playOnStart = true;
@@ -84,11 +102,20 @@ export class Animator extends EntityBehaviour {
    */
   public inPlace = false;
 
+  /**
+   * The state machine that picks the clips (states, transitions, parameters), or null to play
+   * clips only from code. Edit it in place; give a new one with `useController`.
+   */
+  public controller: AnimatorControllerData | null = null;
+
+  /** Fired when the controller enters a state (its name). */
+  public readonly onStateChanged = new AnimationEvent<string>();
   /** Fired when a clip without loop reaches its end. */
   public readonly onFinished = new AnimationEvent<AnimationClip>();
   /** Fired each time a looping clip wraps round. */
   public readonly onLoop = new AnimationEvent<AnimationClip>();
 
+  private machine: AnimatorStateMachine | null = null;
   private clips: AnimationClip[] = [];
   /** Clips added with addClip: kept when (re)initialising loads the clipUris. */
   private codeClips: AnimationClip[] = [];
@@ -105,7 +132,7 @@ export class Animator extends EntityBehaviour {
 
   constructor() {
     super();
-    this._serializationIgnoreKeys.push('onFinished', 'onLoop', 'clips', 'codeClips', 'current', 'previous', 'fadeDuration', 'fadeTime', 'bonesByName', 'loading', 'value', 'blendA', 'q1', 'q2');
+    this._serializationIgnoreKeys.push('onStateChanged', 'machine', 'onFinished', 'onLoop', 'clips', 'codeClips', 'current', 'previous', 'fadeDuration', 'fadeTime', 'bonesByName', 'loading', 'value', 'blendA', 'q1', 'q2');
   }
 
   /**
@@ -150,14 +177,17 @@ export class Animator extends EntityBehaviour {
     return this.loading ?? Promise.resolve();
   }
 
+  /** It animates in the editor when asked to (playInEditor), without the entity's other behaviours. */
+  override get updatesInEditor(): boolean {
+    return this.playInEditor;
+  }
+
   /**
    * Initializes the animator, loading clips if configured.
    * @returns {boolean} True if initialization was successful.
    */
   override initialize(): boolean {
     const ok = super.initialize();
-    // The scene only updates entities flagged for it while editing.
-    if (this.playInEditor && this.parent) this.parent.updateInEditor = true;
     this.loading = this.loadClips().catch((error) => console.error('Animator: cannot load clips', error));
     return ok;
   }
@@ -168,15 +198,38 @@ export class Animator extends EntityBehaviour {
    */
   private async loadClips(): Promise<void> {
     const clips: AnimationClip[] = [];
-    for (const uri of this.clipUris) {
+    for (const [i, uri] of this.clipUris.entries()) {
       const part = ModelPartUri.parse(uri);
       if (part?.kind !== 'anim') { console.warn(`Animator: "${uri}" is not <model>#anim/<n>`); continue; }
       const model = await Resources.for().getModel(part.modelUri);
       const clip = model.clips[part.index];
-      if (clip) clips.push(clip);
+      if (!clip) continue;
+      // The model's clip is shared: a name of this animator's goes on a copy (same channels).
+      const name = this.clipNames[i];
+      clips.push(name && name !== clip.name ? new AnimationClip(name, clip.channels, clip.duration) : clip);
     }
     this.clips = [...clips, ...this.codeClips];
-    if (this.playOnStart && clips.length && !this.current) this.play(this.defaultClip || clips[0].name);
+    const machine = this.stateMachine();
+    if (this.playOnStart && machine?.controller.states.length) {
+      // A controller starts over each time (a clip previewed in the editor does not count).
+      machine.resetValues();
+      this.enterState(machine.controller.defaultState, 0);
+    } else if (this.playOnStart && clips.length && !this.current) this.play(this.defaultClip || clips[0].name);
+  }
+
+  /**
+   * Loads the clips again after `clipUris` or `clipNames` changed (an editor's clip list).
+   * What is playing goes on if its clip is still there, by name.
+   * @returns {Promise<void>} A promise that resolves when the clips are loaded.
+   */
+  reloadClips(): Promise<void> {
+    const playing = this.current?.clip.name;
+    this.loading = this.loadClips()
+      .then(() => {
+        if (playing && !this.getClip(playing)) this.stop();
+      })
+      .catch((error) => console.error('Animator: cannot load clips', error));
+    return this.loading;
   }
 
   /**
@@ -186,6 +239,81 @@ export class Animator extends EntityBehaviour {
   addClip(clip: AnimationClip): void {
     this.codeClips.push(clip);
     this.clips.push(clip);
+  }
+
+  /** The controller state the Animator is in ('' without a controller or before it starts). */
+  get state(): string {
+    return this.machine?.state?.name ?? '';
+  }
+
+  /**
+   * Gives the Animator another controller (or none), keeping the parameter values it still has.
+   * @param controller The controller; null plays clips only from code.
+   */
+  useController(controller: AnimatorControllerData | null): void {
+    this.controller = controller;
+    this.stateMachine();
+  }
+
+  /**
+   * Sets a controller parameter: a number for a float, true/false for a bool.
+   * @returns False when the controller has no such parameter.
+   */
+  set(name: string, value: number | boolean): boolean {
+    return this.stateMachine()?.set(name, value) ?? false;
+  }
+
+  /** A controller parameter's value (undefined when there is no such parameter). */
+  get(name: string): number | boolean | undefined {
+    return this.stateMachine()?.values.get(name);
+  }
+
+  /** Sets a trigger: it stays set until a transition uses it. */
+  trigger(name: string): boolean {
+    return this.set(name, true);
+  }
+
+  /** Unsets a trigger no transition used. */
+  resetTrigger(name: string): boolean {
+    return this.set(name, false);
+  }
+
+  /**
+   * Goes to a controller state now, blending its clip in over `duration` seconds.
+   * @returns False when there is no such state or its clip is not loaded.
+   */
+  enterState(name: string, duration = 0.25): boolean {
+    const machine = this.stateMachine();
+    const state = machine?.enter(name);
+    if (!state) return false;
+    return this.playState(state, duration);
+  }
+
+  /** The state machine for the current controller, made or brought up to date. */
+  private stateMachine(): AnimatorStateMachine | null {
+    if (!this.controller) return (this.machine = null);
+    if (!this.machine) this.machine = new AnimatorStateMachine(this.controller);
+    else if (this.machine.controller !== this.controller) this.machine.replace(this.controller);
+    return this.machine;
+  }
+
+  /** Plays a state's clip with its speed and loop. */
+  private playState(state: AnimatorState, duration: number): boolean {
+    const ok = duration > 0 && this.current ? this.crossFade(state.clip, duration, { loop: state.loop }) : this.play(state.clip, { loop: state.loop });
+    if (!ok || !this.current) return false;
+    this.current.speed = state.speed;
+    this.onStateChanged.emit(state.name);
+    return true;
+  }
+
+  /** Lets the controller take a transition, from how far the current clip has played. */
+  private runController(): void {
+    const machine = this.stateMachine();
+    if (!machine?.state) return;
+    const clip = this.current?.clip;
+    const normalized = clip && clip.duration > 0 ? (this.current!.played / clip.duration) : 0;
+    const t = machine.next(normalized);
+    if (t && machine.state) this.playState(machine.state, t.duration);
   }
 
   /**
@@ -267,9 +395,10 @@ export class Animator extends EntityBehaviour {
    * @param {number} elapsed The time elapsed since the last update in seconds.
    */
   advance(elapsed: number): void {
+    this.runController();
     if (!this.current) return;
     for (const state of [this.current, this.previous]) {
-      if (state) this.step(state, elapsed * this.speed);
+      if (state) this.step(state, elapsed * this.speed * state.speed);
     }
     if (this.previous) {
       this.fadeTime += Math.abs(elapsed * this.speed);
@@ -289,6 +418,7 @@ export class Animator extends EntityBehaviour {
     if (state.finished) return;
     const d = state.clip.duration;
     state.time += dt;
+    state.played += Math.abs(dt);
     if (d <= 0) return;
     if (state.loop) {
       if (state.time >= d || state.time < 0) {
@@ -321,7 +451,7 @@ export class Animator extends EntityBehaviour {
     clip.channels.forEach((c, i) => {
       if (c.property === 'translation' && targets[i] && (rootChannel < 0 || depth(targets[i]) < depth(targets[rootChannel]))) rootChannel = i;
     });
-    return { clip, time: this.speed < 0 ? clip.duration : 0, weight: 1, hints: clip.channels.map(() => 0), targets, loop, finished: false, rootChannel };
+    return { clip, time: this.speed < 0 ? clip.duration : 0, weight: 1, hints: clip.channels.map(() => 0), targets, loop, finished: false, rootChannel, speed: 1, played: 0 };
   }
 
   /**
@@ -417,6 +547,8 @@ export class Animator extends EntityBehaviour {
     return {
       ...super.toJsonObject(),
       clipUris: [...this.clipUris],
+      ...(this.controller ? { controller: AnimatorControllers.clone(this.controller) } : {}),
+      ...(this.clipNames.some(Boolean) ? { clipNames: this.clipUris.map((_, i) => this.clipNames[i] ?? '') } : {}),
       defaultClip: this.defaultClip,
       playOnStart: this.playOnStart,
       speed: this.speed,
@@ -433,6 +565,8 @@ export class Animator extends EntityBehaviour {
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.clipUris = [...(jsonObject['clipUris'] ?? [])];
+    this.useController(AnimatorControllers.normalize(jsonObject['controller']));
+    this.clipNames = [...(jsonObject['clipNames'] ?? [])];
     this.defaultClip = jsonObject['defaultClip'] ?? '';
     this.playOnStart = jsonObject['playOnStart'] ?? true;
     this.speed = jsonObject['speed'] ?? 1;

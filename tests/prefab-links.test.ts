@@ -17,6 +17,7 @@ import {
   PrefabOverrides,
   PrefabInstances,
   Prefabs,
+  PrefabIdMatch,
 } from '../src';
 import { ColliderBehaviour } from '../src/physics/collider-behaviour';
 
@@ -221,5 +222,40 @@ describe('linked instances', () => {
     expect(PrefabOverrides.compute(prefab, instance, same, 'r').changes.map((c) => c.path.join('.'))).toEqual(['name', 'transform.rotation']);
     const ignored = PrefabOverrides.compute(prefab, instance, same, 'r', { ignoreTransformOf: new Set(['b']) });
     expect(ignored.changes.map((c) => c.path.join('.'))).toEqual(['name']);
+  });
+
+  describe('a model imported again (every id new)', () => {
+    /** The same prefab made again: same objects at the same places, all ids new. */
+    const remade = (data: PrefabData): PrefabData => {
+      const { objects, ids } = Prefabs.remapIds(data.objects);
+      return { ...data, root: ids.get(data.root)!, objects };
+    };
+
+    it('keeps the ids of the prefab it replaces, object by object', () => {
+      const v1 = cratePrefab();
+      const kept = PrefabIdMatch.keepIds(v1, remade(cratePrefabV2(v1)));
+      expect(kept.root).toBe(v1.root);
+      const lid = (d: PrefabData) => d.objects.find((o) => o['name'] === 'Lid')!;
+      expect(lid(kept)['uuid']).toBe(lid(v1)['uuid']);
+      expect(lid(kept)['transform'].uuid).toBe(lid(v1)['transform'].uuid);
+      expect(kept.objects[0]['behaviours'][0].uuid).toBe(v1.objects[0]['behaviours'][0].uuid);
+      // The new handle keeps its new id, under the old root's transform.
+      const handle = kept.objects.find((o) => o['name'] === 'Handle')!;
+      expect(handle['transform'].parent).toBe(v1.objects[0]['transform'].uuid);
+    });
+
+    it('brings back the overrides of an instance whose prefab got new ids', async () => {
+      const { scene, root, v1 } = await placed();
+      root.addBehaviour(new Animator());
+      byName(scene, 'Lid')!.transform.setLocalPosition(0, 5, 0);
+      PrefabInstances.updateOverrides(root, v1);
+
+      const rebuilt = await PrefabInstances.refreshAll(gl, scene, async () => remade(cratePrefabV2(v1)));
+      expect(rebuilt.length).toBe(1);
+      const newRoot = rebuilt[0];
+      expect(newRoot.getBehaviour(Animator)).toBeDefined();
+      expect(byName(scene, 'Lid')!.transform.localPosition[1]).toBe(5);
+      expect(scene.objects.filter((o) => o.name === 'Handle').length).toBe(1);
+    });
   });
 });

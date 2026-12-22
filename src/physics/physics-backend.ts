@@ -227,9 +227,10 @@ export interface PhysicsBackendWorld {
    * @param direction The direction vector of the ray (does not need to be normalized).
    * @param maxDistance The maximum distance to check along the ray.
    * @param solid If true, only checks against solid colliders.
+   * @param ignore Collider handles the ray passes through.
    * @returns The first hit result, or null if no collision occurred within maxDistance.
    */
-  raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean): BackendRaycastHit | null;
+  raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean, ignore?: readonly number[]): BackendRaycastHit | null;
   /**
    * Processes and clears all contact events that occurred during the last simulation step.
    * @param onContact Callback executed when a contact starts or ends.
