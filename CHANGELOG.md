@@ -20,6 +20,7 @@
 ### Fixed
 
 - `Keybord.isKeyDown()` is true while the key is held (it read the keys released in this frame), and `Keybord.isKeyPressed()` only in the frame the key goes down (it was true while held; auto-repeat no longer counts).
+- A linked prefab instance whose prefab was made again with new ids (a model imported again) lost every override when the scene opened: `PrefabInstances.refreshAll` now matches the ids by place (`PrefabInstances.rekey`), and `PrefabIdMatch.keepIds` lets a re-import keep the ids of the prefab it replaces.
 - A tilemap painted while empty is drawn (its mesh is built before the frame leaves out empty renderers), and its colliders join the physics world even when the world's backend loads after the scene starts.
 
 ## 9.2.0 (2026-12-21)

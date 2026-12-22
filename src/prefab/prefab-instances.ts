@@ -3,6 +3,7 @@ import { Scene } from '../entities/scene';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { PrefabOverrideSet, PrefabOverrides } from './prefab-overrides';
 import { PrefabData, RefreshPrefabOptions, Prefabs } from './prefab';
+import { PrefabIdMatch } from './prefab-id-match';
 
 /** The instances of prefabs in a scene: what they change, and bringing them up to date. */
 export class PrefabInstances {
@@ -125,9 +126,36 @@ export class PrefabInstances {
       if (!cache.has(root.prefabUri)) cache.set(root.prefabUri, loadPrefab(root.prefabUri).catch(() => null));
       const data = await cache.get(root.prefabUri)!;
       if (!data || !Prefabs.isData(data) || PrefabOverrides.contentHash(data.objects) === root.prefabHash) continue;
+      PrefabInstances.rekey(root, data);
       rebuilt.push((await PrefabInstances.refresh(gl, scene, root, data)).root);
     }
     return rebuilt;
+  }
+
+  /**
+   * Points an instance at the ids of a prefab made again with new ids (a model imported again
+   * before prefabs kept their ids): each prefab id the new prefab lacks is matched by the place
+   * of its object in the instance (names down from the root, behaviours by class and order), so
+   * the instance's overrides still find their objects.
+   * @param root The root entity of the instance.
+   * @param data The new prefab.
+   * @returns How many ids were matched again.
+   */
+  static rekey(root: SceneEntity, data: PrefabData): number {
+    const next = PrefabIdMatch.places(data.objects, data.root);
+    const stale = Object.keys(root.prefabIds).filter((id) => !next.has(id));
+    if (!stale.length) return 0;
+    const instance: JsonSerializedData[] = Prefabs.subtree(root).map((e) => e.toJsonObject());
+    const byPlace = PrefabIdMatch.match(PrefabIdMatch.places(instance, root.uuid), next);
+    const ids = new Map<string, string>();
+    for (const old of stale) {
+      const found = byPlace.get(root.prefabIds[old]);
+      if (found) ids.set(old, found);
+    }
+    if (!ids.size) return 0;
+    root.prefabIds = Object.fromEntries(Object.entries(root.prefabIds).map(([p, i]) => [ids.get(p) ?? p, i]));
+    if (root.prefabOverrides) root.prefabOverrides = PrefabIdMatch.remapOverrides(root.prefabOverrides, ids);
+    return ids.size;
   }
 
   /**
