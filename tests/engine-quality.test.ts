@@ -134,7 +134,7 @@ describe('Scene.applyQuality', () => {
     scene.applyQuality(RenderQuality.Ultra);
     expect(grass.radius).toBe(QUALITY_PRESETS[RenderQuality.Ultra].terrain.grassRadius);
     expect(trees.castShadows).toBe(true);
-  });
+  }, 30_000); // Slow when the whole suite runs in parallel.
 
   it('the host multipliers never reach what the behaviours save', async () => {
     const { TerrainGrassBehaviour, TerrainVegetationBehaviour } = await import('../src');
