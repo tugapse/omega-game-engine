@@ -4,6 +4,7 @@ import { Vector2 } from "../core";
 import { JsonSerializedData } from "../interfaces/json-serialized-data";
 import { Texture } from "../textures/texture";
 import { ColorMaterial } from "./color-material";
+import { defineInspector } from "../core/inspector/inspector-spec";
 
 /**
  * Represents a simple, unlit material that uses a color and a main texture.
@@ -12,6 +13,14 @@ import { ColorMaterial } from "./color-material";
 export class UnlitMaterial extends ColorMaterial {
 
   protected override _className = "UnlitMaterial";
+
+  static readonly inspector = defineInspector<UnlitMaterial>({
+    namespace: 'material',
+    fields: {
+      uvScale: { header: 'Texture position', label: 'Repetitions', tooltip: 'How many times the textures repeat across and down' },
+      uvOffset: { header: 'Texture position', label: 'Offset' },
+    },
+  });
 
   /**
    * The UV scaling factor for the main texture.

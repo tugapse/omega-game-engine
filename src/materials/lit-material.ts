@@ -3,6 +3,7 @@ import { BuiltinTextures } from '../core/resources/builtin-textures';
 import { JsonSerializedData } from "../interfaces/json-serialized-data";
 import { Texture } from "../textures/texture";
 import { UnlitMaterial } from "./unlit-material";
+import { defineInspector } from "../core/inspector/inspector-spec";
 
 /**
  * Represents a material that responds to lighting, including properties for specular highlights and normal mapping.
@@ -10,6 +11,17 @@ import { UnlitMaterial } from "./unlit-material";
  */
 export class LitMaterial extends UnlitMaterial {
   protected override _className = "LitMaterial";
+
+  static readonly inspector = defineInspector<LitMaterial>({
+    namespace: 'material',
+    fields: {
+      roughness: { header: 'Surface', order: 1, range: { min: 0, max: 1, step: 0.01 }, unit: '%', tooltip: '0%: polished, with small sharp highlights; 100%: matt' },
+      metallic: { header: 'Surface', order: 2, range: { min: 0, max: 1, step: 0.01 }, unit: '%' },
+      reflection: { header: 'Surface', order: 3, range: { min: 0, max: 1, step: 0.01 }, unit: '%', tooltip: 'How much it mirrors the sky and the reflection probes' },
+      specularStrength: { header: 'Surface', order: 4, range: { min: 0, max: 2, step: 0.01 }, unit: '%', label: 'Shine', tooltip: "How strong the lights' highlights are" },
+      normalMapStrength: { header: 'Surface', order: 5, range: { min: 0, max: 3, step: 0.01 }, unit: '%', label: 'Relief', tooltip: 'How deep the relief texture looks' },
+    },
+  });
 
   /**
    * The built-in texture a shader binds in each empty extra map slot. A slot

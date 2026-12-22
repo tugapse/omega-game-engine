@@ -12,6 +12,7 @@ import { JsonSerializedData } from '../../interfaces/json-serialized-data';
 import { Culling } from '../../core/render/culling';
 import { ActiveProbes } from '../../reflections/active-probes';
 import { ModelPartUri } from '../../core/model/model-part-uri';
+import { defineInspector } from '../../core/inspector/inspector-spec';
 
 const middle = Culling.sphere();
 
@@ -32,6 +33,14 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     return new MeshRendererBehaviour(gl);
   }
   protected override _className = 'MeshRendererBehaviour';
+
+  static readonly inspector = defineInspector<MeshRendererBehaviour>({
+    namespace: 'renderer',
+    fields: {
+      receiveShadows: { header: 'Shadows and reflections', order: 1, label: 'Receives shadows' },
+      meshUri: { header: 'Files', readOnly: true, label: 'Mesh', tooltip: 'The model file the mesh comes from' },
+    },
+  });
 
   /** Determines if this object should receive shadows from the scene. */
   public receiveShadows = true;

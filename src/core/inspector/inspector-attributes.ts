@@ -33,7 +33,8 @@ const fieldAttribute = (part: FieldSpec): InspectorFieldDecorator => (_value, co
 const numberAttribute = (part: FieldSpec): InspectorNumberDecorator => (_value, context) => onField(context as ClassFieldDecoratorContext, part);
 
 /**
- * Starts a new section in the inspector, with this title, at this field.
+ * Puts the field in the inspector's section with this title (made at the first field that
+ * names it). The fields declared after it, without a header of their own, join it too.
  * @param title The section's title.
  * @example
  * @header('Movement')
@@ -177,7 +178,7 @@ export function enumOf<E extends Record<string, string | number>>(
 }
 
 /**
- * Moves the field among the others: lower first. Fields without one keep their declared order,
+ * Moves the field in its section: lower first. Fields without one keep their declared order,
  * after those with one.
  * @param position The field's place.
  * @example

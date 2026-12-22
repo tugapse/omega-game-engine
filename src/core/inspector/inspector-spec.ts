@@ -17,7 +17,11 @@ export interface InspectorRange {
 
 /** How one field is shown in the inspector. Every part is optional. */
 export interface FieldSpec {
-  /** Starts a new section with this title at this field. */
+  /**
+   * The section the field is in, by its title. Fields with the same title share one section,
+   * wherever they are declared (a subclass's field can join its parent's section); a field
+   * without one stays in the section of the field declared before it.
+   */
   header?: string;
   /** Leaves this much space (in pixels; `true` is a default gap) before the field. */
   space?: number | true;
@@ -41,12 +45,12 @@ export interface FieldSpec {
   unit?: InspectorUnit;
   /** A TypeScript enum (or any object of names to values): the field is a list of its names. */
   enum?: Record<string, string | number>;
-  /** Where the field goes among the others: lower first; fields without one keep their declared order after those with one. */
+  /** Where the field goes in its section: lower first; fields without one keep their declared order after those with one. */
   order?: number;
 }
 
 /** How a class is shown in the inspector. */
-export interface InspectorSpec<T = any> {
+export interface InspectorSpec<T = any, Extra extends string = never> {
   /**
    * Where an editor looks up translated texts for this class (for example `'mesh_renderer'`).
    * The texts written here are used when it finds none. Leave it out in a game's own scripts.
@@ -54,8 +58,8 @@ export interface InspectorSpec<T = any> {
   namespace?: string;
   /** A short paragraph shown under the inspector's title. */
   description?: string;
-  /** The fields, by name. */
-  fields: { [K in keyof T]?: FieldSpec };
+  /** The fields, by name; `Extra` names fields TypeScript keeps private. */
+  fields: { [K in keyof T | Extra]?: FieldSpec };
 }
 
 /** What `getInspectorSpec` gives: every field by name, the parents' merged in. */
@@ -68,6 +72,7 @@ export interface ResolvedInspectorSpec {
 /**
  * Declares how a class is shown in the inspector, with its field names checked.
  * The same as the inspector attributes, without decorators (and without any cost per instance).
+ * Private fields are named in `Extra`: `defineInspector<Renderer, 'handle'>(...)`.
  *
  * @example
  * class Boat extends EntityBehaviour {
@@ -79,6 +84,6 @@ export interface ResolvedInspectorSpec {
  *   wake = 0;
  * }
  */
-export function defineInspector<T>(spec: InspectorSpec<T>): InspectorSpec<T> {
+export function defineInspector<T, Extra extends string = never>(spec: InspectorSpec<T, Extra>): InspectorSpec<T, Extra> {
   return spec;
 }

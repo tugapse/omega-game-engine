@@ -1,12 +1,22 @@
 import { Color } from "../core/color";
 import { JsonSerializable } from "../core/json-serializable";
 import { JsonSerializedData } from "../interfaces/json-serialized-data";
+import { defineInspector } from "../core/inspector/inspector-spec";
 
 /**
  * Represents a simple material with a single color property.
  * @augments {JsonSerializable}
  */
 export class ColorMaterial extends JsonSerializable {
+  /** How the editor's generic material inspector shows it (materials of other shaders). */
+  static readonly inspector = defineInspector<ColorMaterial>({
+    namespace: 'material',
+    fields: {
+      color: { header: 'Surface', order: 0, label: 'Colour' },
+      assetUri: { hidden: true },
+    },
+  });
+
 
   /**
    * Creates an instance of ColorMaterial.
