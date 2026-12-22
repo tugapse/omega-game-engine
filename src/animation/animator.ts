@@ -155,14 +155,17 @@ export class Animator extends EntityBehaviour {
     return this.loading ?? Promise.resolve();
   }
 
+  /** It animates in the editor when asked to (playInEditor), without the entity's other behaviours. */
+  override get updatesInEditor(): boolean {
+    return this.playInEditor;
+  }
+
   /**
    * Initializes the animator, loading clips if configured.
    * @returns {boolean} True if initialization was successful.
    */
   override initialize(): boolean {
     const ok = super.initialize();
-    // The scene only updates entities flagged for it while editing.
-    if (this.playInEditor && this.parent) this.parent.updateInEditor = true;
     this.loading = this.loadClips().catch((error) => console.error('Animator: cannot load clips', error));
     return ok;
   }

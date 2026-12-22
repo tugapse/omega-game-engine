@@ -87,6 +87,16 @@ export class EntityBehaviour extends JsonSerializable {
   public update(elapsed: number): void {}
 
   /**
+   * True when this behaviour's `update` also runs while the scene is edited (not playing),
+   * without its entity's `updateInEditor`, which runs every behaviour of the entity, scripts
+   * included. An animation preview says so; game logic should not.
+   * @returns {boolean} False by default.
+   */
+  public get updatesInEditor(): boolean {
+    return false;
+  }
+
+  /**
    * Updates the behaviour specifically for editor mode.
    * This method is called on every frame when the engine is in editor mode.
    * @param {number} elapsed - The time elapsed since the last frame in seconds.

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
+import { EntityBehaviour, Scene } from '../src';
 import { SceneEntity } from '../src/entities/entity';
 import { Animator } from '../src/animation/animator';
 import { AnimationClip } from '../src/animation/animation-clip';
@@ -106,5 +107,28 @@ describe('Animator', () => {
     } finally {
       getModel.mockRestore();
     }
+  });
+
+  it('animates in the editor on its own, without running the other behaviours of its entity', () => {
+    const { hips, animator } = rig([walk]);
+    const ticks: number[] = [];
+    class Script extends EntityBehaviour {
+      override update(elapsed: number): void { ticks.push(elapsed); }
+    }
+    const root = animator.parent;
+    root.addBehaviour(new Script());
+    const scene = new Scene();
+    scene.inEditMode = true;
+    (scene.objects as SceneEntity[]).push(root, hips);
+    animator.play('Walk');
+    animator.playInEditor = true;
+    scene.update(0.5);
+    expect(hips.transform.localPosition[0]).toBeCloseTo(1);
+    expect(ticks).toEqual([]);
+    expect(root.updateInEditor).toBe(false);
+
+    animator.playInEditor = false;
+    scene.update(0.25);
+    expect(hips.transform.localPosition[0]).toBeCloseTo(1);
   });
 });

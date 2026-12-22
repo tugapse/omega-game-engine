@@ -158,6 +158,18 @@ export class SceneEntity extends JsonSerializable {
   }
 
   /**
+   * While the scene is edited: updates only the behaviours that ask for it (`updatesInEditor`).
+   * @param {number} ellapsed - The elapsed time in seconds since the last update.
+   */
+  public updateInEditMode(ellapsed: number): void {
+    if (!this.active) return;
+    const behaviours = this.behaviours.filter((b) => b.active && b.updatesInEditor);
+    if (!behaviours.length) return;
+    this.transform.updateMatrices();
+    for (const behaviour of behaviours) behaviour.update(ellapsed);
+  }
+
+  /**
    * Draws the entity.
    * @returns {void}
    */

@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- An Animator playing in the editor no longer turns on its entity's `updateInEditor`, which ran every behaviour of the entity (game scripts included) while editing: behaviours now say `updatesInEditor`, and the scene updates only those on entities not set to update in the editor.
 - A tilemap painted while empty is drawn (its mesh is built before the frame leaves out empty renderers), and its colliders join the physics world even when the world's backend loads after the scene starts.
 
 ## 9.2.0 (2026-12-21)
