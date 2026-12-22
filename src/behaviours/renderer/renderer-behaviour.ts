@@ -20,6 +20,7 @@ import type { ResourceHandle } from "../../core/resources/resource-cache";
 import { MaterialAssets } from "../../materials/material-assets";
 import { Sphere, Culling } from "../../core/render/culling";
 import { EntityBehaviour } from "../entity-behaviour";
+import { defineInspector } from "../../core/inspector/inspector-spec";
 
 // Reused by every draw.
 const inverseTranspose = mat4.create();
@@ -57,6 +58,28 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   }
 
   protected override _className = "RendererBehaviour"
+
+  /** How the editor's generic inspector shows a renderer (subclasses without an inspector of their own). */
+  static readonly inspector = defineInspector<RendererBehaviour, 'materialHandle'>({
+    namespace: 'renderer',
+    fields: {
+      drawPrimitiveType: { hidden: true },
+      mesh: { hidden: true },
+      blendMode: { hidden: true },
+      statsGroup: { hidden: true },
+      materialHandle: { hidden: true },
+      castShadows: { header: 'Shadows and reflections', order: 0, label: 'Casts shadows' },
+      inReflections: { header: 'Shadows and reflections', order: 2, label: 'Shows in reflections' },
+      renderLayer: { header: 'Drawing', order: 0, enum: RenderLayer, label: 'Order', tooltip: 'When it is drawn: transparent objects after the opaque ones' },
+      enableBlend: { header: 'Drawing', order: 1, label: 'Blending', tooltip: 'Mixes its colour with what is behind it, by its opacity' },
+      enableCullFace: { header: 'Drawing', order: 2, label: 'Hide faces', tooltip: 'Skips the faces turned away, as a closed mesh never shows them' },
+      cullFace: { header: 'Drawing', order: 3, enum: CullFace, label: 'Hidden faces' },
+      faceWinding: { header: 'Drawing', order: 4, enum: FaceWinding, label: 'Front faces', tooltip: 'Which order of its corners makes a face the front one' },
+      enableDephTest: { header: 'Drawing', order: 5, label: 'Hidden by what is in front' },
+      dephMode: { header: 'Drawing', order: 6, enum: DephFunction, label: 'Drawn when its depth is' },
+      writeToDephBuffer: { header: 'Drawing', order: 7, label: 'Hides what is behind' },
+    },
+  });
 
   /**
    * The WebGL primitive type used for drawing the mesh.
