@@ -11,7 +11,7 @@ import { SpriteMesh } from './sprite-mesh';
 import { SpriteSheet } from './sprite-sheet';
 
 /** The fields a sprite saves, besides its colour. */
-const SPRITE_FIELDS = ['textureUri', 'pixelsPerUnit', 'columns', 'rows', 'frame', 'flipX', 'flipY', 'pixelArt', 'lit', 'sortingLayer', 'orderInLayer'] as const;
+const SPRITE_FIELDS = ['textureUri', 'pixelsPerUnit', 'columns', 'rows', 'frame', 'flipX', 'flipY', 'pixelArt', 'lit', 'castShadows2D', 'sortingLayer', 'orderInLayer'] as const;
 
 /**
  * A picture in the XY plane, facing the camera of a 2D scene: an image or one
@@ -41,6 +41,8 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
   public pixelArt = false;
   /** Lit by the scene's lights in the XY plane (SpriteShader); off, it shows its colours as they are. */
   public lit = false;
+  /** Its opaque pixels block the light of 2D lights that cast shadows (see Shadows2DPass). */
+  public castShadows2D = false;
   /** The sorting layer, by name (`SortingLayers`). */
   public sortingLayer: string = SortingLayers.DEFAULT;
   /** The order inside the layer: higher is drawn on top. */
@@ -114,7 +116,7 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
     const [w, h] = this.size;
     const key = `${w}|${h}|${this.pivot[0]}|${this.pivot[1]}`;
     if (key !== this.meshKey) this.rebuildMesh(w, h, key);
-    const uv = SpriteSheet.frameUv(this.columns, this.rows, this.frame, this.flipX, this.flipY);
+    const uv = SpriteSheet.frameUv(this.columns, this.rows, this.frame, this.flipX, this.flipY, SpriteSheet.EDGE_INSET);
     this.material.uvScale.set(uv.scale[0], uv.scale[1]);
     this.material.uvOffset.set(uv.offset[0], uv.offset[1]);
   }

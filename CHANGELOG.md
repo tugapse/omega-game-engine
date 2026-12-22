@@ -1,5 +1,16 @@
 # Changelog
 
+## 9.4.0 (2026-12-22)
+
+### Added
+
+- 2D shadows: sprites, tilemaps and sprite shapes with `castShadows2D` block the light of point and spot lights with `castShadows` (at their `shadowStrength`). Lit 2D renderers in the way fall in shadow; a caster keeps its own face lit. `Shadows2DPass` draws an occlusion mask around the camera each frame (nothing when there is no caster or no such light). `Shadows2DArea` and `Shadows2DLights` are pure and exported.
+
+### Fixed
+
+- Thin lines between tiles (and between frames of a sprite sheet): frames are sampled a hair inside their edges (`SpriteSheet.EDGE_INSET`, and an `inset` argument of `frameUv`), so a pixel on the edge no longer reads the next tile of the image.
+- The editor's entity picker shader can skip clear pixels (`u_alphaTest`), so a click on a sprite's transparent margin reaches what is behind it.
+
 ## 9.3.0 (2026-12-22)
 
 ### Added

@@ -27,6 +27,7 @@ import { mat4 } from "gl-matrix";
 import { Culling } from "./culling";
 import { RenderStats } from "./render-stats";
 import { ShadowCasters } from "./shadow-casters";
+import { Shadows2DPass } from "../../sprites/shadows-2d/shadows-2d-pass";
 import { FrameData, FrameDataBuilder } from "./frame-data";
 import { Font } from "../../text/font";
 import { UiPass } from "../../ui/ui-pass";
@@ -226,6 +227,8 @@ export class RenderPipeline extends JsonSerializable {
   protected lightsUbo: LightsUBO | null = null;
   protected scene!: Scene;
   protected _shadowmapPass!: ShadowAtlasPass;
+  /** The occlusion mask of 2D shadows (sprites, tiles and shapes that cast them). */
+  protected _shadows2D: Shadows2DPass | null = null;
   protected _geometryPass!: GeometryPass;
   /** Targets per view: the canvas (`CANVAS_VIEW`) and each render texture. */
   protected _views = new Map<string, ViewTargets>();
@@ -314,6 +317,8 @@ export class RenderPipeline extends JsonSerializable {
     this.lightsUbo = new LightsUBO(gl);
     this._shadowmapPass?.dispose();
     this._shadowmapPass = new ShadowAtlasPass(gl);
+    this._shadows2D?.destroy();
+    this._shadows2D = new Shadows2DPass(gl);
     this._geometryPass ??= new GeometryPass(gl);
     this._geometryPass.setGl(gl);
     this.applySettings();
@@ -514,6 +519,8 @@ export class RenderPipeline extends JsonSerializable {
     const skyLight = this.updateSky(frame, clearColor);
     ctx.skyLight = skyLight;
 
+    // Reflection probes keep the mask of the camera they are drawn for.
+    if (!probe) this._shadows2D?.render(this.scene.objects, frame.lights, camera);
     this.ubo.update(camera.viewMatrix, camera.projectionMatrix);
     if (shadows) this.lightsUbo!.update(frame.lights, shadows.slotOf, skyLight);
     target.bind();
@@ -583,6 +590,7 @@ export class RenderPipeline extends JsonSerializable {
     this._underwater.dispose();
     this._sunRays.dispose();
     this._shadowmapPass?.dispose();
+    this._shadows2D?.destroy();
     for (const pass of this._passes) pass.cleanup();
     this._copy = null;
   }

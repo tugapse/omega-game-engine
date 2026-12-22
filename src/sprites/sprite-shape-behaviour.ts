@@ -15,7 +15,7 @@ import { SpriteShapeMesh } from './sprite-shape-mesh';
 
 /** The fields a sprite shape saves, besides its colour and points. */
 const SHAPE_FIELDS = ['fillUri', 'edgeUri', 'closed', 'fill', 'smooth', 'smoothSteps', 'fillScale', 'edgeWidth',
-  'pixelArt', 'lit', 'solid', 'sortingLayer', 'orderInLayer'] as const;
+  'pixelArt', 'lit', 'castShadows2D', 'solid', 'sortingLayer', 'orderInLayer'] as const;
 
 /**
  * A shape drawn through points in the XY plane: closed, its inside is filled
@@ -50,6 +50,8 @@ export class SpriteShapeBehaviour extends MeshRendererBehaviour {
   public pixelArt = false;
   /** Lit by the scene's lights in the XY plane. */
   public lit = false;
+  /** Its shape block the light of 2D lights that cast shadows (see Shadows2DPass). */
+  public castShadows2D = false;
   /** It collides while the game runs. */
   public solid = true;
   public sortingLayer: string = SortingLayers.DEFAULT;

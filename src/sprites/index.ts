@@ -10,3 +10,4 @@ export * from './shape-path';
 export * from './shape-fill';
 export * from './sprite-shape-mesh';
 export * from './sprite-shape-behaviour';
+export * from './shadows-2d';
