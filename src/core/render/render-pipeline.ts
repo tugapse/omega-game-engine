@@ -483,14 +483,22 @@ export class RenderPipeline extends JsonSerializable {
     this.copyTo(output, source, target);
   }
 
+  /** The colour a camera's view is cleared to: its own background (sRGB, made linear like the scene), or the canvas's. */
+  static clearFor(camera: Camera, canvasClear: Float32Array): Float32Array {
+    const bg = camera.background;
+    if (!bg) return canvasClear;
+    return Float32Array.of(Math.pow(bg[0], 2.2), Math.pow(bg[1], 2.2), Math.pow(bg[2], 2.2), bg[3]);
+  }
+
   /**
    * The scene into a view's target: shadows, meshes and the added passes.
    * @param probe For a reflection probe: only what they see, with no passes nor
    * reflections of probes; `ownShadows` draws the shadows around it, else the
    * last view's are used. Its draws count as `reflections`.
    */
-  private drawScene(camera: Camera, view: ViewTargets, clearColor: Float32Array, time: number, probe: { ownShadows: boolean } | null = null): RenderContext {
+  private drawScene(camera: Camera, view: ViewTargets, canvasClear: Float32Array, time: number, probe: { ownShadows: boolean } | null = null): RenderContext {
     const gl = this._gl;
+    const clearColor = RenderPipeline.clearFor(camera, canvasClear);
     const target = view.scene;
     // Bring every matrix up to date first: culling reads world bounds.
     for (const o of this.scene.objects) if (!o.transform.parent) o.transform.updateMatrices();

@@ -73,7 +73,7 @@ export class FrameDataBuilder {
       if (!renderer || (forProbe && !renderer.inReflections)) continue;
       const layer = renderer.renderLayer;
       if (layer === RenderLayer.SKYBOX) {
-        skybox.push(entity);
+        if (camera.drawSkybox) skybox.push(entity);
         continue;
       }
       if (renderer.castShadows) shadowCasters.push(entity);
