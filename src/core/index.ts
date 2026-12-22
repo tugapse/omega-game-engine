@@ -32,3 +32,4 @@ export * from './saved-fields';
 export * from './quads';
 
 export * from './spatial';
+export * from './inspector';
