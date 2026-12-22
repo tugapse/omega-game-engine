@@ -40,6 +40,16 @@ describe('SpriteSheet', () => {
     expect(flipped.offset[0]).toBe(0.5);
   });
 
+  it('keeps an inset frame off the edges of its neighbours, flipped or not', () => {
+    const inset = SpriteSheet.frameUv(16, 1, 2, false, false, 0.01);
+    const [u0, u1] = [inset.offset[0], inset.offset[0] + inset.scale[0]];
+    expect(u0).toBeGreaterThan(2 / 16);
+    expect(u1).toBeLessThan(3 / 16);
+    const flipped = SpriteSheet.frameUv(16, 1, 2, true, false, 0.01);
+    expect(flipped.offset[0]).toBeCloseTo(u1, 10);
+    expect(flipped.offset[0] + flipped.scale[0]).toBeCloseTo(u0, 10);
+  });
+
   it('sizes frames from the image', () => {
     expect(SpriteSheet.frameSize(256, 64, 4, 1)).toEqual([64, 64]);
     expect(SpriteSheet.frameCount(0, 3)).toBe(3);
@@ -86,6 +96,15 @@ describe('SpriteClipPlayer', () => {
 });
 
 describe('TileGrid', () => {
+  it('samples each tile inside its own frame of the tile set', () => {
+    const g = new TileGrid(2, 1, [0, 9]);
+    const uvs = g.mesh(1, 8, 2).uvs as unknown as number[][];
+    const us = uvs.slice(4).map((uv) => uv[0]), vs = uvs.slice(4).map((uv) => uv[1]);
+    // Tile 9 is the second of the bottom row: u in (1/8, 2/8), v in (1/2, 1).
+    for (const u of us) { expect(u).toBeGreaterThan(1 / 8); expect(u).toBeLessThan(2 / 8); }
+    for (const v of vs) { expect(v).toBeGreaterThan(0.5); expect(v).toBeLessThan(1); }
+  });
+
   it('sets, gets and resizes keeping the bottom left', () => {
     const g = new TileGrid(3, 2);
     expect(g.set(2, 1, 7)).toBe(true);

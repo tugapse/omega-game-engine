@@ -65,7 +65,7 @@ export class TileGrid {
       for (let x = 0; x < this.width; x++) {
         const tile = this.get(x, y);
         if (tile < 0) continue;
-        const { scale, offset } = SpriteSheet.frameUv(columns, rows, tile);
+        const { scale, offset } = SpriteSheet.frameUv(columns, rows, tile, false, false, SpriteSheet.EDGE_INSET);
         const u0 = offset[0], v0 = offset[1], u1 = u0 + scale[0], v1 = v0 + scale[1];
         const x0 = x * tileSize, y0 = y * tileSize, x1 = x0 + tileSize, y1 = y0 + tileSize;
         const base = vertices.length;
