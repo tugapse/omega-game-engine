@@ -16,6 +16,7 @@ import type { ColorMaterial } from '../../materials/color-material';
 import { FbxReader } from '../../parsers/fbx/fbx-reader';
 import { FbxParser } from '../../parsers/fbx/fbx-parser';
 import { ColladaParser } from '../../parsers/collada/collada-parser';
+import { ObjModelParser } from '../../parsers/obj/obj-model-parser';
 import { ModelPartUri } from '../model/model-part-uri';
 
 /**
@@ -105,7 +106,8 @@ export class ResourceManager {
         const buffer = await this.loadBinary(uri);
         if (FbxReader.isFbx(buffer)) return FbxParser.parse(buffer);
         if (ColladaParser.isCollada(buffer)) return ColladaParser.parse(new TextDecoder('utf-8').decode(buffer));
-        throw new Error(`${uri} is not a model format the engine reads (FBX 7.x, COLLADA).`);
+        if (ObjModelParser.isObj(buffer)) return ObjModelParser.parse(new TextDecoder('utf-8').decode(buffer));
+        throw new Error(`${uri} is not a model format the engine reads (FBX 7.x, COLLADA, OBJ).`);
       },
     });
     this.props = new ResourceCache<PropSet>({
