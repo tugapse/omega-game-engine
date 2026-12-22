@@ -1,6 +1,7 @@
 import { GraphMaterial, GraphShader, GraphUnlitShader } from '../shader-graph';
 import { TerrainBehaviour } from '../terrain/terrain-behaviour';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
+import { SpriteAnimatorBehaviour, SpriteRendererBehaviour, TilemapBehaviour } from '../sprites';
 import { RigidBodyBehaviour } from '../physics/rigid-body-behaviour';
 import { TerrainVegetationBehaviour } from '../terrain/terrain-vegetation';
 import { TerrainGrassBehaviour } from '../terrain/terrain-grass';
@@ -382,6 +383,24 @@ export class DependencyManager {
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Physics',
       description: 'A collision shape (box, sphere, capsule, cylinder) for the body on this entity or above it; without a body, a fixed collider.',
+    });
+    ObjectInstanciator.addDependency('SpriteRendererBehaviour', SpriteRendererBehaviour.instanciate, {
+      name: 'SpriteRendererBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/2D',
+      description: 'An image or a frame of a sprite sheet in the XY plane, sized by its pixels per unit, drawn in its sorting layer and order.',
+    });
+    ObjectInstanciator.addDependency('SpriteAnimatorBehaviour', SpriteAnimatorBehaviour.instanciate, {
+      name: 'SpriteAnimatorBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/2D',
+      description: 'Plays clips of sprite sheet frames (walk, jump) on the sprite of its entity.',
+    });
+    ObjectInstanciator.addDependency('TilemapBehaviour', TilemapBehaviour.instanciate, {
+      name: 'TilemapBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/2D',
+      description: 'A grid of tiles from a tile set, drawn as one mesh; solid tiles collide while the game runs.',
     });
     ObjectInstanciator.addDependency('AudioEmitterBehaviour', AudioEmitterBehaviour.instanciate, {
       name: 'AudioEmitterBehaviour',

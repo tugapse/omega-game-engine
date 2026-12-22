@@ -595,6 +595,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   }
 
 
+  /**
+   * Where it is drawn among the transparent renderers: lower first, and those
+   * that tie farthest first. 2D renderers give their sorting layer and order.
+   */
+  public get drawOrder(): number {
+    return 0;
+  }
+
   /** What its draws are counted as in the pipeline's `stats`. */
   public statsGroup = 'objects';
 
