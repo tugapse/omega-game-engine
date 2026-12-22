@@ -1,3 +1,4 @@
+import { vec3 } from 'gl-matrix';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
 import { Mesh } from '../core/mesh';
 import { Resources } from '../core/resources/resources';
@@ -5,6 +6,7 @@ import { RenderLayer } from '../enums';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { UnlitMaterial } from '../materials/unlit-material';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
+import { PhysicsWorld } from '../physics/physics-world';
 import { UnlitShader } from '../shaders/unlit-shader';
 import { Texture, TextureFilterMode } from '../textures/texture';
 import { SortingLayers } from './sorting-layers';
@@ -94,6 +96,12 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
     return this.grid.inside(x, y) ? [x, y] : null;
   }
 
+  // Called before the frame drops empty renderers: an empty grid builds its mesh here.
+  override prepareView(planes: Float32Array, eye: vec3): void {
+    super.prepareView(planes, eye);
+    this.sync();
+  }
+
   override beforeRender(): void {
     super.beforeRender();
     this.sync();
@@ -106,7 +114,8 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
 
   override update(elapsed: number): void {
     super.update(elapsed);
-    if (this.solid && !this.colliders.length && this.grid.tiles.some((t) => t >= 0)) this.buildColliders();
+    // The world may still be loading its backend: wait for it, or the colliders would never join.
+    if (this.solid && !this.colliders.length && PhysicsWorld.main && this.grid.tiles.some((t) => t >= 0)) this.buildColliders();
   }
 
   override destroy(): void {
