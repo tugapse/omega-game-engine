@@ -152,4 +152,13 @@ describe('Animator with a controller', () => {
     expect('controller' in animator.toJsonObject()).toBe(false);
     expect(animator.set('speed', 1)).toBe(false);
   });
+
+  it('starts in the default state when it loads, even over a clip played before', async () => {
+    const { animator } = rig();
+    animator.play('Walk');
+    animator.set('speed', 5);
+    (animator as any).clipUris = [];
+    await (animator as any).loadClips();
+    expect([animator.state, animator.currentClip?.name, animator.get('speed')]).toEqual(['Idle', 'Idle', 0]);
+  });
 });

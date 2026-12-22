@@ -209,10 +209,12 @@ export class Animator extends EntityBehaviour {
       clips.push(name && name !== clip.name ? new AnimationClip(name, clip.channels, clip.duration) : clip);
     }
     this.clips = [...clips, ...this.codeClips];
-    if (this.playOnStart && clips.length && !this.current) {
-      if (this.stateMachine()?.controller.states.length) this.enterState(this.machine!.controller.defaultState, 0);
-      else this.play(this.defaultClip || clips[0].name);
-    }
+    const machine = this.stateMachine();
+    if (this.playOnStart && machine?.controller.states.length) {
+      // A controller starts over each time (a clip previewed in the editor does not count).
+      machine.resetValues();
+      this.enterState(machine.controller.defaultState, 0);
+    } else if (this.playOnStart && clips.length && !this.current) this.play(this.defaultClip || clips[0].name);
   }
 
   /**
