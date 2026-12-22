@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- `Keybord.isKeyDown()` is true while the key is held (it read the keys released in this frame), and `Keybord.isKeyPressed()` only in the frame the key goes down (it was true while held; auto-repeat no longer counts).
 - A tilemap painted while empty is drawn (its mesh is built before the frame leaves out empty renderers), and its colliders join the physics world even when the world's backend loads after the scene starts.
 
 ## 9.2.0 (2026-12-21)
