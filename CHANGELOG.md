@@ -5,6 +5,7 @@
 ### Added
 
 - 2D games: `SpriteRendererBehaviour` (an image or a frame of a sprite sheet in the XY plane, sized by `pixelsPerUnit`, with pivot, flips, tint and `pixelArt` nearest filtering), `SpriteAnimatorBehaviour` (named clips of frames, `play(name)`), `TilemapBehaviour` (a grid of tiles from a tile set drawn as one mesh; `solid` tiles become as few box colliders as cover them while the game runs), and the pure `SpriteSheet`, `SpriteMesh`, `SpriteClipPlayer` and `TileGrid`.
+- Built-in sprite shapes `BuiltinTextures.spriteSquare`, `spriteCircle` and `spriteTriangle` (64 × 64 white; one unit wide at 64 pixels per unit).
 - `SortingLayers`: named layers, back to front, that 2D renderers are drawn in; `RendererBehaviour.drawOrder` sorts the transparent list before distance (0 for every renderer that is not 2D).
 - `Camera.drawSkybox` (off leaves the sky out of that camera's view) and `Camera.background` (the colour its view clears to, sRGB; null keeps the canvas's): what 2D scenes and the editor's 2D view use.
 - `Rapier2DBackend`: Rapier 2D (`@dimforge/rapier2d-compat`, an optional peer dependency) behind the same `PhysicsBackend`: bodies move in the XY plane and turn around Z, keep their depth, and 3D collider shapes are cut by the plane.
