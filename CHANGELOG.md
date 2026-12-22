@@ -12,6 +12,7 @@
 - 2D lighting: `SpriteShader` draws sprites, tilemaps and sprite shapes; with their `lit` switch on, the scene's ambient, point, spot and directional lights light them in the XY plane (by the distance across the plane, so a light at any depth works). Scenes saved with the unlit shader move to it as they load.
 - `SpriteShapeBehaviour`: a shape through points (closed or open, straight or a Catmull-Rom curve) filled with a repeating image and edged with another along its outline; `solid` shapes collide while the game runs (the inside, or a strip along an open line). With the pure `ShapePath`, `ShapeFill` (ear clipping) and `SpriteShapeMesh`.
 - `PhysicsWorld.raycast(origin, direction, maxDistance, solid, ignore)`: the ray passes through the colliders of the entity `ignore` (a character looking for the ground or a wall from inside its own body), in 2D and 3D.
+- `MeshRendererBehaviour.useMeshUri(uri)`: draws a mesh of a model file from now on (an editor's mesh slot), before or after the renderer starts.
 - OBJ models: `ObjModelParser` reads a Wavefront `.obj` file as a model (a node and a mesh for each object, group and material; faces of any size; relative indices; normals made when the file has none), so `Resources.model`, `ModelInstantiator` and `Prefabs.fromModel` take OBJ as they take FBX and COLLADA. The `.mtl` file it names is not read: its materials are white, by name.
 
 ### Fixed
