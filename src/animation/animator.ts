@@ -69,6 +69,11 @@ export class Animator extends EntityBehaviour {
 
   /** The clips this animator can play, as model part URIs (`<model>#anim/<n>`). */
   public clipUris: string[] = [];
+  /**
+   * The name each clip of `clipUris` plays by, at the same place; empty (or missing) keeps the
+   * name in its file. Clips from different files often share one ("Animation", "mixamo.com").
+   */
+  public clipNames: string[] = [];
   /** The clip played on start: a clip name, or empty for the first clip. */
   public defaultClip = '';
   public playOnStart = true;
@@ -168,15 +173,33 @@ export class Animator extends EntityBehaviour {
    */
   private async loadClips(): Promise<void> {
     const clips: AnimationClip[] = [];
-    for (const uri of this.clipUris) {
+    for (const [i, uri] of this.clipUris.entries()) {
       const part = ModelPartUri.parse(uri);
       if (part?.kind !== 'anim') { console.warn(`Animator: "${uri}" is not <model>#anim/<n>`); continue; }
       const model = await Resources.for().getModel(part.modelUri);
       const clip = model.clips[part.index];
-      if (clip) clips.push(clip);
+      if (!clip) continue;
+      // The model's clip is shared: a name of this animator's goes on a copy (same channels).
+      const name = this.clipNames[i];
+      clips.push(name && name !== clip.name ? new AnimationClip(name, clip.channels, clip.duration) : clip);
     }
     this.clips = [...clips, ...this.codeClips];
     if (this.playOnStart && clips.length && !this.current) this.play(this.defaultClip || clips[0].name);
+  }
+
+  /**
+   * Loads the clips again after `clipUris` or `clipNames` changed (an editor's clip list).
+   * What is playing goes on if its clip is still there, by name.
+   * @returns {Promise<void>} A promise that resolves when the clips are loaded.
+   */
+  reloadClips(): Promise<void> {
+    const playing = this.current?.clip.name;
+    this.loading = this.loadClips()
+      .then(() => {
+        if (playing && !this.getClip(playing)) this.stop();
+      })
+      .catch((error) => console.error('Animator: cannot load clips', error));
+    return this.loading;
   }
 
   /**
@@ -417,6 +440,7 @@ export class Animator extends EntityBehaviour {
     return {
       ...super.toJsonObject(),
       clipUris: [...this.clipUris],
+      ...(this.clipNames.some(Boolean) ? { clipNames: this.clipUris.map((_, i) => this.clipNames[i] ?? '') } : {}),
       defaultClip: this.defaultClip,
       playOnStart: this.playOnStart,
       speed: this.speed,
@@ -433,6 +457,7 @@ export class Animator extends EntityBehaviour {
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.clipUris = [...(jsonObject['clipUris'] ?? [])];
+    this.clipNames = [...(jsonObject['clipNames'] ?? [])];
     this.defaultClip = jsonObject['defaultClip'] ?? '';
     this.playOnStart = jsonObject['playOnStart'] ?? true;
     this.speed = jsonObject['speed'] ?? 1;
