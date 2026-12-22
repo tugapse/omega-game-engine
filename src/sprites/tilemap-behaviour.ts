@@ -12,7 +12,7 @@ import { Texture, TextureFilterMode } from '../textures/texture';
 import { SortingLayers } from './sorting-layers';
 import { TileGrid } from './tile-grid';
 
-const TILEMAP_FIELDS = ['tilesetUri', 'columns', 'rows', 'tileSize', 'pixelArt', 'lit', 'solid', 'sortingLayer', 'orderInLayer'] as const;
+const TILEMAP_FIELDS = ['tilesetUri', 'columns', 'rows', 'tileSize', 'pixelArt', 'lit', 'castShadows2D', 'solid', 'sortingLayer', 'orderInLayer'] as const;
 
 /**
  * A grid of tiles from a tile set (an image cut into `columns` × `rows`
@@ -34,6 +34,8 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
   public pixelArt = true;
   /** Lit by the scene's lights in the XY plane (SpriteShader); off, it shows its colours as they are. */
   public lit = false;
+  /** Its opaque pixels block the light of 2D lights that cast shadows (see Shadows2DPass). */
+  public castShadows2D = false;
   /** Its tiles collide (as few boxes as cover them) while the game runs. */
   public solid = true;
   public sortingLayer: string = SortingLayers.DEFAULT;
