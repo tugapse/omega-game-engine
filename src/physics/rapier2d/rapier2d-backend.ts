@@ -184,11 +184,12 @@ class Rapier2DWorld implements PhysicsBackendWorld {
   }
 
   /** A ray in the plane: its z is ignored, and the point found keeps the origin's depth. */
-  raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean): BackendRaycastHit | null {
+  raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean, ignore?: readonly number[]): BackendRaycastHit | null {
     const len = Math.hypot(direction[0], direction[1]);
     if (len === 0) return null;
     const dir = { x: direction[0] / len, y: direction[1] / len };
-    const hit = this.world.castRayAndGetNormal(new this.R.Ray(PlaneValues.vector(origin), dir), maxDistance, solid);
+    const hit = this.world.castRayAndGetNormal(new this.R.Ray(PlaneValues.vector(origin), dir), maxDistance, solid,
+      undefined, undefined, undefined, undefined, ignore?.length ? (c: { handle: number }) => !ignore.includes(c.handle) : undefined);
     if (!hit) return null;
     const distance = hit.timeOfImpact;
     return {

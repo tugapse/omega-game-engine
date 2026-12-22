@@ -72,6 +72,18 @@ describe('Rapier2DBackend', () => {
     expect(hit!.point[2]).toBeCloseTo(3, 5);
     expect(hit!.normal[1]).toBeCloseTo(1, 3);
   });
+
+  it('lets a ray pass through the entity it is cast from', () => {
+    world = new PhysicsWorld(backend);
+    const floor = ground();
+    const self = entity([0, 2, 0], collider({ type: 'capsule', halfHeight: 0.1, radius: 0.4 }));
+    world.stepOnce();
+    const down = vec3.fromValues(0, -1, 0);
+    expect(world.raycast(vec3.fromValues(0, 2, 0), down, 5)!.entity).toBe(self);
+    const hit = world.raycast(vec3.fromValues(0, 2, 0), down, 5, true, self);
+    expect(hit!.entity).toBe(floor);
+    expect(hit!.distance).toBeCloseTo(2, 3);
+  });
 });
 
 describe('PlaneValues and PlaneShapes', () => {
