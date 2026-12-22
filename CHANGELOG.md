@@ -17,14 +17,12 @@
 - `PhysicsWorld.raycast(origin, direction, maxDistance, solid, ignore)`: the ray passes through the colliders of the entity `ignore` (a character looking for the ground or a wall from inside its own body), in 2D and 3D.
 - `MeshRendererBehaviour.useMeshUri(uri)`: draws a mesh of a model file from now on (an editor's mesh slot), before or after the renderer starts.
 - OBJ models: `ObjModelParser` reads a Wavefront `.obj` file as a model (a node and a mesh for each object, group and material; faces of any size; relative indices; normals made when the file has none), so `Resources.model`, `ModelInstantiator` and `Prefabs.fromModel` take OBJ as they take FBX and COLLADA. The `.mtl` file it names is not read: its materials are white, by name.
+- `Animator.clipNames`: the name each clip of `clipUris` plays by (saved only when one is given), as clips of different files often share one; `Animator.reloadClips()` loads them again after the lists change.
 
 ### Fixed
 
 - `Keybord.isKeyDown()` is true while the key is held (it read the keys released in this frame), and `Keybord.isKeyPressed()` only in the frame the key goes down (it was true while held; auto-repeat no longer counts).
 - A linked prefab instance whose prefab was made again with new ids (a model imported again) lost every override when the scene opened: `PrefabInstances.refreshAll` now matches the ids by place (`PrefabInstances.rekey`), and `PrefabIdMatch.keepIds` lets a re-import keep the ids of the prefab it replaces.
-- `Animator.clipNames`: the name each clip of `clipUris` plays by (saved only when one is given), as clips of different files often share one; `Animator.reloadClips()` loads them again after the lists change.
-
-### Fixed
 
 - An Animator playing in the editor no longer turns on its entity's `updateInEditor`, which ran every behaviour of the entity (game scripts included) while editing: behaviours now say `updatesInEditor`, and the scene updates only those on entities not set to update in the editor.
 - A tilemap painted while empty is drawn (its mesh is built before the frame leaves out empty renderers), and its colliders join the physics world even when the world's backend loads after the scene starts.
