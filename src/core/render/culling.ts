@@ -123,4 +123,3 @@ export class Culling {
 }
 
 const localSpheres = new WeakMap<vec3[], Sphere>();
-

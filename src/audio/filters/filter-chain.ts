@@ -1,15 +1,19 @@
 import { AudioFilter, AudioFilterNodes, AudioFilters } from './audio-filter';
 
+/**
+ * @interface Built
+ * @description Holds the state and associated audio nodes for a specific AudioFilter instance within the chain.
+ */
 interface Built {
   nodes: AudioFilterNodes;
-  /** The fields last passed on. */
+  /** The fields last passed on for this filter instance. */
   applied: Record<string, unknown>;
 }
 
 /**
- * A list of filters as audio nodes: `input` → each enabled filter in order →
- * `output`. Call `sync` with the list whenever it may have changed (every
- * frame is fine: only differences touch the audio).
+ * @class FilterChain
+ * @description Manages the ordered sequence of audio filters, connecting them from an input gain node to an output gain node.
+ * It handles the dynamic re-wiring and parameter synchronization of the filters based on an external list.
  */
 export class FilterChain {
   readonly input: GainNode;
@@ -17,13 +21,20 @@ export class FilterChain {
   private readonly built = new Map<AudioFilter, Built>();
   private order: AudioFilter[] = [];
 
+  /**
+   * @constructor
+   * @param {BaseAudioContext} ctx - The base audio context used to create the gain nodes.
+   */
   constructor(private readonly ctx: BaseAudioContext) {
     this.input = ctx.createGain();
     this.output = ctx.createGain();
     this.input.connect(this.output);
   }
 
-  /** Makes the nodes match the list: filters added, removed, moved, switched or edited. */
+  /**
+   * Makes the nodes match the list: filters added, removed, moved, switched or edited.
+   * @param {readonly AudioFilter[]} filters - The current list of enabled audio filters to be processed.
+   */
   sync(filters: readonly AudioFilter[]): void {
     const wanted = filters.filter((f) => f.enabled);
     if (wanted.length !== this.order.length || wanted.some((f, i) => f !== this.order[i])) this.rewire(wanted);
@@ -40,12 +51,17 @@ export class FilterChain {
     }
   }
 
-  /** Seconds the chain goes on sounding after its input stops. */
+  /**
+   * Seconds the chain goes on sounding after its input stops.
+   * @returns {number} The total tail time of all filters in the chain.
+   */
   get tail(): number {
     return this.order.reduce((sum, filter) => sum + filter.tail, 0);
   }
 
-  /** Takes every node apart. */
+  /**
+   * Takes every node apart, disconnecting all connections and clearing internal state.
+   */
   dispose(): void {
     this.input.disconnect();
     for (const { nodes } of this.built.values()) nodes.output.disconnect();
@@ -54,7 +70,11 @@ export class FilterChain {
     this.order = [];
   }
 
-  /** A filter's nodes; one that fails (a project's own script) lets the sound through instead of stopping the game. */
+  /**
+   * A filter's nodes; one that fails (a project's own script) lets the sound through instead of stopping the game.
+   * @param {AudioFilter} filter - The audio filter instance to build nodes for.
+   * @returns {AudioFilterNodes} The constructed audio nodes for the filter.
+   */
   private build(filter: AudioFilter): AudioFilterNodes {
     try {
       return filter.build(this.ctx);
@@ -65,6 +85,10 @@ export class FilterChain {
     }
   }
 
+  /**
+   * Rebuilds the entire audio connection graph when the filter order or set changes.
+   * @param {AudioFilter[]} wanted - The new, desired ordered list of active filters.
+   */
   private rewire(wanted: AudioFilter[]): void {
     this.input.disconnect();
     for (const filter of this.order) this.built.get(filter)!.nodes.output.disconnect();
@@ -83,7 +107,11 @@ export class FilterChain {
     this.order = wanted;
   }
 
-  /** A filter's own plain fields. */
+  /**
+   * A filter's own plain fields.
+   * @param {AudioFilter} filter - The filter instance whose fields are to be extracted.
+   * @returns {Record<string, unknown>} An object containing only primitive, non-internal fields.
+   */
   private static fieldsOf(filter: AudioFilter): Record<string, unknown> {
     const out: Record<string, unknown> = {};
     for (const key of Object.keys(filter)) {
@@ -93,9 +121,14 @@ export class FilterChain {
     return out;
   }
 
+  /**
+   * Checks if two field records are identical.
+   * @param {Record<string, unknown>} a - The first field record.
+   * @param {Record<string, unknown>} b - The second field record.
+   * @returns {boolean} True if both records have the same keys and corresponding values.
+   */
   private static same(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
     const keys = Object.keys(a);
     return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
   }
 }
-

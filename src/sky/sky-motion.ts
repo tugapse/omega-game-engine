@@ -18,26 +18,46 @@ const MAP_SPAN = 14;
 /** The default `SkyboxShader.clouds.cloudTiling`. */
 const TILING = 0.05;
 
-/** Turns the sky's settings into what its shader reads. */
+/**
+ * Turns the sky's settings into what its shader reads.
+ * @class
+ */
 export class SkyMotion {
-  /** The stars' turn. */
+  /**
+   * Calculates the rotation matrix for the stars based on time and speed.
+   * @param {number} time The current time value.
+   * @param {number} speed The rotation speed.
+   * @returns {mat3} The rotation matrix.
+   */
   static starRotation(time: number, speed: number): mat3 {
     return mat3.fromQuat(mat3.create(), quat.setAxisAngle(quat.create(), STAR_AXIS, -time * speed));
   }
 
-  /** How much the stars show: they come out little by little as the sun goes under the horizon. */
+  /**
+   * Determines the visibility factor for the stars based on the sun's height.
+   * @param {number} sunHeight The current height of the sun.
+   * @returns {number} The fade factor (0 to 1).
+   */
   static starFade(sunHeight: number): number {
     return Smooth.step(0, -0.15, sunHeight);
   }
 
-  /** How much light there is around the sun: it lasts a while after it sets. */
+  /**
+   * Determines the glow factor around the sun based on the sun's height.
+   * @param {number} sunHeight The current height of the sun.
+   * @returns {number} The glow factor (0 to 1).
+   */
   static sunGlow(sunHeight: number): number {
     return Smooth.step(-0.25, 0, sunHeight);
   }
 
   /**
-   * Where the clouds are in their noise.
-   * @param heading Where the wind takes them (degrees, from +X to +Z).
+   * Calculates the spatial offset of the clouds in the noise field based on wind direction and time.
+   * @param {number} time The current time value.
+   * @param {number} speed The wind speed.
+   * @param {number} heading The wind heading in degrees (from +X to +Z).
+   * @param {number} seed The cloud seed.
+   * @returns {vec3} The calculated offset vector.
    */
   static cloudOffset(time: number, speed: number, heading: number, seed: number): vec3 {
     const angle = (heading * Math.PI) / 180, way = time * speed, along = way * Math.SQRT2, other = seed - PLAIN_SEED;
@@ -46,36 +66,56 @@ export class SkyMotion {
   }
 
   /**
-   * For the clouds of an atmosphere: the map's repeats per km, how much of the
-   * sky they cover, their thickness and how eaten their edges are.
-   * @param weather 0 a few clouds, 1 all covered.
+   * Calculates the shape parameters for the clouds based on atmospheric settings.
+   * @param {number} tiling The default tiling value.
+   * @param {number} weather A value representing weather conditions (0 for sparse, 1 for covered).
+   * @param {number} sparsity The cloud sparsity factor.
+   * @param {number} thickness The cloud thickness factor.
+   * @param {number} repetition The cloud repetition factor.
+   * @returns {[number, number, number, number]} An array containing tiling, cover, thickness, and edge factor.
    */
   static cloudShape(tiling: number, weather: number, sparsity: number, thickness: number, repetition: number): [number, number, number, number] {
     const cover = Math.max((0.15 + 0.85 * weather) * (1 - sparsity), 0);
     return [tiling / TILING / MAP_SPAN, cover, thickness * (1 + weather), Math.min(0.35 + 0.05 * repetition, 0.8)];
   }
 
-  /** How wide the clouds of an atmosphere are: 1 with the default settings. Those with a volume are as much lower, or small ones would be columns. */
+  /**
+   * Calculates the size factor for the clouds based on the tiling value.
+   * @param {number} tiling The current tiling value.
+   * @returns {number} The cloud size factor.
+   */
   static cloudSize(tiling: number): number {
     return Math.min(Math.max(TILING / Math.max(tiling, 1e-3), 0.15), 1.5);
   }
 
   /**
-   * For the clouds of an atmosphere: where the wind has taken them (x and z, km)
-   * and how far their shapes have changed (repeats of the map).
-   * @param speed Of the wind (km/s).
+   * Calculates the drift parameters for the clouds based on time, speed, heading, and seed.
+   * @param {number} time The current time value.
+   * @param {number} speed The wind speed (km/s).
+   * @param {number} heading The wind heading in degrees.
+   * @param {number} seed The cloud seed.
+   * @returns {[number, number, number, number]} An array containing X, Z, Y, and repetition drift values.
    */
   static cloudDrift(time: number, speed: number, heading: number, seed: number): [number, number, number, number] {
     const angle = (heading * Math.PI) / 180, along = time * speed;
     return [seed * 7.31 - along * Math.cos(angle), seed * 3.77 - along * Math.sin(angle), seed * 0.37 + along * 0.012, seed * 0.61 - along * 0.007];
   }
 
-  /** Layers of noise for a `cloudRepetition`. */
+  /**
+   * Determines the number of noise octaves to use for cloud generation based on repetition.
+   * @param {number} repetition The cloud repetition factor.
+   * @returns {number} The number of noise octaves.
+   */
   static cloudOctaves(repetition: number): number {
     return Math.min(3 + Math.max(0, Math.round(repetition)), MAX_OCTAVES);
   }
 
-  /** Where the moon's light comes from: from us when it is full (phase 0), from behind it when it is new (0.5). */
+  /**
+   * Calculates the direction vector of the moon's light based on its phase.
+   * @param {vec3} direction The direction vector from the observer to the moon.
+   * @param {number} phase The moon phase (0 for full, 0.5 for new).
+   * @returns {vec3} The calculated light direction vector.
+   */
   static moonLight(direction: vec3, phase: number): vec3 {
     const angle = phase * Math.PI * 2;
     const right = vec3.normalize(vec3.create(), vec3.cross(vec3.create(), [0, 1, 0.0001], direction));

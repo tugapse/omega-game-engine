@@ -295,4 +295,3 @@ export interface CaveMesh {
 
 /** The most cave shapes the ground's shader cuts out of one chunk. */
 export const MAX_CAVE_SHAPES = 16;
-

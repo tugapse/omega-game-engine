@@ -196,4 +196,3 @@ export class ChunkMesh {
     return Math.min(distances.length, TERRAIN_LODS - 1);
   }
 }
-

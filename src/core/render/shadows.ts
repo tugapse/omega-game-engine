@@ -201,4 +201,3 @@ export enum ShadowFilter {
   Soft = 4,
   Softer = 16,
 }
-

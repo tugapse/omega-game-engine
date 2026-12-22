@@ -10,9 +10,17 @@ import type { UiNode } from './ui-node';
 /** Light or shade a control puts over what is drawn with it: a colour and how much of it. */
 export type UiShade = QuadColor | null;
 
+/**
+ * Defines the style properties for a UI box, inheriting from Quad properties
+ * while specifically selecting those relevant for visual styling.
+ */
 export type UiBoxStyle = Partial<Pick<Quad, 'color2' | 'gradient' | 'border' | 'borderColor' | 'radius' | 'fillStart' | 'fillAmount' | 'uv'>>
   & Pick<Quad, 'x' | 'y' | 'width' | 'height' | 'color'>;
 
+/**
+ * Manages the drawing of various UI elements (boxes, images, text) onto a canvas
+ * using a batching system.
+ */
 export class UiPainter {
   readonly batch = new QuadBatch();
   /** Screen pixels per unit. */
@@ -26,8 +34,16 @@ export class UiPainter {
   private opacity = 1;
   private clip: QuadClip = NO_CLIP;
 
+  /**
+   * Creates an instance of UiPainter.
+   * @param gl The WebGL2RenderingContext to use for drawing.
+   */
   constructor(readonly gl: WebGL2RenderingContext) {}
 
+  /**
+   * Initializes the painter for a new drawing sequence.
+   * @param pixels The screen pixels per unit for the current drawing context.
+   */
   begin(pixels: number): void {
     this.batch.clear();
     this.pixels = pixels;
@@ -35,7 +51,11 @@ export class UiPainter {
     this.shade = null;
   }
 
-  /** What is drawn next belongs to an element. */
+  /**
+   * Sets the transformation matrix, opacity, clipping region, and shade for the next element drawn.
+   * @param node The UINode defining the transformation and properties.
+   * @param shade Optional shade to apply to the element.
+   */
   use(node: UiNode, shade: UiShade = null): void {
     this.matrix = node.matrix;
     this.opacity = node.opacity;
@@ -43,7 +63,12 @@ export class UiPainter {
     this.shade = shade;
   }
 
-  /** Where an element can be seen, less a margin at its sides. */
+  /**
+   * Calculates the visible clipping region for an element, accounting for margins.
+   * @param node The UINode defining the element's bounds.
+   * @param margin The margin to subtract from the element's sides.
+   * @returns The calculated QuadClip representing the visible area.
+   */
   within(node: UiNode, margin: number): QuadClip {
     const inner = Affine.multiply(node.matrix, [1, 0, 0, 1, margin, 0]);
     const b = Affine.bounds(inner, Math.max(0, node.width - margin * 2), node.height), c = node.clip;
@@ -51,9 +76,9 @@ export class UiPainter {
   }
 
   /**
-   * A box.
-   * @param style Where and how.
-   * @param turn Degrees it is turned about its centre, counterclockwise.
+   * Draws a rectangular box element.
+   * @param style The style properties defining the box's appearance and position.
+   * @param turn Degrees the box is turned about its centre, counterclockwise.
    */
   box(style: UiBoxStyle, turn = 0): void {
     const color = this.shaded(style.color), color2 = style.color2 ? this.shaded(style.color2) : undefined;
@@ -64,7 +89,11 @@ export class UiPainter {
     this.batch.add({ ...quad, x: 0, y: 0 }, turned, this.opacity, this.clip);
   }
 
-  /** An image on a box. */
+  /**
+   * Draws an image texture onto a styled area.
+   * @param texture The WebGLTexture to draw.
+   * @param style The style properties defining the area where the image is drawn.
+   */
   image(texture: WebGLTexture, style: UiBoxStyle): void {
     const s = this.shade, c = style.color;
     // Light brightens it and shade darkens it: there is no colour to mix with.
@@ -73,13 +102,25 @@ export class UiPainter {
     this.batch.add({ ...style, color, kind: QuadKind.Image }, this.matrix, this.opacity, this.clip, texture);
   }
 
-  /** A text laid out. */
+  /**
+   * Draws a block of text using the provided layout and style.
+   * @param block The TextBlock containing the text content.
+   * @param style The TextStyle defining the text appearance.
+   * @param layout The TextLayout defining how the text should be arranged.
+   * @param x The x-coordinate offset for the text.
+   * @param y The y-coordinate offset for the text.
+   */
   text(block: TextBlock, style: TextStyle, layout: TextLayout, x = 0, y = 0): void {
     const matrix = x || y ? Affine.multiply(this.matrix, [1, 0, 0, 1, x, y]) : this.matrix;
     const whole = block.paint(this.batch, style, layout, { matrix, opacity: this.opacity, clip: this.clip, pixels: this.pixels });
     if (!whole) this.complete = false;
   }
 
+  /**
+   * Applies the current shade to a given color.
+   * @param color The original QuadColor.
+   * @returns The shaded QuadColor.
+   */
   private shaded(color: QuadColor): QuadColor {
     const s = this.shade;
     if (!s || !s[3]) return color;

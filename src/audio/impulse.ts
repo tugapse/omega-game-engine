@@ -2,13 +2,18 @@
 const made = new Map<string, AudioBuffer>();
 const KEPT = 16;
 
-/** The impulse a reverb answers with. */
+/**
+ * The impulse a reverb answers with.
+ * Manages the creation and caching of synthetic impulse responses for audio convolution.
+ */
 export class ReverbImpulse {
   /**
    * A synthetic room: stereo noise that fades out, for a ConvolverNode.
-   * @param ctx The context it plays in.
-   * @param duration Seconds until silence.
-   * @param decay How early it fades (1 = evenly, higher = sooner).
+   *
+   * @param ctx The audio context in which the impulse is created.
+   * @param duration Seconds until silence. The effective duration is clamped between 0.05 and 10 seconds.
+   * @param decay How early the impulse fades. Higher values result in a faster decay.
+   * @returns {AudioBuffer} The generated impulse response buffer.
    */
   static create(ctx: BaseAudioContext, duration: number, decay: number): AudioBuffer {
     const seconds = Math.min(10, Math.max(0.05, duration));
@@ -26,4 +31,3 @@ export class ReverbImpulse {
     return buffer;
   }
 }
-

@@ -243,6 +243,7 @@ export class AudioEngine {
   /**
    * Sends everything heard through an effect before the master volume, in
    * place of the one before; null for none.
+   * @param { { input: AudioNode; output: AudioNode } | null } insert - The insert effect configuration.
    */
   public setMixInsert(insert: { input: AudioNode; output: AudioNode } | null): void {
     this.mixBus.disconnect();

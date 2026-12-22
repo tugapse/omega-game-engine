@@ -12,6 +12,7 @@ export class CubeViews {
    * The view matrix of a face.
    * @param face 0 to 5: +X -X +Y -Y +Z -Z.
    * @param eye Where the cubemap is taken from.
+   * @returns {mat4} The view matrix for the specified face.
    */
   static view(face: number, eye: vec3 = [0, 0, 0]): mat4 {
     const { dir, up } = CUBE_FACES[face];

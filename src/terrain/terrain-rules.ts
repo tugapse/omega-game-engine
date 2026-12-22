@@ -135,4 +135,3 @@ export class TerrainLayers {
 }
 
 // ---- The GLSL helpers, ported (functions.frag) ----
-

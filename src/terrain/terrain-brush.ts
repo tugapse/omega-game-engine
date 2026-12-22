@@ -486,4 +486,3 @@ export class TerrainHistory {
     return kind === 'heights' ? { heights: c.heights.slice() } : { splat: [c.splat[0].slice(), c.splat[1].slice()] };
   }
 }
-

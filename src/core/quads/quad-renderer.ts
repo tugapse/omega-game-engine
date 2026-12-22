@@ -13,16 +13,26 @@ import { QUAD_FLOATS, QuadBatch } from './quad-batch';
 const ATTRIBUTES = QUAD_FLOATS / 4;
 const BYTES = QUAD_FLOATS * 4;
 
-/** Quads that are in the scene, and not over it: their colours are linear and they have fog. */
+/**
+ * Quads that are in the scene, and not over it: their colours are linear and they have fog.
+ * @interface
+ */
 export interface QuadWorld {
   model: mat4;
   eye: ArrayLike<number>;
   fog: SceneFog | null;
 }
 
+/**
+ * @interface
+ * @description Represents a compiled shader program along with a helper to retrieve uniform locations.
+ */
 interface QuadProgram { program: WebGLProgram; uniform(name: string): WebGLUniformLocation | null }
 
-/** The GPU's side of a batch. */
+/**
+ * The GPU's side of a batch.
+ * @class
+ */
 export class QuadRenderer {
   private static readonly programs = new WeakMap<WebGL2RenderingContext, Map<string, QuadProgram>>();
 
@@ -31,6 +41,9 @@ export class QuadRenderer {
   private sent = -1;
   private capacity = 0;
 
+  /**
+   * @param gl The WebGL2RenderingContext to use for rendering operations.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
   /**
@@ -81,6 +94,9 @@ export class QuadRenderer {
     return batch.runs.length;
   }
 
+  /**
+   * Releases all GPU resources associated with this renderer.
+   */
   dispose(): void {
     this.gl.deleteBuffer(this.buffer);
     this.gl.deleteVertexArray(this.vao);
@@ -89,6 +105,10 @@ export class QuadRenderer {
     this.capacity = 0;
   }
 
+  /**
+   * Uploads the batch data to the GPU buffer if the version has changed or if the buffer needs initialization.
+   * @param batch The batch data to upload.
+   */
   private upload(batch: QuadBatch): void {
     const gl = this.gl;
     if (!this.vao) {
@@ -111,6 +131,12 @@ export class QuadRenderer {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, batch.data, 0, batch.count * QUAD_FLOATS);
   }
 
+  /**
+   * Sets world-space uniforms for the rendering program if the quad is in the world.
+   * @param gl The WebGL2RenderingContext.
+   * @param program The QuadProgram instance.
+   * @param world The QuadWorld containing scene data.
+   */
   private static setWorld(gl: WebGL2RenderingContext, program: QuadProgram, world: QuadWorld): void {
     const { fog } = world, on = !!fog?.enabled;
     gl.uniformMatrix4fv(program.uniform('u_model'), false, world.model as Float32Array);
@@ -131,7 +157,12 @@ export class QuadRenderer {
     gl.uniform1f(program.uniform('u_FogBaseHeight'), fog!.baseHeight);
   }
 
-  /** Built when first drawn, from the embedded sources: nothing to wait for. */
+  /**
+   * Builds or retrieves the appropriate shader program for rendering.
+   * @param gl The WebGL2RenderingContext.
+   * @param world A boolean indicating if the rendering context is for world space or screen space.
+   * @returns The QuadProgram instance.
+   */
   private static program(gl: WebGL2RenderingContext, world: boolean): QuadProgram {
     let programs = QuadRenderer.programs.get(gl);
     if (!programs) QuadRenderer.programs.set(gl, (programs = new Map()));

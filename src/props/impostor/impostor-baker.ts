@@ -41,6 +41,12 @@ const FADE = 0.15;
 
 /** A photograph's texture, already on the GPU. */
 class BakedTexture extends Texture {
+  /**
+   * Creates a BakedTexture wrapper around an existing WebGLTexture.
+   * @param gl The WebGL2RenderingContext.
+   * @param texture The underlying WebGLTexture.
+   * @param name The name to assign to the texture.
+   */
   constructor(gl: WebGL2RenderingContext, texture: WebGLTexture, name: string) {
     super(gl, name);
     this._glTexture = texture;
@@ -71,6 +77,7 @@ export class ImpostorBaker {
    * (nothing says from where it is far), or its meshes are simple already.
    * @param gl The context.
    * @param set The prop, its textures loaded.
+   * @returns The calculated PropImpostor, or null if baking is skipped.
    */
   static bake(gl: WebGL2RenderingContext, set: PropSet): PropImpostor | null {
     const start = set.header.lod[0];
@@ -94,6 +101,12 @@ export class ImpostorBaker {
     }
   }
 
+  /**
+   * Takes the photographs for the impostor atlas.
+   * @param gl The WebGL2RenderingContext.
+   * @param set The prop set containing mesh and texture data.
+   * @returns An object containing the color and normal WebGLTextures of the atlas, or null if setup fails.
+   */
   private static photograph(gl: WebGL2RenderingContext, set: PropSet): { color: WebGLTexture; normal: WebGLTexture } | null {
     const rows = set.lods.length, size = CELL * OVERSIZE;
     const levels = Math.floor(Math.log2(size)) + 1;
@@ -151,7 +164,16 @@ export class ImpostorBaker {
     return null;
   }
 
-  /** One photograph, into the camera's framebuffer. */
+  /**
+   * One photograph, into the camera's framebuffer.
+   * @param gl The WebGL2RenderingContext.
+   * @param bake The fullscreen program used for baking.
+   * @param camera The framebuffer to render into (the camera view).
+   * @param vao The vertex array object containing mesh data.
+   * @param set The prop set containing texture and configuration data.
+   * @param mesh The packed mesh data for the current LOD.
+   * @param matrix The view matrix for the current camera angle.
+   */
   private static take(gl: WebGL2RenderingContext, bake: FullscreenProgram, camera: WebGLFramebuffer | null, vao: WebGLVertexArrayObject | null, set: PropSet, mesh: PackedMeshData, matrix: Float32Array): void {
     const size = CELL * OVERSIZE;
     gl.bindFramebuffer(gl.FRAMEBUFFER, camera);
@@ -171,7 +193,12 @@ export class ImpostorBaker {
     gl.drawElements(gl.TRIANGLES, mesh.packedIndices.length, mesh.packedIndices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
   }
 
-  /** Points the bake program's attributes at the prop's interleaved vertices. */
+  /**
+   * Points the bake program's attributes at the prop's interleaved vertices.
+   * @param gl The WebGL2RenderingContext.
+   * @param bake The fullscreen program.
+   * @param mesh The packed mesh data.
+   */
   private static point(gl: WebGL2RenderingContext, bake: FullscreenProgram, mesh: PackedMeshData): void {
     const l = mesh.layout;
     for (const [name, size, at] of [['a_position', 3, l.position], ['a_normal', 3, l.normal], ['a_uv', 2, l.uv], ['a_extra', 4, l.extra]] as const) {
@@ -182,6 +209,14 @@ export class ImpostorBaker {
     }
   }
 
+  /**
+   * Creates a new WebGLTexture object configured for storage.
+   * @param gl The WebGL2RenderingContext.
+   * @param width The width of the texture.
+   * @param height The height of the texture.
+   * @param levels The number of mipmap levels.
+   * @returns The created WebGLTexture.
+   */
   private static texture(gl: WebGL2RenderingContext, width: number, height: number, levels: number): WebGLTexture {
     const t = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, t);

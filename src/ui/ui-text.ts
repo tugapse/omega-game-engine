@@ -8,7 +8,16 @@ import type { UiNode } from './ui-node';
 import type { UiPainter } from './ui-painter';
 import type { UiPoint } from './ui-rect';
 
+/**
+ * Represents a text element within the UI, handling text rendering, layout,
+ * and styling properties.
+ * @implements {TextStyle}
+ */
 export class UiText extends UiElement implements TextStyle {
+  /**
+   * Creates a new instance of UiText.
+   * @returns {UiText} A new UiText instance.
+   */
   static override instanciate(): UiText {
     return new UiText();
   }
@@ -40,15 +49,29 @@ export class UiText extends UiElement implements TextStyle {
   private readonly _block = new TextBlock();
   private readonly _measured = new TextBlock();
 
+  /**
+   * Gets the list of fields that are saved when the element is serialized.
+   * @returns {readonly string[]} An array of field names to save.
+   */
   override get savedFields(): readonly string[] {
     return [...TEXT_STYLE_FIELDS, 'verticalAlign', 'wrap', 'overflow', 'minSize', 'blocksPointer'];
   }
 
+  /**
+   * Calculates the required size for the text element based on the available width.
+   * @param {number | undefined} width The available width for the element.
+   * @returns {UiPoint | null} The calculated size (width and height) or null if layout fails.
+   */
   override fitSize(width: number | undefined): UiPoint | null {
     const layout = this._measured.layout(this, { width, wrap: this.wrap && width !== undefined });
     return layout && { x: Math.ceil(layout.width), y: Math.ceil(layout.height) };
   }
 
+  /**
+   * Renders the text element onto the painter context.
+   * @param {UiPainter} painter The painter object used for drawing.
+   * @param {UiNode} node The node context for rendering.
+   */
   override paint(painter: UiPainter, node: UiNode): void {
     const layout = this._block.layout(this, {
       width: node.width, height: node.height, wrap: this.wrap, overflow: this.overflow,

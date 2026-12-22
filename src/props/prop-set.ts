@@ -1,6 +1,6 @@
 // A baked prop ready to draw: its meshes (variants × levels of detail) as
 // packed meshes straight from the file's bytes, its atlas textures (albedo, normal map)
-// and a material, and the numbers the terrain needs (footprint, collision, wind…).
+// and a material, and the numbers the terrain needs (footprint, collision, wind...).
 import { Color } from '../core/color';
 import { PackedMeshData } from '../core/packed-mesh';
 import type { LoadedImage, ResourceLoader } from '../core/resources/resource-loader';
@@ -10,10 +10,14 @@ import { PropBin, PropBinHeader, PropBinFile } from './prop-bin-reader';
 import type { PropImpostor } from './impostor/impostor-baker';
 import { SharedMeshes } from '../core/render/mesh-buffers';
 
-/** A baked prop, read and ready to draw. */
+/**
+ * A baked prop, read and ready to draw.
+ * @interface
+ */
 export interface PropSet {
   /** Where it was loaded from. */
   uri: string;
+  /** The header information read from the prop bin file. */
   header: PropBinHeader;
   /** The meshes by variant, then level of detail (0 the finest). */
   lods: PackedMeshData[][];
@@ -27,14 +31,17 @@ export interface PropSet {
   impostor?: PropImpostor | null;
 }
 
-/** Loads baked props and gives their meshes. */
+/**
+ * Loads baked props and gives their meshes.
+ * @class
+ */
 export class PropSets {
   /**
    * The mesh of a variant at a level of detail; a level the file lacks falls
    * back to the nearest finer one.
-   * @param set The prop.
+   * @param set The prop set containing the mesh data.
    * @param variant Wraps round the variants.
-   * @param lod The level of detail.
+   * @param lod The level of detail requested.
    * @returns The mesh, or null for a prop without meshes.
    */
   static mesh(set: PropSet, variant: number, lod: number): PackedMeshData | null {
@@ -45,8 +52,8 @@ export class PropSets {
   }
 
   /**
-   * The level of detail for a distance: the header's `lod` holds where levels 1… start.
-   * @param header The prop's header.
+   * The level of detail for a distance: the header's `lod` holds where levels 1... start.
+   * @param header The prop's header containing LOD distance thresholds.
    * @param distance Metres from the camera.
    * @returns 0 (the finest) to `levels - 1`.
    */
@@ -58,9 +65,9 @@ export class PropSets {
 
   /**
    * A prop's meshes and material from its read file; no texture yet (see `PropSets.loadTexture`).
-   * @param bin The file, read.
+   * @param bin The file, read and parsed.
    * @param uri Where it came from.
-   * @returns The prop.
+   * @returns The initialized prop set.
    */
   static fromBin(bin: PropBin, uri: string): PropSet {
     const h = bin.header;
@@ -83,10 +90,10 @@ export class PropSets {
   /**
    * Makes the atlas textures from the images in the file (albedo and, when it
    * has one, the normal map) and sets them on the prop's material.
-   * @param gl The context.
-   * @param set The prop.
+   * @param gl The WebGL rendering context.
+   * @param set The prop set to update with textures.
    * @param bin Its file, read.
-   * @returns Resolves when the textures are on the GPU (at once without any).
+   * @returns A promise that resolves when the textures are on the GPU (at once without any).
    */
   static async loadTexture(gl: WebGL2RenderingContext, set: PropSet, bin: PropBin): Promise<void> {
     // Each on its own: a normal map that cannot be read leaves the albedo.
@@ -98,10 +105,10 @@ export class PropSets {
 
   /**
    * Reads a baked prop's bytes into a prop with its texture.
-   * @param gl The context.
-   * @param bytes The .prop.bin file.
+   * @param gl The WebGL rendering context.
+   * @param bytes The .prop.bin file data.
    * @param uri Where it came from.
-   * @returns The prop.
+   * @returns A promise that resolves with the fully loaded prop set.
    * @throws PropBinError when the bytes are not a baked prop.
    */
   static async load(gl: WebGL2RenderingContext, bytes: ArrayBuffer | Uint8Array, uri: string): Promise<PropSet> {
@@ -117,8 +124,8 @@ export class PropSets {
 
   /**
    * Frees a prop's GPU resources.
-   * @param gl The context.
-   * @param set The prop.
+   * @param gl The WebGL rendering context.
+   * @param set The prop set whose resources are to be released.
    */
   static dispose(gl: WebGL2RenderingContext, set: PropSet): void {
     for (const levels of set.lods) for (const m of levels) if (m) SharedMeshes.release(gl, m);
@@ -130,7 +137,15 @@ export class PropSets {
     set.impostor.material.normalTex?.destroy();
   }
 
-  /** One of the file's images as a texture (not flipped: uv v = 0 is its first row), or null when it has none. */
+  /**
+   * One of the file's images as a texture (not flipped: uv v = 0 is its first row), or null when it has none.
+   * @private
+   * @param gl The WebGL rendering context.
+   * @param bin The parsed prop bin file.
+   * @param uri The source URI.
+   * @param name The texture type ('albedo' or 'normal').
+   * @returns A promise resolving to the loaded Texture object, or null.
+   */
   private static async binTexture(gl: WebGL2RenderingContext, bin: PropBin, uri: string, name: 'albedo' | 'normal'): Promise<Texture | null> {
     const png = bin.texture(name), info = bin.header.textures[name];
     if (!png || !info) return null;
@@ -148,4 +163,3 @@ export class PropSets {
     return texture;
   }
 }
-

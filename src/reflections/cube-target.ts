@@ -6,7 +6,8 @@ export class CubeTarget {
   private readonly framebuffer: WebGLFramebuffer;
 
   /**
-   * @param gl The context.
+   * Creates an instance of CubeTarget.
+   * @param gl The WebGL2RenderingContext.
    * @param size Side of a face (texels, a power of two).
    * @param levels How many levels it has, the first included.
    * @param hdr Whether it keeps light above 1 (needs EXT_color_buffer_float).
@@ -24,7 +25,11 @@ export class CubeTarget {
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
   }
 
-  /** Draws go to this face and level from now on. */
+  /**
+   * Draws go to this face and level from now on.
+   * @param face The face index (0 to 5).
+   * @param level The mipmap level to target (defaults to 0).
+   */
   bindFace(face: number, level = 0): void {
     const gl = this.gl, side = Math.max(1, this.size >> level);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
@@ -32,7 +37,11 @@ export class CubeTarget {
     gl.viewport(0, 0, side, side);
   }
 
-  /** Copies a drawn picture of the same size into a face. */
+  /**
+   * Copies a drawn picture of the same size into a face.
+   * @param face The face index to copy into.
+   * @param from An object containing the source framebuffer, width, and height.
+   */
   copyFace(face: number, from: { framebuffer: WebGLFramebuffer | null; width: number; height: number }): void {
     const gl = this.gl;
     this.bindFace(face);
@@ -41,7 +50,9 @@ export class CubeTarget {
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
   }
 
-  /** Makes every other level from the first, averaging. */
+  /**
+   * Makes every other level from the first, averaging.
+   */
   average(): void {
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0);
@@ -50,6 +61,9 @@ export class CubeTarget {
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
   }
 
+  /**
+   * Releases the GPU resources associated with this CubeTarget.
+   */
   dispose(): void {
     this.gl.deleteFramebuffer(this.framebuffer);
     this.gl.deleteTexture(this.texture);

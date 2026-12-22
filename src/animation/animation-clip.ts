@@ -53,4 +53,3 @@ export class AnimationClip {
     return d;
   }
 }
-

@@ -9,7 +9,16 @@ import type { UiPoint } from './ui-rect';
 /** How fast a thrown list slows down (1/s). */
 const FRICTION = 4;
 
+/**
+ * Represents a scrollable UI element.
+ * Allows content to be viewed through a viewport, enabling scrolling via dragging,
+ * mouse wheel, or side bars.
+ */
 export class UiScroll extends UiElement {
+  /**
+   * Creates a new UiScroll instance.
+   * @returns {UiScroll} A new instance of UiScroll.
+   */
   static override instanciate(): UiScroll {
     return new UiScroll();
   }
@@ -31,11 +40,18 @@ export class UiScroll extends UiElement {
   view: UiPoint = { x: 0, y: 0 };
   private _speed: UiPoint = { x: 0, y: 0 };
 
+  /**
+   * Gets the fields that should be saved when serializing the element.
+   * @returns {readonly string[]} An array of field names to save.
+   */
   override get savedFields(): readonly string[] {
     return ['vertical', 'horizontal', 'barSize', 'barColor', 'blocksPointer'];
   }
 
-  /** How far it can slide. */
+  /**
+   * Calculates the maximum scrollable limits for the element.
+   * @returns {UiPoint} An object containing the maximum X and Y scroll limits.
+   */
   get limit(): UiPoint {
     return {
       x: this.horizontal ? Math.max(0, this.content.x - this.view.x) : 0,
@@ -43,7 +59,12 @@ export class UiScroll extends UiElement {
     };
   }
 
-  /** Slides it, up to its ends. Tells whether it moved. */
+  /**
+   * Slides the scroll element by a given amount, clamping the movement within limits.
+   * @param {number} x The amount to scroll horizontally.
+   * @param {number} y The amount to scroll vertically.
+   * @returns {boolean} True if the offset actually changed, false otherwise.
+   */
   scrollBy(x: number, y: number): boolean {
     const { x: lx, y: ly } = this.limit, o = this.offset;
     const nx = Math.min(lx, Math.max(0, o.x + x)), ny = Math.min(ly, Math.max(0, o.y + y));
@@ -53,7 +74,10 @@ export class UiScroll extends UiElement {
     return moved;
   }
 
-  /** Slides it until a box of its content is in sight. */
+  /**
+   * Scrolls the element automatically to bring a specific content box into view.
+   * @param {{ x: number; y: number; width: number; height: number }} box The bounding box of the content to reveal.
+   */
   reveal(box: { x: number; y: number; width: number; height: number }): void {
     const o = this.offset, v = this.view;
     const need = (at: number, length: number, from: number, room: number) =>
@@ -61,11 +85,19 @@ export class UiScroll extends UiElement {
     this.scrollBy(need(box.x, box.width, o.x, v.x), need(box.y, box.height, o.y, v.y));
   }
 
-  /** It goes on sliding at this speed (units/s). */
+  /**
+   * Initiates a scrolling motion at a specified speed.
+   * @param {number} x The initial horizontal speed (units/s).
+   * @param {number} y The initial vertical speed (units/s).
+   */
   throw(x: number, y: number): void {
     this._speed = { x, y };
   }
 
+  /**
+   * Updates the scroll position based on elapsed time, applying friction.
+   * @param {number} elapsed The time elapsed since the last update in seconds.
+   */
   override update(elapsed: number): void {
     const s = this._speed;
     if (Math.abs(s.x) + Math.abs(s.y) < 1) return;
@@ -75,7 +107,11 @@ export class UiScroll extends UiElement {
     s.y *= left;
   }
 
-  /** Over what is in it: the canvas calls this after its children. */
+  /**
+   * Paints the scroll bars onto the painter, based on the node's position.
+   * @param {UiPainter} painter The painter context.
+   * @param {UiNode} node The node whose content is being scrolled.
+   */
   paintBars(painter: UiPainter, node: UiNode): void {
     const limit = this.limit, size = this.barSize, gap = 2;
     if (size <= 0) return;
@@ -90,5 +126,8 @@ export class UiScroll extends UiElement {
     }
   }
 
+  /**
+   * Overridden paint method. Currently does nothing.
+   */
   override paint(): void {}
 }

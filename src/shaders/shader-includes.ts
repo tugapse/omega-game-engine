@@ -1,7 +1,18 @@
+/**
+ * @fileoverview Defines the collection of reusable GLSL shader functions and provides a utility
+ * to substitute placeholder directives within shader source code with their actual embedded content.
+ * This allows for modular composition of complex shaders.
+ */
 // The GLSL functions shaders share, by the line that asks for each.
 import { EMBEDDED_SHADERS } from './embedded-shaders';
 import { ShaderSources } from './shader-sources';
 
+/**
+ * A map containing string identifiers (placeholders) that correspond to specific GLSL function sources.
+ * Keys are the directives used in shader code (e.g., '@INCLUDE_FOG_FUNC'), and values are the
+ * corresponding GLSL source strings retrieved from ShaderSources.
+ * @type {Object.<string, string>}
+ */
 export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_FOG_FUNC': ShaderSources.frag.fog,
   '@INCLUDE_GRAPH_INPUT': ShaderSources.frag.graph_input,
@@ -34,7 +45,13 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_WAVES_FUNC': ShaderSources.frag.waves,
 };
 
-/** A shader's source with the embedded functions it asks for in place. */
+/**
+ * Replaces placeholder directives within a shader source string with their actual embedded GLSL content.
+ * It iterates over all defined includes and replaces any matching placeholder in the source.
+ *
+ * @param {string} source The raw shader source code string containing placeholders.
+ * @returns {string} The processed shader source code with all includes substituted.
+ */
 export function withIncludes(source: string): string {
   for (const [line, uri] of Object.entries(SHADER_INCLUDES))
     if (source.includes(line)) source = source.replaceAll(line, () => EMBEDDED_SHADERS[uri]); // two versions of a part may share one

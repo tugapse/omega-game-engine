@@ -1,7 +1,10 @@
 // Reads Radiance pictures (.hdr, RGBE): photographs of a whole sky that keep
 // how much brighter than white its sun is.
 
-/** A picture in linear red, green and blue, its first row at the top. */
+/**
+ * @interface HdrPicture
+ * @description A picture in linear red, green and blue, its first row at the top.
+ */
 export interface HdrPicture {
   width: number;
   height: number;
@@ -11,14 +14,26 @@ export interface HdrPicture {
 /** The brightest a channel can be in the GPU's packed floats. */
 const MOST = 64000;
 
-/** Reader of .hdr files. */
+/**
+ * @class HdrImage
+ * @description Reader of .hdr files.
+ */
 export class HdrImage {
-  /** Whether a file starts as a Radiance picture. */
+  /**
+   * @static
+   * @param {Uint8Array} bytes - The byte array to check.
+   * @returns {boolean} True if the file starts as a Radiance picture.
+   */
   static is(bytes: Uint8Array): boolean {
     return bytes[0] === 0x23 && bytes[1] === 0x3f;
   }
 
-  /** Reads a file. Throws when it is not one, or is cut short. */
+  /**
+   * @static
+   * @param {Uint8Array} bytes - The byte array containing the HDR file data.
+   * @returns {HdrPicture} The parsed HDR picture data.
+   * @throws {Error} Throws when the file is not a Radiance picture or is cut short.
+   */
   static read(bytes: Uint8Array): HdrPicture {
     const { width, height, at } = HdrImage.header(bytes);
     const rgbe = new Uint8Array(width * 4), data = new Float32Array(width * height * 3);
@@ -33,7 +48,11 @@ export class HdrImage {
     return { width, height, data };
   }
 
-  /** The same picture at half the size, each texel the mean of four. */
+  /**
+   * @static
+   * @param {HdrPicture} input - The HDR picture to downsample.
+   * @returns {HdrPicture} The same picture at half the size, each texel the mean of four.
+   */
   static half({ width, height, data }: HdrPicture): HdrPicture {
     const w = width >> 1, h = height >> 1, out = new Float32Array(w * h * 3), row = width * 3;
     for (let y = 0; y < h; y++)
@@ -45,6 +64,12 @@ export class HdrImage {
     return { width: w, height: h, data: out };
   }
 
+  /**
+   * @static
+   * @param {Uint8Array} bytes - The byte array of the file to parse the header from.
+   * @returns {{ width: number; height: number; at: number }} An object containing width, height, and the position after the header.
+   * @throws {Error} Throws if the file is not a Radiance picture or if the size is unsupported.
+   */
   private static header(bytes: Uint8Array): { width: number; height: number; at: number } {
     if (!HdrImage.is(bytes)) throw new Error('Not a Radiance (.hdr) picture.');
     let at = 0;
@@ -62,7 +87,16 @@ export class HdrImage {
     return { width, height, at };
   }
 
-  /** Reads a row into `out` and tells where the next one starts. */
+  /**
+   * @private
+   * @static
+   * @param {Uint8Array} bytes - The full byte array of the file.
+   * @param {number} at - The starting position in the byte array for the row.
+   * @param {Uint8Array} out - The buffer to write the decoded row data into.
+   * @param {number} width - The width of the image row.
+   * @returns {number} The position in the byte array immediately following the read row.
+   * @throws {Error} Throws if the file is cut short or damaged during row reading.
+   */
   private static row(bytes: Uint8Array, at: number, out: Uint8Array, width: number): number {
     const packed = width >= 8 && width < 32768 && bytes[at] === 2 && bytes[at + 1] === 2 && bytes[at + 2] < 128;
     if (!packed) {

@@ -111,4 +111,3 @@ export interface ModelData {
  * @type {('mesh' | 'skin' | 'anim' | 'image')}
  */
 export type ModelPartKind = 'mesh' | 'skin' | 'anim' | 'image';
-

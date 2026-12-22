@@ -10,7 +10,10 @@ import { RenderLayer } from '../../enums/render-layer.enum';
 import { LooseTree, TreeItem } from '../spatial/loose-tree';
 import { Culling } from './culling';
 
-/** How a scene's entities are indexed. */
+/**
+ * How a scene's entities are indexed.
+ * @enum {string}
+ */
 export enum SpatialIndexMode {
   /** Not at all: every entity is tested. */
   None = 'none',
@@ -20,7 +23,11 @@ export enum SpatialIndexMode {
   Octree = 'octree',
 }
 
-/** What the index knows of an entity, to notice what changes. */
+/**
+ * What the index knows of an entity, to notice what changes.
+ * @interface
+ * @extends {TreeItem}
+ */
 interface Entry extends TreeItem {
   entity: SceneEntity;
   /** Its place in the scene's list. */
@@ -37,7 +44,10 @@ interface Entry extends TreeItem {
 
 const bounds = Culling.sphere();
 
-/** A scene's entities, by where they are. */
+/**
+ * A scene's entities, by where they are.
+ * Manages spatial indexing of scene entities to optimize rendering queries.
+ */
 export class SceneIndex {
   /** Which tree, if any. */
   mode = SpatialIndexMode.None;
@@ -54,7 +64,10 @@ export class SceneIndex {
   private readonly waiting = new Set<Entry>();
   private frame = 0;
 
-  /** Whether there is an index. */
+  /**
+   * Whether there is an index.
+   * @returns {boolean} True if a spatial index mode other than 'None' is set.
+   */
   get enabled(): boolean {
     return this.mode !== SpatialIndexMode.None;
   }
@@ -62,7 +75,7 @@ export class SceneIndex {
   /**
    * Brings the index up to date with the scene. Once per view, with the
    * matrices up to date, before `query`.
-   * @param objects The scene's entities.
+   * @param {readonly SceneEntity[]} objects The scene's entities.
    */
   sync(objects: readonly SceneEntity[]): void {
     if (!this.enabled) {
@@ -83,7 +96,8 @@ export class SceneIndex {
 
   /**
    * The entities that may be in any of some views, in the scene's order.
-   * @param views Six frustum planes per view.
+   * @param {readonly Float32Array[]} views Six frustum planes per view.
+   * @returns {SceneEntity[]} An array of entities potentially visible in the given views, sorted by scene order.
    */
   query(views: readonly Float32Array[]): SceneEntity[] {
     const found = [...this.always];
@@ -93,7 +107,8 @@ export class SceneIndex {
 
   /**
    * The same, for light views.
-   * @param views The views.
+   * @param {readonly { matrix: mat4 }[]} views The views containing light matrices.
+   * @returns {SceneEntity[]} An array of entities potentially visible in the light views.
    */
   queryLights(views: readonly { matrix: mat4 }[]): SceneEntity[] {
     return this.query(views.map((v) => {
@@ -103,17 +118,26 @@ export class SceneIndex {
     }));
   }
 
-  /** What a scene saves. */
+  /**
+   * What a scene saves.
+   * @returns {{ mode: SpatialIndexMode; updateInterval: number }} The serialization data for the index configuration.
+   */
   toJson(): { mode: SpatialIndexMode; updateInterval: number } {
     return { mode: this.mode, updateInterval: this.updateInterval };
   }
 
-  /** Reads what a scene saved; scenes from before have no index. */
+  /**
+   * Reads what a scene saved; scenes from before have no index.
+   * @param {{ mode?: unknown; updateInterval?: unknown } | undefined} json The deserialized configuration object.
+   */
   fromJson(json: { mode?: unknown; updateInterval?: unknown } | undefined): void {
     this.mode = Object.values(SpatialIndexMode).find((m) => m === json?.mode) ?? SpatialIndexMode.None;
     this.updateInterval = typeof json?.updateInterval === 'number' && json.updateInterval >= 1 ? json.updateInterval : 10;
   }
 
+  /**
+   * Clears all internal state of the index, resetting the tree and entity tracking.
+   */
   private clear(): void {
     this.tree = null;
     this.entries = [];
@@ -122,7 +146,11 @@ export class SceneIndex {
     this.waiting.clear();
   }
 
-  /** One entry per entity, in the same order: hosts change the scene's list directly. */
+  /**
+   * One entry per entity, in the same order: hosts change the scene's list directly.
+   * Rebuilds or updates the internal entry list based on the provided scene objects.
+   * @param {readonly SceneEntity[]} objects The current list of scene entities.
+   */
   private match(objects: readonly SceneEntity[]): void {
     const entries = this.entries;
     let same = entries.length === objects.length;
@@ -141,7 +169,11 @@ export class SceneIndex {
     this.byEntity = kept;
   }
 
-  /** Notices what changed in an entity, and keeps it where it can be found. */
+  /**
+   * Notices what changed in an entity, and keeps it where it can be found.
+   * Checks entity state (behaviours, renderer, transform) against the stored entry data.
+   * @param {Entry} e The entry to check.
+   */
   private check(e: Entry): void {
     const { entity } = e, r = e.renderer;
     if (e.behaviours !== entity.behaviours.length || (r && (r.parent !== entity || !entity.behaviours.includes(r)))) {
@@ -184,6 +216,10 @@ export class SceneIndex {
     this.tree!.place(e);
   }
 
+  /**
+   * Removes an entry from the spatial tree and tracking sets.
+   * @param {Entry} e The entry to drop.
+   */
   private drop(e: Entry): void {
     this.tree?.remove(e);
     this.always.delete(e);

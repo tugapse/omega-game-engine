@@ -448,4 +448,3 @@ export class ShadowAtlasPass {
     return true;
   }
 }
-

@@ -6,6 +6,9 @@ import { AffineMatrix } from './affine';
 /** Floats of an instance: nine vec4 (quad.vert reads them in this order). */
 export const QUAD_FLOATS = 36;
 
+/**
+ * Defines the type of rectangle being drawn.
+ */
 export enum QuadKind {
   /** A plain box: rounded corners, border, gradient. */
   Box = 0,
@@ -15,18 +18,27 @@ export enum QuadKind {
   Glyph = 2,
 }
 
+/**
+ * Defines the direction of the gradient fill.
+ */
 export enum QuadGradient {
   None = 0,
   Vertical = 1,
   Horizontal = 2,
 }
 
-/** [red, green, blue, alpha]. */
+/**
+ * Represents a color as an array-like structure: [red, green, blue, alpha].
+ */
 export type QuadColor = ArrayLike<number>;
-/** [left, top, right, bottom] in the batch's space; nothing is drawn outside. */
+/**
+ * Defines the clipping region: [left, top, right, bottom] in the batch's space; nothing is drawn outside.
+ */
 export type QuadClip = [number, number, number, number];
 
-/** A rectangle to draw. What is not set takes the value of {@link QuadBatch.quad}. */
+/**
+ * A rectangle to draw. What is not set takes the value of {@link QuadBatch.quad}.
+ */
 export interface Quad {
   kind: QuadKind;
   x: number;
@@ -58,14 +70,18 @@ const DEFAULTS: Quad = {
 };
 export const NO_CLIP: QuadClip = [-1e9, -1e9, 1e9, 1e9];
 
-/** Instances drawn with one texture. */
+/**
+ * Instances drawn with one texture.
+ */
 export interface QuadRun {
   texture: WebGLTexture | null;
   first: number;
   count: number;
 }
 
-/** Collects rectangles, in the order they are drawn. */
+/**
+ * Collects rectangles, in the order they are drawn.
+ */
 export class QuadBatch {
   data = new Float32Array(QUAD_FLOATS * 64);
   count = 0;
@@ -78,6 +94,9 @@ export class QuadBatch {
     return { ...DEFAULTS };
   }
 
+  /**
+   * Clears the batch, resetting the draw count and incrementing the version.
+   */
   clear(): void {
     this.count = 0;
     this.runs.length = 0;
@@ -115,7 +134,10 @@ export class QuadBatch {
     this.count++;
   }
 
-  /** Quads without an image of their own go with whatever run they are in. */
+  /**
+   * Quads without an image of their own go with whatever run they are in.
+   * @param texture The texture associated with the quad, if any.
+   */
   private extendRun(texture: WebGLTexture | null | undefined): void {
     const run = this.runs[this.runs.length - 1];
     if (run && (texture === undefined || run.texture === texture || run.texture === null)) {
@@ -124,6 +146,13 @@ export class QuadBatch {
     } else this.runs.push({ texture: texture ?? null, first: this.count, count: 1 });
   }
 
+  /**
+   * Helper function to set color components in the data buffer, applying opacity.
+   * @param out The Float32Array buffer.
+   * @param at The starting index for the color components.
+   * @param color The color array [r, g, b, a].
+   * @param opacity The overall opacity multiplier.
+   */
   private static color(out: Float32Array, at: number, color: QuadColor, opacity: number): void {
     out[at] = color[0];
     out[at + 1] = color[1];
@@ -131,6 +160,9 @@ export class QuadBatch {
     out[at + 3] = color[3] * opacity;
   }
 
+  /**
+   * Doubles the size of the internal data buffer when it runs out of space.
+   */
   private grow(): void {
     const data = new Float32Array(this.data.length * 2);
     data.set(this.data);

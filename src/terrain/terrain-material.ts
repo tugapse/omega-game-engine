@@ -209,4 +209,3 @@ export class TerrainMaterial extends LitMaterial {
     }
   }
 }
-

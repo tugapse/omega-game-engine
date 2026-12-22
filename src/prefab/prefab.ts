@@ -319,4 +319,3 @@ export interface ModelPrefabResult {
   materialCount: number;
   clipCount: number;
 }
-

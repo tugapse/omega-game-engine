@@ -1,6 +1,10 @@
 import { ModelPartKind } from './model-data';
 
-/** The address of a part of a model: `<model>#<kind>/<index>`. */
+/**
+ * The address of a part of a model: `<model>#<kind>/<index>`.
+ * Manages the construction and parsing of URI fragments that point to specific parts
+ * within a larger model asset.
+ */
 export class ModelPartUri {
   /**
    * Splits a model URI fragment (e.g., `asset://id#mesh/0`) into the base model URI,

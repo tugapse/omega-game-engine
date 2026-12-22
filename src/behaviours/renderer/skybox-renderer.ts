@@ -151,6 +151,13 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
     this.setCameraMatrices();
   }
 
+  /** Gets the material associated with the skybox shader.
+   * @returns {SkyboxMaterial | undefined}
+   */
+  public get material():SkyboxMaterial {
+    return this.shader?.material as SkyboxMaterial;
+  }
+
   /** Gets the sky ready for the scene's fog to take its colour from (`FogSkies`). Null when it has no atmosphere. */
   public bindFogSky(): FogSky | null {
     if (!(this.shader instanceof SkyboxShader)) return null;
@@ -178,10 +185,18 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
     shader.placeSun(vec3.normalize(vec3.create(), vec3.negate(vec3.create(), light.direction)));
   }
 
+  /**
+   * Serializes the SkyboxRenderer state to a JSON object.
+   * @returns {JsonSerializedData} The serialized data.
+   */
   override toJsonObject(): JsonSerializedData {
     return { ...super.toJsonObject(), lightsScene: this.lightsScene, lightIntensity: this.lightIntensity.value, ...(this.shader instanceof SkyboxShader ? { sky: SkySettings.toJson(this.shader) } : {}) };
   }
 
+  /**
+   * Deserializes the SkyboxRenderer state from a JSON object.
+   * @param {JsonSerializedData} jsonObject - The object containing serialized data.
+   */
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.lightsScene = !!jsonObject['lightsScene'];

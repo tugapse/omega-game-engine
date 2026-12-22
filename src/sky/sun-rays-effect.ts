@@ -15,7 +15,12 @@ const SMALLER = 4;
 /** How far out of the screen the sun still gives rays (in half screens from its middle). */
 const OUTSIDE = 1.5;
 
-/** The sun of a sky that has rays. */
+/**
+ * The sun of a sky that has rays.
+ * @property {ArrayLike<number>} towards - The direction towards the sun.
+ * @property {[number, number, number]} light - The light color on the clouds.
+ * @property {number} strength - The overall strength of the sun rays effect.
+ */
 export interface SunRays {
   /** Towards it. */
   towards: ArrayLike<number>;
@@ -24,6 +29,12 @@ export interface SunRays {
   strength: number;
 }
 
+/**
+ * Implements the Sun Rays PostEffect, which draws a screen-space effect
+ * simulating sun rays emanating from the sun towards the camera.
+ * It renders the effect before other post-processing stages.
+ * @extends PostEffect
+ */
 export class SunRaysEffect extends PostEffect {
   readonly name = 'Sun rays';
   protected readonly fragUri = ShaderSources.frag.sun_rays_add;
@@ -35,7 +46,9 @@ export class SunRaysEffect extends PostEffect {
 
   /**
    * Looks for the sun.
-   * @returns Whether there is something to draw.
+   * @param {SunRays | null} rays - The sun ray data to check.
+   * @param {Camera} camera - The camera used for projection checks.
+   * @returns {boolean} Whether there is something to draw.
    */
   find(rays: SunRays | null, camera: Camera): boolean {
     this.rays = rays;
@@ -48,7 +61,13 @@ export class SunRaysEffect extends PostEffect {
     return this.seen > 0;
   }
 
-  /** Where a far direction is on the screen, from -1 to 1 inside it; null: behind the camera. */
+  /**
+   * Where a far direction is on the screen, from -1 to 1 inside it; null: behind the camera.
+   * @static
+   * @param {ArrayLike<number>} towards - The direction vector.
+   * @param {Camera} camera - The camera object.
+   * @returns {[number, number] | null} The screen coordinates or null if behind the camera.
+   */
   static onScreen(towards: ArrayLike<number>, camera: Camera): [number, number] | null {
     const p = vec4.fromValues(towards[0], towards[1], towards[2], 0);
     vec4.transformMat4(p, p, camera.viewMatrix);
@@ -56,6 +75,10 @@ export class SunRaysEffect extends PostEffect {
     return p[3] > 1e-4 ? [p[0] / p[3], p[1] / p[3]] : null;
   }
 
+  /**
+   * Renders the sun rays effect using multiple passes to gather necessary data.
+   * @param {RenderContext} ctx - The rendering context.
+   */
   override render(ctx: RenderContext): void {
     if (!ctx.source || !this.rays) return;
     const { gl, source } = ctx, width = source.width / SMALLER, height = source.height / SMALLER;
@@ -73,6 +96,11 @@ export class SunRaysEffect extends PostEffect {
     super.render(ctx);
   }
 
+  /**
+   * Sets uniforms for the final rendering pass of the sun rays effect.
+   * @param {FullscreenProgram} program - The fullscreen program to configure.
+   * @param {RenderContext} ctx - The rendering context.
+   */
   protected override setUniforms(program: FullscreenProgram, ctx: RenderContext): void {
     const { gl, frame: { camera } } = ctx, { light, strength } = this.rays!, much = strength * this.seen;
     program.bindTexture('u_depth', ctx.depth ?? null, 1);
@@ -82,6 +110,9 @@ export class SunRaysEffect extends PostEffect {
     gl.activeTexture(gl.TEXTURE0);
   }
 
+  /**
+   * Cleans up resources associated with the effect, such as shaders and render targets.
+   */
   override dispose(): void {
     super.dispose();
     this.gather?.dispose();

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Provides shared, one-texel fallback textures for rendering contexts.
+ * These textures are generated on demand and shared across all rendering operations
+ * within a specific WebGL context when a material lacks a defined texture map.
+ */
 // One-texel textures bound where a material has no map, or one still loading:
 // made at once and shared by everyone drawing with the context.
 
@@ -19,6 +24,7 @@ export class FallbackTextures {
    * it bound to the active texture unit.
    * @param gl The context.
    * @param kind Which texel.
+   * @returns The WebGLTexture object for the requested fallback kind.
    */
   static get(gl: WebGL2RenderingContext, kind: FallbackTexture): WebGLTexture {
     let textures = made.get(gl);

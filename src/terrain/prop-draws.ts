@@ -92,6 +92,7 @@ export class PropDraws {
    * @param set The prop, loaded.
    * @param variant Which variant.
    * @param o How it is drawn.
+   * @returns PlantGroup containing level data and drawing logic.
    */
   static group(gl: WebGL2RenderingContext, key: string, set: PropSet, variant: number, o: PropLookOptions): PlantGroup {
     const h = set.header, levels: MeshData[] = [], distances: number[] = [], far = o.impostors ? ImpostorBaker.of(gl, set) : null;

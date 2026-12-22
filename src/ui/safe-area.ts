@@ -1,15 +1,33 @@
+/**
+ * @fileoverview Provides utility for determining the safe area insets of a device screen,
+ * accounting for notches and rounded corners, by probing the DOM environment.
+ * @module SafeArea
+ */
 // The part of a phone's screen without notches or rounded corners, as the page
 // is told (env(safe-area-inset-*)). Zero everywhere else.
 import type { UiSides } from './ui-layout';
 
+/**
+ * @type {UiSides}
+ * Represents zero padding on all sides.
+ */
 const NONE: UiSides = { left: 0, top: 0, right: 0, bottom: 0 };
 
+/**
+ * Manages the retrieval of safe area insets from the browser environment.
+ * It probes the DOM once to measure the padding provided by environment variables.
+ */
 export class SafeArea {
   private static probe: HTMLElement | null = null;
   private static kept: UiSides = NONE;
   private static at = -Infinity;
 
-  /** How much to leave at each side, in CSS pixels. Asked of the page at most twice a second. */
+  /**
+   * Retrieves the safe area insets for the current viewport.
+   * This method probes the DOM at most twice per second to prevent performance impact.
+   *
+   * @returns {UiSides} An object containing the padding values (left, top, right, bottom) in CSS pixels.
+   */
   static get insets(): UiSides {
     if (typeof document === 'undefined' || !document.body) return NONE;
     const now = performance.now();

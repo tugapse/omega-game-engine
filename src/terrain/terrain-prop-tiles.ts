@@ -15,13 +15,18 @@ import { SeededRandom } from '../core/seeded-random';
 import { PlantChannels } from './plant-channels';
 import { PropEntries } from './prop-entries';
 
-/** How a tile is scattered. */
+/**
+ * @interface EntryTileOptions
+ * @description Configuration options for how a tile's props are scattered.
+ */
 export interface EntryTileOptions {
+  /** Seed used for deterministic random generation. */
   seed: number;
   /** Candidates per square metre. */
   density: number;
   /** The water's level or null: nothing under it (nor within `shore` above it). */
   water: number | null;
+  /** Shore level used for water checks. */
   shore: number;
   /** Grow where the layers suit (true), or only where painted in (false). */
   fill: boolean;
@@ -31,40 +36,59 @@ export interface EntryTileOptions {
   clusters: number;
   /** Small ones the more common (stones), or sizes spread evenly (grass). */
   smallMostly: boolean;
-  /** Tint range (0.5 = as is). */
+  /** Tint range [min, max] applied to the props. */
   tint: [number, number];
   /** Per entry: metres to sink at scale 1 (the prop's footprint), 0 when unknown. */
   sinks: number[];
 }
 
-/** One entry's instances on a tile. */
+/**
+ * @interface EntryTileGroup
+ * @description Holds the instance data for a single prop entry on a tile.
+ */
 export interface EntryTileGroup {
+  /** Packed instance data (e.g., position, rotation, scale). */
   data: Float32Array;
+  /** The total number of instances for this entry. */
   count: number;
-  /** Each instance's variant (0 to ENTRY_VARIANTS - 1). */
+  /** Each instance's variant index (0 to ENTRY_VARIANTS - 1). */
   variants: Uint8Array;
 }
 
-/** The layers' weights, sampled every metre or so over a tile and read between the samples. */
-interface CoverGrid { n: number; gap: number; fits: Float32Array[] }
+/**
+ * @interface CoverGrid
+ * @description Stores the weighted fit data sampled across the tile.
+ */
+interface CoverGrid {
+  /** Number of samples along one dimension (N). */
+  n: number;
+  /** Distance between samples (gap). */
+  gap: number;
+  /** Array containing the fit weights for all entries at all sample points. */
+  fits: Float32Array[];
+}
 
-/** Where an entry is painted in its layers do not matter: one layer, fully covering. */
+/** @constant {number[]} ALL_LAYERS */
 const ALL_LAYERS = [0];
+/** @constant {Float32Array} FULL */
 const FULL = new Float32Array(8).fill(1);
 
-/** Scatters the props of a library over the ground, a tile at a time. */
+/**
+ * @class PropTiles
+ * @description Provides static methods for scattering terrain props across individual tiles based on terrain data and configuration.
+ */
 export class PropTiles {
   /**
    * Scatters a tile for a library of entries.
-   * @param grid The terrain's chunks.
-   * @param tx The tile's column.
-   * @param tz The tile's row.
-   * @param size The tile's side (m).
-   * @param cover The layers' weights at a place (8).
-   * @param entries The enabled entries.
-   * @param fallback The layers of entries that name none.
-   * @param options How to scatter.
-   * @returns One group per entry.
+   * @param grid The terrain's chunks data structure.
+   * @param tx The tile's column index.
+   * @param tz The tile's row index.
+   * @param size The tile's side length in meters.
+   * @param cover A function to calculate layer weights at a specific point (x, z).
+   * @param entries The list of terrain prop entries to scatter.
+   * @param fallback The default layers for entries that name none.
+   * @param options Configuration options for scattering.
+   * @returns An array of EntryTileGroup, one for each entry.
    */
   static create(
     grid: TerrainGrid, tx: number, tz: number, size: number,
@@ -112,9 +136,9 @@ export class PropTiles {
 
   /**
    * An entry's instances split by the variant its prop has (variants wrap round `variants`), keeping their order.
-   * @param g The entry's group.
-   * @param variants How many variants the prop has.
-   * @returns The instances of each variant.
+   * @param g The entry's group containing all instances.
+   * @param variants The total number of variants the prop has.
+   * @returns An array of objects, each containing the data and count for a specific variant.
    */
   static splitVariants(g: EntryTileGroup, variants: number): { data: Float32Array; count: number }[] {
     const n = Math.max(1, variants), counts = new Array<number>(n).fill(0);
@@ -129,6 +153,15 @@ export class PropTiles {
 
   /**
    * Each entry's fit sampled over the tile (the cover is the slow part), with the painting.
+   * @param grid The terrain grid data.
+   * @param tx The tile column index.
+   * @param tz The tile row index.
+   * @param size The tile side length.
+   * @param cover Function to calculate layer weights.
+   * @param entries The entries to evaluate.
+   * @param fallback The fallback layer data.
+   * @param o The scattering options.
+   * @returns A CoverGrid containing sampled fit data.
    */
   private static sampleFits(
     grid: TerrainGrid, tx: number, tz: number, size: number, cover: (x: number, z: number, out: Float32Array) => Float32Array,
@@ -160,7 +193,14 @@ export class PropTiles {
     return { n, gap, fits };
   }
 
-  /** An entry's fit between the samples. */
+  /**
+   * An entry's fit between the samples using bilinear interpolation.
+   * @param g The CoverGrid containing sampled fits.
+   * @param k The index of the entry being queried.
+   * @param lx The local X coordinate within the tile.
+   * @param lz The local Z coordinate within the tile.
+   * @returns The interpolated fit value at the given local coordinates.
+   */
   private static readFit(g: CoverGrid, k: number, lx: number, lz: number): number {
     const { n, gap } = g, f = g.fits[k];
     const fx = Math.min(lx / gap, n - 1e-6), fz = Math.min(lz / gap, n - 1e-6);
@@ -169,7 +209,11 @@ export class PropTiles {
     return top + (bottom - top) * w;
   }
 
-  /** A random order, so the first n are spread over the whole tile. */
+  /**
+   * A random order, so the first n are spread over the whole tile.
+   * @param g The EntryTileGroup to shuffle.
+   * @param random A function returning a random number between 0 and 1.
+   */
   private static shuffle(g: EntryTileGroup, random: () => number): void {
     const tmp = new Float32Array(INSTANCE_FLOATS);
     for (let i = g.count - 1; i > 0; i--) {
@@ -183,4 +227,3 @@ export class PropTiles {
     }
   }
 }
-

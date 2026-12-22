@@ -2,44 +2,89 @@
 import { UiBehaviour } from './ui-behaviour';
 import type { UiBox, UiPoint } from './ui-rect';
 
+/**
+ * @type {('row' | 'column' | 'grid')}
+ * Defines the primary direction in which children are laid out.
+ */
 export type UiDirection = 'row' | 'column' | 'grid';
-/** Where children go across the layout. */
+/**
+ * @type {('start' | 'center' | 'end' | 'stretch')}
+ * Determines how children are aligned along the cross-axis.
+ */
 export type UiAlign = 'start' | 'center' | 'end' | 'stretch';
-/** Where they go along it, when there is room left. */
+/**
+ * @type {('start' | 'center' | 'end' | 'between')}
+ * Determines how children are distributed along the main-axis when extra space is available.
+ */
 export type UiJustify = 'start' | 'center' | 'end' | 'between';
+/**
+ * Defines the spacing offsets for the four sides of an element.
+ * @property {number} left - The left padding/margin.
+ * @property {number} top - The top padding/margin.
+ * @property {number} right - The right padding/margin.
+ * @property {number} bottom - The bottom padding/margin.
+ */
 export interface UiSides { left: number; top: number; right: number; bottom: number }
 
-/** What the layout needs to know of a child. */
+/**
+ * Defines the required dimensions and growth factor for a child element within the layout.
+ * @interface
+ */
 export interface UiLayoutItem {
+  /** The intrinsic width of the item. */
   width: number;
+  /** The intrinsic height of the item. */
   height: number;
+  /** The factor by which the item should grow relative to others if extra space is available. */
   grow: number;
 }
 
+/**
+ * A layout manager that arranges child elements either in a row, a column, or a grid.
+ * It handles spacing, alignment, and size distribution based on the defined direction.
+ * @extends UiBehaviour
+ */
 export class UiLayout extends UiBehaviour {
+  /**
+   * Creates a new instance of UiLayout.
+   * @returns {UiLayout} A new UiLayout instance.
+   */
   static override instanciate(): UiLayout {
     return new UiLayout();
   }
 
   protected override _className = 'UiLayout';
 
+  /** The primary direction of layout ('row', 'column', or 'grid'). Defaults to 'column'. */
   direction: UiDirection = 'column';
-  /** Space between children. */
+  /** Space inserted between adjacent children elements. Defaults to 8. */
   gap = 8;
-  /** Space around them. */
+  /** Space around the entire content area (padding). Defaults to 8 on all sides. */
   padding: UiSides = { left: 8, top: 8, right: 8, bottom: 8 };
+  /** Alignment along the cross-axis. Defaults to 'start'. */
   align: UiAlign = 'start';
+  /** Justification along the main-axis. Defaults to 'start'. */
   justify: UiJustify = 'start';
-  /** Grid: how many columns; 0: as many as fit. */
+  /** Grid configuration: the desired number of columns. 0 means as many as fit. */
   columns = 0;
-  /** Grid: the size of its cells. */
+  /** Grid configuration: the fixed size of each cell. */
   cell: UiPoint = { x: 64, y: 64 };
 
+  /**
+   * Returns an array of fields that should be saved when serializing the component state.
+   * @returns {readonly string[]} An array of field names.
+   */
   override get savedFields(): readonly string[] {
     return ['direction', 'gap', 'padding', 'align', 'justify', 'columns', 'cell'];
   }
 
-  /** The size that holds the children, padding included. In a grid, `width` decides the columns. */
+  /**
+   * Calculates the total size required by the content, including padding, based on the provided width.
+   * In a grid layout, the width parameter is used to determine the number of columns.
+   * @param {readonly UiLayoutItem[]} items - The list of items to be laid out.
+   * @param {number} width - The available width of the container.
+   * @returns {UiPoint} The total required size {x, y}.
+   */
   contentSize(items: readonly UiLayoutItem[], width: number): UiPoint {
     const p = this.padding, across = p.left + p.right, down = p.top + p.bottom;
     if (this.direction === 'grid') {
@@ -56,7 +101,13 @@ export class UiLayout extends UiBehaviour {
       : { x: across + most('width'), y: down + sum('height') + gaps };
   }
 
-  /** Each child's box. */
+  /**
+   * Determines the final bounding boxes (UiBox) for each child item given the container's dimensions.
+   * @param {readonly UiLayoutItem[]} items - The list of items to be arranged.
+   * @param {number} width - The available width of the container.
+   * @param {number} height - The available height of the container.
+   * @returns {UiBox[]} An array of calculated bounding boxes for each item.
+   */
   arrange(items: readonly UiLayoutItem[], width: number, height: number): UiBox[] {
     const p = this.padding;
     if (this.direction === 'grid') {
@@ -87,6 +138,11 @@ export class UiLayout extends UiBehaviour {
     });
   }
 
+  /**
+   * Calculates the number of columns that can fit within the given width for grid layouts.
+   * @param {number} width - The available width of the container.
+   * @returns {number} The calculated number of columns.
+   */
   private columnsIn(width: number): number {
     if (this.columns > 0) return Math.round(this.columns);
     return Math.max(1, Math.floor((width - this.padding.left - this.padding.right + this.gap + 1e-3) / (this.cell.x + this.gap)));

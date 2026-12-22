@@ -25,6 +25,10 @@ interface WaterLight {
   toSun: vec3;
 }
 
+/**
+ * Implements a post-processing effect to simulate the visual appearance of being underwater.
+ * This effect is applied only when the camera is within the water volume.
+ */
 export class UnderwaterEffect extends PostEffect {
   readonly name = 'Underwater';
   protected readonly fragUri = ShaderSources.frag.underwater;
@@ -34,6 +38,8 @@ export class UnderwaterEffect extends PostEffect {
 
   /**
    * Looks for the water the camera is in, even if only partly.
+   * @param scene The scene containing all objects.
+   * @param camera The camera whose position is being checked.
    * @returns Whether there is one, and so something to draw.
    */
   find(scene: Scene, camera: Camera): boolean {
@@ -51,7 +57,13 @@ export class UnderwaterEffect extends PostEffect {
     return false;
   }
 
-  /** Whether the lens, a little around the eye, touches the water. */
+  /**
+   * Whether the lens, a little around the eye, touches the water.
+   * @param water The water source to check against.
+   * @param eye The camera's eye position.
+   * @param near The camera's near plane distance.
+   * @returns True if the lens touches the water, false otherwise.
+   */
   private static reaches(water: UnderwaterSource, eye: vec3, near: number): boolean {
     // Not worth working out the waves when it is clearly above them.
     const lens = near * 3;
@@ -59,6 +71,11 @@ export class UnderwaterEffect extends PostEffect {
     return water.isUnder([eye[0], eye[1] - lens, eye[2]]);
   }
 
+  /**
+   * Sets all necessary uniforms for the underwater shader program.
+   * @param program The fullscreen rendering program.
+   * @param ctx The rendering context containing frame data and GL state.
+   */
   protected override setUniforms(program: FullscreenProgram, ctx: RenderContext): void {
     const gl = ctx.gl, w = this.water!, camera = ctx.frame.camera, at = (name: string) => program.uniform(name);
     const color = (name: string, c: ArrayLike<number>) => gl.uniform3f(at(name), c[0], c[1], c[2]);
@@ -89,7 +106,12 @@ export class UnderwaterEffect extends PostEffect {
     gl.uniform2f(at('u_rays'), w.caustics, w.sunRays);
   }
 
-  /** The light of the sky (with the ambient light) and of the strongest directional light on level water. */
+  /**
+   * Calculates the light properties (sky color, sun direction/color) that reach the water surface.
+   * @param lights An array of all active lights in the scene.
+   * @param skyLight Optional ambient light data from the sky.
+   * @returns A WaterLight object containing the necessary light parameters.
+   */
   static light(lights: readonly Light[], skyLight?: Float32Array | null): WaterLight {
     const out: WaterLight = { sky: skyLight ? AmbientHarmonics.at(skyLight, UP) : [0, 0, 0], sun: [0, 0, 0], toSun: vec3.fromValues(0, 1, 0) };
     const ambient = lights.find((l) => l.entityType === EntityType.LIGHT_AMBIENT)?.color;

@@ -31,7 +31,7 @@ export class Mouse {
 
    * @type {{ x: number, y: number }}
    */
-  public static mouseMovement: { x: number; y: number } = { x: 0, y: 0 };
+  public static mouseMovement: { x: number, y: number } = { x: 0, y: 0 };
   /**
     The movement delta of the mouse wheel y since the last frame.
 
@@ -168,4 +168,3 @@ export class InputFrame {
     Keybord.keyPress = {};
   }
 }
-

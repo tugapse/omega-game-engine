@@ -1,3 +1,8 @@
+/**
+ * @fileoverview This file serves as the main export barrel for the UI module,
+ * aggregating exports from various sub-modules related to UI components and functionality.
+ * It allows consumers to import all core UI features from a single entry point.
+ */
 export * from './safe-area';
 export * from './ui-appear';
 export * from './ui-behaviour';
@@ -16,7 +21,6 @@ export * from './ui-node';
 export * from './ui-painter';
 export * from './ui-panel';
 export * from './ui-pass';
-export * from './ui-progress';
 export * from './ui-rect';
 export * from './ui-scroll';
 export * from './ui-slider';

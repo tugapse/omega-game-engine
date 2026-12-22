@@ -8,11 +8,15 @@ import { Culling } from './culling';
 
 const bounds = Culling.sphere();
 
-/** Choosing a frame's shadow casters. */
+/**
+ * Choosing a frame's shadow casters.
+ * @class
+ */
 export class ShadowCasters {
   /**
    * The entities that cast shadows.
    * @param entities Where to look.
+   * @returns {SceneEntity[]} The entities that are active, visible, and configured to cast shadows, excluding skyboxes.
    */
   static among(entities: readonly SceneEntity[]): SceneEntity[] {
     return entities.filter((e) => {
@@ -26,6 +30,7 @@ export class ShadowCasters {
    * @param casters The entities that cast shadows.
    * @param views The shadow views to be drawn.
    * @param eye Where the camera is: levels of detail go by it.
+   * @returns {SceneEntity[]} The entities that are potentially visible within the light frustums.
    */
   static reaching(casters: readonly SceneEntity[], views: readonly { matrix: mat4 }[], eye: vec3): SceneEntity[] {
     const frustums = views.map((v) => {

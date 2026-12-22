@@ -22,6 +22,7 @@ export class Boxes {
    * Grows a box to hold another.
    * @param out The box grown.
    * @param b The box it must hold.
+   * @returns The grown box.
    */
   static include(out: Box, b: Box): Box {
     for (let i = 0; i < 3; i++) {
@@ -31,13 +32,27 @@ export class Boxes {
     return out;
   }
 
-  /** The distance from a point to the nearest point of a box (0 inside it). */
+  /**
+   * The distance from a point to the nearest point of a box (0 inside it).
+   * @param b The box.
+   * @param x The x coordinate of the point.
+   * @param y The y coordinate of the point.
+   * @param z The z coordinate of the point.
+   * @returns The distance to the nearest point on the box.
+   */
   static distance(b: Box, x: number, y: number, z: number): number {
     const dx = Math.max(b[0] - x, 0, x - b[3]), dy = Math.max(b[1] - y, 0, y - b[4]), dz = Math.max(b[2] - z, 0, z - b[5]);
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
   }
 
-  /** The distance from a point to the farthest corner of a box. */
+  /**
+   * The distance from a point to the farthest corner of a box.
+   * @param b The box.
+   * @param x The x coordinate of the point.
+   * @param y The y coordinate of the point.
+   * @param z The z coordinate of the point.
+   * @returns The distance to the farthest corner of the box.
+   */
   static reach(b: Box, x: number, y: number, z: number): number {
     return Math.hypot(Math.max(x - b[0], b[3] - x), Math.max(y - b[1], b[4] - y), Math.max(z - b[2], b[5] - z));
   }
@@ -47,6 +62,7 @@ export class Boxes {
    * a corner of the frustum may count as partly in though it is out.
    * @param planes Six planes, their normals pointing in.
    * @param b The box, in the planes' space.
+   * @returns The containment status of the box relative to the frustum.
    */
   static contained(planes: Float32Array, b: Box): Containment {
     let all = true;
@@ -64,6 +80,7 @@ export class Boxes {
    * @param planes The planes in world space.
    * @param model The model's matrix (model to world).
    * @param out Where to write them.
+   * @returns The planes transformed into model space.
    */
   static toModelSpace(planes: Float32Array, model: mat4, out: Float32Array): Float32Array {
     for (let p = 0; p < 24; p += 4) {

@@ -15,18 +15,28 @@ const SHARE = [
   15 / (16 * PI), 15 / (16 * PI), 5 / (64 * PI), 15 / (16 * PI), 15 / (64 * PI),
 ];
 
-/** Sums up cubemaps into ambient light. */
+/**
+ * Sums up cubemaps into ambient light.
+ * @class
+ */
 export class AmbientHarmonics {
-  /** The nine terms for a direction. Keep them in step with `skyLightAt`. */
+  /**
+   * Calculates the nine spherical harmonic terms for a given direction vector.
+   * @static
+   * @param d The direction vector [x, y, z].
+   * @returns An array containing the nine harmonic terms.
+   */
   static terms(d: ArrayLike<number>): number[] {
     const [x, y, z] = [d[0], d[1], d[2]];
     return [1, y, z, x, x * y, y * z, 3 * z * z - 1, x * z, x * x - y * y];
   }
 
   /**
-   * The light of a small cubemap.
+   * Calculates the ambient light coefficients from a set of cubemap faces.
+   * @static
    * @param faces The six faces' texels (r g b a, linear), in the order they are read from the GPU.
    * @param size Side of a face (texels).
+   * @returns A Float32Array containing the pre-calculated ambient light coefficients.
    */
   static of(faces: readonly ArrayLike<number>[], size: number): Float32Array {
     const out = new Float64Array(AMBIENT_FLOATS), d = vec3.create();
@@ -48,7 +58,13 @@ export class AmbientHarmonics {
     return Float32Array.from(out, (value) => (value * 4 * PI) / whole);
   }
 
-  /** What a surface facing `normal` gets. */
+  /**
+   * Calculates the ambient light received by a surface facing a specific normal.
+   * @static
+   * @param light The pre-calculated ambient light coefficients (from AmbientHarmonics.of).
+   * @param normal The surface normal vector.
+   * @returns A tuple [r, g, b] representing the received ambient light color.
+   */
   static at(light: ArrayLike<number>, normal: ArrayLike<number>): [number, number, number] {
     const terms = AmbientHarmonics.terms(normal);
     const sum = (c: number) => Math.max(0, terms.reduce((s, t, i) => s + t * light[i * 4 + c], 0));

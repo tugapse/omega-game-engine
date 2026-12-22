@@ -437,4 +437,3 @@ class AsciiTokens {
     return { kind: /^[-+]?(\d|\.\d)/.test(value) ? 'number' : 'word', value };
   }
 }
-

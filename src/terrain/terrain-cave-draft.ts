@@ -321,4 +321,3 @@ export const CAVE_PATH_STEP = 6;
  * @interface
  */
 interface PathEnd { x: number; z: number; depth: number; r: number }
-

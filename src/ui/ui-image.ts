@@ -18,7 +18,15 @@ export type UiFill = 'none' | 'left' | 'right' | 'top' | 'bottom' | 'clockwise' 
 
 type Uv = [number, number, number, number];
 
+/**
+ * Represents a UI element that displays an image. It supports various fitting modes
+ * (stretch, contain, cover, slice) and partial filling effects.
+ */
 export class UiImage extends UiElement {
+  /**
+   * Creates a new instance of UiImage.
+   * @returns {UiImage} A new UiImage instance.
+   */
   static override instanciate(): UiImage {
     return new UiImage();
   }
@@ -26,33 +34,48 @@ export class UiImage extends UiElement {
   protected override _className = 'UiImage';
   override blocksPointer = true;
 
-  /** The image: `asset://…`, a URL, or a camera's render texture. */
+  /** The image source: `asset://...`, a URL, or a camera's render texture. */
   texture = '';
-  /** Multiplies it. */
+  /** Multiplies the image color. */
   color = new Color(1, 1, 1);
+  /** How the image fits its bounding box. Defaults to 'stretch'. */
   fit: UiImageFit = 'stretch';
-  /** In nine slices: how much of each side of the image keeps its size (px of the image). */
+  /** Defines the size of the nine slices for 'slice' fitting. */
   slice: UiSides = { left: 16, top: 16, right: 16, bottom: 16 };
-  /** In nine slices: units per pixel of the image. */
+  /** Scaling factor applied to slice dimensions relative to the image size. */
   sliceScale = 1;
+  /** Radius for rounded corners. */
   radius = 0;
+  /** Defines how the image is filled when partially visible (e.g., for bars). */
   fill: UiFill = 'none';
-  /** How much of it is seen (0 to 1). */
+  /** The visible portion of the image, ranging from 0 (none) to 1 (full). */
   amount = 1;
 
   private _uri = '';
   private _loading = false;
   private _handle: ResourceHandle<Texture> | null = null;
 
+  /**
+   * @returns {readonly string[]} An array of fields that should be saved when serializing the element.
+   */
   override get savedFields(): readonly string[] {
     return ['texture', 'color', 'fit', 'slice', 'sliceScale', 'radius', 'fill', 'amount', 'blocksPointer'];
   }
 
+  /**
+   * Determines the size of the texture resource if available.
+   * @returns {UiPoint | null} The dimensions of the texture, or null if not loaded.
+   */
   override fitSize(): UiPoint | null {
     const t = this._handle?.value;
     return t?.width ? { x: t.width, y: t.height } : null;
   }
 
+  /**
+   * Renders the image onto the painter context.
+   * @param {UiPainter} painter The painter context used for drawing.
+   * @param {UiNode} node The node defining the bounding box for this element.
+   */
   override paint(painter: UiPainter, node: UiNode): void {
     this.load(painter.gl);
     const color = this.color.toVec4(), box = { x: 0, y: 0, width: node.width, height: node.height };
@@ -70,6 +93,9 @@ export class UiImage extends UiElement {
     draw(placed, uv, this.radius);
   }
 
+  /**
+   * Releases the loaded texture resource handle and resets the state.
+   */
   override destroy(): void {
     this._handle?.release();
     this._handle = null;
@@ -77,7 +103,14 @@ export class UiImage extends UiElement {
     super.destroy();
   }
 
-  /** The part of the box and of the image that `fit` shows. */
+  /**
+   * Calculates the resulting bounding box and UV coordinates based on the fitting strategy.
+   * @param {UiImageFit} fit The fitting mode to use.
+   * @param {UiBox} box The target bounding box.
+   * @param {number} width The source texture width.
+   * @param {number} height The source texture height.
+   * @returns {{ box: UiBox; uv: Uv }} An object containing the placed box and the corresponding UV coordinates.
+   */
   static fitted(fit: UiImageFit, box: UiBox, width: number, height: number): { box: UiBox; uv: Uv } {
     if ((fit !== 'contain' && fit !== 'cover') || !width || !height || !box.width || !box.height) return { box, uv: [0, 0, 1, 1] };
     const wide = width / height / (box.width / box.height);
@@ -89,7 +122,12 @@ export class UiImage extends UiElement {
     return { box, uv: [(1 - u) / 2, (1 - v) / 2, (1 + u) / 2, (1 + v) / 2] };
   }
 
-  /** What is left of a box when only part of it is filled. */
+  /**
+   * Adjusts the bounding box and UV coordinates based on the fill amount and fill direction.
+   * @param {UiBox} box The original bounding box.
+   * @param {Uv} uv The original UV coordinates.
+   * @returns {UiBox & { uv: Uv; fillAmount?: number; fillStart?: number }} The modified box and UVs, potentially including fill metadata.
+   */
   private filled(box: UiBox, uv: Uv): UiBox & { uv: Uv; fillAmount?: number; fillStart?: number } {
     const a = Math.min(1, Math.max(0, this.amount)), { x, y, width, height } = box, [l, t, r, b] = uv;
     switch (this.fill) {
@@ -103,6 +141,13 @@ export class UiImage extends UiElement {
     }
   }
 
+  /**
+   * Draws the image using a nine-slice technique.
+   * @param {UiBox} box The target bounding box.
+   * @param {number} width The source texture width.
+   * @param {number} height The source texture height.
+   * @param {(b: UiBox, uv: Uv) => void} draw Callback function to draw a specific slice.
+   */
   private nineSlices(box: UiBox, width: number, height: number, draw: (b: UiBox, uv: Uv) => void): void {
     const s = this.slice;
     // Too small for its corners: they shrink together.
@@ -116,6 +161,11 @@ export class UiImage extends UiElement {
     }
   }
 
+  /**
+   * Loads the texture resource asynchronously using the provided WebGL context.
+   * If the texture is already loaded or loading, this function returns immediately.
+   * @param {WebGL2RenderingContext} gl The WebGL context.
+   */
   private load(gl: WebGL2RenderingContext): void {
     if (this._uri === this.texture || this._loading) return;
     const uri = this.texture;

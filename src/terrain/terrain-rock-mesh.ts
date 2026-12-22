@@ -146,4 +146,3 @@ export class RockMesh {
     return Array.from({ length: Math.max(1, count) }, (_, k) => RockMesh.create({ ...shape, seed: base + k * 13 }));
   }
 }
-

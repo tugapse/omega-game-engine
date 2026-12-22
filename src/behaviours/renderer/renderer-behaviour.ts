@@ -233,7 +233,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * Draws with a material file (`.mat`), the one material every renderer naming
    * it shares: a change to it shows on all of them.
    * @param uri The file.
-   * @param settings A saved shader whose settings (sources, defines…) the new one takes, when of the same class.
+   * @param settings A saved shader whose settings (sources, defines...) the new one takes, when of the same class.
    * @returns The shader that draws it.
    */
   public async useMaterialAsset(uri: string, settings?: JsonSerializedData): Promise<Shader> {

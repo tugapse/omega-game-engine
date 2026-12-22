@@ -7,8 +7,11 @@ export type AudioRolloff = 'natural' | 'linear' | 'none';
 
 /** Where somebody hears from. Directions are unit vectors. */
 export interface ListenerPose {
+  /** The listener's position in world space. */
   position: ArrayLike<number>;
+  /** The direction the listener is facing (forward vector). */
   forward: ArrayLike<number>;
+  /** The direction representing 'up' relative to the listener. */
   up: ArrayLike<number>;
 }
 
@@ -20,6 +23,7 @@ export interface SpatialSettings {
   minDistance: number;
   /** From here on it is not heard (except with the rolloff 'none'). */
   maxDistance: number;
+  /** The method used to calculate volume falloff over distance. */
   rolloff: AudioRolloff;
   /** Louder in front of the emitter than behind it. */
   cone: boolean;
@@ -48,6 +52,11 @@ export class SpatialAudio {
   /**
    * Volume at a distance: 1 up to `minDistance`, 0 from `maxDistance` on.
    * 'natural' halves about every doubling of the distance, bent to reach 0 at the end.
+   * @param distance The distance between the listener and the sound source.
+   * @param minDistance The minimum distance where the sound is at full volume.
+   * @param maxDistance The maximum distance where the sound is inaudible.
+   * @param rolloff The method of volume falloff to use.
+   * @returns The calculated gain factor (0 to 1).
    */
   static distanceGain(distance: number, minDistance: number, maxDistance: number, rolloff: AudioRolloff): number {
     if (rolloff === 'none') return 1;
@@ -62,6 +71,11 @@ export class SpatialAudio {
   /**
    * Volume at `angle` degrees from where the emitter points: 1 inside the inner
    * cone, `outside` outside the outer one, and in between in between.
+   * @param angle The angle relative to the emitter's forward direction.
+   * @param inner The angle defining the inner cone (full volume).
+   * @param outer The angle defining the outer cone (transition starts).
+   * @param outside The volume factor outside the outer cone.
+   * @returns The calculated gain factor (0 to 1).
    */
   static coneGain(angle: number, inner: number, outer: number, outside: number): number {
     const from = Math.max(0, inner) / 2;
@@ -71,7 +85,13 @@ export class SpatialAudio {
     return 1 + (outside - 1) * ((angle - from) / (to - from));
   }
 
-  /** A world offset seen by the listener, on Web Audio's axes (x right, y up, z back). */
+  /**
+   * A world offset seen by the listener, on Web Audio's axes (x right, y up, z back).
+   * @param offset The vector from the listener to the sound source in world space.
+   * @param forward The listener's forward direction vector (unit vector).
+   * @param up The listener's up direction vector (unit vector).
+   * @returns A tuple representing the offset in the listener's local coordinate system [right, up, back].
+   */
   static toListenerSpace(offset: ArrayLike<number>, forward: ArrayLike<number>, up: ArrayLike<number>): [number, number, number] {
     const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const right = [
@@ -85,6 +105,11 @@ export class SpatialAudio {
   /**
    * Splits a sound at `position`, pointing along `direction`, between the 3D
    * panner and the direct way, as the listener hears it.
+   * @param settings The spatial configuration settings for the sound.
+   * @param position The world position of the sound emitter.
+   * @param direction The direction the sound emitter is facing.
+   * @param listener The current pose and orientation of the listener.
+   * @returns A SpatialMix object containing the calculated gains and position relative to the listener.
    */
   static mix(settings: SpatialSettings, position: ArrayLike<number>, direction: ArrayLike<number>, listener: ListenerPose): SpatialMix {
     const offset = [position[0] - listener.position[0], position[1] - listener.position[1], position[2] - listener.position[2]];
@@ -108,4 +133,3 @@ export class SpatialAudio {
     };
   }
 }
-

@@ -1,3 +1,8 @@
+/**
+ * @description Defines the structure for a UI element within the rendering system.
+ * This interface describes a node that exists on a canvas, holding its geometric
+ * properties, transformation matrices, and clipping boundaries.
+ */
 // An element placed on its canvas, as the last frame had it.
 import type { AffineMatrix } from '../core/quads/affine';
 import type { QuadClip } from '../core/quads/quad-batch';

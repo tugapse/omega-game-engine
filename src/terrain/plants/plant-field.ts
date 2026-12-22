@@ -10,15 +10,32 @@ import { BatchOwner, BatchUse, PlantBatch } from './plant-batch';
 import { PlantCell } from './plant-cells';
 import { PlantGroup, PlantGroups } from './plant-group';
 
-/** How a field's plants are drawn. */
+/**
+ * @interface PlantFieldOptions
+ * @description Configuration options for how a field's plants are drawn.
+ */
 export interface PlantFieldOptions {
+  /**
+   * @property {boolean} castShadows
+   * @description Whether the plants should cast shadows.
+   */
   castShadows: boolean;
-  /** Levels of detail the shadows are coarser than the view. */
+  /**
+   * @property {number} shadowCoarser
+   * @description Levels of detail the shadows are coarser than the view.
+   */
   shadowCoarser: number;
-  /** No plants beyond this distance (m); they thin out over its last quarter. 0: no limit. */
+  /**
+   * @property {number} drawDistance
+   * @description No plants beyond this distance (m); they thin out over its last quarter. 0: no limit.
+   */
   drawDistance: number;
 }
 
+/**
+ * @interface Looks
+ * @description Holds the drawing context for a specific group's perspective (view or shadow).
+ */
 interface Looks {
   group: PlantGroup;
   entities: SceneEntity[];
@@ -26,7 +43,10 @@ interface Looks {
   shadows: PlantBatch[];
 }
 
-/** A cell's plants of one look, to be copied into a batch. */
+/**
+ * @interface Pick
+ * @description Represents a selection of plants from a cell to be copied into a batch.
+ */
 interface Pick {
   cell: PlantCell;
   data: Float32Array;
@@ -41,7 +61,12 @@ const SORT_STEP = 32;
 /** Thinning goes by this many steps, for the same reason. */
 const THIN_STEPS = 12;
 
-/** Draws a terrain's plant cells. */
+/**
+ * @class PlantField
+ * @description Manages the drawing of plants across a terrain chunk, handling spatial queries,
+ * level of detail, and batching for rendering views and shadows.
+ * @implements {BatchOwner}
+ */
 export class PlantField implements BatchOwner {
   readonly options: PlantFieldOptions = { castShadows: true, shadowCoarser: 1, drawDistance: 0 };
   private readonly cells = new Map<string, PlantCell[]>();
@@ -51,28 +76,39 @@ export class PlantField implements BatchOwner {
   private readonly asked: Record<BatchUse, number[]> = { view: [], shadows: [] };
 
   /**
-   * @param gl The context.
-   * @param terrain The terrain's entity: the batches are its transient children.
-   * @param statsGroup What its draws are counted as.
+   * @constructor
+   * @param {WebGL2RenderingContext} gl The WebGL context.
+   * @param {SceneEntity} terrain The terrain's entity; batches are its transient children.
+   * @param {string} [statsGroup='plants'] What its draws are counted as.
    */
   constructor(private readonly gl: WebGL2RenderingContext, private readonly terrain: SceneEntity, private readonly statsGroup = 'plants') {}
 
-  /** How many plants the last view drew. */
+  /**
+   * @getter drawn
+   * @description Returns the total number of plants drawn in the last frame across all views.
+   * @returns {number} The total count of drawn plants.
+   */
   get drawn(): number {
     let n = 0;
     for (const l of this.looks.values()) for (const b of l.view) n += b.instanceTotal;
     return n;
   }
 
-  /** The batches, for tests and statistics. */
+  /**
+   * @getter batches
+   * @description Returns all active PlantBatch instances managed by this field for testing and statistics.
+   * @returns {PlantBatch[]} An array of all managed batches.
+   */
   get batches(): PlantBatch[] {
     return [...this.looks.values()].flatMap((l) => [...l.view, ...l.shadows]);
   }
 
   /**
-   * Gives a chunk its plants, in place of those it had.
-   * @param chunk The chunk's key.
-   * @param cells Its cells; none to clear it.
+   * @method set
+   * @description Gives a chunk its plants, replacing any previous set.
+   * @param {string} chunk The chunk's key.
+   * @param {PlantCell[]} cells Its cells; pass an empty array to clear it.
+   * @returns {void}
    */
   set(chunk: string, cells: PlantCell[]): void {
     if (cells.length) this.cells.set(chunk, cells);
@@ -81,12 +117,22 @@ export class PlantField implements BatchOwner {
     this.tree = null;
   }
 
-  /** Whether a chunk has plants. */
+  /**
+   * @method has
+   * @description Checks if a specific chunk currently contains plant data.
+   * @param {string} chunk The chunk key to check.
+   * @returns {boolean} True if the chunk has plants, false otherwise.
+   */
   has(chunk: string): boolean {
     return this.cells.has(chunk);
   }
 
-  /** Plants the quadtree again after changes, and drops the looks no cell has any more. Not while drawing. */
+  /**
+   * @method settle
+   * @description Rebuilds the quadtree based on current cell data and cleans up any 'Looks' (drawing contexts)
+   * for plant groups that no longer exist in the current cell data. This should not be called during drawing.
+   * @returns {void}
+   */
   settle(): void {
     if (this.tree) return;
     this.plant();
@@ -95,23 +141,48 @@ export class PlantField implements BatchOwner {
     for (const key of [...this.looks.keys()]) if (!used.has(key)) this.dropLook(key);
   }
 
-  /** Fills the view's batches with the plants it sees. Called by each batch; the work is done once. */
+  /**
+   * @method prepareView
+   * @description Prepares the view batches by querying the spatial structure based on the provided view planes and camera position.
+   * @param {Float32Array} planes The view projection planes.
+   * @param {vec3} eye The camera's eye position.
+   * @returns {void}
+   */
   prepareView(planes: Float32Array, eye: vec3): void {
     this.prepare('view', [planes], eye);
   }
 
-  /** Fills the shadows' batches with the plants the lights' views reach. */
+  /**
+   * @method prepareShadows
+   * @description Prepares the shadow batches by querying the spatial structure based on light view planes.
+   * @param {readonly Float32Array[]} views An array of light view planes.
+   * @param {vec3} eye The camera's eye position (used for context, though less critical for shadows).
+   * @returns {void}
+   */
   prepareShadows(views: readonly Float32Array[], eye: vec3): void {
     this.prepare('shadows', this.options.castShadows ? views : [], eye);
   }
 
-  /** Removes everything drawn. */
+  /**
+   * @method destroy
+   * @description Clears all stored cell data, resets the quadtree, and removes all associated transient drawing entities.
+   * @returns {void}
+   */
   destroy(): void {
     this.cells.clear();
     this.tree = null;
     for (const key of [...this.looks.keys()]) this.dropLook(key);
   }
 
+  /**
+   * @private
+   * @method prepare
+   * @description Core preparation logic. Checks if the current view/shadow parameters have changed since the last frame. If so, it queries the spatial structure, updates batches, and records the state.
+   * @param {BatchUse} use The type of preparation ('view' or 'shadows').
+   * @param {readonly Float32Array[]} views The view/shadow projection matrices/planes.
+   * @param {vec3} eye The camera's eye position.
+   * @returns {void}
+   */
   private prepare(use: BatchUse, views: readonly Float32Array[], eye: vec3): void {
     const model = this.terrain.transform.modelMatrix, o = this.options;
     if (!this.tree) this.plant();
@@ -132,7 +203,15 @@ export class PlantField implements BatchOwner {
     for (const l of this.looks.values()) for (const b of l[use]) b.end();
   }
 
-  /** The plants to draw, nearest cells first. */
+  /**
+   * @private
+   * @method pick
+   * @description Queries the quadtree to find visible cells, calculates distance-based sharing, and determines which batches to populate for the given view.
+   * @param {BatchUse} use The type of preparation ('view' or 'shadows').
+   * @param {Float32Array[]} views The view matrices transformed into model space.
+   * @param {vec3} eye The camera's eye position in local terrain space.
+   * @returns {Pick[]} An array of plant selections ready for batching.
+   */
   private pick(use: BatchUse, views: Float32Array[], eye: vec3): Pick[] {
     // Distances are in metres, the cells in the terrain's space.
     const model = this.terrain.transform.modelMatrix, scale = Math.hypot(model[0], model[1], model[2]) || 1;
@@ -158,7 +237,13 @@ export class PlantField implements BatchOwner {
     return picks;
   }
 
-  /** How many of a cell's plants are drawn at a distance, 0 to 1. */
+  /**
+   * @private
+   * @method share
+   * @description Calculates the proportion of plants to draw based on distance relative to the draw distance, implementing thinning.
+   * @param {number} distance The distance of the cell from the viewer.
+   * @returns {number} A value between 0 and 1 representing the draw share.
+   */
   private share(distance: number): number {
     const far = this.options.drawDistance;
     if (far <= 0) return 1;
@@ -166,18 +251,37 @@ export class PlantField implements BatchOwner {
     return Math.min(Math.max(Math.ceil(t * THIN_STEPS) / THIN_STEPS, 0), 1);
   }
 
+  /**
+   * @private
+   * @method toLocal
+   * @description Transforms a world-space eye position into the local coordinate system of the terrain entity.
+   * @param {vec3} eye The eye position in world space.
+   * @returns {vec3} The eye position in local terrain space.
+   */
   private toLocal(eye: vec3): vec3 {
     const inverse = mat4.invert(mat4.create(), this.terrain.transform.modelMatrix);
     return inverse ? vec3.transformMat4(vec3.create(), eye, inverse) : vec3.clone(eye);
   }
 
+  /**
+   * @private
+   * @method plant
+   * @description Builds the QuadTree structure using all currently stored plant cells. Resets tracking arrays.
+   * @returns {void}
+   */
   private plant(): void {
     this.tree = new QuadTree([...this.cells.values()].flat());
     this.asked.view = [];
     this.asked.shadows = [];
   }
 
-  /** The batches of a look, made when its first plant is. */
+  /**
+   * @private
+   * @method look
+   * @description Initializes a 'Look' context for a specific PlantGroup if it doesn't exist, creating necessary view and shadow batches.
+   * @param {PlantGroup} group The group whose drawing context needs to be established.
+   * @returns {void}
+   */
   private look(group: PlantGroup): void {
     if (this.looks.has(group.key)) return;
     const l: Looks = { group, entities: [], view: [], shadows: [] };
@@ -188,6 +292,15 @@ export class PlantField implements BatchOwner {
     this.looks.set(group.key, l);
   }
 
+  /**
+   * @private
+   * @method batch
+   * @description Creates and registers a new transient SceneEntity containing a PlantBatch for a specific look, use, and level.
+   * @param {Looks} l The look context to associate the batch with.
+   * @param {BatchUse} use The type of batch ('view' or 'shadows').
+   * @param {number} level The level of detail for the batch.
+   * @returns {PlantBatch} The newly created and registered batch.
+   */
   private batch(l: Looks, use: BatchUse, level: number): PlantBatch {
     const e = new SceneEntity(`Plants ${l.group.key} ${use} ${level}`);
     e.transient = true;
@@ -200,6 +313,13 @@ export class PlantField implements BatchOwner {
     return b;
   }
 
+  /**
+   * @private
+   * @method dropLook
+   * @description Removes all transient entities associated with a specific PlantGroup key from the scene and deletes the look context.
+   * @param {string} key The key of the PlantGroup to drop.
+   * @returns {void}
+   */
   private dropLook(key: string): void {
     for (const e of this.looks.get(key)?.entities ?? []) {
       this.terrain.scene?.removeEntity(e);
@@ -208,6 +328,14 @@ export class PlantField implements BatchOwner {
     this.looks.delete(key);
   }
 
+  /**
+   * @private
+   * @method same
+   * @description Compares two arrays of numbers for exact equality.
+   * @param {readonly number[]} a The first array.
+   * @param {readonly number[]} b The second array.
+   * @returns {boolean} True if both arrays are identical in content and length.
+   */
   private static same(a: readonly number[], b: readonly number[]): boolean {
     if (a.length !== b.length) return false;
     for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;

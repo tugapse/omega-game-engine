@@ -10,18 +10,35 @@ import { Texture } from "../textures/texture";
 import { Shader } from "./shader";
 import { ShaderSources } from "./shader-sources";
 
+/**
+ * @typedef {'mainTex' | 'normalTex' | 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex'} LitMapKey
+ * @description A map key identifying which texture slot in the LitMaterial corresponds to this map.
+ */
 type LitMapKey = 'mainTex' | 'normalTex' | 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex';
 
-/** A map of the lit material: where it is bound and what stands in for it. */
+/**
+ * @interface LitMap
+ * @description Defines the binding configuration for a specific texture map used in the LitShader.
+ */
 interface LitMap {
+  /** The key identifying the map within the LitMaterial. */
   key: LitMapKey;
+  /** The uniform name used in the shader to access this texture. */
   uniform: string;
+  /** The texture unit index this map is bound to. */
   unit: number;
+  /** The built-in texture to use if no material texture is available. */
   builtin: string;
+  /** The fallback identifier used when no texture is available. */
   fallback: FallbackTexture;
 }
 
 // Unit 2 is the shadow atlas.
+/**
+ * @constant LIT_MAPS
+ * @description A static array defining all the texture maps required by the LitShader, their corresponding uniforms,
+ * texture units, and default fallback textures.
+ */
 const LIT_MAPS: readonly LitMap[] = [
   { key: 'mainTex', uniform: ShaderUniformsEnum.U_MAIN_TEX, unit: 0, builtin: BuiltinTextures.white, fallback: 'white' },
   { key: 'normalTex', uniform: ShaderUniformsEnum.U_NORMAL_TEX, unit: 1, builtin: BuiltinTextures.normal, fallback: 'normal' },
@@ -35,12 +52,18 @@ const LIT_MAPS: readonly LitMap[] = [
  * @class LitShader
  * @description Implements the shader logic for materials that utilize standard physically-based rendering (PBR) lighting models,
  * incorporating maps for color, normal, specular, roughness, ambient occlusion, and emission.
+ * It inherits from Shader and manages the binding and loading of PBR texture maps.
  */
 export class LitShader extends Shader {
 
+  /** @protected @type {string} */
   protected override _className = "LitShader"
 
-  /** The empty maps whose built-in texture was already asked for. */
+  /**
+   * @private
+   * @type {Set<LitMap>}
+   * @description Tracks the map configurations for which a default built-in texture has been requested but not yet loaded.
+   */
   private readonly askedDefaults = new Set<LitMap>();
 
   /**
@@ -101,6 +124,7 @@ export class LitShader extends Shader {
   /**
    * Binds the material's maps for this draw. All of it happens before the draw:
    * a map still loading is drawn with its one-texel stand-in until it is ready.
+   * @protected
    */
   protected bindMaps(): void {
     const gl = this.gl, state = this.programState;
@@ -117,7 +141,12 @@ export class LitShader extends Shader {
     gl.activeTexture(gl.TEXTURE0);
   }
 
-  /** The texture a map is drawn with, or null while there is none ready (it starts to load). */
+  /**
+   * The texture a map is drawn with, or null while there is none ready (it starts to load).
+   * @private
+   * @param {LitMap} map The map configuration to check.
+   * @returns {Texture | null} The loaded texture, or null if loading is in progress or texture is missing.
+   */
   private mapTexture(map: LitMap): Texture | null {
     const texture = this.material[map.key];
     if (!texture) {
@@ -130,7 +159,11 @@ export class LitShader extends Shader {
     return null;
   }
 
-  /** Gives an empty map its built-in texture, once it is there, so the material can show and save it. */
+  /**
+   * Gives an empty map its built-in texture, once it is there, so the material can show and save it.
+   * @private
+   * @param {LitMap} map The map configuration to request a default for.
+   */
   private askDefault(map: LitMap): void {
     if (this.askedDefaults.has(map)) return;
     this.askedDefaults.add(map);
@@ -171,6 +204,7 @@ export class LitShader extends Shader {
    * @static
    * @property EXTRA_MAP_DEFAULTS
    * @description The built-in textures bound in empty extra map slots (the same as `LitMaterial.EXTRA_MAP_DEFAULTS`).
+   * @type {Record<ExtraMap, string>}
    */
   // A getter: read when the class is made, LitMaterial may not be loaded yet (bundles order modules their own way).
   static get EXTRA_MAP_DEFAULTS(): Record<ExtraMap, string> {
@@ -207,5 +241,6 @@ export class LitShader extends Shader {
 
 /**
  * @typedef {('specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex')} ExtraMap
+ * @description A type alias for the keys representing extra texture maps.
  */
 type ExtraMap = 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex';

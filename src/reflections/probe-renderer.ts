@@ -16,7 +16,10 @@ const LEVELS = 6;
 /** Draws the scene as a camera sees it and returns where. `ownShadows`: with the shadows around it, not the last view's. */
 export type DrawScene = (camera: FaceCamera, size: number, ownShadows: boolean) => RenderTarget;
 
-/** Photographs the probes of one scene. */
+/**
+ * Photographs the probes of one scene.
+ * @class
+ */
 export class ProbeRenderer {
   private gl: WebGL2RenderingContext | null = null;
   private filter: CubeFilter | null = null;
@@ -26,12 +29,20 @@ export class ProbeRenderer {
   private camera: FaceCamera | null = null;
   private steps: (() => void)[] = [];
 
+  /**
+   * Sets the WebGL2 rendering context for the renderer.
+   * @param gl The WebGL2RenderingContext.
+   */
   setGl(gl: WebGL2RenderingContext): void {
     this.dispose();
     this.gl = gl;
   }
 
-  /** The probes of a scene that count now. */
+  /**
+   * Retrieves all active ReflectionProbes within a given scene.
+   * @param scene The scene to inspect for probes.
+   * @returns An array of active ReflectionProbe instances.
+   */
   static of(scene: Scene): ReflectionProbe[] {
     const probes: ReflectionProbe[] = [];
     for (const e of scene.objects) {
@@ -43,8 +54,12 @@ export class ProbeRenderer {
 
   /**
    * Takes the next step of the photographs that are due. Changes the bound framebuffer.
-   * @param planes The frustum of the view (`Culling.frustumPlanes`): probes that follow what moves rest while out of it.
-   * @returns Whether it drew anything.
+   * @param scene The current scene state.
+   * @param probes The array of reflection probes to process.
+   * @param now The current time value.
+   * @param planes The frustum planes defining the view area.
+   * @param draw A function defining how to draw the scene from a camera's perspective.
+   * @returns Whether any rendering step was executed.
    */
   step(scene: Scene, probes: readonly ReflectionProbe[], now: number, planes: Float32Array, draw: DrawScene): boolean {
     if (!this.gl) return false;
@@ -58,6 +73,9 @@ export class ProbeRenderer {
     return !!step;
   }
 
+  /**
+   * Cleans up all allocated resources (filters, targets, etc.) associated with the renderer.
+   */
   dispose(): void {
     for (const part of [this.filter, this.sharp, this.spare]) part?.dispose();
     this.filter = this.sharp = this.spare = null;
@@ -65,6 +83,14 @@ export class ProbeRenderer {
     this.schedule = new ProbeSchedule();
   }
 
+  /**
+   * Initializes the rendering process for a specific probe, setting up all necessary targets and steps.
+   * @param gl The WebGL2 rendering context.
+   * @param probe The reflection probe being rendered.
+   * @param now The current time.
+   * @param draw The scene drawing function.
+   * @private
+   */
   private begin(gl: WebGL2RenderingContext, probe: ReflectionProbe, now: number, draw: DrawScene): void {
     this.schedule.begin(probe, now);
     const size = Math.min(512, Math.max(64, 2 ** Math.round(Math.log2(probe.resolution || 128))));
@@ -90,13 +116,28 @@ export class ProbeRenderer {
     });
   }
 
+  /**
+   * Creates or reuses a CubeTarget, ensuring it matches the required size.
+   * @param gl The WebGL2 rendering context.
+   * @param had The existing CubeTarget instance, if available.
+   * @param size The desired resolution size.
+   * @param levels The number of mipmap levels.
+   * @param hdr Whether the target should support High Dynamic Range.
+   * @returns A CubeTarget instance matching the criteria.
+   * @static
+   */
   private static sized(gl: WebGL2RenderingContext, had: CubeTarget | null, size: number, levels: number, hdr: boolean): CubeTarget {
     if (had && had.size === size) return had;
     had?.dispose();
     return new CubeTarget(gl, size, levels, hdr);
   }
 
-  /** Runs `draw` with nothing on that would keep pixels from being written. */
+  /**
+   * Runs the drawing function while disabling depth testing and blending to ensure no pixels are written unintentionally.
+   * @param gl The WebGL2 rendering context.
+   * @param draw The function that performs the drawing operation.
+   * @private
+   */
   private plain(gl: WebGL2RenderingContext, draw: () => void): void {
     const on = [gl.BLEND, gl.CULL_FACE, gl.DEPTH_TEST].filter((c) => gl.isEnabled(c));
     for (const c of on) gl.disable(c);

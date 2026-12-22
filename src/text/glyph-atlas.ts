@@ -11,7 +11,9 @@ export interface GlyphSlot {
   height: number;
 }
 
+/** Defines a shelf within a page for packing glyphs. */
 interface Shelf { page: number; y: number; height: number; x: number }
+/** Tracks the state of a texture associated with a specific WebGL context. */
 interface AtlasTexture { texture: WebGLTexture; pages: number; sent: number }
 
 /** Side of a page (px). The shader has the same number. */
@@ -31,22 +33,28 @@ export class GlyphAtlas {
   private readonly textures = new WeakMap<WebGL2RenderingContext, AtlasTexture>();
   private full = false;
 
-  /** How many pages there are. */
+  /**
+   * How many pages there are.
+   * @returns The current number of pages in the atlas.
+   */
   get pageCount(): number {
     return this.pages.length;
   }
 
-  /** How many characters there are. */
+  /**
+   * How many characters there are.
+   * @returns The total number of glyph slots currently packed.
+   */
   get glyphCount(): number {
     return this.slots.length;
   }
 
   /**
-   * Adds a character's pixels.
+   * Adds a character's pixels to the atlas.
    * @param pixels Its distances, row by row.
    * @param width Its width.
    * @param height Its height.
-   * @returns Where it went, or null when there is no room left.
+   * @returns Where it went (GlyphSlot), or null when there is no room left.
    */
   add(pixels: Uint8Array, width: number, height: number): GlyphSlot | null {
     const shelf = this.shelfFor(width, height);
@@ -64,6 +72,7 @@ export class GlyphAtlas {
   /**
    * The atlas as a texture array (one layer per page), with every character in it.
    * @param gl The context that draws.
+   * @returns The WebGLTexture representing the atlas, or null if no pages exist.
    */
   texture(gl: WebGL2RenderingContext): WebGLTexture | null {
     if (!this.pages.length) return null;
@@ -95,6 +104,7 @@ export class GlyphAtlas {
     t.sent = this.slots.length;
   }
 
+  /** Sends a specific glyph slot's data to the GPU texture. */
   private send(gl: WebGL2RenderingContext, s: GlyphSlot): void {
     const pixels = new Uint8Array(s.width * s.height), page = this.pages[s.page];
     for (let row = 0; row < s.height; row++) {
@@ -104,7 +114,12 @@ export class GlyphAtlas {
     gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, s.x, s.y, s.page, s.width, s.height, 1, gl.RED, gl.UNSIGNED_BYTE, pixels);
   }
 
-  /** The row that wastes the least height, or a new one. */
+  /**
+   * Finds the best shelf for the given dimensions, or suggests a new one.
+   * @param width The required width of the glyph.
+   * @param height The required height of the glyph.
+   * @returns The suitable Shelf object, or null if no space is available.
+   */
   private shelfFor(width: number, height: number): Shelf | null {
     if (width > ATLAS_SIZE || height > ATLAS_SIZE) return null;
     let best: Shelf | null = null;
@@ -116,6 +131,11 @@ export class GlyphAtlas {
     return this.newShelf(height) ?? best;
   }
 
+  /**
+   * Creates a new shelf, potentially allocating a new page if necessary.
+   * @param wanted The desired height for the new shelf.
+   * @returns The newly created Shelf, or null if the atlas is full.
+   */
   private newShelf(wanted: number): Shelf | null {
     // Rows of round heights are shared by more characters.
     const height = Math.min(ATLAS_SIZE, Math.ceil(wanted / 8) * 8);

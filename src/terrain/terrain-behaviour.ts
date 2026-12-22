@@ -1303,4 +1303,3 @@ export class TerrainBehaviour extends EntityBehaviour {
     }));
   }
 }
-

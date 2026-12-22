@@ -3,15 +3,23 @@
 // settings, so that each one is named once.
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 
-type Fields = Record<string, any>;
+/**
+ * @typedef {Record<string, any>} Fields
+ */
 
-/** Copies named fields to and from saved data. */
+/**
+ * Copies named fields to and from saved data.
+ * This class provides static methods to serialize and deserialize specific fields
+ * of an object into a structured JSON format, ensuring data integrity across
+ * different states or sessions.
+ */
 export class SavedFields {
   /**
    * Writes the fields into saved data.
-   * @param from The object they belong to.
-   * @param keys Their names.
-   * @param json Where they go.
+   * @param {object} from The object they belong to.
+   * @param {readonly string[]} keys Their names.
+   * @param {JsonSerializedData} json Where they go.
+   * @returns {JsonSerializedData} The updated JSON data structure.
    */
   static write(from: object, keys: readonly string[], json: JsonSerializedData): JsonSerializedData {
     for (const key of keys) {
@@ -24,9 +32,10 @@ export class SavedFields {
 
   /**
    * Reads the fields back. What the data does not have keeps its value.
-   * @param into The object they belong to.
-   * @param keys Their names.
-   * @param json The saved data.
+   * @param {object} into The object they belong to.
+   * @param {readonly string[]} keys Their names.
+   * @param {JsonSerializedData} json The saved data.
+   * @returns {void}
    */
   static read(into: object, keys: readonly string[], json: JsonSerializedData): void {
     const fields = into as Fields;

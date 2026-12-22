@@ -1,4 +1,4 @@
-// A game's own quality levels ("Low", "Phone", "Photo mode"…): named overrides
+// A game's own quality levels ("Low", "Phone", "Photo mode"...): named overrides
 // on top of whatever each scene has. Using one sets `EngineQuality.host`, so it
 // holds for every scene and changes none. A game's options menu lists `names`
 // and calls `use`.
@@ -6,14 +6,20 @@ import { CloudQuality, EngineQuality, QualityOverrides, ReflectionQuality, Rende
 import { RenderPipelineSettings } from './render-pipeline';
 import { ShadowFilter } from './shadows';
 
-/** A named quality level. */
+/**
+ * A named quality level.
+ * @interface
+ */
 export interface QualityProfile {
   name: string;
   /** What it changes; the rest stays as each scene has it. */
   overrides: QualityOverrides;
 }
 
-/** A project's profiles, and those its game starts with. */
+/**
+ * A project's profiles, and those its game starts with.
+ * @interface
+ */
 export interface QualityProfileSet {
   profiles: QualityProfile[];
   /** The profile's name on computers; null: the scenes as they are. */
@@ -35,7 +41,11 @@ const CHOICES: Partial<Record<keyof QualityOverrides, readonly number[]>> = {
 };
 const SWITCHES: readonly (keyof QualityOverrides)[] = ['dynamicResolution', 'shadows', 'triplanar', 'treeShadows'];
 
-/** The quality profiles of the running game. */
+/**
+ * The quality profiles of the running game.
+ * Manages the loading, selection, and application of global rendering quality settings.
+ * @class
+ */
 export class QualityProfiles {
   private static set: QualityProfileSet = QualityProfiles.read(null);
   private static active: string | null = null;
@@ -75,6 +85,7 @@ export class QualityProfiles {
   /**
    * The profile the game starts with on this device.
    * @param gl The context it draws with, to tell a phone's GPU.
+   * @returns The suggested profile name, or null.
    */
   static suggested(gl?: WebGL2RenderingContext): string | null {
     const weak = RenderPipelineSettings.suggestedQuality(gl) === RenderQuality.Low;
@@ -84,6 +95,7 @@ export class QualityProfiles {
   /**
    * Reads profiles out of parsed JSON: what is missing or wrong is left out.
    * @param value The JSON.
+   * @returns A fully constructed QualityProfileSet.
    */
   static read(value: unknown): QualityProfileSet {
     const json = (value && typeof value === 'object' ? value : {}) as Partial<Record<keyof QualityProfileSet, unknown>>;
@@ -96,6 +108,11 @@ export class QualityProfiles {
     return { profiles, desktop: known(json.desktop), mobile: known(json.mobile) };
   }
 
+  /**
+   * Reads overrides from raw JSON values, applying clamping and type checking.
+   * @param value The raw override value from JSON.
+   * @returns A processed QualityOverrides object.
+   */
   private static readOverrides(value: unknown): QualityOverrides {
     const json = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>, out: Record<string, number | boolean> = {};
     for (const [key, v] of Object.entries(json)) {

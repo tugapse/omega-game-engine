@@ -11,6 +11,7 @@ const EDGE = 0.02;
  * One playback of a sound. It keeps its place in time by itself, so it can go
  * on silently without audio nodes (too far away, or too many at once) and be
  * heard again at the right point.
+ * @class
  */
 export class AudioVoice {
   /** Multiplies the emitter's volume; may change while it plays. */
@@ -31,7 +32,12 @@ export class AudioVoice {
   private stopAt: number | null = null;
   private live: { source: AudioBufferSourceNode | null; gain: GainNode; level: SmoothParam; rate: SmoothParam | null; ctx: BaseAudioContext } | null = null;
 
-  /** @internal Use an emitter's `play`, or `Sound`. */
+  /**
+   * @internal Use an emitter's `play`, or `Sound`.
+   * @param settings The emission settings for this voice.
+   * @param source The source of the audio (buffer or AudioNode).
+   * @param options Playback options, such as volume, pitch, or loop state.
+   */
   constructor(readonly settings: EmissionSettings, source: VoiceSource, options: PlayOptions = {}) {
     this.volume = options.volume ?? 1;
     this.pitch = options.pitch ?? 1;
@@ -46,21 +52,34 @@ export class AudioVoice {
     } else this.buffer = source.clip;
   }
 
-  /** Still playing or about to (loading), and not asked to stop. */
+  /**
+   * Still playing or about to (loading), and not asked to stop.
+   * @returns {boolean} True if the voice is currently active.
+   */
   get isPlaying(): boolean {
     return !this.ended && this.stopAt === null;
   }
 
+  /**
+   * Determines if the sound should loop.
+   * @returns {boolean} True if the sound is configured to loop.
+   */
   get loop(): boolean {
     return this.loopOption ?? this.settings.loop;
   }
 
-  /** Seconds into the sound. */
+  /**
+   * Seconds into the sound.
+   * @returns {number} The current playback offset in seconds.
+   */
   get time(): number {
     return this.offset;
   }
 
-  /** Length of the sound in seconds; 0 while it loads, infinite for a script's node. */
+  /**
+   * Length of the sound in seconds; 0 while it loads, infinite for a script's node.
+   * @returns {number} The duration of the sound in seconds.
+   */
   get duration(): number {
     return this.node ? Infinity : (this.buffer?.duration ?? 0);
   }
@@ -95,7 +114,11 @@ export class AudioVoice {
     return !!this.live;
   }
 
-  /** @internal Moves on by `dt` seconds of context time. */
+  /**
+   * @internal Moves on by `dt` seconds of context time.
+   * @param dt The time delta in seconds.
+   * @param now The current audio context time.
+   */
   _advance(dt: number, now: number): void {
     if (this.ended) return;
     if (this.stopAt !== null && now >= this.stopAt) return this._end();
@@ -115,7 +138,11 @@ export class AudioVoice {
     }
   }
 
-  /** @internal Gets audio nodes, starting at its place in time. */
+  /**
+   * @internal Gets audio nodes, starting at its place in time.
+   * @param ctx The base audio context.
+   * @param output The destination audio node.
+   */
   _wake(ctx: BaseAudioContext, output: AudioNode): void {
     if (this.live || !this._ready) return;
     const gain = ctx.createGain();
@@ -139,7 +166,9 @@ export class AudioVoice {
     this.live = { source, gain, level, rate, ctx };
   }
 
-  /** @internal Passes on what changed. */
+  /**
+   * @internal Passes on what changed.
+   */
   _apply(): void {
     if (!this.live || this.stopAt !== null) return;
     this.live.level.set(Math.max(0, this.volume));
@@ -147,12 +176,17 @@ export class AudioVoice {
     if (this.live.source) this.live.source.loop = this.loop;
   }
 
-  /** @internal Gives its audio nodes back and goes on silently. */
+  /**
+   * @internal Gives its audio nodes back and goes on silently.
+   */
   _sleep(): void {
     this.release(false);
   }
 
-  /** @internal Ends now; with `playOut` the last samples already sent are still heard. */
+  /**
+   * @internal Ends now; with `playOut` the last samples already sent are still heard.
+   * @param playOut If true, allows current samples to finish playing.
+   */
   _end(playOut = false): void {
     this.ended = true;
     this.release(playOut);
@@ -162,6 +196,10 @@ export class AudioVoice {
     return Math.min(8, Math.max(0.05, this.settings.pitch * this.pitch));
   }
 
+  /**
+   * @internal Releases audio resources.
+   * @param playOut If true, prevents immediate fading out, allowing current samples to finish.
+   */
   private release(playOut: boolean): void {
     if (!this.live) return;
     const { source, gain, ctx } = this.live;

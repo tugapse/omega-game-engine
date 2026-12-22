@@ -54,6 +54,7 @@ export class FrameDataBuilder {
    * @param {Camera} camera The active camera defining the view.
    * @param {number} time The current time in seconds.
    * @param {boolean} [cull=true] Whether to perform frustum culling.
+   * @param {boolean} [forProbe=false] If true, only entities marked for reflections are processed.
    * @returns {FrameData} The structured data for the current frame.
    */
   static build(scene: Scene, camera: Camera, time: number, cull = true, forProbe = false): FrameData {

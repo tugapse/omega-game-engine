@@ -295,6 +295,13 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
    * A tile from the library: each entry where its layers, heights and slope
    * suit (and the steepest ground the behaviour allows), drawn from its prop
    * by variant at the level of detail for the distance, or as built-in stones.
+   * @param {TerrainBehaviour} terrain - The terrain behaviour providing grid access.
+   * @param {number} tx - The tile X index.
+   * @param {number} tz - The tile Z index.
+   * @param {string} key - A unique key identifying the tile's state.
+   * @param {number} density - The density factor to use for generation.
+   * @param {TerrainPropEntry[]} enabled - The list of enabled terrain prop entries.
+   * @returns {PebbleTile} The newly created tile structure.
    */
   private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number, enabled: TerrainPropEntry[]): PebbleTile {
     const sets = enabled.map((e) => (e.asset.startsWith(BUILTIN_PROP) ? null : this.library.get(e.asset)));

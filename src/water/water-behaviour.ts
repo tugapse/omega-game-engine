@@ -31,7 +31,17 @@ const PLAIN = [
 ] as const;
 const COLORS = ['shallowColor', 'deepColor', 'reflectionColor', 'foamColor'] as const;
 
+/**
+ * Represents the physical and visual properties of a body of water in the scene.
+ * It inherits from MeshRendererBehaviour to handle rendering, and implements
+ * WaveSettings and UnderwaterSource to manage wave dynamics and underwater effects.
+ */
 export class WaterBehaviour extends MeshRendererBehaviour implements WaveSettings, UnderwaterSource {
+  /**
+   * Creates an instance of WaterBehaviour.
+   * @param {WebGL2RenderingContext} gl The WebGL2 rendering context.
+   * @returns {WaterBehaviour} A new WaterBehaviour instance.
+   */
   static override instanciate(gl: WebGL2RenderingContext): WaterBehaviour {
     return new WaterBehaviour(gl);
   }
@@ -102,6 +112,11 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
   /** The waves as they are now. */
   readonly waves = new WaterWaves();
 
+  /**
+   * Initializes the WaterBehaviour.
+   * Sets rendering properties and initializes the shader and mesh data.
+   * @param {WebGL2RenderingContext} gl The WebGL2 rendering context.
+   */
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
     this.renderLayer = RenderLayer.TRANSPARENT;
@@ -115,34 +130,60 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     this._serializationIgnoreKeys.push('waves');
   }
 
+  /**
+   * Gets the world height of the water surface at the entity's position.
+   * @returns {number} The height of the water level.
+   */
   override get levelHeight(): number {
     return this.parent.transform.worldPosition[1];
   }
 
+  /**
+   * Determines if the water should read the scene behind it for rendering.
+   * @returns {boolean} True if the water reads the scene.
+   */
   override get readsScene(): boolean {
     return true;
   }
 
-  /** Keeps the sky's cubemap up to date while the water mirrors it. */
+  /**
+   * Determines if the water should reflect the sky (or scene).
+   * @returns {boolean} True if reflection is enabled and not set to 'color'.
+   */
   override get reflectsSky(): boolean {
     return this.reflectionSource !== 'color' && this.reflection > 0;
   }
 
+  /**
+   * Determines if the mesh data should be serialized.
+   * @returns {boolean} Always false for this behaviour.
+   */
   override get serializesMesh(): boolean {
     return false;
   }
 
-  /** Distance between the mesh's vertices now (m). */
+  /**
+   * Distance between the mesh's vertices now (m).
+   * @returns {number} The cell size of the water mesh.
+   */
   get cell(): number {
     return this.size / (this.mesh.meshData as WaterMesh).divisions;
   }
 
-  /** Its longest side (m). */
+  /**
+   * Its longest side (m).
+   * @returns {number} The maximum dimension of the water sheet in world space.
+   */
   private get size(): number {
     const m = this.parent.transform.modelMatrix;
     return Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[8], m[9], m[10]));
   }
 
+  /**
+   * Initializes the behaviour.
+   * Updates the parent entity's update flag if `playInEditor` is true.
+   * @returns {boolean} True if initialization was successful.
+   */
   override initialize(): boolean {
     const ok = super.initialize();
     // The scene only updates entities flagged for it while editing.
@@ -150,13 +191,20 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     return ok;
   }
 
+  /**
+   * Draws the water surface.
+   * Updates the wave state before calling the parent's draw method.
+   */
   override draw(): void {
     this.fitMesh();
     this.waves.set(this, this._time);
     super.draw();
   }
 
-  /** Divides the sheet as finely as its size and its waves need. */
+  /**
+   * Divides the sheet mesh dynamically based on the water's size and the required wave detail.
+   * If the mesh data is unchanged, it returns early.
+   */
   private fitMesh(): void {
     const mesh = WaterMesh.of(WaterMesh.divisionsFor(this.size, WaterWaves.shortest(this.waveLength)));
     if (mesh === this.mesh.meshData) return;
@@ -164,7 +212,11 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     this.shader?.initBuffers(this._gl, mesh);
   }
 
-  /** The flat sheet's bounds, and room for its waves. */
+  /**
+   * Calculates the world-space bounding sphere for the water sheet, accounting for wave height.
+   * @param {Sphere} out The sphere object to populate with the bounds.
+   * @returns {boolean} True if the bounds were successfully calculated.
+   */
   override worldBounds(out: Sphere): boolean {
     const local = Culling.localSphere(this.mesh.meshData);
     if (!local || !this.parent) return false;
@@ -174,8 +226,9 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
   }
 
   /**
-   * The point of the sheet nearest the camera: one sheet can be the water of
-   * many places, each with its own probe.
+   * Calculates the point on the water sheet closest to the camera.
+   * This is used for reflection calculations.
+   * @returns {vec3} The world position of the reflection point on the water surface.
    */
   protected override reflectionPoint(): vec3 {
     const matrix = this.transform.modelMatrix, toSheet = mat4.invert(inverse, matrix);
@@ -186,11 +239,11 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
   }
 
   /**
-   * The world height of the surface over a point, waves included: to float
-   * things on it, or to tell what is under it.
-   * @param x World x.
-   * @param z World z.
-   * @returns The height, or undefined where there is no water.
+   * Calculates the world height of the water surface at a specific world coordinate.
+   * This incorporates wave displacement.
+   * @param {number} x World x coordinate.
+   * @param {number} z World z coordinate.
+   * @returns {number | undefined} The height at (x, z), or undefined if the point is outside the water area.
    */
   heightAt(x: number, z: number): number | undefined {
     this.parent.transform.updateMatrices();
@@ -198,18 +251,28 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     return sheetHeightAt(this.parent.transform.modelMatrix, this.waves, this.cell, x, z);
   }
 
-  /** Its sheet's model matrix (for the view under it). */
+  /**
+   * Gets the model matrix of the water sheet in world space.
+   * @returns {mat4} The sheet's model matrix.
+   */
   get sheetMatrix(): mat4 {
     return this.transform.modelMatrix;
   }
 
-  /** Whether a point of the world is in the water: under its surface as it is now. */
+  /**
+   * Checks if a given world point is submerged beneath the current water surface.
+   * @param {ArrayLike<number>} point An array representing the world coordinates [x, y, z].
+   * @returns {boolean} True if the point's y-coordinate is below the water height at that (x, z).
+   */
   isUnder(point: ArrayLike<number>): boolean {
     const height = this.heightAt(point[0], point[2]);
     return height !== undefined && point[1] < height;
   }
 
-  // Not the renderers' own: its mesh, its shader and how it is drawn are always the same.
+  /**
+   * Serializes the WaterBehaviour state to a JSON object.
+   * @returns {JsonSerializedData} The serialized data structure.
+   */
   override toJsonObject(): JsonSerializedData {
     const json: JsonSerializedData = EntityBehaviour.prototype.toJsonObject.call(this);
     for (const key of PLAIN) json[key] = this[key];
@@ -217,6 +280,10 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     return json;
   }
 
+  /**
+   * Deserializes the WaterBehaviour state from a JSON object.
+   * @param {JsonSerializedData} json The JSON data to load.
+   */
   override fromJson(json: JsonSerializedData): void {
     EntityBehaviour.prototype.fromJson.call(this, json);
     // Waters saved before they could mirror the sky keep their colour.

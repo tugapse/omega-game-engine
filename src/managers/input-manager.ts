@@ -24,6 +24,7 @@ export class InputManager {
    * @method initialize
    * @description Sets up all necessary event listeners on the canvas and the global document/window
    * to begin capturing user input.
+   * @returns {void}
    */
   public initialize(): void {
     this.canvas.tabIndex = 0; // Make canvas focusable

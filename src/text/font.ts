@@ -6,7 +6,10 @@ import { DistanceField } from './distance-field';
 import { GlyphAtlas, GlyphSlot } from './glyph-atlas';
 import { CanvasGlyphSource, GLYPH_SIZE, GLYPH_SPREAD, GlyphSource } from './glyph-source';
 
-/** A character of a font. */
+/**
+ * @interface Glyph
+ * @description A character representation within a font, detailing its geometric properties and rendering slot.
+ */
 export interface Glyph {
   /** How far the pen moves after it. */
   advance: number;
@@ -19,9 +22,12 @@ export interface Glyph {
   slot: GlyphSlot | null;
 }
 
-/** Which font to use. */
+/**
+ * @interface FontChoice
+ * @description Defines the specific parameters required to select a particular font variant.
+ */
 export interface FontChoice {
-  /** A font file (`asset://…`, a URL), the name of a font the device has, or empty for the system's. */
+  /** A font file (`asset://...`, a URL), the name of a font the device has, or empty for the system's. */
   font: string;
   /** 100 to 900; 400 is normal, 700 bold. */
   weight: number;
@@ -33,7 +39,10 @@ const FRAME_BUDGET = 6;
 
 let files = 0;
 
-/** A font at one weight and slant. */
+/**
+ * @class Font
+ * @description Represents a specific font variant (defined by weight and slant). It manages glyph caching and loading.
+ */
 export class Font {
   /** What draws the characters. */
   static source: GlyphSource = new CanvasGlyphSource();
@@ -56,11 +65,21 @@ export class Font {
   private readonly kernings = new Map<string, number>();
   private readonly loading: Promise<void>;
 
+  /**
+   * @constructor
+   * @param {FontChoice} choice - The parameters defining this font instance.
+   */
   private constructor(readonly choice: FontChoice) {
     this.loading = this.load();
   }
 
-  /** The font of a choice, the same object every time. */
+  /**
+   * @static
+   * @method get
+   * @description Retrieves or creates a Font instance based on the provided FontChoice, ensuring a singleton per choice.
+   * @param {FontChoice} choice - The font selection criteria.
+   * @returns {Font} The Font instance matching the choice.
+   */
   static get(choice: FontChoice): Font {
     const key = `${choice.font}|${choice.weight}|${choice.italic}`;
     let font = Font.fonts.get(key);
@@ -68,31 +87,50 @@ export class Font {
     return font;
   }
 
-  /** Whether a name is a file to load, and not the name of a font the device has. */
+  /**
+   * @static
+   * @method isFile
+   * @description Checks if a given font string appears to be a file path or URI that needs loading.
+   * @param {string} font - The font identifier string.
+   * @returns {boolean} True if the font string suggests a file load is necessary.
+   */
   static isFile(font: string): boolean {
     return /[/:]|\.(ttf|otf|woff2?)$/i.test(font);
   }
 
-  /** Forgets every font, for when their files changed. Texts ask for theirs again. */
+  /**
+   * @static
+   * @method clear
+   * @description Clears all cached Font instances and font family mappings, useful when font assets change.
+   */
   static clear(): void {
     Font.fonts.clear();
     Font.families.clear();
   }
 
-  /** A new frame: characters can be drawn again. Called by the render pipeline. */
+  /**
+   * @static
+   * @method beginFrame
+   * @description Resets the frame budget counter at the start of a new rendering frame.
+   */
   static beginFrame(): void {
     Font.spent = 0;
   }
 
-  /** Waits for the font's file. */
+  /**
+   * @method whenReady
+   * @description Returns the promise that resolves when this font's asset loading is complete.
+   * @returns {Promise<void>} A promise that resolves when the font is ready.
+   */
   whenReady(): Promise<void> {
     return this.loading;
   }
 
   /**
-   * A character, drawn into the atlas if it was not yet.
-   * @param character One character (with its accents).
-   * @returns Undefined when this frame drew enough already: ask again in the next one.
+   * @method glyph
+   * @description Attempts to retrieve a glyph for a given character. If not cached, it draws it into the atlas, respecting the frame budget.
+   * @param {string} character - One character (including its accents) to retrieve.
+   * @returns {Glyph | undefined} The glyph object if successfully retrieved or drawn, or undefined if the frame budget is exceeded.
    */
   glyph(character: string): Glyph | undefined {
     const known = this.glyphs.get(character);
@@ -112,12 +150,23 @@ export class Font {
     return glyph;
   }
 
-  /** How far the pen moves after a character. */
+  /**
+   * @method advance
+   * @description Calculates the horizontal distance the pen should move after rendering a specific character.
+   * @param {string} character - The character whose advance value is required.
+   * @returns {number} The calculated advance value in ems.
+   */
   advance(character: string): number {
     return this.glyphs.get(character)?.advance ?? Font.source.advance(this.css, character) / GLYPH_SIZE;
   }
 
-  /** How much closer (or farther) two characters in a row are than alone. */
+  /**
+   * @method kerning
+   * @description Calculates the adjustment needed between two adjacent characters to improve spacing.
+   * @param {string} a - The first character in the pair.
+   * @param {string} b - The second character in the pair.
+   * @returns {number} The kerning adjustment value.
+   */
   kerning(a: string, b: string): number {
     const pair = a + '\u0000' + b;
     let k = this.kernings.get(pair);
@@ -128,6 +177,12 @@ export class Font {
     return k;
   }
 
+  /**
+   * @private
+   * @method load
+   * @description Handles the asynchronous loading of the font file, setting up the CSS style and metrics.
+   * @returns {Promise<void>} A promise that resolves when the font is fully loaded and ready.
+   */
   private async load(): Promise<void> {
     const { font, weight, italic } = this.choice;
     let family = font ? `"${font.replace(/"/g, '')}", sans-serif` : 'system-ui, sans-serif';
@@ -147,7 +202,14 @@ export class Font {
     this.ready = true;
   }
 
-  /** Loads a font file once, whatever the weights, and gives the name it got. */
+  /**
+   * @private
+   * @static
+   * @method familyOf
+   * @description Loads a font file once and returns the canonical family name assigned to it. Caches results to prevent redundant loading.
+   * @param {string} uri - The URI of the font file to load.
+   * @returns {Promise<string>} A promise resolving to the assigned font family name.
+   */
   private static familyOf(uri: string): Promise<string> {
     let family = Font.families.get(uri);
     if (!family) {

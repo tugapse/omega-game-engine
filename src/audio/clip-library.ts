@@ -1,18 +1,34 @@
 import { Resources } from '../core/resources/resources';
 
-/** What a {@link ClipLibrary} needs from outside. */
+/**
+ * Defines the configuration options required for the ClipLibrary.
+ * @interface
+ */
 export interface ClipLibraryOptions {
-  /** Reads a file's bytes. Default: the engine's resource loader, so any URI it knows works. */
+  /**
+   * Reads a file's bytes. Default: the engine's resource loader, so any URI it knows works.
+   * @param uri The URI of the file to load.
+   * @returns A promise that resolves with the file's bytes as an ArrayBuffer.
+   */
   load?: (uri: string) => Promise<ArrayBuffer>;
-  /** Turns a file into samples. Default: the browser's decoder. */
+  /**
+   * Turns a file into samples. Default: the browser's decoder.
+   * @param bytes The raw bytes of the audio file.
+   * @returns A promise that resolves with the decoded AudioBuffer.
+   */
   decode?: (bytes: ArrayBuffer) => Promise<AudioBuffer>;
-  /** Decoded sound kept in memory, in bytes. Default 256 MB. */
+  /**
+   * Decoded sound kept in memory, in bytes. Default 256 MB.
+   * @param maxBytes The maximum memory allowed for stored audio clips in bytes.
+   */
   maxBytes?: number;
 }
 
 /**
  * The decoded audio files of a game. Each is read and decoded once, however
  * many ask for it; the ones unused for longest leave when memory runs over.
+ * This class manages the loading, decoding, and caching of audio clips.
+ * @class
  */
 export class ClipLibrary {
   private readonly clips = new Map<string, AudioBuffer>();
@@ -25,13 +41,21 @@ export class ClipLibrary {
   /** Grows with `clear`, so a file still loading is not put in the emptied library. */
   private generation = 0;
 
+  /**
+   * Creates an instance of ClipLibrary.
+   * @param options Configuration options for the library, including custom loaders/decoders.
+   */
   constructor(options: ClipLibraryOptions = {}) {
     this.load = options.load ?? ((uri) => Resources.for().loadBinary(uri));
     this.decode = options.decode ?? ClipLibrary.decode;
     this.maxBytes = options.maxBytes ?? 256 * 1024 * 1024;
   }
 
-  /** A clip already decoded, or null. */
+  /**
+   * Retrieves a clip if it is already decoded, and updates its usage order (moves it to the most recently used position).
+   * @param uri The URI of the clip to retrieve.
+   * @returns The AudioBuffer if found, otherwise null.
+   */
   peek(uri: string): AudioBuffer | null {
     const clip = this.clips.get(uri);
     if (!clip) return null;
@@ -42,8 +66,9 @@ export class ClipLibrary {
   }
 
   /**
-   * A clip, read and decoded when it has not been yet.
-   * @returns The samples, or null when the file cannot be read (warned about once).
+   * Retrieves a clip, triggering loading and decoding if it has not been yet.
+   * @param uri The URI of the clip to retrieve.
+   * @returns A Promise that resolves to the AudioBuffer, or null if loading/decoding fails.
    */
   get(uri: string): Promise<AudioBuffer | null> {
     const ready = this.peek(uri);
@@ -57,7 +82,10 @@ export class ClipLibrary {
     return pending;
   }
 
-  /** Forgets every clip (files may have changed). Sounds that are playing go on. */
+  /**
+   * Forgets every clip, clearing the cache and resetting the loading state.
+   * Note: Sounds that are currently playing will continue to play.
+   */
   clear(): void {
     this.generation++;
     this.clips.clear();
@@ -66,6 +94,12 @@ export class ClipLibrary {
     this.bytes = 0;
   }
 
+  /**
+   * Reads and decodes a single audio clip from its URI.
+   * @param uri The URI of the audio file.
+   * @param generation The current generation number, used to check for stale promises.
+   * @returns A Promise resolving to the decoded AudioBuffer or null on failure.
+   */
   private async read(uri: string, generation: number): Promise<AudioBuffer | null> {
     let clip: AudioBuffer | null = null;
     try {
@@ -82,6 +116,11 @@ export class ClipLibrary {
     return clip;
   }
 
+  /**
+   * Stores the clip in the cache, managing memory constraints by evicting the least recently used clips if the memory limit is exceeded.
+   * @param uri The URI associated with the clip.
+   * @param clip The decoded AudioBuffer to store.
+   */
   private keep(uri: string, clip: AudioBuffer): void {
     this.clips.set(uri, clip);
     this.bytes += ClipLibrary.sizeOf(clip);
@@ -92,16 +131,24 @@ export class ClipLibrary {
     }
   }
 
-  /** Decodes a file without a live AudioContext, which browsers only give after a click. */
+  /**
+   * Decodes a file without a live AudioContext, which browsers only give after a click.
+   * @param bytes The raw bytes of the audio file.
+   * @returns A Promise resolving to the decoded AudioBuffer.
+   */
   static decode(bytes: ArrayBuffer): Promise<AudioBuffer> {
     decoder ??= new OfflineAudioContext(2, 1, 48000);
     return decoder.decodeAudioData(bytes);
   }
 
+  /**
+   * Calculates the size of an AudioBuffer in bytes.
+   * @param clip The AudioBuffer.
+   * @returns The size in bytes.
+   */
   private static sizeOf(clip: AudioBuffer) {
     return clip.numberOfChannels * clip.length * 4;
   }
 }
 
 let decoder: BaseAudioContext | null = null;
-

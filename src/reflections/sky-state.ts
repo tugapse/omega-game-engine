@@ -3,12 +3,16 @@
 import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
 import { SkyboxShader } from '../shaders/skybox-shader';
 
-/** Values that change whenever the picture of the sky does. */
+/**
+ * Values that change whenever the picture of the sky does.
+ * Manages the state representation of the sky for change detection.
+ */
 export class SkyState {
   /**
    * The state of a sky.
    * @param sky Its renderer, or null when the scene has none to draw yet.
    * @param background The colour seen where there is no sky.
+   * @returns An array representing the current state of the sky, or the background color if no sky is present.
    */
   static of(sky: RendererBehaviour | null, background: ArrayLike<number>): unknown[] {
     if (!sky) return [background[0], background[1], background[2]];
@@ -26,11 +30,21 @@ export class SkyState {
     return state;
   }
 
+  /**
+   * Compares two sky states for equality.
+   * @param a The first state array (can be null).
+   * @param b The second state array.
+   * @returns True if both states are identical, false otherwise.
+   */
   static same(a: readonly unknown[] | null, b: readonly unknown[]): boolean {
     return !!a && a.length === b.length && a.every((v, i) => v === b[i]);
   }
 
-  /** The sky's renderer once it can be drawn: its shader is compiled and its pictures are in. */
+  /**
+   * Checks if the sky renderer is ready to be drawn.
+   * @param sky The sky renderer to check.
+   * @returns The RendererBehaviour if it is ready, or null otherwise.
+   */
   static ready(sky: RendererBehaviour | undefined): RendererBehaviour | null {
     if (!sky?.shader?._shaderProgram || !sky.mesh?.meshData) return null;
     if (sky.shader instanceof SkyboxShader && !sky.shader.material?.mainTex?.isImageLoaded) return null;

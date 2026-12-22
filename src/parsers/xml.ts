@@ -12,7 +12,10 @@ export interface XmlElement {
  */
 const ENTITIES: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
 
-/** Reads XML into plain elements, and finds elements in them. */
+/**
+ * Reads XML into plain elements, and finds elements in them.
+ * This class provides a lightweight, non-DOM parser suitable for simple XML structures like COLLADA files.
+ */
 export class Xml {
   /**
    * A small, forgiving XML parser: elements, attributes, text, comments,
@@ -27,6 +30,9 @@ export class Xml {
     const texts: string[][] = [[]];
     const n = source.length;
     let i = 0;
+    /**
+     * Pops the current element from the stack and finalizes its text content by decoding accumulated text fragments.
+     */
     const closeTop = () => {
       const el = stack.pop()!;
       el.text = Xml.decode(texts.pop()!.join(''));
@@ -135,4 +141,3 @@ export class Xml {
     });
   }
 }
-

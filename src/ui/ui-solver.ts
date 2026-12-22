@@ -12,21 +12,41 @@ import type { UiNode } from './ui-node';
 import { UiBox, UiPoint, UiRect } from './ui-rect';
 import { UiScroll } from './ui-scroll';
 
+/**
+ * @interface Child
+ * @description Represents a child element within the UI tree, linking an entity to its bounding rectangle.
+ */
 interface Child { entity: SceneEntity; rect: UiRect }
+
+/**
+ * @interface Place
+ * @description Defines the final calculated placement and rendering properties for a UI element.
+ */
 interface Place { width: number; height: number; matrix: AffineMatrix; clip: QuadClip; opacity: number; node: UiNode | null }
 
+/**
+ * @class UiSolver
+ * @description Solves the layout and positioning of UI elements within a canvas hierarchy.
+ * It traverses the entity tree, calculates bounding boxes, applies layout rules, and determines rendering properties.
+ */
 export class UiSolver {
   /** Frames drawn, shown canvases or not: how it is known that something was hidden meanwhile. */
   static frame = 0;
   private readonly nodes: UiNode[] = [];
 
+  /**
+   * @constructor
+   * @param {number} time - The current time in seconds.
+   * @param {boolean} running - Whether the scene is currently running.
+   */
   private constructor(private readonly time: number, private readonly running: boolean) {}
 
   /**
    * Places the elements of a canvas.
-   * @param root The canvas's entity.
-   * @param box The canvas's size and, with a safe area, where it starts.
-   * @param running The scene is running: what appears does so over time.
+   * @param {SceneEntity} root - The canvas's entity.
+   * @param {UiBox} box - The canvas's size and, with a safe area, where it starts.
+   * @param {boolean} running - The scene is running: what appears does so over time.
+   * @returns {UiNode[]} An array of calculated UI nodes for rendering.
    */
   static solve(root: SceneEntity, box: UiBox, running: boolean): UiNode[] {
     const solver = new UiSolver(performance.now() / 1000, running);
@@ -36,7 +56,12 @@ export class UiSolver {
     return solver.nodes;
   }
 
-  /** The elements right under an entity. One without a rectangle only groups: its children count as its parent's. */
+  /**
+   * The elements right under an entity. One without a rectangle only groups: its children count as its parent's.
+   * @param {Transform} transform - The transform of the current entity.
+   * @param {Child[]} [out=[]] - Accumulator for the children found.
+   * @returns {Child[]} An array of children that have an active rectangle.
+   */
   private static childrenOf(transform: Transform, out: Child[] = []): Child[] {
     for (const child of transform.children) {
       const entity = child.parentEntity;
@@ -48,6 +73,12 @@ export class UiSolver {
     return out;
   }
 
+  /**
+   * Recursively processes an entity and its children to determine their final placement (Place).
+   * @param {SceneEntity} entity - The entity being processed.
+   * @param {Place} place - The calculated placement inherited from the parent.
+   * @private
+   */
   private children(entity: SceneEntity, place: Place): void {
     const children = UiSolver.childrenOf(entity.transform);
     const layout = entity.getBehaviour(UiLayout), scroll = entity.getBehaviour(UiScroll);
@@ -82,6 +113,14 @@ export class UiSolver {
     for (const child of children) this.node(child, boxes.get(child)!, { ...place, matrix, clip }, !!layout?.active && !child.rect.ignoreLayout);
   }
 
+  /**
+   * Creates a UiNode from a Child, applying transformations and layout results.
+   * @param {Child} child - The child element to process.
+   * @param {UiBox} box - The calculated bounding box for the child.
+   * @param {Place} place - The placement context inherited from the parent.
+   * @param {boolean} inLayout - Whether the child was placed via a layout manager.
+   * @private
+   */
   private node({ entity, rect }: Child, box: UiBox, place: Place, inLayout: boolean): void {
     const t = entity.transform, scale = t.localScale, { pivot } = rect;
     const come = this.running ? entity.getBehaviour(UiAppear)?.at(this.time, UiSolver.frame) : null;
@@ -97,7 +136,14 @@ export class UiSolver {
     this.children(entity, { width: box.width, height: box.height, matrix: node.matrix, clip: place.clip, opacity, node });
   }
 
-  /** The sides of an element that fit what is in it. */
+  /**
+   * Determines the final size of an element based on its fit constraints within a parent area.
+   * @param {Child} child - The child element.
+   * @param {number} parentWidth - The width of the parent container.
+   * @param {number} parentHeight - The height of the parent container.
+   * @returns {Partial<UiPoint> | undefined} The calculated size adjustments, or undefined if no constraints are set.
+   * @private
+   */
   private fit({ entity, rect }: Child, parentWidth: number, parentHeight: number): Partial<UiPoint> | undefined {
     if (!rect.fitWidth && !rect.fitHeight) return undefined;
     const width = rect.fitWidth ? undefined : rect.boxIn(parentWidth, parentHeight).width;
@@ -105,7 +151,13 @@ export class UiSolver {
     return own ? { x: rect.fitWidth ? own.x : undefined, y: rect.fitHeight ? own.y : undefined } : undefined;
   }
 
-  /** The size of what is in an element: its text or image, and its layout's children. */
+  /**
+   * Calculates the natural size of an entity based on its content and layout constraints.
+   * @param {SceneEntity} entity - The entity whose natural size is being queried.
+   * @param {number | undefined} width - The available width constraint, or undefined for infinite.
+   * @returns {UiPoint | null} The calculated natural size, or null if no size can be determined.
+   * @private
+   */
   private natural(entity: SceneEntity, width: number | undefined): UiPoint | null {
     let size: UiPoint | null = null;
     const atLeast = (s: UiPoint | null) => {
@@ -121,7 +173,15 @@ export class UiSolver {
     return size;
   }
 
-  /** A child's size in a layout, where its anchors do not count. */
+  /**
+   * Calculates the size of a child element within a layout context, ignoring anchor constraints.
+   * @param {Child} child - The child element.
+   * @param {UiLayout} layout - The layout manager applied to the parent.
+   * @param {number} width - The available width for the layout pass.
+   * @param {number} height - The available height for the layout pass.
+   * @returns {UiLayoutItem} The calculated layout item structure.
+   * @private
+   */
   private item(child: Child, layout: UiLayout, width: number, height: number): UiLayoutItem {
     const { rect } = child, p = layout.padding, filled = layout.align === 'stretch';
     let w = rect.size.x, h = rect.size.y;

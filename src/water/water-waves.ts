@@ -39,7 +39,11 @@ export class WaterWaves {
   /** How far the others turn from the first, at most (radians). */
   static readonly SPREAD = 0.9;
 
-  /** The length (m) of the shortest of the waves. */
+  /**
+   * The length (m) of the shortest of the waves.
+   * @param waveLength The length of the longest wave.
+   * @returns The calculated length of the shortest wave.
+   */
   static shortest(waveLength: number): number {
     return Math.max(waveLength, 0.1) * PARTS[WAVE_COUNT - 1].length;
   }
@@ -66,6 +70,7 @@ export class WaterWaves {
    * @param x World x.
    * @param z World z.
    * @param cell Distance between the mesh's vertices (m): waves too short for them are not drawn (0 for all).
+   * @returns The height of the water surface at the given coordinates.
    */
   heightAt(x: number, z: number, cell = 0): number {
     const w = this.packed;
@@ -78,6 +83,13 @@ export class WaterWaves {
     return height;
   }
 
+  /**
+   * Calculates a smooth transition value between two points.
+   * @param from The starting value.
+   * @param to The ending value.
+   * @param value The value to interpolate.
+   * @returns The smoothed transition value between 0 and 1.
+   */
   private static smoothstep(from: number, to: number, value: number): number {
     const t = Math.min(Math.max((value - from) / (to - from), 0), 1);
     return t * t * (3 - 2 * t);

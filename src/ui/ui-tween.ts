@@ -1,34 +1,45 @@
 // Moving values over time: a panel that slides in, a number that counts up.
 
-export type UiEase = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | 'back' | 'bounce';
+/**
+ * @typedef {'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | 'back' | 'bounce'} UiEase
+ * @description Defines the type of easing function to be used for a tween animation.
+ */
+/**
+ * @typedef {Record<string, number | UiTarget>} UiTarget
+ * @description Defines the target values for an animation, where keys are field names and values are the target numbers or nested targets.
+ */
 
-const EASES: Record<UiEase, (t: number) => number> = {
-  linear: (t) => t,
-  easeIn: (t) => t * t * t,
-  easeOut: (t) => 1 - (1 - t) ** 3,
-  easeInOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
-  // Goes a little past its end and comes back.
-  back: (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2,
-  bounce: (t) => {
-    const k = 7.5625;
-    if (t < 1 / 2.75) return k * t * t;
-    if (t < 2 / 2.75) return k * (t - 1.5 / 2.75) ** 2 + 0.75;
-    if (t < 2.5 / 2.75) return k * (t - 2.25 / 2.75) ** 2 + 0.9375;
-    return k * (t - 2.625 / 2.75) ** 2 + 0.984375;
-  },
-};
+/**
+ * @typedef {object} Track
+ * @property {Record<string, any>} object - The object being animated.
+ * @property {string} field - The specific field name within the object to animate.
+ * @property {number} from - The starting value of the field.
+ * @property {number} to - The ending value of the field.
+ */
 
-/** Where an object's numbers go: `{ opacity: 0, position: { y: 40 } }`. */
-export type UiTarget = { [field: string]: number | UiTarget };
+/**
+ * @typedef {object} Running
+ * @property {Track[]} tracks - An array of tracks currently being animated.
+ * @property {number} time - The current elapsed time of the tween.
+ * @property {number} delay - The initial delay before the tween starts.
+ * @property {number} duration - The total duration of the tween.
+ * @property {(t: number) => number} ease - The easing function applied to the tween.
+ * @property {(finished: boolean) => void} done - A callback function executed when the tween finishes or is stopped.
+ */
 
-interface Track { object: Record<string, any>; field: string; from: number; to: number }
-interface Running { tracks: Track[]; time: number; delay: number; duration: number; ease: (t: number) => number; done: (finished: boolean) => void }
-
-/** The movements of a canvas. */
+/**
+ * Manages and executes time-based animations (tweens) for objects.
+ * It handles tracking multiple properties across multiple objects simultaneously.
+ */
 export class UiTweens {
   private running: Running[] = [];
 
-  /** An easing's value (0 to 1) at a part of its time. */
+  /**
+   * Calculates the eased value (0 to 1) for a given time fraction.
+   * @param {UiEase} ease - The easing function to use.
+   * @param {number} t - The time fraction (should be between 0 and 1).
+   * @returns {number} The eased value.
+   */
   static ease(ease: UiEase, t: number): number {
     return EASES[ease](Math.min(1, Math.max(0, t)));
   }
@@ -36,12 +47,12 @@ export class UiTweens {
   /**
    * Takes numbers of an object from what they are to others. Another movement
    * of the same numbers takes over from this one.
-   * @param object The object.
-   * @param target Where its numbers go.
-   * @param duration Seconds.
-   * @param ease How it speeds up and slows down.
-   * @param delay Seconds before it starts.
-   * @returns True when it got there, false when it was stopped.
+   * @param {object} object - The object whose properties are being animated.
+   * @param {UiTarget} target - The target values for the animation.
+   * @param {number} duration - The duration of the animation in seconds.
+   * @param {UiEase} [ease='easeOut'] - How the animation speeds up and slows down.
+   * @param {number} [delay=0] - Seconds to wait before the animation starts.
+   * @returns {Promise<boolean>} A promise that resolves to true when the tween completes, or false if it is stopped early.
    */
   to(object: object, target: UiTarget, duration: number, ease: UiEase = 'easeOut', delay = 0): Promise<boolean> {
     const tracks = UiTweens.tracks(object as Record<string, any>, target);
@@ -49,12 +60,19 @@ export class UiTweens {
     return new Promise((done) => this.running.push({ tracks, time: 0, delay, duration: Math.max(0, duration), ease: EASES[ease], done }));
   }
 
-  /** Stops the movements of an object, where they are. */
+  /**
+   * Stops the movements of an object, where they are.
+   * @param {object} object - The object whose animations should be stopped.
+   */
   stop(object: object): void {
     const own = new Set<object>([object, ...Object.values(object).filter((v) => v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype)]);
     this.drop((t) => own.has(t.object));
   }
 
+  /**
+   * Updates all running tweens based on the elapsed time.
+   * @param {number} elapsed - The time elapsed since the last update call.
+   */
   update(elapsed: number): void {
     const ended: Running[] = [];
     for (const r of this.running) {
@@ -72,6 +90,11 @@ export class UiTweens {
     for (const r of ended) r.done(true);
   }
 
+  /**
+   * Removes tracks from running tweens that match the provided condition.
+   * @param {(t: Track) => boolean} which - A predicate function to determine which tracks to remove.
+   * @private
+   */
   private drop(which: (t: Track) => boolean): void {
     const stopped: Running[] = [];
     for (const r of this.running) {
@@ -82,6 +105,13 @@ export class UiTweens {
     for (const r of stopped) r.done(false);
   }
 
+  /**
+   * Recursively extracts all individual tracks required to animate the target properties.
+   * @param {Record<string, any>} object - The object being animated (used for initial 'from' values).
+   * @param {UiTarget} target - The target definition.
+   * @returns {Track[]} An array of individual track definitions.
+   * @private
+   */
   private static tracks(object: Record<string, any>, target: UiTarget): Track[] {
     return Object.entries(target).flatMap(([field, to]) =>
       typeof to === 'number' ? [{ object, field, from: object[field] as number, to }] : UiTweens.tracks(object[field], to));

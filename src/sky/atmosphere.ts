@@ -20,10 +20,13 @@ const CLOUD_HEIGHT = 4;
 
 /** What an atmosphere is made from. */
 export interface AtmosphereOptions {
+  /** Turbidity of the atmosphere. */
   turbidity: number;
+  /** Density of the atmosphere. */
   density: number;
   /** Height of the place over the sea (m). */
   altitude: number;
+  /** The color of the ground. */
   ground: Rgb;
 }
 
@@ -44,6 +47,7 @@ export class Atmosphere {
   /**
    * Brings it up to date.
    * @param sunUp The sine of the sun's height.
+   * @param options Configuration options for the atmosphere.
    */
   update(sunUp: number, options: AtmosphereOptions): void {
     const { turbidity, density, altitude, ground } = options, key = [turbidity, density].join();
@@ -65,7 +69,11 @@ export class Atmosphere {
     return this.around;
   }
 
-  /** The sun's light on the ground: its colour (the strongest part is 1), and its strength next to that of a sun overhead. */
+  /**
+   * Calculates the sun's light on the ground.
+   * @param sunUp The sine of the sun's height.
+   * @returns An object containing the color and strength of the sunlight.
+   */
   sunlight(sunUp: number): { color: Rgb; strength: number } {
     if (!this.air) return { color: [1, 1, 1], strength: 1 };
     const height = Math.max(this.altitude, 0.05), now = this.air.sunlight(height, Math.max(sunUp, 0.002)), most = Math.max(...now, 1e-6);
@@ -73,18 +81,31 @@ export class Atmosphere {
     return { color: [now[0] / most, now[1] / most, now[2] / most], strength: (most / overhead) * Smooth.step(-0.03, 0.04, sunUp) };
   }
 
-  /** The sunlight that gets to the clouds, next to a sun overhead: they keep it for a while after the ground has lost it. */
+  /**
+   * Calculates the sunlight that gets to the clouds, next to a sun overhead.
+   * @param sunUp The sine of the sun's height.
+   * @returns The color of the cloud light.
+   */
   cloudLight(sunUp: number): Rgb {
     if (!this.air) return [1, 1, 1];
     const light = this.air.sunlight(CLOUD_HEIGHT, sunUp), overhead = Math.max(...this.air.sunlight(CLOUD_HEIGHT, 1)), k = Atmosphere.adapted(sunUp) / overhead;
     return [light[0] * k, light[1] * k, light[2] * k];
   }
 
-  /** How much brighter the light of a low sun is drawn. */
+  /**
+   * How much brighter the light of a low sun is drawn.
+   * @param sunUp The sine of the sun's height.
+   * @returns A scaling factor based on the sun's height.
+   */
   private static adapted(sunUp: number): number {
     return 1 + (TWILIGHT - 1) * Smooth.step(0.12, -0.12, sunUp);
   }
 
+  /**
+   * Fills the atmosphere texture data based on current atmospheric conditions.
+   * @param air The Air instance containing atmospheric properties.
+   * @param ground The color of the ground.
+   */
   private fill(air: Air, ground: Rgb): void {
     const { texels } = this, sunUp = Math.min(Math.max(this.sunUp, -1), 1), sunAcross = Math.sqrt(1 - sunUp * sunUp);
     const strength = SUNLIGHT * Atmosphere.adapted(sunUp);
@@ -106,7 +127,11 @@ export class Atmosphere {
     }
   }
 
-  /** The height in the sky (radians) of a row of the pictures. */
+  /**
+   * The height in the sky (radians) of a row of the pictures.
+   * @param row The row index.
+   * @returns The calculated height in radians.
+   */
   static heightOf(row: number): number {
     const v = ((row + 0.5) / AIR_HEIGHT) * 2 - 1;
     return Math.sign(v) * v * v * (Math.PI / 2);

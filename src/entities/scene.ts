@@ -416,4 +416,3 @@ export class Scene extends SceneEntity {
     return textureMaps;
   }
 }
-

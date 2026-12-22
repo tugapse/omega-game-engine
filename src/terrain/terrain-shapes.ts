@@ -7,7 +7,12 @@ import { BrushSettings, VertexRect, TerrainBrush } from './terrain-brush';
 import { TerrainGrid } from './terrain-data';
 import { Smooth } from '../core/smooth';
 
-/** Terraces, stamps and ramps. */
+/**
+ * Terraces, stamps and ramps.
+ * Provides static methods for applying complex, non-brush-based modifications
+ * to a terrain grid, such as creating terraces, applying predefined shapes (stamps),
+ * or laying down straight ramps between two points.
+ */
 export class TerrainShaping {
   /**
    * Calculates the terraced height for a given height `h`.
@@ -172,4 +177,3 @@ export type StampShape = 'hill' | 'crater' | 'plateau' | 'volcano';
  * @property {number} h The height at that point.
  */
 export interface RampEnd { x: number; z: number; h: number }
-

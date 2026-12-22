@@ -160,8 +160,7 @@ const RECIPES: Record<GroundKind, Recipe> = {
   },
   gravel: {
     height: (f, u, v) => Smooth.clamp01(0.5 + Math.abs(f(u, v, 24)) * 0.9 - Math.abs(f(u, v, 48)) * 0.3),
-    color: (h, f, u, v) => GroundTextures.mix(GroundTextures.mix([0.28, 0.27, 0.26], [0.52, 0.5, 0.47], h), [0.45, 0.38, 0.3], Smooth.clamp01(0.5 + f(u, v, 12)) * 0.35),
+    color: (h, f, u, v) => GroundTextures.mix(GroundTextures.mix([0.28, 0.27, 0.26], [0.52, 0.5, 0.47], h), [0.45, 0.38, 0.3], Smooth.clamp01(0.5 + f(u, v, 12) * 0.35)),
     roughness: 0.85, bump: 3,
   },
 };
-

@@ -37,6 +37,18 @@ export interface GraphGlobal {
   default: number[];
 }
 
+/**
+ * @interface CompiledShaderGraph
+ * @description A shader graph compiled to GLSL (a `.shader.json` asset).
+ * @property {number} version - The version of the compiled form this engine reads.
+ * @property {ShaderGraphMode} mode - How a graph's surface is drawn: lit by the scene's lights, or as it is.
+ * @property {string} declarations - GLSL at file scope: the graph's uniforms and helper functions.
+ * @property {string} body - GLSL statements of `void graphSurface(GraphInput i, inout GraphOutput o)` (see glsl/graph/graph-input.glsl for what `i` and `o` hold).
+ * @property {GraphProperty[]} properties - Exposed properties that can be set by materials.
+ * @property {boolean} [readsScene] - If true, the graph reads what is drawn behind it (graphSceneColor, graphSceneDistance): only on transparent objects, whose view copies its colour and depth first.
+ * @property {GraphGlobal[]} [globals] - The globals it reads (ShaderGlobals): sent on every draw.
+ * @property {VertexShaderData} [vertex] - Its vertex stage, when it moves the vertices: GLSL at file scope, and the statements that set `vec3 offset` (world space) from `GraphInput i`.
+ */
 export interface CompiledShaderGraph {
   version: number;
   mode: ShaderGraphMode;
@@ -71,7 +83,12 @@ const MODES: readonly ShaderGraphMode[] = ['lit', 'unlit'];
 const TYPES: readonly GraphPropertyType[] = ['float', 'vec2', 'vec3', 'vec4', 'color', 'texture'];
 const UNIFORM_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
-/** How many numbers a value of each vector kind has. */
+/**
+ * @function graphPropertySize
+ * @description Returns the number of components for a given graph property type.
+ * @param {GraphPropertyType} type - The type of the graph property.
+ * @returns {number} The size of the value in components.
+ */
 export function graphPropertySize(type: GraphPropertyType): number {
   switch (type) {
     case 'float': return 1;
@@ -84,11 +101,12 @@ export function graphPropertySize(type: GraphPropertyType): number {
 }
 
 /**
- * Reads a compiled graph from its file's text or parsed JSON, checking its
+ * @function parseCompiledShaderGraph
+ * @description Reads a compiled graph from its file's text or parsed JSON, checking its
  * shape so a broken file fails here and not in the GL compiler.
- * @param data The file's text, or the object it holds.
- * @returns The compiled graph.
- * @throws Error when the data is not a compiled graph this engine reads.
+ * @param {string | unknown} data - The file's text, or the object it holds.
+ * @returns {CompiledShaderGraph} The compiled graph.
+ * @throws {Error} when the data is not a compiled graph this engine reads.
  */
 export function parseCompiledShaderGraph(data: string | unknown): CompiledShaderGraph {
   const value = typeof data === 'string' ? JSON.parse(data) as unknown : data;
@@ -114,6 +132,13 @@ export function parseCompiledShaderGraph(data: string | unknown): CompiledShader
   return graph as CompiledShaderGraph;
 }
 
+/**
+ * @function checkProperty
+ * @description Validates a single GraphProperty against compilation rules and tracks its uniform name.
+ * @param {GraphProperty} p - The property to check.
+ * @param {Set<string>} uniforms - A set tracking all used uniform names to detect duplicates.
+ * @throws {Error} if the property is invalid or its uniform name is duplicated.
+ */
 function checkProperty(p: GraphProperty, uniforms: Set<string>): void {
   if (!p || typeof p.name !== 'string' || !UNIFORM_NAME.test(p.uniform ?? ''))
     throw new Error(`Compiled shader graph: property ${JSON.stringify(p?.name)} has no valid uniform.`);
@@ -128,6 +153,13 @@ function checkProperty(p: GraphProperty, uniforms: Set<string>): void {
 
 const GLOBAL_TYPES: readonly GraphGlobal['type'][] = ['float', 'vec2', 'vec3', 'vec4'];
 
+/**
+ * @function checkGlobal
+ * @description Validates a single GraphGlobal against compilation rules and tracks its uniform name.
+ * @param {GraphGlobal} g - The global to check.
+ * @param {Set<string>} uniforms - A set tracking all used uniform names to detect duplicates.
+ * @throws {Error} if the global is invalid or its uniform name is duplicated.
+ */
 function checkGlobal(g: GraphGlobal, uniforms: Set<string>): void {
   if (!g || typeof g.name !== 'string' || !g.name || !UNIFORM_NAME.test(g.uniform ?? ''))
     throw new Error(`Compiled shader graph: global ${JSON.stringify(g?.name)} has no valid uniform.`);

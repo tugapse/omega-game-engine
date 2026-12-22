@@ -19,10 +19,22 @@ import { UiSlider } from './ui-slider';
 import { UiText } from './ui-text';
 import { UiToggle } from './ui-toggle';
 
-export type UiKind = 'panel' | 'text' | 'image' | 'button' | 'progress' | 'toggle' | 'slider' | 'layout' | 'scroll' | 'input';
+/**
+ * @typedef {'panel' | 'text' | 'image' | 'button' | 'progress' | 'toggle' | 'slider' | 'layout' | 'scroll' | 'input'} UiKind
+ */
 
+/**
+ * Factory class responsible for creating pre-configured UI elements and entities.
+ * It provides static methods to generate various UI components like buttons, panels, and text labels.
+ */
 export class UiFactory {
-  /** A canvas for the screen, or for the world. */
+  /**
+   * Creates a canvas entity, typically used for rendering the screen or a specific world area.
+   * @param {WebGL2RenderingContext} gl The WebGL2 rendering context.
+   * @param {string} [name='Canvas'] The name to assign to the canvas entity.
+   * @param {UiCanvas['mode']} [mode='screen'] The rendering mode of the canvas.
+   * @returns {SceneEntity} The created canvas entity.
+   */
   static canvas(gl: WebGL2RenderingContext, name = 'Canvas', mode: UiCanvas['mode'] = 'screen'): SceneEntity {
     const entity = new SceneEntity(name, new Transform()), canvas = new UiCanvas(gl);
     canvas.mode = mode;
@@ -30,7 +42,13 @@ export class UiFactory {
     return entity;
   }
 
-  /** An element of a kind, with the size and the look it starts with. */
+  /**
+   * Creates an array of UI elements of a specified kind, initialized with default sizes and looks.
+   * @param {UiKind} kind The type of UI element to create (e.g., 'button', 'text').
+   * @param {string} name The name for the entity.
+   * @param {string} [text=name] The default text content for the element.
+   * @returns {SceneEntity[]} An array containing the created UI entities.
+   */
   static element(kind: UiKind, name: string, text = name): SceneEntity[] {
     switch (kind) {
       case 'panel': return [UiFactory.entity(name, [320, 200], new UiPanel())];
@@ -60,10 +78,12 @@ export class UiFactory {
   }
 
   /**
-   * Puts entities in a scene, the first one under another.
-   * @param scene The scene.
-   * @param entities What a factory call gave.
-   * @param parent Where the first one goes.
+   * Places a set of entities into a scene, managing parent-child relationships.
+   * The first entity in the array is used as the primary entity for scene addition.
+   * @param {Scene} scene The scene where entities will be added.
+   * @param {readonly SceneEntity[]} entities The entities returned from a factory call.
+   * @param {SceneEntity | null} [parent=null] The entity whose transform should be the parent of the first entity.
+   * @returns {SceneEntity} The first entity from the provided array.
    */
   static addTo(scene: Scene, entities: readonly SceneEntity[], parent: SceneEntity | null = null): SceneEntity {
     if (parent) entities[0].transform.setParent(parent.transform);
@@ -71,7 +91,13 @@ export class UiFactory {
     return entities[0];
   }
 
-  /** An entity with a rectangle and behaviours. */
+  /**
+   * Creates a generic scene entity, assigning it a size and attaching specified behaviors.
+   * @param {string} name The name of the entity.
+   * @param {[number, number]} [width, height] The dimensions of the entity.
+   * @param {...UiBehaviour[]} behaviours A list of behaviors to attach to the entity.
+   * @returns {SceneEntity} The newly created scene entity.
+   */
   static entity(name: string, [width, height]: [number, number], ...behaviours: UiBehaviour[]): SceneEntity {
     const entity = new SceneEntity(name, new Transform()), rect = new UiRect();
     rect.size = { x: width, y: height };
@@ -80,7 +106,15 @@ export class UiFactory {
     return entity;
   }
 
-  /** A text that fills its parent, from a distance of its left side. */
+  /**
+   * Creates a text label entity that scales to fill its parent's area, positioned relative to a left offset.
+   * @private
+   * @param {SceneEntity} parent The parent entity to which the label will be attached.
+   * @param {string} text The text content for the label.
+   * @param {Partial<UiText>} [look={}] Optional partial configuration for the UiText appearance.
+   * @param {number} [left=0] The horizontal offset from the left edge of the parent.
+   * @returns {SceneEntity} The created text label entity.
+   */
   private static label(parent: SceneEntity, text: string, look: Partial<UiText>, left = 0): SceneEntity {
     const entity = UiFactory.entity('Label', [0, 0], Object.assign(new UiText(), { text, ...look }));
     const rect = entity.getBehaviour(UiRect)!;

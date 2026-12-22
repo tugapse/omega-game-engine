@@ -36,6 +36,7 @@ export class ImpostorPlanes {
   /**
    * What the photographs of a mesh must hold.
    * @param mesh The mesh, its foot at the origin.
+   * @returns {ImpostorFrame} The calculated frame data for the impostor.
    */
   static frame(mesh: PackedMeshData): ImpostorFrame {
     const v = mesh.packedVertices, step = mesh.layout.floats, p = mesh.layout.position;
@@ -54,6 +55,7 @@ export class ImpostorPlanes {
   /**
    * Where a photograph is taken from.
    * @param view 0 to IMPOSTOR_SIDES - 1 for the sides, then from above.
+   * @returns {Side} The directional vectors defining the view plane.
    */
   static side(view: number): Side {
     if (view === IMPOSTOR_SIDES) return { right: [1, 0, 0], up: [0, 0, -1], facing: [0, 1, 0] };
@@ -65,6 +67,7 @@ export class ImpostorPlanes {
    * The matrix that takes a photograph (prop units to clip space).
    * @param f What it must hold.
    * @param view Which one.
+   * @returns {mat4} The transformation matrix for the given view.
    */
   static matrix(f: ImpostorFrame, view: number): mat4 {
     const { right, up, facing } = ImpostorPlanes.side(view), { cy, w, h } = ImpostorPlanes.extent(f, view);
@@ -84,6 +87,7 @@ export class ImpostorPlanes {
    * @param f What the photographs hold.
    * @param row The variant's row in the atlas.
    * @param rows How many rows it has.
+   * @returns {PackedMeshData} The mesh representing the impostor planes for this variant row.
    */
   static mesh(f: ImpostorFrame, row: number, rows: number): PackedMeshData {
     const floats = PROP_VERTEX_LAYOUT.floats, vertices = new Float32Array(IMPOSTOR_VIEWS * 4 * floats), indices = new Uint16Array(IMPOSTOR_VIEWS * 6);

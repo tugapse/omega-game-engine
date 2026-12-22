@@ -6,9 +6,17 @@ import { EchoFilter } from './echo-filter';
 import { BandPassFilter, HighPassFilter, LowPassFilter } from './pass-filters';
 import { ReverbFilter } from './reverb-filter';
 
-/** The engine's filters, known by name to the scenes' files. */
+/**
+ * @class AudioFilterRegistry
+ * @description Manages and registers all available audio filters within the engine, making them accessible by name to scene files and the editor.
+ */
 export class AudioFilterRegistry {
-  /** Makes the engine's filters known, so that scenes can load them and the editor can list them. */
+  /**
+   * @static
+   * @method registerAll
+   * @description Registers every known audio filter type with the engine's object instantiator. This makes them available for use in scenes and the editor interface.
+   * @returns {void}
+   */
   static registerAll(): void {
     const add = (name: string, instanciate: () => AudioFilter, description: string) =>
       ObjectInstanciator.addDependency(name, instanciate, { name, type: ClassType.AudioFilter, path: 'Audio/Filters', description });
@@ -20,4 +28,3 @@ export class AudioFilterRegistry {
     add('DistortionFilter', DistortionFilter.instanciate, 'Crushes the wave: a broken megaphone.');
   }
 }
-

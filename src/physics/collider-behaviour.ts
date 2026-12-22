@@ -116,4 +116,3 @@ export class ColliderBehaviour extends EntityBehaviour {
     return out as unknown as ColliderShape;
   }
 }
-

@@ -6,28 +6,39 @@ import type { PackedMeshData } from '../packed-mesh';
 
 /** Byte offsets of an interleaved vertex: every attribute reads the position buffer with this stride. */
 export interface InterleavedLayout {
+  /** The total size of one vertex in bytes. */
   stride: number;
+  /** Byte offset for the position attribute. */
   position: number;
+  /** Byte offset for the normal attribute. */
   normal: number;
+  /** Byte offset for the UV attribute. */
   uv: number;
-  /** -1 when the vertices have no extra vec4. */
+  /** Byte offset for any extra vec4 data. -1 when the vertices have no extra vec4. */
   extra: number;
 }
 
 /** The GPU buffers of one mesh, as a shader binds them. */
 export interface SharedMeshBuffers {
+  /** The WebGLBuffer for vertex positions. */
   position: WebGLBuffer | null;
+  /** The WebGLBuffer for vertex normals. */
   normal: WebGLBuffer | null;
+  /** The WebGLBuffer for texture coordinates (UVs). */
   uv: WebGLBuffer | null;
+  /** The WebGLBuffer for vertex tangents. */
   tangent: WebGLBuffer | null;
+  /** The WebGLBuffer for vertex bitangents. */
   bitangent: WebGLBuffer | null;
+  /** The WebGLBuffer containing the indices for drawing. */
   indices: WebGLBuffer | null;
   /** Set for interleaved vertices (position, normal and uv are then the same buffer). */
   interleaved?: InterleavedLayout;
-  /** UNSIGNED_SHORT or UNSIGNED_INT. */
+  /** The type of index used (e.g., UNSIGNED_SHORT or UNSIGNED_INT). */
   indexType: number;
 }
 
+/** WeakMap storing shared buffers keyed by WebGL context and MeshData object. */
 const shared = new WeakMap<WebGL2RenderingContext, WeakMap<MeshData, SharedMeshBuffers>>();
 
 /** How many uploads the shared cache has done (for measuring). */
@@ -37,10 +48,10 @@ export const sharedBufferStats = { uploads: 0 };
 export class SharedMeshes {
   /**
    * The shared buffers of a mesh on a context, made by `create` the first time.
-   * @param gl The context.
-   * @param mesh The mesh (the key: the same object gets the same buffers).
-   * @param create Uploads the mesh.
-   * @returns The buffers.
+   * @param gl The WebGL2RenderingContext.
+   * @param mesh The mesh object (the key: the same object gets the same buffers).
+   * @param create A function that generates the SharedMeshBuffers for the mesh.
+   * @returns The shared buffers for the mesh.
    */
   static buffers(gl: WebGL2RenderingContext, mesh: MeshData, create: () => SharedMeshBuffers): SharedMeshBuffers {
     let byMesh = shared.get(gl);
@@ -56,8 +67,9 @@ export class SharedMeshes {
 
   /**
    * Whether a mesh already has shared buffers on a context.
-   * @param gl The context.
-   * @param mesh The mesh.
+   * @param gl The WebGL2RenderingContext.
+   * @param mesh The mesh object.
+   * @returns True if shared buffers exist for the mesh on the context, false otherwise.
    */
   static has(gl: WebGL2RenderingContext, mesh: MeshData): boolean {
     return !!shared.get(gl)?.has(mesh);
@@ -65,8 +77,8 @@ export class SharedMeshes {
 
   /**
    * Deletes a mesh's shared buffers on a context (when nothing draws it any more).
-   * @param gl The context.
-   * @param mesh The mesh.
+   * @param gl The WebGL2RenderingContext.
+   * @param mesh The mesh object.
    */
   static release(gl: WebGL2RenderingContext, mesh: MeshData): void {
     const buffers = shared.get(gl)?.get(mesh);
@@ -78,9 +90,9 @@ export class SharedMeshes {
 
   /**
    * Uploads a packed mesh: one vertex buffer and one index buffer, straight from its typed arrays.
-   * @param gl The context.
-   * @param mesh The mesh.
-   * @returns Its buffers.
+   * @param gl The WebGL2RenderingContext.
+   * @param mesh The packed mesh object.
+   * @returns The resulting SharedMeshBuffers for the packed mesh.
    */
   static uploadPacked(gl: WebGL2RenderingContext, mesh: PackedMeshData): SharedMeshBuffers {
     const vertices = gl.createBuffer();
@@ -97,4 +109,3 @@ export class SharedMeshes {
     };
   }
 }
-

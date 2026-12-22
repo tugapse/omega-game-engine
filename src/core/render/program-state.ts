@@ -4,22 +4,41 @@
 // the draws themselves. Uniform values belong to the program, so every shader
 // sharing it shares this too.
 
+/**
+ * @typedef {number | ArrayLike<number>} UniformValue
+ */
 type UniformValue = number | ArrayLike<number>;
 
+
+/**
+ * Stores the state information for linked WebGL programs, keyed by the program object.
+ * This map prevents redundant lookups of uniform and attribute locations.
+ * @type {WeakMap<WebGLProgram, ProgramState>}
+ */
 const states = new WeakMap<WebGLProgram, ProgramState>();
 
-/** The locations and last uniform values of one linked program. */
+/**
+ * The state of a program, tracking uniform locations, attribute locations, and the last set values.
+ * This class ensures that uniform and attribute lookups are performed only once per program.
+ */
 export class ProgramState {
   private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
   private readonly attributes = new Map<string, number>();
   private readonly values = new Map<string, number | Float32Array>();
 
+  /**
+   * @private
+   * @param {WebGL2RenderingContext} gl The rendering context associated with the program.
+   * @param {WebGLProgram} program The linked shader program.
+   */
   private constructor(private readonly gl: WebGL2RenderingContext, private readonly program: WebGLProgram) {}
 
   /**
-   * The state of a program, the same object every time.
-   * @param gl The context the program belongs to.
-   * @param program A linked program (linking it again needs a new program object).
+   * Retrieves or creates the ProgramState instance for a given program.
+   * This static method ensures that a single state object is shared across all uses of the same program.
+   * @param {WebGL2RenderingContext} gl The context the program belongs to.
+   * @param {WebGLProgram} program A linked program.
+   * @returns {ProgramState} The shared state object for the program.
    */
   static of(gl: WebGL2RenderingContext, program: WebGLProgram): ProgramState {
     let state = states.get(program);
@@ -28,8 +47,10 @@ export class ProgramState {
   }
 
   /**
-   * Where a uniform is, or null when the program does not use it.
-   * @param name The uniform's name.
+   * Retrieves the location of a uniform within the program.
+   * If the location has not been queried before, it queries it from the GL context and caches the result.
+   * @param {string} name The uniform's name.
+   * @returns {WebGLUniformLocation | null} The location handle, or null if the program does not use the uniform.
    */
   uniform(name: string): WebGLUniformLocation | null {
     let location = this.uniforms.get(name);
@@ -38,8 +59,10 @@ export class ProgramState {
   }
 
   /**
-   * Where an attribute is, or -1 when the program does not use it.
-   * @param name The attribute's name.
+   * Retrieves the location of an attribute within the program.
+   * If the location has not been queried before, it queries it from the GL context and caches the result.
+   * @param {string} name The attribute's name.
+   * @returns {number} The attribute location index, or -1 if the program does not use the attribute.
    */
   attribute(name: string): number {
     let location = this.attributes.get(name);
@@ -48,11 +71,12 @@ export class ProgramState {
   }
 
   /**
-   * Remembers a uniform's value and tells whether it has to be sent: false when
-   * the program already has it. A uniform asked about here must always be set
-   * through here, or the remembered value goes stale.
-   * @param name The uniform's name.
-   * @param value The value about to be sent.
+   * Records a uniform's value and determines if it needs to be sent to the GPU.
+   * If the value is identical to the last recorded value, this method returns false, avoiding unnecessary CPU/driver overhead.
+   * Note: The value must always be set through this method to maintain state consistency.
+   * @param {string} name The uniform's name.
+   * @param {UniformValue} value The value about to be sent.
+   * @returns {boolean} True if the value has changed and needs to be sent, false otherwise.
    */
   changes(name: string, value: UniformValue): boolean {
     const last = this.values.get(name);

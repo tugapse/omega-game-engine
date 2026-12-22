@@ -322,4 +322,3 @@ export class TerrainShader extends LitShader {
     return [wall, floor < 0 ? wall : floor];
   }
 }
-

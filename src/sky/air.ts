@@ -52,14 +52,20 @@ export class Air {
   private readonly again = new Float32Array(LEVELS * 3);
   private readonly light: Rgb = [0, 0, 0];
 
+  /**
+   * Creates an Air instance configured with specific atmospheric properties.
+   * @param options Configuration object defining turbidity and density.
+   */
   constructor(private readonly options: AirOptions) {
     this.fillTable();
   }
 
   /**
-   * The part of the sunlight that gets to a height.
+   * Calculates the intensity of sunlight reaching a specific height, considering the planet's shadow.
    * @param height Over the sea (km).
    * @param up The sine of the sun's height in the sky.
+   * @param out The resulting RGB light intensity (default: [0, 0, 0]).
+   * @returns The resulting RGB light intensity.
    */
   sunlight(height: number, up: number, out: Rgb = [0, 0, 0]): Rgb {
     const r = GROUND + Math.max(height, 0);
@@ -72,7 +78,12 @@ export class Air {
     return out;
   }
 
-  /** Works out the light scattered more than once, for a height of the sun. Call it before `spread`. */
+  /**
+   * Prepares the atmospheric scattering tables by calculating light scattered more than once,
+   * for a given sun altitude and ground color. Must be called before `spread`.
+   * @param sunUp The sine of the sun's height.
+   * @param ground The RGB color of the ground.
+   */
   prepare(sunUp: number, ground: Rgb): void {
     const direct: Rgb = [0, 0, 0], passed: Rgb = [0, 0, 0];
     for (let level = 0; level < LEVELS; level++) {
@@ -104,9 +115,10 @@ export class Air {
   }
 
   /**
-   * What does not depend on the sun of the light that comes from a direction.
+   * Calculates the light path from the eye through the atmosphere in discrete steps.
    * @param height Of the eye, over the sea (km).
    * @param up The sine of the direction's height.
+   * @returns An AirPath object detailing the light interaction along the path.
    */
   path(height: number, up: number): AirPath {
     const r = GROUND + Math.max(height, 0.05), hit = Air.toGround(r, up), far = hit > 0 ? hit : Air.toTop(r, up), n = VIEW_STEPS;
@@ -131,7 +143,15 @@ export class Air {
     return path;
   }
 
-  /** The part of a direction's light that is the same all around: scattered more than once, or from the ground. `prepare` comes before. */
+  /**
+   * Calculates the total light scattered towards the eye, combining single scattering (from `path`)
+   * and multiple scattering (from `again`) and ground reflection.
+   * @param path The pre-calculated light path.
+   * @param sunUp The sine of the sun's height.
+   * @param ground The RGB color of the ground.
+   * @param out The resulting RGB light intensity.
+   * @returns The resulting RGB light intensity.
+   */
   spread(path: AirPath, sunUp: number, ground: Rgb, out: Rgb): Rgb {
     const { again } = this;
     out.fill(0);
@@ -148,9 +168,12 @@ export class Air {
   }
 
   /**
-   * The light a direction gets straight from the sun, scattered once.
+   * Calculates the light scattered directly towards the eye from the sun, considering single scattering and haze.
+   * @param path The pre-calculated light path.
    * @param sunUp The sine of the sun's height.
    * @param facing The cosine of the angle between the direction and the sun.
+   * @param out The resulting Scattered light structure.
+   * @returns The Scattered light structure containing air and haze components.
    */
   look(path: AirPath, sunUp: number, facing: number, out: Scattered): Scattered {
     const { steps, rows, air, haze } = path, { table } = this, next = ANGLES * 3;
@@ -178,39 +201,79 @@ export class Air {
     return out;
   }
 
-  /** How the haze spreads light by the cosine of the angle to the sun, as `hazePhase` in glsl/sky/atmosphere.glsl. */
+  /**
+   * Calculates the phase function for haze, describing how haze scatters light based on the angle to the sun.
+   * @param facing The cosine of the angle between the viewing direction and the sun.
+   * @returns The haze phase factor.
+   */
   static hazePhase(facing: number): number {
     const g = 0.8, k = ((3 / (8 * Math.PI)) * (1 - g * g)) / (2 + g * g);
     return (k * (1 + facing * facing)) / Math.pow(1 + g * g - 2 * g * facing, 1.5);
   }
 
+  /**
+   * Calculates the density factor of the air at a given height.
+   * @param h Height above ground (km).
+   * @returns The air density factor.
+   */
   private airAt(h: number): number {
     return this.options.density * Math.exp(-h / 8);
   }
 
+  /**
+   * Calculates the turbidity factor of the haze at a given height.
+   * @param h Height above ground (km).
+   * @returns The haze turbidity factor.
+   */
   private hazeAt(h: number): number {
     return this.options.turbidity * Math.exp(-h / 1.2);
   }
 
+  /**
+   * Calculates the ozone concentration factor at a given height.
+   * @param h Height above ground (km).
+   * @returns The ozone concentration factor.
+   */
   private ozoneAt(h: number): number {
     return this.options.density * Math.max(0, 1 - Math.abs(h - 25) / 15);
   }
 
+  /**
+   * Calculates the height corresponding to a specific level index in the atmosphere model.
+   * @param level The level index (0 to LEVELS-1).
+   * @returns The height in kilometers.
+   */
   private static heightOf(level: number): number {
     return (level / (LEVELS - 1)) ** 2 * (TOP - GROUND - 1);
   }
 
-  /** How far the ground is, or -1 when the way does not meet it. */
+  /**
+   * Calculates the distance to the ground intersection point for a given ray.
+   * @param r The radial distance of the eye.
+   * @param up The sine of the ray's height.
+   * @returns The distance to the ground, or -1 if no intersection occurs.
+   */
   private static toGround(r: number, up: number): number {
     const inside = r * r * (up * up - 1) + GROUND * GROUND;
     return up < 0 && inside >= 0 ? -r * up - Math.sqrt(inside) : -1;
   }
 
+  /**
+   * Calculates the distance to the top boundary intersection point for a given ray.
+   * @param r The radial distance of the eye.
+   * @param up The sine of the ray's height.
+   * @returns The distance to the top boundary, or 0 if no intersection occurs.
+   */
   private static toTop(r: number, up: number): number {
     return Math.max(-r * up + Math.sqrt(Math.max(r * r * (up * up - 1) + TOP * TOP, 0)), 0);
   }
 
-  /** The table, for a way out of the air that does not meet the ground. */
+  /**
+   * Calculates the transmittance (light passing through) for a ray that does not hit the ground.
+   * @param r The radial distance of the eye.
+   * @param up The sine of the ray's height.
+   * @param out The resulting RGB transmittance factor.
+   */
   private through(r: number, up: number, out: Rgb): void {
     const rho = Math.sqrt(Math.max(r * r - GROUND * GROUND, 0)), nearest = Math.max(TOP - r, 0), farthest = rho + ALONG;
     const x = Math.min(Math.max((Air.toTop(r, up) - nearest) / (farthest - nearest), 0), 1) * (ANGLES - 1), y = Math.min(rho / ALONG, 1) * (HEIGHTS - 1);
@@ -220,6 +283,10 @@ export class Air {
       out[c] = (table[at + c] * (1 - u) + table[at + 3 + c] * u) * (1 - v) + (table[at + next + c] * (1 - u) + table[at + next + 3 + c] * u) * v;
   }
 
+  /**
+   * Populates the internal lookup table used for calculating light transmittance based on height and angle.
+   * This must be called upon instantiation.
+   */
   private fillTable(): void {
     for (let y = 0; y < HEIGHTS; y++) {
       const rho = (y / (HEIGHTS - 1)) * ALONG, r = Math.sqrt(rho * rho + GROUND * GROUND), nearest = TOP - r, farthest = rho + ALONG;

@@ -85,6 +85,7 @@ export class SkyboxShader extends Shader {
    * gets to the ground and the colour of the horizon, for lights and fog.
    * Only for skies whose material has `atmosphere` on.
    * @param direction Towards the sun, with a length of 1.
+   * @returns {{ color: Color; horizon: Color }} An object containing the sun's color and the horizon color.
    */
   public placeSun(direction: vec3): { color: Color; horizon: Color } {
     this.sun.sunDirection.set(direction[0], direction[1], direction[2]);
@@ -94,6 +95,10 @@ export class SkyboxShader extends Shader {
     return { color: this.sun.sunColor.clone(), horizon: new Color(h[0], h[1], h[2], 1) };
   }
 
+  /**
+   * Updates the atmosphere parameters based on the sun's vertical angle.
+   * @param sunUp - The vertical angle of the sun.
+   */
   private updateAtmosphere(sunUp: number): void {
     const { groundColor: g, turbidity, airDensity, altitude } = this.material;
     this._atmosphere.update(sunUp, { turbidity: turbidity.value, density: airDensity.value, altitude: altitude.value, ground: [g.r, g.g, g.b] });
@@ -146,7 +151,7 @@ export class SkyboxShader extends Shader {
   /**
     Configuration object for cloud rendering effects.
    */
-  clouds = {
+  public clouds = {
     useClouds:false,
     cloudSpeed: 0.01,
     /** Where the wind takes them (degrees, from +X to +Z). */
@@ -173,7 +178,7 @@ export class SkyboxShader extends Shader {
   /**
     Configuration object for star rendering effects.
    */
-  stars = {
+  public stars = {
     useStars:false,
     starIntensity: 3.0,
     starScale: 200.0,
@@ -206,25 +211,42 @@ export class SkyboxShader extends Shader {
     return parts.filter(([, used]) => used).map(([name]) => name);
   }
 
+  /**
+   * Checks if the sky has volumetric clouds enabled based on material and engine quality.
+   * @returns {boolean} True if volumetric clouds are active.
+   */
   private get hasVolume(): boolean {
     const { clouds } = this;
     return !!this.material?.atmosphere && clouds.useClouds && clouds.volumetric && EngineQuality.clouds > CloudQuality.Flat;
   }
 
-  /** Until their first picture is drawn the clouds are flat. */
+  /**
+   * Checks if the cloud dome is ready to show volumetric clouds.
+   * @returns {boolean} True if volumetric clouds are active and the dome is ready.
+   */
   private get showsVolume(): boolean {
     return this.hasVolume && !!this._cloudDome?.ready;
   }
 
+  /**
+   * Checks if the panorama is active and ready to be shown.
+   * @returns {boolean} True if panorama rendering is active and ready.
+   */
   private get showsPanorama(): boolean {
     return !this.material?.atmosphere && !!this._panorama?.ready;
   }
 
-  /** Goes up every time the sky's picture changes. */
+  /**
+   * Gets the version number of the panorama currently being used.
+   * @returns {number} The panorama version.
+   */
   public get panoramaVersion(): number {
     return this._panorama?.version ?? 0;
   }
 
+  /**
+   * Loads the panorama texture and sets up the necessary uniforms for rendering.
+   */
   private loadPanorama(): void {
     const { panorama, panoramaRotation, panoramaExposure } = this.material, shown = this._panorama!;
     shown.use(panorama);
@@ -235,7 +257,9 @@ export class SkyboxShader extends Shader {
     this.setVec4(ShaderUniformsEnum.U_PANORAMA_LOOK, [panoramaRotation.value / 360, panoramaExposure.value, shown.width, this.withoutSunDisc ? 20 : 64000]);
   }
 
-  /** While a program with other parts compiles the sky goes on with the one it has. */
+  /**
+    Executes the shader program.
+   */
   public override use(): void {
     if (this._shaderProgram) this.gl.useProgram(this._shaderProgram);
   }
@@ -282,7 +306,11 @@ export class SkyboxShader extends Shader {
     this.release();
   }
 
-  /** The sky for the fog, with its pictures in FOG_SKY_UNITS, or null without an atmosphere. */
+  /**
+   * Binds the necessary atmosphere textures for fog calculations.
+   * @param eye - The camera position.
+   * @returns {FogSky | null} An object containing fog parameters, or null if no atmosphere is present.
+   */
   public bindFogSky(): FogSky | null {
     if (!this.material?.atmosphere) return null;
     const sun = vec3.normalize(vec3.create(), this.sun.sunDirection.vector);
@@ -294,6 +322,8 @@ export class SkyboxShader extends Shader {
   /**
    * Draws the shadow the clouds make around `eye`, in the pictures `bindFogSky`
    * has just bound. Null when there is none.
+   * @param eye - The eye position for shadow calculation.
+   * @returns {CloudShadow | null} The calculated cloud shadow object, or null.
    */
   public drawCloudShadow(eye: vec3): CloudShadow | null {
     const pictures = this._atmosphereTexture?.layers, { clouds } = this;
@@ -304,7 +334,8 @@ export class SkyboxShader extends Shader {
 
   /**
    * Draws a bit of the clouds that have a volume, once a frame, after `bindFogSky`.
-   * @param frame A number that is another each frame.
+   * @param eye - The camera position.
+   * @param frame - A frame counter used for animation.
    */
   public drawCloudVolume(eye: vec3, frame: number): void {
     if (!this.hasVolume) {
@@ -318,7 +349,10 @@ export class SkyboxShader extends Shader {
       EngineQuality.clouds === CloudQuality.Fine ? 2048 : 1024, frame);
   }
 
-  /** The sun's rays, after `bindFogSky`; null: none. */
+  /**
+   * Gets the sun's rays effect data.
+   * @returns {SunRays | null} The sun rays effect, or null if not enabled.
+   */
   public get sunRays(): SunRays | null {
     const { sun } = this;
     if (!this.material?.atmosphere || !sun.useSun || sun.rays <= 0) return null;
@@ -326,38 +360,66 @@ export class SkyboxShader extends Shader {
     return { towards, light: this._atmosphere.cloudLight(towards[1]) as [number, number, number], strength: sun.rays };
   }
 
-  /** Where the clouds over a place are in their map: they stay over the world, where their shadow is. */
+  /**
+   * Calculates the cloud placement offset based on the eye position and cloud drift.
+   * @param eye - The eye position array.
+   * @returns {[number, number, number, number]} The calculated cloud placement coordinates.
+   */
   private cloudPlace(eye: ArrayLike<number>): [number, number, number, number] {
     const [x, z, ...change] = this.cloudDrift;
     return [x + eye[0] / 1000, z + eye[2] / 1000, ...change];
   }
 
-  /** What lights the clouds: the sun, or the moon. */
+  /**
+   * Determines the light source for the clouds (sun or moon) and calculates coloring parameters.
+   * @param sun - The normalized sun direction vector.
+   * @returns {ReturnType<typeof CloudColoring.source>} The coloring source object.
+   */
   private cloudSource(sun: vec3): ReturnType<typeof CloudColoring.source> {
     const { moon } = this, { r, g, b } = moon.moonColor, towardsMoon = moon.useMoon ? vec3.normalize(vec3.create(), moon.moonDirection.vector) : null;
     const full = towardsMoon && moon.litBySun ? SunPath.moonLit(towardsMoon, sun) : 0.5 + 0.5 * Math.cos(moon.moonPhase * Math.PI * 2);
     return CloudColoring.source(sun, this._atmosphere.cloudLight(sun[1]), towardsMoon, [r * full, g * full, b * full]);
   }
 
+  /**
+   * Calculates the shape parameters for the cloud noise function.
+   * @returns {[number, number, number, number]} The cloud shape parameters.
+   */
   private get cloudShape(): [number, number, number, number] {
     const { clouds: c } = this;
     return SkyMotion.cloudShape(c.cloudTiling, c.wheatherCondition, c.cloudSparsity, c.thickness, c.cloudRepetition);
   }
 
+  /**
+   * Calculates the cloud drift offset based on time and wind parameters.
+   * @returns {[number, number, number, number]} The cloud drift parameters.
+   */
   private get cloudDrift(): [number, number, number, number] {
     const { clouds: c } = this;
     return SkyMotion.cloudDrift(this._time, c.cloudSpeed, c.windDirection, c.cloudSeed);
   }
 
+  /**
+   * Gets or creates the atmosphere texture object.
+   * @returns {AtmosphereTexture} The atmosphere texture instance.
+   */
   private get atmosphereTexture(): AtmosphereTexture {
     return (this._atmosphereTexture ??= new AtmosphereTexture(this.gl));
   }
 
+  /**
+   * Retrieves the air tint and night color from the material.
+   * @returns {Pick<FogSky, 'tint' | 'night'>} An object containing air tint and night color.
+   */
   private get air(): Pick<FogSky, 'tint' | 'night'> {
     const { airColor: a, nightColor: n, skyBrightness } = this.material, light = skyBrightness.value;
     return { tint: [a.r * light, a.g * light, a.b * light], night: [n.r, n.g, n.b] };
   }
 
+  /**
+   * Loads atmosphere-related uniforms into the shader.
+   * @param sunUp - The vertical angle of the sun.
+   */
   private loadAtmosphere(sunUp: number): void {
     const { tint, night } = this.air;
     this.updateAtmosphere(sunUp);
@@ -367,6 +429,10 @@ export class SkyboxShader extends Shader {
     this.setVec3(ShaderUniformsEnum.U_NIGHT_COLOR, night);
   }
 
+  /**
+   * Loads sun-related uniforms into the shader.
+   * @param direction - The normalized sun direction vector.
+   */
   private loadSun(direction: vec3): void {
     const { sun } = this, c = sun.sunColor;
     this.setVec4(ShaderUniformsEnum.U_SUN_TINT, this.material.atmosphere ? [c.r, c.g, c.b, c.a] : [1, 1, 1, 1]);
@@ -379,7 +445,11 @@ export class SkyboxShader extends Shader {
     this.setInt(ShaderUniformsEnum.U_USE_SUN, this.withoutSunDisc ? 2 : 1);
   }
 
-  /** The moon of an atmosphere: lit from where the sun is, and reddened by the air when it is low. */
+  /**
+   * Loads the moon uniforms, accounting for atmospheric lighting if present.
+   * @param direction - The normalized moon direction vector.
+   * @param sun - The normalized sun direction vector.
+   */
   private loadLitMoon(direction: vec3, sun: vec3): void {
     const { moon } = this, { r, g, b } = moon.moonColor, { color, strength } = this._atmosphere.sunlight(direction[1]);
     const size = Math.cos((moon.size * Math.PI) / 360), light = strength * (0.35 + 0.85 * SkyMotion.starFade(sun[1]));
@@ -389,6 +459,10 @@ export class SkyboxShader extends Shader {
     this.setVec3(ShaderUniformsEnum.U_MOON_LIGHT, moon.litBySun ? SunPath.moonLight(direction, sun) : SkyMotion.moonLight(direction, moon.moonPhase));
   }
 
+  /**
+   * Loads moon-related uniforms into the shader.
+   * @param sun - The normalized sun direction vector.
+   */
   private loadMoon(sun: vec3): void {
     const { moon } = this, direction = vec3.normalize(vec3.create(), moon.moonDirection.vector);
     const turn = moon.moonEnableRotation ? this._time * moon.moonRotationSpeed : 0;
@@ -406,6 +480,10 @@ export class SkyboxShader extends Shader {
     if (this.material.atmosphere) this.loadLitMoon(direction, sun);
   }
 
+  /**
+   * Loads cloud-related uniforms into the shader, differentiating between atmospheric and plain sky modes.
+   * @param sunDirection - The normalized sun direction vector.
+   */
   private loadClouds(sunDirection: vec3): void {
     const { clouds } = this, { r, g, b } = this.sun.sunColor, weather = clouds.wheatherCondition;
     if (this.material.atmosphere) return this.loadCloudLayers(sunDirection);
@@ -419,7 +497,10 @@ export class SkyboxShader extends Shader {
     this.setFloat(ShaderUniformsEnum.U_CLOUD_SPARSITY, clouds.cloudSparsity);
   }
 
-  /** The clouds of an atmosphere: the same settings, read as sizes and speeds of real ones. */
+  /**
+   * Loads cloud-related uniforms for atmospheric rendering, including cloud map and dome data.
+   * @param sun - The normalized sun direction vector.
+   */
   private loadCloudLayers(sun: vec3): void {
     const { clouds: c } = this, weather = c.wheatherCondition;
     const source = this.cloudSource(sun);
@@ -438,6 +519,10 @@ export class SkyboxShader extends Shader {
     this.setInt(ShaderUniformsEnum.U_CLOUD_STEPS, this.withoutSunDisc ? 1 : 4);
   }
 
+  /**
+   * Loads cloud dome uniforms if volumetric clouds are active.
+   * @param place - The calculated cloud placement coordinates.
+   */
   private loadCloudDome(place: [number, number, number, number]): void {
     const dome = this._cloudDome;
     if (!dome?.ready) return;
@@ -448,6 +533,10 @@ export class SkyboxShader extends Shader {
     this.setVec3(ShaderUniformsEnum.U_CLOUD_DOME_SHOWN, shown);
   }
 
+  /**
+   * Loads star-related uniforms into the shader.
+   * @param sunHeight - The vertical height of the sun, used for fading stars.
+   */
   private loadStars(sunHeight: number): void {
     const { stars } = this;
     this.setFloat(ShaderUniformsEnum.U_STAR_FADE, SkyMotion.starFade(sunHeight));
@@ -477,6 +566,9 @@ export class SkyboxShader extends Shader {
     }
   }
 
+  /**
+   * Releases all associated resources (atmosphere textures, panorama, etc.).
+   */
   public override destroy(): void {
     this._atmosphereTexture?.dispose();
     this._panorama?.dispose();
@@ -486,7 +578,7 @@ export class SkyboxShader extends Shader {
   }
 
   /**
-    Releases resources associated with the shader, specifically unbinding the main texture.
+   * Releases resources associated with the shader, specifically unbinding the main texture.
    */
   override release(): void {
     this.material.mainTex?.unBind();

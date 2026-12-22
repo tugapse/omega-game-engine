@@ -2,7 +2,11 @@ import { PropSet } from '../props/prop-set';
 import { Smooth } from '../core/smooth';
 import { TerrainPropEntry, MAX_PROP_ENTRIES } from './terrain-prop-entries';
 
-/** The entries of a terrain's library: reading them, their size and where they grow. */
+/**
+ * The entries of a terrain's library: reading them, their size and where they grow.
+ * This class provides static utility methods for managing and calculating the suitability
+ * of terrain features based on predefined prop entries.
+ */
 export class PropEntries {
   /**
    * Metres of one prop unit for a reference size: `metres` over the prop's
@@ -10,6 +14,7 @@ export class PropEntries {
    * @param set The loaded prop, if any.
    * @param metres The reference size (m).
    * @param by Measure the prop's height or its width.
+   * @returns The calculated unit factor.
    */
   static unit(set: PropSet | null | undefined, metres: number, by: 'height' | 'width'): number {
     const f = set?.header.footprint;
@@ -22,6 +27,7 @@ export class PropEntries {
    * The entry with its size range times `unit`.
    * @param entry The entry.
    * @param unit The factor.
+   * @returns A new TerrainPropEntry with scaled size.
    */
   static scaled(entry: TerrainPropEntry, unit: number): TerrainPropEntry {
     return unit === 1 ? entry : { ...entry, size: [entry.size[0] * unit, entry.size[1] * unit] };
@@ -31,7 +37,7 @@ export class PropEntries {
    * A new entry with the usual numbers.
    * @param asset The prop, or `builtin:<name>`.
    * @param rest Anything to change.
-   * @returns The entry.
+   * @returns The newly created TerrainPropEntry.
    */
   static create(asset: string, rest: Partial<TerrainPropEntry> = {}): TerrainPropEntry {
     return { asset, weight: 1, layers: [], size: [0.8, 1.2], enabled: true, ...rest };
@@ -40,7 +46,7 @@ export class PropEntries {
   /**
    * Entries from saved data, cleaned: unknown fields dropped, numbers checked, at most MAX_PROP_ENTRIES.
    * @param raw What a scene holds.
-   * @returns The entries ([] for anything else).
+   * @returns The array of cleaned TerrainPropEntry objects ([] for anything else).
    */
   static read(raw: unknown): TerrainPropEntry[] {
     if (!Array.isArray(raw)) return [];
@@ -69,6 +75,7 @@ export class PropEntries {
   /**
    * The entries as saved (copies).
    * @param entries The library.
+   * @returns A new array containing deep copies of the input entries.
    */
   static write(entries: TerrainPropEntry[]): TerrainPropEntry[] {
     return entries.map((e) => structuredClone(e));
@@ -83,6 +90,7 @@ export class PropEntries {
    * @param fallback The behaviour's own layers.
    * @param h The ground's height.
    * @param slope The ground's slope in degrees (ignored when the entry has no slope limit).
+   * @returns The calculated fit score (0 to 1).
    */
   static fit(entry: TerrainPropEntry, cover: Float32Array, fallback: readonly number[], h: number, slope = 0): number {
     const layers = entry.layers.length ? entry.layers : fallback;

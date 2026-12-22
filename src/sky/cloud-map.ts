@@ -14,7 +14,11 @@ const made = new WeakMap<WebGL2RenderingContext, WebGLTexture>();
 
 /** The clouds' picture, one per context. It repeats on both sides. */
 export class CloudMap {
-  /** Binds it to CLOUD_MAP_UNIT, drawing it the first time. Leaves unit 0 active. */
+  /**
+   * Binds the cloud map texture to the specified texture unit, drawing it the first time.
+   * Leaves texture unit 0 active.
+   * @param gl The WebGL2RenderingContext.
+   */
   static bind(gl: WebGL2RenderingContext): void {
     const texture = made.get(gl) ?? CloudMap.create(gl);
     gl.activeTexture(gl.TEXTURE0 + CLOUD_MAP_UNIT);
@@ -22,6 +26,13 @@ export class CloudMap {
     gl.activeTexture(gl.TEXTURE0);
   }
 
+  /**
+   * Creates and initializes the cloud map texture for a given WebGL2RenderingContext.
+   * This involves generating the texture, setting up the framebuffer, rendering the cloud map using a fullscreen shader,
+   * and generating mipmaps.
+   * @param gl The WebGL2RenderingContext.
+   * @returns The created WebGLTexture.
+   */
   private static create(gl: WebGL2RenderingContext): WebGLTexture {
     const texture = gl.createTexture()!, guard = new GlStateGuard(gl), target = gl.createFramebuffer();
     made.set(gl, texture);

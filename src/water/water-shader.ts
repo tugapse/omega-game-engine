@@ -1,3 +1,8 @@
+/**
+ * @fileoverview The WaterShader class handles the rendering logic for water surfaces.
+ * It extends LitShader and integrates data from WaterBehaviour, SceneCopy, and engine settings
+ * to correctly render the water's appearance, including reflections, refractions, and foam.
+ */
 // The water's shader: the lights and shadows of LitShader, the copy of the
 // scene behind it (SceneCopy) and the settings of its WaterBehaviour.
 import { SCENE_COPY_UNITS } from '../core/render/scene-copy';
@@ -7,9 +12,23 @@ import { LitShader } from '../shaders/lit-shader';
 import { ShaderSources } from '../shaders/shader-sources';
 import type { WaterBehaviour } from './water-behaviour';
 
+/**
+ * Represents the shader responsible for rendering water surfaces.
+ * It inherits from LitShader and manages the transfer of water-specific parameters
+ * from the WaterBehaviour instance to the shader uniforms.
+ */
 export class WaterShader extends LitShader {
+  /**
+   * @private
+   * @type {string}
+   */
   protected override _className = 'WaterShader';
 
+  /**
+   * Creates an instance of WaterShader.
+   * @param {WebGL2RenderingContext} gl The WebGL 2 rendering context.
+   * @param {WaterBehaviour} water The behaviour object containing water properties.
+   */
   constructor(gl: WebGL2RenderingContext, private readonly water: WaterBehaviour) {
     super(gl, new LitMaterial());
     this.vertexUri = ShaderSources.vertex.water;
@@ -17,6 +36,10 @@ export class WaterShader extends LitShader {
     this.shareProgram = true;
   }
 
+  /**
+   * Loads all necessary data from the WaterBehaviour and related systems into the shader uniforms.
+   * This method populates uniforms for scene color, depth, wave parameters, and material properties.
+   */
   override loadDataIntoShader(): void {
     super.loadDataIntoShader();
     const w = this.water;

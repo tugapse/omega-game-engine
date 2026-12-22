@@ -13,6 +13,10 @@ const LOOK = 500;
 
 const size = vec3.create();
 
+/**
+ * @interface Taken
+ * @description Stores the state of a reflection probe when its last photograph was planned.
+ */
 interface Taken {
   /** How the probe was when its last photographs were planned. */
   shape: string;
@@ -22,7 +26,10 @@ interface Taken {
   loaded: number;
 }
 
-/** Follows the probes of one scene. */
+/**
+ * @class ProbeSchedule
+ * @description Follows the probes of one scene, determining when each reflection probe should photograph next based on scene changes and timing.
+ */
 export class ProbeSchedule {
   private readonly taken = new WeakMap<ReflectionProbe, Taken>();
   private started: number | null = null;
@@ -31,7 +38,9 @@ export class ProbeSchedule {
   private changed = 0;
   private frames = 0;
 
-  /** Counts a frame. */
+  /**
+   * Counts a frame.
+   */
   frame(): void {
     this.frames++;
   }
@@ -39,8 +48,11 @@ export class ProbeSchedule {
   /**
    * The probe to photograph now, or null.
    * Of several that are due, the one that has waited longest.
-   * @param now The time (ms).
-   * @param planes The view's frustum.
+   * @param probes The array of reflection probes to check.
+   * @param entities The array of scene entities.
+   * @param now The current time in milliseconds.
+   * @param planes The view's frustum planes.
+   * @returns The next ReflectionProbe scheduled to photograph, or null if none are due.
    */
   next(probes: readonly ReflectionProbe[], entities: readonly SceneEntity[], now: number, planes: Float32Array): ReflectionProbe | null {
     if (!probes.length) return null;
@@ -53,12 +65,23 @@ export class ProbeSchedule {
     return next;
   }
 
-  /** Notes that a probe's photographs are being taken. */
+  /**
+   * Notes that a probe's photographs are being taken.
+   * @param probe The reflection probe whose capture is starting.
+   * @param now The current time in milliseconds.
+   */
   begin(probe: ReflectionProbe, now: number): void {
     probe.requested = false;
     this.taken.set(probe, { shape: ProbeSchedule.shapeOf(probe), at: now, frame: this.frames, loaded: this.loaded });
   }
 
+  /**
+   * Determines if a probe is due for a photograph based on its update mode, timing, and scene state.
+   * @param probe The reflection probe to check.
+   * @param now The current time in milliseconds.
+   * @param planes The view's frustum planes.
+   * @returns True if the probe is due for a photograph, false otherwise.
+   */
   private due(probe: ReflectionProbe, now: number, planes: Float32Array): boolean {
     if (probe.requested) return true;
     if (probe.updateMode === ProbeUpdate.Script) return false;
@@ -69,12 +92,23 @@ export class ProbeSchedule {
     return probe.updateMode === ProbeUpdate.Frames && this.frames - last.frame >= probe.everyFrames.value && ProbeSchedule.inSight(probe, planes);
   }
 
+  /**
+   * Checks if the probe is within the camera's view frustum.
+   * @param probe The reflection probe.
+   * @param planes The view frustum planes.
+   * @returns True if the probe is in sight, false otherwise.
+   */
   private static inSight(probe: ReflectionProbe, planes: Float32Array): boolean {
     const radius = vec3.length(probe.size(size)) / 2 + probe.blend.value;
     return Culling.sphereInFrustum(planes, probe.parent.transform.worldPosition, radius);
   }
 
-  /** Counts what can be seen, until the scene has loaded: after that, things that come and go are the game's. */
+  /**
+   * Counts what can be seen, until the scene has loaded: after that, things that come and go are the game's.
+   * This method updates the internal state regarding scene loading status.
+   * @param entities The array of scene entities.
+   * @param now The current time in milliseconds.
+   */
   private look(entities: readonly SceneEntity[], now: number): void {
     this.started ??= this.changed = now;
     if (now - this.looked < LOOK || now - this.changed > QUIET || now - this.started > LATEST) return;
@@ -85,7 +119,11 @@ export class ProbeSchedule {
     this.changed = now;
   }
 
-  /** Whether an entity has all it needs to be drawn. */
+  /**
+   * Whether an entity has all it needs to be drawn.
+   * @param entity The scene entity to check.
+   * @returns True if the entity is fully loaded and ready to be drawn, false otherwise.
+   */
   private static isIn(entity: SceneEntity): boolean {
     const renderer = entity.getBehaviour(RendererBehaviour);
     if (!renderer?.shader?._shaderProgram || !renderer.mesh?.meshData) return false;
@@ -93,7 +131,11 @@ export class ProbeSchedule {
     return !mainTex || !!mainTex.isImageLoaded;
   }
 
-  /** What its photographs depend on. */
+  /**
+   * Generates a unique string identifier representing the probe's current configuration (shape, resolution, range).
+   * @param probe The reflection probe.
+   * @returns A string representing the probe's state.
+   */
   private static shapeOf(probe: ReflectionProbe): string {
     const eye = vec3.clone(probe.parent.transform.worldPosition);
     return [...eye].map((v) => v.toFixed(3)).join() + `|${probe.resolution}|${probe.range.value}`;

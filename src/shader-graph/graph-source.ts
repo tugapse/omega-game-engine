@@ -11,6 +11,7 @@ import { CompiledShaderGraph, GraphProperty } from './compiled-shader-graph';
  * a mesh draws: 2 shadows, 7 joints, 10 to 13 fog and scene copies, 14 and 15
  * reflections. The lit maps' units (0, 1, 3 to 6) are free: a graph binds no
  * lit maps.
+ * @type {readonly number[]}
  */
 export const GRAPH_TEXTURE_UNITS: readonly number[] = [0, 1, 3, 4, 5, 6, 8, 9];
 
@@ -72,6 +73,7 @@ ${graph.vertex?.body ?? ''}
  * graphVertexOffset added at the end. Unchanged when the graph has none.
  * @param source The vertex shader (default.vert), its includes already in.
  * @param graph The compiled graph.
+ * @returns The modified vertex shader source.
  */
 export function fillGraphVertex(source: string, graph: CompiledShaderGraph): string {
   if (!graph.vertex) return source;
@@ -82,7 +84,7 @@ export function fillGraphVertex(source: string, graph: CompiledShaderGraph): str
 /**
  * The unit of each texture property, in the order the graph lists them.
  * @param properties The graph's properties.
- * @returns Uniform name to unit.
+ * @returns Uniform name to unit mapping.
  * @throws Error when the graph has more textures than there are units.
  */
 export function graphTextureUnits(properties: readonly GraphProperty[]): Map<string, number> {

@@ -1,16 +1,24 @@
 import { AudioFilterNodes } from './audio-filter';
 
-/** Dry and wet ways around an effect, for filters with a `mix`. */
+/**
+ * @interface MixNodes
+ * @description Extends AudioFilterNodes to include specific gain nodes for dry and wet signals.
+ */
 export interface MixNodes extends AudioFilterNodes {
   dry: GainNode;
   wet: GainNode;
 }
 
-/** Splits a filter into its dry and wet sides. */
+/**
+ * @class FilterMix
+ * @description Provides static utility methods for splitting an audio filter into dry and wet signal paths.
+ */
 export class FilterMix {
   /**
-   * An input split into a dry way and a wet one; connect the effect from `input` to `wet`.
-   * @param ctx The context.
+   * @static
+   * @param {BaseAudioContext} ctx The audio context to create the nodes within.
+   * @returns {MixNodes} An object containing the input, output, dry, and wet gain nodes.
+   * @description Splits an input signal into a dry path and a wet path, connecting the effect signal to the wet path.
    */
   static create(ctx: BaseAudioContext): MixNodes {
     const input = ctx.createGain();
@@ -23,10 +31,14 @@ export class FilterMix {
     return { input, output, dry, wet };
   }
 
-  /** Gains of the dry and wet ways for a mix from 0 to 1, with the same loudness along it. */
+  /**
+   * @static
+   * @param {number} mix The mix value, expected to be between 0 and 1.
+   * @returns {{ dry: number; wet: number }} An object containing the calculated dry and wet gain multipliers.
+   * @description Calculates the dry and wet gain values such that the perceived loudness remains constant across the mix range.
+   */
   static gains(mix: number): { dry: number; wet: number } {
     const angle = (Math.min(1, Math.max(0, mix)) * Math.PI) / 2;
     return { dry: Math.cos(angle), wet: Math.sin(angle) };
   }
 }
-

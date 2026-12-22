@@ -177,4 +177,3 @@ export class TerrainScatter {
     return items;
   }
 }
-

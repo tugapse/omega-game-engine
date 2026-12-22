@@ -7,14 +7,26 @@ export const ATMOSPHERE_UNIT = 2;
 /** The side of its layers: the atmosphere's two pictures take a corner of theirs, and the third (CloudShadowMap) needs all of it. */
 export const PICTURES_SIZE = 256;
 
-/** One sky's pictures, in the layers of an array. */
+/**
+ * One sky's pictures, in the layers of an array.
+ * Manages the WebGLTexture resource for atmosphere data.
+ */
 export class AtmosphereTexture {
   private texture: WebGLTexture | null = null;
   private version = -1;
 
+  /**
+   * Creates an instance of AtmosphereTexture.
+   * @param gl The WebGL2RenderingContext used for texture operations.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
-  /** Binds them to a unit, sending them again if they changed. Leaves unit 0 active. */
+  /**
+   * Binds the atmosphere texture to a specified unit, updating the texture if the source atmosphere has changed.
+   * Leaves unit 0 active.
+   * @param from The Atmosphere object containing the texture data.
+   * @param unit The texture unit to bind to (defaults to ATMOSPHERE_UNIT).
+   */
   bind(from: Atmosphere, unit: number = ATMOSPHERE_UNIT): void {
     const { gl } = this;
     gl.activeTexture(gl.TEXTURE0 + unit);
@@ -23,17 +35,27 @@ export class AtmosphereTexture {
     gl.activeTexture(gl.TEXTURE0);
   }
 
-  /** The texture, once bound. */
+  /**
+   * The texture, once bound.
+   * @returns The WebGLTexture object, or null if not initialized.
+   */
   get layers(): WebGLTexture | null {
     return this.texture;
   }
 
+  /**
+   * Releases the underlying WebGLTexture resource.
+   */
   dispose(): void {
     if (this.texture) this.gl.deleteTexture(this.texture);
     this.texture = null;
     this.version = -1;
   }
 
+  /**
+   * Creates and configures the WebGLTexture for 3D array storage.
+   * @returns The newly created WebGLTexture.
+   */
   private create(): WebGLTexture {
     const { gl } = this, texture = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
@@ -43,6 +65,10 @@ export class AtmosphereTexture {
     return texture;
   }
 
+  /**
+   * Uploads the texture data from the Atmosphere object to the GPU texture.
+   * @param from The Atmosphere object whose data is being uploaded.
+   */
   private send(from: Atmosphere): void {
     const { gl } = this;
     // Pictures loaded before may have left these on, and 3D uploads do not take them.

@@ -304,4 +304,3 @@ export interface BiomeCoverSource {
    */
   plantDensityAt(x: number, z: number, channel: 'trees' | 'grass'): number;
 }
-

@@ -13,7 +13,16 @@ import type { UiPainter } from './ui-painter';
 
 const CLEAR = new Color(0, 0, 0, 0), NO_OFFSET = { x: 0, y: 0 };
 
+/**
+ * Represents a user input field within the UI.
+ * It manages the display of text, handles input events by leveraging a hidden HTML input element,
+ * and emits events when the value changes or the user submits the input.
+ */
 export class UiInput extends UiControl {
+  /**
+   * Creates a new instance of UiInput.
+   * @returns {UiInput} A new UiInput instance.
+   */
   static override instanciate(): UiInput {
     return new UiInput();
   }
@@ -44,20 +53,35 @@ export class UiInput extends UiControl {
   private _field: HTMLInputElement | null = null;
   private _slide = 0;
 
+  /**
+   * Gets the list of fields that can be saved for this control.
+   * @returns {readonly string[]} An array of field names.
+   */
   override get savedFields(): readonly string[] {
     return [...UiControl.CONTROL_FIELDS, 'value', 'placeholder', 'font', 'size', 'color', 'placeholderColor', 'selectionColor', 'padding', 'maxLength', 'password'];
   }
 
-  /** It is being written in. */
+  /**
+   * Checks if the input is currently being edited (i.e., the hidden HTML input is active).
+   * @returns {boolean} True if the input is being edited, false otherwise.
+   */
   get editing(): boolean {
     return !!this._field;
   }
 
+  /**
+   * Handles the pointer up event. If the interaction occurred inside the control, it triggers submission.
+   * @param {UiNode} _node The node associated with the event.
+   * @param {boolean} inside Whether the event occurred inside the control bounds.
+   */
   override pointerUp(_node: UiNode, inside: boolean): void {
     if (inside) this.submit();
   }
 
-  /** Starts writing. From a click or a key: a phone shows its keyboard only then. */
+  /**
+   * Starts the input process by creating and focusing a hidden HTML input element.
+   * This allows native browser input handling (keyboard, pasting, etc.) while the UI draws the text.
+   */
   override submit(): void {
     if (this._field || typeof document === 'undefined') return;
     UiInteraction.editing?.end();
@@ -89,7 +113,9 @@ export class UiInput extends UiControl {
     UiInteraction.editing = this;
   }
 
-  /** Stops writing. */
+  /**
+   * Stops the input process, removes the hidden HTML input element, and resets the editing state.
+   */
   end(): void {
     const field = this._field;
     if (!field) return;
@@ -98,11 +124,20 @@ export class UiInput extends UiControl {
     field.remove();
   }
 
+  /**
+   * Cleans up resources when the control is destroyed, ensuring the hidden input is removed.
+   */
   override destroy(): void {
     this.end();
     super.destroy();
   }
 
+  /**
+   * Renders the UIInput control onto the painter.
+   * It draws the text content, handles selection highlighting, and manages text scrolling if necessary.
+   * @param {UiPainter} painter The painter instance used for drawing.
+   * @param {UiNode} node The node defining the bounds for drawing.
+   */
   override paint(painter: UiPainter, node: UiNode): void {
     const empty = !this.value, shown = empty ? this.placeholder : this.password ? '•'.repeat(this.value.length) : this.value;
     const style = this.style(shown, empty ? this.placeholderColor : this.color);
@@ -128,15 +163,30 @@ export class UiInput extends UiControl {
     }
   }
 
+  /**
+   * Retrieves the canvas element associated with the UI interaction system.
+   * @returns {unknown} The canvas element, or undefined if not available.
+   */
   private get canvas(): unknown {
     return UiInteraction.canvases[0]?._gl?.canvas;
   }
 
-  /** The page counts in UTF-16 units, the layout in whole characters. */
+  /**
+   * Calculates the character index in the UTF-16 string based on the character count.
+   * @param {string} text The text string.
+   * @param {number} index The character count (UTF-16 units).
+   * @returns {number} The corresponding character index in the string.
+   */
   private static characterAt(text: string, index: number): number {
     return TextLayout.characters(text.slice(0, index)).length;
   }
 
+  /**
+   * Generates the TextStyle object used for rendering the text.
+   * @param {string} text The text content to style.
+   * @param {Color} color The color to apply to the text.
+   * @returns {TextStyle} The configured text style.
+   */
   private style(text: string, color: Color): TextStyle {
     return {
       text, color, font: this.font, size: this.size, weight: 400, italic: false, align: 'left', letterSpacing: 0, lineSpacing: 1,

@@ -12,9 +12,16 @@ export type PlantChannel = 'trees' | 'grass' | 'stones' | 'rocks';
 
 export const PLANT_CHANNEL_NAMES: readonly PlantChannel[] = ['trees', 'grass', 'stones', 'rocks'];
 
-/** The painted masks of the plants. */
+/**
+ * The painted masks of the plants.
+ * Manages calculations related to plant channel data within terrain chunks.
+ */
 export class PlantChannels {
-  /** Gets the index of a plant channel. */
+  /**
+   * Gets the index of a plant channel.
+   * @param c The plant channel to get the index for.
+   * @returns The zero-based index of the specified plant channel.
+   */
   static index(c: PlantChannel): number {
     return Math.max(0, PLANT_CHANNEL_NAMES.indexOf(c));
   }

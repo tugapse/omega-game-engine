@@ -22,9 +22,13 @@ const FRAMES = 32, FINE_FRAMES = 64, HURRY = 8;
 /** How far (km) the clouds may go between two pictures before the last ones are no longer good. */
 const STRAY = 1;
 
+/** @type {Array<number>} */
 type Vec4 = [number, number, number, number];
 
-/** What the clouds are like and what lights them. */
+/**
+ * @interface CloudVolume
+ * @description What the clouds are like and what lights them.
+ */
 export interface CloudVolume {
   /** `SkyMotion.cloudShape`. */
   shape: Vec4;
@@ -38,10 +42,19 @@ export interface CloudVolume {
   sun: ArrayLike<number>;
 }
 
-/** Which pictures to show, and where. */
-export interface CloudDomeView { moved: Vec4; shown: [number, number, number] }
+/**
+ * @interface CloudDomeView
+ * @description Which pictures to show, and where.
+ */
+export interface CloudDomeView {
+  moved: Vec4;
+  shown: [number, number, number];
+}
 
-/** The pictures of one sky's clouds. */
+/**
+ * @class CloudDome
+ * @description The pictures of one sky's clouds. Manages the rendering and state of the cloud dome effect.
+ */
 export class CloudDome {
   private texture: WebGLTexture | null = null;
   private target: WebGLFramebuffer | null = null;
@@ -58,17 +71,26 @@ export class CloudDome {
   private turn = 0;
   private frame = -1;
 
+  /**
+   * @constructor
+   * @param {WebGL2RenderingContext} gl The WebGL 2 rendering context.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
-  /** Whether there is something to show. */
+  /**
+   * @getter ready
+   * @description Whether there is something to show.
+   * @returns {boolean} True if the currently shown layer has been drawn.
+   */
   get ready(): boolean {
     return !!this.drawn[this.shown[1]];
   }
 
   /**
    * Draws the next strip, once a frame.
-   * @param size The pictures' side (texels).
-   * @param frame A number that is another each frame.
+   * @param {CloudVolume} volume The cloud volume data for the current frame.
+   * @param {number} size The pictures' side (texels).
+   * @param {number} frame A number that is another each frame.
    */
   step(volume: CloudVolume, size: number, frame: number): void {
     if (frame === this.frame) return;
@@ -84,7 +106,11 @@ export class CloudDome {
     if (this.done >= 1) this.finish(volume);
   }
 
-  /** Which pictures show now, for clouds that are at `move`. */
+  /**
+   * Which pictures show now, for clouds that are at `move`.
+   * @param {ArrayLike<number>} move The camera's movement data.
+   * @returns {CloudDomeView} The view information including relative movement and layer indices.
+   */
   view(move: ArrayLike<number>): CloudDomeView {
     const [a, b] = this.shown, moved = [a, b].flatMap((layer) => {
       const from = this.drawn[layer]!.move;
@@ -93,7 +119,9 @@ export class CloudDome {
     return { moved, shown: [a, b, a === b ? 1 : this.done] };
   }
 
-  /** Binds the pictures to CLOUD_DOME_UNIT. Leaves unit 0 active. */
+  /**
+   * Binds the pictures to CLOUD_DOME_UNIT. Leaves unit 0 active.
+   */
   bind(): void {
     const { gl } = this;
     gl.activeTexture(gl.TEXTURE0 + CLOUD_DOME_UNIT);
@@ -101,6 +129,9 @@ export class CloudDome {
     gl.activeTexture(gl.TEXTURE0);
   }
 
+  /**
+   * Disposes of all associated WebGL resources (texture, framebuffer, program).
+   */
   dispose(): void {
     if (this.texture) this.gl.deleteTexture(this.texture);
     if (this.target) this.gl.deleteFramebuffer(this.target);
@@ -111,13 +142,22 @@ export class CloudDome {
     this.now = null;
   }
 
-  /** Whether the clouds are other ones, and not the same a while later. */
+  /**
+   * Whether the clouds are other ones, and not the same a while later.
+   * @param {CloudVolume} a The first cloud volume.
+   * @param {CloudVolume} b The second cloud volume.
+   * @returns {boolean} True if the cloud parameters have changed significantly.
+   */
   static changed(a: CloudVolume, b: CloudVolume): boolean {
     return a.height !== b.height || a.shape.some((v, i) => v !== b.shape[i])
       || Math.hypot(a.move[0] - b.move[0], a.move[1] - b.move[1]) > STRAY
       || a.sun[0] * b.sun[0] + a.sun[1] * b.sun[1] + a.sun[2] * b.sun[2] < 0.999;
   }
 
+  /**
+   * Initializes the current drawing state with the provided volume data.
+   * @param {CloudVolume} volume The volume data to start drawing with.
+   */
   private begin(volume: CloudVolume): void {
     const { shape, move, height, size, sun } = volume;
     this.now = { shape: [...shape], move: [...move], height, size, sun: [sun[0], sun[1], sun[2]] };
@@ -125,7 +165,10 @@ export class CloudDome {
     this.turn = (this.turn + 1) % 8;
   }
 
-  /** The new picture starts to show over the last one, and the one before is drawn over. */
+  /**
+   * Finalizes the current drawing layer, updates the shown layers, and begins the next layer.
+   * @param {CloudVolume} latest The latest cloud volume data.
+   */
   private finish(latest: CloudVolume): void {
     const drawn = this.now!, before = this.ready ? this.shown[1] : this.drawing;
     this.drawn[this.drawing] = drawn;
@@ -136,6 +179,10 @@ export class CloudDome {
     this.begin(latest);
   }
 
+  /**
+   * Creates or recreates the necessary WebGL resources (texture, framebuffer) based on the required size.
+   * @param {number} size The desired side length for the texture array.
+   */
   private create(size: number): void {
     const { gl } = this;
     if (this.texture) gl.deleteTexture(this.texture);
@@ -152,6 +199,12 @@ export class CloudDome {
     gl.activeTexture(gl.TEXTURE0);
   }
 
+  /**
+   * Renders a specific strip of the cloud dome texture.
+   * @param {CloudVolume} volume The cloud volume data to use for rendering.
+   * @param {number} from The starting row index for the scissor test.
+   * @param {number} rows The number of rows (strip height) to render.
+   */
   private draw(volume: CloudVolume, from: number, rows: number): void {
     if (rows <= 0) return;
     const { gl, size } = this;

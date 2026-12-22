@@ -65,4 +65,3 @@ export class BuiltinTextureUrls {
     return BUILTIN_URLS[uri];
   }
 }
-

@@ -70,4 +70,3 @@ export class TerrainGrowth {
     return c;
   }
 }
-

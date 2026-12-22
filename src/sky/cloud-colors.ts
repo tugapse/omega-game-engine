@@ -8,17 +8,40 @@ const NIGHT = -0.1;
 /** The full moon's light on the clouds, next to the sun's: far more than it is, as eyes get used to the night. */
 const MOONLIGHT = 0.09;
 
-/** The two colours clouds go between. */
+/**
+ * @interface CloudColors
+ * @description Defines the light and shade components for cloud coloring.
+ */
 export interface CloudColors { light: Rgb; shade: Rgb }
 
+/**
+ * @description Mixes two scalar values using linear interpolation.
+ * @param a The starting value.
+ * @param b The ending value.
+ * @param t The interpolation factor (0 to 1).
+ * @returns The interpolated value.
+ */
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/**
+ * @description Applies a color function across the Rgb components.
+ * @param color A function that takes a component index (0, 1, or 2) and returns the color value.
+ * @returns An Rgb object containing the calculated color components.
+ */
 const each = (color: (c: number) => number): Rgb => [color(0), color(1), color(2)];
 
-/** Works out the clouds' colours from what is around them. */
+/**
+ * @class CloudColoring
+ * @description Provides static methods to calculate the colors of clouds based on environmental factors like the sky, sun, and weather.
+ */
 export class CloudColoring {
   /**
-   * Under a sky of plain colours.
-   * @param weather 0 clear, 1 storm.
+   * @static
+   * @description Calculates cloud colors for a sky with plain, uniform colors.
+   * @param horizon An array-like structure representing the horizon colors.
+   * @param sun An array-like structure representing the sun's color/intensity.
+   * @param weather A number indicating the weather condition (0 for clear, 1 for storm).
+   * @returns A CloudColors object containing the calculated light and shade.
    */
   static plain(horizon: ArrayLike<number>, sun: ArrayLike<number>, weather: number): CloudColors {
     const light = [0.75, 0.77, 0.8], shade = [0.45, 0.47, 0.5];
@@ -29,9 +52,13 @@ export class CloudColoring {
   }
 
   /**
-   * What lights the clouds: the sun, and once none of its light gets to them the moon.
-   * @param sunlight The sun's colour up there times its strength.
-   * @returns Towards it, and its light.
+   * @static
+   * @description Determines the light source for the clouds, prioritizing the sun, and falling back to the moon if the sun is below the horizon.
+   * @param sun The sun's color/intensity data.
+   * @param sunlight The sun's color multiplied by its strength.
+   * @param moon Optional moon data (color/intensity).
+   * @param moonColor The moon's color data.
+   * @returns An object containing the 'towards' direction color and the calculated 'light' Rgb.
    */
   static source(sun: ArrayLike<number>, sunlight: Rgb, moon: ArrayLike<number> | null, moonColor: ArrayLike<number>): { towards: ArrayLike<number>; light: Rgb } {
     if (sun[1] > NIGHT) return { towards: sun, light: sunlight };
@@ -40,8 +67,12 @@ export class CloudColoring {
   }
 
   /**
-   * In an atmosphere: the sunlight that gets to them and the light of the sky, less of both the worse the weather.
-   * @param sunlight The sun's colour up there times its strength.
+   * @static
+   * @description Calculates cloud colors when the atmosphere is considered, factoring in sunlight and weather attenuation.
+   * @param horizon An array-like structure representing the horizon colors.
+   * @param sunlight An array-like structure representing the sun's color/intensity.
+   * @param weather A number indicating the weather condition.
+   * @returns A CloudColors object containing the calculated light and shade.
    */
   static lit(horizon: ArrayLike<number>, sunlight: ArrayLike<number>, weather: number): CloudColors {
     const dark = Math.max(weather - 0.5, 0) * 2;

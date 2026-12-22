@@ -24,7 +24,18 @@ const SAVED = [...TEXT_STYLE_FIELDS, 'verticalAlign', 'maxWidth', 'faceCamera'] 
 const FLIP: mat4 = mat4.fromScaling(mat4.create(), [1, -1, 1]);
 const matrix = mat4.create(), model = mat4.create();
 
+/**
+ * @class TextBehaviour
+ * @extends RendererBehaviour
+ * @description Handles the rendering and layout logic for text entities in the world.
+ * It manages text styling, layout calculation, and drawing the resulting quads.
+ */
 export class TextBehaviour extends RendererBehaviour implements TextStyle {
+  /**
+   * Creates an instance of TextBehaviour.
+   * @param {WebGL2RenderingContext} gl The WebGL 2 rendering context.
+   * @returns {TextBehaviour} A new TextBehaviour instance.
+   */
   static override instanciate(gl: WebGL2RenderingContext): TextBehaviour {
     return new TextBehaviour(gl);
   }
@@ -63,6 +74,10 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
   /** The text's box around the entity: left, bottom, right, top (m). */
   private _box: [number, number, number, number] = [0, 0, 0, 0];
 
+  /**
+   * Creates an instance of TextBehaviour.
+   * @param {WebGL2RenderingContext} gl The WebGL 2 rendering context.
+   */
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
     this.renderLayer = RenderLayer.TRANSPARENT;
@@ -75,23 +90,43 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
     this.shader.shareProgram = true;
   }
 
+  /**
+   * @returns {boolean} True if the mesh should be serialized.
+   */
   override get serializesMesh(): boolean {
     return false;
   }
 
+  /**
+   * @returns {number} The total number of triangles drawn by this behaviour.
+   */
   override get trianglesDrawn(): number {
     return this._batch.count * 2;
   }
 
+  /**
+   * Initializes the shader buffers for this behaviour.
+   * @override
+   */
   protected override initializeShader(): void {
     super.initializeShader();
     this.shader!.initBuffers(this._gl, this.mesh.meshData);
   }
 
+  /**
+   * Refreshes the text layout and geometry before rendering.
+   * @override
+   */
   override beforeRender(): void {
     this.refresh();
   }
 
+  /**
+   * Calculates the world bounds of the text entity.
+   * @param {Sphere} out The sphere object to populate with bounds.
+   * @returns {boolean} True if bounds were successfully calculated.
+   * @override
+   */
   override worldBounds(out: Sphere): boolean {
     if (!this.parent) return false;
     this.refresh();
@@ -103,6 +138,10 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
     return true;
   }
 
+  /**
+   * Draws the text geometry using the configured renderer and matrices.
+   * @override
+   */
   override draw(): void {
     const camera = Camera.mainCamera;
     this.refresh();
@@ -114,13 +153,22 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
     this._quads.draw(this._batch, matrix, { model, eye: camera.transform.worldPosition, fog: this.parent.scene?.sceneFog ?? null });
   }
 
+  /**
+   * Cleans up resources associated with the text behaviour.
+   * @override
+   */
   override destroy(): void {
     this._quads?.dispose();
     this._quads = null;
     super.destroy();
   }
 
-  /** The entity's matrix, or one with its place and size turned as the camera is. */
+  /**
+   * Calculates the transformation matrix for the text, optionally orienting it towards the camera.
+   * @param {Camera} camera The camera object.
+   * @returns {mat4} The calculated model matrix.
+   * @private
+   */
   private placed(camera: Camera): mat4 {
     const m = this.parent.transform.modelMatrix;
     if (!this.faceCamera) return m;
@@ -133,7 +181,10 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
     return out;
   }
 
-  /** Lays the text out and makes its quads again if something about it changed. */
+  /**
+   * Lays the text out and updates the quad batch if any style parameters have changed.
+   * @private
+   */
   private refresh(): void {
     const layout = this._block.layout(this, { width: this.maxWidth || undefined, wrap: this.maxWidth > 0 });
     if (!layout) return;
@@ -156,15 +207,30 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
     if (buffer && this._initialized) this.shader!.setBuffer(buffer, this.mesh.meshData.vertices);
   }
 
+  /**
+   * Generates the corner vertices for the bounding box mesh.
+   * @param {[number, number, number, number]} corners An array containing [left, bottom, right, top].
+   * @returns {vec3[]} An array of vertex positions.
+   * @private
+   */
   private static corners([left, bottom, right, top]: [number, number, number, number]): vec3[] {
     return [[left, bottom, 0], [right, bottom, 0], [right, top, 0], [left, top, 0]];
   }
 
-  // Not the renderers' own: its mesh and its shader are always the same.
+  /**
+   * Serializes the text behaviour state to a JSON object.
+   * @returns {JsonSerializedData} The serialized data.
+   * @override
+   */
   override toJsonObject(): JsonSerializedData {
     return SavedFields.write(this, SAVED, EntityBehaviour.prototype.toJsonObject.call(this));
   }
 
+  /**
+   * Deserializes the text behaviour state from a JSON object.
+   * @param {JsonSerializedData} json The JSON data to read from.
+   * @override
+   */
   override fromJson(json: JsonSerializedData): void {
     EntityBehaviour.prototype.fromJson.call(this, json);
     SavedFields.read(this, SAVED, json);

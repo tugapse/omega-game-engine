@@ -2,7 +2,10 @@ import type { AudioBus } from './audio-engine';
 import type { AudioFilter } from './filters';
 import type { SpatialSettings } from './spatial';
 
-/** Everything that decides how a sound leaves its place. An emitter is one of these; the fields may change while it plays. */
+/**
+ * Everything that decides how a sound leaves its place. An emitter is one of these; the fields may change while it plays.
+ * @interface
+ */
 export interface EmissionSettings extends SpatialSettings {
   /** 0 to 2. */
   volume: number;
@@ -16,7 +19,10 @@ export interface EmissionSettings extends SpatialSettings {
   filters: AudioFilter[];
 }
 
-/** Options of one playback, on top of its emitter's settings. */
+/**
+ * Options of one playback, on top of its emitter's settings.
+ * @interface
+ */
 export interface PlayOptions {
   /** Multiplies the emitter's volume. */
   volume?: number;
@@ -28,12 +34,21 @@ export interface PlayOptions {
   onEnded?: () => void;
 }
 
-/** Options of a sound without an emitter (`Sound.play`, `Sound.playAt`). */
+/**
+ * Options of a sound without an emitter (`Sound.play`, `Sound.playAt`).
+ * @interface
+ */
 export interface LooseSoundOptions extends Partial<EmissionSettings>, Pick<PlayOptions, 'onEnded'> {}
 
-/** An emitter's settings. */
+/**
+ * An emitter's settings.
+ * @class
+ */
 export class Emission {
-  /** The settings of an emitter nobody touched. */
+  /**
+   * The settings of an emitter nobody touched.
+   * @returns {EmissionSettings} The default settings for an emitter.
+   */
   static defaults(): EmissionSettings {
     return {
       volume: 1, pitch: 1, loop: false, bus: 'sfx', reverb: 0, filters: [],
@@ -42,4 +57,3 @@ export class Emission {
     };
   }
 }
-

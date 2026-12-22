@@ -17,9 +17,13 @@ const SIDE = 8192, CLOUD_HEIGHT = 1600;
 /** The sun's height (its sine) under which the shadows no longer get longer, and go: glsl/sky/cloud-shadow.glsl has it too. */
 const LOWEST = 0.2;
 
+/** Represents a 4-component vector. */
 type Vec4 = [number, number, number, number];
 
-/** What lit shaders need to read it. */
+/**
+ * What lit shaders need to read it.
+ * @interface CloudShadow
+ */
 export interface CloudShadow {
   /** `u_cloudShadow`. */
   place: Vec4;
@@ -27,14 +31,28 @@ export interface CloudShadow {
   sun: [number, number, number];
 }
 
+/** Stores the shadow data associated with a specific SceneFog instance. */
 const shadows = new WeakMap<SceneFog, CloudShadow>();
 
-/** The clouds' shadow on each scene (by its fog, which every renderer has), as of the view being drawn. */
+/**
+ * The clouds' shadow on each scene (by its fog, which every renderer has), as of the view being drawn.
+ * @class CloudShadows
+ */
 export class CloudShadows {
+  /**
+   * Retrieves the stored CloudShadow for a given SceneFog.
+   * @param fog The SceneFog instance.
+   * @returns The CloudShadow, or null if not found.
+   */
   static of(fog: SceneFog): CloudShadow | null {
     return shadows.get(fog) ?? null;
   }
 
+  /**
+   * Sets or removes the CloudShadow associated with a SceneFog instance.
+   * @param fog The SceneFog instance.
+   * @param shadow The CloudShadow to set, or null to remove it.
+   */
   static set(fog: SceneFog, shadow: CloudShadow | null): void {
     if (shadow) shadows.set(fog, shadow);
     else shadows.delete(fog);
@@ -44,7 +62,10 @@ export class CloudShadows {
 /** How far (m) the map may be from where it should before it is drawn again, and how much the clouds may have changed (repeats of their map). */
 const STRAY = SIDE / 16, CHANGE = 0.0005;
 
-/** Draws the shadow of one sky's clouds. Between drawings it goes along with them, as the wind takes a while to change anything. */
+/**
+ * Draws the shadow of one sky's clouds. Between drawings it goes along with them, as the wind takes a while to change anything.
+ * @class CloudShadowMap
+ */
 export class CloudShadowMap {
   private program: FullscreenProgram | null = null;
   private target: WebGLFramebuffer | null = null;
@@ -54,14 +75,29 @@ export class CloudShadowMap {
   private shape: Vec4 | null = null;
   private change: [number, number] = [0, 0];
 
+  /**
+   * Creates an instance of CloudShadowMap.
+   * @param gl The WebGL2RenderingContext to use for rendering operations.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
-  /** How dark the shadow is: it goes as the sun gets to the horizon. */
+  /**
+   * Calculates the shadow strength based on the sun's height and the shadow intensity.
+   * @static
+   * @param sunHeight The sine of the sun's height.
+   * @param shadows The base shadow intensity.
+   * @returns The calculated shadow strength, clamped by the sun's height.
+   */
   static strength(sunHeight: number, shadows: number): number {
     return shadows * Smooth.step(0.03, LOWEST, sunHeight);
   }
 
-  /** How far from under themselves clouds shade, over how high they are. */
+  /**
+   * Calculates the slope parameters based on the sun's direction.
+   * @static
+   * @param sun An array-like structure containing sun direction components.
+   * @returns A tuple containing the calculated slope components [x, z].
+   */
   static slope(sun: ArrayLike<number>): [number, number] {
     const up = Math.max(sun[1], LOWEST);
     return [sun[0] / up, sun[2] / up];
@@ -69,7 +105,7 @@ export class CloudShadowMap {
 
   /**
    * Draws it into its layer of `pictures` if it has to be.
-   * @param shadows How dark, from 0 to 1.
+   * @param pictures The texture to draw the shadow map into.
    * @param shape `SkyMotion.cloudShape`.
    * @param move `SkyMotion.cloudDrift`.
    * @returns Null when there is none to show.
@@ -91,12 +127,23 @@ export class CloudShadowMap {
     return this.works ? { place: [x - origin[0], z - origin[1], 1 / SIDE, strength], sun: [sun[0], sun[1], sun[2]] } : null;
   }
 
+  /**
+   * Checks if the current state (shape, middle position, drift) matches the required state for drawing.
+   * @private
+   * @param wanted The desired position/shape derived from current view parameters.
+   * @param shape The expected cloud shape.
+   * @param move The expected cloud drift.
+   * @returns True if the state matches within tolerance, false otherwise.
+   */
   private fits(wanted: number[], shape: Vec4, move: Vec4): boolean {
     return !!this.shape && this.shape.every((v, i) => v === shape[i])
       && this.middle.every((v, i) => Math.abs(v - wanted[i]) < STRAY)
       && this.change.every((v, i) => Math.abs(v - move[i + 2]) < CHANGE);
   }
 
+  /**
+   * Releases all GPU resources associated with this map (program and framebuffer).
+   */
   dispose(): void {
     this.program?.dispose();
     if (this.target) this.gl.deleteFramebuffer(this.target);
@@ -104,6 +151,13 @@ export class CloudShadowMap {
     this.shape = null;
   }
 
+  /**
+   * Executes the rendering pass to draw the shadow map into the target texture.
+   * @private
+   * @param pictures The target texture for the shadow map.
+   * @param shape The cloud shape uniform data.
+   * @param move The cloud movement uniform data.
+   */
   private draw(pictures: WebGLTexture, shape: Vec4, move: Vec4): void {
     const { gl } = this, guard = new GlStateGuard(gl);
     if (this.target) gl.bindFramebuffer(gl.FRAMEBUFFER, this.target);
@@ -122,7 +176,12 @@ export class CloudShadowMap {
     guard.restore();
   }
 
-  /** Asked once, as the answer waits for the GPU. One that cannot draw to floats has no such shadows. */
+  /**
+   * Attaches the target texture to a framebuffer if it hasn't been created yet.
+   * @private
+   * @param pictures The texture to attach as the color buffer.
+   * @returns True if the framebuffer was successfully created and is complete, false otherwise.
+   */
   private attach(pictures: WebGLTexture): boolean {
     const { gl } = this;
     gl.getExtension('EXT_color_buffer_float');

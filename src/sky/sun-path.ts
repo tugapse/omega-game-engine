@@ -2,12 +2,18 @@
 // tilted circle: up in the east at 6, highest at 12, down in the west at 18.
 import { vec3 } from 'gl-matrix';
 
-/** The places of the sky's lights. */
+/**
+ * The places of the sky's lights.
+ * Provides static methods to calculate the directional vectors for the sun and moon
+ * based on the time of day and celestial parameters.
+ */
 export class SunPath {
   /**
-   * Towards the sun.
-   * @param hour From 0 to 24.
-   * @param noonHeight The sine of its height at noon.
+   * Calculates the directional vector pointing towards the sun at a given time.
+   *
+   * @param hour From 0 to 24, representing the time of day.
+   * @param noonHeight The sine of the sun's height at noon (used to determine the tilt).
+   * @returns {vec3} The normalized vector pointing towards the sun.
    */
   static sun(hour: number, noonHeight: number): vec3 {
     const angle = (hour / 24 - 0.25) * Math.PI * 2, up = Math.sin(angle), tilt = Math.acos(noonHeight);
@@ -15,20 +21,37 @@ export class SunPath {
   }
 
   /**
-   * Towards the moon: behind the sun by as much of the day as its phase says,
-   * across from it when it is full and beside it when it is new.
-   * @param phase 0 full, 0.5 new, 1 full again.
+   * Calculates the directional vector pointing towards the moon.
+   * The moon's position is offset from the sun's position based on the moon's phase.
+   *
+   * @param hour From 0 to 24, representing the time of day.
+   * @param noonHeight The sine of the sun's height at noon.
+   * @param phase The moon's phase, where 0 is full, 0.5 is new, and 1 is full again.
+   * @returns {vec3} The normalized vector pointing towards the moon.
    */
   static moon(hour: number, noonHeight: number, phase: number): vec3 {
     return SunPath.sun(hour - 12 - phase * 24, noonHeight);
   }
 
-  /** Where the light on the moon's disc comes from, as the shader takes it: mirrored, so that a full moon's is `moon` itself. */
+  /**
+   * Calculates the light direction vector on the moon's disc as perceived by the shader.
+   * This is mirrored such that a full moon's light direction is the moon's position vector itself.
+   *
+   * @param moon The directional vector pointing towards the moon.
+   * @param sun The directional vector pointing towards the sun.
+   * @returns {vec3} The calculated light direction vector for the moon.
+   */
   static moonLight(moon: vec3, sun: vec3): vec3 {
     return vec3.scaleAndAdd(vec3.create(), sun, moon, -2 * vec3.dot(sun, moon));
   }
 
-  /** How much of the moon's disc is lit, from 0 to 1. */
+  /**
+   * Determines the fraction of the moon's disc that is illuminated (lit).
+   *
+   * @param moon The directional vector pointing towards the moon.
+   * @param sun The directional vector pointing towards the sun.
+   * @returns {number} A value between 0 (fully dark) and 1 (fully lit).
+   */
   static moonLit(moon: vec3, sun: vec3): number {
     return (1 - vec3.dot(moon, sun)) / 2;
   }

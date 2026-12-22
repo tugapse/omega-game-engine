@@ -11,7 +11,10 @@ import { Resources } from '../core/resources/resources';
 import { SceneEntity } from '../entities/entity';
 import { PropSet } from '../props/prop-set';
 
-/** One prop in a behaviour's library. */
+/**
+ * One prop in a behaviour's library.
+ * @interface
+ */
 export interface TerrainPropEntry {
   /** The baked prop (`asset://<id>` of a .prop.bin), or `builtin:<name>` for one of the behaviour's own looks. */
   asset: string;
@@ -42,6 +45,7 @@ export const ENTRY_VARIANTS = 8;
  * Reference sizes (m) of the categories drawn from props: an entry's `size`
  * multiplies these, as it multiplies a built-in look's own size. Props are
  * baked in prop units (a tree 1 high, a model 1 across), not metres.
+ * @type {object}
  */
 export const PROP_METRES = {
   /** A tree's height. */
@@ -54,6 +58,7 @@ export const PROP_METRES = {
  * The props of a library as they load. Ask with `get`: null while loading
  * (or when it failed, warned once); `version` changes whenever one arrives,
  * so the behaviour builds its chunks again.
+ * @class
  */
 export class PropLibrary {
   /** Changes when a prop finished loading (or failed). */
@@ -61,12 +66,16 @@ export class PropLibrary {
   private readonly sets = new Map<string, PropSet | null>();
   private readonly loading = new Map<string, Promise<void>>();
 
+  /**
+   * Creates an instance of PropLibrary.
+   * @param {WebGL2RenderingContext} gl The WebGL2 rendering context required for resource loading.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
   /**
    * The loaded prop of an asset; starts loading it the first time.
-   * @param asset `asset://<id>` or a URL of a .prop.bin (not `builtin:`).
-   * @returns The prop, or null for now.
+   * @param {string} asset `asset://<id>` or a URL of a .prop.bin (not `builtin:`).
+   * @returns {PropSet | null} The loaded prop set, or null if still loading or failed.
    */
   get(asset: string): PropSet | null {
     const known = this.sets.get(asset);
@@ -89,8 +98,8 @@ export class PropLibrary {
 
   /**
    * Loads the given props ahead (e.g. before building chunks).
-   * @param assets Assets to ask for.
-   * @returns Resolves when none of them is loading.
+   * @param {string[]} assets Assets to ask for.
+   * @returns {Promise<void>} Resolves when none of the requested assets are currently loading.
    */
   async ready(assets: string[]): Promise<void> {
     for (const a of assets) if (!a.startsWith(BUILTIN_PROP)) this.get(a);
@@ -98,7 +107,10 @@ export class PropLibrary {
   }
 }
 
-/** A renderer drawing one prop's variant, whose level of detail follows the distance. */
+/**
+ * A renderer drawing one prop's variant, whose level of detail follows the distance.
+ * @interface
+ */
 export interface PropDraw {
   entity: SceneEntity;
   renderer: InstancedMeshRendererBehaviour;
@@ -108,7 +120,10 @@ export interface PropDraw {
   count: number;
 }
 
-/** How a behaviour draws its props. */
+/**
+ * How a behaviour draws its props.
+ * @interface
+ */
 export interface PropDrawOptions {
   name: string;
   /** Wind for props baked with wind (direction x, z, strength, speed), or null. */
@@ -117,4 +132,3 @@ export interface PropDrawOptions {
   shadows: boolean;
   lod: number;
 }
-

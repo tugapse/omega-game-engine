@@ -251,4 +251,3 @@ export class PrefabOverrides {
 /** Keys that are identity or link data, never overrides. */
 const ENTITY_SKIP = new Set(['uuid', '_uuid', 'behaviours', 'prefabUri', 'prefabIds', 'prefabOverrides', 'prefabHash']);
 const BEHAVIOUR_SKIP = new Set(['uuid', '_uuid']);
-

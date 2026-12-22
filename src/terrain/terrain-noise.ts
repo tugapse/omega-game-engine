@@ -276,4 +276,3 @@ export interface ReliefFunctions {
    */
   biomes: ((x: number, z: number, out?: Float32Array) => Float32Array) | null;
 }
-

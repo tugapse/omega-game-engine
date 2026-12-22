@@ -13,7 +13,9 @@ const SWAY = 1;
 
 /** One plant, packed (Instancing.pack), and its look. */
 export interface PackedPlant {
+  /** The plant group associated with this data. */
   group: PlantGroup;
+  /** The packed data for the plant instance. */
   data: Float32Array;
 }
 
@@ -23,6 +25,7 @@ export interface PlantCell {
   readonly id: number;
   /** Around its plants, in the terrain's space. */
   readonly box: Box;
+  /** The individual plant parts within this cell. */
   readonly parts: readonly { group: PlantGroup; data: Float32Array; count: number }[];
 }
 
@@ -31,9 +34,11 @@ let lastId = 0;
 /** Cutting plants into cells. */
 export class PlantCells {
   /**
-   * The cells of some plants.
+   * Cuts a collection of packed plants into discrete square cells based on a specified size.
+   *
    * @param plants The plants, in the terrain's space.
-   * @param size A cell's side (m).
+   * @param size A cell's side (m). Defaults to PLANT_CELL.
+   * @returns An array of PlantCell objects representing the spatial distribution of the plants.
    */
   static cut(plants: readonly PackedPlant[], size = PLANT_CELL): PlantCell[] {
     const byCell = new Map<string, Map<PlantGroup, Float32Array[]>>();
@@ -63,7 +68,12 @@ export class PlantCells {
     });
   }
 
-  /** A number from 0 to 1 that depends only on where a plant is. */
+  /**
+   * Calculates a deterministic ordering value for a plant based on its position.
+   *
+   * @param p The plant data array containing position information.
+   * @returns A number between 0 and 1 representing the plant's order.
+   */
   private static order(p: Float32Array): number {
     const n = Math.sin(p[0] * 12.9898 + p[2] * 78.233) * 43758.5453;
     return n - Math.floor(n);

@@ -11,17 +11,25 @@ import type { TextStyle } from './text-style';
 /** The part of the layout that does not come from the style. */
 export type TextBox = Pick<TextLayoutOptions, 'width' | 'height' | 'wrap' | 'overflow' | 'verticalAlign' | 'minSize'>;
 
+/**
+ * Defines the parameters necessary for painting a text block onto the screen.
+ */
 export interface TextPaint {
+  /** The transformation matrix applied to the text. */
   matrix: AffineMatrix;
+  /** Optional opacity multiplier. */
   opacity?: number;
+  /** Optional clipping region for the text. */
   clip?: QuadClip;
-  /** Multiplies the colour. */
+  /** Multiplies the colour of the text. */
   tint?: QuadColor;
   /** Screen pixels per unit: lines are placed on whole pixels. */
   pixels?: number;
 }
 
-/** One text's layout and quads. */
+/**
+ * One text's layout and quads. Manages the calculation and rendering data for a block of text.
+ */
 export class TextBlock {
   private key = '';
   private kept: TextLayout | null = null;

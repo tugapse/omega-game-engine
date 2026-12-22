@@ -1,3 +1,8 @@
+/**
+ * @fileoverview This file serves as the main export barrel for the sky rendering module.
+ * It aggregates and re-exports all related components for sky rendering, including
+ * atmosphere models, cloud systems, sun path calculations, and various visual effects.
+ */
 export * from './air'
 export * from './atmosphere'
 export * from './atmosphere-texture'

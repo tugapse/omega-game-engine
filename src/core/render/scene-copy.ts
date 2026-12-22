@@ -10,11 +10,18 @@ export const SCENE_COPY_UNITS = { color: 12, depth: 13, smallDepth: 11 } as cons
 /** How many times smaller the small depth is, each way: quick to search through. */
 const SMALLER = 4;
 
-/** One view's copy of its colour and depth. */
+/**
+ * One view's copy of its colour and depth.
+ * Manages the capture and binding of the rendered scene state for subsequent transparent rendering passes.
+ */
 export class SceneCopy {
   private target: RenderTarget | null = null;
   private small: RenderTarget | null = null;
 
+  /**
+   * Creates an instance of SceneCopy.
+   * @param gl The WebGL2RenderingContext used for rendering operations.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
   /**
@@ -54,6 +61,12 @@ export class SceneCopy {
     this.target = this.small = null;
   }
 
+  /**
+   * Ensures the internal color target exists and matches the source dimensions.
+   * If the target needs replacement due to color mismatch, it disposes of the old target.
+   * @param source The source RenderTarget whose dimensions and color should be matched.
+   * @returns The existing or newly created RenderTarget instance.
+   */
   private targetLike(source: RenderTarget): RenderTarget {
     if (this.target && this.target.color !== source.color) this.dispose();
     this.target ??= new RenderTarget(this.gl, source.width, source.height, { color: source.color, depth: 'texture' });

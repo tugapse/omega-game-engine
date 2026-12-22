@@ -1,18 +1,30 @@
 import { AnimatedProperty, AnimationChannel } from './animation-clip';
 import { quat } from 'gl-matrix';
 
+/**
+ * Global quaternion instances used for temporary calculations within the sampler.
+ * @type {quat}
+ */
 export const qa = quat.create(), qb = quat.create();
 
-/** Reads a channel's value at a time. */
+/**
+ * Implements logic for sampling animation data from an AnimationChannel based on time.
+ * It handles linear interpolation, step functions, and cubic spline interpolation for various property types.
+ */
 export class AnimationSampler {
-  /** Size of one value of a property: 4 for a quaternion, 3 otherwise. */
+  /**
+   * Determines the number of components for a given animated property.
+   * Quaternions ('rotation') use 4 components; all others use 3.
+   * @param {AnimatedProperty} property - The property being sampled.
+   * @returns {number} The component count (3 or 4).
+   */
   static componentCount(property: AnimatedProperty): number {
     return property === 'rotation' ? 4 : 3;
   }
 
   /**
-   * Index of the last key at or before `t` (0 before the first key).
-   * `hint` is the index found last time, so playing forward costs O(1).
+   * Finds the index of the keyframe in the times array that is at or immediately before the given time `t`.
+   * This function supports an optimization hint to achieve O(1) lookup when advancing time sequentially.
    * @param {Float32Array} times - The array of keyframe times.
    * @param {number} t - The current time to sample.
    * @param {number} [hint=0] - The previously found key index for optimization.
@@ -33,13 +45,13 @@ export class AnimationSampler {
   }
 
   /**
-   * The value of a channel at time `t` (clamped to its keys), written to `out`.
-   * Returns the key index, to pass back as `hint` next frame.
+   * Samples the value of an animation channel at a specific time `t`.
+   * The result is written into the provided output array `out`.
    * @param {AnimationChannel} channel - The animation channel to sample.
    * @param {number} t - The time at which to sample the channel.
    * @param {Float32Array | number[]} out - The array to store the resulting interpolated value.
-   * @param {number} [hint=0] - The previously found key index.
-   * @returns {number} The index of the keyframe used for interpolation.
+   * @param {number} [hint=0] - The previously found key index, used for optimization.
+   * @returns {number} The index of the keyframe used for interpolation (to be used as the next hint).
    */
   static sample(channel: AnimationChannel, t: number, out: Float32Array | number[], hint = 0): number {
     const { times, values, interpolation } = channel;
@@ -87,7 +99,7 @@ export class AnimationSampler {
   }
 
   /**
-   * Normalizes a 4-component vector (used for quaternions).
+   * Normalizes a 4-component vector (used for quaternions) in place.
    * @param {Float32Array | number[]} v - The vector to normalize in place.
    */
   private static normalize4(v: Float32Array | number[]): void {

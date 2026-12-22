@@ -67,6 +67,7 @@ export class LightsUBO {
    * Updates the contents of the uniform buffer with the current scene lights.
    * @param {Light[]} lights - The array of lights to pack.
    * @param {Map<Light, number>} [shadowSlots] - Optional map of lights to their shadow slot indices.
+   * @param {ArrayLike<number> | null} [sky] - Optional array containing ambient sky light data.
    */
   update(lights: Light[], shadowSlots?: Map<Light, number>, sky: ArrayLike<number> | null = null): void {
     LightsUBO.pack(lights, shadowSlots, this.data, sky);
@@ -90,6 +91,7 @@ export class LightsUBO {
    * @param {Light[]} lights - An array of all light entities in the scene.
    * @param {Map<Light, number>} [shadowSlots=new Map()] - A map associating each light with its shadow slot index.
    * @param {Float32Array} [out] - Optional pre-allocated Float32Array to write the packed data into.
+   * @param {ArrayLike<number> | null} [sky=null] - Optional ambient sky light data.
    * @returns {Float32Array} The packed light data buffer.
    */
   static pack(lights: Light[], shadowSlots: Map<Light, number> = new Map(), out?: Float32Array, sky: ArrayLike<number> | null = null): Float32Array {

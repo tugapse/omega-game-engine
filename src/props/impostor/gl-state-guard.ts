@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Provides a guard class to manage and restore the WebGL state
+ * after operations that modify it, ensuring rendering consistency between frames.
+ */
 // Work done between frames (a prop has just loaded) must leave the GL state as
 // the renderers had it.
 
@@ -11,7 +15,10 @@ export class GlStateGuard {
   private readonly depthMask: boolean;
   private readonly capabilities: [number, boolean][];
 
-  /** Remembers the state, and turns off what would get in the way (blending, culling, scissors). */
+  /**
+   * Creates an instance of GlStateGuard, capturing the current WebGL state.
+   * @param gl The WebGL2RenderingContext to monitor and restore.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {
     this.framebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
     this.program = gl.getParameter(gl.CURRENT_PROGRAM);
@@ -23,7 +30,9 @@ export class GlStateGuard {
     for (const [c] of this.capabilities) gl.disable(c);
   }
 
-  /** Puts everything back. */
+  /**
+   * Restores the WebGL state to the values captured during construction.
+   */
   restore(): void {
     const gl = this.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);

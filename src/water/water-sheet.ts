@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Provides utility functions for calculating the height of a water sheet
+ * at a specific world coordinate, incorporating wave effects.
+ * @module water-sheet
+ */
 // A sheet of water as a 1 × 1 m square turned only around y, scaled and moved
 // by its entity: where a point of the world is on it, and the waves' height there.
 import { mat4 } from 'gl-matrix';

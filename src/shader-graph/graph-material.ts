@@ -32,14 +32,18 @@ export class GraphMaterial extends LitMaterial {
   /** A graph file being read, so that shaders sharing the material read it once. */
   private loading: Promise<CompiledShaderGraph> | null = null;
 
+  /**
+   * Creates an instance of GraphMaterial.
+   * @returns {GraphMaterial} A new instance of GraphMaterial.
+   */
   static override instanciate(): GraphMaterial {
     return new GraphMaterial();
   }
 
   /**
    * The compiled graph, read from `graphUri` the first time.
-   * @returns The graph.
-   * @throws Error when there is no graph or its file is not a compiled graph.
+   * @returns {Promise<CompiledShaderGraph>} A promise that resolves with the loaded graph.
+   * @throws {Error} when there is no graph or its file is not a compiled graph.
    */
   public loadGraph(): Promise<CompiledShaderGraph> {
     if (this.graph) return Promise.resolve(this.graph);
@@ -53,14 +57,18 @@ export class GraphMaterial extends LitMaterial {
 
   /**
    * The numbers a property is drawn with: the material's, or the graph's default.
-   * @param property One of the graph's number properties.
-   * @returns Its numbers.
+   * @param {GraphProperty} property One of the graph's number properties.
+   * @returns {number[]} Its numbers.
    */
   public numbersOf(property: GraphProperty): number[] {
     const own = this.values[property.name];
     return own && own.length === (property.default as number[]).length ? own : (property.default as number[]);
   }
 
+  /**
+   * Serializes the material to a JSON structure.
+   * @returns {JsonSerializedData} The serialized data of the material.
+   */
   override toJsonObject(): JsonSerializedData {
     const textures: JsonSerializedData = {};
     for (const [name, texture] of Object.entries(this.textures)) textures[name] = texture.toJsonObject();
@@ -73,6 +81,11 @@ export class GraphMaterial extends LitMaterial {
     };
   }
 
+  /**
+   * Deserializes the material from a JSON structure.
+   * @param {JsonSerializedData} jsonObject The data to load the material from.
+   * @returns {Promise<void>} A promise that resolves when the material is fully loaded.
+   */
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
     // Read before anything is awaited: renderers do not wait for their material, and
     // the shader asks for the graph as soon as it initializes.
@@ -89,6 +102,9 @@ export class GraphMaterial extends LitMaterial {
     }
   }
 
+  /**
+   * Cleans up resources held by the material, specifically textures.
+   */
   public override destroy(): void {
     super.destroy();
     for (const texture of Object.values(this.textures)) texture.destroy();

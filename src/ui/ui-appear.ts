@@ -1,3 +1,8 @@
+/**
+ * Defines the behavior for an element appearing on screen.
+ * This class controls how an element transitions from hidden to visible,
+ * supporting fade, slide, or growth effects.
+ */
 // How an element comes in when it is shown: it fades, slides or grows. Hiding
 // it and showing it again plays it again. While the scene is edited it is
 // always as it ends.
@@ -5,7 +10,16 @@ import { UiBehaviour } from './ui-behaviour';
 import type { UiPoint } from './ui-rect';
 import { UiEase, UiTweens } from './ui-tween';
 
+/**
+ * Implements the appearance animation behavior for a UI element.
+ * It manages the transition from an initial state (hidden/off-screen)
+ * to its final visible state over a specified duration.
+ */
 export class UiAppear extends UiBehaviour {
+  /**
+   * Creates an instance of UiAppear.
+   * @returns {UiAppear} A new instance of UiAppear.
+   */
   static override instanciate(): UiAppear {
     return new UiAppear();
   }
@@ -25,14 +39,19 @@ export class UiAppear extends UiBehaviour {
   private _start = -1;
   private _seen = -1;
 
+  /**
+   * Gets the list of fields that should be saved when serializing the behavior.
+   * @returns {readonly string[]} An array of field names to save.
+   */
   override get savedFields(): readonly string[] {
     return ['duration', 'delay', 'ease', 'fade', 'offset', 'scale'];
   }
 
   /**
-   * How far it is from its place at a time; null: it is there.
-   * @param time Seconds.
-   * @param frame The frame's number: a gap means it was hidden meanwhile.
+   * Calculates the current transformation state of the element at a given time.
+   * @param time Seconds. The current time in the animation sequence.
+   * @param frame The frame's number. Used to detect gaps in animation playback.
+   * @returns {{ opacity: number; x: number; y: number; scale: number } | null} The calculated transformation properties, or null if the animation is complete.
    */
   at(time: number, frame: number): { opacity: number; x: number; y: number; scale: number } | null {
     if (this._seen < 0 || frame - this._seen > 2) this._start = time;

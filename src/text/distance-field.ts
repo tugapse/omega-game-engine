@@ -6,14 +6,19 @@
 
 const FAR = 1e20;
 
-/** Turns drawn characters into distances. */
+/**
+ * Turns drawn characters (represented by coverage) into a distance field texture.
+ * @class
+ */
 export class DistanceField {
   /**
    * The distances of an image: 128 on the edge, more inside, less outside.
-   * @param coverage How much of each pixel the character covers (0 to 255), row by row.
-   * @param width The image's width.
-   * @param height The image's height.
-   * @param spread The distance (px) at which the values reach 0 and 255.
+   * @static
+   * @param {ArrayLike<number>} coverage How much of each pixel the character covers (0 to 255), row by row.
+   * @param {number} width The image's width.
+   * @param {number} height The image's height.
+   * @param {number} spread The distance (px) at which the values reach 0 and 255.
+   * @returns {Uint8Array} The resulting distance field texture.
    */
   static from(coverage: ArrayLike<number>, width: number, height: number, spread: number): Uint8Array {
     const size = width * height;
@@ -34,7 +39,14 @@ export class DistanceField {
     return out;
   }
 
-  /** Replaces each value with the least of value + squared distance, over the whole grid. */
+  /**
+   * Replaces each value with the least of value + squared distance, over the whole grid.
+   * @private
+   * @param {Float64Array} grid The grid data to transform.
+   * @param {number} width The width of the grid.
+   * @param {number} height The height of the grid.
+   * @returns {void}
+   */
   private static transform(grid: Float64Array, width: number, height: number): void {
     const longest = Math.max(width, height);
     const f = new Float64Array(longest), z = new Float64Array(longest + 1), v = new Uint16Array(longest);
@@ -42,7 +54,18 @@ export class DistanceField {
     for (let y = 0; y < height; y++) DistanceField.line(grid, y * width, 1, width, f, v, z);
   }
 
-  /** The same for one row or column. */
+  /**
+   * The same for one row or column. Performs the lower envelope calculation along a line.
+   * @private
+   * @param {Float64Array} grid The grid data being modified.
+   * @param {number} offset The starting index offset in the grid.
+   * @param {number} stride The step size between elements in the grid (width for rows, 1 for columns).
+   * @param {number} length The number of elements to process along this line.
+   * @param {Float64Array} f Temporary array holding the input values along the line.
+   * @param {Uint16Array} v Array storing the indices of the lower envelope vertices.
+   * @param {Float64Array} z Array storing the parabolic coefficients (the lower envelope).
+   * @returns {void}
+   */
   private static line(grid: Float64Array, offset: number, stride: number, length: number, f: Float64Array, v: Uint16Array, z: Float64Array): void {
     for (let q = 0; q < length; q++) f[q] = grid[offset + q * stride];
     v[0] = 0;

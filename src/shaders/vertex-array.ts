@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Implements the VertexArray class for managing and binding WebGL vertex attribute configurations.
+ * This class caches the state of bound buffers and programs to avoid redundant setup calls during rendering.
+ */
 // The vertex array of one shader: which buffers its program's attributes read,
 // recorded once and bound with a single call per draw. It is recorded again
 // when the buffers, the program or the instances change (another level of
@@ -9,6 +13,10 @@ export class VertexArray {
   private vao: WebGLVertexArrayObject | null = null;
   private recorded: unknown[] = [];
 
+  /**
+   * Creates an instance of VertexArray.
+   * @param gl The WebGL2RenderingContext used for all operations.
+   */
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
   /**

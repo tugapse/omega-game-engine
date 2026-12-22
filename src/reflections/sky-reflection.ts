@@ -41,6 +41,10 @@ export class SkyReflection {
     return this.skyLight?.current ?? null;
   }
 
+  /**
+   * Sets the WebGL2RenderingContext for this reflection system.
+   * @param gl The WebGL2RenderingContext.
+   */
   setGl(gl: WebGL2RenderingContext): void {
     this.dispose();
     this.gl = gl;
@@ -66,6 +70,9 @@ export class SkyReflection {
     return steps.length;
   }
 
+  /**
+   * Releases all associated resources (capture, filter, light, targets).
+   */
   dispose(): void {
     for (const part of [this.capture, this.filter, this.skyLight, this.sharp, this.shown, this.next]) part?.dispose();
     this.capture = this.filter = this.skyLight = this.sharp = this.shown = this.next = this.state = null;
@@ -73,7 +80,13 @@ export class SkyReflection {
     this.started = -Infinity;
   }
 
-  /** Plans a new capture if the sky is not what it was. */
+  /**
+   * Plans a new capture if the sky is not what it was.
+   * @param sky The renderer of the scene's sky.
+   * @param background The background color array.
+   * @param now The current time in milliseconds.
+   * @private
+   */
   private begin(sky: RendererBehaviour | null, background: ArrayLike<number>, now: number): void {
     if (this.shown && now - this.started < INTERVAL) return;
     const state = SkyState.of(sky, background);
@@ -95,6 +108,12 @@ export class SkyReflection {
     });
   }
 
+  /**
+   * Initializes or retrieves the necessary rendering parts (capture, filter, targets).
+   * @param gl The WebGL2RenderingContext.
+   * @returns An object containing the initialized parts.
+   * @private
+   */
   private parts(gl: WebGL2RenderingContext) {
     const hdr = RenderTarget.supportsFloatColor(gl);
     return {
@@ -105,13 +124,23 @@ export class SkyReflection {
     };
   }
 
+  /**
+   * Binds the current reflection texture to the designated reflection unit.
+   * @param gl The WebGL2RenderingContext.
+   * @private
+   */
   private bind(gl: WebGL2RenderingContext): void {
     gl.activeTexture(gl.TEXTURE0 + REFLECTION_UNITS.sky);
     gl.bindTexture(gl.TEXTURE_CUBE_MAP, this.texture);
     gl.activeTexture(gl.TEXTURE0);
   }
 
-  /** Runs `draw` with nothing on that would keep pixels from being written. */
+  /**
+   * Runs `draw` with nothing on that would keep pixels from being written.
+   * @param gl The WebGL2RenderingContext.
+   * @param draw The function containing the drawing operations to execute.
+   * @private
+   */
   private withPlainState(gl: WebGL2RenderingContext, draw: () => void): void {
     const on = [gl.BLEND, gl.CULL_FACE, gl.DEPTH_TEST].filter((c) => gl.isEnabled(c));
     for (const c of on) gl.disable(c);

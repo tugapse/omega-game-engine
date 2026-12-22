@@ -5,34 +5,45 @@
 import { MeshData } from './mesh';
 import type { Sphere } from './render/culling';
 
-/** Where each attribute sits in an interleaved vertex, in floats. */
+/**
+ * @interface VertexLayout
+ * @description Defines the structure and layout of attributes within an interleaved vertex buffer.
+ */
 export interface VertexLayout {
   /** Floats per vertex. */
   floats: number;
+  /** Offset of the position attribute in the interleaved data (in floats). */
   position: number;
+  /** Offset of the normal attribute in the interleaved data (in floats). */
   normal: number;
+  /** Offset of the UV attribute in the interleaved data (in floats). */
   uv: number;
-  /** A vec4 of extra values per vertex (props: tint, wind level, wind phase, AO), or -1 for none. */
+  /** Offset of extra vertex data (e.g., tint, wind level, AO), or -1 if none. */
   extra: number;
 }
 
-/** The vertex format of baked props: position, normal, uv, then tint, wind level, wind phase and AO. */
+/**
+ * @constant PROP_VERTEX_LAYOUT
+ * @description The standard vertex format for baked props: position, normal, uv, followed by extra data (tint, wind level, wind phase, AO).
+ */
 export const PROP_VERTEX_LAYOUT: VertexLayout = { floats: 12, position: 0, normal: 3, uv: 6, extra: 8 };
 
 /**
- * A mesh made from an interleaved Float32Array and its indices. The arrays
- * are used as they are (views into a file's bytes are fine) and uploaded once
- * per WebGL context, whatever the number of renderers drawing the mesh.
- * `vertices`, `normals` and `uvs` stay empty: read `packedVertices`.
+ * @class PackedMeshData
+ * @description Represents a mesh constructed from interleaved, GPU-ready typed arrays (vertices and indices).
+ * The arrays are used directly as they are, suitable for immediate upload to a WebGL context,
+ * allowing shared buffer usage across multiple renderers.
+ * @extends {MeshData}
  */
 export class PackedMeshData extends MeshData {
-  /** The sphere around the vertices, worked out once. */
+  /** The bounding sphere calculated once for the vertices. */
   readonly localSphere: Sphere;
 
   /**
-   * @param packedVertices The interleaved vertices, `layout.floats` per vertex.
-   * @param packedIndices The triangles' indices, 0 being the first vertex of `packedVertices`.
-   * @param layout Where the attributes sit in a vertex.
+   * @constructor
+   * @param {Float32Array} packedVertices The interleaved vertices data, structured according to the layout.
+   * @param {Uint16Array | Uint32Array} packedIndices The indices defining the triangles.
+   * @param {VertexLayout} [layout=PROP_VERTEX_LAYOUT] The layout defining attribute offsets within the vertex data.
    */
   constructor(
     readonly packedVertices: Float32Array,
@@ -46,34 +57,51 @@ export class PackedMeshData extends MeshData {
   }
 
   /**
-   * A mesh from interleaved vertices and indices.
-   * @param vertices The interleaved vertices.
-   * @param indices The indices.
-   * @param layout The vertex layout (the props' by default).
-   * @returns The mesh.
+   * Creates a new PackedMeshData instance from raw interleaved vertex data and indices.
+   * @static
+   * @param {Float32Array} vertices The interleaved vertices data.
+   * @param {Uint16Array | Uint32Array} indices The triangle indices.
+   * @param {VertexLayout} [layout=PROP_VERTEX_LAYOUT] The vertex layout to use.
+   * @returns {PackedMeshData} The resulting mesh object.
    */
   static fromInterleaved(vertices: Float32Array, indices: Uint16Array | Uint32Array, layout: VertexLayout = PROP_VERTEX_LAYOUT): PackedMeshData {
     return new PackedMeshData(vertices, indices, layout);
   }
 
-  /** The number of vertices. */
+  /**
+   * Gets the total number of vertices in the mesh.
+   * @returns {number} The vertex count.
+   */
   get vertexCount(): number {
     return Math.floor(this.packedVertices.length / this.layout.floats);
   }
 
+  /**
+   * Overrides MeshData to return the number of indices.
+   * @returns {number} The index count.
+   */
   override get indexCount(): number {
     return this.packedIndices.length;
   }
 
-  // The typed arrays are the mesh: nothing to work out.
+  /**
+   * Calculates normals. Since the data is pre-packed, this operation is a no-op.
+   * @override
+   */
   override calculateNormals(): void {}
+  /**
+   * Calculates tangents and bitangents. Since the data is pre-packed, this operation is a no-op.
+   * @override
+   */
   override calculateTangentsAndBitangents(): void {}
 
   /**
-   * The sphere around interleaved vertices (centred on their box).
-   * @param vertices The interleaved vertices.
-   * @param layout Their layout.
-   * @returns The sphere; radius 0 at the origin for no vertices.
+   * Calculates the bounding sphere that encloses all vertices.
+   * This is done by finding the minimum and maximum extents of the position data.
+   * @static
+   * @param {Float32Array} vertices The interleaved vertex data.
+   * @param {VertexLayout} layout The layout defining attribute offsets.
+   * @returns {Sphere} The calculated bounding sphere. Returns a zero-radius sphere if no vertices are present.
    */
   static sphereOf(vertices: Float32Array, layout: VertexLayout): Sphere {
     const step = layout.floats, p = layout.position, n = Math.floor(vertices.length / step);
@@ -95,4 +123,3 @@ export class PackedMeshData extends MeshData {
     return { center, radius: Math.sqrt(r2) };
   }
 }
-

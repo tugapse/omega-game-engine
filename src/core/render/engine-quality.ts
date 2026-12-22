@@ -155,25 +155,42 @@ interface DetailSource { terrainDetailDistance: { value: number }; reflections?:
  * presets and host-level overrides.
  */
 export class EngineQuality {
-  /** How much reflective surfaces show now. */
+  /**
+   * Gets the current reflection quality, prioritizing host overrides, then scene settings,
+   * and finally defaulting to Screen.
+   * @returns {ReflectionQuality} The effective reflection quality.
+   */
   public static get reflections(): ReflectionQuality {
     return EngineQuality.host.reflections ?? EngineQuality.current?.reflections ?? ReflectionQuality.Screen;
   }
 
-  /** How clouds with a volume are drawn now. */
+  /**
+   * Gets the current cloud quality, prioritizing host overrides, then scene settings,
+   * and finally defaulting to Volume.
+   * @returns {CloudQuality} The effective cloud quality.
+   */
   public static get clouds(): CloudQuality {
     return EngineQuality.host.clouds ?? EngineQuality.current?.clouds ?? CloudQuality.Volume;
   }
 
-  /** How many steps water looks for what it mirrors on the screen; 0: it does not. */
+  /**
+   * Gets the number of steps water looks for what it mirrors on the screen.
+   * @returns {number} The mirror steps count.
+   */
   public static get mirrorSteps(): number {
     return [0, 0, 16, 40][EngineQuality.reflections] ?? 0;
   }
 
-  /** Set by the host, never saved. Replace it or change its fields: both take effect on the next frame. */
+  /**
+   * Set by the host, never saved. Replace it or change its fields: both take effect on the next frame.
+   * @type {QualityOverrides}
+   */
   public static host: QualityOverrides = {};
 
-  /** The settings of the scene being drawn, set by the render pipeline each frame. */
+  /**
+   * The settings of the scene being drawn, set by the render pipeline each frame.
+   * @type {DetailSource | null}
+   */
   public static current: DetailSource | null = null;
 
   /** Default terrain detail distance (m), for scenes saved before it was a setting. */

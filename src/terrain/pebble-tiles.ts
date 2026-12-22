@@ -144,10 +144,10 @@ export class PebbleTiles {
    * The stones of a tile that collide: instances of a prop whose collision is a
    * sphere, at least `collision.minSize` across, as spheres sitting where the
    * stone is (radius from the header, times the instance's scale).
-   * @param set The prop.
-   * @param data Its packed instances.
-   * @param count How many.
-   * @returns The spheres (none when the prop does not collide as a sphere).
+   * @param {PropSet} set - The prop.
+   * @param {Float32Array} data - Its packed instances.
+   * @param {number} count - How many.
+   * @returns {StoneSphere[]} The spheres (none when the prop does not collide as a sphere).
    */
   static spheres(set: PropSet, data: Float32Array, count: number): StoneSphere[] {
     const c = set.header.collision, f = set.header.footprint;

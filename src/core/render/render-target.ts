@@ -1,13 +1,21 @@
 /** Colour storage of a render target. `rgba16f` needs EXT_color_buffer_float. */
 export type RenderTargetColor = 'rgba8' | 'rgba16f';
 
+/**
+ * @interface
+ * @description Defines the configuration options for a RenderTarget.
+ */
 export interface RenderTargetOptions {
-  /** Colour attachment, or null for a depth-only target (shadow maps). Default `rgba8`. */
+  /**
+   * Colour attachment, or null for a depth-only target (shadow maps). Default `rgba8`.
+   * @type {RenderTargetColor | null}
+   */
   color?: RenderTargetColor | null;
   /**
    * Depth attachment: `texture` when a later pass reads it (e.g. to copy the
    * scene depth to the canvas), `renderbuffer` when only depth testing needs
    * it, or null. Default `texture`.
+   * @type {'texture' | 'renderbuffer' | null}
    */
   depth?: 'texture' | 'renderbuffer' | null;
 }

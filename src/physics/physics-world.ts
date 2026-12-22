@@ -449,4 +449,3 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
     }
   }
 }
-

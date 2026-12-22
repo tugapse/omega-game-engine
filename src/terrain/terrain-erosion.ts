@@ -213,4 +213,3 @@ export class HydraulicErosion {
     return rect;
   }
 }
-
