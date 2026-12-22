@@ -4,14 +4,14 @@ import { Resources } from '../core/resources/resources';
 import { RenderLayer } from '../enums';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { UnlitMaterial } from '../materials/unlit-material';
-import { UnlitShader } from '../shaders/unlit-shader';
+import { SpriteShader } from '../shaders/sprite-shader';
 import { Texture, TextureFilterMode } from '../textures/texture';
 import { SortingLayers } from './sorting-layers';
 import { SpriteMesh } from './sprite-mesh';
 import { SpriteSheet } from './sprite-sheet';
 
 /** The fields a sprite saves, besides its colour. */
-const SPRITE_FIELDS = ['textureUri', 'pixelsPerUnit', 'columns', 'rows', 'frame', 'flipX', 'flipY', 'pixelArt', 'sortingLayer', 'orderInLayer'] as const;
+const SPRITE_FIELDS = ['textureUri', 'pixelsPerUnit', 'columns', 'rows', 'frame', 'flipX', 'flipY', 'pixelArt', 'lit', 'sortingLayer', 'orderInLayer'] as const;
 
 /**
  * A picture in the XY plane, facing the camera of a 2D scene: an image or one
@@ -39,6 +39,8 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
   public flipY = false;
   /** Sharp pixels (nearest filtering) instead of smooth ones: for pixel art. */
   public pixelArt = false;
+  /** Lit by the scene's lights in the XY plane (SpriteShader); off, it shows its colours as they are. */
+  public lit = false;
   /** The sorting layer, by name (`SortingLayers`). */
   public sortingLayer: string = SortingLayers.DEFAULT;
   /** The order inside the layer: higher is drawn on top. */
@@ -57,13 +59,13 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
     this.inReflections = false;
     this.mesh = new Mesh();
     this.mesh.meshData = new SpriteMesh();
-    this.shader = new UnlitShader(gl, new UnlitMaterial());
+    this.shader = new SpriteShader(gl, new UnlitMaterial());
     this._serializationIgnoreKeys.push('loadedUri', 'meshKey');
   }
 
   /** The material the sprite is drawn with: its colour tints the image. */
   get material(): UnlitMaterial {
-    return (this.shader as UnlitShader).material;
+    return (this.shader as SpriteShader).material;
   }
 
   /** The texture shown, once loaded. */
@@ -105,6 +107,7 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
 
   /** Brings the texture, the quad and the frame up to date with the fields (done before each draw). */
   sync(): void {
+    if (this.shader instanceof SpriteShader) this.shader.lit = this.lit;
     if (this.loadedUri !== this.textureUri) this.loadTexture();
     const tex = this.texture;
     if (tex?.isImageLoaded) this.applyFilter(tex);
@@ -159,6 +162,8 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
 
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
+    // Saved before the sprite shader: the same material, drawn by it.
+    if (!(this.shader instanceof SpriteShader)) this.shader = new SpriteShader(this._gl, (this.shader?.material as UnlitMaterial) ?? new UnlitMaterial());
     const self = this as Record<string, unknown>;
     for (const key of SPRITE_FIELDS) if (jsonObject[key] !== undefined && jsonObject[key] !== null) self[key] = jsonObject[key];
     if (Array.isArray(jsonObject['pivot'])) this.pivot = [Number(jsonObject['pivot'][0]), Number(jsonObject['pivot'][1])];

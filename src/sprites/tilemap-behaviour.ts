@@ -7,12 +7,12 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { UnlitMaterial } from '../materials/unlit-material';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
 import { PhysicsWorld } from '../physics/physics-world';
-import { UnlitShader } from '../shaders/unlit-shader';
+import { SpriteShader } from '../shaders/sprite-shader';
 import { Texture, TextureFilterMode } from '../textures/texture';
 import { SortingLayers } from './sorting-layers';
 import { TileGrid } from './tile-grid';
 
-const TILEMAP_FIELDS = ['tilesetUri', 'columns', 'rows', 'tileSize', 'pixelArt', 'solid', 'sortingLayer', 'orderInLayer'] as const;
+const TILEMAP_FIELDS = ['tilesetUri', 'columns', 'rows', 'tileSize', 'pixelArt', 'lit', 'solid', 'sortingLayer', 'orderInLayer'] as const;
 
 /**
  * A grid of tiles from a tile set (an image cut into `columns` × `rows`
@@ -32,6 +32,8 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
   /** The size of one tile in world units. */
   public tileSize = 1;
   public pixelArt = true;
+  /** Lit by the scene's lights in the XY plane (SpriteShader); off, it shows its colours as they are. */
+  public lit = false;
   /** Its tiles collide (as few boxes as cover them) while the game runs. */
   public solid = true;
   public sortingLayer: string = SortingLayers.DEFAULT;
@@ -54,12 +56,12 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
     this.inReflections = false;
     this.mesh = new Mesh();
     this.mesh.meshData = this.grid.mesh(this.tileSize, this.columns, this.rows);
-    this.shader = new UnlitShader(gl, new UnlitMaterial());
+    this.shader = new SpriteShader(gl, new UnlitMaterial());
     this._serializationIgnoreKeys.push('loadedUri', 'builtKey', 'version', 'colliders', 'grid');
   }
 
   get material(): UnlitMaterial {
-    return (this.shader as UnlitShader).material;
+    return (this.shader as SpriteShader).material;
   }
 
   get texture(): Texture | null {
@@ -125,6 +127,7 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
 
   /** Brings the texture and the mesh up to date. */
   sync(): void {
+    if (this.shader instanceof SpriteShader) this.shader.lit = this.lit;
     if (this.loadedUri !== this.tilesetUri) this.loadTexture();
     const tex = this.texture;
     if (tex?.isImageLoaded) this.applyFilter(tex);
@@ -192,6 +195,8 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
 
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
+    // Saved before the sprite shader: the same material, drawn by it.
+    if (!(this.shader instanceof SpriteShader)) this.shader = new SpriteShader(this._gl, (this.shader?.material as UnlitMaterial) ?? new UnlitMaterial());
     const self = this as Record<string, unknown>;
     for (const key of TILEMAP_FIELDS) if (jsonObject[key] !== undefined && jsonObject[key] !== null) self[key] = jsonObject[key];
     const g = jsonObject['grid'];

@@ -9,6 +9,12 @@
 - `SortingLayers`: named layers, back to front, that 2D renderers are drawn in; `RendererBehaviour.drawOrder` sorts the transparent list before distance (0 for every renderer that is not 2D).
 - `Camera.drawSkybox` (off leaves the sky out of that camera's view) and `Camera.background` (the colour its view clears to, sRGB; null keeps the canvas's): what 2D scenes and the editor's 2D view use.
 - `Rapier2DBackend`: Rapier 2D (`@dimforge/rapier2d-compat`, an optional peer dependency) behind the same `PhysicsBackend`: bodies move in the XY plane and turn around Z, keep their depth, and 3D collider shapes are cut by the plane.
+- 2D lighting: `SpriteShader` draws sprites, tilemaps and sprite shapes; with their `lit` switch on, the scene's ambient, point, spot and directional lights light them in the XY plane (by the distance across the plane, so a light at any depth works). Scenes saved with the unlit shader move to it as they load.
+- `SpriteShapeBehaviour`: a shape through points (closed or open, straight or a Catmull-Rom curve) filled with a repeating image and edged with another along its outline; `solid` shapes collide while the game runs (the inside, or a strip along an open line). With the pure `ShapePath`, `ShapeFill` (ear clipping) and `SpriteShapeMesh`.
+
+### Fixed
+
+- A tilemap painted while empty is drawn (its mesh is built before the frame leaves out empty renderers), and its colliders join the physics world even when the world's backend loads after the scene starts.
 
 ## 9.2.0 (2026-12-21)
 

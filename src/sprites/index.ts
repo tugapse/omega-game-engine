@@ -6,3 +6,7 @@ export * from './sprite-clip-player';
 export * from './sprite-animator-behaviour';
 export * from './tile-grid';
 export * from './tilemap-behaviour';
+export * from './shape-path';
+export * from './shape-fill';
+export * from './sprite-shape-mesh';
+export * from './sprite-shape-behaviour';
