@@ -38,6 +38,7 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@dimforge/rapier2d-compat": "^0.21.0",
     "@dimforge/rapier3d-compat": "^0.21.0",
     "@microsoft/api-extractor": "^7.52.11",
     "@rollup/plugin-commonjs": "^28.0.6",
@@ -57,9 +58,13 @@
     "uuid": "^11.1.0"
   },
   "peerDependencies": {
+    "@dimforge/rapier2d-compat": "^0.21.0",
     "@dimforge/rapier3d-compat": "^0.21.0"
   },
   "peerDependenciesMeta": {
+    "@dimforge/rapier2d-compat": {
+      "optional": true
+    },
     "@dimforge/rapier3d-compat": {
       "optional": true
     }

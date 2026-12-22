@@ -329,11 +329,13 @@ class RapierWorld implements PhysicsBackendWorld {
    * @param direction The direction vector of the ray.
    * @param maxDistance The maximum distance to check.
    * @param solid If true, only solid colliders are hit.
+   * @param ignore Collider handles the ray passes through.
    * @returns A BackendRaycastHit object if a collision occurs, or null otherwise.
    */
-  raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean): BackendRaycastHit | null {
+  raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean, ignore?: readonly number[]): BackendRaycastHit | null {
     const dir = vec3.normalize(vec3.create(), direction);
-    const hit = this.world.castRayAndGetNormal(new this.R.Ray(RapierValues.vector(origin), RapierValues.vector(dir)), maxDistance, solid);
+    const hit = this.world.castRayAndGetNormal(new this.R.Ray(RapierValues.vector(origin), RapierValues.vector(dir)), maxDistance, solid,
+      undefined, undefined, undefined, undefined, ignore?.length ? (c: { handle: number }) => !ignore.includes(c.handle) : undefined);
     if (!hit) return null;
     const distance = hit.timeOfImpact;
     return {

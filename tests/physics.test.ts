@@ -154,6 +154,18 @@ describe('PhysicsWorld', () => {
     expect(world.raycast(vec3.fromValues(0, 5, 0), vec3.fromValues(0, 1, 0))).toBeNull();
   });
 
+  it('lets a ray pass through the entity it is cast from', () => {
+    world = new PhysicsWorld(backend);
+    const g = ground();
+    const self = entity([0, 2, 0], collider({ type: 'capsule', halfHeight: 0.1, radius: 0.4 }));
+    world.stepOnce();
+    const down = vec3.fromValues(0, -1, 0);
+    expect(world.raycast(vec3.fromValues(0, 2, 0), down, 5)!.entity).toBe(self);
+    const hit = world.raycast(vec3.fromValues(0, 2, 0), down, 5, true, self)!;
+    expect(hit.entity).toBe(g);
+    expect(hit.distance).toBeCloseTo(2);
+  });
+
   it('builds compound bodies from colliders on child entities, scaled', () => {
     world = new PhysicsWorld(backend, { gravity: [0, 0, 0] });
     const parent = entity([0, 0, 0], body());

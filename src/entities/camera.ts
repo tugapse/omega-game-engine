@@ -78,6 +78,10 @@ export class Camera extends SceneEntity {
    * `Camera.findMain`.
    */
   public isMain: boolean = false;
+  /** Whether the sky is drawn behind what this camera sees (2D views often leave it out). */
+  public drawSkybox: boolean = true;
+  /** The colour it clears to (sRGB, 0..1, with alpha) instead of the canvas's; null keeps the canvas's. */
+  public background: [number, number, number, number] | null = null;
   /**
    * The projection matrix of the camera.
    * @private
@@ -416,6 +420,8 @@ export class Camera extends SceneEntity {
       targetWidth: this.targetWidth,
       targetHeight: this.targetHeight,
       isMain: this.isMain,
+      drawSkybox: this.drawSkybox,
+      background: this.background ? [...this.background] : null,
     };
   }
 
@@ -429,6 +435,12 @@ export class Camera extends SceneEntity {
     super.fromJson(jsonObject);
     if (jsonObject['cameraType'] !== undefined)
       this.cameraType = jsonObject['cameraType'];
+    if (typeof jsonObject['drawSkybox'] === 'boolean')
+      this.drawSkybox = jsonObject['drawSkybox'];
+    if (Array.isArray(jsonObject['background']) && jsonObject['background'].length === 4)
+      this.background = jsonObject['background'].map(Number) as [number, number, number, number];
+    else if (jsonObject['background'] === null)
+      this.background = null;
     if (jsonObject['orthoSize'] !== undefined)
       this.orthoSize = jsonObject['orthoSize'];
     if (jsonObject['fieldOfView'] !== undefined)

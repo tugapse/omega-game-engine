@@ -36,6 +36,8 @@ interface Drawable {
   entity: SceneEntity;
   /** What is drawn after the others: 1 for cut-out leaves and the like, after the solid meshes that may hide them. */
   late: number;
+  /** Transparent ones only: `RendererBehaviour.drawOrder`, lower first. */
+  order?: number;
   /** From the camera (m). */
   distance: number;
 }
@@ -71,7 +73,7 @@ export class FrameDataBuilder {
       if (!renderer || (forProbe && !renderer.inReflections)) continue;
       const layer = renderer.renderLayer;
       if (layer === RenderLayer.SKYBOX) {
-        skybox.push(entity);
+        if (camera.drawSkybox) skybox.push(entity);
         continue;
       }
       if (renderer.castShadows) shadowCasters.push(entity);
@@ -83,7 +85,7 @@ export class FrameDataBuilder {
       if (cull && bounded && !Culling.sphereInFrustum(planes, bounds.center, bounds.radius)) continue;
       reflectsSky ||= renderer.reflectsSky;
       if (layer === RenderLayer.TRANSPARENT) {
-        transparent.push({ entity, late: 0, distance: vec3.distance(entity.transform.worldPosition, eye) });
+        transparent.push({ entity, late: 0, order: renderer.drawOrder, distance: vec3.distance(entity.transform.worldPosition, eye) });
         if (renderer.levelHeight !== null) levels.set(entity, renderer.levelHeight);
       } else {
         // By where the mesh is: a terrain's plants all have the terrain's position.
@@ -93,7 +95,7 @@ export class FrameDataBuilder {
     }
     opaque.sort((a, b) => a.late - b.late || a.distance - b.distance);
     if (levels.size) FrameDataBuilder.splitByLevels(transparent, levels, eye[1]);
-    transparent.sort((a, b) => a.late - b.late || b.distance - a.distance);
+    transparent.sort((a, b) => a.late - b.late || (a.order ?? 0) - (b.order ?? 0) || b.distance - a.distance);
     return {
       camera,
       opaque: opaque.map((d) => d.entity),

@@ -1,6 +1,7 @@
 import { GraphMaterial, GraphShader, GraphUnlitShader } from '../shader-graph';
 import { TerrainBehaviour } from '../terrain/terrain-behaviour';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
+import { SpriteAnimatorBehaviour, SpriteRendererBehaviour, SpriteShapeBehaviour, TilemapBehaviour } from '../sprites';
 import { RigidBodyBehaviour } from '../physics/rigid-body-behaviour';
 import { TerrainVegetationBehaviour } from '../terrain/terrain-vegetation';
 import { TerrainGrassBehaviour } from '../terrain/terrain-grass';
@@ -47,6 +48,7 @@ import { LitShader } from '../shaders/lit-shader';
 import { Shader } from '../shaders/shader';
 import { SkyboxShader } from '../shaders/skybox-shader';
 import { UnlitShader } from '../shaders/unlit-shader';
+import { SpriteShader } from '../shaders/sprite-shader';
 import { ClassType } from '../enums/class-type.enum';
 import { SkyboxMaterial } from '../materials/skybox-material';
 import { AudioFilterRegistry } from '../audio/filters/register';
@@ -218,6 +220,12 @@ export class DependencyManager {
       description:
         'A shader for rendering unlit materials not affected by scene lights.',
     });
+    ObjectInstanciator.addDependency('SpriteShader', SpriteShader.instanciate, {
+      name: 'SpriteShader',
+      type: ClassType.Shader,
+      path: 'Shaders',
+      description: 'The shader of sprites, tilemaps and sprite shapes, lit in the XY plane or not.',
+    });
     ObjectInstanciator.addDependency('GraphShader', GraphShader.instanciate, {
       name: 'GraphShader',
       type: ClassType.Shader,
@@ -382,6 +390,30 @@ export class DependencyManager {
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Physics',
       description: 'A collision shape (box, sphere, capsule, cylinder) for the body on this entity or above it; without a body, a fixed collider.',
+    });
+    ObjectInstanciator.addDependency('SpriteRendererBehaviour', SpriteRendererBehaviour.instanciate, {
+      name: 'SpriteRendererBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/2D',
+      description: 'An image or a frame of a sprite sheet in the XY plane, sized by its pixels per unit, drawn in its sorting layer and order.',
+    });
+    ObjectInstanciator.addDependency('SpriteAnimatorBehaviour', SpriteAnimatorBehaviour.instanciate, {
+      name: 'SpriteAnimatorBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/2D',
+      description: 'Plays clips of sprite sheet frames (walk, jump) on the sprite of its entity.',
+    });
+    ObjectInstanciator.addDependency('TilemapBehaviour', TilemapBehaviour.instanciate, {
+      name: 'TilemapBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/2D',
+      description: 'A grid of tiles from a tile set, drawn as one mesh; solid tiles collide while the game runs.',
+    });
+    ObjectInstanciator.addDependency('SpriteShapeBehaviour', SpriteShapeBehaviour.instanciate, {
+      name: 'SpriteShapeBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/2D',
+      description: 'A shape through points, filled with a repeating image and edged with another; it collides while the game runs.',
     });
     ObjectInstanciator.addDependency('AudioEmitterBehaviour', AudioEmitterBehaviour.instanciate, {
       name: 'AudioEmitterBehaviour',

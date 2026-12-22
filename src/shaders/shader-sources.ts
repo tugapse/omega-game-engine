@@ -15,6 +15,7 @@ export class ShaderSources {
     color: 'assets/shaders/frag/color.frag',
     default_lit: 'assets/shaders/frag/default-lit.frag',
     default_unlit: 'assets/shaders/frag/default-unlit.frag',
+    sprite: 'assets/shaders/sprites/sprite.frag',
     depth_only: 'assets/shaders/frag/depth-only.frag',
     screen_blit: 'assets/shaders/frag/screen-blit.frag',
     skybox: 'assets/shaders/frag/skybox.frag',
