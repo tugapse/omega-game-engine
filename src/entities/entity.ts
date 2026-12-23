@@ -10,6 +10,11 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
  * @augments {JsonSerializable}
  */
 export class SceneEntity extends JsonSerializable {
+  /** Tells an entity apart without importing this class: a behaviour's field that holds one is saved as a reference. */
+  public get isSceneEntity(): true {
+    return true;
+  }
+
   /**
    * Gets the type name of the entity, derived from its class name.
    * @returns {string} The name of the entity class.

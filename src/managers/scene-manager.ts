@@ -1,5 +1,6 @@
 import { EntityBehaviour } from '../behaviours';
 import { JsonSerializable } from '../core';
+import { EntityRefs } from '../core/entity-refs';
 import { ResourceManager } from '../core/resources/resource-manager';
 import { Resources } from '../core/resources/resources';
 import { MeshData } from '../core/mesh';
@@ -126,8 +127,19 @@ export class SceneManager {
     });
     // Parents are linked once every transform exists (a child can come first).
     SceneManager.prepareTransforms(instanciatedTransforms, objects);
+    SceneManager.resolveEntityRefs(scene, objects.map((e: any) => e.entity));
 
     return objects.map((e: any) => e.entity);
+  }
+
+  /**
+   * Gives the behaviours' entity fields their entities: those just made first, then the
+   * scene's (a prefab placed in a scene may point at it).
+   */
+  private static resolveEntityRefs(scene: Scene, entities: SceneEntity[]): void {
+    const made = new Map(entities.map((e) => [e.uuid, e]));
+    const missing = EntityRefs.resolve(entities.flatMap((e) => e.behaviours), (id) => made.get(id) ?? scene.getEntitieByUuid(id));
+    if (missing.length) console.warn(`Entities not found for: ${missing.join(', ')}. The fields stay empty.`);
   }
 
   /**
