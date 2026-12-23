@@ -146,7 +146,11 @@ export class SceneEntity extends JsonSerializable {
       behaviour.initialize();
     }
     this.destroyed = false;
-    this.update(0);
+    this.transform.updateMatrices();
+    // A first frame for the behaviours that set themselves up in it (a sun, a terrain), in the editor too.
+    for (const behaviour of this.behaviours) {
+      if (behaviour.updatesOnLoad) behaviour.update(0);
+    }
   }
 
   /**
@@ -191,9 +195,15 @@ export class SceneEntity extends JsonSerializable {
    */
   public destroy(): void {
     for (const behaviour of this.behaviours) {
+      SceneEntity.stopPlaying(behaviour);
       behaviour.destroy();
     }
     this.destroyed = true;
+  }
+
+  /** Ends the game for a behaviour that had started, before it is destroyed. */
+  private static stopPlaying(behaviour: EntityBehaviour): void {
+    if (behaviour.playPhase !== 'idle') behaviour.stopPlay();
   }
 
   /**
@@ -215,8 +225,9 @@ export class SceneEntity extends JsonSerializable {
   public removeBehaviour(behaviour: EntityBehaviour): void {
     const index = this.behaviours.indexOf(behaviour);
     if (index >= 0) {
-      const beToremove = this.behaviours.splice(index, 1);
-      beToremove[0]?.destroy();
+      const [removed] = this.behaviours.splice(index, 1);
+      if (removed) SceneEntity.stopPlaying(removed);
+      removed?.destroy();
     }
   }
 

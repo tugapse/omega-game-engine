@@ -4,6 +4,10 @@
 
 ### Added
 
+- A behaviour's game run: `onStart` on its first frame active in a running scene, `onReady` once every behaviour that started in that frame has run `onStart`, `update` after them, and `onStop` when its entity leaves the scene, it is removed or the scene is destroyed (Stop in the editor). Pausing is not a stop. `own(cleanup)` keeps something to undo after `onStop`, such as a listener. `playPhase` tells where a behaviour is (`idle`, `started`, `ready`); the scene drives `startPlay`, `readyPlay` and `stopPlay`.
+- `Scene.MAX_STEP` (0.1 s): a running scene plays a longer frame (a hiccup, a hidden tab) as this long, so the game slows down instead of jumping.
+- `EntityBehaviour.updatesOnLoad`: when false, the entity's `initialize` no longer gives the behaviour an `update(0)`, so its `update` runs only in the game, after `onStart`. True by default: built-in behaviours set themselves up in that first frame.
+
 - Entity and prefab references for scripts: `@entity` (or `@entity(Behaviour)`) on a `SceneEntity | null` field and `@prefab` on a string field. The field spec gets `reference: { kind, behaviour? }`, so an editor can show a slot to drop an entity or a prefab in, or to search for one.
 
 ### Changed

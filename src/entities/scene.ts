@@ -1,5 +1,6 @@
 import { ResourceHandle } from '../core/resources/resource-cache';
 import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
+import type { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { Color, Colors, ObjectInstanciator, SceneFog } from '../core';
 import { RenderPipeline } from '../core/render';
 import { SceneIndex } from '../core/render/scene-index';
@@ -17,6 +18,9 @@ import { Light } from './lights/light';
  * @augments {SceneEntity}
  */
 export class Scene extends SceneEntity {
+  /** The longest step (s) a running scene takes in one frame: a longer frame is played slower. */
+  static MAX_STEP = 0.1;
+
   protected override _className = 'Scene';
 
   /**
@@ -184,11 +188,31 @@ export class Scene extends SceneEntity {
 
     if (!this.isRunning) return;
 
-    this.ellapsedTime += ellapsed;
+    // After a hiccup (a slow frame, a hidden tab) the game slows down instead of jumping.
+    const step = Math.min(ellapsed, Scene.MAX_STEP);
+    this.ellapsedTime += step;
+    this.startBehaviours();
     for (const object of this.objects.filter((e) => e.active)) {
-      object.update(ellapsed);
+      object.update(step);
     }
     this.behaviours.forEach((behaviour) => behaviour.afterUpdate());
+  }
+
+  /**
+   * Starts the behaviours that are new to the game: every `onStart` first,
+   * then every `onReady`, before this frame's updates. A behaviour added
+   * later, or made active later, starts on its next frame.
+   */
+  private startBehaviours(): void {
+    const fresh: EntityBehaviour[] = [];
+    for (const entity of this.objects) {
+      if (!entity.active) continue;
+      for (const behaviour of entity.behaviours) {
+        if (behaviour.active && behaviour.playPhase === 'idle') fresh.push(behaviour);
+      }
+    }
+    for (const behaviour of fresh) behaviour.startPlay();
+    for (const behaviour of fresh) if (behaviour.playPhase === 'started') behaviour.readyPlay();
   }
 
   /**
