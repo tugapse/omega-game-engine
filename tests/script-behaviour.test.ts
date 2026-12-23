@@ -154,6 +154,7 @@ describe('scene and entity lookups', () => {
     hand.transform.setParent(arm.transform);
     leg.transform.setParent(root.transform);
     expect(root.descendants().map((e) => e.name)).toEqual(['Arm', 'Hand', 'Leg']);
+    expect(root.tree().map((e) => e.name)).toEqual(['Root', 'Arm', 'Hand', 'Leg']);
     expect(root.findChild('Hand')).toBe(hand);
     expect(arm.findChild('Leg')).toBeUndefined();
     root.setShown(false);

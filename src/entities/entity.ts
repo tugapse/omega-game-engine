@@ -242,6 +242,11 @@ export class SceneEntity extends JsonSerializable {
     return found;
   }
 
+  /** This entity and everything under it: itself first, then its `descendants()`. */
+  public tree(): SceneEntity[] {
+    return [this, ...this.descendants()];
+  }
+
   /**
    * The first entity with this name under this one, at any depth.
    * @param name The entity's name.
