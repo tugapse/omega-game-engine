@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
 import { Transform } from '../core/transform';
+import { Resources } from '../core/resources/resources';
 import { SceneEntity } from '../entities/entity';
 import { Scene } from '../entities/scene';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
@@ -208,6 +209,46 @@ export class Prefabs {
     return { root, entities: ordered };
   }
 
+  /** The prefabs `spawn` has read, for each scene: a new scene (a new Play) reads them again. */
+  private static readonly spawned = new WeakMap<Scene, Map<string, Promise<PrefabData>>>();
+
+  /**
+   * Puts a copy of a prefab in a scene while the game runs, from its address
+   * (`asset://<id>`). The prefab is read once per scene; later copies start
+   * from memory.
+   * @param scene The scene to add it to.
+   * @param uri The prefab's address.
+   * @param options Its name, position (local, after placing) and parent.
+   * @returns The copy's root entity.
+   */
+  static async spawn(scene: Scene, uri: string, options: SpawnPrefabOptions = {}): Promise<SceneEntity> {
+    const gl = scene.glContext ?? Resources.for().gl;
+    if (!gl) throw new Error('The scene has no WebGL context to place a prefab with.');
+    const data = await Prefabs.preload(scene, uri);
+    const parent = options.parent instanceof SceneEntity ? options.parent.transform : options.parent;
+    const { root } = await Prefabs.instantiate(gl, scene, data, { name: options.name, prefabUri: uri, parent });
+    if (options.position) root.transform.setLocalPosition(...options.position);
+    return root;
+  }
+
+  /**
+   * Reads a prefab for `spawn` ahead of time, so the first copy comes at once.
+   * @param scene The scene the copies will go in.
+   * @param uri The prefab's address.
+   */
+  static preload(scene: Scene, uri: string): Promise<PrefabData> {
+    let read = Prefabs.spawned.get(scene);
+    if (!read) Prefabs.spawned.set(scene, (read = new Map()));
+    let data = read.get(uri);
+    if (!data) {
+      data = Resources.for().getLoader().loadText(uri).then((text) => JSON.parse(text) as PrefabData);
+      // A failed read is tried again next time.
+      data.catch(() => read!.delete(uri));
+      read.set(uri, data);
+    }
+    return data;
+  }
+
   /**
    * Creates a deep copy of prefab objects, remapping every entity, transform, and
    * behaviour ID to a new unique ID. This ensures that two instances of the same
@@ -270,6 +311,18 @@ export class Prefabs {
 
 /**
  * Options for instantiating a prefab into a scene.
+ * @interface InstantiatePrefabOptions
+ */
+export interface SpawnPrefabOptions {
+  /** Name of the copy's root (default: the prefab's). */
+  name?: string;
+  /** Where to put the root, in its parent's space. */
+  position?: [number, number, number];
+  /** The root's parent (default: none, at the top of the scene). */
+  parent?: SceneEntity | Transform | null;
+}
+
+/**
  * @interface InstantiatePrefabOptions
  */
 export interface InstantiatePrefabOptions {

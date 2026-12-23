@@ -145,7 +145,8 @@ Size the canvas yourself (`canvas.width`/`height` from its client size × `devic
 | `Engine` | Owns the loop's two calls, `update(dt)` and `render()`, and the current scene. `loadScene` swaps scenes. |
 | `Scene` | The entities, scene-wide behaviours (such as `PhysicsWorld`), the render pipeline and its settings, and the fog. It holds the resources it uses and releases them on `destroy()`. |
 | `SceneEntity` | A named object with a `transform`, a `tag`, children and behaviours. Lights and cameras are entities too. |
-| `EntityBehaviour` | Logic and rendering attached to an entity: `initialize`, `update(elapsed)`, `draw`, `destroy`. Renderers, rigid bodies, colliders, terrains and animators are all behaviours. |
+| `EntityBehaviour` | Logic and rendering attached to an entity: `initialize`, `onStart`, `onReady`, `update(elapsed)`, `onStop`, `draw`, `destroy`. Renderers, rigid bodies, colliders, terrains and animators are all behaviours. |
+| `ScriptBehaviour` | The base of a game's scripts: saves its public fields by itself, updates only in the game, and finds the scene's other behaviours (`need`, `find`, `findAll`). |
 | `Transform` | Local position, rotation (Euler degrees or quaternion) and scale, a parent, world matrices; `lookAt`, `rotate`, `worldPosition`, `worldRotationQuat`. |
 | `Resources.for(gl)` | The `ResourceManager` of a WebGL context: textures, cubemaps, meshes, models and shaders, cached and shared. |
 | `DependencyManager` / `ObjectInstanciator` | The registry of classes by name, used to rebuild saved scenes (and by the editor to list behaviours). |
@@ -156,47 +157,56 @@ Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RG
 
 ### Writing a behaviour
 
+A game's scripts extend `ScriptBehaviour`. Its public fields are saved with the scene (fields starting with `_` are not), and the class name comes from `metadata`:
+
 ```ts
-import { EntityBehaviour, JsonSerializedData, Keybord } from 'omega-game-engine';
+import { ClassMetadata, ClassType, Keybord, ScriptBehaviour, Signal, range } from 'omega-game-engine';
 
-export class Spin extends EntityBehaviour {
-  static override instanciate(): Spin {
-    return new Spin();
+export class Spin extends ScriptBehaviour {
+  static metadata: ClassMetadata = {
+    name: 'Spin',
+    type: ClassType.EntityBehaviour,
+    path: 'Behaviours/Spin',
+    description: 'Turns the entity about its y axis.',
+  };
+
+  /** Degrees per second. */
+  @range(0, 720) speed = 90;
+
+  /** Others can listen: `spin.onFast.on((speed) => ...)`. */
+  readonly onFast = new Signal<number>();
+
+  protected override onStart(): void {
+    // Rules: another of the game's scripts. The listener goes away by itself when the game stops.
+    this.own(this.need(Rules).onReset.on(() => (this.speed = 90)));
   }
-  protected override _className = 'Spin';
-
-  /** Degrees per second (public fields are saved with the scene). */
-  speed = 90;
 
   public override update(elapsed: number): void {
     const boost = Keybord.isKeyDown('shift') ? 4 : 1;
     this.transform.rotate(0, this.speed * boost * elapsed, 0);
-  }
-
-  public override toJsonObject(): JsonSerializedData {
-    return this.serializeAutomatically();
-  }
-
-  public override fromJson(json: JsonSerializedData): void {
-    super.fromJson(json);
-    this.deserializeAutomatically(json);
+    if (boost > 1) this.onFast.emit(this.speed * boost);
   }
 }
 
 cube.addBehaviour(new Spin());
 ```
 
-To load scenes that contain it, register it once, next to `registerDependencies()`:
+A behaviour's run in the game, in a running scene (`scene.isRunning`):
+
+1. `initialize()` when it joins the scene, also while a scene is edited: no game code here.
+2. `onStart()` on its first frame active in the running scene, for every new behaviour of that frame first;
+3. then `onReady()` for each of them: the others have started, so it is the place to use them;
+4. `update(elapsed)` every frame from then on (`elapsed` is at most `Scene.MAX_STEP`, 0.1 s);
+5. `onStop()` once when its entity leaves the scene, it is removed, or the scene is destroyed (Stop in the editor); then what `own(cleanup)` was given is undone. Pausing is not a stop.
+
+`Scene.findBehaviour(Type)` and `findBehaviours(Type)` find behaviours by class; `entity.findChild(name)`, `descendants()` and `setShown(visible)` work on what is under an entity; `Prefabs.spawn(scene, 'asset://<id>', { position })` places a copy of a prefab, and `scene.removeTree(entity)` takes one out.
+
+To load scenes that contain it, register it once, next to `registerDependencies()` (the editor does this for a project's scripts):
 
 ```ts
-import { ClassType, ObjectInstanciator } from 'omega-game-engine';
+import { ObjectInstanciator } from 'omega-game-engine';
 
-ObjectInstanciator.addDependency('Spin', Spin.instanciate, {
-  name: 'Spin',
-  type: ClassType.EntityBehaviour,
-  path: 'Behaviours/Spin',
-  description: 'Turns the entity about its y axis.',
-});
+ObjectInstanciator.addDependency('Spin', () => new Spin(), Spin.metadata);
 ```
 
 ### Input

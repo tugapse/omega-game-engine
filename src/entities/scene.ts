@@ -1,5 +1,6 @@
 import { ResourceHandle } from '../core/resources/resource-cache';
 import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
+import type { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { Color, Colors, ObjectInstanciator, SceneFog } from '../core';
 import { RenderPipeline } from '../core/render';
 import { SceneIndex } from '../core/render/scene-index';
@@ -17,6 +18,9 @@ import { Light } from './lights/light';
  * @augments {SceneEntity}
  */
 export class Scene extends SceneEntity {
+  /** The longest step (s) a running scene takes in one frame: a longer frame is played slower. */
+  static MAX_STEP = 0.1;
+
   protected override _className = 'Scene';
 
   /**
@@ -168,8 +172,10 @@ export class Scene extends SceneEntity {
   public override update(ellapsed: number): void {
     if (this.destroyed) return;
     
+    // Behaviours start before anything updates, the main camera included.
+    if (this.isRunning) this.startBehaviours();
     Camera.mainCamera && Camera.mainCamera.update(ellapsed);
-    
+
     this.behaviours.forEach((behaviour) => behaviour.beforeUpdate(ellapsed));
 
     if (!this.isRunning && this.inEditMode && this.objects?.length) {
@@ -184,11 +190,30 @@ export class Scene extends SceneEntity {
 
     if (!this.isRunning) return;
 
-    this.ellapsedTime += ellapsed;
+    // After a hiccup (a slow frame, a hidden tab) the game slows down instead of jumping.
+    const step = Math.min(ellapsed, Scene.MAX_STEP);
+    this.ellapsedTime += step;
     for (const object of this.objects.filter((e) => e.active)) {
-      object.update(ellapsed);
+      object.update(step);
     }
     this.behaviours.forEach((behaviour) => behaviour.afterUpdate());
+  }
+
+  /**
+   * Starts the behaviours that are new to the game: every `onStart` first,
+   * then every `onReady`, before this frame's updates. A behaviour added
+   * later, or made active later, starts on its next frame.
+   */
+  private startBehaviours(): void {
+    const fresh: EntityBehaviour[] = [];
+    for (const entity of this.objects) {
+      if (!entity.active) continue;
+      for (const behaviour of entity.behaviours) {
+        if (behaviour.active && behaviour.playPhase === 'idle') fresh.push(behaviour);
+      }
+    }
+    for (const behaviour of fresh) behaviour.startPlay();
+    for (const behaviour of fresh) if (behaviour.playPhase === 'started') behaviour.readyPlay();
   }
 
   /**
@@ -200,6 +225,26 @@ export class Scene extends SceneEntity {
     if (this.destroyed || !this.gl || !Camera.mainCamera) return;
 
     this._renderPipeline.draw();
+  }
+
+  /**
+   * The first behaviour of this class (or a class made from it) on any of the scene's entities.
+   * @param type The behaviour's class.
+   */
+  public findBehaviour<T extends EntityBehaviour>(type: abstract new (...args: any[]) => T): T | undefined {
+    for (const entity of this._objects) {
+      const found = entity.getBehaviour(type);
+      if (found) return found;
+    }
+    return undefined;
+  }
+
+  /**
+   * Every behaviour of this class (or a class made from it) on the scene's entities, in their order.
+   * @param type The behaviour's class.
+   */
+  public findBehaviours<T extends EntityBehaviour>(type: abstract new (...args: any[]) => T): T[] {
+    return this._objects.flatMap((entity) => entity.getBehaviours(type));
   }
 
   /**
@@ -226,6 +271,22 @@ export class Scene extends SceneEntity {
       this._objects.splice(index, 1);
       entity.destroy();
     }
+  }
+
+  /**
+   * Takes an entity and everything under it out of the scene (the running
+   * game's `onStop` runs for each), and off its parent.
+   * @param entity The entity to remove, with its children.
+   */
+  public removeTree(entity: SceneEntity): void {
+    for (const child of entity.descendants().reverse()) this.removeEntity(child);
+    entity.transform.setParent(null);
+    this.removeEntity(entity);
+  }
+
+  /** The WebGL context the scene draws with, once it has one. */
+  public get glContext(): WebGL2RenderingContext | undefined {
+    return this.gl;
   }
 
   /**

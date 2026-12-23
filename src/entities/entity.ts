@@ -146,7 +146,11 @@ export class SceneEntity extends JsonSerializable {
       behaviour.initialize();
     }
     this.destroyed = false;
-    this.update(0);
+    this.transform.updateMatrices();
+    // A first frame for the behaviours that set themselves up in it (a sun, a terrain), in the editor too.
+    for (const behaviour of this.behaviours) {
+      if (behaviour.updatesOutsideGame) behaviour.update(0);
+    }
   }
 
   /**
@@ -157,8 +161,8 @@ export class SceneEntity extends JsonSerializable {
   public update(ellapsed: number): void {
     if (!this.active) return;
     this.transform.updateMatrices();
-    for (const behaviour of this.behaviours.filter((b) => b.active)) {
-      behaviour.update(ellapsed);
+    for (const behaviour of this.behaviours) {
+      if (behaviour.active && (behaviour.updatesOutsideGame || behaviour.playPhase === 'ready')) behaviour.update(ellapsed);
     }
   }
 
@@ -168,7 +172,7 @@ export class SceneEntity extends JsonSerializable {
    */
   public updateInEditMode(ellapsed: number): void {
     if (!this.active) return;
-    const behaviours = this.behaviours.filter((b) => b.active && b.updatesInEditor);
+    const behaviours = this.behaviours.filter((b) => b.active && b.updatesInEditor && b.updatesOutsideGame);
     if (!behaviours.length) return;
     this.transform.updateMatrices();
     for (const behaviour of behaviours) behaviour.update(ellapsed);
@@ -191,9 +195,15 @@ export class SceneEntity extends JsonSerializable {
    */
   public destroy(): void {
     for (const behaviour of this.behaviours) {
+      SceneEntity.stopPlaying(behaviour);
       behaviour.destroy();
     }
     this.destroyed = true;
+  }
+
+  /** Ends the game for a behaviour that had started, before it is destroyed. */
+  private static stopPlaying(behaviour: EntityBehaviour): void {
+    if (behaviour.playPhase !== 'idle') behaviour.stopPlay();
   }
 
   /**
@@ -215,9 +225,43 @@ export class SceneEntity extends JsonSerializable {
   public removeBehaviour(behaviour: EntityBehaviour): void {
     const index = this.behaviours.indexOf(behaviour);
     if (index >= 0) {
-      const beToremove = this.behaviours.splice(index, 1);
-      beToremove[0]?.destroy();
+      const [removed] = this.behaviours.splice(index, 1);
+      if (removed) SceneEntity.stopPlaying(removed);
+      removed?.destroy();
     }
+  }
+
+  /** The entities under this one, children first, then theirs, in order. */
+  public descendants(): SceneEntity[] {
+    const found: SceneEntity[] = [];
+    for (const child of this.transform.children) {
+      const entity = child.parentEntity;
+      if (!entity) continue;
+      found.push(entity, ...entity.descendants());
+    }
+    return found;
+  }
+
+  /** This entity and everything under it: itself first, then its `descendants()`. */
+  public tree(): SceneEntity[] {
+    return [this, ...this.descendants()];
+  }
+
+  /**
+   * The first entity with this name under this one, at any depth.
+   * @param name The entity's name.
+   */
+  public findChild(name: string): SceneEntity | undefined {
+    return this.descendants().find((entity) => entity.name === name);
+  }
+
+  /**
+   * Shows or hides this entity and everything under it.
+   * @param visible True to show.
+   */
+  public setShown(visible: boolean): void {
+    this.show = visible;
+    for (const entity of this.descendants()) entity.show = visible;
   }
 
   /**
