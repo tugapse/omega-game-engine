@@ -11,6 +11,7 @@ export * from './color';
 export * from './colors';
 export * from './event-emitter';
 export * from './input';
+export * from './entity-refs';
 export * from './json-serializable';
 export * from './mesh';
 export * from './packed-mesh';

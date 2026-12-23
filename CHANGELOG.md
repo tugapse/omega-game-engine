@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Entity and prefab references for scripts: `@entity` (or `@entity(Behaviour)`) on a `SceneEntity | null` field and `@prefab` on a string field. The field spec gets `reference: { kind, behaviour? }`, so an editor can show a slot to drop an entity or a prefab in, or to search for one.
+
+### Changed
+
+- A behaviour's field that holds an entity is saved as a reference (`{ "$entity": "<uuid>" }`) instead of a copy of the entity, and found again once the scene's (or a placed prefab's) entities exist (`EntityRefs`). Inside a prefab the reference follows the placed copy. An entity that is not found leaves the field null, with a warning, and the reference is kept when saving again.
+
 ## 9.4.0 (2026-12-22)
 
 ### Added

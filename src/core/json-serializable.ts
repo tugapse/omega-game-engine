@@ -1,4 +1,5 @@
 import { v4 as uuidV4 } from 'uuid';
+import { EntityRefs } from './entity-refs';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 /**
  * An abstract base class providing a common interface for objects that can be serialized to and deserialized from a JSON object.
@@ -61,12 +62,15 @@ export class JsonSerializable {
       return value;
     }
 
-    // Rule 2: Handle objects with a toJsonObject method (like Color, NumberRange, etc.)
+    // Rule 2: An entity is saved as a reference: a copy of it would be another entity.
+    if (EntityRefs.isEntity(value)) return EntityRefs.save(value);
+
+    // Rule 3: Handle objects with a toJsonObject method (like Color, NumberRange, etc.)
     if (value && typeof value.toJsonObject === 'function') {
       return value.toJsonObject();
     }
 
-    // Rule 3: Handle plain objects recursively
+    // Rule 4: Handle plain objects recursively
     if (
       type === 'object' &&
       !Array.isArray(value) &&
@@ -110,7 +114,9 @@ export class JsonSerializable {
         continue;
       }
       const value = (this as any)[key];
-      const serializedValue = this.loopAndSaveProperties(value);
+      // An entity that was not found when loading keeps its reference.
+      const waiting = value == null ? EntityRefs.waitingFor(this, key) : undefined;
+      const serializedValue = waiting ? { $entity: waiting } : this.loopAndSaveProperties(value);
 
       if (serializedValue !== undefined) {
         data[key] = serializedValue;
@@ -141,7 +147,11 @@ export class JsonSerializable {
       const sourceValue = source[key];
       const targetProperty = target[key];
 
-      if (sourceValue === null || typeof sourceValue !== 'object') {
+      if (EntityRefs.isSaved(sourceValue)) {
+        // Found once every entity exists (EntityRefs.resolve).
+        target[key] = null;
+        EntityRefs.wait(target, key, sourceValue.$entity);
+      } else if (sourceValue === null || typeof sourceValue !== 'object') {
         // Primitive from JSON, just assign it.
         target[key] = sourceValue;
       } else if (

@@ -188,3 +188,52 @@ export function enumOf<E extends Record<string, string | number>>(
 export function order(position: number): InspectorFieldDecorator {
   return fieldAttribute({ order: position });
 }
+
+/**
+ * The field holds a prefab, as its asset address (`asset://…`, what `Prefabs` and a spawner
+ * take). The inspector shows a slot to drop a prefab in from the assets, or to pick one.
+ * @example
+ * @prefab
+ * enemy = '';
+ */
+export function prefab<This, Value extends string | undefined>(_value: undefined, context: ClassFieldDecoratorContext<This, Value>): void {
+  onField(context as ClassFieldDecoratorContext, { reference: { kind: 'prefab' } });
+}
+
+/** A behaviour class, or its class name: what `@entity` asks the entity to have. */
+export type EntityRequirement = string | (abstract new (...args: any[]) => unknown);
+
+/** A decorator for a field that holds an entity. */
+export type InspectorEntityDecorator = <This, Value extends { readonly uuid: string } | null | undefined>(
+  value: undefined,
+  context: ClassFieldDecoratorContext<This, Value>,
+) => void;
+
+/**
+ * The field holds an entity of the scene. It is saved as a reference (the entity's id) and
+ * found again when the scene, or the prefab it is in, is loaded. The inspector shows a slot
+ * to drop an entity in from the scene tree, or to pick one. Without the decorator a
+ * `SceneEntity` field is still saved as a reference, but the inspector cannot change it.
+ * @param needs A behaviour the entity must have (its class, or its class name).
+ * @example
+ * @entity
+ * door: SceneEntity | null = null;
+ *
+ * @entity(Lamp)
+ * light: SceneEntity | null = null;
+ */
+export function entity(needs: EntityRequirement): InspectorEntityDecorator;
+export function entity<This, Value extends { readonly uuid: string } | null | undefined>(
+  value: undefined,
+  context: ClassFieldDecoratorContext<This, Value>,
+): void;
+export function entity(first: EntityRequirement | undefined, context?: ClassFieldDecoratorContext): InspectorEntityDecorator | void {
+  if (context) return onField(context, { reference: { kind: 'entity' } });
+  const behaviour = typeof first === 'string' ? first : classNameOf(first!);
+  return (_value, inner) => onField(inner as ClassFieldDecoratorContext, { reference: { kind: 'entity', behaviour } });
+}
+
+/** A behaviour class's name as the scene saves it: its metadata name, else the class's own. */
+function classNameOf(type: abstract new (...args: any[]) => unknown): string {
+  return (type as unknown as { metadata?: { name?: string } }).metadata?.name || type.name;
+}
