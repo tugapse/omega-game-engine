@@ -224,14 +224,19 @@ export class Prefabs {
   static async spawn(scene: Scene, uri: string, options: SpawnPrefabOptions = {}): Promise<SceneEntity> {
     const gl = scene.glContext ?? Resources.for().gl;
     if (!gl) throw new Error('The scene has no WebGL context to place a prefab with.');
-    const data = await Prefabs.readForSpawn(scene, uri);
+    const data = await Prefabs.preload(scene, uri);
     const parent = options.parent instanceof SceneEntity ? options.parent.transform : options.parent;
     const { root } = await Prefabs.instantiate(gl, scene, data, { name: options.name, prefabUri: uri, parent });
     if (options.position) root.transform.setLocalPosition(...options.position);
     return root;
   }
 
-  private static readForSpawn(scene: Scene, uri: string): Promise<PrefabData> {
+  /**
+   * Reads a prefab for `spawn` ahead of time, so the first copy comes at once.
+   * @param scene The scene the copies will go in.
+   * @param uri The prefab's address.
+   */
+  static preload(scene: Scene, uri: string): Promise<PrefabData> {
     let read = Prefabs.spawned.get(scene);
     if (!read) Prefabs.spawned.set(scene, (read = new Map()));
     let data = read.get(uri);

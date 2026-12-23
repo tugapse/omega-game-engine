@@ -54,6 +54,14 @@ describe('Prefabs.spawn', () => {
     read.mockRestore();
   });
 
+  it('reads ahead with preload, so spawning does not read again', async () => {
+    const { scene, read } = setUp();
+    await Prefabs.preload(scene, 'asset://crate');
+    await Prefabs.spawn(scene, 'asset://crate');
+    expect(read).toHaveBeenCalledTimes(1);
+    read.mockRestore();
+  });
+
   it('tries a failed read again next time', async () => {
     const { scene, read } = setUp();
     read.mockRejectedValueOnce(new Error('offline'));
