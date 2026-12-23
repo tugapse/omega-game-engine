@@ -149,7 +149,7 @@ export class SceneEntity extends JsonSerializable {
     this.transform.updateMatrices();
     // A first frame for the behaviours that set themselves up in it (a sun, a terrain), in the editor too.
     for (const behaviour of this.behaviours) {
-      if (behaviour.updatesOnLoad) behaviour.update(0);
+      if (behaviour.updatesOutsideGame) behaviour.update(0);
     }
   }
 
@@ -161,8 +161,8 @@ export class SceneEntity extends JsonSerializable {
   public update(ellapsed: number): void {
     if (!this.active) return;
     this.transform.updateMatrices();
-    for (const behaviour of this.behaviours.filter((b) => b.active)) {
-      behaviour.update(ellapsed);
+    for (const behaviour of this.behaviours) {
+      if (behaviour.active && (behaviour.updatesOutsideGame || behaviour.playPhase === 'ready')) behaviour.update(ellapsed);
     }
   }
 
@@ -172,7 +172,7 @@ export class SceneEntity extends JsonSerializable {
    */
   public updateInEditMode(ellapsed: number): void {
     if (!this.active) return;
-    const behaviours = this.behaviours.filter((b) => b.active && b.updatesInEditor);
+    const behaviours = this.behaviours.filter((b) => b.active && b.updatesInEditor && b.updatesOutsideGame);
     if (!behaviours.length) return;
     this.transform.updateMatrices();
     for (const behaviour of behaviours) behaviour.update(ellapsed);

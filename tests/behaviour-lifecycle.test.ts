@@ -16,7 +16,7 @@ class Recorder extends EntityBehaviour {
   constructor(readonly label: string, readonly log: string[]) {
     super();
   }
-  override get updatesOnLoad(): boolean {
+  override get updatesOutsideGame(): boolean {
     return false;
   }
   protected override onStart(): void {
@@ -161,6 +161,22 @@ describe('behaviour lifecycle', () => {
       Camera.setMainCamera(before);
     }
     expect(log.slice(0, 3)).toEqual(['cam start', 'cam ready', 'cam update 0.05']);
+  });
+
+  it('does not update a script on the main camera while the scene is edited', () => {
+    const log: string[] = [];
+    const scene = new Scene();
+    const camera = new Camera();
+    camera.addBehaviour(new Recorder('cam', log));
+    scene.addEntity(camera);
+    const before = Camera.mainCamera;
+    Camera.setMainCamera(camera);
+    try {
+      scene.update(0.05);
+    } finally {
+      Camera.setMainCamera(before);
+    }
+    expect(log).toEqual([]);
   });
 
   it('plays a long frame as a short one', () => {

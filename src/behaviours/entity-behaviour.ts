@@ -164,13 +164,14 @@ export class EntityBehaviour extends JsonSerializable {
   }
 
   /**
-   * True when `update(0)` runs once as the entity is initialised, even in
-   * the editor and before `onStart`: built-in behaviours set themselves up
-   * in it. Scripts (`ScriptBehaviour`) say no, so their `update` runs only
-   * in the game, after `onStart`.
+   * True when the behaviour also updates outside the game run: an `update(0)` as
+   * the entity is initialised, even in the editor, and whatever updates it before
+   * `onStart` (the main camera's update in the editor). Built-in behaviours set
+   * themselves up that way. Scripts (`ScriptBehaviour`) say no, so their `update`
+   * runs only in the game, after `onStart` and `onReady`.
    * @returns {boolean} True by default.
    */
-  public get updatesOnLoad(): boolean {
+  public get updatesOutsideGame(): boolean {
     return true;
   }
 

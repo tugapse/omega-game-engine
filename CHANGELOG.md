@@ -11,7 +11,7 @@
 - `Prefabs.spawn(scene, uri, { name, position, parent })`: a copy of a prefab by its address while the game runs, the file read once per scene (a new Play reads it again; a failed read is tried again; `Prefabs.preload(scene, uri)` reads it ahead). `Scene.removeTree(entity)` takes an entity and everything under it out of the scene and off its parent.
 - `Smooth.clamp`, `Smooth.lerp`, `Smooth.towards` and `Smooth.follow(rate, dt)` (the share of the way to follow something whatever the frame rate). `Smooth` is now exported.
 - `Scene.MAX_STEP` (0.1 s): a running scene plays a longer frame (a hiccup, a hidden tab) as this long, so the game slows down instead of jumping.
-- `EntityBehaviour.updatesOnLoad`: when false, the entity's `initialize` no longer gives the behaviour an `update(0)`, so its `update` runs only in the game, after `onStart`. True by default: built-in behaviours set themselves up in that first frame.
+- `EntityBehaviour.updatesOutsideGame`: when false, the behaviour's `update` runs only in the game, after `onStart` and `onReady`: no `update(0)` from the entity's `initialize`, and none from the editor's main-camera update. True by default: built-in behaviours set themselves up in that first frame.
 
 - Entity and prefab references for scripts: `@entity` (or `@entity(Behaviour)`) on a `SceneEntity | null` field and `@prefab` on a string field. The field spec gets `reference: { kind, behaviour? }`, so an editor can show a slot to drop an entity or a prefab in, or to search for one.
 

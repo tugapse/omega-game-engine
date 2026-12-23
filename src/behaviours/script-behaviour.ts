@@ -36,7 +36,7 @@ export abstract class ScriptBehaviour extends EntityBehaviour {
   }
 
   /** Scripts update only in the game, after `onStart`. */
-  override get updatesOnLoad(): boolean {
+  override get updatesOutsideGame(): boolean {
     return false;
   }
 
