@@ -39,4 +39,38 @@ export class Smooth {
   static clamp01(v: number): number {
     return Math.min(Math.max(v, 0), 1);
   }
+
+  /**
+   * Keeps a value between two others.
+   * @param v The value.
+   * @param min The lowest it may be (default 0).
+   * @param max The highest it may be (default 1).
+   */
+  static clamp(v: number, min = 0, max = 1): number {
+    return Math.min(Math.max(v, min), max);
+  }
+
+  /**
+   * The value `t` of the way from `a` to `b` (0 is `a`, 1 is `b`).
+   */
+  static lerp(a: number, b: number, t: number): number {
+    return a + (b - a) * t;
+  }
+
+  /**
+   * The share of the way to go in one frame to follow something at `rate`
+   * per second, whatever the frame rate: `value += (target - value) * Smooth.follow(4, dt)`.
+   * @param rate How quickly (1/s): about the share covered in the first second's first fraction; higher is quicker.
+   * @param dt The frame's seconds.
+   */
+  static follow(rate: number, dt: number): number {
+    return 1 - Math.exp(-rate * dt);
+  }
+
+  /**
+   * Moves `value` towards `target` by at most `step`, without passing it.
+   */
+  static towards(value: number, target: number, step: number): number {
+    return value < target ? Math.min(target, value + step) : Math.max(target, value - step);
+  }
 }

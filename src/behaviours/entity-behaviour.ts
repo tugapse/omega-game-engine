@@ -5,6 +5,9 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { v4 as uuidv4 } from 'uuid';
 import { RenderLayer } from '../enums';
 
+/** Where a behaviour is in the game's run: `idle` until the running scene starts it, then `started`, then `ready`. */
+export type PlayPhase = 'idle' | 'started' | 'ready';
+
 /**
  * Represents the base class for all components that define the behavior of an entity.
  * This class provides the foundational structure for creating custom scripts that can be attached to entities in the scene.
@@ -48,6 +51,11 @@ export class EntityBehaviour extends JsonSerializable {
    */
   protected _initialized = false;
 
+  /** Where the behaviour is in the game's run: not started yet, started, or ready. */
+  private _playPhase: PlayPhase = 'idle';
+  /** What to undo when the game stops for this behaviour (see `own`). */
+  private _cleanups: (() => void)[] = [];
+
   /**
    * Gets the transform component of the parent entity.
    * This provides easy access to the position, rotation, and scale of the entity.
@@ -67,7 +75,66 @@ export class EntityBehaviour extends JsonSerializable {
       'parent',
       '_initialized',
       '_serializationIgnoreKeys',
+      '_playPhase',
+      '_cleanups',
     );
+  }
+
+  /** Where the behaviour is in the game's run. Back to `idle` when it stops. */
+  public get playPhase(): PlayPhase {
+    return this._playPhase;
+  }
+
+  /**
+   * The game starts for this behaviour: once, on the first frame it is
+   * active in a running scene, before its first `update`. `initialize` runs
+   * earlier, when the scene loads, in the editor too: game code goes here.
+   */
+  protected onStart(): void {}
+
+  /**
+   * Right after every behaviour that started in the same frame has run
+   * `onStart`: the place to use other behaviours, which are set up by now.
+   */
+  protected onReady(): void {}
+
+  /**
+   * The game is over for this behaviour: its entity left the running scene,
+   * the behaviour was removed, or the scene was destroyed (Stop in the
+   * editor). Called once, before `destroy`, and only if it had started.
+   * Pausing is not a stop. What `own` was given is undone right after.
+   */
+  protected onStop(): void {}
+
+  /**
+   * Keeps something to undo when the game stops for this behaviour, such as
+   * a listener (`own(signal.on(...))`) or a timer.
+   * @param cleanup Called once, after `onStop`.
+   */
+  protected own(cleanup: () => void): void {
+    this._cleanups.push(cleanup);
+  }
+
+  /** Run by the running scene: see `onStart`. */
+  public startPlay(): void {
+    this._playPhase = 'started';
+    this.onStart();
+  }
+
+  /** Run by the running scene: see `onReady`. */
+  public readyPlay(): void {
+    this._playPhase = 'ready';
+    this.onReady();
+  }
+
+  /** Run when the behaviour leaves the game: see `onStop`. */
+  public stopPlay(): void {
+    this._playPhase = 'idle';
+    try {
+      this.onStop();
+    } finally {
+      for (const cleanup of this._cleanups.splice(0)) cleanup();
+    }
   }
 
   /**
@@ -94,6 +161,18 @@ export class EntityBehaviour extends JsonSerializable {
    */
   public get updatesInEditor(): boolean {
     return false;
+  }
+
+  /**
+   * True when the behaviour also updates outside the game run: an `update(0)` as
+   * the entity is initialised, even in the editor, and whatever updates it before
+   * `onStart` (the main camera's update in the editor). Built-in behaviours set
+   * themselves up that way. Scripts (`ScriptBehaviour`) say no, so their `update`
+   * runs only in the game, after `onStart` and `onReady`.
+   * @returns {boolean} True by default.
+   */
+  public get updatesOutsideGame(): boolean {
+    return true;
   }
 
   /**

@@ -15,6 +15,16 @@ export interface InspectorRange {
   step?: number;
 }
 
+/**
+ * What a reference field points at: an entity of the scene (`@entity`), or a prefab asset
+ * (`@prefab`). An editor offers only those, and only entities with `behaviour` when it is set.
+ */
+export interface InspectorReference {
+  kind: 'entity' | 'prefab';
+  /** The class name of a behaviour the entity must have. */
+  behaviour?: string;
+}
+
 /** How one field is shown in the inspector. Every part is optional. */
 export interface FieldSpec {
   /**
@@ -47,6 +57,8 @@ export interface FieldSpec {
   enum?: Record<string, string | number>;
   /** Where the field goes in its section: lower first; fields without one keep their declared order after those with one. */
   order?: number;
+  /** The field refers to an entity or a prefab: the editor shows a slot to drop one in, or to search for it. */
+  reference?: InspectorReference;
 }
 
 /** How a class is shown in the inspector. */

@@ -1,5 +1,25 @@
 # Changelog
 
+## 9.5.0 (2026-12-23)
+
+### Added
+
+- A behaviour's game run: `onStart` on its first frame active in a running scene, `onReady` once every behaviour that started in that frame has run `onStart`, `update` after them, and `onStop` when its entity leaves the scene, it is removed or the scene is destroyed (Stop in the editor). Pausing is not a stop. `own(cleanup)` keeps something to undo after `onStop`, such as a listener. `playPhase` tells where a behaviour is (`idle`, `started`, `ready`); the scene drives `startPlay`, `readyPlay` and `stopPlay`.
+- `ScriptBehaviour`, the base of a game's scripts: its class name comes from `static metadata.name`; its public fields are saved and loaded by themselves (fields starting with `_` are left out; lists of plain data are saved too); its `update` runs only in the game, after `onStart`; and `find(Type)`, `findAll(Type)` and `need(Type)` (found once, with a clear error when the scene has none) look for the scene's other behaviours.
+- `Scene.findBehaviour(Type)` and `Scene.findBehaviours(Type)`: behaviours by class across the scene's entities (a base class finds every kind). `SceneEntity.descendants()`, `tree()` (itself and its descendants), `findChild(name)` and `setShown(visible)` (the entity and everything under it).
+- `Signal<T>`: a typed event; `on` (and `once`) return the function that stops listening, for `own`.
+- `Prefabs.spawn(scene, uri, { name, position, parent })`: a copy of a prefab by its address while the game runs, the file read once per scene (a new Play reads it again; a failed read is tried again; `Prefabs.preload(scene, uri)` reads it ahead). `Scene.removeTree(entity)` takes an entity and everything under it out of the scene and off its parent.
+- `Smooth.clamp`, `Smooth.lerp`, `Smooth.towards` and `Smooth.follow(rate, dt)` (the share of the way to follow something whatever the frame rate). `Smooth` is now exported.
+- `Scene.MAX_STEP` (0.1 s): a running scene plays a longer frame (a hiccup, a hidden tab) as this long, so the game slows down instead of jumping.
+- `EntityBehaviour.updatesOutsideGame`: when false, the behaviour's `update` runs only in the game, after `onStart` and `onReady`: no `update(0)` from the entity's `initialize`, and none from the editor's main-camera update. True by default: built-in behaviours set themselves up in that first frame.
+
+- Entity and prefab references for scripts: `@entity` (or `@entity(Behaviour)`) on a `SceneEntity | null` field and `@prefab` on a string field. The field spec gets `reference: { kind, behaviour? }`, so an editor can show a slot to drop an entity or a prefab in, or to search for one.
+
+### Changed
+
+- `onStart`, `onReady`, `onStop` and `own` now belong to every behaviour and are called by the scene. A script that already had methods with these names (such as a game's own base class) gets them called by the engine: rename them, or move the script to `ScriptBehaviour`.
+- A behaviour's field that holds an entity is saved as a reference (`{ "$entity": "<uuid>" }`) instead of a copy of the entity, and found again once the scene's (or a placed prefab's) entities exist (`EntityRefs`). Inside a prefab the reference follows the placed copy. An entity that is not found leaves the field null, with a warning, and the reference is kept when saving again.
+
 ## 9.4.0 (2026-12-22)
 
 ### Added
