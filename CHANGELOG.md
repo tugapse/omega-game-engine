@@ -5,6 +5,9 @@
 ### Added
 
 - A behaviour's game run: `onStart` on its first frame active in a running scene, `onReady` once every behaviour that started in that frame has run `onStart`, `update` after them, and `onStop` when its entity leaves the scene, it is removed or the scene is destroyed (Stop in the editor). Pausing is not a stop. `own(cleanup)` keeps something to undo after `onStop`, such as a listener. `playPhase` tells where a behaviour is (`idle`, `started`, `ready`); the scene drives `startPlay`, `readyPlay` and `stopPlay`.
+- `ScriptBehaviour`, the base of a game's scripts: its class name comes from `static metadata.name`; its public fields are saved and loaded by themselves (fields starting with `_` are left out; lists of plain data are saved too); its `update` runs only in the game, after `onStart`; and `find(Type)`, `findAll(Type)` and `need(Type)` (found once, with a clear error when the scene has none) look for the scene's other behaviours.
+- `Scene.findBehaviour(Type)` and `Scene.findBehaviours(Type)`: behaviours by class across the scene's entities (a base class finds every kind). `SceneEntity.descendants()`, `findChild(name)` and `setShown(visible)` (the entity and everything under it).
+- `Signal<T>`: a typed event; `on` (and `once`) return the function that stops listening, for `own`.
 - `Scene.MAX_STEP` (0.1 s): a running scene plays a longer frame (a hiccup, a hidden tab) as this long, so the game slows down instead of jumping.
 - `EntityBehaviour.updatesOnLoad`: when false, the entity's `initialize` no longer gives the behaviour an `update(0)`, so its `update` runs only in the game, after `onStart`. True by default: built-in behaviours set themselves up in that first frame.
 

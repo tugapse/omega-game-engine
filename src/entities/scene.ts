@@ -227,6 +227,26 @@ export class Scene extends SceneEntity {
   }
 
   /**
+   * The first behaviour of this class (or a class made from it) on any of the scene's entities.
+   * @param type The behaviour's class.
+   */
+  public findBehaviour<T extends EntityBehaviour>(type: abstract new (...args: any[]) => T): T | undefined {
+    for (const entity of this._objects) {
+      const found = entity.getBehaviour(type);
+      if (found) return found;
+    }
+    return undefined;
+  }
+
+  /**
+   * Every behaviour of this class (or a class made from it) on the scene's entities, in their order.
+   * @param type The behaviour's class.
+   */
+  public findBehaviours<T extends EntityBehaviour>(type: abstract new (...args: any[]) => T): T[] {
+    return this._objects.flatMap((entity) => entity.getBehaviours(type));
+  }
+
+  /**
     Adds a new entity to the scene.
    * @param {SceneEntity} entity - The entity to add.
    * @returns {void}

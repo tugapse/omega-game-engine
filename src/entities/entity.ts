@@ -231,6 +231,34 @@ export class SceneEntity extends JsonSerializable {
     }
   }
 
+  /** The entities under this one, children first, then theirs, in order. */
+  public descendants(): SceneEntity[] {
+    const found: SceneEntity[] = [];
+    for (const child of this.transform.children) {
+      const entity = child.parentEntity;
+      if (!entity) continue;
+      found.push(entity, ...entity.descendants());
+    }
+    return found;
+  }
+
+  /**
+   * The first entity with this name under this one, at any depth.
+   * @param name The entity's name.
+   */
+  public findChild(name: string): SceneEntity | undefined {
+    return this.descendants().find((entity) => entity.name === name);
+  }
+
+  /**
+   * Shows or hides this entity and everything under it.
+   * @param visible True to show.
+   */
+  public setShown(visible: boolean): void {
+    this.show = visible;
+    for (const entity of this.descendants()) entity.show = visible;
+  }
+
   /**
    * Retrieves all behaviours of a specific type from the collection.
    * @template T
