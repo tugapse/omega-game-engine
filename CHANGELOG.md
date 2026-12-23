@@ -17,6 +17,7 @@
 
 ### Changed
 
+- `onStart`, `onReady`, `onStop` and `own` now belong to every behaviour and are called by the scene. A script that already had methods with these names (such as a game's own base class) gets them called by the engine: rename them, or move the script to `ScriptBehaviour`.
 - A behaviour's field that holds an entity is saved as a reference (`{ "$entity": "<uuid>" }`) instead of a copy of the entity, and found again once the scene's (or a placed prefab's) entities exist (`EntityRefs`). Inside a prefab the reference follows the placed copy. An entity that is not found leaves the field null, with a warning, and the reference is kept when saving again.
 
 ## 9.4.0 (2026-12-22)
