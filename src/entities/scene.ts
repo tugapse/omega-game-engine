@@ -172,8 +172,10 @@ export class Scene extends SceneEntity {
   public override update(ellapsed: number): void {
     if (this.destroyed) return;
     
+    // Behaviours start before anything updates, the main camera included.
+    if (this.isRunning) this.startBehaviours();
     Camera.mainCamera && Camera.mainCamera.update(ellapsed);
-    
+
     this.behaviours.forEach((behaviour) => behaviour.beforeUpdate(ellapsed));
 
     if (!this.isRunning && this.inEditMode && this.objects?.length) {
@@ -191,7 +193,6 @@ export class Scene extends SceneEntity {
     // After a hiccup (a slow frame, a hidden tab) the game slows down instead of jumping.
     const step = Math.min(ellapsed, Scene.MAX_STEP);
     this.ellapsedTime += step;
-    this.startBehaviours();
     for (const object of this.objects.filter((e) => e.active)) {
       object.update(step);
     }

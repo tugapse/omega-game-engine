@@ -9,7 +9,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 
-import { EntityBehaviour, Scene, SceneEntity } from '../src';
+import { Camera, EntityBehaviour, Scene, SceneEntity } from '../src';
 
 /** Writes what happens to it in a shared log. */
 class Recorder extends EntityBehaviour {
@@ -144,6 +144,23 @@ describe('behaviour lifecycle', () => {
     }
     sceneWith(new Builtin());
     expect(log).toEqual(['update 0']);
+  });
+
+  it('starts the main camera\'s behaviours before the camera first updates', () => {
+    const log: string[] = [];
+    const scene = new Scene();
+    const camera = new Camera();
+    camera.addBehaviour(new Recorder('cam', log));
+    scene.addEntity(camera);
+    const before = Camera.mainCamera;
+    Camera.setMainCamera(camera);
+    try {
+      scene.isRunning = true;
+      scene.update(0.05);
+    } finally {
+      Camera.setMainCamera(before);
+    }
+    expect(log.slice(0, 3)).toEqual(['cam start', 'cam ready', 'cam update 0.05']);
   });
 
   it('plays a long frame as a short one', () => {
