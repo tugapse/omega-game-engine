@@ -273,6 +273,22 @@ export class Scene extends SceneEntity {
   }
 
   /**
+   * Takes an entity and everything under it out of the scene (the running
+   * game's `onStop` runs for each), and off its parent.
+   * @param entity The entity to remove, with its children.
+   */
+  public removeTree(entity: SceneEntity): void {
+    for (const child of entity.descendants().reverse()) this.removeEntity(child);
+    entity.transform.setParent(null);
+    this.removeEntity(entity);
+  }
+
+  /** The WebGL context the scene draws with, once it has one. */
+  public get glContext(): WebGL2RenderingContext | undefined {
+    return this.gl;
+  }
+
+  /**
     Adds a new scene-specific behaviour.
    * @override
    * @param {SceneEntityBehaviour} behaviour - The behaviour to add.

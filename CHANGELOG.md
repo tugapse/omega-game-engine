@@ -8,6 +8,8 @@
 - `ScriptBehaviour`, the base of a game's scripts: its class name comes from `static metadata.name`; its public fields are saved and loaded by themselves (fields starting with `_` are left out; lists of plain data are saved too); its `update` runs only in the game, after `onStart`; and `find(Type)`, `findAll(Type)` and `need(Type)` (found once, with a clear error when the scene has none) look for the scene's other behaviours.
 - `Scene.findBehaviour(Type)` and `Scene.findBehaviours(Type)`: behaviours by class across the scene's entities (a base class finds every kind). `SceneEntity.descendants()`, `findChild(name)` and `setShown(visible)` (the entity and everything under it).
 - `Signal<T>`: a typed event; `on` (and `once`) return the function that stops listening, for `own`.
+- `Prefabs.spawn(scene, uri, { name, position, parent })`: a copy of a prefab by its address while the game runs, the file read once per scene (a new Play reads it again; a failed read is tried again). `Scene.removeTree(entity)` takes an entity and everything under it out of the scene and off its parent.
+- `Smooth.clamp`, `Smooth.lerp`, `Smooth.towards` and `Smooth.follow(rate, dt)` (the share of the way to follow something whatever the frame rate). `Smooth` is now exported.
 - `Scene.MAX_STEP` (0.1 s): a running scene plays a longer frame (a hiccup, a hidden tab) as this long, so the game slows down instead of jumping.
 - `EntityBehaviour.updatesOnLoad`: when false, the entity's `initialize` no longer gives the behaviour an `update(0)`, so its `update` runs only in the game, after `onStart`. True by default: built-in behaviours set themselves up in that first frame.
 
