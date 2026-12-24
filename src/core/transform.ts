@@ -563,10 +563,14 @@ export class Transform extends JsonSerializable {
    * @returns The Euler angles in degrees (vec3).
    */
   public getEulerFromQuat(q: quat): vec3 {
-    const eulerRadians = vec3.create();
-    Transform.toEuler(eulerRadians, q);
-    vec3.scale(eulerRadians, eulerRadians, 180 / Math.PI);
-    return eulerRadians;
+    return Transform.eulerOf(q);
+  }
+
+  /** A quaternion as degrees about x, y and z, as `setLocalRotation` takes them. */
+  static eulerOf(q: quat): vec3 {
+    const euler = vec3.create();
+    Transform.toEuler(euler, q);
+    return vec3.scale(euler, euler, 180 / Math.PI);
   }
 
   /**
@@ -597,6 +601,13 @@ export class Transform extends JsonSerializable {
       z = q[2],
       w = q[3];
     const sinPitch = Math.max(-1, Math.min(1, 2 * (w * y - z * x)));
+    if (Math.abs(sinPitch) > 0.999999) {
+      // Straight up or down: x and z turn about the same axis, so x has it all.
+      out[0] = 2 * Math.atan2(x, w);
+      out[1] = Math.asin(sinPitch);
+      out[2] = 0;
+      return;
+    }
     out[0] = Math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y));
     out[1] = Math.asin(sinPitch);
     out[2] = Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
