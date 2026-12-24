@@ -10,6 +10,7 @@ import { Resources } from '../core/resources/resources';
 import { ModelData, ModelImage, ModelMaterial } from '../core/model/model-data';
 import { SceneEntity } from '../entities/entity';
 import type { Scene } from '../entities/scene';
+import { AlphaCutout } from '../textures/alpha-cutout';
 import { LitMaterial } from '../materials/lit-material';
 import { LitShader } from '../shaders/lit-shader';
 import { ModelPartUri } from '../core/model/model-part-uri';
@@ -266,7 +267,9 @@ export class ModelInstantiator {
       }
       return resources.getTexture(uri);
     };
-    material.mainTex = (await image(source?.albedo)) ?? (await resources.getTexture(BuiltinTextures.white));
+    const albedo = await image(source?.albedo);
+    material.mainTex = albedo ?? (await resources.getTexture(BuiltinTextures.white));
+    if (albedo) material.alphaCutoff = await AlphaCutout.cutoffFor(albedo);
     const normal = await image(source?.normal);
     if (normal) { material.normalTex = normal; material.normalMapStrength = 1; }
     const specular = await image(source?.specular);

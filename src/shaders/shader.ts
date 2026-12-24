@@ -165,7 +165,7 @@ export class Shader extends JsonSerializable {
     public vertexUri: string = ShaderSources.vertex.default,
   ) {
     super('Shader');
-    this._serializationIgnoreKeys.push('vertexArray');
+    this._serializationIgnoreKeys.push('vertexArray', 'recompiling', 'recompileAgain');
     this._uuid = uuidv4();
   }
 
@@ -469,7 +469,7 @@ export class Shader extends JsonSerializable {
    * Activates this shader program for rendering.
    */
   public use(): void {
-    if (!this._shaderProgram || !this._initialized) {
+    if (!this._shaderProgram || !(this._initialized || this.recompiling)) {
       return;
     }
     this.gl.useProgram(this._shaderProgram);
@@ -709,8 +709,39 @@ export class Shader extends JsonSerializable {
    * Forces a re-initialization of the shader, recompiling and relinking the program.
    */
   public recompile(): void {
+    if (this.recompiling) {
+      this.recompileAgain = true;
+      return;
+    }
+    this.recompiling = true;
     this._initialized = false;
-    this.initialize();
+    void this.initialize().finally(() => {
+      this.recompiling = false;
+      if (!this.recompileAgain) return;
+      this.recompileAgain = false;
+      this.recompile();
+    });
+  }
+
+  /** A new program is being made: until it is ready the one before still draws. */
+  private recompiling = false;
+  /** Something changed while it was being made. */
+  private recompileAgain = false;
+
+  /**
+   * Adds or removes a preprocessor define; a shader already compiled is compiled again.
+   * @param name The define.
+   * @param on Whether the shader has it.
+   */
+  public setDefine(name: string, on: boolean): void {
+    if (this.defines.includes(name) === on) return;
+    this.defines = on ? [...this.defines, name] : this.defines.filter((d) => d !== name);
+    if (this._shaderProgram) this.recompile();
+  }
+
+  /** Whether it can cut its main texture out by its alpha (the `ALPHA_CUT` define and `u_alphaCutoff`). */
+  public get cutsAlpha(): boolean {
+    return false;
   }
 
   /**
