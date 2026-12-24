@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 9.6.0 (2026-12-24)
 
 ### Added
 
@@ -14,7 +14,6 @@
 
 - A rotation read as angles is right when it points straight up or down (90 degrees about y).
 - An animation file that changes while its clip plays goes on with the new keys.
-
 - A clip without loop no longer ends at once when its first frame has no elapsed time.
 
 ## 9.5.0 (2026-12-23)
