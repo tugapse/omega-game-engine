@@ -1,3 +1,5 @@
+import type { AnimationTrack } from './tracks/animation-track';
+
 /**
  * Defines the possible methods for interpolating between animation keyframes.
  * @readonly
@@ -28,18 +30,22 @@ export interface AnimationChannel {
   interpolation: AnimationInterpolation;
 }
 
-/** Keyframe animation of a skeleton: one channel per bone and property. */
+/** Keyframe animation: channels for a skeleton's bones, tracks for any property of the entities. */
 export class AnimationClip {
   /**
    * Creates an AnimationClip instance.
    * @param {string} name - The name of the animation clip.
    * @param {AnimationChannel[]} channels - An array of animation channels defining the bone movements.
    * @param {number} [duration=AnimationClip.durationOf(channels)] - The total duration of the clip.
+   * @param {AnimationTrack[]} [tracks] - Keys of any property, as a `.anim` file has them.
+   * @param {boolean} [loop] - Whether it loops when whoever plays it does not say; undefined leaves it to the Animator.
    */
   constructor(
     public name: string,
     public channels: AnimationChannel[],
     public duration = AnimationClip.durationOf(channels),
+    public tracks: AnimationTrack[] = [],
+    public loop?: boolean,
   ) {}
 
   /**

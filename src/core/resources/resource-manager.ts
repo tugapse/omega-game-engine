@@ -12,6 +12,8 @@ import { ModelData } from '../model/model-data';
 import type { LoadedImage } from './resource-loader';
 // Loaded when a prop is first asked for: the props module pulls in materials and GL enums.
 import type { PropSet } from '../../props/prop-set';
+import type { AnimationClip } from '../../animation/animation-clip';
+import { AnimationClipFile } from '../../animation/tracks/animation-clip-file';
 import type { ColorMaterial } from '../../materials/color-material';
 import { FbxReader } from '../../parsers/fbx/fbx-reader';
 import { FbxParser } from '../../parsers/fbx/fbx-parser';
@@ -31,6 +33,7 @@ export interface ResourceManagerStats {
   models: ResourceCacheStats;
   props: ResourceCacheStats;
   materials: ResourceCacheStats;
+  animations: ResourceCacheStats;
 }
 
 /**
@@ -53,6 +56,8 @@ export class ResourceManager {
   readonly props: ResourceCache<PropSet>;
   /** Material files (.mat), one material shared by every renderer naming it. */
   readonly materials: ResourceCache<ColorMaterial>;
+  /** Animation files (.anim), shared by every Animator playing one. */
+  readonly animations: ResourceCache<AnimationClip>;
 
   private readonly objParser = new ObjParser();
   /** Textures cameras render into, by URI. They live until `dispose()`. */
@@ -124,6 +129,9 @@ export class ResourceManager {
         const { MaterialAssets } = await import('../../materials/material-assets');
         return MaterialAssets.parse(await this.loader.loadText(uri), uri);
       },
+    });
+    this.animations = new ResourceCache<AnimationClip>({
+      load: async (uri) => AnimationClipFile.toClip(AnimationClipFile.read(await this.loader.loadText(uri))),
     });
     this.shaders = new ResourceCache<string>({
       // The engine's own shaders are embedded; anything else is loaded.
@@ -203,6 +211,11 @@ export class ResourceManager {
    */
   async getModel(uri: string): Promise<ModelData> {
     return ResourceManager.peekValue(await this.models.acquire(uri.split('#')[0]));
+  }
+
+  /** The clip of an animation file (.anim), shared. */
+  async getAnimation(uri: string): Promise<AnimationClip> {
+    return ResourceManager.peekValue(await this.animations.acquire(uri));
   }
 
   /**
@@ -313,6 +326,7 @@ export class ResourceManager {
       models: this.models.stats(),
       props: this.props.stats(),
       materials: this.materials.stats(),
+      animations: this.animations.stats(),
     };
   }
 
@@ -321,7 +335,7 @@ export class ResourceManager {
    * @returns {number} The total count of resources that were successfully freed.
    */
   trim(): number {
-    return this.textures.trim() + this.cubemaps.trim() + this.meshes.trim() + this.shaders.trim() + this.models.trim() + this.props.trim() + this.materials.trim();
+    return this.textures.trim() + this.cubemaps.trim() + this.meshes.trim() + this.shaders.trim() + this.models.trim() + this.props.trim() + this.materials.trim() + this.animations.trim();
   }
 
   /**
@@ -335,6 +349,7 @@ export class ResourceManager {
     this.models.clear();
     this.props.clear();
     this.materials.clear();
+    this.animations.clear();
     for (const texture of this.renderTextures.values()) texture.destroy();
     this.renderTextures.clear();
   }
