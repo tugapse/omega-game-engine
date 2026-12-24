@@ -6,6 +6,7 @@ import { SceneEntity } from "../../../entities";
 import { ShaderUniformsEnum } from "../../../enums";
 import { EMBEDDED_SHADERS } from "../../../shaders/embedded-shaders";
 import { Shader } from "../../../shaders/shader";
+import type { UnlitMaterial } from "../../../materials/unlit-material";
 import { ShaderSources } from "../../../shaders/shader-sources";
 import { RenderTarget } from "../render-target";
 import { MAX_SHADOW_VIEWS, SHADOW_ATLAS_SIZE, ShadowFilter, SHADOWS_LAYOUT, ShadowPlan, ShadowPlanner } from "../shadows";
@@ -28,6 +29,9 @@ interface CasterState {
   version: number;
   /** The position buffer associated with the caster. */
   buffer: WebGLBuffer | null;
+  /** The texture that cuts it out, and at which alpha (null and 0: it is solid). */
+  cutTexture: WebGLTexture | null;
+  cutoff: number;
   /** The bounding sphere of the caster. */
   bounds: Sphere;
   /** Whether the caster has bounds information. */
@@ -66,10 +70,12 @@ interface CasterProgram {
   matrix: WebGLUniformLocation | null;
   /** The uniform location for the joint texture. */
   jointTexture: WebGLUniformLocation | null;
-  /** Cut-out casters: the uv attribute, the texture and the cutoff. */
+  /** Cut-out casters: the uv attribute, the texture, its place and the cutoff. */
   uv: number;
   mainTex: WebGLUniformLocation | null;
   cutoff: WebGLUniformLocation | null;
+  uvScale: WebGLUniformLocation | null;
+  uvOffset: WebGLUniformLocation | null;
 }
 
 /**
@@ -96,6 +102,9 @@ export class ShadowAtlasPass {
   private instanced: CasterProgram;
   /** Program for instanced meshes cut out by their texture's alpha (leaf cards). */
   private instancedCut: CasterProgram;
+  /** The same for plain and for skinned meshes (torn cloth, fences). */
+  private plainCut: CasterProgram;
+  private skinnedCut: CasterProgram;
   /** Uniform buffer object for shadow data. */
   private ubo: WebGLBuffer;
   /** Data buffer for the shadow uniforms. */
@@ -129,6 +138,8 @@ export class ShadowAtlasPass {
     this.skinned = ShadowAtlasPass.casterProgram(gl, ['SKINNED']);
     this.instanced = ShadowAtlasPass.casterProgram(gl, ['INSTANCED']);
     this.instancedCut = ShadowAtlasPass.casterProgram(gl, ['INSTANCED', 'ALPHA_CUT']);
+    this.plainCut = ShadowAtlasPass.casterProgram(gl, ['ALPHA_CUT']);
+    this.skinnedCut = ShadowAtlasPass.casterProgram(gl, ['SKINNED', 'ALPHA_CUT']);
 
     this.ubo = gl.createBuffer()!;
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.ubo);
@@ -214,7 +225,7 @@ export class ShadowAtlasPass {
       this.cache.length = views.length;
 
       gl.disable(gl.SCISSOR_TEST);
-      for (const p of [this.plain, this.skinned, this.instanced]) if (p.position >= 0) gl.disableVertexAttribArray(p.position);
+      for (const p of [this.plain, this.skinned, this.instanced, this.instancedCut, this.plainCut, this.skinnedCut]) if (p.position >= 0) gl.disableVertexAttribArray(p.position);
       gl.cullFace(cullMode);
       if (!cull) gl.disable(gl.CULL_FACE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -251,14 +262,17 @@ export class ShadowAtlasPass {
       const matrix = entity.transform.modelMatrix;
       const version = renderer?.deformationVersion ?? 0;
       const buffer = renderer?.shader?.buffers?.position ?? null;
+      const cut = renderer?.alphaCut ?? null, cutTexture = cut?.texture ?? null, cutoff = cut?.cutoff ?? 0;
       let state = this.casters.get(entity);
-      const same = !!state && state.version === version && state.buffer === buffer && ShadowAtlasPass.equal(state.matrix, matrix);
+      const same = !!state && state.version === version && state.buffer === buffer && state.cutTexture === cutTexture && state.cutoff === cutoff && ShadowAtlasPass.equal(state.matrix, matrix);
       if (state && same) { state.seen = frame; continue; }
       if (state) changes.push(state.hasBounds ? { center: Float32Array.from(state.bounds.center), radius: state.bounds.radius } : null);
-      state ??= { matrix: new Float32Array(16), version, buffer, bounds: Culling.sphere(), hasBounds: false, seen: frame };
+      state ??= { matrix: new Float32Array(16), version, buffer, cutTexture, cutoff, bounds: Culling.sphere(), hasBounds: false, seen: frame };
       state.matrix.set(matrix);
       state.version = version;
       state.buffer = buffer;
+      state.cutTexture = cutTexture;
+      state.cutoff = cutoff;
       state.seen = frame;
       state.hasBounds = !!renderer?.worldBounds(state.bounds);
       changes.push(state.hasBounds ? { center: Float32Array.from(state.bounds.center), radius: state.bounds.radius } : null);
@@ -315,6 +329,8 @@ export class ShadowAtlasPass {
     this.gl.deleteProgram(this.skinned.program);
     this.gl.deleteProgram(this.instanced.program);
     this.gl.deleteProgram(this.instancedCut.program);
+    this.gl.deleteProgram(this.plainCut.program);
+    this.gl.deleteProgram(this.skinnedCut.program);
     this.gl.deleteBuffer(this.ubo);
   }
 
@@ -337,8 +353,11 @@ export class ShadowAtlasPass {
     const instances = renderer.instancing;
     const instanceCount = instances && renderer instanceof InstancedMeshRendererBehaviour ? renderer.instancesWithin(this.planes) : instances?.count ?? 0;
     if (instances && !instanceCount) return;
-    const cut = instances ? renderer.alphaCut : null;
-    const caster = cut ? this.instancedCut : instances ? this.instanced : jointTexture && buffers.joints ? this.skinned : this.plain;
+    const cut = buffers.uv ? renderer.alphaCut : null;
+    const skinned = !instances && !!jointTexture && !!buffers.joints;
+    const caster = instances ? (cut ? this.instancedCut : this.instanced)
+      : skinned ? (cut ? this.skinnedCut : this.skinned)
+      : cut ? this.plainCut : this.plain;
     this.stats.draws++;
     this.stats.triangles += (count / 3) * (instances ? instanceCount : 1);
     gl.useProgram(caster.program);
@@ -357,8 +376,11 @@ export class ShadowAtlasPass {
       gl.bindTexture(gl.TEXTURE_2D, cut.texture);
       gl.uniform1i(caster.mainTex, 0);
       gl.uniform1f(caster.cutoff, cut.cutoff);
+      const { uvScale, uvOffset } = shader.material as Partial<Pick<UnlitMaterial, "uvScale" | "uvOffset">>;
+      gl.uniform2f(caster.uvScale, uvScale?.x ?? 1, uvScale?.y ?? 1);
+      gl.uniform2f(caster.uvOffset, uvOffset?.x ?? 0, uvOffset?.y ?? 0);
     }
-    if (caster === this.skinned) {
+    if (skinned) {
       gl.activeTexture(gl.TEXTURE0 + JOINT_TEXTURE_UNIT);
       gl.bindTexture(gl.TEXTURE_2D, jointTexture);
       gl.uniform1i(caster.jointTexture, JOINT_TEXTURE_UNIT);
@@ -375,7 +397,8 @@ export class ShadowAtlasPass {
       return;
     }
     gl.drawElements(gl.TRIANGLES, count, shader.indexType, 0);
-    if (caster === this.skinned) ShadowAtlasPass.disableSkinAttributes(gl, caster.program);
+    if (cut && caster.uv >= 0) gl.disableVertexAttribArray(caster.uv);
+    if (skinned) ShadowAtlasPass.disableSkinAttributes(gl, caster.program);
   }
 
   /**
@@ -398,6 +421,8 @@ export class ShadowAtlasPass {
       uv: gl.getAttribLocation(program, ShaderUniformsEnum.A_UV),
       mainTex: gl.getUniformLocation(program, ShaderUniformsEnum.U_MAIN_TEX),
       cutoff: gl.getUniformLocation(program, 'u_alphaCutoff'),
+      uvScale: gl.getUniformLocation(program, ShaderUniformsEnum.U_UV_SCALE),
+      uvOffset: gl.getUniformLocation(program, ShaderUniformsEnum.U_UV_OFFSET),
     };
   }
 

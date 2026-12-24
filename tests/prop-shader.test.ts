@@ -61,6 +61,6 @@ describe('prop renderers', () => {
     expect(vs).toContain('float bend = a_extra.y;');
     expect(fs).toContain('if (sampledTexColor.a < u_alphaCutoff) discard;');
     expect(EMBEDDED_SHADERS[ShaderSources.frag.depth_only]).toContain('u_alphaCutoff');
-    expect(EMBEDDED_SHADERS[ShaderSources.vertex.shadow_caster]).toContain('v_uv = a_uv;');
+    expect(EMBEDDED_SHADERS[ShaderSources.vertex.shadow_caster]).toContain('v_uv = a_uv * u_uvScale');
   });
 });

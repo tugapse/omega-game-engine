@@ -33,6 +33,11 @@ export class UnlitShader extends Shader {
     super(gl, material, ShaderSources.frag.default_unlit, ShaderSources.vertex.default);
   }
 
+  /** Its own fragment stage can; shaders made from it with another one (water, graphs, sprites) cannot. */
+  public override get cutsAlpha(): boolean {
+    return this.fragUri === ShaderSources.frag.default_unlit;
+  }
+
   /**
    * Loads the unlit material's properties into the shader's uniforms: the
    * colour, the UV scale and offset, and the main texture. It runs while the

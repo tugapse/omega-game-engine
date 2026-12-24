@@ -70,6 +70,11 @@ export class LitShader extends Shader {
     );
   }
 
+  /** Its own fragment stage can; shaders made from it with another one (water, graphs, sprites) cannot. */
+  public override get cutsAlpha(): boolean {
+    return this.fragUri === ShaderSources.frag.default_lit;
+  }
+
   /**
    * @method loadDataIntoShader
    * @description Loads all necessary material properties (color, UV scale/offset, texture uniforms, camera position)

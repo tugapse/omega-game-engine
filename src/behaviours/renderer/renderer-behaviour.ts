@@ -197,6 +197,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   override initialize(): boolean {
     if (this._initialized || !this._gl) return false;
     this.setGlSettings();
+    this.syncAlphaCut();
     this.initializeShader();
     return super.initialize();
   }
@@ -246,6 +247,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       this.materialHandle.release();
       this.materialHandle = null;
     }
+    this.syncAlphaCut();
     if (this._initialized) this.initializeShader();
   }
 
@@ -350,6 +352,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       this.shader.setFloat(ShaderUniformsEnum.U_TIME, this._time);
       this.shader.setVec2(ShaderUniformsEnum.U_SCREEN_RESOLUTION, [CanvasViewport.rendererWidth, CanvasViewport.rendererHeight]);
       this.shader.loadDataIntoShader();
+      this.syncAlphaCut();
+      if (this.alphaThreshold > 0) this.shader.setFloat('u_alphaCutoff', this.alphaThreshold);
     }
   }
 
@@ -704,11 +708,28 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   }
 
   /**
-   * Renderers whose texture is cut out by its alpha (leaf cards): the texture
-   * and the cutoff, so their shadows are cut out too (null otherwise).
+   * The alpha under which texels of its main texture are thrown away: its
+   * material's `alphaCutoff`, where its shader can; 0 for none.
+   */
+  public get alphaThreshold(): number {
+    return this.shader?.cutsAlpha ? (this.shader.material as { alphaCutoff?: number } | undefined)?.alphaCutoff ?? 0 : 0;
+  }
+
+  /** Compiles the cut into the shader only while it is used: a discard anywhere costs the early depth test. */
+  private syncAlphaCut(): void {
+    if (this.shader?.cutsAlpha) this.shader.setDefine('ALPHA_CUT', this.alphaThreshold > 0);
+  }
+
+  /**
+   * Renderers whose texture is cut out by its alpha (leaf cards, torn cloth):
+   * the texture, once loaded, and the cutoff, so their shadows are cut out too
+   * (null otherwise).
    */
   public get alphaCut(): { texture: WebGLTexture; cutoff: number } | null {
-    return null;
+    const cutoff = this.alphaThreshold;
+    if (cutoff <= 0) return null;
+    const texture = (this.shader?.material as { mainTex?: { glTexture?: WebGLTexture | null } } | undefined)?.mainTex?.glTexture;
+    return texture ? { texture, cutoff } : null;
   }
 
   /**
@@ -716,7 +737,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * pixels early, so the opaque pass draws it last.
    */
   public get alphaCutoutDraw(): boolean {
-    return false;
+    return this.alphaThreshold > 0;
   }
 
   /**
