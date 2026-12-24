@@ -1,5 +1,237 @@
 # Changelog
 
+## 9.7.1 (2026-12-24)
+
+### Added
+
+- A **guide** to the public API: 15 pages with 74 examples, from a first program to terrain and speed, in `guide/` and in the documentation site. `npm run check-guide` compiles the examples and looks up every name the pages write; `npm run run-guide` runs each page in Chrome.
+- The documentation links the names in the guide and in the README to their pages, and opens source links in a new tab (they could not open inside the editor's window).
+
+### Fixed
+
+- A scene that loads while another is on screen (`Scenes.load`, `SceneManager.loadScene`) no longer turns the one on screen black meanwhile.
+- A scene from `SceneManager.loadScene` is drawn at once. Before, it stayed empty until its context was given again.
+- An empty tile map or shape no longer warns about its mesh.
+- The README's quick start now ends each frame with `InputFrame.clear()`: without it, `Keybord.isKeyPressed` stayed true while the key was held. It also keeps the camera's shape in step with the canvas.
+
+## 9.7.0 (2026-12-24)
+
+### Added
+
+- `alphaCutoff` on `LitMaterial` and `UnlitMaterial`: above 0, texels of the main texture with less alpha are thrown away on any mesh, skinned ones too: they hide nothing behind them and cast no shadow. Before, only instanced props could; clear parts of a mesh's texture hid the sky and what was drawn after it.
+- Models brought in (`ModelInstantiator`, `Prefabs.fromModel`) get an `alphaCutoff` of 0.5 for the materials whose colour texture has holes. `AlphaCutout`.
+- `Shader.setDefine(name, on)`: compiles a shader again with or without a define, drawing with the program before meanwhile. `Shader.cutsAlpha`, `RendererBehaviour.alphaThreshold`.
+- `Scene.physics`: a gravity and steps of the scene's own, saved with it. `scene.physics.over(options)` gives the options of its `PhysicsWorld`, from those of the game. `ScenePhysicsSettings`.
+
+## 9.6.0 (2026-12-24)
+
+### Added
+
+- Animation files (`.anim`), made in the editor: keys of any property (place, turn, size, colours, numbers, switches) of an entity and of what is under it, each key with its ease (`step`, `linear`, `smooth`, `easeIn`, `easeOut`). `Animator.clipUris` takes their address (`asset://<id>`) beside `<model>#anim/<n>`, and they fade and work in controllers as any clip. `AnimationClipFile`, `TrackSampler`, `TrackBinding`, `TrackPlayer`, `AnimationClip.tracks`, `Resources.for(gl).getAnimation(uri)`. Tracks are written only while the scene runs: an edited scene keeps its own values.
+- `AnimationClip.loop`: whether a clip loops when whoever plays it does not say (undefined: as the Animator's `loop`).
+- Tracks with `turn: 'shortest'`: a rotation goes to the next key by the shortest turn, as bones need. Without it each angle goes on its own, as before.
+- `ChannelTracks.of(root, clip)`: a model's clip as the data of an animation file, with only the keys that matter, to change it in the editor.
+- `SkinnedMeshRendererBehaviour.inverseBinds` and `Transform.eulerOf(q)`.
+
+### Fixed
+
+- A rotation read as angles is right when it points straight up or down (90 degrees about y).
+- An animation file that changes while its clip plays goes on with the new keys.
+- A clip without loop no longer ends at once when its first frame has no elapsed time.
+
+## 9.5.0 (2026-12-23)
+
+### Added
+
+- A behaviour's game run: `onStart` on its first frame active in a running scene, `onReady` once every behaviour that started in that frame has run `onStart`, `update` after them, and `onStop` when its entity leaves the scene, it is removed or the scene is destroyed (Stop in the editor). Pausing is not a stop. `own(cleanup)` keeps something to undo after `onStop`, such as a listener. `playPhase` tells where a behaviour is (`idle`, `started`, `ready`); the scene drives `startPlay`, `readyPlay` and `stopPlay`.
+- `ScriptBehaviour`, the base of a game's scripts: its class name comes from `static metadata.name`; its public fields are saved and loaded by themselves (fields starting with `_` are left out; lists of plain data are saved too); its `update` runs only in the game, after `onStart`; and `find(Type)`, `findAll(Type)` and `need(Type)` (found once, with a clear error when the scene has none) look for the scene's other behaviours.
+- `Scene.findBehaviour(Type)` and `Scene.findBehaviours(Type)`: behaviours by class across the scene's entities (a base class finds every kind). `SceneEntity.descendants()`, `tree()` (itself and its descendants), `findChild(name)` and `setShown(visible)` (the entity and everything under it).
+- `Signal<T>`: a typed event; `on` (and `once`) return the function that stops listening, for `own`.
+- `Prefabs.spawn(scene, uri, { name, position, parent })`: a copy of a prefab by its address while the game runs, the file read once per scene (a new Play reads it again; a failed read is tried again; `Prefabs.preload(scene, uri)` reads it ahead). `Scene.removeTree(entity)` takes an entity and everything under it out of the scene and off its parent.
+- `Smooth.clamp`, `Smooth.lerp`, `Smooth.towards` and `Smooth.follow(rate, dt)` (the share of the way to follow something whatever the frame rate). `Smooth` is now exported.
+- `Scene.MAX_STEP` (0.1 s): a running scene plays a longer frame (a hiccup, a hidden tab) as this long, so the game slows down instead of jumping.
+- `EntityBehaviour.updatesOutsideGame`: when false, the behaviour's `update` runs only in the game, after `onStart` and `onReady`: no `update(0)` from the entity's `initialize`, and none from the editor's main-camera update. True by default: built-in behaviours set themselves up in that first frame.
+
+- Entity and prefab references for scripts: `@entity` (or `@entity(Behaviour)`) on a `SceneEntity | null` field and `@prefab` on a string field. The field spec gets `reference: { kind, behaviour? }`, so an editor can show a slot to drop an entity or a prefab in, or to search for one.
+
+### Changed
+
+- `onStart`, `onReady`, `onStop` and `own` now belong to every behaviour and are called by the scene. A script that already had methods with these names (such as a game's own base class) gets them called by the engine: rename them, or move the script to `ScriptBehaviour`.
+- A behaviour's field that holds an entity is saved as a reference (`{ "$entity": "<uuid>" }`) instead of a copy of the entity, and found again once the scene's (or a placed prefab's) entities exist (`EntityRefs`). Inside a prefab the reference follows the placed copy. An entity that is not found leaves the field null, with a warning, and the reference is kept when saving again.
+
+## 9.4.0 (2026-12-22)
+
+### Added
+
+- 2D shadows: sprites, tilemaps and sprite shapes with `castShadows2D` block the light of point and spot lights with `castShadows` (at their `shadowStrength`). Lit 2D renderers in the way fall in shadow; a caster keeps its own face lit. `Shadows2DPass` draws an occlusion mask around the camera each frame (nothing when there is no caster or no such light). `Shadows2DArea` and `Shadows2DLights` are pure and exported.
+
+### Fixed
+
+- Thin lines between tiles (and between frames of a sprite sheet): frames are sampled a hair inside their edges (`SpriteSheet.EDGE_INSET`, and an `inset` argument of `frameUv`), so a pixel on the edge no longer reads the next tile of the image.
+- The editor's entity picker shader can skip clear pixels (`u_alphaTest`), so a click on a sprite's transparent margin reaches what is behind it.
+
+## 9.3.0 (2026-12-22)
+
+### Added
+
+- Animator controller: `animator.controller` holds states (a clip each, with speed and loop), transitions (from a state or any state, blend time, exit time, conditions) and float/bool/trigger parameters; scripts drive it with `set`, `get`, `trigger`, `resetTrigger`, `enterState`, `state` and `onStateChanged`. Saved with the Animator; `AnimatorControllers` and `AnimatorStateMachine` are pure and exported.
+- 2D games: `SpriteRendererBehaviour` (an image or a frame of a sprite sheet in the XY plane, sized by `pixelsPerUnit`, with pivot, flips, tint and `pixelArt` nearest filtering), `SpriteAnimatorBehaviour` (named clips of frames, `play(name)`), `TilemapBehaviour` (a grid of tiles from a tile set drawn as one mesh; `solid` tiles become as few box colliders as cover them while the game runs), and the pure `SpriteSheet`, `SpriteMesh`, `SpriteClipPlayer` and `TileGrid`.
+- Built-in sprite shapes `BuiltinTextures.spriteSquare`, `spriteCircle` and `spriteTriangle` (64 × 64 white; one unit wide at 64 pixels per unit).
+- `SortingLayers`: named layers, back to front, that 2D renderers are drawn in; `RendererBehaviour.drawOrder` sorts the transparent list before distance (0 for every renderer that is not 2D).
+- `Camera.drawSkybox` (off leaves the sky out of that camera's view) and `Camera.background` (the colour its view clears to, sRGB; null keeps the canvas's): what 2D scenes and the editor's 2D view use.
+- `Rapier2DBackend`: Rapier 2D (`@dimforge/rapier2d-compat`, an optional peer dependency) behind the same `PhysicsBackend`: bodies move in the XY plane and turn around Z, keep their depth, and 3D collider shapes are cut by the plane.
+- 2D lighting: `SpriteShader` draws sprites, tilemaps and sprite shapes; with their `lit` switch on, the scene's ambient, point, spot and directional lights light them in the XY plane (by the distance across the plane, so a light at any depth works). Scenes saved with the unlit shader move to it as they load.
+- `SpriteShapeBehaviour`: a shape through points (closed or open, straight or a Catmull-Rom curve) filled with a repeating image and edged with another along its outline; `solid` shapes collide while the game runs (the inside, or a strip along an open line). With the pure `ShapePath`, `ShapeFill` (ear clipping) and `SpriteShapeMesh`.
+- Inspector attributes (`src/core/inspector/`): decorators a script puts on its fields to shape how an editor shows them, as Unity's do: `@header`, `@space`, `@label`, `@tooltip`, `@description` (also on a class), `@hidden`, `@readOnly`, `@range`, `@min`, `@max`, `@unit`, `@enumOf` and `@order`. They only write to the class's decorator metadata (`Symbol.metadata` gets the shared `Symbol.for` stand-in when the engine loads) and change nothing in how a field is saved. `defineInspector<T>()` declares the same as a static `inspector`, with the field names checked and no decorators; `getInspectorSpec(classOrInstance)` reads both, with every parent class merged in field by field.
+- Inspector specs on `RendererBehaviour`, `MeshRendererBehaviour`, `InstancedMeshRendererBehaviour`, `ColorMaterial`, `UnlitMaterial` and `LitMaterial` (namespaces `renderer` and `material`): sections, lists for the drawing enums, sliders for the lit surface, runtime state hidden. `defineInspector<T, Extra>` names private fields in `Extra`; fields with the same `header` share one section, and `order` sorts inside it.
+- `PhysicsWorld.raycast(origin, direction, maxDistance, solid, ignore)`: the ray passes through the colliders of the entity `ignore` (a character looking for the ground or a wall from inside its own body), in 2D and 3D.
+- `MeshRendererBehaviour.useMeshUri(uri)`: draws a mesh of a model file from now on (an editor's mesh slot), before or after the renderer starts.
+- OBJ models: `ObjModelParser` reads a Wavefront `.obj` file as a model (a node and a mesh for each object, group and material; faces of any size; relative indices; normals made when the file has none), so `Resources.model`, `ModelInstantiator` and `Prefabs.fromModel` take OBJ as they take FBX and COLLADA. The `.mtl` file it names is not read: its materials are white, by name.
+- `Animator.clipNames`: the name each clip of `clipUris` plays by (saved only when one is given), as clips of different files often share one; `Animator.reloadClips()` loads them again after the lists change.
+
+### Fixed
+
+- `Keybord.isKeyDown()` is true while the key is held (it read the keys released in this frame), and `Keybord.isKeyPressed()` only in the frame the key goes down (it was true while held; auto-repeat no longer counts).
+- A linked prefab instance whose prefab was made again with new ids (a model imported again) lost every override when the scene opened: `PrefabInstances.refreshAll` now matches the ids by place (`PrefabInstances.rekey`), and `PrefabIdMatch.keepIds` lets a re-import keep the ids of the prefab it replaces.
+
+- An Animator playing in the editor no longer turns on its entity's `updateInEditor`, which ran every behaviour of the entity (game scripts included) while editing: behaviours now say `updatesInEditor`, and the scene updates only those on entities not set to update in the editor.
+- A tilemap painted while empty is drawn (its mesh is built before the frame leaves out empty renderers), and its colliders join the physics world even when the world's backend loads after the scene starts.
+
+## 9.2.0 (2026-12-21)
+
+### Added
+
+- What a shader graph may read of the scene (`glsl/graph/graph-scene.glsl`, in the lit and unlit graph shaders): `graphObjectPosition()`, `graphObjectScale()`, `graphScreenUv(position)`, `graphScreenAspect()`, `graphCameraForward()`, `graphMainLightDirection()`, `graphMainLightColor()` and `graphAmbientLight(normal)`. Unlit graphs now have the frame's lights too.
+- A shader graph may read what is drawn behind it: a compiled graph with `readsScene: true` gets the scene's colour and depth copy (`graphSceneUv()`, `graphSceneColor(uv)`, `graphSceneDistance(uv)`, `graphPixelDistance(position)`), on the transparent render layer. `Shader.readsScene` tells the renderer, as water does.
+- Lit shader graphs may light themselves (toon, custom lighting): `glsl/graph/graph-lighting.glsl` gives `graphDirectLight(normal)` (every light, with shadows), `graphLocalLight(normal)` (point and spot lights) and `graphMainShadow(normal)`; with `#define GRAPH_LIT_COLOR` in its declarations, a graph's `GraphOutput.litColor` replaces the engine's lighting (emission and fog still added).
+- `ShaderGlobals.set(name, value)`: values a game sets once for every shader graph that reads them (a number, a vector or a colour: the player's position, a water level). A compiled graph lists them in `globals`, with the default it uses until the game sets one.
+- Shader graphs may move their vertices: a compiled graph's `vertex` stage (declarations and a body that sets `offset`, in world space) is added to `default.vert` under `GRAPH_VERTEX` (`fillGraphVertex`, `graphVertexSource`). Shadows still use the mesh as it is.
+- Shader graph functions for water and glass (lit and unlit graphs, `@INCLUDE_GRAPH_REFLECTION`): `graphSceneReflection(from, direction)` (the scene on the screen mirrored, with how sure the hit is); and in lit graphs `graphEnvironment(position, direction, blur)` (the sky and probes), `graphFog(color, position)` and `graphHighlight(normal, toEye, sharpness)` (the directional lights' glints). `#define GRAPH_NO_FOG` leaves a lit graph's fog to the graph.
+- A compiled graph's vertex stage may say how far it moves the vertices (`vertex.reach`, in metres): `Shader.boundsMargin` grows the renderers' culling bounds by as much, so moved meshes are not cut while still in view.
+- `WaterVolumeBehaviour`: the water under a surface drawn by something else (a shader graph), as big as its entity's scale: the view from under water, `heightAt`/`isUnder` with waves of its own, and `levelGlobal`, which gives its level to shader graphs as a global value. `UnderwaterEffect` takes any `UnderwaterSource` (the engine's water or a volume); `sheetHeightAt` is the shared sheet maths.
+
+### Changed
+
+- The frame's lights block (`LightsBlock`, `skyLightAt`, `ambientAt`) is its own include, `@INCLUDE_LIGHTS_BLOCK`; `light.frag` asks for it.
+
+## 9.1.0 (2026-12-21)
+
+### Added
+
+- Shader graphs, as a game gets them: the editor compiles a graph of nodes into a `.shader.json` file (`CompiledShaderGraph`: the mode, the GLSL and the properties a material may set), and the engine draws it. `GraphMaterial` names the file (`graphUri`) or holds the graph (`graph`) and has its own `values` and `textures` for the graph's properties; `GraphShader` lights the surface as `LitShader` does (shadows, reflections, fog) and `GraphUnlitShader` draws it as it is. Renderers with the same graph share one program, and `rebuild()` compiles a changed graph again. Up to 8 textures a graph (`GRAPH_TEXTURE_UNITS`).
+- The playground's "Shader graph" scene, with a lit and an unlit graph.
+- Material files (`.mat`): a material saved on its own and shared by every renderer that names it, so a change to it shows on all of them. `Resources.for(gl).materials` loads them once; `RendererBehaviour.useMaterialAsset(uri)` draws with one (`materialAssetUri` says which); `MaterialAssets` reads and writes them and picks the shader that draws a material. Materials have an `assetUri`: a scene keeps a copy of a shared material beside it, drawn until the file is loaded.
+- `RendererBehaviour.useShader(shader)` gives a renderer another shader, made ready at once when the renderer already is. `graphInputSource()` is the GLSL every graph is written against, for editors that preview graphs.
+
+### Changed
+
+- The lit shader shades a `Surface` (glsl `defaultSurface`, `shadeSurface`): the same look, the lighting no longer reads the material's maps itself. `Shader.editSource` lets a subclass change a stage's GLSL before it compiles.
+
+## 9.0.0 (2026-12-19)
+
+### Added
+
+- Skies can have an atmosphere (`SkyboxMaterial.atmosphere`): their colours come from the sun's height through air like the Earth's, with `turbidity`, `airDensity`, `airColor`, `skyBrightness`, `nightColor` and `altitude`. Off by default and in skies saved before, which draw as they did.
+- In such a sky `SunBehaviour` gives the sun's light the colour and strength the air leaves it (`sun.colorFromSky`), and the fog the colour of the horizon. Without a `SunBehaviour`, the sun is where the scene's directional light comes from.
+- The clouds of a sky with an atmosphere are a layer over a round Earth, lit by the sun through themselves (or by the moon at night), with their own edges and relief, that goes into the air far away. `weather` is how much they cover, `speed` the wind in km/s, and there is thin ice over them: `SkyboxShader.clouds.thickness` and `cirrus`. They cost about as much as the plain sky's.
+- The sun, moon and stars of a sky with an atmosphere: a sun as wide as `SkyboxShader.sun.size` (degrees), brighter than white and darker at its edge; a moon lit from where the sun is, whose phase tells where it is in the sky (`SunBehaviour.moon.followsPhase`, `SkyboxShader.moon.size`); stars of many strengths and colours that twinkle, and the Milky Way (`stars.twinkle`, `stars.milkyWay`).
+- The clouds of a sky with an atmosphere shade the terrain, the water and lit materials under them, as dark as `SkyboxShader.clouds.shadows`. The clouds stay over their place in the world as the camera moves.
+- Clouds with a volume, for skies with an atmosphere: `SkyboxShader.clouds.volumetric` (off by default) and `height`. They are drawn over the whole sky a strip a frame, so they cost about as much as the flat ones whatever the size of the screen; they are where the flat ones and their shadow are, and reflections have them. They are seen from under them: the camera cannot go through them. `EngineQuality.clouds` (`CloudQuality`: `Flat`, `Volume`, `Fine`) is a field of the quality presets, the pipeline's settings and the game's own levels.
+- Rays of the sun between clouds, trees and hills, in skies with an atmosphere: `SkyboxShader.sun.rays` (0, none, by default). Only the main camera's view has them.
+- `SkyboxMaterial.panorama`: a picture of the whole sky, twice as wide as high, from an `.hdr` or any image, with `panoramaRotation` and `panoramaExposure`. It also gives the reflections and the light from all around. `HdrImage` reads the files.
+- The sun, moon, clouds and stars of a sky are saved with its renderer. Before, only a `SunBehaviour` kept them.
+- The fog of a scene whose sky has an atmosphere takes the colour of the sky behind it, in every direction: far things go into the sky (`SceneFog.colorFromSky`, on by default; off, it has `color`).
+- Clouds have a seed and a wind: `SkyboxShader.clouds.cloudSeed` (which did nothing before) and `windDirection`.
+- `npm run bench:sky` times the sky, looks for jumps along a day and draws it at several hours (`--atmosphere` for a sky with one, `--clouds` for its clouds).
+
+### Changed
+
+- **Breaking:** how the sky looks is set in one place, the sky (`SkyboxShader.sun`, `moon`, `clouds`, `stars`). `SunBehaviour` had its own copy and wrote it over the sky's; now it has only the day: the time, where the sun and the moon go, the light and the shadows. Gone from it: `clouds`, `stars`, `sun.show`, `sunSize`, `sunFalloff`, and `moon.show`, `color`, `phase`, `earthshine`, `terminatorSoftness`, `enableRotation` and `rotationSpeed`. Scenes that had them need them set in their sky, and scripts change the sky's: `shader.clouds.wheatherCondition` for `sun.clouds.weather.value`.
+- The moon's phase (`SkyboxShader.moon.moonPhase`) goes on only while the game runs, and not in an editor.
+- `SkyboxShader` starts with the values `SunBehaviour` had for the clouds, stars, moon and sun.
+- The sky costs about half with clouds or at night: its noise is read from a small texture (`SkyNoise`), and the parts a sky does not have are left out of its program. Clouds keep their look and how much they cover, but not their exact shapes.
+- `cloudRepetition` adds finer layers to the clouds (up to 8 in all). Before it repeated nearly the same one, which only made more clouds.
+
+### Fixed
+
+- The sun and the moon are hidden by the horizon instead of being drawn over the ground.
+- Nightfall and dawn without jumps: the light around the sun fades after it sets, the stars come out little by little, and the strengths of the sun's light and of the moon's change smoothly.
+- The stars keep their shapes as they turn.
+- A part of a shader that is asked for twice is included in both places.
+- `SunBehaviour` saved a whole copy of the scene's sky inside itself.
+- The moon's phase: the documentation had it backwards. 0 is the full moon and 0.5 the new one.
+
+## 8.2.0 (2026-12-19)
+
+### Added
+
+- Water mirrors the scene's sky: its colours, clouds, moon and the light around the sun, as they change with the time of day (`WaterBehaviour.reflectionSource`). `reflectionColor` tints it. Waters saved before keep their single colour (`'color'`).
+- `SkyReflection`: the sky as a cubemap with a level for each roughness, at the texture unit `REFLECTION_UNITS.sky`, for renderers whose `reflectsSky` is true. It is taken only while one of them is in sight and only when the sky changes, a little each frame.
+- Sky light: with `SkyboxRenderer.lightsScene` the sky lights everything with its own colours, the sky's from above, the horizon's from the sides and the ground's from below, as they change (`lightIntensity` for how much). It takes the place of the single ambient colour; an ambient light in the scene adds to it. Off in skies saved before.
+- New waters also mirror what stands around them (`reflectionSource = 'scene'`): what is on the screen is found by following the reflected ray through it, and the rest comes from the reflection probe or the sky.
+- `LitMaterial.reflection` and `metallic`: lit materials reflect what is around them, sharper the smoother they are, and metals tint it with their colour. Both are 0 by default, which draws as before.
+- `ReflectionProbe`: photographs the scene around its entity, and lit materials and water inside its box (the entity's scale) reflect that in place of the sky, with the walls where they are. It can give the light from all around too (`ambient`). `updateMode` says when it photographs: once the scene has loaded, every so many frames while it is in sight (`everyFrames`: 1 keeps renewing, more for places where little moves), or when a script calls `capture()`. Water uses the probe at the place of its sheet nearest the camera, so one sheet can be many lakes. A renewal is spread over 13 frames. `RendererBehaviour.inReflections = false` leaves a renderer out.
+- Quality setting `reflections` (`ReflectionQuality`: the sky, probes, the screen, the screen finely), in the presets and in `QualityProfiles`.
+- Under water: while the camera is below a `WaterBehaviour`'s surface everything takes the water's colour with the distance, sways, and is lit by the net of light the waves draw and by shafts of sunlight. With the camera half in, only the part under the surface changes. `underwater` is its strength (0 turns it off), with `underwaterSight`, `underwaterSway`, `caustics` and `sunRays`; waters saved before get it too. `WaterBehaviour.isUnder(point)` tells scripts whether something is in the water.
+
+### Changed
+
+- Seen from under it, water shows what is above only when looking up steeply; at a low angle it mirrors the water, as real water does.
+- Softer foam on water: it comes in patches, its bubbles show all over it, and it thins out into the water's edge instead of ending there in a line.
+
+## 8.1.0 (2026-12-19)
+
+### Added
+
+- Water: `WaterBehaviour` makes its entity a sheet of water as big as its scale. It has waves, a colour that goes from shallow to deep with the depth of what is under it, refraction, the sun's glint, and foam where it is shallow: at the shore and around what stands in it. `heightAt(x, z)` gives the surface's height, waves included, to float things on it.
+- Transparent things above water are drawn over it and those below are seen through it, wherever the middle of the water is.
+- Interface: `UiCanvas` draws the elements under its entity on the screen, over the finished picture (sharp at any render scale, and tone mapping does not touch it), or on a plane in the world. Elements are entities with a `UiRect` (anchors, pivot, position, size) and what they are: `UiPanel`, `UiImage` (nine slices, filled in part), `UiText`, `UiProgress`, `UiButton`, `UiToggle`, `UiSlider`, `UiInput`, `UiLayout` (row, column, grid), `UiScroll`, and `UiAppear` for how they come in. `UiFactory` makes them ready to use, and `canvas.tweens` moves their numbers over time.
+- The interface gets the pointer before the game: `PointerState.overUi` and `Pointer.overUi` tell, and `Mouse` does not see presses or wheel turns it took. A canvas with `modal` takes all the input while it is shown, and is also used with the arrows, Tab and Enter, or a gamepad.
+- Text: `TextBehaviour` writes in the world, at its entity's place, with any font file of the project (`font: 'asset://…'`) or of the device, outline, shadow and wrapping, and can always face the camera. Characters are turned into distances when they are first needed, so they stay sharp at any size and any alphabet the font has works (scripts that join their letters, such as Arabic, do not).
+- Transparent meshes can read the scene behind them: a renderer whose `readsScene` is true finds the view's colour and depth at `SCENE_COPY_UNITS`. They are copied only in views that draw one.
+
+## 8.0.0 (2026-12-18)
+
+### Fixed
+
+- Distant trees made of props lost their leaves (and grass and stones of props part of their mesh): a level of detail picked while the shader was still compiling drew the new mesh's index count with the first level's buffers.
+- A lit material's maps are all bound before its draw. They were bound from asynchronous code, the later ones after the draw (with GL errors), and a map still loading was replaced by the white one for good.
+
+### Changed
+
+- Drawing costs much less CPU: each program's uniform and attribute locations are asked for once, uniforms are sent only when their value changes, and each mesh is bound as a vertex array. `Shader.setFloat`, `setVec3`… skip a value the program already has, so a uniform set through them must not also be set with `gl.uniform*` directly.
+- Opaque meshes are drawn nearest first by where the mesh is, not by its entity's position, and cut-out ones (`RendererBehaviour.alphaCutoutDraw`) after the solid ones.
+- The protected `MeshRendererBehaviour` members for map locations and default textures are gone: `LitShader` binds its own maps.
+- Terrain plants and prop rocks are kept in a quadtree of 32 m cells and drawn by one batch per look and level of detail: what is behind the camera is not looked at, each cell has its own level of detail, and the number of draws no longer grows with the number of chunks. `TerrainVegetationBehaviour` has no entity per chunk any more.
+- Shadow casters outside every light's view are not updated, compared or drawn, and plants cast shadows with the next coarser mesh.
+- The ground's shader is compiled for the number of layers the terrain has, not always 8: about a quarter less GPU time with 4 layers, and the same picture.
+- The sun's shadow map moves in steps of 1/32 of its width, so it is reused while the camera moves within one instead of being drawn again every frame. The sun's shadows now fade out before the edge of the map instead of ending in a line, by the distance to the camera.
+- Outcrops made from props use the props' levels of detail (they were always drawn with the finest).
+
+### Added
+
+- Impostors: far away, trees and rocks made from props are drawn as three crossed upright planes and a level one, with photographs of the prop (colours and normals) taken by the engine the first time they are needed, so props baked before have them too. They start at the prop's first level-of-detail distance and the two looks dissolve into each other. `impostors = false` on `TerrainVegetationBehaviour` or `TerrainOutcropsBehaviour` keeps the meshes.
+- `TerrainVegetationBehaviour.roundLight` lights each tree as a ball, with normals from the centre of its crown instead of its leaves' own, in its meshes and its impostor alike: even light. Off by default. (`InstancedMeshRendererBehaviour.roundLight` for other instanced meshes.)
+- `Scene.spatialIndex`: an optional quadtree or octree of the scene's entities, so views and lights do not test every one. `mode` is `none` (the default, and for scenes saved before), `quadtree` or `octree`; `updateInterval` is how many frames the tree waits to be updated for what moved. What is drawn is the same with any of them. Worth it from several thousand entities on. `Transform.version` tells when an entity moved.
+- `QualityProfiles`: a game's own quality levels, named overrides on top of each scene's settings. `load(set)`, `names`, `use(name)`, `current` and `suggested(gl)` (one for computers, one for phones); scenes are not changed.
+- `RenderPipeline.stats`: the last frame's draws and triangles by kind (`ground`, `plants`, `grass`, `rocks`, `pebbles`, `objects`, `shadows`); `RendererBehaviour.statsGroup` names a renderer's.
+- `npm run bench:terrain` measures terrain scenes in headless Chrome: CPU and GPU time, GL calls, and draws by kind.
+- `LooseTree`, `QuadTree`, `Boxes`, `PlantField` and `PlantCells`; `TerrainVegetationBehaviour.drawDistance`, off by default, thins the plants out and stops drawing them past a distance.
+- Renderers can choose what to draw by view: `RendererBehaviour.prepareView()`, `prepareShadows()`, `shadowOnly` and `isEmpty`.
+- `ProgramState`, `FallbackTextures`, `Shader.programState`, `Shader.setVec4Array()`, `Shader.bindVertexArray()` and `Shader.unbindVertexArray()`.
+
+## 7.1.0 (2026-12-18)
+
+### Fixed
+
+- `LitMaterial` saves and loads its specular, roughness, ambient occlusion and emissive maps itself, so a material saved alone (in a prefab or a material file) keeps them. Its `specularStrength` is loaded again: it was saved but every material came back with the default shine. Files saved before, with the maps beside the material in `LitShader`, load as before.
+- Renderers save how they draw: `renderLayer`, `castShadows`, `enableBlend`, `blendMode`, `enableCullFace`, `cullFace`, `faceWinding`, `enableDephTest`, `dephMode` and `writeToDephBuffer`. A transparent object turned opaque when its scene was saved and opened again. Scenes saved before keep each renderer's defaults.
+- Fog is measured per pixel. It was measured at the vertices and interpolated, so a large triangle with the camera near its middle took the colour of the fog of its far corners (a big ground plane looked all fogged).
+
+### Added
+
+- `LitMaterial.EXTRA_MAP_DEFAULTS`, `LitMaterial.extraMapKeys()` and `LitMaterial.extraMapsFromJson()`; `RendererBehaviour.DRAW_SETTINGS` and `RendererBehaviour.drawSettingsOf()`.
+
 ## 7.0.0 (2026-12-17)
 
 ### Changed
