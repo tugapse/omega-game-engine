@@ -7,9 +7,20 @@ export const GUIDE = 'guide';
 /** A block of `ts` code. Written as ```ts no-run, it is compiled but not run. */
 const BLOCK = /^```ts([^\n]*)\n([\s\S]*?)^```$/gm;
 
-/** The files of the guide, as `typedoc.json` orders them. */
+/** The guide's pages by group, as `guide/pages.txt` lists them. */
+export function guideGroups() {
+  const groups = [];
+  for (const line of readFileSync(join(GUIDE, 'pages.txt'), 'utf8').split('\n')) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    if (line.startsWith(' ')) groups.at(-1).pages.push(line.trim());
+    else groups.push({ title: line.trim(), pages: [] });
+  }
+  return groups;
+}
+
+/** The files of the guide, in their order. */
 export function guideFiles() {
-  return JSON.parse(readFileSync('typedoc.json', 'utf8')).projectDocuments;
+  return guideGroups().flatMap((group) => group.pages.map((name) => `${GUIDE}/${name}.md`));
 }
 
 /** The code of a page: what it has is one module, so a block can use what one before it made. */
