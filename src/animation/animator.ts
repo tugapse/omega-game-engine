@@ -5,6 +5,7 @@ import { Transform } from '../core/transform';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { AnimationChannel, AnimationClip } from './animation-clip';
 import { AnimationSampler } from './animation-sampler';
+import { TrackPlayer } from './tracks/track-player';
 import { ModelPartUri } from '../core/model/model-part-uri';
 import { AnimatorControllerData, AnimatorControllers, AnimatorState } from './controller/animator-controller';
 import { AnimatorStateMachine } from './controller/animator-state-machine';
@@ -45,6 +46,8 @@ interface PlayState {
   speed: number;
   /** Clip time played since it started, never wrapped: how far a controller state has gone. */
   played: number;
+  /** The clip's tracks on the entities they animate. */
+  tracks: TrackPlayer | null;
   /** Index of the root bone's translation channel (-1 if none), for `inPlace`. */
   rootChannel: number;
 }
@@ -80,7 +83,7 @@ export class Animator extends EntityBehaviour {
   }
   protected override _className = 'Animator';
 
-  /** The clips this animator can play, as model part URIs (`<model>#anim/<n>`). */
+  /** The clips this animator can play, as model part URIs (`<model>#anim/<n>`) or `.anim` files. */
   public clipUris: string[] = [];
   /**
    * The name each clip of `clipUris` plays by, at the same place; empty (or missing) keeps the
@@ -192,6 +195,19 @@ export class Animator extends EntityBehaviour {
     return ok;
   }
 
+  /** A clip by its address; null (with a warning) when there is none there. */
+  private async readClip(uri: string): Promise<AnimationClip | null> {
+    const part = ModelPartUri.parse(uri);
+    if (part?.kind === 'anim') return (await Resources.for().getModel(part.modelUri)).clips[part.index] ?? null;
+    try {
+      return await Resources.for().getAnimation(uri);
+    } catch (error) {
+      // One missing file does not take the other clips away.
+      console.warn(`Animator: "${uri}" is not <model>#anim/<n> or an animation file`, error);
+      return null;
+    }
+  }
+
   /**
    * Loads all animation clips specified in `clipUris` from the resources.
    * @returns {Promise<void>} A promise that resolves when all clips are loaded.
@@ -199,14 +215,11 @@ export class Animator extends EntityBehaviour {
   private async loadClips(): Promise<void> {
     const clips: AnimationClip[] = [];
     for (const [i, uri] of this.clipUris.entries()) {
-      const part = ModelPartUri.parse(uri);
-      if (part?.kind !== 'anim') { console.warn(`Animator: "${uri}" is not <model>#anim/<n>`); continue; }
-      const model = await Resources.for().getModel(part.modelUri);
-      const clip = model.clips[part.index];
+      const clip = await this.readClip(uri);
       if (!clip) continue;
       // The model's clip is shared: a name of this animator's goes on a copy (same channels).
       const name = this.clipNames[i];
-      clips.push(name && name !== clip.name ? new AnimationClip(name, clip.channels, clip.duration) : clip);
+      clips.push(name && name !== clip.name ? new AnimationClip(name, clip.channels, clip.duration, clip.tracks, clip.loop) : clip);
     }
     this.clips = [...clips, ...this.codeClips];
     const machine = this.stateMachine();
@@ -335,7 +348,7 @@ export class Animator extends EntityBehaviour {
   play(nameOrIndex: string | number, options: { loop?: boolean } = {}): boolean {
     const clip = this.getClip(nameOrIndex);
     if (!clip) { console.warn(`Animator: no clip "${nameOrIndex}"`); return false; }
-    this.current = this.stateFor(clip, options.loop ?? this.loop);
+    this.current = this.stateFor(clip, options.loop ?? clip.loop ?? this.loop);
     this.previous = null;
     this.fadeDuration = 0;
     this.apply();
@@ -356,7 +369,7 @@ export class Animator extends EntityBehaviour {
     if (!this.current || duration <= 0) return this.play(nameOrIndex, options);
     if (this.current.clip === clip && !this.previous) return true;
     this.previous = this.current;
-    this.current = this.stateFor(clip, options.loop ?? this.loop);
+    this.current = this.stateFor(clip, options.loop ?? clip.loop ?? this.loop);
     this.fadeDuration = duration;
     this.fadeTime = 0;
     return true;
@@ -425,7 +438,7 @@ export class Animator extends EntityBehaviour {
         state.time = ((state.time % d) + d) % d;
         if (state === this.current) this.onLoop.emit(state.clip);
       }
-    } else if (state.time >= d || state.time <= 0) {
+    } else if (state.time >= d || (state.time <= 0 && dt < 0)) {
       state.time = Math.min(Math.max(state.time, 0), d);
       state.finished = true;
       if (state === this.current) this.onFinished.emit(state.clip);
@@ -451,7 +464,8 @@ export class Animator extends EntityBehaviour {
     clip.channels.forEach((c, i) => {
       if (c.property === 'translation' && targets[i] && (rootChannel < 0 || depth(targets[i]) < depth(targets[rootChannel]))) rootChannel = i;
     });
-    return { clip, time: this.speed < 0 ? clip.duration : 0, weight: 1, hints: clip.channels.map(() => 0), targets, loop, finished: false, rootChannel, speed: 1, played: 0 };
+    const tracks = clip.tracks.length && this.parent ? new TrackPlayer(this.parent, clip.tracks) : null;
+    return { clip, tracks, time: this.speed < 0 ? clip.duration : 0, weight: 1, hints: clip.channels.map(() => 0), targets, loop, finished: false, rootChannel, speed: 1, played: 0 };
   }
 
   /**
@@ -507,6 +521,10 @@ export class Animator extends EntityBehaviour {
       if (from) this.mix(channel, from, this.value, current.weight);
       this.write(bone, channel, this.value);
     });
+    const fading = previous && current.weight < 1 ? previous.tracks?.valuesAt(previous.time) : undefined;
+    // While the scene is edited the tracks' values are the scene's own: writing them would save them with it.
+    if (this.parent?.scene && !this.parent.scene.isRunning) return;
+    current.tracks?.apply(current.time, fading, current.weight);
   }
 
   /**

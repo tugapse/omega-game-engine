@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Animation files (`.anim`), made in the editor: keys of any property (place, turn, size, colours, numbers, switches) of an entity and of what is under it, each key with its ease (`step`, `linear`, `smooth`, `easeIn`, `easeOut`). `Animator.clipUris` takes their address (`asset://<id>`) beside `<model>#anim/<n>`, and they fade and work in controllers as any clip. `AnimationClipFile`, `TrackSampler`, `TrackBinding`, `TrackPlayer`, `AnimationClip.tracks`, `Resources.for(gl).getAnimation(uri)`. Tracks are written only while the scene runs: an edited scene keeps its own values.
+- `AnimationClip.loop`: whether a clip loops when whoever plays it does not say (undefined: as the Animator's `loop`).
+
+### Fixed
+
+- A clip without loop no longer ends at once when its first frame has no elapsed time.
+
 ## 9.5.0 (2026-12-23)
 
 ### Added
