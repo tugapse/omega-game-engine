@@ -138,19 +138,9 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     return buffer ? { buffer, count: this.instancesDrawn } : null;
   }
 
-  /**
-   * The cut-out texture for the shadow pass, once the material's texture is loaded.
-   * @returns The texture and cutoff, or null.
-   */
-  override get alphaCut(): { texture: WebGLTexture; cutoff: number } | null {
-    if (this.alphaCutoff <= 0) return null;
-    const texture = (this.shader?.material as { mainTex?: { glTexture?: WebGLTexture | null } } | undefined)?.mainTex?.glTexture;
-    return texture ? { texture, cutoff: this.alphaCutoff } : null;
-  }
-
-  /** Cut-out props are drawn after the solid meshes. */
-  override get alphaCutoutDraw(): boolean {
-    return this.alphaCutoff > 0;
+  /** Its own cutoff, or its material's. */
+  override get alphaThreshold(): number {
+    return this.alphaCutoff > 0 ? this.alphaCutoff : super.alphaThreshold;
   }
 
   /**
@@ -176,7 +166,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
       if (this.tipShade > 0) add('GRASS');
       if (this.prop) add('PROP');
       if (this.prop && this.propNormalMap) add('PROP_NORMAL');
-      if (this.alphaCutoff > 0) add('ALPHA_CUT');
+      if (this.alphaThreshold > 0) add('ALPHA_CUT');
       if (this.impostor) add('IMPOSTOR');
       if (this.fade) add('FADE');
       if (this.roundLight) add('ROUND_LIGHT');
@@ -191,7 +181,6 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     const shader = this.shader, count = this.instancesDrawn, buffer = this.upload(), program = shader?._shaderProgram;
     if (!shader || !count || !buffer || !program) return;
     if (this.wind) shader.setVec4('u_wind', this.wind);
-    if (this.alphaCutoff > 0) shader.setFloat('u_alphaCutoff', this.alphaCutoff);
     if (this.roundLight) shader.setVec3('u_round', [this.roundLight.center, this.roundLight.radius, this.roundLight.height]);
     if (this.fade) shader.setVec3('u_fade', [this.fade.start, this.fade.end, this.fade.into ? 1 : 0]);
     if (this.tipShade > 0) {

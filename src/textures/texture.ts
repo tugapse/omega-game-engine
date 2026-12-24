@@ -57,6 +57,11 @@ export class Texture extends JsonSerializable {
    */
   protected image: LoadedImage | null = null;
 
+  /** The picture it was loaded from (null until then, or when it has none). */
+  public get picture(): LoadedImage | null {
+    return this.image;
+  }
+
   /**
    * Loads the image data. Set by the ResourceManager that owns this texture;
    * without one, the engine's default loader is used.

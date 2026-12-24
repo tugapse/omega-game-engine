@@ -17,6 +17,7 @@ export class UnlitMaterial extends ColorMaterial {
   static readonly inspector = defineInspector<UnlitMaterial>({
     namespace: 'material',
     fields: {
+      alphaCutoff: { header: 'Surface', order: 1, range: { min: 0, max: 1, step: 0.01 }, unit: '%', label: 'Cut out', tooltip: 'Parts of the colour texture with less alpha than this are not drawn, hide nothing and cast no shadow; 0% draws them all' },
       uvScale: { header: 'Texture position', label: 'Repetitions', tooltip: 'How many times the textures repeat across and down' },
       uvOffset: { header: 'Texture position', label: 'Offset' },
     },
@@ -32,6 +33,13 @@ export class UnlitMaterial extends ColorMaterial {
    * @type {vec2}
    */
   public uvOffset: Vector2 = new Vector2(0,0);
+  /**
+   * Above 0: texels of the main texture with less alpha than this (0 to 1) are
+   * thrown away, so they hide nothing behind them and cast no shadow, and the
+   * others are solid. For torn cloth, leaves, hair or fences.
+   * @type {number}
+   */
+  public alphaCutoff: number = 0;
   /**
    * The main texture object.
    * @type {Texture}
@@ -49,6 +57,7 @@ export class UnlitMaterial extends ColorMaterial {
       mainTex: this.mainTex?.toJsonObject(),
       uvScale: [...this.uvScale.vector],
       uvOffset: [...this.uvOffset.vector],
+      alphaCutoff: this.alphaCutoff,
     };
   }
 
@@ -60,6 +69,8 @@ export class UnlitMaterial extends ColorMaterial {
    */
   override async fromJson(jsonObject: JsonSerializedData): Promise<void> {
     super.fromJson(jsonObject);
+    // Before anything is awaited: the renderer compiles its shader by it.
+    this.alphaCutoff = jsonObject['alphaCutoff'] ?? this.alphaCutoff;
     if (jsonObject["mainTex"]?.url) {
       this.mainTex = await Resources.for().getTexture(jsonObject["mainTex"].url);
     }
