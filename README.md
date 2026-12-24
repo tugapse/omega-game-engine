@@ -230,7 +230,7 @@ npm run playground   # demo scenes with live reload
 npm run build-js     # rollup browser bundles + api-extractor
 npm run check-guide  # compiles the guide's examples and looks up every name it writes
 npm run run-guide    # runs every page of the guide in Chrome, with a picture of each
-npm run build-guide  # the guide's site into docs/guide/; pushed to develop it is published, no release needed
+npm run build-guide  # the guide's site into docs/guide/; published once it is in master, without a new version
 npm run build-docs   # typedoc into docs/, guide included (the Knowledge Viewer stays in docs/knowledge/)
 ```
 
