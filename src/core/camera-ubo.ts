@@ -48,7 +48,8 @@ export class CameraUBO {
     this.gl.bindBuffer(this.gl.UNIFORM_BUFFER, this.ubo);
     // Push the updated array to the GPU
     this.gl.bufferSubData(this.gl.UNIFORM_BUFFER, 0, this.data);
-    this.gl.bindBuffer(this.gl.UNIFORM_BUFFER, null);
+    // Another scene, loading meanwhile, may have made its own the one in use.
+    this.bind();
   }
 
   /** Makes this the camera every shader reads (the last one created or bound is). */

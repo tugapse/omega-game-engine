@@ -353,6 +353,7 @@ export class Scene extends SceneEntity {
   override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
 
+    const before = this._renderPipeline;
     if (jsonObject['renderPipeline']) {
       const renderpipeline =
         ObjectInstanciator.instanciateObjectFromJsonData<RenderPipeline>(
@@ -364,6 +365,11 @@ export class Scene extends SceneEntity {
       this._renderPipeline = new RenderPipeline();
     }
     this._renderPipeline.initialize(this);
+    // The context was given to the pipeline this one takes the place of.
+    if (this.gl) {
+      before.destroy();
+      this._renderPipeline.setGlRenderingContext(this.gl);
+    }
 
     this.sceneFog.fromJson(jsonObject);
     this.spatialIndex.fromJson(jsonObject['spatialIndex']);

@@ -294,8 +294,11 @@ export class Shader extends JsonSerializable {
    * @returns Its buffers.
    */
   private uploadMesh(gl: WebGL2RenderingContext, mesh: MeshData): SharedMeshBuffers {
-    if (!mesh.providedNormals || mesh.normals.length !== mesh.vertices.length) mesh.calculateNormals();
-    mesh.calculateTangentsAndBitangents();
+    // Nothing in it yet, as in a tile map without tiles.
+    if (mesh.vertices.length) {
+      if (!mesh.providedNormals || mesh.normals.length !== mesh.vertices.length) mesh.calculateNormals();
+      mesh.calculateTangentsAndBitangents();
+    }
     const buffers: WebGLBuffers & { indexType?: number } = {
       position: null,
       normal: null,

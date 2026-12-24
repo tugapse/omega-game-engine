@@ -1,11 +1,13 @@
 // Runs after TypeDoc (npm run build-docs).
 // 1. Adds a visible Knowledge Viewer banner at the top of docs/index.html,
 //    so the link survives every regeneration of the API docs.
-// 2. Removes stale Knowledge Viewer bundles: hashed main-*.js / styles-*.css
+// 2. Links the names written in the README and the guide to their API pages.
+// 3. Removes stale Knowledge Viewer bundles: hashed main-*.js / styles-*.css
 //    that docs/knowledge/index.html no longer references, and leftovers of an
 //    old viewer export at the docs root.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { DocsLinks } from './docs-links.mjs';
 
 const DOCS = 'docs';
 const KNOWLEDGE = join(DOCS, 'knowledge');
@@ -52,4 +54,5 @@ function removeStaleBundles() {
 }
 
 addBanner();
+console.log(`[docs-postbuild] ${new DocsLinks(DOCS).all()} names linked to their API pages`);
 removeStaleBundles();

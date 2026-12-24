@@ -312,6 +312,7 @@ export class RenderPipeline extends JsonSerializable {
    */
   public setGlRenderingContext(gl: WebGL2RenderingContext): void {
     this._gl = gl;
+    this.ubo?.dispose();
     this.ubo = new CameraUBO(gl);
     this.lightsUbo?.dispose();
     this.lightsUbo = new LightsUBO(gl);
@@ -585,6 +586,7 @@ export class RenderPipeline extends JsonSerializable {
     this._sky.dispose();
     this._probes.dispose();
     this._copy?.dispose();
+    this.ubo?.dispose();
     this.lightsUbo?.dispose();
     for (const effect of this.effects) effect.dispose();
     this._underwater.dispose();
