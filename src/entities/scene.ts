@@ -8,6 +8,7 @@ import { RenderQuality, TerrainQuality } from '../core/render/engine-quality';
 import { EntityType } from '../enums/entity-type.enum';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { SceneEntityBehaviour } from '../interfaces/scene-behaviour';
+import { ScenePhysicsSettings } from '../physics/scene-physics-settings';
 import { CubemapTexture, Texture } from '../textures';
 import { Camera } from './camera';
 import { SceneEntity } from './entity';
@@ -46,6 +47,9 @@ export class Scene extends SceneEntity {
 
   /** Finds what each view sees without testing every entity. Off unless its `mode` is set. */
   public readonly spatialIndex = new SceneIndex();
+
+  /** The gravity and steps of this scene, when it does not take the game's. Whoever makes its `PhysicsWorld` reads them. */
+  public readonly physics = new ScenePhysicsSettings();
 
   protected _renderPipeline: RenderPipeline;
 
@@ -123,6 +127,8 @@ export class Scene extends SceneEntity {
     super('Scene');
     this._objects = [];
     this.behaviours = [];
+    // Read by its own fromJson.
+    this._serializationIgnoreKeys.push('physics');
     this.sceneFog = new SceneFog();
     this._renderPipeline = new RenderPipeline();
     this._renderPipeline.initialize(this);
@@ -361,6 +367,7 @@ export class Scene extends SceneEntity {
 
     this.sceneFog.fromJson(jsonObject);
     this.spatialIndex.fromJson(jsonObject['spatialIndex']);
+    this.physics.fromJson(jsonObject['physics']);
     for (const entity of jsonObject['objects']) {
       this.addEntity(entity);
     }
@@ -390,12 +397,14 @@ export class Scene extends SceneEntity {
         console.debug('No mesh for renderer', renderer);
       }
     }
+    const physics = this.physics.toJson();
     return {
       ...this.getBaseJsonInfo(),
       renderPipeline: this._renderPipeline.toJsonObject(),
       sceneFog: this.sceneFog.toJsonObject(),
       // Only when there is one: other scenes are saved as they always were.
       ...(this.spatialIndex.enabled ? { spatialIndex: this.spatialIndex.toJson() } : {}),
+      ...(physics ? { physics } : {}),
       objects: this.objects.filter((o) => !o.transient).map((o) => o.toJsonObject()),
       meshMaps,
       textureMaps,

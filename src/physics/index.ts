@@ -6,6 +6,7 @@
  */
 export * from './physics-backend'
 export * from './physics-world'
+export * from './scene-physics-settings'
 export * from './rigid-body-behaviour'
 export * from './collider-behaviour'
 export * from './rapier-backend'
