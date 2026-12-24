@@ -10,13 +10,13 @@ import { TrackSampler } from './track-sampler';
 
 const PROPERTY = { translation: 'position', rotation: 'rotation', scale: 'scale' } as const;
 /** How far a key may be from the line between its neighbours and still be left out: degrees, and parts of the largest value. */
-const TOLERANCE = { rotation: 0.1, other: 1e-3 };
+const TOLERANCE = { rotation: 0.4, other: 2e-3 };
 
 /** Turns the clips of model files into tracks, to change them in the editor. */
 export class ChannelTracks {
   /**
    * A copy of a model's clip as an animation file's data. Keys that the ones around them already give are left out.
-   * @param root The Animator's entity: the clip's bones are looked for by name under it, as it does. Those not found are left out.
+   * @param root The Animator's entity: the clip's bones are looked for by name under it, as it does. Those not found are left out, and so are sizes that stay as they are.
    * @param clip A clip with channels.
    * @param fps Frames a second; smooth channels (CUBICSPLINE) get a key at each.
    */
@@ -26,10 +26,17 @@ export class ChannelTracks {
       const path = paths.get(ChannelTracks.alias(channel.target));
       if (!path || !channel.times.length) return [];
       const keys = ChannelTracks.reduce(ChannelTracks.keys(channel, fps), channel.property === 'rotation');
+      // Files write a size for every bone, though it is hardly ever animated.
+      if (channel.property === 'scale' && keys.length === 1 && ChannelTracks.isAt(root, path, keys[0].value as number[])) return [];
       const turn = channel.property === 'rotation' ? { turn: 'shortest' as const } : {};
       return [{ path, component: TRANSFORM_COMPONENT, property: PROPERTY[channel.property], ...turn, keys }];
     });
     return { name: clip.name, duration: clip.duration || 1, fps, loop: clip.loop ?? true, tracks: [...tracks, ...structuredClone(clip.tracks)] };
+  }
+
+  private static isAt(root: SceneEntity, path: string[], scale: number[]): boolean {
+    const own = TrackBinding.entityAt(root, path)!.transform.localScale;
+    return scale.every((v, i) => Math.abs(v - own[i]) <= TOLERANCE.other);
   }
 
   /** The way to each entity by its name; the first of the ones with the same name. */

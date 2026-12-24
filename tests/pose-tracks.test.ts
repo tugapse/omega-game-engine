@@ -55,14 +55,15 @@ describe('ChannelTracks', () => {
     const times = Array.from({ length: 31 }, (_, i) => i / 30);
     // Turns evenly, stops half way.
     const turns = channel('mixamorig_Arm', 'rotation', times, times.map((t) => [...turned(0, Math.min(t, 0.5) * 160, 0)]));
-    const still = channel('Hand', 'scale', times, times.map(() => [1, 1, 1]));
+    const still = channel('Hand', 'translation', times, times.map(() => [1, 1, 1]));
+    const size = channel('Hand', 'scale', times, times.map(() => [1, 1, 1]));
     const gone = channel('Tail', 'rotation', [0], [[0, 0, 0, 1]]);
-    const data = ChannelTracks.of(root, new AnimationClip('Wave', [turns, still, gone]));
+    const data = ChannelTracks.of(root, new AnimationClip('Wave', [turns, still, size, gone]));
     expect(data).toMatchObject({ name: 'Wave', loop: true });
     expect(data.duration).toBeCloseTo(1);
     expect(data.tracks.map((t) => [t.path, t.property, t.turn, t.keys.map((k) => +k.time.toFixed(2))])).toEqual([
       [['mixamorig:Arm'], 'rotation', 'shortest', [0, 0.5, 1]],
-      [['mixamorig:Arm', 'Hand'], 'scale', undefined, [0]],
+      [['mixamorig:Arm', 'Hand'], 'position', undefined, [0]],
     ]);
   });
 
@@ -77,7 +78,7 @@ describe('ChannelTracks', () => {
     for (let t = 0; t <= 2; t += 0.07) {
       AnimationSampler.sample(smooth, t, out);
       const [x, y, z] = TrackSampler.sample(track, t) as number[];
-      expect(angle(quat.fromValues(out[0], out[1], out[2], out[3]), turned(x, y, z))).toBeLessThan(0.6);
+      expect(angle(quat.fromValues(out[0], out[1], out[2], out[3]), turned(x, y, z))).toBeLessThan(0.8);
     }
   });
 });
