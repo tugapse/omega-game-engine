@@ -1,6 +1,6 @@
 # Omega Game Engine
 
-A 3D game engine for the browser, written in TypeScript on WebGL2: scenes of entities and behaviours, a forward renderer with HDR, tone mapping and shadow-mapped lights, Rapier physics, large editable terrains with biomes, caves, vegetation and grass, animated FBX/COLLADA models, linked prefabs with overrides, Web Audio synthesis and sequencing, and scenes that save to JSON and load back.
+A 3D and 2D game engine for the browser, written in TypeScript on WebGL2: scenes of entities and behaviours, a forward renderer with HDR, tone mapping and shadow-mapped lights, skies, water and reflections, sprites and tile maps, game interfaces, Rapier physics, large editable terrains with biomes, caves, vegetation and grass, animated FBX/COLLADA models, linked prefabs with overrides, Web Audio synthesis and sequencing, and scenes that save to JSON and load back.
 
 It is the engine behind the Omega editor (`omega-editor`) and the games in `omega-games`, and it is published to npm as [`omega-game-engine`](https://www.npmjs.com/package/omega-game-engine).
 
@@ -22,7 +22,7 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Concepts](#concepts)
-- [Guides](#guides): [behaviours](#writing-a-behaviour), [input](#input), [lights and rendering](#lights-and-rendering), [physics](#physics), [terrain](#terrain), [models and animation](#models-and-animation), [prefabs](#prefabs), [audio](#audio), [resources](#resources-and-textures), [saving scenes](#saving-and-loading-scenes)
+- [Guide](#guide)
 - [Playground](#playground)
 - [Development](#development)
 - [How it works](#how-it-works): [render pipeline](#render-pipeline), [terrain internals](#terrain-internals), [shaders](#shaders)
@@ -44,15 +44,18 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
   - A forward pipeline that works in linear light, with HDR targets, exposure, tone mapping (Reinhard, ACES), saturation and contrast, plus post effects.
   - Up to 4 spot lights and 2 point lights with shadows, all in one shadow atlas.
   - Camera render textures, instancing, fog, a skybox, and quality presets from Low to Ultra (`EngineQuality.host` for runtime overrides).
-- **Materials.** Blinn-Phong `LitMaterial` with normal, specular, roughness, AO and emissive maps; unlit, colour and skybox materials. Custom shaders plug into the same pipeline.
-- **Physics.** `PhysicsWorld` on a swappable backend (`RapierBackend` over `@dimforge/rapier3d-compat`).
+- **Materials.** Blinn-Phong `LitMaterial` with normal, specular, roughness, AO and emissive maps, reflections and cut-out alpha; unlit, colour and skybox materials. Shader graphs (`GraphMaterial`) bring your own surface code into the same lights, shadows and fog.
+- **Sky and water.** A sky with sun, moon, stars and clouds (flat or volumetric), real air or a panorama, that lights the scene; a day cycle; water with waves, foam, refraction and a look of its own under it; reflection probes for rooms.
+- **2D.** Sprites and sprite animation, sorting layers, tile maps, filled shapes, 2D lights with shadows, and Rapier 2D physics.
+- **Interface.** Canvases on the screen or in the world with panels, text, buttons, sliders, toggles, inputs, lists and layouts, used with mouse, touch, keys or gamepad. Text from any font, sharp at any size.
+- **Physics.** `PhysicsWorld` on a swappable backend (`RapierBackend` over `@dimforge/rapier3d-compat`, `Rapier2DBackend` over `@dimforge/rapier2d-compat`).
   - Dynamic, fixed and kinematic bodies, with sphere, box, capsule, cylinder, convex hull, triangle mesh and heightfield colliders.
   - Raycasts, contact and force events, sensors and CCD.
 - **Terrain.**
   - Chunked heightfields with four levels of detail, painted by up to 8 layers placed by height and slope rules or by hand, with up to 4 biomes and per-chunk biome overrides.
   - Sculpting, stamps, ramps, terraces, hydraulic and thermal erosion (manual or rule-based), with undo.
   - A relief generator, heightmap import and export, instanced forests, wind-blown grass, stones, rock outcrops, 4-channel plant painting, graph-based caves (surface nets), and heightfield/trimesh colliders.
-- **Models and animation.** FBX 7.x and COLLADA meshes with skins and animation clips. `ModelInstantiator.instantiate` places one as a tree of entities with optional scale and fitted colliders (`box` or `convexHull`), keeping meshes referenced by `meshUri`; `Animator` plays, loops and cross-fades its clips.
+- **Models and animation.** FBX 7.x and COLLADA meshes with skins and animation clips. `ModelInstantiator.instantiate` places one as a tree of entities with optional scale and fitted colliders (`box` or `convexHull`), keeping meshes referenced by `meshUri`; `Animator` plays, loops and cross-fades its clips, by name or through a controller with states and transitions; clips made of keys animate any field of an entity.
 - **Prefabs.** Standalone entity trees (`Prefabs.fromEntity`, `Prefabs.fromModel`) instantiated with remapped UUIDs (`Prefabs.instantiate`). Linked instances track property and hierarchy overrides, refresh cleanly when the source prefab changes, and can apply changes back (`Prefabs.fromInstance`).
 - **Resources.** Per-context caches with shared loads and reference counting, a pluggable loader (for example `asset://` URIs in an editor), and built-in textures.
 - **3D sound.** Emitters and a listener as behaviours, with distance, direction, cones, categories and filters (yours too); sounds out of reach or over the limit go on silently.
@@ -65,78 +68,100 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
 ```bash
 npm install omega-game-engine
 # only if you use physics:
-npm install @dimforge/rapier3d-compat
+npm install @dimforge/rapier3d-compat   # or rapier2d-compat for 2D
 ```
 
 Rapier is an optional peer dependency: the engine runs without it, and `RapierBackend.load(RAPIER)` takes the module you import, so it is never bundled unless you use it. The engine depends on `gl-matrix` (vectors and matrices); install it too if you build vectors yourself.
 
 ## Quick start
 
-A canvas, a camera, a light and a lit cube:
+A canvas, a camera, a light and a lit cube that turns:
 
 ```ts
 import {
-  Camera, Color, CubePrimitive, DefaultResourceLoader, DependencyManager, DirectionalLight, Engine,
-  Light, LitMaterial, LitShader, Mesh, MeshRendererBehaviour, Resources, Scene, SceneEntity,
+  Camera, CanvasViewport, Color, CubePrimitive, DefaultResourceLoader, DependencyManager, DirectionalLight, Engine, InputFrame, Light,
+  LitMaterial, LitShader, Mesh, MeshData, MeshRendererBehaviour, Resources, RotateBehaviour, Scene, SceneEntity,
 } from 'omega-game-engine';
 
 const canvas = document.querySelector('canvas')!;
 const gl = canvas.getContext('webgl2')!;
 
-// Once per page: register the classes scenes are loaded with, and say how files are fetched.
+// Once per page: the classes saved scenes are made of, and how files are fetched.
 new DependencyManager().registerDependencies();
 Resources.setLoader(new DefaultResourceLoader(async (uri) => uri));
 
-const camera = new Camera();
-camera.initialize();
-camera.transform.setLocalPosition(0, 2, 6);
-camera.transform.lookAt([0, 0.5, 0]);
-Camera.setMainCamera(camera);
-
 const engine = new Engine();
-engine.initialize(canvas); // input and focus events
+engine.initialize(canvas); // the mouse, the keyboard, the touches
 
 const scene = new Scene();
 scene.setGlRenderingContext(gl);
 
+const camera = new Camera();
+camera.transform.setLocalPosition(0, 2, 6);
+camera.transform.lookAt([0, 0.5, 0]);
+Camera.setMainCamera(camera);
+scene.addEntity(camera);
+
 const sun = new DirectionalLight('Sun');
-sun.color = new Color(1, 0.95, 0.85, 1.2); // a light's alpha is its intensity
-sun.transform.setLocalRotation(50, -30, 0); // pitch, yaw, roll in degrees
+sun.color = new Color(1, 0.95, 0.85, 1.2); // a light's alpha is its strength
+sun.transform.setLocalRotation(50, -30, 0);
 sun.castShadows = true;
 scene.addEntity(sun);
 
-const ambient = new Light('Ambient'); // a plain Light is the ambient light
+const ambient = new Light('Ambient'); // a plain Light lights everything the same
 ambient.color = new Color(0.4, 0.45, 0.55, 1);
 scene.addEntity(ambient);
 
-const material = new LitMaterial();
-material.color = new Color(0.9, 0.35, 0.3, 1);
-material.roughness = 0.4;
+/** An entity that draws a shape in a colour. The other pages use it too. */
+function addMesh(name: string, shape: MeshData, color: Color): SceneEntity {
+  const material = new LitMaterial();
+  material.color = color;
 
-const cube = new SceneEntity('Cube');
+  const renderer = new MeshRendererBehaviour(gl);
+  renderer.mesh = new Mesh();
+  renderer.mesh.meshData = shape;
+  renderer.shader = new LitShader(gl, material);
+
+  const entity = new SceneEntity(name);
+  entity.addBehaviour(renderer);
+  scene.addEntity(entity);
+  return entity;
+}
+
+const cube = addMesh('Cube', new CubePrimitive(1), new Color(0.9, 0.35, 0.3));
 cube.transform.setLocalPosition(0, 0.5, 0);
-cube.transform.setLocalScale(0.5, 0.5, 0.5); // the cube primitive is 2 across
-const renderer = new MeshRendererBehaviour(gl);
-renderer.mesh = new Mesh();
-renderer.mesh.meshData = new CubePrimitive();
-renderer.shader = new LitShader(gl, material);
-cube.addBehaviour(renderer);
-scene.addEntity(cube);
+const turn = new RotateBehaviour(); // about y, unless you change its rotationAngle
+turn.speed = 45; // degrees per second
+cube.addBehaviour(turn);
+
+/** Draws as many pixels as the screen has there, with nothing stretched. */
+function resize(): void {
+  const density = Math.min(window.devicePixelRatio, 2);
+  canvas.width = Math.round(canvas.clientWidth * density);
+  canvas.height = Math.round(canvas.clientHeight * density);
+  CanvasViewport.rendererWidth = canvas.width;
+  CanvasViewport.rendererHeight = canvas.height;
+  camera.aspectRatio = canvas.width / canvas.height;
+  camera.updateProjectionMatrix();
+}
+resize();
+window.addEventListener('resize', resize);
 
 engine.loadScene(scene);
 scene.isRunning = true; // behaviours update only while the scene runs
 
 let last = performance.now();
 requestAnimationFrame(function frame(now) {
-  const dt = Math.min((now - last) / 1000, 0.1); // seconds
+  const elapsed = Math.min((now - last) / 1000, 0.1); // seconds
   last = now;
-  engine.update(dt);
+  engine.update(elapsed);
   engine.render();
+  InputFrame.clear(); // what was pressed in this frame is over
   requestAnimationFrame(frame);
 });
 ```
 
-Size the canvas yourself (`canvas.width`/`height` from its client size × `devicePixelRatio`); the camera follows the canvas aspect.
+[Getting started](https://tugapse.github.io/omega-game-engine/documents/Getting_started.html) explains it piece by piece.
 
 ## Concepts
 
@@ -153,323 +178,27 @@ Size the canvas yourself (`canvas.width`/`height` from its client size × `devic
 
 Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RGB (the pipeline encodes sRGB at the end, so `gl.clearColor` and the fog colour are linear too).
 
-## Guides
-
-### Writing a behaviour
-
-A game's scripts extend `ScriptBehaviour`. Its public fields are saved with the scene (fields starting with `_` are not), and the class name comes from `metadata`:
-
-```ts
-import { ClassMetadata, ClassType, Keybord, ScriptBehaviour, Signal, range } from 'omega-game-engine';
-
-export class Spin extends ScriptBehaviour {
-  static metadata: ClassMetadata = {
-    name: 'Spin',
-    type: ClassType.EntityBehaviour,
-    path: 'Behaviours/Spin',
-    description: 'Turns the entity about its y axis.',
-  };
-
-  /** Degrees per second. */
-  @range(0, 720) speed = 90;
-
-  /** Others can listen: `spin.onFast.on((speed) => ...)`. */
-  readonly onFast = new Signal<number>();
-
-  protected override onStart(): void {
-    // Rules: another of the game's scripts. The listener goes away by itself when the game stops.
-    this.own(this.need(Rules).onReset.on(() => (this.speed = 90)));
-  }
-
-  public override update(elapsed: number): void {
-    const boost = Keybord.isKeyDown('shift') ? 4 : 1;
-    this.transform.rotate(0, this.speed * boost * elapsed, 0);
-    if (boost > 1) this.onFast.emit(this.speed * boost);
-  }
-}
-
-cube.addBehaviour(new Spin());
-```
-
-A behaviour's run in the game, in a running scene (`scene.isRunning`):
-
-1. `initialize()` when it joins the scene, also while a scene is edited: no game code here.
-2. `onStart()` on its first frame active in the running scene, for every new behaviour of that frame first;
-3. then `onReady()` for each of them: the others have started, so it is the place to use them;
-4. `update(elapsed)` every frame from then on (`elapsed` is at most `Scene.MAX_STEP`, 0.1 s);
-5. `onStop()` once when its entity leaves the scene, it is removed, or the scene is destroyed (Stop in the editor); then what `own(cleanup)` was given is undone. Pausing is not a stop.
-
-`Scene.findBehaviour(Type)` and `findBehaviours(Type)` find behaviours by class; `entity.findChild(name)`, `descendants()` and `setShown(visible)` work on what is under an entity; `Prefabs.spawn(scene, 'asset://<id>', { position })` places a copy of a prefab, and `scene.removeTree(entity)` takes one out.
-
-To load scenes that contain it, register it once, next to `registerDependencies()` (the editor does this for a project's scripts):
-
-```ts
-import { ObjectInstanciator } from 'omega-game-engine';
-
-ObjectInstanciator.addDependency('Spin', () => new Spin(), Spin.metadata);
-```
-
-### Input
-
-`Engine.initialize(canvas)` listens for input; read it anywhere:
-
-- `Keybord.isKeyDown(key)`, `isKeyPressed(key)`, `isKeyReleased(key)`. Keys are `KeyboardEvent.key` in lower case (`'w'`, `'shift'`, `' '`). The class name is spelt `Keybord`.
-- `Mouse.isMouseButtonDown(button)`, `Mouse.getMousePosition()`, `Mouse.getMouseMovement()`, `Mouse.getMouseWheelDelta()`.
-- `GamepadManager.gamepads` (call `GamepadManager.update()` each frame).
-
-### Lights and rendering
-
-```ts
-import { Color, PointLight, RenderQuality, SpotLight, ToneMapping } from 'omega-game-engine';
-
-const lamp = new PointLight('Lamp');
-lamp.color = new Color(1, 0.6, 0.3, 2); // alpha = intensity
-lamp.range = 12; // fades to 0 at the range
-lamp.castShadows = true;
-lamp.transform.setLocalPosition(2, 3, 1);
-scene.addEntity(lamp);
-
-const spot = new SpotLight('Spot');
-spot.color = new Color(1, 1, 1, 4);
-spot.range = 30;
-spot.coneAngles.inner = 15;
-spot.coneAngles.outer = 25;
-spot.transform.setLocalPosition(0, 8, 6);
-spot.transform.lookAt([0, 0, 0]);
-scene.addEntity(spot);
-
-const settings = scene.renderPipeline.settings; // saved with the scene
-settings.toneMapping = ToneMapping.ACES;
-settings.exposure.value = 1.1;
-scene.applyQuality(RenderQuality.High); // pipeline + terrains, grass and trees
-```
-
-Every light has `castShadows`, `shadowStrength` (0–1) and `shadowDepthBias` / `shadowNormalBias` (in shadow-map texels). `RenderPipelineSettings.suggestedQuality(gl)` picks a preset for the GPU, and `EngineQuality.host` lets a game's options menu scale the scene's settings without changing what is saved. Fog is `scene.sceneFog` (`enabled`, `fogType`, `density`, `color`).
-
-### Physics
-
-```ts
-import RAPIER from '@dimforge/rapier3d-compat';
-import { vec3 } from 'gl-matrix';
-import { ColliderBehaviour, PhysicsWorld, RapierBackend, RigidBodyBehaviour, RigidBodyType } from 'omega-game-engine';
-
-const world = new PhysicsWorld(await RapierBackend.load(RAPIER), { fixedTimeStep: 1 / 60 });
-scene.addBehaviour(world);
-
-const body = new RigidBodyBehaviour();
-body.bodyType = RigidBodyType.Dynamic; // or Fixed, Kinematic
-ball.addBehaviour(body);
-
-const collider = new ColliderBehaviour({ type: 'sphere', radius: 1 });
-collider.restitution = 0.6;
-ball.addBehaviour(collider);
-
-body.applyImpulse(vec3.fromValues(0, 5, 0));
-const hit = world.raycast(vec3.fromValues(0, 10, 0), vec3.fromValues(0, -1, 0));
-world.onContact((e) => { /* contact started or ended */ });
-```
-
-- **Shapes and scale.** Colliders scale with their entity: a unit shape on a scaled entity fits the scaled mesh.
-- **Static geometry.** A collider with no body is fixed.
-- **Kinematic bodies** follow their entity's transform, so move them by moving the entity.
-- **Frozen axes.** `body.freezePosition` and `body.freezeRotation` (x, y, z of the world) keep a body from moving along or turning around an axis: `[true, true, true]` in `freezeRotation` keeps a character upright. `body.freeze(position, rotation)` changes them while the game runs.
-- **Timing.** The body exists after the world's next step. To set a starting velocity, wait for `body.created` or use `world.onBeforeStep`.
-- **Terrain.** A terrain in a scene with a world gets heightfield colliders.
-
-### Terrain
-
-```ts
-import {
-  SceneEntity, TerrainBehaviour, TerrainGrassBehaviour, TerrainVegetationBehaviour,
-  TerrainRelief, Heightmaps,
-} from 'omega-game-engine';
-
-const entity = new SceneEntity('Terrain');
-entity.transform.setLocalPosition(-128, 0, -128);
-
-const terrain = new TerrainBehaviour(gl);
-for (let z = 0; z < 2; z++) for (let x = 0; x < 2; x++) terrain.grid.add(x, z); // 2 × 2 chunks of 128 m
-TerrainRelief.generateFrom(terrain.grid, TerrainRelief.heightField({ seed: 7, scale: 160, amplitude: 55, ridges: 0.35, island: 0.5 }, Heightmaps.areaOf(terrain.grid)));
-entity.addBehaviour(terrain);
-entity.addBehaviour(new TerrainVegetationBehaviour(gl)); // trees where the layers allow
-entity.addBehaviour(new TerrainGrassBehaviour(gl)); // grass around the camera
-scene.addEntity(entity);
-
-const p = terrain.raycast(origin, direction, 1000);
-if (p) terrain.stampAt('volcano', p, 30, 20); // hill, crater, plateau, volcano
-const y = terrain.heightAt(x, z, true);
-```
-
-The material's layers (`terrain.material.layers`) have height and slope rules, and `Biomes.defaults()` adds up to 4 biomes (`TerrainRelief.field` / `setChunkBiome`). Tools are `sculptAt`, `paintAt`, `paintPlantsAt` (`'trees' | 'grass' | 'stones' | 'rocks'`), `rampAt`, `terraceAt` and `erodeAt`, with `beginStroke` / `endStroke`, `undo` and `redo`. Companion behaviours add stones (`TerrainPebblesBehaviour`), rock outcrops (`TerrainOutcropsBehaviour`) and rule-based erosion (`TerrainErosionBehaviour`). Caves can be carved with `addCave`, `addTunnel` and `addPit`. Heightmaps come in and go out with `Heightmaps.toTerrain` / `Heightmaps.fromTerrain`. See [terrain internals](#terrain-internals).
-
-### Models and animation
-
-```ts
-import { Animator, ModelInstantiator } from 'omega-game-engine';
-
-const { root, missingTextures, clipCount } = await ModelInstantiator.instantiate(gl, 'models/robot.fbx', {
-  name: 'Robot',
-  scene,
-  scale: 1,
-  collider: 'box', // 'none' | 'box' | 'convexHull'
-});
-const animator = root.behaviours.find((b) => b instanceof Animator) as Animator | undefined;
-await animator?.whenLoaded();
-animator?.crossFade('Run', 0.3);
-```
-
-FBX 7.x (binary and ASCII) and COLLADA are read. The root is scaled to metres (multiplied by `scale`); bones are ordinary entities. Both static and skinned meshes save only references to the model file (`meshUri`, `clipUris`), never their vertices. Clips exported on their own (for example Mixamo "Without Skin") play on any model with the same bone names. For COLLADA images in separate files, pass `resolveImage`. To save an imported model as a reusable prefab, use `Prefabs.fromModel`.
-
-### Prefabs
-
-```ts
-import { Prefabs, PrefabInstances } from 'omega-game-engine';
-
-// Save an entity tree or import a model directly as prefab data:
-const cratePrefab = Prefabs.fromEntity(crateEntity, { name: 'Crate' });
-const { prefab: robotPrefab } = await Prefabs.fromModel(gl, 'models/robot.fbx', { collider: 'box' });
-
-// Place a linked instance (fresh UUIDs, tracked back to the source URI):
-const { root } = await Prefabs.instantiate(gl, scene, robotPrefab, { prefabUri: 'prefabs/robot.prefab' });
-root.transform.setLocalPosition(4, 0, 0);
-
-// Store per-instance edits before saving the scene, then refresh when the prefab updates:
-PrefabInstances.updateOverrides(root, robotPrefab);
-await PrefabInstances.refreshAll(gl, scene, async (uri) => loadPrefabJson(uri));
-
-// Or push an instance's edits back to the source prefab:
-const updatedPrefab = Prefabs.fromInstance(root, robotPrefab);
-```
-
-- **UUID remapping.** Every entity, transform and behaviour in an instance gets a fresh UUID, and internal references (parents, `boneIds`) are remapped automatically.
-- **Linked overrides.** Overrides record changed properties plus added/removed entities and behaviours, ignoring bones actively posed by an `Animator`. Pass `keep: 'rootTransform'` to `PrefabInstances.refresh` to revert an instance to its prefab.
-
-### Audio
-
-**Sounds in a scene.** An `AudioEmitterBehaviour` plays audio files where its entity is, and the main camera hears them, or an `AudioListenerBehaviour` when the scene has one. Add a `SceneAudio` before the scene starts (the editor's Play and exported games do it):
-
-```ts
-import { AudioEmitterBehaviour, LowPassFilter, SceneAudio, Sound } from 'omega-game-engine';
-
-scene.addBehaviour(new SceneAudio());
-
-const emitter = new AudioEmitterBehaviour();
-emitter.clips = [{ name: 'engine', uri: 'audio/engine.mp3' }, { name: 'horn', uri: 'audio/horn.wav' }];
-emitter.playOnStart = false;
-emitter.maxDistance = 80;
-car.addBehaviour(emitter);
-
-emitter.play('engine', { loop: true });
-emitter.play('horn');                      // over the engine
-emitter.filters = [new LowPassFilter()];   // the car went behind a wall
-emitter.getFilter(LowPassFilter)!.frequency = 500;
-emitter.stop(0.5);                         // everything, fading out
-
-Sound.playAt('audio/explosion.ogg', [0, 0, 10]);
-Sound.play('audio/theme.mp3', { bus: 'music', loop: true });
-Sound.setVolume('music', 0.4);
-```
-
-- **Files.** Whatever the browser decodes: wav, mp3 and m4a are the safest, flac and ogg work in most. They go through the resource loader, once each, and are decoded whole (3 minutes in stereo take about 60 MB). One that cannot be read warns once and the game goes on.
-- **The first click.** Browsers allow no sound before it. Until `Sound.unlocked`, sounds that repeat wait and the ones that play once are dropped; `Sound.onUnlocked` says when.
-- **How many.** 32 sounds are heard at once (`SceneAudio.maxVoices`). The quietest, and the ones out of reach, go on silently and come back at the right point.
-- **Filters** run in order, on an emitter or on the listener (everything): low-pass, high-pass, band-pass, echo, reverb and distortion, or `AudioFilterPresets.create('underwater')`. Fields can change while they play.
-
-Your own filter makes its nodes in `build` and passes its fields on in `apply`:
-
-```ts
-import { AudioFilter, AudioFilterNodes, ClassType, ObjectInstanciator } from 'omega-game-engine';
-
-export class TremoloFilter extends AudioFilter {
-  protected override _className = 'TremoloFilter';
-  speed = 5;
-
-  build(ctx: BaseAudioContext): AudioFilterNodes {
-    const volume = ctx.createGain();
-    const wave = ctx.createOscillator();
-    const depth = ctx.createGain();
-    depth.gain.value = 0.5;
-    wave.connect(depth).connect(volume.gain);
-    wave.start();
-    return { input: volume, output: volume, wave };
-  }
-
-  apply(nodes: AudioFilterNodes): void {
-    this.glide(nodes, nodes['wave'].frequency, this.speed); // without clicks
-  }
-}
-
-// In registerDependencies, so that scenes load it and the editor lists it:
-ObjectInstanciator.addDependency('TremoloFilter', () => new TremoloFilter(), {
-  name: 'TremoloFilter', type: ClassType.AudioFilter, path: 'Audio', description: 'Shakes the volume.',
-});
-```
-
-**Synthesized sound** does not need a scene:
-
-```ts
-import { AudioCache, AudioEngine, SequencerClock, VoiceFactory } from 'omega-game-engine';
-
-const audio = new AudioEngine();
-await audio.initialize(); // call inside a user gesture to resume AudioContext
-audio.setMasterVolume(0.8);
-audio.setBusVolume('synth', 0.9);
-
-const cache = new AudioCache(audio.getContext());
-const voices = new VoiceFactory(
-  audio.getContext(),
-  cache,
-  audio.getSynthBus(),
-  audio.getReverbBus(),
-  audio.getDelayBus(),
-);
-
-const clock = new SequencerClock(audio.getContext(), { bpm: 120, ticksPerBeat: 4, lookaheadMs: 150, overlapMs: 35 });
-clock.start((tick, time, stepDuration) => {
-  if (tick % 4 === 0) {
-    voices.triggerSynthVoice('sawtooth', { frequency: 220, duration: stepDuration * 0.8, volume: 0.4, reverbMix: 0.2 }, time);
-  }
-});
-```
-
-`AudioEngine` builds a master chain (gain → compressor → analyser) with `synth`, `sfx` and `music` sub-mix buses plus shared synthetic reverb and feedback delay returns. `VoiceFactory` disconnects finished nodes automatically and uses click-free envelopes (`VoiceFactory.envelopeTiming`).
-
-### Resources and textures
-
-```ts
-const tex = await Resources.for(gl).getTexture('textures/crate.png');
-material.mainTex = tex;
-```
-
-- **Loading.** `Resources.setLoader(loader)` decides how URIs become files. `DefaultResourceLoader` uses `fetch` and `<img>` behind a URI resolver; an editor can plug in its own loader for `asset://<id>`.
-- **Caching.** Loads are cached and shared per context.
-- **Missing files.** A texture that fails to load becomes the magenta `builtin://missing` and keeps its URI.
-- **Built-in textures:** `builtin://white`, `black`, `normal` and `missing`.
-
-### Saving and loading scenes
-
-```ts
-import { SceneManager } from 'omega-game-engine';
-
-const json = scene.toJsonObject();
-localStorage.setItem('level', JSON.stringify(json));
-
-const restored = await SceneManager.loadScene(gl, JSON.parse(localStorage.getItem('level')!));
-engine.loadScene(restored);
-```
-
-- **Classes.** Every class in the file must be registered: the engine's own come from `registerDependencies()`, and yours from `ObjectInstanciator.addDependency`.
-- **GPU objects** are always rebuilt from the saved settings.
-
-A script changes the running scene by its name:
-
-```ts
-import { Scenes } from 'omega-game-engine';
-
-await Scenes.load('Level 2');   // Scenes.names lists them, Scenes.current is the one running
-```
-
-Games exported by the Omega Editor and the editor's Play already know their scenes. In your own page, tell the engine how to load them with `Scenes.setHost(host)` (see `SceneHost`).
+## Guide
+
+How to do things with the public API, with examples that compile and run. It is also in the [documentation site](https://tugapse.github.io/omega-game-engine/), beside the reference of every class.
+
+| Page | What is in it |
+| :--- | :--- |
+| [Getting started](guide/getting-started.md) | a first program: the canvas, the camera, the light, the loop |
+| [Scenes and entities](guide/scenes-and-entities.md) | places, parents, finding, hiding and removing |
+| [Behaviours](guide/behaviours.md) | writing the game: scripts, their life, talking to each other |
+| [Input](guide/input.md) | keyboard, mouse, touch and gamepad |
+| [Cameras, lights and picture](guide/cameras-and-light.md) | a camera that follows, lights, shadows, tone and fog |
+| [Shapes and materials](guide/shapes-and-materials.md) | meshes, textures, instances, shader graphs |
+| [Models and animation](guide/models-and-animation.md) | FBX and COLLADA, clips, controllers, keys |
+| [Physics](guide/physics.md) | bodies, colliders, contacts, a character, rays, 2D |
+| [Sprites and 2D](guide/sprites-and-2d.md) | sprite sheets, layers, tile maps, shapes, 2D light |
+| [Interface](guide/interface.md) | HUD, menus, tweens, panels in the world |
+| [Sound and music](guide/sound.md) | emitters, buses, filters, synthesis |
+| [Sky, water and reflections](guide/sky-water-and-reflections.md) | day and night, clouds, water, probes |
+| [Terrain](guide/terrain.md) | relief, layers, grass and trees, sculpting |
+| [Prefabs, files and saving](guide/prefabs-and-saving.md) | copies, scenes, levels, loaders |
+| [Speed and quality](guide/performance.md) | presets, options menus, what costs |
 
 ## Playground
 
@@ -498,7 +227,9 @@ npm run build        # embeds the GLSL shaders, tsc to dist/, bundles dist/omega
 npm test             # vitest (no GPU needed)
 npm run playground   # demo scenes with live reload
 npm run build-js     # rollup browser bundles + api-extractor
-npm run build-docs   # typedoc into docs/ (the Knowledge Viewer stays in docs/knowledge/)
+npm run check-guide  # compiles the guide's examples and looks up every name it writes
+npm run run-guide    # runs every page of the guide in Chrome, with a picture of each
+npm run build-docs   # typedoc into docs/, guide included (the Knowledge Viewer stays in docs/knowledge/)
 ```
 
 `npm run build` runs three steps:
@@ -524,7 +255,13 @@ To try a local build in the editor, run `npm install --no-save ../omega-engine` 
 | Models and animation | `src/parsers`, `src/model`, `src/animation` | FBX, COLLADA and OBJ/MTL parsers, `ModelInstantiator.instantiate`, `AnimationClip`, `Animator`. |
 | Prefabs | `src/prefab` | `PrefabData`, `Prefabs.fromEntity`, `Prefabs.instantiate`, `Prefabs.fromModel`, linked instances and override diff/apply. |
 | Primitives and textures | `src/primitives`, `src/textures` | Built-in geometry primitives (cube, sphere, plane, quad, lathe, skybox) and 2D, array, cubemap and render textures. |
+| Sky and reflections | `src/sky`, `src/reflections` | The sky's settings, air, clouds, panoramas and sun rays; sky light, reflection probes and what mirrors them. |
+| Water | `src/water` | `WaterBehaviour`, its waves, and the look of under water. |
+| 2D | `src/sprites` | Sprite, tile map and shape renderers, sprite animation, sorting layers, 2D shadows. |
+| Interface and text | `src/ui`, `src/text` | `UiCanvas`, its elements, layout, navigation and tweens; fonts drawn from distance fields. |
+| Shader graphs | `src/shader-graph` | `GraphMaterial` and the shaders that take a compiled graph. |
 | Audio | `src/audio` | `AudioEngine` (buses, master volume), `AudioCache`, `VoiceFactory`, `SequencerClock`. |
+| Guide | `guide/` | The pages of the guide. `typedoc.json` has their order. |
 | Tests | `tests/` | Vitest, in Node: anything that does not need a GPU. |
 
 ## How it works
@@ -541,7 +278,7 @@ Each frame, `RenderPipeline.draw()`:
    The nearest shadow-casting lights to the camera get the budget.
 3. Uploads three uniform blocks shared by every shader: `CameraBlock` (binding 0), `LightsBlock` (1, `LightsUBO`) and `ShadowsBlock` (2).
 4. Draws the scene into an off-screen `RenderTarget` (RGBA16F when `EXT_color_buffer_float` exists, otherwise RGBA8, plus a depth texture), then runs any passes added with `addPass`.
-5. Runs the enabled `PostEffect`s, each reading the previous result (ping-pong between two targets). `RetroEffect` is the built-in one.
+5. Runs the enabled `PostEffect`s, each reading the previous result (ping-pong between two targets). `RetroEffect` is one to look at; the sun's rays and the look of under water are others.
 6. Copies the result to the canvas with exposure, tone mapping (None, Reinhard or ACES), saturation, the sRGB gamma and contrast.
    - Scene shaders write linear, unclamped colour, and only this copy encodes it for the screen.
    - The copy also writes the scene depth, so whatever the host draws afterwards (like the editor's grid and gizmos) is still hidden behind the scene's objects.

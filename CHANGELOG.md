@@ -1,5 +1,19 @@
 # Changelog
 
+## 9.7.1 (2026-12-24)
+
+### Added
+
+- A **guide** to the public API: 15 pages with 74 examples, from a first program to terrain and speed, in `guide/` and in the documentation site. `npm run check-guide` compiles the examples and looks up every name the pages write; `npm run run-guide` runs each page in Chrome.
+- The documentation links the names in the guide and in the README to their pages, and opens source links in a new tab (they could not open inside the editor's window).
+
+### Fixed
+
+- A scene that loads while another is on screen (`Scenes.load`, `SceneManager.loadScene`) no longer turns the one on screen black meanwhile.
+- A scene from `SceneManager.loadScene` is drawn at once. Before, it stayed empty until its context was given again.
+- An empty tile map or shape no longer warns about its mesh.
+- The README's quick start now ends each frame with `InputFrame.clear()`: without it, `Keybord.isKeyPressed` stayed true while the key was held. It also keeps the camera's shape in step with the canvas.
+
 ## 9.7.0 (2026-12-24)
 
 ### Added

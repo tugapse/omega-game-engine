@@ -1,9 +1,29 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "entryPoints": ["src"],
+  "entryPoints": [
+    "src"
+  ],
   "entryPointStrategy": "expand",
   "cleanOutputDir": false,
   "navigationLinks": {
     "🧠 Knowledge Viewer": "knowledge/index.html"
-  }
+  },
+  "sourceLinkExternal": true,
+  "projectDocuments": [
+    "guide/getting-started.md",
+    "guide/scenes-and-entities.md",
+    "guide/behaviours.md",
+    "guide/input.md",
+    "guide/cameras-and-light.md",
+    "guide/shapes-and-materials.md",
+    "guide/models-and-animation.md",
+    "guide/physics.md",
+    "guide/sprites-and-2d.md",
+    "guide/interface.md",
+    "guide/sound.md",
+    "guide/sky-water-and-reflections.md",
+    "guide/terrain.md",
+    "guide/prefabs-and-saving.md",
+    "guide/performance.md"
+  ]
 }

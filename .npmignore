@@ -4,6 +4,7 @@ src/*
 node_modules/*games/*
 tests/
 docs/
+guide/
 d5-*.png
 .vscode/
 vitest.config.ts
