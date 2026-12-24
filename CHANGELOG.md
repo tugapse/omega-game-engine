@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.7.2 (2026-12-24)
+
+### Fixed
+
+- The bundles for a `<script>` tag (`dist/omega-game-engine.js` and `.min.js`) in the 9.7.1 package were still those of 9.7.0. Publishing builds all of `dist/` again now.
+
 ## 9.7.1 (2026-12-24)
 
 ### Added
