@@ -163,6 +163,28 @@ describe('Animator with tracks', () => {
     }
   });
 
+  it('goes on with the new keys when a file that plays is loaded again', async () => {
+    let height = 1;
+    Resources.setLoader({
+      loadText: async () => AnimationClipFile.write({ ...AnimationClipFile.empty('Up'), tracks: [track([], 'Transform', 'position', [[0, [0, height, 0]]])] }),
+      loadImage: async () => { throw new Error('no'); },
+    });
+    try {
+      const { root, animator } = door();
+      animator.clipUris = ['asset://up'];
+      animator.initialize();
+      await animator.whenLoaded();
+      height = 9;
+      Resources.for().animations.remove('asset://up');
+      await animator.reloadClips();
+      animator.advance(0.1);
+      expect(root.transform.localPosition[1]).toBe(9);
+    } finally {
+      Resources.setLoader(null);
+      Resources.clear();
+    }
+  });
+
   it('keeps an AnimationClip without tracks as it was', () => {
     expect(new AnimationClip('Walk', []).tracks).toEqual([]);
   });

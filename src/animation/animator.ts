@@ -195,6 +195,14 @@ export class Animator extends EntityBehaviour {
     return ok;
   }
 
+  /** What was playing, going on with the clip of that name as it is loaded now (its file may have changed). */
+  private renewed(state: PlayState | null): PlayState | null {
+    const clip = state && this.getClip(state.clip.name);
+    if (!state || !clip || clip === state.clip) return state;
+    const { speed, played, weight, finished } = state;
+    return { ...this.stateFor(clip, state.loop), time: Math.min(state.time, clip.duration), speed, played, weight, finished };
+  }
+
   /** A clip by its address; null (with a warning) when there is none there. */
   private async readClip(uri: string): Promise<AnimationClip | null> {
     const part = ModelPartUri.parse(uri);
@@ -222,6 +230,8 @@ export class Animator extends EntityBehaviour {
       clips.push(name && name !== clip.name ? new AnimationClip(name, clip.channels, clip.duration, clip.tracks, clip.loop) : clip);
     }
     this.clips = [...clips, ...this.codeClips];
+    this.current = this.renewed(this.current);
+    this.previous = this.renewed(this.previous);
     const machine = this.stateMachine();
     if (this.playOnStart && machine?.controller.states.length) {
       // A controller starts over each time (a clip previewed in the editor does not count).
