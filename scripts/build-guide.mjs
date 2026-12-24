@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Builds the guide's site: guide/ -> docs/guide/, which GitHub Pages serves from `develop`.
- * It needs neither TypeDoc nor a release: change a page, run this, and push.
+ * Builds the guide's site: guide/ -> docs/guide/, which GitHub Pages serves from `master`.
+ * It needs neither TypeDoc nor a new version: change a page, run this, and take docs/guide to `master`.
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
