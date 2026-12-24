@@ -1,4 +1,5 @@
 import { quat } from 'gl-matrix';
+import { Transform } from '../../core/transform';
 import { AnimationTrack, KeyEase, TRANSFORM_COMPONENT, TrackValue } from './animation-track';
 
 const EASES: Record<KeyEase, (t: number) => number> = {
@@ -33,7 +34,8 @@ export class TrackSampler {
     const from = keys[i], to = keys[i + 1];
     if (!to || time <= from.time) return from.value;
     const t = (time - from.time) / (to.time - from.time);
-    return TrackSampler.mix(from.value, to.value, EASES[from.ease](t));
+    const part = EASES[from.ease](t);
+    return TrackSampler.isShortest(track) ? TrackSampler.turn(from.value, to.value, part) : TrackSampler.mix(from.value, to.value, part);
   }
 
   /** Part of the way from a value to another. Switches and texts change only at the end. */
@@ -46,6 +48,7 @@ export class TrackSampler {
   /** Mixes the values two clips give a track's property: angles go the short way, switches change at once. */
   static blend(track: AnimationTrack, from: TrackValue, to: TrackValue, weight: number): TrackValue {
     if (typeof to === 'boolean' || typeof to === 'string') return to;
+    if (TrackSampler.isShortest(track)) return TrackSampler.turn(from, to, weight);
     if (TrackSampler.isRotation(track) && Array.isArray(from) && Array.isArray(to)) {
       // The equivalent angles nearest to where it is going, so the mix ends exactly there.
       const near = TrackSampler.nearestAngles(from, to);
@@ -57,6 +60,19 @@ export class TrackSampler {
   /** Whether a track turns an entity (degrees about x, y and z). */
   static isRotation(track: Pick<AnimationTrack, 'component' | 'property'>): boolean {
     return track.component === TRANSFORM_COMPONENT && track.property === 'rotation';
+  }
+
+  /** Part of the way from a rotation to another by the shortest turn, in degrees. */
+  static turn(from: TrackValue, to: TrackValue, part: number): TrackValue {
+    if (!Array.isArray(from) || !Array.isArray(to) || part <= 0) return from;
+    if (part >= 1) return to;
+    const a = quat.fromEuler(quat.create(), from[0], from[1], from[2]);
+    const b = quat.fromEuler(quat.create(), to[0], to[1], to[2]);
+    return Array.from(Transform.eulerOf(quat.slerp(a, a, b, part)));
+  }
+
+  private static isShortest(track: AnimationTrack): boolean {
+    return track.turn === 'shortest' && TrackSampler.isRotation(track);
   }
 
   /**

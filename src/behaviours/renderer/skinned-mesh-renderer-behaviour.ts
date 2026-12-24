@@ -68,6 +68,11 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     return this.loaded ? this._jointTexture : null;
   }
 
+  /** The inverse of each bone's place in the bind pose, in the order of `boneIds`; empty until it is loaded. */
+  get inverseBinds(): readonly mat4[] {
+    return this.inverseBindMatrices;
+  }
+
   /**
    * Determines if the mesh data is serialized within the model file.
    * @returns {boolean} Always false for this behaviour.

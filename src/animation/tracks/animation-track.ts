@@ -24,6 +24,11 @@ export interface AnimationTrack {
   component: string;
   /** The field, with dots for one inside another: 'position', 'opacity', 'shader.material.color'. */
   property: string;
+  /**
+   * How a rotation goes from key to key. 'shortest': straight to the next one by the short way, as a
+   * bone turns. Without it, each angle goes on its own, so it can turn more than once (a propeller).
+   */
+  turn?: 'shortest';
   /** In order of time. */
   keys: AnimationKey[];
 }

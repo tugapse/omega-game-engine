@@ -61,7 +61,8 @@ export class AnimationClipFile {
       .filter((k: any) => Number.isFinite(k?.time) && k.time >= 0 && AnimationClipFile.isValue(k.value))
       .map((k: any) => ({ time: k.time, value: k.value, ease: TrackSampler.eases.includes(k.ease) ? k.ease : 'linear' }))
       .sort((a: AnimationKey, b: AnimationKey) => a.time - b.time);
-    return { path: Array.isArray(track.path) ? track.path.map(String) : [], component: track.component, property: track.property, keys };
+    const { component, property } = track;
+    return { path: Array.isArray(track.path) ? track.path.map(String) : [], component, property, ...(track.turn === 'shortest' ? { turn: 'shortest' as const } : {}), keys };
   }
 
   private static isValue(value: unknown): value is TrackValue {
