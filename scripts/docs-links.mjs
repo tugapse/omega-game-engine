@@ -1,4 +1,4 @@
-/** Links the names the guide and the README write in `code` to their pages in the API docs. */
+/** Links names written in `code` to their pages in the API docs. */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -39,11 +39,5 @@ export class DocsLinks {
     }))).join('');
     writeFileSync(path, head + text);
     return count;
-  }
-
-  /** The home page and every page of the guide. */
-  all() {
-    const guide = readdirSync(join(this.docs, 'documents'));
-    return this.link('index.html', '') + guide.reduce((sum, file) => sum + this.link(`documents/${file}`, '../'), 0);
   }
 }

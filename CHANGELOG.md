@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The guide has a site of its own, https://tugapse.github.io/omega-game-engine/guide/, with a search and coloured code, made by `npm run build-guide` without TypeDoc. Pushed to `develop` it is published: it does not wait for a release.
+
 ## 9.7.2 (2026-12-24)
 
 ### Fixed
