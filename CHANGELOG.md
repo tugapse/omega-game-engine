@@ -7,6 +7,7 @@
 - `alphaCutoff` on `LitMaterial` and `UnlitMaterial`: above 0, texels of the main texture with less alpha are thrown away on any mesh, skinned ones too: they hide nothing behind them and cast no shadow. Before, only instanced props could; clear parts of a mesh's texture hid the sky and what was drawn after it.
 - Models brought in (`ModelInstantiator`, `Prefabs.fromModel`) get an `alphaCutoff` of 0.5 for the materials whose colour texture has holes. `AlphaCutout`.
 - `Shader.setDefine(name, on)`: compiles a shader again with or without a define, drawing with the program before meanwhile. `Shader.cutsAlpha`, `RendererBehaviour.alphaThreshold`.
+- `Scene.physics`: a gravity and steps of the scene's own, saved with it. `scene.physics.over(options)` gives the options of its `PhysicsWorld`, from those of the game. `ScenePhysicsSettings`.
 
 ## 9.6.0 (2026-12-24)
 
