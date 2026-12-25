@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a centralized registry for hardcoded, default texture assets used throughout the engine. It defines constant identifiers (URIs) for standard textures like white, black, and missing, alongside a map linking these URIs to their embedded base64 data URLs. Its primary function is to provide a reliable, static lookup mechanism for texture resources without requiring external file loading during runtime initialization."
+    "semantic_summary": "This module serves as a centralized registry for hardcoded, default texture identifiers and their associated base64 data URLs, preventing runtime asset fetching for core engine resources. It exports a constant object, BuiltinTextures, defining symbolic URIs like 'builtin://white'. A static class, BuiltinTextureUrls, provides a lookup mechanism to retrieve the raw data URL string from the internal BUILTIN_URLS map using these symbolic URIs."
   },
   "graph_edges": [
     {

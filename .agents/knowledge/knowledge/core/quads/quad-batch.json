@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "QuadBatch",
+    "source_path": "/core/quads/quad-batch.ts",
+    "doc_path": "/core/quads/quad-batch.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, QuadBatch, is responsible for aggregating and batching multiple drawable quad rectangles for optimized rendering operations. It manages an internal Float32Array buffer to store vertex and property data sequentially for efficient GPU submission. The batching logic groups quads based on their associated texture runs, ensuring minimal state changes during rendering. It provides methods to clear the batch and add individual quad definitions, handling buffer growth automatically upon overflow."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/quads/quad-batch.ts",
+      "target": "/core/quads/quad-batch.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGLTexture"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SkyMotion",
+    "source_path": "/sky/sky-motion.ts",
+    "doc_path": "/sky/sky-motion.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, SkyMotion, provides static methods for calculating various physical and visual parameters required for rendering a dynamic skybox. It handles complex calculations for star rotation matrices, atmospheric light effects like sun glow, and detailed cloud positioning and shape based on time and environmental inputs. Its role is to translate high-level scene settings into low-level shader parameters for rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/sky-motion.ts",
+      "target": "/core/smooth.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "source_path": "/sprites/shadows-2d/shadows-2d-area.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-area.ts#Area2D",
+      "label": "Type",
+      "name": "Area2D",
+      "parent": "",
+      "signature": "export interface Area2D { x: number; y: number; width: number; height: number; }",
+      "description": "Represents a rectangle on the XY plane using world units. It defines the boundaries of an area by its coordinates and dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-area.ts#ShadowLight2D",
+      "label": "Type",
+      "name": "ShadowLight2D",
+      "parent": "",
+      "signature": "export interface ShadowLight2D { x: number; y: number; range: number; }",
+      "description": "Represents a light source that casts 2D shadows, specifically holding its position and the maximum distance its shadow affects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-area.ts#Shadows2DArea",
+      "label": "Class",
+      "name": "Shadows2DArea",
+      "parent": "",
+      "signature": "export class Shadows2DArea { ... }",
+      "description": "A utility class providing static methods to calculate the necessary bounding areas for 2D shadows. It determines the total area needed to encompass a camera view and all casting lights.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-area.ts#Shadows2DArea.around",
+      "label": "Method",
+      "name": "Shadows2DArea.around",
+      "parent": "Shadows2DArea",
+      "signature": "static around(view: Area2D, lights: readonly ShadowLight2D[]): Area2D",
+      "description": "Calculates the total bounding area required to capture a camera view while accounting for the range of all provided lights. It expands the view area by margins derived from the maximum light range.",
+      "params": {
+        "view": "The initial camera view area",
+        "lights": "A read-only array of light sources"
+      },
+      "returns": "A new Area2D representing the expanded bounding box",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-area.ts#Shadows2DArea.view",
+      "label": "Method",
+      "name": "Shadows2DArea.view",
+      "parent": "Shadows2DArea",
+      "signature": "static view(centerX: number, centerY: number, halfHeight: number, aspect: number): Area2D",
+      "description": "Determines the world coordinates of the area visible to the camera based on its center point, vertical half-height, and aspect ratio. It calculates the corresponding width and height.",
+      "params": {
+        "centerX": "The X coordinate of the camera center",
+        "centerY": "The Y coordinate of the camera center",
+        "halfHeight": "The vertical half-height of the camera's view",
+        "aspect": "The aspect ratio of the camera view"
+      },
+      "returns": "A new Area2D representing the camera's field of view",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-area.ts#Shadows2DArea.pixels",
+      "label": "Method",
+      "name": "Shadows2DArea.pixels",
+      "parent": "Shadows2DArea",
+      "signature": "static pixels(area: Area2D, longSide: number): [number, number]",
+      "description": "Converts a world unit Area2D into pixel dimensions based on a specified length for the longer side. It calculates the aspect ratio of the area to determine the proportional size of the shorter side.",
+      "params": {
+        "area": "The Area2D in world units to convert",
+        "longSide": "The desired length for the longer side in pixels"
+      },
+      "returns": "A tuple containing the pixel dimensions [width, height]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

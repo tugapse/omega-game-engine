@@ -3,54 +3,49 @@
 This file implements the rendering logic for a single terrain chunk, managing vertex and index buffer generation based on terrain height data and camera distance for Level of Detail (LOD) selection.
 
 ## Look here to
-- How to update the LOD selection logic based on camera distance?
-- Where to modify the skirt depth for terrain chunk rendering?
-- How to force a terrain chunk to regenerate its mesh buffers?
-- What triggers the regeneration of the index buffers when holes change?
-- How to adjust the terrain LOD bias used in rendering?
+- How to force a terrain chunk refresh when its height data changes.
+- Where to adjust the distance thresholds for LOD selection (`lodDistances`).
+- How to modify the skirt depth applied to the chunk borders.
+- Where to find the logic that selects the correct LOD based on camera position.
+- How to ensure all associated WebGL buffers are cleaned up upon destruction.
 
 ## Not here
-- The definition of terrain height data: found in [terrain/terrain-data.md].
-- The core mesh structure and serialization: found in [core/mesh.md].
-- The definition of the camera entity: found in [entities/camera.ts](/entities/camera.ts.md).
+- The definition of terrain height data or grid structure: see [terrain/terrain-data.md].
+- The specific geometry calculation for vertices: see [core/mesh.md].
+- The definition of the terrain shader program: see [terrain/terrain-shader.md].
 
 ## How it works
-### Initialization
-1. The `TerrainChunkRenderer` is constructed, initializing `positions`, `normals`, and `uvs` arrays based on `chunkVertexCount(chunk.resolution)`.
-2. `initializeShader` is called, which creates necessary WebGL buffers (position, normal, UV, and all LOD index buffers) and calls `refresh()`.
+### Initialization Flow
+1. The `TerrainChunkRenderer` is constructed, initializing `positions`, `normals`, and `uvs` buffers based on the chunk's resolution using `ChunkMesh.vertexCount`.
+2. `initializeShader` is called, which sets up all necessary buffers (position, normal, UV, and all LOD index buffers) and calls `refresh()` to perform an initial data upload.
+3. `refresh()` checks if `chunk.holeVersion` differs from `builtHoles`; if so, `writeIndices()` is called, and `version` is incremented.
+4. If not forced, `refresh()` checks if `chunk.heightVersion` differs from `builtVersion`; if so, `ChunkMesh.fillVertices` populates the vertex arrays, and the data is uploaded to the shader buffers.
+5. `beforeRender()` is called, which first calls `refresh()`.
+6. Inside `beforeRender()`, shader uniforms (`baseY`, `terrainMatrix`) are set using the chunk's parent transform.
+7. The LOD is calculated by calling `ChunkMesh.chooseLod` using the distance from the camera to the chunk's bounding box (calculated via `distanceTo`) divided by a bias derived from `EngineQuality.scale`.
+8. If the calculated LOD differs from `this.lod`, `this.lod` is updated, and `version` is incremented.
+9. Finally, the shader's index buffer is set to `this.lodBuffers[this.lod]`.
 
-### Mesh Update Flow (Refresh)
-1. `refresh(force)` checks if `force` is true or if `this.builtHoles !== this.chunk.holeVersion`. If true, `writeIndices()` is called, and `this.version` increments.
-2. If not forced and `this.builtVersion === this.chunk.heightVersion`, the function returns early.
-3. `fillChunkVertices` is called to populate `this.positions`, `this.normals`, and `this.uvs` using `this.grid`, `this.chunk`, and `this.skirtDepth`.
-4. Vertex data is uploaded to the shader buffers using `gl.DYNAMIC_DRAW`.
-5. `this.bounds` is updated via `this.chunk.heightBounds()`, and `this.builtVersion` is set to `this.chunk.heightVersion`.
-6. `this.version` increments.
-
-### Rendering Flow (Before Render)
-1. `beforeRender()` first calls `this.refresh()` to ensure data is current.
-2. It sets `this.shader.baseY` and `this.shader.terrainMatrix` based on the parent's transform.
-3. The LOD is calculated using `chooseLod(this.distanceTo(Camera.mainCamera?.transform.worldPosition) / bias, this.lodDistances)`, where `bias` is derived from `EngineQuality.scale(1, 'terrainLodBias')`.
-4. If the calculated LOD differs from `this.lod`, `this.lod` is updated, and `this.version` increments.
-5. The correct index buffer (`this.lodBuffers[this.lod]`) is assigned to `this.shader.buffers.indices`.
-
-### Distance Calculation Flow
-1. `distanceTo(point)` calculates the distance from the input `point` to the chunk's world-space bounding box, using the parent's model matrix and chunk size.
+### Index Buffer Generation Flow
+1. `writeIndices()` iterates from $l=0$ to `TERRAIN_LODS - 1`.
+2. For each LOD $l$, `ChunkMesh.indices` generates the index array, incorporating `this.chunk.holes`.
+3. The index data is uploaded to the corresponding buffer in `this.lodBuffers[l]`, and `this.lodCounts[l]` is set to the length of the indices.
 
 ## Changing it
-### Modifying LOD Distances
-1. Change the values in the `lodDistances` public property.
-2. Ensure that any systems relying on the LOD selection logic (e.g., camera culling) are aware of the new thresholds.
+### Modifying LOD Distance Thresholds
+1. Modify the `lodDistances` array property in `TerrainChunkRenderer`.
+2. If the change affects how LOD is chosen, ensure `ChunkMesh.chooseLod` in [core/mesh.md] handles the new array structure correctly.
 
-### Adjusting Skirt Depth
-1. Modify the `skirtDepth` public property.
-2. This change requires the `refresh()` method to be called to regenerate vertex buffers using the new depth value in `fillChunkVertices`.
+### Changing Index Buffer Generation Logic
+1. Modify the `writeIndices` method in `TerrainChunkRenderer`.
+2. If the hole calculation logic needs changing, update `this.chunk.holes` before calling `writeIndices()`, which relies on `ChunkMesh.indices` in [core/mesh.md].
 
 ## Contracts & pitfalls
-- The index buffers are regenerated only when `this.chunk.holeVersion` changes, not just when heights change.
-- Vertex buffers are regenerated only when `this.chunk.heightVersion` changes (unless `force=true` is passed to `refresh`).
-- The `distanceTo` calculation assumes the terrain is not rotated (only scale and translation are considered for bounding box projection).
-- The renderer relies on `Camera.mainCamera` existing when `beforeRender` is called to calculate LOD.
+- The renderer assumes `this.parent` exists when calculating world bounds or distance, otherwise, it defaults to 0 distance or returns false for bounds.
+- Vertex buffer updates rely on `chunk.heightVersion` matching `builtVersion`; if this versioning is bypassed, vertex data will be stale.
+- Index buffer updates rely on `chunk.holeVersion` matching `builtHoles`; if this versioning is bypassed, the wrong index count will be used.
+- The `distanceTo` calculation assumes the terrain is not rotated (only scale and translation are considered for bounding box calculation).
+- The `beforeRender` method relies on `Camera.mainCamera` being available to calculate LOD.
 
 ## Configuration
 No configuration.

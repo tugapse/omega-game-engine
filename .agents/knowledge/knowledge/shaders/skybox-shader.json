@@ -6,20 +6,88 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines SkyboxShader, a specialized shader class responsible for rendering skyboxes using a cubemap texture. It manages complex atmospheric effects including sun, moon, clouds, and stars by setting numerous uniforms. Initialization involves setting specific vertex and fragment shader sources, and data loading requires asynchronous texture acquisition and uniform population from associated material properties."
+    "semantic_summary": "This component implements SkyboxShader, a specialized shader class responsible for rendering complex sky environments using cubemap textures. It manages atmospheric effects, including sun, moon, and cloud rendering, by loading various textures and uniforms based on material properties. The shader dynamically handles features like volumetric clouds and panorama rendering, recalculating uniforms upon feature changes. It integrates multiple sub-systems such as Atmosphere, CloudDome, and SunPath to achieve realistic sky simulation."
   },
   "graph_edges": [
     {
       "source": "/shaders/skybox-shader.ts",
       "target": "/shaders/skybox-shader.json",
       "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/core/render/engine-quality.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/atmosphere-texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/atmosphere.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/cloud-colors.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/cloud-dome.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/cloud-map.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/cloud-shadow-map.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/fog-sky.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/panorama.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/sky-motion.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/sky-noise.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/sun-path.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/skybox-shader.ts",
+      "target": "/sky/sun-rays-effect.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

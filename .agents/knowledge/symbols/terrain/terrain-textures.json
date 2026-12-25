@@ -2,12 +2,12 @@
   "source_path": "/terrain/terrain-textures.ts",
   "symbols": [
     {
-      "id": "/terrain/terrain-textures.ts#GroundKind",
+      "id": "/src/terrain/terrain-textures.ts#GroundKind",
       "label": "Type",
       "name": "GroundKind",
       "parent": "",
       "signature": "export type GroundKind = 'grass' | 'dirt' | 'rock' | 'snow' | 'sand' | 'gravel';",
-      "description": "Defines the set of possible ground types for which a texture can be generated.",
+      "description": "Defines the set of possible ground texture types that can be generated.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-textures.ts#GROUND_KINDS",
+      "id": "/src/terrain/terrain-textures.ts#GROUND_KINDS",
       "label": "Constant",
       "name": "GROUND_KINDS",
       "parent": "",
       "signature": "export const GROUND_KINDS: GroundKind[] = ['grass', 'dirt', 'rock', 'snow', 'sand', 'gravel'];",
-      "description": "Provides a list containing all available ground texture kinds.",
+      "description": "A list containing all available ground texture kinds.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-textures.ts#GroundTexture",
+      "id": "/src/terrain/terrain-textures.ts#GroundTexture",
       "label": "Interface",
       "name": "GroundTexture",
       "parent": "",
       "signature": "export interface GroundTexture { size: number; albedo: Uint8Array; normal: Uint8Array; }",
-      "description": "Defines the structure for a generated ground texture asset, including its resolution and the data buffers for color and normal maps.",
+      "description": "Defines the structure for a generated ground texture asset, including its size, albedo (color/height), and normal map (roughness).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,7 +44,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-textures.ts#Rgb",
+      "id": "/src/terrain/terrain-textures.ts#Rgb",
       "label": "Type",
       "name": "Rgb",
       "parent": "",
@@ -58,46 +58,65 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-textures.ts#mix",
-      "label": "Function",
-      "name": "mix",
+      "id": "/src/terrain/terrain-textures.ts#GroundTextures",
+      "label": "Class",
+      "name": "GroundTextures",
       "parent": "",
-      "signature": "const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];",
-      "description": "Linearly interpolates between two RGB colors based on a given factor t. It calculates the resulting color by weighting the difference between the two input colors by t.",
-      "params": {
-        "a": "The starting color (Rgb)",
-        "b": "The ending color (Rgb)",
-        "t": "The interpolation factor (0 to 1)"
-      },
-      "returns": "The resulting mixed color (Rgb)",
+      "signature": "export class GroundTextures { ... }",
+      "description": "A utility class responsible for procedurally generating ground texture assets based on specified terrain kinds using noise functions.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-textures.ts#clamp01",
-      "label": "Function",
-      "name": "clamp01",
-      "parent": "",
-      "signature": "const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);",
-      "description": "Clamps a numeric input value to ensure it remains within the inclusive range of 0 to 1.",
+      "id": "/src/terrain/terrain-textures.ts#GroundTextures.create",
+      "label": "Method",
+      "name": "GroundTextures.create",
+      "parent": "GroundTextures",
+      "signature": "static create(kind: GroundKind, size = 256, seed = 1): GroundTexture",
+      "description": "Generates a complete ground texture asset for a specified terrain kind. It retrieves the appropriate recipe, initializes a 2D noise function, calculates height values across the texture, and then iterates over all texels to populate the albedo (color/height) and normal maps (roughness).",
       "params": {
-        "v": "The value to clamp"
+        "kind": "The type of ground texture to generate (e.g., 'grass', 'rock').",
+        "size": "The resolution of the texture in texels, defaulting to 256 and must be a power of two >= 64.",
+        "seed": "The seed used for the underlying noise generation, defaulting to 1."
       },
-      "returns": "The clamped value (number)",
+      "returns": "The generated GroundTexture object containing albedo and normal maps.",
+      "raises": [],
+      "side_effects": "Creates new Noise2D instances and allocates Uint8Array buffers for texture data.",
+      "calls": [
+        "Noise2D.get",
+        "Smooth.clamp01"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-textures.ts#GroundTextures.mix",
+      "label": "Method",
+      "name": "GroundTextures.mix",
+      "parent": "GroundTextures",
+      "signature": "static mix(a: Rgb, b: Rgb, t: number): Rgb",
+      "description": "Linearly interpolates between two RGB colors (a and b) using a factor t. This is used internally to blend colors during texture generation.",
+      "params": {
+        "a": "The starting color.",
+        "b": "The ending color.",
+        "t": "The interpolation factor, expected to be between 0 and 1."
+      },
+      "returns": "The resulting mixed RGB color.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-textures.ts#Recipe",
+      "id": "/src/terrain/terrain-textures.ts#Recipe",
       "label": "Interface",
       "name": "Recipe",
       "parent": "",
       "signature": "interface Recipe { height(f: (x: number, z: number, cells: number) => number, u: number, v: number): number; color(h: number, f: (x: number, z: number, cells: number) => number, u: number, v: number): Rgb; roughness: number; bump: number; }",
-      "description": "Defines the procedural generation parameters for a specific ground kind, including methods for calculating height and color, and constants for roughness and bumpiness.",
+      "description": "Defines the procedural generation parameters for a specific ground kind, including functions to calculate height and color, and constants for roughness and bumpiness.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -106,38 +125,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-textures.ts#RECIPES",
+      "id": "/src/terrain/terrain-textures.ts#RECIPES",
       "label": "Constant",
       "name": "RECIPES",
       "parent": "",
-      "signature": "const RECIPES: Record<GroundKind, Recipe> = { ... };",
-      "description": "A map containing the procedural generation recipes for each ground kind, linking a GroundKind to its specific generation parameters.",
+      "signature": "const RECIPES: Record<GroundKind, Recipe> = { ... }",
+      "description": "A map containing the procedural generation recipes for every defined ground kind ('grass', 'dirt', 'rock', 'snow', 'sand', 'gravel'). Each recipe dictates how height and color are derived from noise functions.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-textures.ts#groundTexture",
-      "label": "Function",
-      "name": "groundTexture",
-      "parent": "",
-      "signature": "export function groundTexture(kind: GroundKind, size = 256, seed = 1): GroundTexture",
-      "description": "Generates a complete ground texture asset for a specified terrain kind. It selects the appropriate recipe, initializes a noise generator using a derived seed, calculates height values across the entire texture grid, and then iterates over every pixel to compute both the albedo (color/height) and normal maps (vector/roughness).",
-      "params": {
-        "kind": "The type of ground texture to generate (e.g., 'grass', 'rock')",
-        "size": "The resolution of the texture in texels; defaults to 256 and must be a power of two >= 64.",
-        "seed": "The seed used for the underlying noise generation; defaults to 1."
-      },
-      "returns": "The generated texture object conforming to the GroundTexture interface.",
-      "raises": [],
-      "side_effects": "Creates and populates Uint8Array buffers for albedo and normal maps, which are returned.",
       "calls": [
-        "Noise2D",
-        "RECIPES.height",
-        "RECIPES.color"
+        "GroundTextures.mix"
       ],
       "docstring_drift": ""
     }

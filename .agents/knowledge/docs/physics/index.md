@@ -1,35 +1,31 @@
 # Physics Module Entry Point (`physics/index.ts`)
 
-This file aggregates and re-exports the core components for physics simulation, world management, rigid body behavior, collision handling, and the Rapier backend.
+This file acts as the primary aggregation point for the physics module, re-exporting core components for world management, rigid body behavior, and the Rapier backend implementations.
 
 ## Look here to
-- access the main physics simulation components from the module
-- find the entry point for world management within the physics system
-- locate the specific implementations for rigid body or collider behavior
-- see which backend library is being used for physics calculations
+- Access the main entry points for physics simulation components.
+- Find the specific implementations for Rapier 2D and the general physics backend.
+- Locate the definitions for physics world management and scene settings.
 
 ## Not here
-- detailed implementation logic for collision detection (see `./collider-behaviour`)
-- configuration settings for the physics engine (see `./physics-backend`)
-- the specific definition of a rigid body (see `./rigid-body-behaviour`)
+- Detailed logic for rigid body behavior: defined in `./rigid-body-behaviour`.
+- Collision handling specifics: defined in `./collider-behaviour`.
+- The actual simulation loop execution: likely within `./physics-world`.
 
 ## How it works
-### Re-exporting Physics Components
-1. The module imports and re-exports all public interfaces from `./physics-backend`.
-2. It re-exports all public interfaces from `./physics-world`.
-3. It re-exports all public interfaces from `./rigid-body-behaviour`.
-4. It re-exports all public interfaces from `./collider-behaviour`.
-5. It re-exports all public interfaces from `./rapier-backend`.
+### Module Export Aggregation
+1. The module aggregates exports from `./physics-backend`, `./physics-world`, `./scene-physics-settings`, `./rigid-body-behaviour`, `./collider-behaviour`, `./rapier-backend`, and `./rapier2d`.
+2. This structure allows consumers to import specific physics functionalities from the top-level `physics` namespace.
 
 ## Changing it
-### Adding a new physics subsystem
-1. Create the new subsystem file (e.g., `./new-system`).
-2. Add `export * from './new-system'` to `physics/index.ts`.
-3. Update any consuming code to use the newly exported symbols.
+### Adding a new physics sub-component
+1. Create the new physics component file (e.g., `new-feature.ts`).
+2. Add `export * from './new-feature'` to `physics/index.ts`.
+3. Update any consumers that rely on the new feature to import from the main physics module.
 
 ## Contracts & pitfalls
-- This file acts purely as an aggregation layer; it imposes no runtime contracts itself.
-- Changes to the internal APIs of `./physics-backend`, `./physics-world`, etc., will require updating consumers of this index file.
+- This file is a pure re-export mechanism; it imposes no runtime logic or state management.
+- Changes here affect the entire public API surface of the physics module.
 
 ## Configuration
 No configuration.

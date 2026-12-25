@@ -1,0 +1,190 @@
+{
+  "source_path": "/core/spatial/quad-tree.ts",
+  "symbols": [
+    {
+      "id": "/core/spatial/quad-tree.ts#Boxed",
+      "label": "Interface",
+      "name": "Boxed",
+      "parent": "",
+      "signature": "export interface Boxed { readonly box: Box; }",
+      "description": "A structure that holds a spatial extent defined by a Box. This interface is used to constrain items stored within the QuadTree.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#Node",
+      "label": "Interface",
+      "name": "Node",
+      "parent": "",
+      "signature": "interface Node<T> { box: Box; items: T[]; children: Node<T>[]; }",
+      "description": "Represents a node within the QuadTree structure. It stores its bounding box, the items contained directly in this node, and an array of child nodes if it has subdivided.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#MAX_DEPTH",
+      "label": "Constant",
+      "name": "MAX_DEPTH",
+      "parent": "",
+      "signature": "const MAX_DEPTH = 12;",
+      "description": "Defines the maximum allowed recursion depth for the QuadTree construction process, preventing excessive subdivision.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#QuadTree",
+      "label": "Class",
+      "name": "QuadTree",
+      "parent": "",
+      "signature": "export class QuadTree<T extends Boxed> {",
+      "description": "Implements a QuadTree data structure optimized for storing static items based on their spatial extent (Box). It allows for efficient querying of items visible within given view frustums.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#QuadTree.constructor",
+      "label": "Constructor",
+      "name": "QuadTree.constructor",
+      "parent": "QuadTree",
+      "signature": "constructor(items: readonly T[], private readonly leafSize = 4)",
+      "description": "Constructs a QuadTree instance by building the tree from an initial set of items. It initializes the root node by calling the internal build method.",
+      "params": {
+        "items": "The array of items that the tree will hold.",
+        "leafSize": "The maximum number of items a leaf node can contain before it is forced to split (default 4)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the internal root node by calling QuadTree.build.",
+      "calls": [
+        "QuadTree.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#QuadTree.box",
+      "label": "Property",
+      "name": "QuadTree.box",
+      "parent": "QuadTree",
+      "signature": "get box(): Box | null",
+      "description": "Returns the bounding box of the entire area covered by the QuadTree. Returns null if the tree has no items.",
+      "params": {},
+      "returns": "The bounding Box of the tree, or null if empty.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#QuadTree.query",
+      "label": "Method",
+      "name": "QuadTree.query",
+      "parent": "QuadTree",
+      "signature": "query(views: readonly Float32Array[], visit: (item: T) => void): void",
+      "description": "Initiates a visibility query across the tree using a set of view frustum planes. It starts the traversal from the root node, checking for containment or partial overlap against the provided views.",
+      "params": {
+        "views": "An array of view frustum planes (Float32Array[]) defining the viewing area.",
+        "visit": "A callback function executed for every item found to be visible."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "QuadTree.walk"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#QuadTree.walk",
+      "label": "Method",
+      "name": "QuadTree.walk",
+      "parent": "QuadTree",
+      "signature": "private walk(node: Node<T>, views: readonly Float32Array[], visit: (item: T) => void): void",
+      "description": "Recursively traverses the QuadTree starting from a given node to find visible items. It first checks if the node's box is fully contained or partially overlapped by the views. If partially overlapped, it checks individual items against the partial planes before recursing into children.",
+      "params": {
+        "node": "The current node being traversed.",
+        "views": "The view frustum planes used for visibility testing.",
+        "visit": "The callback function to execute when a visible item is found."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "QuadTree.partly",
+        "QuadTree.all"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#QuadTree.partly",
+      "label": "Method",
+      "name": "QuadTree.partly",
+      "parent": "QuadTree",
+      "signature": "private static partly(box: Box, views: readonly Float32Array[]): true | Float32Array[]",
+      "description": "Determines the spatial relationship between a given box and a set of view planes. It returns true if the box is entirely contained within at least one view, or an array of planes if the box is only partially visible against the views.",
+      "params": {
+        "box": "The Box to test against the views.",
+        "views": "The array of view frustum planes."
+      },
+      "returns": "True if fully contained in any view, or an array of planes representing partial overlap.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Boxes.contained"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#QuadTree.all",
+      "label": "Method",
+      "name": "QuadTree.all",
+      "parent": "QuadTree",
+      "signature": "private static all<T>(node: Node<T>, visit: (item: T) => void): void",
+      "description": "Recursively visits every item within a given node and all its descendants, executing the provided visit callback for each item.",
+      "params": {
+        "node": "The starting node for the traversal.",
+        "visit": "The callback function to execute for each item."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/quad-tree.ts#QuadTree.build",
+      "label": "Method",
+      "name": "QuadTree.build",
+      "parent": "QuadTree",
+      "signature": "private build(items: T[], depth: number): Node<T>",
+      "description": "Recursively constructs a node in the QuadTree from a list of items. It calculates the bounding box encompassing all provided items. If the item count is below the leaf size or the maximum depth is reached, it returns a leaf node. Otherwise, it subdivides the items into four quadrants and recursively calls itself for non-empty quadrants.",
+      "params": {
+        "items": "The array of items to be placed in this node.",
+        "depth": "The current recursion depth."
+      },
+      "returns": "A fully constructed Node<T> for the current level.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Boxes.empty",
+        "Boxes.include"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

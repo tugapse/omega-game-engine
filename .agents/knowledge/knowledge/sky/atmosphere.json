@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "Atmosphere",
+    "source_path": "/sky/atmosphere.ts",
+    "doc_path": "/sky/atmosphere.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the pre-rendering and storage of atmospheric light data, simulating sky and atmospheric scattering based on sun position and environmental parameters. It calculates and updates texture arrays (`texels`) by iterating over defined air height and width, using imported `Air` logic for light spread and scattering. The primary role is to provide cached, pre-computed visual data for rendering, controlled by an `update` method that checks for state changes against defined options."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/atmosphere.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/atmosphere.ts",
+      "target": "/sky/atmosphere.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Air",
+      "AirPath",
+      "Rgb",
+      "Scattered"
+    ],
+    "has_side_effects": true
+  }
+}

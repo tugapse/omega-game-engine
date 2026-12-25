@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is the core data management layer for terrain, defining structures for terrain chunks and the overall grid system. It handles spatial queries like height retrieval and surface normal calculation in both local and global coordinate spaces. Key responsibilities include managing chunk boundaries, ensuring border consistency between adjacent chunks, and tracking versioning for height, splat, and hole modifications."
+    "semantic_summary": "This module defines the core data structures for managing terrain data, specifically the TerrainChunkData class which holds height, splat, hole, and plant information for a localized terrain piece. The TerrainGrid class coordinates these chunks across a larger map, providing methods to query height, normals, and plant data in both local and global world coordinates. It manages chunk addition, removal, and ensures border consistency between adjacent terrain segments."
   },
   "graph_edges": [
     {

@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "/core/render/frame-data.ts#FrameData",
-      "label": "Type",
+      "label": "Interface",
       "name": "FrameData",
       "parent": "",
-      "signature": "export interface FrameData { camera: Camera; opaque: SceneEntity[]; skybox: SceneEntity[]; transparent: SceneEntity[]; lights: Light[]; shadowCasters: SceneEntity[]; time: number; }",
-      "description": "Defines the structure containing all necessary scene information for a single rendering frame. It holds the active camera, lists of visible entities categorized by rendering layer (opaque, transparent, skybox), active lights, entities that cast shadows, and the current time.",
+      "signature": "export interface FrameData { camera: Camera; opaque: SceneEntity[]; skybox: SceneEntity[]; transparent: SceneEntity[]; lights: Light[]; shadowCasters: SceneEntity[]; time: number; reflectsSky?: boolean; }",
+      "description": "Encapsulates all necessary rendering information computed once per frame, including the camera, visible entities sorted by layer, and active lights. It serves as the shared data structure passed across different rendering passes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/frame-data.ts#viewProjection",
-      "label": "Variable",
-      "name": "viewProjection",
+      "id": "/core/render/frame-data.ts#Drawable",
+      "label": "Interface",
+      "name": "Drawable",
       "parent": "",
-      "signature": "const viewProjection = mat4.create();",
-      "description": "A matrix used to store the combined view and projection matrices of the camera.",
+      "signature": "interface Drawable { entity: SceneEntity; late: number; order?: number; distance: number; }",
+      "description": "Represents an entity intended for drawing within a frame, storing its associated entity, drawing order metadata, and distance from the camera.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/frame-data.ts#planes",
-      "label": "Variable",
-      "name": "planes",
+      "id": "/core/render/frame-data.ts#FrameDataBuilder",
+      "label": "Class",
+      "name": "FrameDataBuilder",
       "parent": "",
-      "signature": "const planes = new Float32Array(24);",
-      "description": "A buffer used to store the planes derived from the view-projection matrix, necessary for frustum culling.",
+      "signature": "export class FrameDataBuilder {",
+      "description": "A utility class responsible for gathering and structuring all necessary rendering data for a single frame. It processes scene entities, applies culling, and sorts them into distinct lists based on their rendering properties.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,45 +44,51 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/frame-data.ts#bounds",
-      "label": "Variable",
-      "name": "bounds",
-      "parent": "",
-      "signature": "const bounds = createSphere();",
-      "description": "A sphere object created to represent the bounds used during frustum culling checks.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "createSphere"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/frame-data.ts#buildFrameData",
-      "label": "Function",
-      "name": "buildFrameData",
-      "parent": "",
-      "signature": "export function buildFrameData(scene: Scene, camera: Camera, time: number, cull = true): FrameData",
-      "description": "Structures all necessary scene information for a single rendering frame. It calculates the view-projection matrix, derives frustum planes, filters active and visible entities based on culling settings, and groups them by rendering layer to construct and return the FrameData object.",
+      "id": "/core/render/frame-data.ts#FrameDataBuilder.build",
+      "label": "Method",
+      "name": "FrameDataBuilder.build",
+      "parent": "FrameDataBuilder",
+      "signature": "static build(scene: Scene, camera: Camera, time: number, cull = true, forProbe = false): FrameData",
+      "description": "Builds the comprehensive FrameData structure by iterating over scene objects. It calculates view projection, performs frustum culling if requested, categorizes entities (opaque, transparent, skybox, shadow casters), and sorts them according to rendering rules. It returns the complete FrameData object.",
       "params": {
         "scene": "The scene containing all objects.",
         "camera": "The active camera defining the view.",
         "time": "The current time in seconds.",
-        "cull": "Whether to perform frustum culling (defaults to true)."
+        "cull": "Whether to perform frustum culling (default true).",
+        "forProbe": "Flag indicating if the build is for a reflection probe."
       },
       "returns": "The structured data for the current frame (FrameData).",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the internal state of the spatial index by calling index.sync(scene.objects) if the index is enabled.",
       "calls": [
-        "mat4.multiply",
-        "frustumPlanes",
-        "vec3.distance",
+        "Culling.frustumPlanes",
+        "index.sync",
+        "index.query",
         "entity.getBehaviour",
-        "entity.renderer.worldBounds",
-        "sphereInFrustum"
+        "renderer.prepareView",
+        "renderer.worldBounds",
+        "Culling.sphereInFrustum",
+        "vec3.distance",
+        "FrameDataBuilder.splitByLevels"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/frame-data.ts#FrameDataBuilder.splitByLevels",
+      "label": "Method",
+      "name": "FrameDataBuilder.splitByLevels",
+      "parent": "FrameDataBuilder",
+      "signature": "private static splitByLevels(drawables: Drawable[], levels: ReadonlyMap<SceneEntity, number>, eye: number): void",
+      "description": "Adjusts the 'late' drawing order for transparent drawables based on recorded level heights. It sets 'late' to 1 if the entity has a recorded level, or 0/2 based on whether the entity's Y position falls between any recorded level heights relative to the camera's Y position.",
+      "params": {
+        "drawables": "The list of transparent drawables.",
+        "levels": "A map containing entities and their recorded level heights.",
+        "eye": "The camera's world position vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'late' property of the Drawable objects passed in.",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

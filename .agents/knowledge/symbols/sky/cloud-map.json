@@ -1,0 +1,98 @@
+{
+  "source_path": "/sky/cloud-map.ts",
+  "symbols": [
+    {
+      "id": "/src/sky/cloud-map.ts#SIZE",
+      "label": "Constant",
+      "name": "SIZE",
+      "parent": "",
+      "signature": "const SIZE = 512;",
+      "description": "Defines the resolution (width and height) for the cloud map texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-map.ts#CLOUD_MAP_UNIT",
+      "label": "Constant",
+      "name": "CLOUD_MAP_UNIT",
+      "parent": "",
+      "signature": "export const CLOUD_MAP_UNIT = 3;",
+      "description": "Specifies the texture unit index to which the cloud map texture is bound during rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-map.ts#made",
+      "label": "Variable",
+      "name": "made",
+      "parent": "",
+      "signature": "const made = new WeakMap<WebGL2RenderingContext, WebGLTexture>();",
+      "description": "Stores the created WebGLTexture instances, keyed by their respective WebGL2RenderingContext, ensuring only one texture exists per context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-map.ts#CloudMap",
+      "label": "Class",
+      "name": "CloudMap",
+      "parent": "",
+      "signature": "export class CloudMap {",
+      "description": "Manages the lifecycle and binding of a static texture map representing atmospheric clouds. It ensures the texture is created only once per rendering context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-map.ts#CloudMap.bind",
+      "label": "Method",
+      "name": "CloudMap.bind",
+      "parent": "CloudMap",
+      "signature": "static bind(gl: WebGL2RenderingContext): void",
+      "description": "Binds the cloud map texture to the designated texture unit (CLOUD_MAP_UNIT). If the texture does not exist for the given GL context, it triggers creation via CloudMap.create(). It ensures texture unit 0 is reactivated after binding.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "binds the texture to the GPU state",
+      "calls": [
+        "CloudMap.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-map.ts#CloudMap.create",
+      "label": "Method",
+      "name": "CloudMap.create",
+      "parent": "CloudMap",
+      "signature": "private static create(gl: WebGL2RenderingContext): WebGLTexture",
+      "description": "Generates a new WebGLTexture for the cloud map. It creates a framebuffer, renders a fullscreen program using ShaderSources.frag.cloud_map into the texture, generates mipmaps, and stores the resulting texture in the context's WeakMap entry.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for texture creation and rendering."
+      },
+      "returns": "The newly created WebGLTexture",
+      "raises": [],
+      "side_effects": "creates and configures GPU resources (texture, framebuffer), performs a rendering pass, and modifies the 'made' WeakMap state.",
+      "calls": [
+        "FullscreenProgram",
+        "GlStateGuard"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

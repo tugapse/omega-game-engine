@@ -1,0 +1,217 @@
+{
+  "source_path": "/core/render/scene-index.ts",
+  "symbols": [
+    {
+      "id": "/core/render/scene-index.ts#SpatialIndexMode",
+      "label": "Enum",
+      "name": "SpatialIndexMode",
+      "parent": "",
+      "signature": "export enum SpatialIndexMode { None = 'none', Quadtree = 'quadtree', Octree = 'octree' }",
+      "description": "Defines the possible spatial indexing methods used for scene entities. It allows selection between no indexing, quadtree indexing (for ground-based worlds), or octree indexing (for 3D volumes).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#Entry",
+      "label": "Interface",
+      "name": "Entry",
+      "parent": "",
+      "signature": "interface Entry extends TreeItem { entity: SceneEntity; order: number; renderer: RendererBehaviour | undefined; behaviours: number; layer: RenderLayer | undefined; meshData: unknown; vertices: unknown; moved: number; loose: boolean; }",
+      "description": "Represents the data an index holds for a scene entity, extending TreeItem. It stores entity references, spatial data, and state tracking information like movement status and whether it is considered 'loose' in the index.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex",
+      "label": "Class",
+      "name": "SceneIndex",
+      "parent": "",
+      "signature": "export class SceneIndex { mode = SpatialIndexMode.None; updateInterval = 10; private tree: LooseTree<Entry> | null = null; private entries: Entry[] = []; private byEntity = new Map<SceneEntity, Entry>(); private readonly always = new Set<Entry>(); private readonly waiting = new Set<Entry>(); private frame = 0; }",
+      "description": "Manages the spatial indexing of scene entities to enable efficient culling and querying based on entity location. It maintains the index state, handles synchronization with scene updates, and performs view queries.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.enabled",
+      "label": "Property",
+      "name": "SceneIndex.enabled",
+      "parent": "SceneIndex",
+      "signature": "get enabled(): boolean { return this.mode !== SpatialIndexMode.None; }",
+      "description": "Determines if the scene index is active. It is true if the current spatial indexing mode is not set to 'none'.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.sync",
+      "label": "Method",
+      "name": "SceneIndex.sync",
+      "parent": "SceneIndex",
+      "signature": "sync(objects: readonly SceneEntity[]): void",
+      "description": "Brings the index up to date with the current scene entities. It first checks if indexing is enabled; if so, it ensures the tree mode matches, clears and rebuilds the tree if necessary, reconciles the entity list using match, checks entity states, and conditionally places waiting entities into the tree based on the update interval.",
+      "params": {
+        "objects": "The scene's entities to synchronize the index with"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (entries, tree, frame, etc.).",
+      "calls": [
+        "SceneIndex.clear",
+        "SceneIndex.match",
+        "SceneIndex.check",
+        "LooseTree.octree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.query",
+      "label": "Method",
+      "name": "SceneIndex.query",
+      "parent": "SceneIndex",
+      "signature": "query(views: readonly Float32Array[]): SceneEntity[]",
+      "description": "Retrieves entities visible within the provided view frustums. It starts by collecting all entities marked as always visible, then queries the spatial tree for entities intersecting the view frustums, and finally returns the combined list sorted by entity order.",
+      "params": {
+        "views": "An array of view frustum planes"
+      },
+      "returns": "An array of SceneEntity objects visible in the views",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LooseTree.query"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.queryLights",
+      "label": "Method",
+      "name": "SceneIndex.queryLights",
+      "parent": "SceneIndex",
+      "signature": "queryLights(views: readonly { matrix: mat4 }[]): SceneEntity[]",
+      "description": "Retrieves entities visible within light view frustums. It transforms the input light matrices into frustum planes using Culling.frustumPlanes and then calls the standard query method with these derived planes.",
+      "params": {
+        "views": "An array of objects containing a light matrix"
+      },
+      "returns": "An array of SceneEntity objects visible in the light views",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Culling.frustumPlanes",
+        "SceneIndex.query"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.toJson",
+      "label": "Method",
+      "name": "SceneIndex.toJson",
+      "parent": "SceneIndex",
+      "signature": "toJson(): { mode: SpatialIndexMode; updateInterval: number }",
+      "description": "Serializes the current state of the scene index, specifically saving the active spatial indexing mode and the update interval.",
+      "params": {},
+      "returns": "{ mode: SpatialIndexMode; updateInterval: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.fromJson",
+      "label": "Method",
+      "name": "SceneIndex.fromJson",
+      "parent": "SceneIndex",
+      "signature": "fromJson(json: { mode?: unknown; updateInterval?: unknown } | undefined): void",
+      "description": "Deserializes the scene index state from a provided JSON object. It sets the mode, defaulting to None if not found, and sets the update interval, defaulting to 10 if invalid.",
+      "params": {
+        "json": "The JSON object containing saved index state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (mode and updateInterval).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.clear",
+      "label": "Method",
+      "name": "SceneIndex.clear",
+      "parent": "SceneIndex",
+      "signature": "private clear(): void",
+      "description": "Resets the internal state of the scene index completely. It nullifies the tree, clears the lists of entries, and empties the sets tracking always and waiting entities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears all internal index structures.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.match",
+      "label": "Method",
+      "name": "SceneIndex.match",
+      "parent": "SceneIndex",
+      "signature": "private match(objects: readonly SceneEntity[]): void",
+      "description": "Reconciles the current index entries against the provided list of scene entities. If the lengths match and entities are in order, it returns early. Otherwise, it rebuilds the entries array based on the new object list, retaining existing entries where possible, and drops any entities present in the index but missing from the new list.",
+      "params": {
+        "objects": "The current list of scene entities"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (entries, byEntity).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.check",
+      "label": "Method",
+      "name": "SceneIndex.check",
+      "parent": "SceneIndex",
+      "signature": "private check(e: Entry): void",
+      "description": "Notices changes within an entity and updates its state within the index. It checks for changes in behaviours or renderer association; if a renderer exists, it verifies if the entity has valid world bounds. If bounds are invalid or missing, the entity is marked as loose and added to the 'always' set; otherwise, it is placed into the tree or added to the 'waiting' set if no changes occurred.",
+      "params": {
+        "e": "The index entry to check"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (loose, always, waiting, tree).",
+      "calls": [
+        "SceneIndex.drop",
+        "LooseTree.place",
+        "LooseTree.stays"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/scene-index.ts#SceneIndex.drop",
+      "label": "Method",
+      "name": "SceneIndex.drop",
+      "parent": "SceneIndex",
+      "signature": "private drop(e: Entry): void",
+      "description": "Removes a specific index entry from the spatial tree and from the sets tracking always and waiting entities, marking it as no longer loose.",
+      "params": {
+        "e": "The entry to drop"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (tree, always, waiting).",
+      "calls": [
+        "LooseTree.remove"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

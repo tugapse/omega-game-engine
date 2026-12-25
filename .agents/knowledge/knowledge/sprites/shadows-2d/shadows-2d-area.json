@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "Shadows2DArea",
+    "source_path": "/sprites/shadows-2d/shadows-2d-area.ts",
+    "doc_path": "/sprites/shadows-2d/shadows-2d-area.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides geometric utilities for calculating the necessary bounding areas for 2D shadow masks. It defines structures for 2D areas and light sources, offering static methods to determine the total area required to encompass a camera view and all casting lights. Key functions include calculating the view area from camera parameters, determining the required shadow mask area based on light ranges, and converting world unit areas into pixel dimensions."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/shadows-2d/shadows-2d-area.ts",
+      "target": "/sprites/shadows-2d/shadows-2d-area.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

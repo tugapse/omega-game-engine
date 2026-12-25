@@ -1,47 +1,50 @@
-# Terrain Textures Generation (`src/terrain/terrain-textures.ts`)
+# GroundTextures (`src/terrain/terrain-textures.ts`)
 
-This file is responsible for procedurally generating ground texture assets (albedo and normal maps) for various terrain types using noise functions.
+This file defines the structures and logic for procedurally generating ground texture assets (albedo and normal maps) based on different terrain types using noise functions.
 
 ## Look here to
-- generate a texture for a specific ground type like 'grass' or 'rock'
-- understand how the height map influences the final albedo and normal map values
-- modify the procedural generation parameters (like roughness or bumpiness) for a specific `GroundKind`
-- change the default texture size or noise seed used during generation
+- How do I generate a texture for a specific ground type like 'rock' or 'snow'?
+- Where are the specific procedural generation parameters (recipes) for each `GroundKind` defined?
+- How can I modify the noise inputs or blending logic within the `GroundTextures.create` flow?
+- What are the constraints on the `size` parameter when calling `GroundTextures.create`?
 
 ## Not here
-- The definition of the underlying noise function: handled by `./terrain-noise`.
-- The main application routing logic: handled by [index.md](/index.md).
+- The definition of the underlying noise function: provided by `./terrain-noise`.
+- The implementation of smoothing functions: provided by `../core/smooth.ts` ([core/smooth.md](/core/smooth.md)).
+- The overall terrain system routing: managed by `index.ts` ([index.md](/index.md)).
 
 ## How it works
 ### Generating a Ground Texture
-1. Select the `recipe` corresponding to the input `kind` from `RECIPES`.
-2. Initialize a `Noise2D` instance using a seed derived from the input `seed` and `kind`.
-3. Define a noise wrapper function `f` that calls `noise.get` using the specified `cells` count.
-4. Iterate over all pixels (x, y) in the target `size` to calculate the height value using `recipe.height(f, x/size, y/size)` and store it in `heights`.
+1. Call `GroundTextures.create(kind, size, seed)` to start generation.
+2. Retrieve the specific `Recipe` for the given `kind` from `RECIPES`.
+3. Initialize a `Noise2D` instance using a derived seed.
+4. Calculate the `heights` array by iterating over all texels and calling `recipe.height(f, x / size, y / size)` for each point.
 5. Initialize `albedo` and `normal` buffers.
-6. Iterate over all pixels (x, y) again:
-    a. Calculate the color using `recipe.color(h, f, x/size, y/size)` where `h` is the height.
-    b. Populate the `albedo` buffer using the RGB color and the height value (scaled to 0-255) for alpha.
-    c. Calculate the normal vector components (`dx`, `dy`) based on height differences between neighboring pixels, scaled by `k` (derived from `recipe.bump` and `size`).
-    d. Populate the `normal` buffer using the calculated vector components and `recipe.roughness` for alpha.
-7. Return the final `GroundTexture` object.
+6. Iterate over all texels (x, y):
+    a. Calculate the base color `c` using `recipe.color(h, f, x / size, y / size)`.
+    b. Populate the `albedo` buffer using the R, G, B components of `c` and setting the alpha channel to the height `h`.
+    c. Calculate the tangent-space normal vector components (dx, dy) by sampling heights at neighboring points, scaling by `recipe.bump * (size / 256)`.
+    d. Populate the `normal` buffer using the calculated vector components and setting the alpha channel to `recipe.roughness`.
+7. Return the resulting `GroundTexture` object.
+
+### Mixing Colors
+1. Call `GroundTextures.mix(a, b, t)` to linearly interpolate between two RGB colors `a` and `b` using factor `t`.
 
 ## Changing it
-### Adjusting Grass Texture Appearance
-1. Locate the `grass` entry within the `RECIPES` constant.
-2. Modify the `color` function to change the color mixing logic or the base colors used in `mix`.
-3. Adjust `roughness` or `bump` values if the surface detail needs to be altered.
+### Adjusting the 'grass' texture appearance
+1. Modify the `height` function within the `grass` entry in `RECIPES` to change how noise inputs are combined.
+2. Modify the `color` function within the `grass` entry in `RECIPES` to change the color blending logic or base colors used.
+3. Ensure the `roughness` and `bump` values in the `grass` entry are set to the desired constants.
 
-### Changing Dirt Height Generation
-1. Locate the `dirt` entry within the `RECIPES` constant.
-2. Modify the `height` function to change the combination of noise functions (`f(u, v, ...)`) or the constants used in the calculation.
-3. If the height profile needs to be globally shifted, modify the constant offset within the `height` function.
+### Changing the default texture size
+1. Update the default value for `size` in the signature of `GroundTextures.create` from `256` to the new desired power-of-two value.
+2. Verify that all internal calculations relying on `size / 256` (e.g., in normal calculation) are adjusted if the default size changes significantly.
 
 ## Contracts & pitfalls
-- The `size` parameter passed to `groundTexture` must be a power of two and greater than or equal to 64, as required by the `GroundTexture` interface.
-- The `albedo` alpha channel must represent height (0-255), and the `normal` alpha channel must represent roughness (0-255).
-- The normal calculation relies on sampling neighbors (`at(x+1, y)`, etc.); ensure the texture boundaries are handled correctly by the modulo arithmetic in `at`.
-- The noise seed calculation `seed * 101 + GROUND_KINDS.indexOf(kind) * 7` dictates the deterministic nature of the output; changing this relationship will change the texture output for the same inputs.
+- The `size` parameter passed to `GroundTextures.create` must be a power of two and must be 64 or greater.
+- The `albedo` alpha channel stores height (0-255), and the `normal` alpha channel stores roughness (0-255).
+- The normal calculation relies on sampling heights at `x+1, x-1, y+1, y-1` using the `at` helper, which wraps coordinates using modulo arithmetic.
+- The `RECIPES` map defines the entire procedural behavior; changing a recipe requires understanding how `height` and `color` interact with the noise function wrapper `f`.
 
 ## Configuration
 No configuration.

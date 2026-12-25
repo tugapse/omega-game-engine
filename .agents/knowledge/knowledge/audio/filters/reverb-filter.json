@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ReverbFilter",
+    "source_path": "/audio/filters/reverb-filter.ts",
+    "doc_path": "/audio/filters/reverb-filter.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The ReverbFilter class implements audio reverberation by utilizing a convolution node driven by a generated impulse response. It manages the dry/wet signal mix and dynamically replaces or configures the convolution node based on the desired room characteristics. Its primary role is to simulate acoustic space within an audio processing pipeline, allowing control over decay time and room duration."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/filters/reverb-filter.ts",
+      "target": "/audio/filters/reverb-filter.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

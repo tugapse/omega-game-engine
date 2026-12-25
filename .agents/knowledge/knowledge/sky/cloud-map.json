@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "CloudMap",
+    "source_path": "/sky/cloud-map.ts",
+    "doc_path": "/sky/cloud-map.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module is responsible for managing the lifecycle and binding of a static, pre-rendered texture map representing atmospheric clouds. It ensures the cloud texture is created only once per WebGL context using a WeakMap, generating it via an internal rendering pass using a fullscreen program. The resulting texture is then bound to a specific texture unit (3) for use in the rendering pipeline."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/cloud-map.ts",
+      "target": "/core/render/fullscreen-program.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-map.ts",
+      "target": "/props/impostor/gl-state-guard.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-map.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

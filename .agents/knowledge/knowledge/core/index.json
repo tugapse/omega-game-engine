@@ -6,8 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as the primary aggregation point for the Omega Engine's core functionalities by re-exporting symbols from various submodules. It acts as a centralized facade, allowing consumers to access fundamental engine primitives, rendering components, and resource management systems through a single import path. Its role is purely structural, consolidating exports from directories like 'resources' and core types like 'Vector' and 'Transform'.",
-    "semantic_summary": "This module serves as the primary aggregation point for the Omega Engine's core functionalities by re-exporting symbols from various submodules. It acts as a centralized facade, allowing consumers to access fundamental engine primitives, rendering components, and resource management systems through a single import path. Its role is purely structural, consolidating exports from directories like 'resources' and core types like 'Vector' and 'Transform'."
+    "semantic_summary": "This module acts as a barrel file, aggregating and re-exporting essential components from the Omega Engine's core sub-modules. Its primary role is to provide a unified, single entry point for accessing fundamental engine features such as rendering, scene management, and resource handling. It defines no runtime logic but serves purely as a namespace aggregator for core utilities and interfaces."
   },
   "graph_edges": [
     {

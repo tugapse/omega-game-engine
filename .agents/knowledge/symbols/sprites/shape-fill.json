@@ -1,0 +1,101 @@
+{
+  "source_path": "/sprites/shape-fill.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/shape-fill.ts#ShapeFill",
+      "label": "Class",
+      "name": "ShapeFill",
+      "parent": "",
+      "signature": "export class ShapeFill {",
+      "description": "Service that provides static methods for performing geometric operations on polygons, specifically triangulating a closed outline using the ear clipping algorithm.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shape-fill.ts#ShapeFill.triangulate",
+      "label": "Method",
+      "name": "ShapeFill.triangulate",
+      "parent": "ShapeFill",
+      "signature": "static triangulate(points: readonly Point2[]): number[]",
+      "description": "Triangulates a simple polygon defined by an array of points using the ear clipping algorithm. It first checks if the point count is less than three, and if the polygon's area is negative, it reverses the index ring to ensure anticlockwise order before iteratively finding and clipping ears.",
+      "params": {
+        "points": "The array of points defining the polygon"
+      },
+      "returns": "An array of numbers representing the indices of the triangles covering the polygon, all in anticlockwise order, or an empty array if fewer than three points are provided.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapePath.area",
+        "ShapeFill.isEar",
+        "ShapeFill.cross"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shape-fill.ts#ShapeFill.isEar",
+      "label": "Method",
+      "name": "ShapeFill.isEar",
+      "parent": "ShapeFill",
+      "signature": "private static isEar(points: readonly Point2[], ring: number[], a: number, b: number, c: number): boolean",
+      "description": "Determines if a vertex triplet (a, b, c) forms a valid 'ear' within the polygon defined by the current ring. It checks for non-collinearity using the cross product and ensures no other vertex in the ring lies inside the triangle formed by a, b, and c.",
+      "params": {
+        "points": "The array of all points",
+        "ring": "The current list of vertex indices forming the polygon boundary",
+        "a": "Index of the first vertex of the potential ear",
+        "b": "Index of the ear tip vertex",
+        "c": "Index of the third vertex of the potential ear"
+      },
+      "returns": "True if the triplet forms a valid ear, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeFill.cross",
+        "ShapeFill.inside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shape-fill.ts#ShapeFill.cross",
+      "label": "Method",
+      "name": "ShapeFill.cross",
+      "parent": "ShapeFill",
+      "signature": "private static cross(a: Point2, b: Point2, c: Point2): number",
+      "description": "Calculates the 2D cross product (or determinant) of vectors AB and AC. This value indicates the orientation of the ordered triplet (a, b, c); a positive value typically indicates a counter-clockwise turn.",
+      "params": {
+        "a": "The first point",
+        "b": "The second point",
+        "c": "The third point"
+      },
+      "returns": "A number representing the cross product value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shape-fill.ts#ShapeFill.inside",
+      "label": "Method",
+      "name": "ShapeFill.inside",
+      "parent": "ShapeFill",
+      "signature": "private static inside(p: Point2, a: Point2, b: Point2, c: Point2): boolean",
+      "description": "Checks if a test point p lies inside the triangle defined by vertices a, b, and c. It determines inclusion by verifying that the test point maintains a non-negative cross product relative to all three edges of the triangle (a->b, b->c, c->a).",
+      "params": {
+        "p": "The point to test",
+        "a": "The first vertex of the triangle",
+        "b": "The second vertex of the triangle",
+        "c": "The third vertex of the triangle"
+      },
+      "returns": "True if the point is inside or on the boundary of the triangle, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeFill.cross"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

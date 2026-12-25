@@ -1,0 +1,57 @@
+{
+  "source_path": "/water/water-shader.ts",
+  "symbols": [
+    {
+      "id": "/water/water-shader.ts#WaterShader",
+      "label": "Class",
+      "name": "WaterShader",
+      "parent": "",
+      "signature": "export class WaterShader extends LitShader {",
+      "description": "Shader that defines the specific rendering logic, uniforms, and data loading for water surfaces. It utilizes a WaterBehaviour instance to drive its appearance by setting various shader uniforms based on the behaviour's state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/water/water-shader.ts#WaterShader.constructor",
+      "label": "Constructor",
+      "name": "WaterShader.constructor",
+      "parent": "WaterShader",
+      "signature": "constructor(gl: WebGL2RenderingContext, private readonly water: WaterBehaviour)",
+      "description": "Initializes the WaterShader by calling the parent constructor and setting the vertex and fragment shader URIs specific to water. It also sets the program sharing flag to true.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering",
+        "water": "The WaterBehaviour instance containing water properties"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/water/water-shader.ts#WaterShader.loadDataIntoShader",
+      "label": "Method",
+      "name": "WaterShader.loadDataIntoShader",
+      "parent": "WaterShader",
+      "signature": "override loadDataIntoShader(): void",
+      "description": "Loads necessary data into the shader program by first calling the super implementation. It then sets uniforms for scene color, depth, and mirror steps based on the WaterBehaviour state, and populates wave and various water property uniforms using data from the WaterBehaviour instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LitShader.loadDataIntoShader",
+        "this.setInt",
+        "this.setFloat",
+        "this.setVec3",
+        "this.setVec4",
+        "this.gl.uniform4fv"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

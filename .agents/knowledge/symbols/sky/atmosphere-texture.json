@@ -1,0 +1,147 @@
+{
+  "source_path": "/sky/atmosphere-texture.ts",
+  "symbols": [
+    {
+      "id": "src/sky/atmosphere-texture.ts#ATMOSPHERE_UNIT",
+      "label": "Constant",
+      "name": "ATMOSPHERE_UNIT",
+      "parent": "",
+      "signature": "export const ATMOSPHERE_UNIT = 2;",
+      "description": "Defines the texture unit to which the atmosphere textures are bound when rendering the sky. This unit is reserved for 2D textures, not texture arrays.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/atmosphere-texture.ts#PICTURES_SIZE",
+      "label": "Constant",
+      "name": "PICTURES_SIZE",
+      "parent": "",
+      "signature": "export const PICTURES_SIZE = 256;",
+      "description": "Specifies the side length used for the layers of the atmosphere texture array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/atmosphere-texture.ts#AtmosphereTexture",
+      "label": "Class",
+      "name": "AtmosphereTexture",
+      "parent": "",
+      "signature": "class AtmosphereTexture {",
+      "description": "Manages the WebGLTexture resource on the GPU used to store the atmosphere's layered pictures. It handles binding and data uploads to the texture array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/atmosphere-texture.ts#AtmosphereTexture.constructor",
+      "label": "Constructor",
+      "name": "AtmosphereTexture.constructor",
+      "parent": "AtmosphereTexture",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the texture manager by requiring a valid WebGL2RenderingContext to perform GPU operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for all texture operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stores the provided WebGL2RenderingContext",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/atmosphere-texture.ts#AtmosphereTexture.bind",
+      "label": "Method",
+      "name": "AtmosphereTexture.bind",
+      "parent": "AtmosphereTexture",
+      "signature": "bind(from: Atmosphere, unit: number = ATMOSPHERE_UNIT): void",
+      "description": "Activates the specified texture unit and binds the atmosphere texture array. It conditionally calls send() if the version of the provided Atmosphere object has changed, ensuring data is updated.",
+      "params": {
+        "from": "The Atmosphere object containing the texture data",
+        "unit": "The texture unit to bind to, defaults to ATMOSPHERE_UNIT"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the active texture unit on the GPU; potentially calls send() to upload data",
+      "calls": [
+        "AtmosphereTexture.create",
+        "AtmosphereTexture.send"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/atmosphere-texture.ts#AtmosphereTexture.layers",
+      "label": "Property",
+      "name": "AtmosphereTexture.layers",
+      "parent": "AtmosphereTexture",
+      "signature": "get layers(): WebGLTexture | null",
+      "description": "Returns the underlying WebGLTexture object that holds the atmosphere data, or null if it has not been created.",
+      "params": {},
+      "returns": "the WebGLTexture object, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/atmosphere-texture.ts#AtmosphereTexture.dispose",
+      "label": "Method",
+      "name": "AtmosphereTexture.dispose",
+      "parent": "AtmosphereTexture",
+      "signature": "dispose(): void",
+      "description": "Releases the GPU resources associated with the texture by deleting the WebGLTexture object and resetting the internal version state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "deletes the texture from the GPU",
+      "calls": [
+        "AtmosphereTexture.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/atmosphere-texture.ts#AtmosphereTexture.create",
+      "label": "Method",
+      "name": "AtmosphereTexture.create",
+      "parent": "AtmosphereTexture",
+      "signature": "private create(): WebGLTexture",
+      "description": "Creates and initializes a new WebGLTexture object configured as a 2D array. It sets the texture storage dimensions (PICTURES_SIZE x PICTURES_SIZE x 3) and configures filtering and wrapping parameters.",
+      "params": {},
+      "returns": "a newly created WebGLTexture",
+      "raises": [],
+      "side_effects": "creates a texture object on the GPU and configures its parameters",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/atmosphere-texture.ts#AtmosphereTexture.send",
+      "label": "Method",
+      "name": "AtmosphereTexture.send",
+      "parent": "AtmosphereTexture",
+      "signature": "private send(from: Atmosphere): void",
+      "description": "Uploads the texture data from the provided Atmosphere object into the texture array at layer 0. Before uploading, it saves and resets WebGL pixel store parameters (FLIP_Y, PREMULTIPLY_ALPHA) and restores them afterward.",
+      "params": {
+        "from": "The Atmosphere object whose texels are to be uploaded"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal version state; uploads data to the GPU",
+      "calls": [
+        "gl.getParameter",
+        "gl.pixelStorei",
+        "gl.texSubImage3D"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

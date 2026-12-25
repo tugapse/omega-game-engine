@@ -7,7 +7,7 @@
       "name": "PREFAB_VERSION",
       "parent": "",
       "signature": "export const PREFAB_VERSION = 1;",
-      "description": "Defines the current version number of the prefab data structure.",
+      "description": "Defines the current version number for the prefab data structure, used for version checking.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "PrefabSource",
       "parent": "",
       "signature": "export interface PrefabSource { model: string; sha256?: string; settings?: PrefabImportSettings; }",
-      "description": "Represents the origin and import details of a prefab, including the model file URI and its content hash.",
+      "description": "Describes the origin of a prefab created from a model, including the model URI and import metadata.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "PrefabImportSettings",
       "parent": "",
       "signature": "export interface PrefabImportSettings { scale?: number; collider?: ModelColliderKind; textureMap?: { [path: string]: string }; }",
-      "description": "Holds settings used during the import process when creating a prefab from a model.",
+      "description": "Holds configuration settings used when importing a model to create a prefab, such as scaling or specific texture mappings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "PrefabData",
       "parent": "",
       "signature": "export interface PrefabData { type: 'Prefab'; version: number; name: string; root: string; objects: JsonSerializedData[]; textureMaps: { [key: string]: JsonSerializedData }; source?: PrefabSource; }",
-      "description": "Represents a complete prefab asset, which is a collection of entities saved independently. It contains the root entity's UUID, the list of all contained entities, and texture map references.",
+      "description": "Represents a complete prefab asset, containing a tree of serialized entities and associated texture maps.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,28 +58,42 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab.ts#isPrefabData",
-      "label": "Function",
-      "name": "isPrefabData",
+      "id": "/src/prefab/prefab.ts#Prefabs",
+      "label": "Class",
+      "name": "Prefabs",
       "parent": "",
-      "signature": "export function isPrefabData(value: unknown): value is PrefabData",
-      "description": "Checks if a provided value conforms structurally to the PrefabData interface by verifying its type, presence of 'Prefab' type tag, and structure of its object array and root string.",
-      "params": {
-        "value": "The value to check."
-      },
-      "returns": "True if the value is PrefabData, false otherwise.",
+      "signature": "export class Prefabs { ... }",
+      "description": "Manages the lifecycle of prefabs, providing static methods to convert entities to prefabs, import models as prefabs, and instantiate prefabs into scenes.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab.ts#entitySubtree",
-      "label": "Function",
-      "name": "entitySubtree",
-      "parent": "",
-      "signature": "export function entitySubtree(root: SceneEntity): SceneEntity[]",
-      "description": "Traverses the entity starting from the provided root, collecting all non-transient and non-destroyed descendants in a depth-first order. It relies on the entity's transform structure for traversal.",
+      "id": "/src/prefab/prefab.ts#Prefabs.isData",
+      "label": "Method",
+      "name": "Prefabs.isData",
+      "parent": "Prefabs",
+      "signature": "static isData(value: unknown): value is PrefabData",
+      "description": "Checks if a given unknown value conforms to the structure of a PrefabData object by verifying its type and required fields.",
+      "params": {
+        "value": "The value to check."
+      },
+      "returns": "true if the value is PrefabData, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab.ts#Prefabs.subtree",
+      "label": "Method",
+      "name": "Prefabs.subtree",
+      "parent": "Prefabs",
+      "signature": "static subtree(root: SceneEntity): SceneEntity[]",
+      "description": "Traverses an entity and all its descendants in depth-first order, collecting only non-transient and non-destroyed entities.",
       "params": {
         "root": "The root entity of the subtree to traverse."
       },
@@ -90,12 +104,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab.ts#prefabFromEntity",
-      "label": "Function",
-      "name": "prefabFromEntity",
-      "parent": "",
-      "signature": "export function prefabFromEntity(root: SceneEntity, options: { name?: string; source?: PrefabSource } = {}): PrefabData",
-      "description": "Saves an entity and its entire subtree as a reusable PrefabData asset. It strips instance-specific metadata like parent references and prefab links from the root entity before serialization. It collects texture maps from associated renderers.",
+      "id": "/src/prefab/prefab.ts#Prefabs.fromEntity",
+      "label": "Method",
+      "name": "Prefabs.fromEntity",
+      "parent": "Prefabs",
+      "signature": "static fromEntity(root: SceneEntity, options: { name?: string; source?: PrefabSource } = {}): PrefabData",
+      "description": "Saves an entity and its entire descendant tree as a PrefabData asset. It modifies the root entity's transform to remove parent references and clears instance-specific links.",
       "params": {
         "root": "The root entity to convert into a prefab.",
         "options": "Configuration options, including name and source information."
@@ -104,18 +118,148 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "entitySubtree",
-        "textureMapsOf"
+        "Scene.textureMapsOf"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab.ts#ownIds",
-      "label": "Function",
-      "name": "ownIds",
-      "parent": "",
-      "signature": "function ownIds(objects: JsonSerializedData[]): string[]",
-      "description": "Collects all unique identifiers (UUIDs) present across the provided array of prefab objects, including those found in the objects themselves, their transforms, and their associated behaviours.",
+      "id": "/src/prefab/prefab.ts#Prefabs.fromInstance",
+      "label": "Method",
+      "name": "Prefabs.fromInstance",
+      "parent": "Prefabs",
+      "signature": "static fromInstance(root: SceneEntity, data: PrefabData): PrefabData",
+      "description": "Converts a live instance in the scene back into a prefab asset by merging the instance's current modifications (overrides) into the original prefab data.",
+      "params": {
+        "root": "The root entity of the instance.",
+        "data": "The original PrefabData the instance was based on."
+      },
+      "returns": "A new PrefabData object incorporating the instance's changes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Prefabs.fromEntity",
+        "Prefabs.remapIds",
+        "PrefabOverrides.idOf",
+        "Prefabs.pick"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab.ts#Prefabs.fromModel",
+      "label": "Method",
+      "name": "Prefabs.fromModel",
+      "parent": "Prefabs",
+      "signature": "static async fromModel(gl: WebGL2RenderingContext, modelUri: string, options: Omit<InstantiateModelOptions, 'scene'> & { sha256?: string; textureMap?: { [path: string]: string } } = {}): Promise<ModelPrefabResult>",
+      "description": "Imports a model file as a prefab by using the ModelInstantiator to create entities, and then converts those entities into PrefabData. It packages import settings into the source metadata.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "modelUri": "The URI of the model file to import.",
+        "options": "Options for import, including scale, colliders, and texture overrides."
+      },
+      "returns": "A promise resolving to a ModelPrefabResult containing the prefab data and import statistics.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelInstantiator.instantiate",
+        "Prefabs.fromEntity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab.ts#Prefabs.instantiate",
+      "label": "Method",
+      "name": "Prefabs.instantiate",
+      "parent": "Prefabs",
+      "signature": "static async instantiate(gl: WebGL2RenderingContext, scene: Scene, data: PrefabData, options: InstantiatePrefabOptions = {}): Promise<{ root: SceneEntity; entities: SceneEntity[] }>",
+      "description": "Places a copy of a prefab into a scene. It first validates the data, remaps internal IDs if necessary, applies overrides, loads required textures, builds scene entities, and finally adds them to the scene.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "scene": "The scene where the prefab will be instantiated.",
+        "data": "The PrefabData to instantiate.",
+        "options": "Configuration options for instantiation."
+      },
+      "returns": "A promise resolving to an object containing the new root entity and all instantiated entities.",
+      "raises": [
+        "Error when data is not PrefabData.",
+        "Error when the prefab has no entities."
+      ],
+      "side_effects": "Mutates the scene by adding entities to it.",
+      "calls": [
+        "Prefabs.isData",
+        "Prefabs.remapIds",
+        "PrefabOverrides.apply",
+        "SceneManager.instaciateAndLoadSceneTextures",
+        "SceneManager.instaciateSceneObjects",
+        "scene.addEntity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab.ts#Prefabs.spawn",
+      "label": "Method",
+      "name": "Prefabs.spawn",
+      "parent": "Prefabs",
+      "signature": "static async spawn(scene: Scene, uri: string, options: SpawnPrefabOptions = {}): Promise<SceneEntity>",
+      "description": "Spawns a copy of a prefab into a scene while the game is running. It checks a cache to see if the prefab is preloaded for the scene; if not, it fetches the data and then instantiates it.",
+      "params": {
+        "scene": "The scene to add it to.",
+        "uri": "The prefab's address.",
+        "options": "Options including name, position, and parent."
+      },
+      "returns": "The root entity of the newly spawned copy.",
+      "raises": [
+        "Error if the scene lacks a WebGL context."
+      ],
+      "side_effects": "Mutates the scene by adding the root entity.",
+      "calls": [
+        "Prefabs.preload",
+        "Prefabs.instantiate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab.ts#Prefabs.preload",
+      "label": "Method",
+      "name": "Prefabs.preload",
+      "parent": "Prefabs",
+      "signature": "static preload(scene: Scene, uri: string): Promise<PrefabData>",
+      "description": "Reads a prefab ahead of time for a specific scene. It checks a WeakMap cache; if the prefab data is not cached for that scene, it loads the text URI and stores the resulting data in the cache for future use.",
+      "params": {
+        "scene": "The scene the copies will go in.",
+        "uri": "The prefab's address."
+      },
+      "returns": "A promise resolving to the PrefabData.",
+      "raises": [],
+      "side_effects": "Mutates the internal `spawned` WeakMap cache.",
+      "calls": [
+        "Resources.for().getLoader().loadText"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab.ts#Prefabs.remapIds",
+      "label": "Method",
+      "name": "Prefabs.remapIds",
+      "parent": "Prefabs",
+      "signature": "static remapIds(objects: JsonSerializedData[], newId: (oldId: string) => string = () => uuidv4()): { objects: JsonSerializedData[]; ids: Map<string, string> }",
+      "description": "Creates a deep copy of prefab objects while systematically replacing every internal ID (UUID) with a new unique ID, based on a provided mapping function.",
+      "params": {
+        "objects": "The original prefab objects.",
+        "newId": "A function that maps an old ID string to a new ID string, defaulting to generating a fresh UUID."
+      },
+      "returns": "An object containing the remapped objects and a map of old-to-new IDs.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab.ts#Prefabs.ownIds",
+      "label": "Method",
+      "name": "Prefabs.ownIds",
+      "parent": "Prefabs",
+      "signature": "private static ownIds(objects: JsonSerializedData[]): string[]",
+      "description": "Collects all unique identifiers (UUIDs) present across the entities, their transforms, and their associated behaviours within a set of prefab objects.",
       "params": {
         "objects": "An array of JsonSerializedData representing the prefab objects."
       },
@@ -126,254 +270,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab.ts#remapPrefabIds",
-      "label": "Function",
-      "name": "remapPrefabIds",
-      "parent": "",
-      "signature": "export function remapPrefabIds(objects: JsonSerializedData[], newId: (oldId: string) => string = () => uuidv4()): { objects: JsonSerializedData[]; ids: Map<string, string> }",
-      "description": "Creates a deep copy of the prefab objects while systematically replacing every internal ID (entity, transform, behaviour) with a new unique ID based on the provided mapping function. It returns the remapped objects and the ID mapping used.",
-      "params": {
-        "objects": "The original prefab objects.",
-        "newId": "A function that maps an old ID string to a new ID string. Defaults to generating a fresh UUID."
-      },
-      "returns": "An object containing the remapped objects and a map of old-to-new IDs.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#InstantiatePrefabOptions",
-      "label": "Interface",
-      "name": "InstantiatePrefabOptions",
-      "parent": "",
-      "signature": "export interface InstantiatePrefabOptions { parent?: Transform | null; name?: string; prefabUri?: string; keepIds?: boolean; ids?: { [prefabId: string]: string }; overrides?: PrefabOverrideSet | null; }",
-      "description": "Defines the configuration parameters used when placing a prefab copy into a scene. It allows specifying parent, name, linking information, ID preservation, and custom overrides.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#instantiatePrefab",
-      "label": "Function",
-      "name": "instantiatePrefab",
-      "parent": "",
-      "signature": "export async function instantiatePrefab(gl: WebGL2RenderingContext, scene: Scene, data: PrefabData, options: InstantiatePrefabOptions = {}): Promise<{ root: SceneEntity; entities: SceneEntity[] }>",
-      "description": "Places a copy of a prefab into the scene by loading necessary textures, generating fresh or reused IDs, applying overrides, and instantiating scene objects. If a prefabUri is provided, it sets up the entity to be a linked instance capable of future refreshing.",
-      "params": {
-        "gl": "The WebGL2 rendering context.",
-        "scene": "The scene where the prefab will be instantiated.",
-        "data": "The PrefabData to instantiate.",
-        "options": "Configuration options for instantiation."
-      },
-      "returns": "A promise resolving to an object containing the new root entity and all instantiated entities.",
-      "raises": [
-        "Error when data is not a prefab.",
-        "Error when the prefab has no entities."
-      ],
-      "side_effects": "Mutates the scene by adding new entities to it; performs texture loading via SceneManager.",
-      "calls": [
-        "SceneManager.instaciateAndLoadSceneTextures",
-        "SceneManager.instaciateSceneObjects"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#isPrefabInstance",
-      "label": "Function",
-      "name": "isPrefabInstance",
-      "parent": "",
-      "signature": "export function isPrefabInstance(entity: SceneEntity | null | undefined): boolean",
-      "description": "Checks if a given entity is the root of a linked prefab instance by verifying the presence of a prefabUri and non-empty prefabIds.",
-      "params": {
-        "entity": "The entity to check."
-      },
-      "returns": "True if the entity is a linked prefab instance root, false otherwise.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#prefabInstanceRoot",
-      "label": "Function",
-      "name": "prefabInstanceRoot",
-      "parent": "",
-      "signature": "export function prefabInstanceRoot(entity: SceneEntity | null | undefined): SceneEntity | null",
-      "description": "Traverses up the entity hierarchy from the provided entity until it finds an entity marked as the root of a linked prefab instance, or returns null if no such root is found.",
-      "params": {
-        "entity": "The entity to check."
-      },
-      "returns": "The root SceneEntity of the instance, or null if none is found.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#prefabInInstanceIds",
-      "label": "Function",
-      "name": "prefabInInstanceIds",
-      "parent": "",
-      "signature": "function prefabInInstanceIds(data: PrefabData, root: SceneEntity): JsonSerializedData[]",
-      "description": "Maps the original object IDs from the PrefabData to the specific instance IDs stored on the scene root entity. This prepares the data for comparison against the instance's current state.",
-      "params": {
-        "data": "The original PrefabData.",
-        "root": "The root entity of the instance."
-      },
-      "returns": "An array of JsonSerializedData objects with IDs remapped to the instance's ID space.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "remapPrefabIds"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#instanceOverrides",
-      "label": "Function",
-      "name": "instanceOverrides",
-      "parent": "",
-      "signature": "export function instanceOverrides(root: SceneEntity, data: PrefabData): PrefabOverrideSet",
-      "description": "Calculates the differences (overrides) between the current state of a scene instance and its original prefab definition. It uses the instance's ID map to correctly align the data before computing the differences.",
-      "params": {
-        "root": "The root entity of the instance in the scene.",
-        "data": "The original PrefabData."
-      },
-      "returns": "A PrefabOverrideSet detailing the differences between the instance and the prefab.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "prefabInInstanceIds",
-        "computeOverrides",
-        "animatedBones"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#animatedBones",
-      "label": "Function",
-      "name": "animatedBones",
-      "parent": "",
-      "signature": "function animatedBones(objects: JsonSerializedData[]): Set<string>",
-      "description": "Identifies and returns a set of UUIDs corresponding to bones that are actively animated by Animator behaviours within the provided prefab objects.",
-      "params": {
-        "objects": "The prefab objects."
-      },
-      "returns": "A Set of UUIDs corresponding to animated bones.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#updateInstanceOverrides",
-      "label": "Function",
-      "name": "updateInstanceOverrides",
-      "parent": "",
-      "signature": "export function updateInstanceOverrides(root: SceneEntity, data: PrefabData): PrefabOverrideSet",
-      "description": "Calculates the current overrides for an instance and explicitly saves this calculated set onto the root entity's metadata. This ensures the instance retains its modifications even if the source prefab is later updated.",
-      "params": {
-        "root": "The root entity of the instance.",
-        "data": "The original PrefabData."
-      },
-      "returns": "The calculated PrefabOverrideSet.",
-      "raises": [],
-      "side_effects": "Mutates the root entity by setting its prefabOverrides.",
-      "calls": [
-        "instanceOverrides"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#RefreshPrefabOptions",
-      "label": "Interface",
-      "name": "RefreshPrefabOptions",
-      "parent": "",
-      "signature": "export interface RefreshPrefabOptions { previous?: PrefabData; keep?: 'all' | 'rootTransform'; }",
-      "description": "Defines the options for refreshing a linked prefab instance. It allows specifying a previous prefab state to compare against, or limiting the refresh to only root transform changes.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#refreshPrefabInstance",
-      "label": "Function",
-      "name": "refreshPrefabInstance",
-      "parent": "",
-      "signature": "export async function refreshPrefabInstance(gl: WebGL2RenderingContext, scene: Scene, root: SceneEntity, data: PrefabData, options: RefreshPrefabOptions = {}): Promise<{ root: SceneEntity; entities: SceneEntity[] }>",
-      "description": "Rebuilds a linked prefab instance using newer prefab data. It preserves the instance's position and ID mapping, calculates necessary overrides based on options, removes the old entities from the scene, and re-inserts the new root entity at the original scene index.",
-      "params": {
-        "gl": "The WebGL2 rendering context.",
-        "scene": "The scene where the instance resides.",
-        "root": "The root entity of the instance to refresh.",
-        "data": "The new PrefabData.",
-        "options": "Configuration options for the refresh process."
-      },
-      "returns": "A promise resolving to an object containing the new root entity and all entities.",
-      "raises": [],
-      "side_effects": "Mutates the scene by removing and re-inserting entities.",
-      "calls": [
-        "entitySubtree",
-        "instantiatePrefab"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#refreshPrefabInstances",
-      "label": "Function",
-      "name": "refreshPrefabInstances",
-      "parent": "",
-      "signature": "export async function refreshPrefabInstances(gl: WebGL2RenderingContext, scene: Scene, loadPrefab: (uri: string) => Promise<PrefabData | null>): Promise<SceneEntity[]>",
-      "description": "Iterates over all linked prefab instances in the scene and checks if their underlying prefab data has changed by comparing content hashes. If a change is detected, it triggers a full refresh of that instance.",
-      "params": {
-        "gl": "The WebGL2 rendering context.",
-        "scene": "The scene to check for updates.",
-        "loadPrefab": "A function that resolves to the PrefabData for a given URI, or null if not found."
-      },
-      "returns": "A promise resolving to an array of roots that were rebuilt.",
-      "raises": [],
-      "side_effects": "Mutates the scene by refreshing instances.",
-      "calls": [
-        "isPrefabInstance",
-        "prefabInstanceRoot",
-        "refreshPrefabInstance"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#prefabFromInstance",
-      "label": "Function",
-      "name": "prefabFromInstance",
-      "parent": "",
-      "signature": "export function prefabFromInstance(root: SceneEntity, data: PrefabData): PrefabData",
-      "description": "Converts a live instance in the scene back into a new prefab asset. It captures the instance's current state and merges its modifications (overrides) into the original prefab data, ensuring the resulting prefab reflects the instance's edits.",
-      "params": {
-        "root": "The root entity of the instance.",
-        "data": "The original PrefabData the instance was based on."
-      },
-      "returns": "A new PrefabData object incorporating the instance's changes.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "prefabFromEntity",
-        "remapPrefabIds"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab.ts#pick",
-      "label": "Function",
-      "name": "pick",
-      "parent": "",
-      "signature": "function pick(obj: any, keys: string[]): any",
-      "description": "Creates a shallow copy of an object containing only the properties specified by the provided keys, filtering out undefined values.",
+      "id": "/src/prefab/prefab.ts#Prefabs.pick",
+      "label": "Method",
+      "name": "Prefabs.pick",
+      "parent": "Prefabs",
+      "signature": "private static pick(obj: any, keys: string[]): any",
+      "description": "Creates and returns a new object containing only the properties specified in the `keys` array from the source object.",
       "params": {
         "obj": "The source object.",
         "keys": "An array of keys to extract."
@@ -385,12 +287,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab.ts#ModelPrefabResult",
+      "id": "/src/prefab/prefab.ts#SpawnPrefabOptions",
       "label": "Interface",
-      "name": "ModelPrefabResult",
+      "name": "SpawnPrefabOptions",
       "parent": "",
-      "signature": "export interface ModelPrefabResult { prefab: PrefabData; missingTextures: string[]; meshCount: number; materialCount: number; clipCount: number; }",
-      "description": "Holds the complete result structure after importing a model file into a prefab. It contains the generated PrefabData, lists of missing textures, and counts for meshes, materials, and animation clips.",
+      "signature": "export interface SpawnPrefabOptions { name?: string; position?: [number, number, number]; parent?: SceneEntity | Transform | null; }",
+      "description": "Defines the options available when spawning a prefab instance in a scene at runtime, allowing customization of its name, position, and parent.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -399,24 +301,45 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab.ts#modelToPrefab",
-      "label": "Function",
-      "name": "modelToPrefab",
+      "id": "/src/prefab/prefab.ts#InstantiatePrefabOptions",
+      "label": "Interface",
+      "name": "InstantiatePrefabOptions",
       "parent": "",
-      "signature": "export async function modelToPrefab(gl: WebGL2RenderingContext, modelUri: string, options: Omit<InstantiateModelOptions, 'scene'> & { sha256?: string; textureMap?: { [path: string]: string } } = {}): Promise<ModelPrefabResult>",
-      "description": "Imports a model file by first instantiating it using the model instantiator, and then converting the resulting entity structure into a PrefabData asset. It reports on the import statistics, such as missing textures and counts of components.",
-      "params": {
-        "gl": "The WebGL2 rendering context.",
-        "modelUri": "The URI of the model file to import.",
-        "options": "Options for import, including scale, colliders, and texture overrides."
-      },
-      "returns": "A promise resolving to a ModelPrefabResult containing the prefab data and import statistics.",
+      "signature": "export interface InstantiatePrefabOptions { parent?: Transform | null; name?: string; prefabUri?: string; keepIds?: boolean; ids?: { [prefabId: string]: string }; overrides?: PrefabOverrideSet | null; }",
+      "description": "Holds configuration options for instantiating a prefab, controlling aspects like ID preservation, overrides application, and linking the resulting instance.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "instantiateModel",
-        "prefabFromEntity"
-      ],
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab.ts#RefreshPrefabOptions",
+      "label": "Interface",
+      "name": "RefreshPrefabOptions",
+      "parent": "",
+      "signature": "export interface RefreshPrefabOptions { previous?: PrefabData; keep?: 'all' | 'rootTransform'; }",
+      "description": "Defines options for refreshing a linked prefab instance, allowing the system to merge overrides against a previous state or only the root transform.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab.ts#ModelPrefabResult",
+      "label": "Interface",
+      "name": "ModelPrefabResult",
+      "parent": "",
+      "signature": "export interface ModelPrefabResult { prefab: PrefabData; missingTextures: string[]; meshCount: number; materialCount: number; clipCount: number; }",
+      "description": "A result structure returned after importing a model file into a prefab, containing the generated prefab data and import statistics.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

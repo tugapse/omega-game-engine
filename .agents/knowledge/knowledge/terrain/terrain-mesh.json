@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "terrain-mesh",
+    "name": "ChunkMesh",
     "source_path": "/terrain/terrain-mesh.ts",
     "doc_path": "/terrain/terrain-mesh.json",
-    "type": "module"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for generating the geometric data for terrain chunks, including vertex counts, triangle indices for rendering, and collision meshes. It handles Level of Detail (LOD) selection based on camera distance and manages mesh holes to ensure correct rendering boundaries. Key functions calculate vertex positions, normals, and UVs, while skirts are generated to hide cracks between LOD levels."
+    "semantic_summary": "This component defines the core logic for generating terrain mesh data for a chunk, handling vertices, indices, and normals. It manages Level of Detail (LOD) selection based on camera distance and generates collision geometry. Key functionalities include calculating mesh indices while accounting for terrain holes and implementing skirt geometry to hide cracks between adjacent LOD chunks."
   },
   "graph_edges": [
     {
@@ -18,9 +18,8 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "Float32Array",
-      "Uint32Array",
-      "Uint8Array"
+      "TerrainChunkData",
+      "TerrainGrid"
     ],
     "has_side_effects": false
   }

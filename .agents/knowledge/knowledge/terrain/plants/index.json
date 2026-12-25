@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/terrain/plants/index.ts",
+    "doc_path": "/terrain/plants/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as a central aggregation point for all plant-related components within the terrain system. Its sole responsibility is to re-export functionalities from specific sub-modules like plant-group, plant-cells, plant-batch, and plant-field. It provides a consolidated entry point for consumers needing access to various plant definitions without exposing implementation details."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/plants/index.ts",
+      "target": "/terrain/plants/plant-group.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/index.ts",
+      "target": "/terrain/plants/plant-cells.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/index.ts",
+      "target": "/terrain/plants/plant-batch.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/index.ts",
+      "target": "/terrain/plants/plant-field.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

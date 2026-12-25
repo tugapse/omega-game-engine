@@ -1,0 +1,92 @@
+{
+  "source_path": "/reflections/cube-views.ts",
+  "symbols": [
+    {
+      "id": "/reflections/cube-views.ts#FACE_COUNT",
+      "label": "Constant",
+      "name": "FACE_COUNT",
+      "parent": "",
+      "signature": "export const FACE_COUNT = CUBE_FACES.length;",
+      "description": "Stores the total number of faces present in a cubemap, derived from the length of CUBE_FACES.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-views.ts#CubeViews",
+      "label": "Class",
+      "name": "CubeViews",
+      "parent": "",
+      "signature": "export class CubeViews {",
+      "description": "Utility class providing static methods to calculate the necessary view and projection matrices for generating the six distinct views required for a cubemap texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-views.ts#CubeViews.view",
+      "label": "Method",
+      "name": "CubeViews.view",
+      "parent": "CubeViews",
+      "signature": "static view(face: number, eye: vec3 = [0, 0, 0]): mat4",
+      "description": "Calculates the view matrix for a specific cubemap face by using the face's direction and up vector, along with the provided eye position. It constructs the matrix using mat4.lookAt.",
+      "params": {
+        "face": "The index of the face (0 to 5) to generate the view matrix for.",
+        "eye": "The position from which the cubemap is taken; defaults to [0, 0, 0]."
+      },
+      "returns": "the resulting 4x4 view matrix (mat4)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.lookAt",
+        "vec3.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-views.ts#CubeViews.toWorld",
+      "label": "Method",
+      "name": "CubeViews.toWorld",
+      "parent": "CubeViews",
+      "signature": "static toWorld(face: number): mat3",
+      "description": "Converts a face's view matrix into its corresponding world-space orientation matrix. It first retrieves the view matrix using CubeViews.view and then converts and transposes it.",
+      "params": {
+        "face": "The index of the face whose view matrix should be converted to world space."
+      },
+      "returns": "the resulting 3x3 world matrix (mat3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CubeViews.view",
+        "mat3.fromMat4",
+        "mat3.transpose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-views.ts#CubeViews.projection",
+      "label": "Method",
+      "name": "CubeViews.projection",
+      "parent": "CubeViews",
+      "signature": "static projection(near = 0.1, far = 1000): mat4",
+      "description": "Generates the standard perspective projection matrix used across all cubemap faces. It uses a fixed vertical field of view of Math.PI / 2 radians.",
+      "params": {
+        "near": "The near clipping plane distance, defaults to 0.1.",
+        "far": "The far clipping plane distance, defaults to 1000."
+      },
+      "returns": "the resulting 4x4 projection matrix (mat4)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.perspective"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

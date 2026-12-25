@@ -1,28 +1,29 @@
 # Textures Index (`src/textures/index.ts`)
 
-This file aggregates and re-exports all texture-related components from the omega-engine, acting as a central entry point for texture types.
+This file aggregates and re-exports various texture-related components from the omega-engine.
 
 ## Look here to
-- access the primary texture implementation from the index
-- find the export for cubemap textures
-- locate the render texture definition
-- import the texture array type
+- Export a specific texture type (e.g., `RenderTexture` or `CubemapTexture`) from the engine.
+- Change the set of available texture implementations exposed by the engine.
+- Find the primary entry point for texture definitions across the engine.
 
 ## Not here
-- the specific implementation details of `texture` or `cubemap-texture` ([textures/texture.md](/src/textures/texture.md)).
-- the overall engine bootstrapping process ([engine.md](/engine.md)).
+- The implementation details of a specific texture type (e.g., how `texture` works). Refer to the individual component files.
+- Engine initialization logic. See [engine.md](/engine.md).
 
 ## How it works
-Definitions only: no runtime flow. This file serves purely as an aggregation point, exporting all public symbols from `./texture`, `./cubemap-texture`, and `./render-texture`.
+### Exporting Texture Components
+1. The module uses `export * from './texture'` to expose all symbols from the `./texture` module.
+2. It sequentially exports symbols from `./cubemap-texture`, `./render-texture`, `./texture-array`, and `./alpha-cutout`.
 
 ## Changing it
-### Adding a new texture type export
-1. Create the new texture implementation file (e.g., `new-texture.ts`).
+### Adding a new texture type
+1. Create the new texture implementation file (e.g., `./new-texture`).
 2. Add `export * from './new-texture'` to `src/textures/index.ts`.
-3. Update any consuming modules that rely on this index.
 
 ## Contracts & pitfalls
-No special contracts.
+- This file acts purely as an aggregation layer; it does not contain runtime logic or state.
+- Changes here affect the public API surface of the texture subsystem.
 
 ## Configuration
 No configuration.

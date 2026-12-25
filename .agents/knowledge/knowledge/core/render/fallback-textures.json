@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "FallbackTextures",
+    "source_path": "/core/render/fallback-textures.ts",
+    "doc_path": "/core/render/fallback-textures.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides and manages shared, one-texel fallback textures (white, black, normal) essential for WebGL2 rendering when material maps are absent or loading. It utilizes a WeakMap keyed by the WebGL2RenderingContext to ensure textures are created only once per context. The primary function initializes, binds, and uploads color data for these fallback textures upon first request, ensuring they are available for rendering operations."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/fallback-textures.ts",
+      "target": "/core/render/fallback-textures.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLTexture"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,48 +1,50 @@
 # JsonSerializable (`src/core/json-serializable.ts`)
 
-This class provides a base implementation for objects that need to be converted to and from a JSON structure, managing class identity and instance UUIDs automatically.
+This class provides a base implementation for objects that need to be converted to and from a JSON structure, managing class identity, UUIDs, and recursive serialization/deserialization logic.
 
 ## Look here to
 - How to implement serialization/deserialization for a custom class inheriting from `JsonSerializable`.
-- Where to find the logic for recursively traversing and serializing nested objects.
-- How to ensure specific properties are excluded from the serialization process (e.g., `scene`, `parent`).
-- What the base metadata structure (`type`, `name`, `className`, `uuid`) looks like upon serialization.
+- Where to find the default list of properties that should be ignored during serialization (`_serializationIgnoreKeys`).
+- How to handle references to other entities during the serialization process (`EntityRefs.save` and `EntityRefs.waitingFor`).
+- What the base metadata structure (`JsonSerializedData`) contains when an object is serialized.
 
 ## Not here
-- The definition of the data structure used for serialization: see [interfaces/json-serialized-data.md](/interfaces/json-serialized-data.md).
-- Specific logic for how derived classes handle their own properties: this is implemented in the subclass's `fromJson` method.
+- The definition of the `JsonSerializedData` interface: see [interfaces/json-serialized-data.md](/interfaces/json-serialized-data.md).
+- The logic for entity reference resolution: see [core/entity-refs.ts](/core/entity-refs.md) (implied by `EntityRefs`).
+- Specific logic for primitive types (string, number, boolean): handled within `loopAndSaveProperties`.
 
 ## How it works
-### Creating an instance
-1. An instance is created by calling `new JsonSerializable(className)`, which requires a `className` string.
-2. The constructor sets the internal `_className`, generates a unique `_uuid` using `uuidV4()`, and initializes `_serializationIgnoreKeys`.
+### Serializing an instance
+1. The instance calls `serializeAutomatically()`.
+2. It iterates over all instance keys, skipping those in `_serializationIgnoreKeys`.
+3. For each value, it checks if it's a null/undefined reference using `EntityRefs.waitingFor(this, key)`.
+4. If waiting, it uses `{ $entity: waiting }`; otherwise, it calls `loopAndSaveProperties(value)` to recursively serialize the value.
+5. The final result merges the collected properties with the base metadata obtained from `getBaseJsonInfo()`.
 
-### Serializing the instance (`serializeAutomatically`)
-1. The process iterates over all instance properties, skipping those listed in `_serializationIgnoreKeys`.
-2. For each property value, `loopAndSaveProperties` is called to determine its serializable form.
-3. `loopAndSaveProperties` handles primitives directly, calls `toJsonObject()` if the value has that method, or recursively processes plain objects.
-4. The resulting data is merged with the base metadata obtained from `getBaseJsonInfo()` to form the final `JsonSerializedData`.
-
-### Deserializing the instance (`deserializeAutomatically`)
-1. `deserializeAutomatically` first creates a copy of the input `jsonObject` and removes the base keys (`type`, `name`, `className`, `uuid`) and ignored keys.
-2. It then calls `populateProperties` to fill the instance's properties from the cleaned data.
-3. `populateProperties` iterates over the source keys, assigning primitives directly, or calling `targetProperty.fromJson(sourceValue)` if the target property has a `fromJson` method.
-4. For nested plain objects, `populateProperties` recurses into the target and source objects.
+### Deserializing an instance
+1. The derived class must call `super.fromJson(jsonObject)` to handle its specific properties.
+2. The instance calls `deserializeAutomatically(jsonObject)`.
+3. `deserializeAutomatically` strips base keys and ignored keys from the input `jsonObject` to create `dataToPopulate`.
+4. `populateProperties(this, dataToPopulate)` iterates over the data.
+5. If a source value is an entity reference (`EntityRefs.isSaved`), it sets the target property to `null` and registers a wait using `EntityRefs.wait`.
+6. If the target property has a `fromJson` method, it calls that method to deserialize the property.
+7. Otherwise, it handles primitives or recurses into nested plain objects.
 
 ## Changing it
-### Adding a new property to ignore during serialization
-1. Modify the `_serializationIgnoreKeys` array within the `JsonSerializable` constructor to include the new property name.
+### Implementing custom deserialization for a property
+1. Ensure the property on the inheriting class has a `fromJson` method matching the expected structure.
+2. In the subclass's `fromJson(jsonObject)`, ensure `super.fromJson(jsonObject)` is called first.
+3. The `deserializeAutomatically` flow will detect the `fromJson` method and call it with the relevant data from the source JSON.
 
-### Customizing serialization for a specific property
-1. Ensure the property on the derived class implements a `toJsonObject()` method that returns the desired serialized form.
-2. If the property is a complex object, ensure it is handled correctly by `loopAndSaveProperties` (e.g., by having its own `toJsonObject` method).
+### Modifying serialization exclusion rules
+1. Update the `_serializationIgnoreKeys` array within the `JsonSerializable` constructor.
+2. Ensure any property being ignored is not critical for runtime functionality outside of serialization.
 
 ## Contracts & pitfalls
-- The constructor strictly requires a `className` string; otherwise, it throws an Error.
-- `_serializationIgnoreKeys` currently includes `'_serializationIgnoreKeys'`, `'scene'`, and `'parent'`; adding new keys here prevents them from being serialized.
-- `loopAndSaveProperties` returns `undefined` for types it cannot serialize (like functions), and these are omitted from the final JSON.
-- `deserializeAutomatically` relies on the derived class having a `fromJson` method to correctly hydrate properties that require custom deserialization logic.
-- `populateProperties` assumes that if a target property is an object without a `fromJson` method, it is a Plain Old Data (POD) object that can be recursively populated.
+- The derived class *must* override `fromJson(jsonObject)` to handle its specific properties, as `deserializeAutomatically` only handles base metadata and delegates complex property filling.
+- `EntityRefs.isEntity(value)` must correctly identify entity objects for reference saving during serialization.
+- `loopAndSaveProperties` returns `undefined` for types it cannot serialize (e.g., functions), which are then filtered out in `serializeAutomatically`.
+- The `populateProperties` logic assumes that if a target property exists and is an object, it is either a plain object or has a `fromJson` method; complex array handling is noted as a potential gap.
 
 ## Configuration
 No configuration.

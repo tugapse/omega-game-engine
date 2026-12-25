@@ -1,45 +1,45 @@
 # GeometryPass (`src/core/render/pass/geometry.ts`)
 
-This class implements the core rendering logic for drawing scene entities in a specific order: opaque, then skybox, then transparent.
+This file implements the `IRenderPass` responsible for drawing all scene entities into the target buffer, handling opaque, skybox, and transparent geometry in specific drawing orders.
 
 ## Look here to
-- How to change the rendering order (opaque, skybox, transparent)
-- Where to update the camera matrices used during rendering
-- How to re-initialize the pass if the WebGL2RenderingContext changes
-- How to serialize or deserialize the `GeometryPass` instance
+- How to change the rendering order (opaque, skybox, transparent) in `GeometryPass`?
+- Where is the `CameraUBO` updated with view and projection matrices during rendering?
+- How to trigger a scene copy when rendering transparent entities?
+- What happens when `GeometryPass` is reinitialized with a new `WebGL2RenderingContext`?
 
 ## Not here
-- Entity drawing logic: Handled by the individual `entity.draw()` calls on entities within the scene.
-- Scene structure: Defined in `../../../entities` ([entities](/src/entities.md)).
-- Frame data structure: Defined in the context passed to `execute`, which includes `frame.opaque`, `frame.skybox`, and `frame.transparent`.
+- The definition of `RendererBehaviour` logic: see [behaviours/renderer/renderer-behaviour.md](/behaviours/renderer/renderer-behaviour.md).
+- The structure of the `Scene` entity: see [../entities](/../entities.md).
+- The definition of `RenderContext` or `FrameData`: see [../render-pass.interface.md](/../render-pass.interface.md).
 
 ## How it works
-### Executing the geometry pass
+### Executing Geometry Rendering Pass
 1. The `execute` method is called, requiring a `RenderContext` (`ctx`).
-2. If `ctx` is null, the method returns immediately.
-3. `this.ubo.update` is called, passing `frame.camera.viewMatrix` and `frame.camera.projectionMatrix` from the context.
-4. Entities in `frame.opaque` are iterated over, and `entity.draw()` is called for each.
-5. Entities in `frame.skybox` are iterated over, and `entity.draw()` is called for each.
-6. Entities in `frame.transparent` are iterated over, and `entity.draw()` is called for each.
+2. `this.ubo.update` is called using `frame.camera.viewMatrix` and `frame.camera.projectionMatrix` from the context.
+3. Entities in `frame.opaque` are iterated and their `draw()` method is called sequentially.
+4. Entities in `frame.skybox` are iterated and their `draw()` method is called sequentially.
+5. Entities in `frame.transparent` are iterated:
+    a. If `copied` is false AND the entity has a `RendererBehaviour` where `readsScene` is true, `ctx.sceneCopy?.capture(ctx.target)` is executed, and `copied` is set to true.
+    b. The entity's `draw()` method is called.
 
-### Setting the WebGL context
-1. The `setGl` method is called with a new `WebGL2RenderingContext`.
-2. `this.gl` is updated to the new context.
-3. A new `CameraUBO` instance is created using the provided `gl` context to ensure the UBO is correctly initialized for the new context.
+### Setting up the Pass
+1. The constructor initializes `this.gl` (the `WebGL2RenderingContext`) and creates a new `CameraUBO`.
+2. `setGl` allows replacing the `WebGL2RenderingContext` and re-instantiating the `CameraUBO`.
 
 ## Changing it
-### Modifying rendering order
-1. Modify the sequence of calls within `execute`: change the order of the three `for...of` loops iterating over `frame.opaque`, `frame.skybox`, and `frame.transparent`.
-2. Ensure that the `FrameData` structure (which feeds into `ctx`) maintains the required sorting for the new order if sorting logic is external.
+### Modifying Rendering Order
+1. Modify the iteration order within `execute` to change the sequence of drawing opaque, skybox, and transparent entities.
+2. Ensure the `FrameData` passed into `ctx` reflects the desired sorting order for the new sequence.
 
-### Changing camera matrix updates
-1. Modify the arguments passed to `this.ubo.update` within `execute` to use different matrix properties from the `RenderContext`.
+### Altering Scene Copy Trigger
+1. Change the condition in the `frame.transparent` loop: modify the check `!copied && entity.getBehaviour(RendererBehaviour)?.readsScene` to control when `ctx.sceneCopy?.capture(ctx.target)` runs.
+2. If the capture logic needs to change, ensure the `RenderContext` structure supports the new capture mechanism.
 
 ## Contracts & pitfalls
-- The `execute` method relies on `ctx` being present; calling it without a context results in no action.
-- The rendering order (opaque $\rightarrow$ skybox $\rightarrow$ transparent) is strictly enforced by the loop sequence in `execute`.
-- The `CameraUBO` must be correctly initialized via the constructor or `setGl` before `execute` is called, as it depends on the `gl` context.
-- The `frame` object within `RenderContext` must contain correctly sorted arrays for `opaque`, `skybox`, and `transparent`.
+- The `execute` method relies on `frame.opaque`, `frame.skybox`, and `frame.transparent` lists within `RenderContext` being correctly sorted (opaque nearest first, transparent farthest first).
+- The scene copy logic in `execute` only runs once per pass if any transparent entity requires it (`!copied`).
+- The `CameraUBO` must be correctly initialized with the provided `WebGL2RenderingContext` via the constructor or `setGl`.
 
 ## Configuration
 No configuration.

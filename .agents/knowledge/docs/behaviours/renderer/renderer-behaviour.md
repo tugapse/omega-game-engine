@@ -1,65 +1,56 @@
-# RendererBehaviour (`src/behaviours/renderer/renderer-behaviour.ts`)
+# RendererBehaviour (`behaviours/renderer/renderer-behaviour.ts`)
 
-This file defines the base class for all renderer behaviours, managing the core WebGL state, shader interaction, and drawing logic for meshes onto a canvas or off-screen texture.
+This file defines the base class for all renderer behaviours, managing the core WebGL drawing pipeline, state configuration, and mesh rendering logic for entities.
 
 ## Look here to
-- How to configure WebGL state like depth testing, blending, or face culling for rendering.
-- How to set up and manage off-screen rendering targets using `setRenderTarget` and `clearRenderTarget`.
-- What parameters control the geometry being drawn, such as `drawPrimitiveType` or `mesh`.
-- How to serialize or deserialize the renderer's state, including its associated shader and mesh.
-- How to draw single points or lines using the renderer's context.
+- How to configure rendering properties like `renderLayer`, `enableBlend`, or `cullFace` for a mesh.
+- Where to modify the WebGL state setup (`setGlSettings`) based on rendering flags.
+- How to implement custom drawing logic for points or lines using `drawPoint` or `drawLine`.
+- How to manage the lifecycle of the rendering state when saving or loading an entity (`toJsonObject`/`fromJson`).
+- How to set up off-screen rendering targets using `setRenderTarget` and `startPass`.
 
 ## Not here
-- The definition of the `Mesh` object itself: see [core/mesh.md](/core/mesh.md).
-- The specific implementation of shader loading and uniform setting: see [shaders/shader.md](/shaders/shader.md).
-- The definition of camera matrices used in rendering: see [entities/camera.md](/entities/camera.md) (implied by `Camera.mainCamera`).
-- The logic for instancing or alpha cutout rendering: check the `instancing` and `alphaCut` getters.
+- The definition of the mesh geometry itself: managed by [core/mesh.md].
+- The logic for acquiring or managing material assets: handled by [materials/material-assets.ts].
+- The definition of shader uniforms and attributes: found in [enums/shader-uniforms.enum.md].
+- The core entity transformation logic: managed by the parent `EntityBehaviour`.
 
 ## How it works
-### Initializing the Renderer
-1. An instance is created via `RendererBehaviour.instanciate(gl)` passing a `WebGL2RenderingContext`.
-2. `initialize()` is called, which first calls `setGlSettings()` to configure WebGL states based on public properties.
-3. `initializeShader()` is called to initialize the shader and create necessary buffers if the mesh does not share buffers.
+### Initialization Flow
+1. `RendererBehaviour.instanciate(gl)` creates the instance, setting the WebGL context (`_gl`).
+2. `initialize()` calls `setGlSettings()`, `syncAlphaCut()`, and `initializeShader()` to set up WebGL states and buffers.
+3. `setGlSettings()` configures WebGL state based on properties like `enableDephTest`, `enableBlend`, and `enableCullFace`.
+4. `initializeShader()` creates necessary buffers if the mesh does not share them.
 
-### Rendering a Mesh
-1. The `draw()` method is called, which first checks for the presence of `mesh` and `shader`.
-2. `shader.use()` is called, followed by `shader.bindBuffers()`.
-3. `issueDraw()` is called, which executes `this._gl.drawElements` using `this.drawPrimitiveType`, `this.indexCount`, and the shader's index type.
-4. `shader.release()` is called to clean up the shader state.
+### Rendering Pass Flow (Off-screen)
+1. `startPass(texture, width, height, clearColor)` calls `setRenderTarget()`.
+2. `setRenderTarget()` creates/binds the `_framebuffer` and `_depthRenderbuffer`, attaching the target texture and setting the viewport.
+3. The rendering logic (e.g., `draw()`) executes drawing commands to the bound framebuffer.
+4. `endPass()` calls `clearRenderTarget()`, unbinding the framebuffer and restoring the main canvas viewport.
 
-### Setting Up an Off-Screen Pass
-1. `startPass()` calls `setRenderTarget(texture, width, height)` to create or bind the necessary FBO and depth renderbuffer.
-2. `setRenderTarget` configures the FBO to attach the provided `texture` and sets up the depth buffer storage.
-3. `startPass` then clears the color and depth buffers on the newly bound render target.
-4. `endPass()` calls `clearRenderTarget()` to unbind the FBO and restore the main canvas viewport.
-
-### Drawing a Single Point
-1. `drawPoint()` checks for initialization readiness.
-2. `this.drawPrimitiveType` is set to `GLPrimitiveType.POINTS`.
-3. `setShaderVariables()` is called to update matrices and time.
-4. The point's data is uploaded to the position vertex buffer using `_gl.bufferData`.
-5. The attribute is enabled and pointed, and `_gl.drawArrays(this._gl.POINTS, 0, 1)` is executed.
+### Mesh Drawing Flow
+1. `draw()` is called, first checking for `mesh` and `shader`.
+2. `shader.use()` is called, followed by binding the vertex array (`this.instancing?.buffer`).
+3. `issueDraw()` executes `this._gl.drawElements` using the configured `drawPrimitiveType` and `indexCount`.
+4. The shader is unbound and released.
 
 ## Changing it
-### Modifying Default WebGL State
-1. Change the boolean properties (`enableCullFace`, `enableDephTest`, `enableBlend`, `writeToDephBuffer`) to alter default state behavior.
-2. Change the `cullFace` or `dephMode` properties to select different GL enums.
-3. The `setGlSettings()` method automatically applies these changes during `initialize()`.
+### Modifying rendering flags (e.g., enabling/disabling depth testing)
+1. Change the boolean property (e.g., `this.enableDephTest = false`).
+2. The change will be reflected automatically on the next draw cycle because `setGlSettings()` is called within `setShaderVariables()`.
+3. If you need to force an immediate update, call `setShaderVariables()` manually.
 
-### Changing the Render Target Behavior
-1. To change how the render target is cleared, modify the `clearColor` default in `startPass()`.
-2. To alter the viewport size used when returning to the main canvas, modify the hardcoded values in `clearRenderTarget()` or ensure `CanvasViewport` is updated correctly.
-
-### Customizing Mesh Drawing
-1. To change the geometry type drawn, modify the `drawPrimitiveType` property (e.g., from `GLPrimitiveType.LINES` to `GLPrimitiveType.TRIANGLES`).
-2. To change the number of elements drawn, modify the `indexCount` getter logic, potentially by checking `this.mesh?.meshData?.indexCount`.
+### Implementing a custom draw primitive (e.g., drawing a custom shape)
+1. Override `draw()` or use `drawPoint`/`drawLine` if the shape is simple.
+2. If drawing a complex mesh, ensure `this.mesh` is set and that `this.drawPrimitiveType` is correctly set before calling `draw()`.
+3. If the mesh data is not shared, ensure `initializeShader()` has run to create buffers.
 
 ## Contracts & pitfalls
-- The `mesh` property must be populated before `draw()` is called for geometry rendering to occur.
-- `setShaderVariables()` relies on `Camera.mainCamera` being available and correctly configured for matrix calculations.
-- `setRenderTarget` assumes the provided `texture` is valid for attachment; failure results in a console error regarding framebuffer status.
-- `drawPoint` and `drawLine` require the shader to be initialized and the position buffer to exist on the shader.
-- `_time` accumulates elapsed time via `update(elapsed)`, so external time synchronization must be handled correctly.
+- The `materialHandle` must be explicitly released via `this.materialHandle?.release()` in `destroy()` to prevent resource leaks.
+- When deserializing (`fromJson`), if `material.assetUri` exists, the scene relies on the asynchronous `useMaterialAsset` call to load the correct shader, falling back to the scene's copy if loading fails.
+- `setCameraMatrices()` relies on `Camera.mainCamera` being available and updated before calling.
+- `worldBounds()` assumes the parent entity has a valid transform if it returns `true`.
+- `drawPoint` and `drawLine` require the shader to be fully initialized and bound; otherwise, they warn and exit.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "AnimationClipFile",
+    "source_path": "/animation/tracks/animation-clip-file.ts",
+    "doc_path": "/animation/tracks/animation-clip-file.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the structure and logic for reading, serializing, and normalizing animation data stored in proprietary `.anim` files. It acts as a deserializer, taking raw JSON text and converting it into a structured in-memory `AnimationClipData` object. Its primary role is validation against format and version constraints before transforming the data into a usable `AnimationClip` instance."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/tracks/animation-clip-file.ts",
+      "target": "/animation/tracks/animation-clip.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/animation/tracks/animation-clip-file.ts",
+      "target": "/animation/tracks/animation-track.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/animation/tracks/animation-clip-file.ts",
+      "target": "/animation/tracks/track-sampler.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

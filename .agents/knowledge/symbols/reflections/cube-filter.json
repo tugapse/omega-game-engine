@@ -1,0 +1,94 @@
+{
+  "source_path": "/reflections/cube-filter.ts",
+  "symbols": [
+    {
+      "id": "src/reflections/cube-filter.ts#CubeFilter",
+      "label": "Class",
+      "name": "CubeFilter",
+      "parent": "",
+      "signature": "export class CubeFilter {",
+      "description": "Manages the process of blurring captured cubemaps across multiple roughness levels using a fullscreen rendering program. It holds a reference to the WebGL2RenderingContext required for rendering operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/cube-filter.ts#CubeFilter.constructor",
+      "label": "Constructor",
+      "name": "CubeFilter.constructor",
+      "parent": "CubeFilter",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the CubeFilter instance by accepting a WebGL2RenderingContext, which is necessary for all rendering operations performed by the class.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/cube-filter.ts#CubeFilter.roughnessOf",
+      "label": "Method",
+      "name": "CubeFilter.roughnessOf",
+      "parent": "CubeFilter",
+      "signature": "static roughnessOf(level: number, levels: number): number",
+      "description": "Calculates the roughness value corresponding to a specific blur level within a set of total levels. It returns 0 if there is only one level, otherwise it returns the level divided by (total levels - 1).",
+      "params": {
+        "level": "The specific blur level being considered.",
+        "levels": "The total number of roughness levels available."
+      },
+      "returns": "the calculated roughness value (a number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/cube-filter.ts#CubeFilter.draw",
+      "label": "Method",
+      "name": "CubeFilter.draw",
+      "parent": "CubeFilter",
+      "signature": "draw(from: CubeTarget, to: CubeTarget, level: number): void",
+      "description": "Draws one specific level of the target cubemap (`to`) by sampling from the source cubemap (`from`). It initializes the fullscreen rendering program if necessary, binds the source texture, calculates the roughness, and iterates over all faces to execute the rendering pass for each.",
+      "params": {
+        "from": "The sharp cubemap, from which the blur is sampled.",
+        "to": "The cubemap receiving the blurred result.",
+        "level": "The specific roughness level to draw."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the rendering context by binding textures and uniforms; performs rendering operations.",
+      "calls": [
+        "FullscreenProgram.new",
+        "FullscreenProgram.use",
+        "from.texture",
+        "program.uniform",
+        "to.bindFace",
+        "CubeViews.toWorld",
+        "program.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/cube-filter.ts#CubeFilter.dispose",
+      "label": "Method",
+      "name": "CubeFilter.dispose",
+      "parent": "CubeFilter",
+      "signature": "dispose(): void",
+      "description": "Releases the resources held by the internal fullscreen rendering program. It calls dispose on the program instance and resets the internal program reference to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Releases GPU resources held by the FullscreenProgram.",
+      "calls": [
+        "FullscreenProgram.dispose"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

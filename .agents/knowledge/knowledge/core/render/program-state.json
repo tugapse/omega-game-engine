@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "ProgramState",
+    "source_path": "/core/render/program-state.ts",
+    "doc_path": "/core/render/program-state.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages and caches the locations of uniforms and attributes for a specific WebGL program, optimizing rendering performance by preventing redundant state changes. It maintains a state object per program using a WeakMap to ensure efficient memory management. The core logic revolves around the `changes` method, which compares incoming uniform values against previously stored values to determine if a GPU update is necessary."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/program-state.ts",
+      "target": "/core/render/program-state.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGLProgram",
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": false
+  }
+}

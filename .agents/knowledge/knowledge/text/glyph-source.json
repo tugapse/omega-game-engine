@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "glyph-source",
+    "source_path": "/text/glyph-source.ts",
+    "doc_path": "/text/glyph-source.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides the GlyphSource interface and its implementation, CanvasGlyphSource, responsible for generating pixel coverage data for characters using the browser's 2D canvas. It handles font-specific metrics, character advance calculations, and rendering glyphs by drawing them onto a canvas and extracting the alpha channel as coverage data. The component manages canvas state, including resizing and font context updates, to ensure accurate pixel representation for glyphs."
+  },
+  "graph_edges": [
+    {
+      "source": "/text/glyph-source.ts",
+      "target": "/text/glyph-source.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "CanvasRenderingContext2D",
+      "document"
+    ],
+    "has_side_effects": true
+  }
+}

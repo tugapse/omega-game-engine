@@ -1,0 +1,133 @@
+{
+  "source_path": "/reflections/sky-light.ts",
+  "symbols": [
+    {
+      "id": "src/reflections/sky-light.ts#SIDE",
+      "label": "Constant",
+      "name": "SIDE",
+      "parent": "",
+      "signature": "const SIDE = 8;",
+      "description": "Defines the side (texels) of the level that is added up during light calculation, indicating the maximum necessary softness for the light.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-light.ts#EASE",
+      "label": "Constant",
+      "name": "EASE",
+      "parent": "",
+      "signature": "const EASE = 0.3;",
+      "description": "Determines the duration over which the light transitions towards a new sky light, controlling the smoothing rate.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-light.ts#SkyLight",
+      "label": "Class",
+      "name": "SkyLight",
+      "parent": "",
+      "signature": "export class SkyLight {",
+      "description": "Manages the dynamic representation of a scene's ambient light, allowing it to smoothly transition between different captured sky light data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-light.ts#SkyLight.constructor",
+      "label": "Constructor",
+      "name": "SkyLight.constructor",
+      "parent": "SkyLight",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Initializes the SkyLight instance by creating a CubeReader using the provided WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used to initialize the CubeReader."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates a CubeReader instance.",
+      "calls": [
+        "CubeReader.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-light.ts#SkyLight.current",
+      "label": "Property",
+      "name": "SkyLight.current",
+      "parent": "SkyLight",
+      "signature": "get current(): Float32Array | null",
+      "description": "Returns the current ambient light representation, which is the 'shown' target if a target has been captured, otherwise returns null.",
+      "params": {},
+      "returns": "the current ambient light data (Float32Array) or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-light.ts#SkyLight.capture",
+      "label": "Method",
+      "name": "SkyLight.capture",
+      "parent": "SkyLight",
+      "signature": "capture(from: CubeTarget): void",
+      "description": "Captures the light from a provided CubeTarget. If this is the first capture, it computes the initial target; otherwise, it asks the reader for the next light face.",
+      "params": {
+        "from": "The CubeTarget containing the captured sky light data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates the internal target state.",
+      "calls": [
+        "CubeReader.ask",
+        "AmbientHarmonics.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-light.ts#SkyLight.update",
+      "label": "Method",
+      "name": "SkyLight.update",
+      "parent": "SkyLight",
+      "signature": "update(now: number): void",
+      "description": "Advances the light state by blending the current 'shown' light towards the newly captured 'target' light based on the elapsed time. It first attempts to fetch new light faces from the reader.",
+      "params": {
+        "now": "The current time in milliseconds."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'shown' array and updates 'last' time.",
+      "calls": [
+        "CubeReader.take",
+        "AmbientHarmonics.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-light.ts#SkyLight.dispose",
+      "label": "Method",
+      "name": "SkyLight.dispose",
+      "parent": "SkyLight",
+      "signature": "dispose(): void",
+      "description": "Releases all resources held by the SkyLight instance, specifically disposing of the underlying CubeReader and clearing the target.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "releases resources held by CubeReader.",
+      "calls": [
+        "CubeReader.dispose"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

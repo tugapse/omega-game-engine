@@ -1,0 +1,37 @@
+{
+  "source_path": "/shaders/shader-includes.ts",
+  "symbols": [
+    {
+      "id": "src/shaders/shader-includes.ts#SHADER_INCLUDES",
+      "label": "Constant",
+      "name": "SHADER_INCLUDES",
+      "parent": "",
+      "signature": "export const SHADER_INCLUDES: { [key: string]: string } =",
+      "description": "A map that holds key strings representing shader include directives and maps them to the actual GLSL function source code strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/shader-includes.ts#withIncludes",
+      "label": "Function",
+      "name": "withIncludes",
+      "parent": "",
+      "signature": "export function withIncludes(source: string): string",
+      "description": "Processes a shader source string by iterating over the SHADER_INCLUDES map. For every directive found in the source, it replaces the directive string with the corresponding embedded GLSL function code.",
+      "params": {
+        "source": "The raw shader source string to process"
+      },
+      "returns": "The modified shader source string with all included functions substituted",
+      "raises": [],
+      "side_effects": "mutates the local 'source' variable during iteration",
+      "calls": [
+        "Object.entries"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

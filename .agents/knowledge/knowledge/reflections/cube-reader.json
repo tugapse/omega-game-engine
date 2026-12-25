@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "CubeReader",
+    "source_path": "/reflections/cube-reader.ts",
+    "doc_path": "/reflections/cube-reader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the asynchronous and synchronous reading of cubemap face data from the GPU using WebGL2. It provides two primary methods: `ask()` to initiate a non-blocking read operation signaled by a fence, and `now()` for immediate, blocking data retrieval. It handles resource management, including buffer and fence cleanup via `dispose()`, and includes static methods for data conversion between raw byte/float formats and linear float arrays."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/cube-reader.ts",
+      "target": "/reflections/cube-target.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/cube-reader.ts",
+      "target": "/reflections/cube-views.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

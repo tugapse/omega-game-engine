@@ -1,67 +1,69 @@
 # Texture (`src/textures/texture.ts`)
 
-This file defines the `Texture` class, which manages the lifecycle, loading, and GPU interaction (via WebGL) of 2D textures, including specialized methods for depth textures and solid color textures.
+This file defines the `Texture` class, which manages the lifecycle, loading, and interaction of 2D textures with a WebGL rendering context, including specialized methods for depth and solid color textures.
 
 ## Look here to
-- How to create a texture specifically for shadow mapping or depth information?
-- How to load an image from a URI into a usable WebGL texture?
-- Where are the default values for texture filtering and wrapping modes set?
-- How do I programmatically update a texture's pixel data after initial loading?
-- What is the correct procedure for releasing GPU memory associated with a texture?
+- How to create a texture specifically for shadow mapping or depth information using `createDepthTexture`.
+- How to create a solid color texture or a texture from raw pixel data using `create`.
+- How to asynchronously load an image from a URI into a `Texture` instance using `load()`.
+- Where to find the default texture filtering and wrapping modes used by the class.
+- How to update texture parameters (like filtering or wrapping) after initialization.
+- How to extract pixel data from a texture using `getPixels()`.
 
 ## Not here
-- The definition of the default image loader: found in [core/resources/resource-loader.md](/core/resources/resource-loader.md).
-- The central resource management system: found in [core/resources/resources.md](/core/resources/resources.md).
-- The main application entry point or engine initialization: found in [engine.md](/engine.md).
+- The implementation details of the default image loading mechanism: handled by the resource loader ([core/resources/resource-loader.md](/core/resources/resource-loader.md)).
+- The global resource management system that tracks and forgets textures: handled by the resources module ([core/resources/resources.md](/core/resources/resources.md)).
+- The main application entry point or rendering loop: referenced via the WebGL context dependency.
 
 ## How it works
 ### Loading a Texture from URI
-1. Check if `this._loadPromise` exists; if so, return it immediately.
-2. Check if `this.isLoaded` is true; if so, resolve immediately.
-3. If `this.gl` or `this.textureUri` is missing, reject the promise.
-4. Use `this.loader` (defaulting to `Resources.defaultLoader`) to call `loader.loadImage(uri)`.
-5. On success, set `isLoading` to false, store the `image`, set `isLoaded` to true, record dimensions, and call `createGLTexture(this.gl)`.
-6. On failure, set `isLoading` to false, clear `_loadPromise`, and throw an error.
-
-### Creating a Solid Color Texture
-1. Call `Texture.create(gl, width, height, color)`.
-2. If `color` is null, `gl.texImage2D` is called with `null` data, and `MIN_FILTER`/`MAG_FILTER` are set to `NEAREST`.
-3. If `color` is provided, `gl.texImage2D` is called with the `color` data, and mipmaps are generated (`gl.generateMipmap`).
-4. Texture parameters are set, and the texture is bound/unbound.
+1. Check if `_loadPromise` exists; if so, return it.
+2. Check if `isLoaded` is true; if so, return resolved promise.
+3. Check for `gl` context or `textureUri`; reject if missing.
+4. Determine the `loader` (using `Resources.defaultLoader` if `this.loader` is unset).
+5. Set `isLoading = true` and initiate `loader.loadImage(uri)`.
+6. On success: set `isLoading = false`, set `isLoaded = true`, store image dimensions, and call `createGLTexture(this.gl)`.
+7. On failure: set `isLoading = false`, reset `_loadPromise`, and throw an error.
 
 ### Creating a Depth Texture
-1. Call `Texture.createDepthTexture(gl, width, height)`.
-2. `gl.createTexture()` is called, and the texture is bound.
-3. `gl.texImage2D` is called using `gl.DEPTH_COMPONENT32F` as the internal format with `null` data.
-4. Specific depth parameters (`NEAREST`, `CLAMP_TO_EDGE`) are set.
-5. The texture is unbound, and a new `Texture` instance is returned with the GPU handle set.
+1. Call `gl.createTexture()` to get a raw WebGL texture handle.
+2. Bind the texture to `TEXTURE_2D`.
+3. Call `gl.texImage2D` specifying `gl.DEPTH_COMPONENT32F` as the internal format and `null` for initial data.
+4. Set filtering and wrapping parameters to `NEAREST` and `CLAMP_TO_EDGE`.
+5. Unbind the texture.
+6. Instantiate and return a new `Texture` object, setting its internal texture handle and marking it as loaded.
 
-### Setting Texture Parameters
-1. Call `setTextureParameters()`.
-2. The texture is bound.
-3. `gl.texParameteri` is called four times to apply `minFilter`, `magFilter`, `wrapS`, and `wrapT` using the instance properties.
-4. `gl.generateMipmap` is called.
-5. The texture is unbound.
+### Creating a Color Texture
+1. Call `gl.createTexture()` to get a raw WebGL texture handle.
+2. Bind the texture to `TEXTURE_2D`.
+3. If `color` is null, call `gl.texImage2D` with `null` data (creating a white/empty texture). Otherwise, call `gl.texImage2D` supplying the `color` data.
+4. Set appropriate filtering and wrapping parameters based on whether color data was provided (mipmapping is generated if data is present).
+5. Unbind the texture.
+6. Instantiate and return a new `Texture` object, setting its internal texture handle and marking it as loaded.
+
+### Rebuilding Texture Data
+1. Check for valid `gl`, `isLoaded`, and `image`.
+2. Bind the texture.
+3. Call `gl.texImage2D` using the current `this.image` data.
+4. Call `setTextureParameters()`.
+5. Unbind the texture.
 
 ## Changing it
-### Changing Default Texture Loading Behavior
-1. Modify the logic within `load()` to change the default loader used when `this.loader` is undefined, likely by altering `Resources.defaultLoader` in [core/resources/resources.ts](/core/resources/resources.md).
-2. If the default loader needs to be swapped, update any configuration that dictates which loader is used globally.
+### Customizing Default Texture Parameters
+1. Modify the default values in the `Texture` constructor or when calling `create()` to change the initial `minFilter`, `magFilter`, `wrapS`, or `wrapT`.
+2. If the change affects how textures are loaded, ensure the `load()` method correctly propagates the new default settings if `this.loader` is not set.
 
-### Altering Depth Texture Generation
-1. Modify `Texture.createDepthTexture` to use a different internal format (e.g., `gl.DEPTH_COMPONENT16F`) or different default filtering/wrapping modes.
-2. Ensure any consuming code that relies on the default depth map properties is updated.
-
-### Changing Texture Parameter Defaults
-1. Modify the default values in the `Texture` class properties (`minFilter`, `magFilter`, `wrapS`, `wrapT`) in `src/textures/texture.ts`.
-2. If these defaults are intended to be overridden by configuration, update the `fromJson` method to handle new configuration keys.
+### Implementing a Custom Texture Loader
+1. Implement a new class conforming to `ResourceLoader` (or extend `Resources.defaultLoader`).
+2. In `Texture.load()`, modify the line `const loader = this.loader ?? Resources.defaultLoader;` to use the new loader instance.
+3. Ensure the new loader correctly resolves to an `HTMLImageElement` compatible with `createGLTexture`.
 
 ## Contracts & pitfalls
-- The `getPixels` method requires the texture to be read back via a temporary Framebuffer Object (FBO) setup internally; external code must be aware this is a synchronous, potentially slow operation.
-- The `destroy()` method calls `Resources.forgetTexture(this)`, meaning external resource tracking must rely on this call to prevent memory leaks.
-- When setting parameters (`setMinFilter`, etc.), `setTextureParameters()` is called, which automatically generates mipmaps if the texture is loaded and has pixels.
-- The `load()` method relies on `Resources.defaultLoader` if `this.loader` is not explicitly set.
-- `createDepthTexture` assumes `gl.DEPTH_COMPONENT32F` is available and correctly configured for the target context.
+- The `getPixels()` method requires the texture to be read back via a temporary Framebuffer Object (FBO) setup internally; this implementation is noted as incomplete regarding FBO management.
+- Texture parameters (`minFilter`, `magFilter`, etc.) are only applied to the GPU when `setTextureParameters()` is called, which happens automatically after setters or during `create`/`load`.
+- `destroy()` calls `Resources.forgetTexture(this)`, meaning this object must be explicitly destroyed to prevent resource leaks in the resource cache.
+- `load()` will return the same promise if called multiple times while the texture is loading, preventing redundant network requests.
+- `createDepthTexture` hardcodes specific WebGL constants (`gl.DEPTH_COMPONENT32F`, etc.) which must be respected if depth map behavior is required.
 
 ## Configuration
 No configuration.

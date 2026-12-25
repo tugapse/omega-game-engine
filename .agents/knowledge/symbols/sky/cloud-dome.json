@@ -1,0 +1,297 @@
+{
+  "source_path": "/sky/cloud-dome.ts",
+  "symbols": [
+    {
+      "id": "/sky/cloud-dome.ts#CLOUD_DOME_UNIT",
+      "label": "Constant",
+      "name": "CLOUD_DOME_UNIT",
+      "parent": "",
+      "signature": "export const CLOUD_DOME_UNIT = PANORAMA_UNIT;",
+      "description": "Defines the texture unit index where cloud pictures are bound when the sky is drawn, allowing coexistence with panorama textures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#LAYERS",
+      "label": "Constant",
+      "name": "LAYERS",
+      "parent": "",
+      "signature": "const LAYERS = 3;",
+      "description": "Specifies the number of texture slices (layers) used in the 2D array texture to store cloud pictures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#FRAMES",
+      "label": "Constant",
+      "name": "FRAMES",
+      "parent": "",
+      "signature": "const FRAMES = 32, FINE_FRAMES = 64, HURRY = 8;",
+      "description": "Defines the default number of frames to draw per step (32), a fine-grained step count (64), and a hurried fallback step count (8).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#STRAY",
+      "label": "Constant",
+      "name": "STRAY",
+      "parent": "",
+      "signature": "const STRAY = 1;",
+      "description": "Sets the maximum distance in kilometers between two cloud volumes before they are considered significantly different, triggering a state change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#Vec4",
+      "label": "Type",
+      "name": "Vec4",
+      "parent": "",
+      "signature": "type Vec4 = [number, number, number, number];",
+      "description": "A type alias representing a 4-element vector of numbers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudVolume",
+      "label": "Interface",
+      "name": "CloudVolume",
+      "parent": "",
+      "signature": "export interface CloudVolume { shape: Vec4; move: Vec4; height: number; size: number; sun: ArrayLike<number>; }",
+      "description": "Defines the physical properties of the clouds, including their shape, movement vector, height, size, and lighting direction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDomeView",
+      "label": "Interface",
+      "name": "CloudDomeView",
+      "parent": "",
+      "signature": "export interface CloudDomeView { moved: Vec4; shown: [number, number, number] }",
+      "description": "Defines the view state of the clouds, including the relative movement vector and the indices of the layers currently shown.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome",
+      "label": "Class",
+      "name": "CloudDome",
+      "parent": "",
+      "signature": "export class CloudDome {",
+      "description": "Manages the rendering pipeline for volumetric clouds by drawing multiple layered textures into a 2D array texture to simulate motion and depth across frames.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome.ready",
+      "label": "Property",
+      "name": "CloudDome.ready",
+      "parent": "CloudDome",
+      "signature": "get ready(): boolean",
+      "description": "Returns true if there is at least one cloud layer that has been drawn.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome.step",
+      "label": "Method",
+      "name": "CloudDome.step",
+      "parent": "CloudDome",
+      "signature": "step(volume: CloudVolume, size: number, frame: number): void",
+      "description": "Advances the cloud rendering state for a new frame. It checks if the frame has changed, reinitializes resources if the screen size changes, and determines the number of frames to draw based on motion detection.",
+      "params": {
+        "volume": "The physical properties of the clouds.",
+        "size": "The side dimension (in texels) of the rendering target.",
+        "frame": "A sequential frame number."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state including frame counter, drawing progress, and hurried flag.",
+      "calls": [
+        "CloudDome.changed",
+        "CloudDome.create",
+        "CloudDome.begin",
+        "CloudDome.draw",
+        "CloudDome.finish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome.view",
+      "label": "Method",
+      "name": "CloudDome.view",
+      "parent": "CloudDome",
+      "signature": "view(move: ArrayLike<number>): CloudDomeView",
+      "description": "Calculates the current view state of the clouds based on the provided movement vector, determining which layers are shown and their relative positions.",
+      "params": {
+        "move": "An array-like structure representing the movement vector."
+      },
+      "returns": "The CloudDomeView object containing moved and shown layer indices.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome.bind",
+      "label": "Method",
+      "name": "CloudDome.bind",
+      "parent": "CloudDome",
+      "signature": "bind(): void",
+      "description": "Binds the cloud dome's texture to the predefined CLOUD_DOME_UNIT texture unit, ensuring the texture is active for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Activates and binds the internal WebGLTexture to the specified texture unit.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome.dispose",
+      "label": "Method",
+      "name": "CloudDome.dispose",
+      "parent": "CloudDome",
+      "signature": "dispose(): void",
+      "description": "Releases all WebGL resources associated with the cloud dome, including textures, framebuffers, and the rendering program, to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes WebGLTexture and WebGLFramebuffer resources, and disposes of the FullscreenProgram.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome.changed",
+      "label": "Method",
+      "name": "CloudDome.changed",
+      "parent": "CloudDome",
+      "signature": "static changed(a: CloudVolume, b: CloudVolume): boolean",
+      "description": "Compares two cloud volumes to determine if they represent a significant change. A change is registered if the height differs, the shape differs in any component, the distance between moves exceeds STRAY, or the dot product of sun vectors is less than 0.999.",
+      "params": {
+        "a": "The first CloudVolume to compare.",
+        "b": "The second CloudVolume to compare."
+      },
+      "returns": "true if the volumes are significantly different, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome._begin",
+      "label": "Method",
+      "name": "CloudDome._begin",
+      "parent": "CloudDome",
+      "signature": "private begin(volume: CloudVolume): void",
+      "description": "Initializes the drawing state for a new cloud volume. It copies the volume's properties into the 'now' state, resets the drawing progress to zero, and increments the internal turn counter.",
+      "params": {
+        "volume": "The CloudVolume defining the current state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets this.now, resets this.done, and updates this.turn.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome._finish",
+      "label": "Method",
+      "name": "CloudDome._finish",
+      "parent": "CloudDome",
+      "signature": "private finish(latest: CloudVolume): void",
+      "description": "Commits the current frame by storing the drawn volume into the appropriate layer slot. It updates the shown layer indices, determines the next layer to draw, and checks if the transition to the next frame warrants a hurried state change.",
+      "params": {
+        "latest": "The CloudVolume of the latest frame."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.drawn, this.shown, this.drawing, and this.hurried, and calls begin() with the latest volume.",
+      "calls": [
+        "CloudDome.changed",
+        "CloudDome._begin"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome._create",
+      "label": "Method",
+      "name": "CloudDome._create",
+      "parent": "CloudDome",
+      "signature": "private create(size: number): void",
+      "description": "Reinitializes all WebGL resources when the required rendering size changes. It deletes existing textures, resets internal state, creates a new 2D array texture, binds it, and configures its parameters for filtering and wrapping.",
+      "params": {
+        "size": "The new side dimension for the rendering target."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes old texture/framebuffer resources, creates new WebGLTexture, and configures it.",
+      "calls": [
+        "CloudDome.bind"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-dome.ts#CloudDome._draw",
+      "label": "Method",
+      "name": "CloudDome._draw",
+      "parent": "CloudDome",
+      "signature": "private draw(volume: CloudVolume, from: number, rows: number): void",
+      "description": "Renders a specific strip of the cloud volume data. It binds the necessary cloud map and noise textures, sets up the framebuffer, configures the viewport and scissor test for the specific row range, and executes the rendering program.",
+      "params": {
+        "volume": "The cloud volume data to render.",
+        "from": "The starting row index for the strip.",
+        "rows": "The number of rows (height) to render in this strip."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes rendering output to the texture layer specified by this.drawing.",
+      "calls": [
+        "CloudNoise.bind",
+        "CloudMap.bind",
+        "GlStateGuard.new",
+        "FullscreenProgram.new",
+        "program.use",
+        "gl.uniform1i",
+        "gl.uniform4fv",
+        "gl.uniform3f",
+        "program.draw"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

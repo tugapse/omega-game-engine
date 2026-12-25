@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "DistanceField",
+    "source_path": "/text/distance-field.ts",
+    "doc_path": "/text/distance-field.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the Distance Field algorithm, converting character coverage data into a distance texture suitable for rendering sharp outlines and soft shadows. It achieves this by performing two passes of a lower envelope of parabolas transform on initial 'outside' and 'inside' distance arrays. The final distance is derived from the difference between the square roots of these transformed values, scaled by a 'spread' parameter."
+  },
+  "graph_edges": [
+    {
+      "source": "/text/distance-field.ts",
+      "target": "/text/distance-field.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

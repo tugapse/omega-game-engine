@@ -1,0 +1,492 @@
+{
+  "source_path": "/audio/sound.ts",
+  "symbols": [
+    {
+      "id": "src/audio/sound.ts#GESTURES",
+      "label": "Constant",
+      "name": "GESTURES",
+      "parent": "",
+      "signature": "const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const;",
+      "description": "Defines an array of event types that count as user gestures for unlocking audio.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#IDLE",
+      "label": "Constant",
+      "name": "IDLE",
+      "parent": "",
+      "signature": "const IDLE = 3;",
+      "description": "Specifies the duration in seconds that the audio hardware waits without scene activity before being put on hold.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound",
+      "label": "Class",
+      "name": "Sound",
+      "parent": "",
+      "signature": "export class Sound {",
+      "description": "Manages the global audio state, providing static methods for playing sounds, controlling volume, and handling browser audio context unlocking based on user interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.clips",
+      "label": "Property",
+      "name": "Sound.clips",
+      "parent": "Sound",
+      "signature": "static readonly clips = new ClipLibrary();",
+      "description": "Provides access to the library containing all decoded audio files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.output",
+      "label": "Property",
+      "name": "Sound.output",
+      "parent": "Sound",
+      "signature": "private static output: AudioEngine | null = null;",
+      "description": "Holds the initialized AudioEngine instance, which is null until audio is unlocked and the context is available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.touched",
+      "label": "Property",
+      "name": "Sound.touched",
+      "parent": "Sound",
+      "signature": "private static touched = false;",
+      "description": "Tracks whether the user has interacted with the game, which is required to unlock audio playback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.listening",
+      "label": "Property",
+      "name": "Sound.listening",
+      "parent": "Sound",
+      "signature": "private static listening = false;",
+      "description": "Indicates whether the system is currently listening for user input events to unlock audio.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.unlockListeners",
+      "label": "Property",
+      "name": "Sound.unlockListeners",
+      "parent": "Sound",
+      "signature": "private static readonly unlockListeners = new Set<() => void>();",
+      "description": "A set holding callback functions that are executed when the audio context is unlocked.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.holds",
+      "label": "Property",
+      "name": "Sound.holds",
+      "parent": "Sound",
+      "signature": "private static readonly holds = new Set<string>();",
+      "description": "A set tracking reasons why the audio engine should be suspended (e.g., 'idle', 'scene').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.volumes",
+      "label": "Property",
+      "name": "Sound.volumes",
+      "parent": "Sound",
+      "signature": "private static readonly volumes: Record<AudioBus | 'master', number> = { master: 1, music: 1, sfx: 1, synth: 1 };",
+      "description": "Stores the current volume levels for various audio buses, including 'master', 'music', 'sfx', and 'synth'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.mute",
+      "label": "Property",
+      "name": "Sound.mute",
+      "parent": "Sound",
+      "signature": "private static mute = false;",
+      "description": "A boolean flag indicating whether the entire game audio is muted.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.current",
+      "label": "Property",
+      "name": "Sound.current",
+      "parent": "Sound",
+      "signature": "private static current: SceneAudio | null = null;",
+      "description": "Holds the currently active scene audio context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.idle",
+      "label": "Property",
+      "name": "Sound.idle",
+      "parent": "Sound",
+      "signature": "private static idle: ReturnType<typeof setTimeout> | null = null;",
+      "description": "Stores the ID returned by setTimeout when the audio system enters an idle state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.playAt",
+      "label": "Method",
+      "name": "Sound.playAt",
+      "parent": "Sound",
+      "signature": "static playAt(uri: string, position: ArrayLike<number>, options: LooseSoundOptions = {}): AudioVoice | null",
+      "description": "Plays a specified audio file once at a given world position, or repeatedly if options dictate. It returns null if no scene is currently active.",
+      "params": {
+        "uri": "The URI of the audio asset to play",
+        "position": "The world position array-like for spatial audio",
+        "options": "Options governing playback, such as volume or looping"
+      },
+      "returns": "An AudioVoice object if playback starts, or null if Sound.current is null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Sound.current.playLoose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.play",
+      "label": "Method",
+      "name": "Sound.play",
+      "parent": "Sound",
+      "signature": "static play(uri: string, options: LooseSoundOptions = {}): AudioVoice | null",
+      "description": "Plays an audio file globally, suitable for music or interface sounds, by treating the position as the origin [0, 0, 0]. It returns null if no scene is currently active.",
+      "params": {
+        "uri": "The URI of the audio asset to play",
+        "options": "Options governing playback, such as bus assignment or looping"
+      },
+      "returns": "An AudioVoice object if playback starts, or null if Sound.current is null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Sound.current.playLoose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.preload",
+      "label": "Method",
+      "name": "Sound.preload",
+      "parent": "Sound",
+      "signature": "static async preload(uri: string): Promise<boolean>",
+      "description": "Asynchronously loads an audio asset by checking if it is already present in the clip library. Returns true if the asset was found or loaded.",
+      "params": {
+        "uri": "The URI of the audio asset to preload"
+      },
+      "returns": "A promise resolving to true if the asset is available, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Sound.clips.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.setVolume",
+      "label": "Method",
+      "name": "Sound.setVolume",
+      "parent": "Sound",
+      "signature": "static setVolume(bus: AudioBus | 'master', volume: number): void",
+      "description": "Sets the volume for a specific audio bus or the master bus. It clamps the input volume between 0 and 1 (or 2 for non-master buses) and immediately applies the change to the audio engine.",
+      "params": {
+        "bus": "The audio bus ('master', 'music', 'sfx', or 'synth')",
+        "volume": "The desired volume level, clamped between 0 and 1 (or 2)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Sound.volumes and calls Sound.applyVolumes()",
+      "calls": [
+        "Sound.applyVolumes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.getVolume",
+      "label": "Method",
+      "name": "Sound.getVolume",
+      "parent": "Sound",
+      "signature": "static getVolume(bus: AudioBus | 'master'): number",
+      "description": "Retrieves the currently set volume level for a specified audio bus or the master bus.",
+      "params": {
+        "bus": "The audio bus ('master', 'music', 'sfx', or 'synth')"
+      },
+      "returns": "The volume level associated with the specified bus",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.muted",
+      "label": "Property",
+      "name": "Sound.muted",
+      "parent": "Sound",
+      "signature": "static get muted(): boolean",
+      "description": "Checks if the global audio state is currently muted.",
+      "params": {},
+      "returns": "True if the audio is muted, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.set muted",
+      "label": "Property",
+      "name": "Sound.set muted",
+      "parent": "Sound",
+      "signature": "static set muted(muted: boolean)",
+      "description": "Sets the global mute state of the audio system. This action immediately triggers volume application to reflect the change.",
+      "params": {
+        "muted": "The new mute state (true to mute, false to unmute)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Sound.mute and calls Sound.applyVolumes()",
+      "calls": [
+        "Sound.applyVolumes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.unlocked",
+      "label": "Property",
+      "name": "Sound.unlocked",
+      "parent": "Sound",
+      "signature": "static get unlocked(): boolean",
+      "description": "Determines if the browser has granted permission to play sound, either through prior user activation or by checking navigator.userActivation.",
+      "params": {},
+      "returns": "True if the audio context is permitted to run, false otherwise",
+      "raises": [],
+      "side_effects": "May read navigator.userActivation if Sound.touched is false",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.onUnlocked",
+      "label": "Method",
+      "name": "Sound.onUnlocked",
+      "parent": "Sound",
+      "signature": "static onUnlocked(listener: () => void): () => void",
+      "description": "Registers a callback function to be executed immediately if audio is already unlocked, or when it becomes unlocked later. It returns an unsubscribe function.",
+      "params": {
+        "listener": "The function to execute upon audio unlock"
+      },
+      "returns": "A function that, when called, removes the listener from the queue",
+      "raises": [],
+      "side_effects": "May call Sound.listen() if the audio is not yet unlocked",
+      "calls": [
+        "Sound.listen"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.unlock",
+      "label": "Method",
+      "name": "Sound.unlock",
+      "parent": "Sound",
+      "signature": "static unlock(): void",
+      "description": "Marks the game as touched by the user, triggers the audio engine to resume, and executes all listeners that were waiting for the audio to be unlocked.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Sound.touched, clears Sound.unlockListeners, and calls Sound.drive()",
+      "calls": [
+        "Sound.drive"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.engine",
+      "label": "Property",
+      "name": "Sound.engine",
+      "parent": "Sound",
+      "signature": "static get engine(): AudioEngine | null",
+      "description": "Provides access to the initialized AudioEngine instance. It initializes the engine if it is not present, the audio is unlocked, and an AudioContext is available, applying initial volumes and driving the context.",
+      "params": {},
+      "returns": "The initialized AudioEngine instance, or null if conditions are not met",
+      "raises": [],
+      "side_effects": "Initializes Sound.output, calls Sound.applyVolumes(), and calls Sound.drive()",
+      "calls": [
+        "Sound.applyVolumes",
+        "Sound.drive"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.hold",
+      "label": "Method",
+      "name": "Sound.hold",
+      "parent": "Sound",
+      "signature": "static hold(reason: string): void",
+      "description": "Adds a specified reason to the set of active holds, causing the audio engine to suspend playback until the hold is released.",
+      "params": {
+        "reason": "A string identifying the reason for the hold (e.g., 'idle')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Sound.holds and calls Sound.drive()",
+      "calls": [
+        "Sound.drive"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.release",
+      "label": "Method",
+      "name": "Sound.release",
+      "parent": "Sound",
+      "signature": "static release(reason: string): void",
+      "description": "Removes a specified reason from the set of active holds. If the reason was successfully removed, it triggers the audio engine to resume.",
+      "params": {
+        "reason": "The string reason that was previously added via Sound.hold"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Sound.holds and calls Sound.drive()",
+      "calls": [
+        "Sound.drive"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.scene",
+      "label": "Property",
+      "name": "Sound.scene",
+      "parent": "Sound",
+      "signature": "static get scene(): SceneAudio | null",
+      "description": "Provides read-only access to the currently active scene audio context.",
+      "params": {},
+      "returns": "The current SceneAudio object, or null if no scene is set",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.setScene",
+      "label": "Method",
+      "name": "Sound.setScene",
+      "parent": "Sound",
+      "signature": "static setScene(scene: SceneAudio | null): void",
+      "description": "Sets the active scene audio context. If a scene is provided, it ensures listening for user input starts. If null, it clears any existing idle timer and sets a new one, which will eventually trigger a 'hold' state.",
+      "params": {
+        "scene": "The new SceneAudio object, or null to indicate the game is ending"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Sound.current, clears/sets Sound.idle, and calls Sound.listen() or Sound.drive()",
+      "calls": [
+        "Sound.listen",
+        "Sound.drive"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.applyVolumes",
+      "label": "Method",
+      "name": "Sound.applyVolumes",
+      "parent": "Sound",
+      "signature": "private static applyVolumes(): void",
+      "description": "Applies the current volume settings stored in Sound.volumes to the active AudioEngine instance, respecting the mute state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of Sound.output (AudioEngine)",
+      "calls": [
+        "Sound.output.setMasterVolume",
+        "Sound.output.setBusVolume"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.drive",
+      "label": "Method",
+      "name": "Sound.drive",
+      "parent": "Sound",
+      "signature": "private static drive(): void",
+      "description": "Controls the state of the audio context (resume or suspend) based on whether any holds are active or if a scene is currently set. It attempts to resume if not held, or suspend if held.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls ctx.suspend() or ctx.resume() on Sound.output's context",
+      "calls": [
+        "Sound.output.getContext"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/sound.ts#Sound.listen",
+      "label": "Method",
+      "name": "Sound.listen",
+      "parent": "Sound",
+      "signature": "private static listen(): void",
+      "description": "Attaches global event listeners for user gestures (pointerdown, etc.) to the window. This process is skipped if already listening or if the environment lacks necessary DOM APIs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates Sound.listening and attaches event listeners to window",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

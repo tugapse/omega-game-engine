@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "SafeArea",
+    "source_path": "/ui/safe-area.ts",
+    "doc_path": "/ui/safe-area.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides a static utility class, SafeArea, designed to programmatically determine the viewport's safe area insets (top, bottom, left, right). It achieves this by creating and styling a hidden probe element on the document body, leveraging CSS environment variables like env(safe-area-inset-*). The measurement process is strictly throttled to execute at most once every 500ms to optimize performance."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/safe-area.ts",
+      "target": "/ui/ui-layout.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "EchoFilter",
+    "source_path": "/audio/filters/echo-filter.ts",
+    "doc_path": "/audio/filters/echo-filter.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The EchoFilter class implements a digital audio effect that creates repeating, decaying echoes from an input signal. It manages the core logic by building a delay line graph using an audio context, connecting input to delay, and feeding the delay output back into itself via a gain node. Parameters like time (delay interval) and feedback (decay rate) are controlled via instance properties and smoothly applied to the audio nodes using a glide function."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/filters/echo-filter.ts",
+      "target": "/audio/filters/echo-filter.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/audio/filters/echo-filter.ts",
+      "target": "/audio/filters/audio-filter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/audio/filters/echo-filter.ts",
+      "target": "/audio/filters/mix.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

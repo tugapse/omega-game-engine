@@ -1,0 +1,189 @@
+{
+  "source_path": "/audio/clip-library.ts",
+  "symbols": [
+    {
+      "id": "src/audio/clip-library.ts#ClipLibraryOptions",
+      "label": "Interface",
+      "name": "ClipLibraryOptions",
+      "parent": "",
+      "signature": "export interface ClipLibraryOptions { load?: (uri: string) => Promise<ArrayBuffer>; decode?: (bytes: ArrayBuffer) => Promise<AudioBuffer>; maxBytes?: number; }",
+      "description": "Defines the configuration options required for the ClipLibrary, allowing customization of resource loading, audio decoding, and memory limits.",
+      "params": {
+        "load": "A function that reads a file's bytes from a given URI; defaults to the engine's resource loader.",
+        "decode": "A function that turns file bytes into audio samples; defaults to the browser's decoder.",
+        "maxBytes": "The maximum memory allowed for decoded sounds, in bytes; defaults to 256 MB."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#ClipLibrary",
+      "label": "Class",
+      "name": "ClipLibrary",
+      "parent": "",
+      "signature": "export class ClipLibrary {",
+      "description": "Manages the loading, decoding, and in-memory caching of audio clips. It implements a memory-aware eviction policy to remove older, unused clips when the defined memory limit is exceeded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#ClipLibrary.constructor",
+      "label": "Constructor",
+      "name": "ClipLibrary.constructor",
+      "parent": "ClipLibrary",
+      "signature": "constructor(options: ClipLibraryOptions = {})",
+      "description": "Initializes the ClipLibrary instance by setting up the resource loading, decoding, and memory constraints based on the provided options.",
+      "params": {
+        "options": "The configuration options for the library, defaulting to empty."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Resources.for().loadBinary"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#ClipLibrary.peek",
+      "label": "Method",
+      "name": "ClipLibrary.peek",
+      "parent": "ClipLibrary",
+      "signature": "peek(uri: string): AudioBuffer | null",
+      "description": "Retrieves a previously decoded audio clip. If found, it updates the clip's usage order by moving it to the most recently used position before returning it.",
+      "params": {
+        "uri": "The unique identifier (URI) of the audio clip to retrieve."
+      },
+      "returns": "The AudioBuffer if found, or null otherwise.",
+      "raises": [],
+      "side_effects": "Mutates the internal usage order map by deleting and re-setting the clip.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#ClipLibrary.get",
+      "label": "Method",
+      "name": "ClipLibrary.get",
+      "parent": "ClipLibrary",
+      "signature": "get(uri: string): Promise<AudioBuffer | null>",
+      "description": "Attempts to retrieve an audio clip. It first checks the cache; if not present, it checks for prior loading failures. If neither is true, it initiates loading via read(). If a load is pending, it returns the existing promise.",
+      "params": {
+        "uri": "The unique identifier (URI) of the audio clip to retrieve."
+      },
+      "returns": "A Promise that resolves to the AudioBuffer, or null if the clip failed to load previously or during the current attempt.",
+      "raises": [],
+      "side_effects": "May initiate a network/file load via this.read() and update internal loading/failed sets.",
+      "calls": [
+        "ClipLibrary.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#ClipLibrary.clear",
+      "label": "Method",
+      "name": "ClipLibrary.clear",
+      "parent": "ClipLibrary",
+      "signature": "clear(): void",
+      "description": "Forgets every currently loaded clip and cancels any ongoing loads by incrementing the internal generation counter. This invalidates any clips currently being loaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the internal clips, loading, and failed sets, and resets the byte count.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#ClipLibrary.read",
+      "label": "Method",
+      "name": "ClipLibrary.read",
+      "parent": "ClipLibrary",
+      "signature": "private async read(uri: string, generation: number): Promise<AudioBuffer | null>",
+      "description": "Handles the loading and decoding pipeline for a clip. It first attempts to load the raw bytes using the configured loader. If successful, it decodes the bytes. It returns the clip only if the current generation matches the requested generation; otherwise, it discards the result.",
+      "params": {
+        "uri": "The URI of the clip to load.",
+        "generation": "The current library generation used to check for cancellation."
+      },
+      "returns": "A Promise resolving to the AudioBuffer, or null if loading or decoding fails.",
+      "raises": [],
+      "side_effects": "Logs a warning upon decoding failure; updates the failed set if decoding fails; calls keep() on success.",
+      "calls": [
+        "ClipLibrary.load",
+        "ClipLibrary.decode",
+        "ClipLibrary.keep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#ClipLibrary.keep",
+      "label": "Method",
+      "name": "ClipLibrary.keep",
+      "parent": "ClipLibrary",
+      "signature": "private keep(uri: string, clip: AudioBuffer): void",
+      "description": "Adds a newly decoded clip to the internal cache. It updates the total byte count and then iterates over existing clips, evicting the oldest ones until the total memory usage is within the maximum allowed limit or only the current clip remains.",
+      "params": {
+        "uri": "The URI of the clip being cached.",
+        "clip": "The decoded AudioBuffer object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal clips map and the internal bytes counter.",
+      "calls": [
+        "ClipLibrary.sizeOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#ClipLibrary.decode",
+      "label": "Method",
+      "name": "ClipLibrary.decode",
+      "parent": "ClipLibrary",
+      "signature": "static decode(bytes: ArrayBuffer): Promise<AudioBuffer>",
+      "description": "Decodes raw audio bytes into an AudioBuffer using an OfflineAudioContext. It initializes the context if it is not already set up.",
+      "params": {
+        "bytes": "The raw ArrayBuffer containing the audio data."
+      },
+      "returns": "A Promise resolving to the decoded AudioBuffer.",
+      "raises": [],
+      "side_effects": "Initializes or reuses a static OfflineAudioContext.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#ClipLibrary.sizeOf",
+      "label": "Method",
+      "name": "ClipLibrary.sizeOf",
+      "parent": "ClipLibrary",
+      "signature": "private static sizeOf(clip: AudioBuffer): number",
+      "description": "Calculates the memory footprint of a given AudioBuffer. This is calculated as the number of channels multiplied by the sample length and 4 bytes per sample.",
+      "params": {
+        "clip": "The AudioBuffer instance."
+      },
+      "returns": "The size of the clip in bytes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/clip-library.ts#decoder",
+      "label": "Variable",
+      "name": "decoder",
+      "parent": "",
+      "signature": "let decoder: BaseAudioContext | null = null;",
+      "description": "A static variable holding the initialized OfflineAudioContext used by the static decode method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Holds the state of the shared audio decoder context.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

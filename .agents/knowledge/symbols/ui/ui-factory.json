@@ -1,0 +1,130 @@
+{
+  "source_path": "/ui/ui-factory.ts",
+  "symbols": [
+    {
+      "id": "/ui/ui-factory.ts#UiKind",
+      "label": "Type",
+      "name": "UiKind",
+      "parent": "",
+      "signature": "export type UiKind = 'panel' | 'text' | 'image' | 'button' | 'progress' | 'toggle' | 'slider' | 'layout' | 'scroll' | 'input';",
+      "description": "Defines the set of possible kinds for UI elements that can be constructed by the factory.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-factory.ts#UiFactory",
+      "label": "Class",
+      "name": "UiFactory",
+      "parent": "",
+      "signature": "export class UiFactory {",
+      "description": "Provides static factory methods for constructing various UI elements and scenes, managing their initial properties, and assembling them into a scene structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-factory.ts#UiFactory.canvas",
+      "label": "Method",
+      "name": "UiFactory.canvas",
+      "parent": "UiFactory",
+      "signature": "static canvas(gl: WebGL2RenderingContext, name = 'Canvas', mode: UiCanvas['mode'] = 'screen'): SceneEntity",
+      "description": "Creates a canvas entity, which can represent a screen or a world view. It instantiates a UiCanvas behaviour with the provided WebGL2RenderingContext and attaches it to a new SceneEntity.",
+      "params": {
+        "gl": "The WebGL2RenderingContext for the canvas.",
+        "name": "The name to assign to the canvas entity (default: 'Canvas').",
+        "mode": "The operating mode of the canvas (default: 'screen')."
+      },
+      "returns": "The newly created SceneEntity representing the canvas.",
+      "raises": [],
+      "side_effects": "Creates a new SceneEntity and adds a UiCanvas behaviour to it.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-factory.ts#UiFactory.element",
+      "label": "Method",
+      "name": "UiFactory.element",
+      "parent": "UiFactory",
+      "signature": "static element(kind: UiKind, name: string, text = name): SceneEntity[]",
+      "description": "Constructs one or more UI elements based on the specified kind. It uses a switch statement to determine the element type, applies default properties, and may call helper methods like UiFactory.label for complex elements like 'button'.",
+      "params": {
+        "kind": "The type of UI element to create (e.g., 'panel', 'button').",
+        "name": "The name to assign to the UI element.",
+        "text": "The text content for the element (default: the element's name)."
+      },
+      "returns": "An array of SceneEntity objects representing the created element(s).",
+      "raises": [],
+      "side_effects": "Creates new SceneEntity objects with various behaviours based on the kind.",
+      "calls": [
+        "UiFactory.entity",
+        "UiFactory.label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-factory.ts#UiFactory.addTo",
+      "label": "Method",
+      "name": "UiFactory.addTo",
+      "parent": "UiFactory",
+      "signature": "static addTo(scene: Scene, entities: readonly SceneEntity[], parent: SceneEntity | null = null): SceneEntity",
+      "description": "Assembles a collection of entities into a scene. If a parent entity is provided, the first entity in the collection has its transform parented to that parent. All entities are then added to the provided scene object.",
+      "params": {
+        "scene": "The Scene object where entities will be added.",
+        "entities": "A read-only array of SceneEntity objects created by a factory call.",
+        "parent": "An optional SceneEntity to which the first entity in the array will be parented."
+      },
+      "returns": "The first SceneEntity from the input array.",
+      "raises": [],
+      "side_effects": "Mutates the Scene object by adding entities to it; modifies the transform of the first entity if a parent is provided.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-factory.ts#UiFactory.entity",
+      "label": "Method",
+      "name": "UiFactory.entity",
+      "parent": "UiFactory",
+      "signature": "static entity(name: string, [width, height]: [number, number], ...behaviours: UiBehaviour[]): SceneEntity",
+      "description": "Creates a generic SceneEntity, initializing it with a UiRect behaviour based on the provided dimensions. It then adds any subsequent UiBehaviour instances to the entity.",
+      "params": {
+        "name": "The name for the new entity.",
+        "width": "The width dimension for the UiRect behaviour.",
+        "height": "The height dimension for the UiRect behaviour.",
+        "behaviours": "A variable list of UiBehaviour instances to attach to the entity."
+      },
+      "returns": "The newly created SceneEntity.",
+      "raises": [],
+      "side_effects": "Creates a new SceneEntity and attaches a UiRect behaviour and other provided behaviours to it.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-factory.ts#UiFactory.label",
+      "label": "Method",
+      "name": "UiFactory.label",
+      "parent": "UiFactory",
+      "signature": "private static label(parent: SceneEntity, text: string, look: Partial<UiText>, left = 0): SceneEntity",
+      "description": "Creates a specialized text entity (Label) that is designed to fill its parent's bounds. It uses UiFactory.entity to create the base entity, modifies its UiRect behaviour to anchor to 'stretch', and explicitly parents the entity's transform to the provided parent's transform.",
+      "params": {
+        "parent": "The SceneEntity to which the label should be parented.",
+        "text": "The text content to display in the label.",
+        "look": "Partial configuration object for the UiText behaviour.",
+        "left": "The horizontal offset from the left side (default: 0)."
+      },
+      "returns": "The newly created SceneEntity representing the label.",
+      "raises": [],
+      "side_effects": "Creates a new SceneEntity and modifies its UiRect behaviour; sets the entity's transform parent.",
+      "calls": [
+        "UiFactory.entity"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -7,7 +7,7 @@
       "name": "TerrainChunkRenderer",
       "parent": "",
       "signature": "export class TerrainChunkRenderer extends MeshRendererBehaviour",
-      "description": "Service that renders a single terrain chunk by managing vertex and index buffer generation. It handles Level of Detail (LOD) selection based on camera distance and updates buffers when terrain heights or hole configurations change.",
+      "description": "Service that renders a single terrain chunk. It manages vertex and index buffer generation based on terrain height data and camera distance for Level of Detail (LOD) selection, and handles resource cleanup.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "TerrainChunkRenderer.lodDistances",
       "parent": "TerrainChunkRenderer",
       "signature": "public lodDistances: number[] = [128, 256, 512];",
-      "description": "Stores the distances (in meters) up to which specific LOD levels (0, 1, 2) are rendered; level 3 is used beyond the last defined distance.",
+      "description": "Holds an array of distances in meters that define the thresholds for Level of Detail selection (LOD 0, LOD 1, LOD 2, and beyond for LOD 3).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "TerrainChunkRenderer.skirtDepth",
       "parent": "TerrainChunkRenderer",
       "signature": "public skirtDepth = 4;",
-      "description": "Defines how far the skirt geometry hangs below the chunk border in meters, influencing vertex generation.",
+      "description": "Defines how far the skirt hangs below the chunk border in meters.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "TerrainChunkRenderer.lod",
       "parent": "TerrainChunkRenderer",
       "signature": "public lod = 0;",
-      "description": "Holds the current Level of Detail index selected for rendering in the current frame.",
+      "description": "Stores the current Level of Detail index selected for rendering in the current frame.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,138 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.positions",
-      "label": "Property",
-      "name": "TerrainChunkRenderer.positions",
-      "parent": "TerrainChunkRenderer",
-      "signature": "private positions: Float32Array;",
-      "description": "Stores the vertex position data for the chunk, populated during the refresh cycle.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.normals",
-      "label": "Property",
-      "name": "TerrainChunkRenderer.normals",
-      "parent": "TerrainChunkRenderer",
-      "signature": "private normals: Float32Array;",
-      "description": "Stores the vertex normal data for the chunk, populated during the refresh cycle.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.uvs",
-      "label": "Property",
-      "name": "TerrainChunkRenderer.uvs",
-      "parent": "TerrainChunkRenderer",
-      "signature": "private uvs: Float32Array;",
-      "description": "Stores the texture coordinate (UV) data for the chunk, populated during the refresh cycle.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.lodBuffers",
-      "label": "Property",
-      "name": "TerrainChunkRenderer.lodBuffers",
-      "parent": "TerrainChunkRenderer",
-      "signature": "private lodBuffers: (WebGLBuffer | null)[] = [];",
-      "description": "An array holding the WebGL buffers for the index data for each level of detail.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.lodCounts",
-      "label": "Property",
-      "name": "TerrainChunkRenderer.lodCounts",
-      "parent": "TerrainChunkRenderer",
-      "signature": "private lodCounts: number[] = [];",
-      "description": "An array storing the number of indices associated with each level of detail buffer.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.builtVersion",
-      "label": "Property",
-      "name": "TerrainChunkRenderer.builtVersion",
-      "parent": "TerrainChunkRenderer",
-      "signature": "private builtVersion = -1;",
-      "description": "Tracks the height version of the chunk data used to generate the current vertex buffers.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.builtHoles",
-      "label": "Property",
-      "name": "TerrainChunkRenderer.builtHoles",
-      "parent": "TerrainChunkRenderer",
-      "signature": "private builtHoles = -1;",
-      "description": "Tracks the hole version of the chunk data used to generate the current index buffers.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.version",
-      "label": "Property",
-      "name": "TerrainChunkRenderer.version",
-      "parent": "TerrainChunkRenderer",
-      "signature": "private version = 0;",
-      "description": "A general version counter for the renderer, incremented upon significant updates.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.bounds",
-      "label": "Property",
-      "name": "TerrainChunkRenderer.bounds",
-      "parent": "TerrainChunkRenderer",
-      "signature": "private bounds: [number, number] = [0, 0];",
-      "description": "Stores the calculated world-space bounds [min, max] of the chunk.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer#constructor",
+      "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.constructor",
       "label": "Constructor",
-      "name": "TerrainChunkRenderer#constructor",
+      "name": "TerrainChunkRenderer.constructor",
       "parent": "TerrainChunkRenderer",
       "signature": "constructor(gl: WebGL2RenderingContext, public readonly grid: TerrainGrid, public readonly chunk: TerrainChunkData)",
-      "description": "Constructs the renderer, initializing internal arrays for positions, normals, and UVs based on the chunk's vertex count. It also initializes the mesh data structure.",
+      "description": "Constructs the renderer, initializing vertex buffers (positions, normals, UVs) based on the chunk's resolution and setting up the mesh data structure.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "grid": "The terrain grid containing chunk data.",
@@ -197,13 +71,13 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes Float32Array buffers for vertex data and sets up the meshData structure.",
+      "side_effects": "Allocates Float32Array buffers for positions, normals, and uvs; initializes meshData.",
       "calls": [],
       "docstring_drift": ""
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.serializesMesh",
-      "label": "Method",
+      "label": "Property",
       "name": "TerrainChunkRenderer.serializesMesh",
       "parent": "TerrainChunkRenderer",
       "signature": "override get serializesMesh(): boolean",
@@ -217,13 +91,13 @@
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.indexCount",
-      "label": "Method",
+      "label": "Property",
       "name": "TerrainChunkRenderer.indexCount",
       "parent": "TerrainChunkRenderer",
       "signature": "override get indexCount(): number",
-      "description": "Retrieves the number of indices corresponding to the currently selected LOD.",
+      "description": "Returns the index count corresponding to the currently selected LOD.",
       "params": {},
-      "returns": "the index count for the current LOD",
+      "returns": "the index count for the currently selected LOD",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -231,13 +105,13 @@
     },
     {
       "id": "/terrain/terrain-chunk-renderer.ts#TerrainChunkRenderer.deformationVersion",
-      "label": "Method",
+      "label": "Property",
       "name": "TerrainChunkRenderer.deformationVersion",
       "parent": "TerrainChunkRenderer",
       "signature": "override get deformationVersion(): number",
-      "description": "Returns the current version number reflecting the deformation state of the chunk.",
+      "description": "Returns the internal version number tracking the chunk's deformation state.",
       "params": {},
-      "returns": "the current version number",
+      "returns": "the chunk's deformation version",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -249,13 +123,14 @@
       "name": "TerrainChunkRenderer.initializeShader",
       "parent": "TerrainChunkRenderer",
       "signature": "protected override initializeShader(): void",
-      "description": "Initializes the shader program, setting up necessary WebGL buffers for position, normal, UV, and all LOD index buffers. It then performs an initial refresh of the chunk data.",
+      "description": "Initializes the shader program, sets up necessary buffers for position, normal, UV, and all LOD index buffers, and performs an initial data refresh.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates WebGL buffers for position, normal, UV, and LOD indices; calls refresh().",
+      "side_effects": "Creates WebGL buffers for position, normal, UV, and all LOD indices; sets initial versions.",
       "calls": [
-        "TerrainChunkRenderer.refresh"
+        "this.shader.initialize",
+        "gl.createBuffer"
       ],
       "docstring_drift": ""
     },
@@ -265,13 +140,15 @@
       "name": "TerrainChunkRenderer.writeIndices",
       "parent": "TerrainChunkRenderer",
       "signature": "private writeIndices(): void",
-      "description": "Writes the index buffer data for every available level of detail. It uses chunkIndices to generate indices, binds the corresponding buffer, and stores the resulting index count.",
+      "description": "Generates and uploads the index buffer for every level of detail (LOD), incorporating the chunk's defined holes.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Writes index data to WebGL buffers; updates this.builtHoles.",
+      "side_effects": "Binds and uploads index data to WebGL buffers; updates this.builtHoles.",
       "calls": [
-        "chunkIndices"
+        "ChunkMesh.indices",
+        "gl.bindBuffer",
+        "gl.bufferData"
       ],
       "docstring_drift": ""
     },
@@ -281,16 +158,18 @@
       "name": "TerrainChunkRenderer.refresh",
       "parent": "TerrainChunkRenderer",
       "signature": "public refresh(force = false): void",
-      "description": "Rewrites the vertex buffers if the chunk's height version has changed, or rewrites index buffers if the chunk's hole version has changed. It performs index writing if forced or if hole versions differ; otherwise, it checks height versions before filling and uploading vertex data.",
+      "description": "Rewrites vertex buffers if the chunk's height version has changed, or rewrites index buffers if the chunk's holes have changed. It forces a refresh if the 'force' flag is true.",
       "params": {
-        "force": "A boolean flag that, if true, forces a refresh regardless of version checks."
+        "force": "A boolean that, if true, forces a refresh regardless of version checks."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls writeIndices() if necessary; fills and uploads positions, normals, and UVs to shader buffers; updates this.bounds and this.builtVersion.",
+      "side_effects": "Calls writeIndices if hole version differs or force is true; calls ChunkMesh.fillVertices to populate vertex arrays and uploads data to shader buffers.",
       "calls": [
-        "TerrainChunkRenderer.writeIndices",
-        "fillChunkVertices"
+        "this.writeIndices",
+        "ChunkMesh.fillVertices",
+        "gl.bindBuffer",
+        "gl.bufferData"
       ],
       "docstring_drift": ""
     },
@@ -300,14 +179,20 @@
       "name": "TerrainChunkRenderer.beforeRender",
       "parent": "TerrainChunkRenderer",
       "signature": "override beforeRender(): void",
-      "description": "Executes before rendering by first ensuring the chunk data is current via refresh(). It then sets shader uniforms based on the parent's transform, calculates the appropriate LOD using distance and bias, and updates the shader's index buffer if the LOD changes.",
+      "description": "Called before rendering, this method refreshes the chunk data, sets shader uniforms like baseY and terrainMatrix using the parent's transform, calculates the appropriate LOD based on camera distance, and sets the correct index buffer for rendering.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Updates shader uniforms (baseY, terrainMatrix); updates this.lod if distance changes; sets the active index buffer.",
+      "side_effects": "Updates shader uniforms; updates this.lod and this.version if LOD changes; sets the active index buffer.",
       "calls": [
-        "TerrainChunkRenderer.refresh",
-        "this.distanceTo"
+        "this.refresh",
+        "this.shader.initialize",
+        "this.parent.transform.modelMatrix",
+        "this.parent.transform.parent?.modelMatrix",
+        "EngineQuality.scale",
+        "ChunkMesh.chooseLod",
+        "this.distanceTo",
+        "this.shader.buffers.indices = this.lodBuffers[this.lod] ?? null"
       ],
       "docstring_drift": ""
     },
@@ -317,11 +202,11 @@
       "name": "TerrainChunkRenderer.distanceTo",
       "parent": "TerrainChunkRenderer",
       "signature": "public distanceTo(point: vec3 | undefined): number",
-      "description": "Calculates the Euclidean distance in meters from a provided world point to the nearest point on the chunk's world-space bounding box. It assumes the terrain is not rotated for the bounding box projection.",
+      "description": "Calculates the distance in meters from a given world point to the nearest point on the chunk's bounding box. It defaults to 0 if the point or parent is unavailable.",
       "params": {
-        "point": "The world point to measure distance from."
+        "point": "The world point to measure distance from (vec3)."
       },
-      "returns": "The calculated distance.",
+      "returns": "The calculated distance in meters, or 0 if inputs are invalid.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -333,14 +218,17 @@
       "name": "TerrainChunkRenderer.worldBounds",
       "parent": "TerrainChunkRenderer",
       "signature": "override worldBounds(out: Sphere): boolean",
-      "description": "Calculates the world-space bounding sphere for the chunk. It transforms a local point representing the chunk's center and uses the parent's model matrix to determine the center and radius of the bounding sphere.",
+      "description": "Calculates the world-space bounding sphere for the chunk. It transforms a local point representing the chunk's extent using the parent's model matrix.",
       "params": {
         "out": "The Sphere object to populate with the bounds."
       },
       "returns": "True if the chunk has a parent and bounds could be calculated, false otherwise.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "vec3.fromValues",
+        "vec3.transformMat4"
+      ],
       "docstring_drift": ""
     },
     {
@@ -349,12 +237,14 @@
       "name": "TerrainChunkRenderer.destroy",
       "parent": "TerrainChunkRenderer",
       "signature": "override destroy(): void",
-      "description": "Cleans up all associated WebGL resources when the renderer is destroyed. It deletes all LOD buffers and the primary vertex/normal/UV buffers associated with the shader.",
+      "description": "Cleans up all associated WebGL buffers and resources when the renderer is destroyed. It deletes all position, normal, UV, and index buffers.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Deletes WebGL buffers from the rendering context.",
-      "calls": [],
+      "side_effects": "Deletes WebGL buffers from the GPU context.",
+      "calls": [
+        "this._gl.deleteBuffer"
+      ],
       "docstring_drift": ""
     }
   ]

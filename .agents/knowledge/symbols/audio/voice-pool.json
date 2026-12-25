@@ -1,0 +1,80 @@
+{
+  "source_path": "/audio/voice-pool.ts",
+  "symbols": [
+    {
+      "id": "src/audio/voice-pool.ts#VoiceClaim",
+      "label": "Interface",
+      "name": "VoiceClaim",
+      "parent": "",
+      "signature": "export interface VoiceClaim<V> { voice: V; loudness: number; live: boolean; }",
+      "description": "Represents a voice that wishes to be heard, containing its identifier, measured loudness, and current live status.",
+      "params": {
+        "V": "Type parameter representing the voice identifier"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/voice-pool.ts#SILENCE",
+      "label": "Constant",
+      "name": "SILENCE",
+      "parent": "",
+      "signature": "const SILENCE = 0.0005;",
+      "description": "Defines the minimum loudness threshold (0.0005) below which a sound is considered silence and filtered out during voice selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/voice-pool.ts#KEEP",
+      "label": "Constant",
+      "name": "KEEP",
+      "parent": "",
+      "signature": "const KEEP = 1.25;",
+      "description": "A multiplier (1.25) used to favor voices that are currently marked as live when ranking competing claims.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/voice-pool.ts#VoicePool",
+      "label": "Class",
+      "name": "VoicePool",
+      "parent": "",
+      "signature": "export class VoicePool {",
+      "description": "A class responsible for determining which voices should be heard from a set of competing claims, prioritizing the loudest ones up to a specified limit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/voice-pool.ts#VoicePool.choose",
+      "label": "Method",
+      "name": "VoicePool.choose",
+      "parent": "VoicePool",
+      "signature": "static choose<V>(claims: VoiceClaim<V>[], limit: number): Set<V>",
+      "description": "Selects the top 'limit' voices from an array of claims. It first filters out claims quieter than SILENCE, then ranks the remaining claims by loudness (modified by KEEP if live), sorts them, and truncates the list to the limit.",
+      "params": {
+        "claims": "Array of VoiceClaim objects representing competing voices",
+        "limit": "The maximum number of voices to be selected"
+      },
+      "returns": "A Set containing the voice identifiers (V) of the top-ranked claims",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

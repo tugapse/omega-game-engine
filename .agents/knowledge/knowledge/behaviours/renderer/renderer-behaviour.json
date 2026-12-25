@@ -6,73 +6,98 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the base class for all rendering behaviors, encapsulating the core logic for drawing 3D geometry using WebGL. It manages the entire rendering pipeline state, including configuring WebGL settings like depth testing and blending, and handling the setup of off-screen rendering targets (Framebuffers). It orchestrates the use of shaders, meshes, and camera matrices to execute draw calls for primitives, points, and lines."
+    "semantic_summary": "This component serves as the base class for all renderer behaviours, centralizing the WebGL drawing pipeline logic. It manages the configuration of rendering states, such as blending, depth testing, and face culling, before executing draw calls for meshes. It handles complex rendering passes, including off-screen rendering via framebuffers, and manages the lifecycle of associated shaders and materials. The class provides methods for serialization and deserialization of rendering state."
   },
   "graph_edges": [
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/core/mesh.json",
-      "relation": "depends_on"
+      "target": "/core/canvas-viewport.json",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/core/canvas-viewport.json",
-      "relation": "depends_on"
+      "target": "/core/mesh.json",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/core/object-instanciator.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/core/render/culling.json",
-      "relation": "depends_on"
+      "target": "/entities/entities.json",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/enums/gl-primitive-type.enum.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/enums/gl/blend.enum.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/enums/gl/cull-face.enum.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/enums/gl/deph-function.enum.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/enums/shader-uniforms.enum.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/interfaces/blend-mode.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/interfaces/json-serialized-data.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/interfaces/renderer-behaviour.json",
-      "relation": "depends_on"
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/materials/material-assets.json",
+      "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
       "target": "/shaders/shader.json",
-      "relation": "depends_on"
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/core/resources/resource-cache.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/core/render/culling.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/../entity-behaviour.json",
+      "relation": "imports"
     }
   ],
   "metadata": {

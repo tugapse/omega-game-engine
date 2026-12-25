@@ -1,0 +1,148 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/ui/index.ts",
+    "doc_path": "/ui/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as the primary barrel export for the entire UI subsystem, aggregating and re-exporting components and utilities from numerous specific files. Its architectural role is purely aggregation, providing a unified public API surface for consuming UI elements. It does not contain implementation logic but serves as the entry point for accessing all UI primitives."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/safe-area.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-appear.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-button.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-canvas.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-control.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-element.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-event.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-factory.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-image.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-input.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-interaction.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-layout.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-navigation.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-painter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-panel.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-pass.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-progress.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-rect.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-scroll.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-slider.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-solver.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-text.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-toggle.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/index.ts",
+      "target": "/ui/ui-tween.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

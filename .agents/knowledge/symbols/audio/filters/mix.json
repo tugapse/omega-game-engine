@@ -1,0 +1,67 @@
+{
+  "source_path": "/audio/filters/mix.ts",
+  "symbols": [
+    {
+      "id": "src/audio/filters/mix.ts#MixNodes",
+      "label": "Interface",
+      "name": "MixNodes",
+      "parent": "",
+      "signature": "export interface MixNodes extends AudioFilterNodes { dry: GainNode; wet: GainNode; }",
+      "description": "Defines the structure for audio nodes that split an audio signal into distinct dry and wet paths for processing effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/mix.ts#FilterMix",
+      "label": "Class",
+      "name": "FilterMix",
+      "parent": "",
+      "signature": "export class FilterMix { ... }",
+      "description": "Service that splits an audio signal into dry and wet paths, providing methods to manage the associated gain nodes for filtering effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/mix.ts#FilterMix.create",
+      "label": "Method",
+      "name": "FilterMix.create",
+      "parent": "FilterMix",
+      "signature": "static create(ctx: BaseAudioContext): MixNodes",
+      "description": "Constructs and returns a set of audio nodes configured to split an input signal into dry and wet paths. It creates four GainNode instances: input, output, dry, and wet, and wires them together.",
+      "params": {
+        "ctx": "The audio context providing node creation capabilities"
+      },
+      "returns": "A MixNodes object containing the input, output, dry, and wet GainNode instances.",
+      "raises": [],
+      "side_effects": "Creates multiple GainNode instances within the provided audio context.",
+      "calls": [
+        "BaseAudioContext.createGain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/mix.ts#FilterMix.gains",
+      "label": "Method",
+      "name": "FilterMix.gains",
+      "parent": "FilterMix",
+      "signature": "static gains(mix: number): { dry: number; wet: number }",
+      "description": "Calculates the corresponding dry and wet gain values for a given mix parameter (0 to 1). It clamps the input mix and uses cosine and sine functions based on a calculated angle to ensure related loudness.",
+      "params": {
+        "mix": "The mix value, expected to be between 0 and 1"
+      },
+      "returns": "An object containing the calculated 'dry' and 'wet' gain factors.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

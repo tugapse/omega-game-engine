@@ -1,32 +1,27 @@
 {
   "component": {
-    "name": "terrain-prop-tiles",
+    "name": "PropTiles",
     "source_path": "/terrain/terrain-prop-tiles.ts",
     "doc_path": "/terrain/terrain-prop-tiles.json",
-    "type": "module"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module manages the scattering of terrain props onto a tile based on terrain data, noise patterns, and user-defined placement options. It orchestrates the process by iterating over a grid, determining the best-fitting prop entry for each point using fit calculations, and then packing the resulting instances into GPU buffers. The core logic involves sampling fits across the tile and interpolating these values to achieve a dense, natural distribution of props."
+    "semantic_summary": "This component manages the procedural scattering of terrain props across a defined tile area. It calculates prop placement by sampling fit weights across the tile using terrain data, then interpolates these weights to determine the best-fitting props for each cell. The process involves seeding random number generation, checking terrain validity, and packing instance data using rendering utilities."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-prop-tiles.ts",
-      "target": "/core/render/instancing.ts",
+      "target": "/core/render/instancing.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-prop-tiles.ts",
-      "target": "/terrain/terrain-data.ts",
+      "target": "/core/seeded-random.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-prop-tiles.ts",
-      "target": "/terrain/terrain-noise.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-prop-tiles.ts",
-      "target": "/terrain/terrain-prop-entries.ts",
+      "target": "/core/smooth.json",
       "relation": "imports"
     }
   ],

@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "class-type.enum",
+    "name": "class-type",
     "source_path": "/enums/class-type.enum.ts",
     "doc_path": "/enums/class-type.enum.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the `ClassType` enumeration, which serves as a centralized registry of standardized string identifiers for classifying core components within the Omega Engine. It maps specific component types, such as Entity, Material, and Shader, to fixed string values. Its primary role is to provide canonical type identification across the engine's architecture, without containing any runtime logic for validation or usage."
+    "semantic_summary": "This component defines the `ClassType` enumeration, which serves as a centralized registry of standardized string identifiers for core components within the Omega Engine. It maps specific string values, such as \"Entity\" or \"Material\", to represent distinct structural elements like Entities, Shaders, and Scenes. Its primary role is to enforce consistent nomenclature across the engine's architecture. It provides definitions only, without containing any runtime logic for instantiation or usage."
   },
   "graph_edges": [
     {

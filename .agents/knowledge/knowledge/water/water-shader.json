@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "WaterShader",
+    "source_path": "/water/water-shader.ts",
+    "doc_path": "/water/water-shader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the WaterShader class, extending LitShader to handle the specific rendering pipeline for water surfaces. It initializes rendering parameters by setting vertex and fragment shader URIs derived from ShaderSources. It populates numerous uniforms—such as scene color, depth, wave data, and various water properties—by querying an injected WaterBehaviour instance. This class is central to defining the visual characteristics and interaction of water within the rendering engine."
+  },
+  "graph_edges": [
+    {
+      "source": "/water/water-shader.ts",
+      "target": "/core/render/scene-copy.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/water/water-shader.ts",
+      "target": "/core/render/engine-quality.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/water/water-shader.ts",
+      "target": "/materials/lit-material.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/water/water-shader.ts",
+      "target": "/shaders/lit-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/water/water-shader.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

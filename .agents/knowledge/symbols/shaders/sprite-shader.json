@@ -1,0 +1,112 @@
+{
+  "source_path": "/shaders/sprite-shader.ts",
+  "symbols": [
+    {
+      "id": "/src/shaders/sprite-shader.ts#SpriteShader",
+      "label": "Class",
+      "name": "SpriteShader",
+      "parent": "",
+      "signature": "export class SpriteShader extends UnlitShader {",
+      "description": "Service that handles rendering sprites, tilemaps, and sprite shapes by extending UnlitShader. It manages lighting state via the `lit` property and optionally uses an edge texture via `edgeTex` for sprite shapes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/sprite-shader.ts#SpriteShader.lit",
+      "label": "Property",
+      "name": "SpriteShader.lit",
+      "parent": "SpriteShader",
+      "signature": "public lit = false;",
+      "description": "Boolean flag that determines if the sprite should be lit by the scene's lights.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/sprite-shader.ts#SpriteShader.edgeTex",
+      "label": "Property",
+      "name": "SpriteShader.edgeTex",
+      "parent": "SpriteShader",
+      "signature": "public edgeTex: Texture | null = null;",
+      "description": "Holds the texture specifically for a sprite shape's edge. If null, the main image is used for the edge as well.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/sprite-shader.ts#SpriteShader.instanciate",
+      "label": "Method",
+      "name": "SpriteShader.instanciate",
+      "parent": "SpriteShader",
+      "signature": "public static override instanciate(gl: WebGL2RenderingContext, material: UnlitMaterial): SpriteShader",
+      "description": "Creates a new instance of SpriteShader, initializing it with the provided WebGL2RenderingContext and UnlitMaterial.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "material": "The UnlitMaterial to be used by the shader."
+      },
+      "returns": "A new SpriteShader instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/sprite-shader.ts#SpriteShader.constructor",
+      "label": "Constructor",
+      "name": "SpriteShader.constructor",
+      "parent": "SpriteShader",
+      "signature": "constructor(gl: WebGL2RenderingContext, material: UnlitMaterial)",
+      "description": "Initializes the SpriteShader by calling the parent constructor, setting the fragment shader URI to 'ShaderSources.frag.sprite', and registering 'lit' and 'edgeTex' to be ignored during serialization.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "material": "The UnlitMaterial."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/sprite-shader.ts#SpriteShader.loadDataIntoShader",
+      "label": "Method",
+      "name": "SpriteShader.loadDataIntoShader",
+      "parent": "SpriteShader",
+      "signature": "public override loadDataIntoShader(): void",
+      "description": "Loads necessary data into the shader program. It first calls the parent's loading method, sets the 'u_lit' uniform based on the instance's `lit` property, determines the edge texture status, calls `loadShadows2D()`, and finally binds the edge texture to texture unit 1, using a fallback if `edgeTex` is not loaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the shader program state by setting uniforms and binding textures.",
+      "calls": [
+        "UnlitShader.loadDataIntoShader",
+        "FallbackTextures.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/sprite-shader.ts#SpriteShader.loadShadows2D",
+      "label": "Method",
+      "name": "SpriteShader.loadShadows2D",
+      "parent": "SpriteShader",
+      "signature": "private loadShadows2D(): void",
+      "description": "Configures uniforms related to 2D shadows. It checks if lighting is enabled, if `Shadows2DState.on` is true, and if a shadow texture exists. If conditions are met, it sets `u_shadow2DOn` to 1, binds the shadow texture to the designated unit, and sets area, point, and spot shadow uniforms if they exist.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the shader program state by setting uniforms and binding textures.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

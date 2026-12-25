@@ -1,0 +1,313 @@
+{
+  "source_path": "/ui/ui-slider.ts",
+  "symbols": [
+    {
+      "id": "/ui/ui-slider.ts#UiSlider",
+      "label": "Class",
+      "name": "UiSlider",
+      "parent": "",
+      "signature": "export class UiSlider extends UiControl {",
+      "description": "Control that allows users to select a numerical value between a defined minimum and maximum range via a draggable interface element. It manages its state (value, min, max, step) and handles user interactions like dragging and painting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.instanciate",
+      "label": "Method",
+      "name": "UiSlider.instanciate",
+      "parent": "UiSlider",
+      "signature": "static override instanciate(): UiSlider",
+      "description": "Creates and returns a new instance of the UiSlider class.",
+      "params": {},
+      "returns": "a new UiSlider instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.value",
+      "label": "Property",
+      "name": "UiSlider.value",
+      "parent": "UiSlider",
+      "signature": "value = 0.5",
+      "description": "Stores the current numerical value of the slider, initialized to 0.5.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.min",
+      "label": "Property",
+      "name": "UiSlider.min",
+      "parent": "UiSlider",
+      "signature": "min = 0",
+      "description": "Defines the minimum boundary for the slider's value, initialized to 0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.max",
+      "label": "Property",
+      "name": "UiSlider.max",
+      "parent": "UiSlider",
+      "signature": "max = 1",
+      "description": "Defines the maximum boundary for the slider's value, initialized to 1.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.step",
+      "label": "Property",
+      "name": "UiSlider.step",
+      "parent": "UiSlider",
+      "signature": "step = 0",
+      "description": "Determines the increment size for value snapping; a value of 0 means no snapping is applied.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.trackColor",
+      "label": "Property",
+      "name": "UiSlider.trackColor",
+      "parent": "UiSlider",
+      "signature": "trackColor = new Color(0.2, 0.23, 0.29)",
+      "description": "Holds the color used for the background track of the slider, initialized to a specific dark color.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.fillColor",
+      "label": "Property",
+      "name": "UiSlider.fillColor",
+      "parent": "UiSlider",
+      "signature": "fillColor = new Color(0.25, 0.55, 0.95)",
+      "description": "Holds the color used for the filled portion of the slider track, initialized to a specific blue color.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.knobColor",
+      "label": "Property",
+      "name": "UiSlider.knobColor",
+      "parent": "UiSlider",
+      "signature": "knobColor = new Color(1, 1, 1)",
+      "description": "Holds the color used for the draggable knob element, initialized to white.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.thickness",
+      "label": "Property",
+      "name": "UiSlider.thickness",
+      "parent": "UiSlider",
+      "signature": "thickness = 6",
+      "description": "Defines the visual height of the slider track, initialized to 6.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.onChange",
+      "label": "Property",
+      "name": "UiSlider.onChange",
+      "parent": "UiSlider",
+      "signature": "readonly onChange = new UiEvent<number>()",
+      "description": "An event emitter that fires whenever the slider's value is successfully changed, emitting the new numerical value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.savedFields",
+      "label": "Method",
+      "name": "UiSlider.savedFields",
+      "parent": "UiSlider",
+      "signature": "override get savedFields(): readonly string[]",
+      "description": "Returns an array listing all fields that should be saved when serializing the slider's state, including its core properties and UI configuration.",
+      "params": {},
+      "returns": "an array of strings listing saved fields",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.drags",
+      "label": "Method",
+      "name": "UiSlider.drags",
+      "parent": "UiSlider",
+      "signature": "override get drags(): boolean",
+      "description": "Indicates whether the slider supports drag interactions, which it does.",
+      "params": {},
+      "returns": "true",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.part",
+      "label": "Method",
+      "name": "UiSlider.part",
+      "parent": "UiSlider",
+      "signature": "get part(): number",
+      "description": "Calculates the normalized position of the slider's value, representing where the value falls between 0 and 1 relative to the min and max range. It returns 0 if min equals max.",
+      "params": {},
+      "returns": "a number between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.set",
+      "label": "Method",
+      "name": "UiSlider.set",
+      "parent": "UiSlider",
+      "signature": "set(value: number): void",
+      "description": "Sets the slider's value after applying range constraints and optional step rounding. It first determines the effective range (low, high), then rounds the input value to the nearest multiple of 'step' if step > 0. The resulting value is clamped between the calculated low and high bounds. If the final value differs from the current value, it updates the value, emits an 'onChange' event, and notifies the UI system via 'onUiChange'.",
+      "params": {
+        "value": "the desired numerical value to set"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.value, emits UiEvent, calls this.tell('onUiChange', v)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.pointerDown",
+      "label": "Method",
+      "name": "UiSlider.pointerDown",
+      "parent": "UiSlider",
+      "signature": "override pointerDown(node: UiNode, x: number): void",
+      "description": "Handles the start of a pointer interaction. When a pointer down event occurs, it delegates the handling to the private 'drag' method.",
+      "params": {
+        "node": "the UI node context",
+        "x": "the x coordinate of the pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiSlider.drag"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.pointerMove",
+      "label": "Method",
+      "name": "UiSlider.pointerMove",
+      "parent": "UiSlider",
+      "signature": "override pointerMove(node: UiNode, x: number): void",
+      "description": "Handles pointer movement events. When a pointer move event occurs, it delegates the handling to the private 'drag' method.",
+      "params": {
+        "node": "the UI node context",
+        "x": "the x coordinate of the pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiSlider.drag"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.arrow",
+      "label": "Method",
+      "name": "UiSlider.arrow",
+      "parent": "UiSlider",
+      "signature": "override arrow(key: UiDirectionKey): boolean",
+      "description": "Processes arrow key input. If the key is 'left' or 'right', it calls 'set' with an adjusted value based on the step size or a default increment, returning true to indicate consumption of the event. Otherwise, it returns false.",
+      "params": {
+        "key": "the direction key pressed ('left' or 'right')"
+      },
+      "returns": "true if the event was consumed, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiSlider.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.paint",
+      "label": "Method",
+      "name": "UiSlider.paint",
+      "parent": "UiSlider",
+      "signature": "override paint(painter: UiPainter, node: UiNode): void",
+      "description": "Renders the slider control onto the canvas. It calculates the position of the fill based on the normalized value ('part'), draws the background track using 'trackColor', draws the filled portion using 'fillColor', and draws the draggable knob using 'knobColor' at the calculated position.",
+      "params": {
+        "painter": "the painter object",
+        "node": "the UI node context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "draws elements onto the painter context",
+      "calls": [
+        "UiSlider.trackColor.toVec4",
+        "UiSlider.fillColor.toVec4",
+        "UiSlider.knobColor.toVec4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-slider.ts#UiSlider.drag",
+      "label": "Method",
+      "name": "UiSlider.drag",
+      "parent": "UiSlider",
+      "signature": "private drag(node: UiNode, x: number): void",
+      "description": "Handles the logic for dragging the slider knob based on a pointer's x-coordinate. It calculates the available drawing area ('room') and, if it's positive, calls 'set' with a value derived from normalizing the input x-coordinate within the slider's bounds.",
+      "params": {
+        "node": "the UI node context",
+        "x": "the x coordinate of the pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiSlider.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

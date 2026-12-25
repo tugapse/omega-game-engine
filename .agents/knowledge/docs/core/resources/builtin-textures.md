@@ -1,33 +1,33 @@
 # BuiltinTextures (`src/core/resources/builtin-textures.ts`)
 
-This file defines and provides access to a fixed set of default, embedded texture identifiers and their corresponding base64 data URLs used internally by the engine.
+This file defines and exposes a collection of hardcoded, default texture identifiers and their corresponding base64 data URLs for internal engine use.
 
 ## Look here to
-- find the URI identifier for the engine's white texture
-- retrieve the base64 data URL for a specific built-in texture URI
-- check the default texture URI used when a texture is missing
-- see the predefined texture identifiers used across the engine
+- find the URI identifier for the white texture
+- check the data URL for the missing texture
+- see how to retrieve a base64 data URL from a built-in texture URI
+- determine the available built-in sprite texture identifiers
 
 ## Not here
-- logic for fetching textures from the host application (this file provides defaults)
-- the main engine initialization flow ([engine.md](/engine.md))
+- Engine initialization logic: handled in [engine.md](/engine.md).
+- How textures are actually rendered: not defined in this file.
 
 ## How it works
-### Retrieving a Texture URL
-1. The function `builtinTextureUrl(uri)` is called with a texture URI string.
-2. It performs a direct lookup in the `BUILTIN_URLS` map using the provided `uri` as the key.
-3. The corresponding base64 data URL string is returned, or `undefined` if the URI is not found in the map.
+### Retrieving a texture URL
+1. The `BuiltinTextures` object provides symbolic URI identifiers (e.g., `builtin://white`).
+2. The `BUILTIN_URLS` map links these symbolic URIs to their raw base64 data URL strings (e.g., `WHITE`).
+3. The static method `BuiltinTextureUrls.of(uri)` looks up the provided `uri` in `BUILTIN_URLS` and returns the associated data URL or `undefined` if not found.
 
 ## Changing it
-### Adding a new default texture
-1. Define a new base64 data URL constant (e.g., `NEW_TEXTURE`).
-2. Define a new URI constant in `BuiltinTextures` (e.g., `new: 'builtin://new'`).
-3. Add an entry mapping the new URI to the data URL in the `BUILTIN_URLS` object.
+### Adding a new built-in texture
+1. Define a new constant holding the base64 data URL (e.g., `const NEW_TEXTURE = 'data:image/png;base64,...';`).
+2. Add the new texture URI to the `BuiltinTextures` export, mapping it to the new constant.
+3. Add an entry to the `BUILTIN_URLS` map, linking the new URI to the new data URL constant.
 
 ## Contracts & pitfalls
-- The `BuiltinTextures` object defines the canonical URIs that other parts of the engine must use to reference these textures.
-- `builtinTextureUrl` returns `undefined` if the input `uri` does not match one of the predefined keys in `BUILTIN_URLS`.
-- The data URLs are hardcoded base64 strings and are not loaded dynamically.
+- The `BuiltinTextures` object defines the canonical URI strings used throughout the engine.
+- `BuiltinTextureUrls.of(uri)` returns `undefined` if the input `uri` does not exactly match a key in `BUILTIN_URLS`.
+- The base64 data URLs are immutable constants within this file.
 
 ## Configuration
 No configuration.

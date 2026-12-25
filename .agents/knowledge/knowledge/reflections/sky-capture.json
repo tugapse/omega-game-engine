@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "SkyCapture",
+    "source_path": "/reflections/sky-capture.ts",
+    "doc_path": "/reflections/sky-capture.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, SkyCapture, is responsible for rendering the sky environment into a cubemap texture by drawing individual faces. It manages the initialization and lifecycle of an internal CameraUBO for rendering operations. The core logic involves binding a specific face of a CubeTarget, clearing the canvas, and executing the renderer's draw method, while ensuring proper state restoration, such as resetting the sun disc exclusion flag, in a try...finally block."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/sky-capture.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-capture.ts",
+      "target": "/core/camera-ubo.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-capture.ts",
+      "target": "/shaders/skybox-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-capture.ts",
+      "target": "/reflections/sky-capture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

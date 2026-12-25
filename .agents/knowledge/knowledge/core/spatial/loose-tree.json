@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "LooseTree",
+    "source_path": "/core/spatial/loose-tree.ts",
+    "doc_path": "/core/spatial/loose-tree.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a loose quadtree or octree structure designed for efficient spatial indexing and querying of moving spherical objects. It manages item placement, removal, and frustum-based queries by recursively subdividing space based on object size and tree depth. The structure is loose, allowing items to remain in a node even if they move slightly, which is crucial for dynamic simulations."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/spatial/loose-tree.ts",
+      "target": "/core/spatial/loose-tree.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Box",
+      "Boxes",
+      "Containment"
+    ],
+    "has_side_effects": true
+  }
+}

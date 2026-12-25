@@ -1,0 +1,47 @@
+{
+  "source_path": "/core/quads/index.ts",
+  "symbols": [
+    {
+      "id": "/core/quads/index.ts#*from_./affine",
+      "label": "Variable",
+      "name": "*from_./affine",
+      "parent": "",
+      "signature": "export * from './affine';",
+      "description": "Exports all symbols defined in the './affine' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/index.ts#*from_./quad-batch",
+      "label": "Variable",
+      "name": "*from_./quad-batch",
+      "parent": "",
+      "signature": "export * from './quad-batch';",
+      "description": "Exports all symbols defined in the './quad-batch' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/index.ts#*from_./quad-renderer",
+      "label": "Variable",
+      "name": "*from_./quad-renderer",
+      "parent": "",
+      "signature": "export * from './quad-renderer';",
+      "description": "Exports all symbols defined in the './quad-renderer' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

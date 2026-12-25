@@ -3,10 +3,11 @@
     "name": "ResourceManager",
     "source_path": "/core/resources/resource-manager.ts",
     "doc_path": "/core/resources/resource-manager.json",
-    "type": "class"
+    "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "ResourceManager is the central asset management system for a WebGL context, responsible for loading, caching, and lifecycle management of all core assets like textures, meshes, models, and shaders. It orchestrates loading flows for various formats (FBX, COLLADA) and handles resource sharing via acquisition/release mechanisms. It maintains separate caches for different resource types and manages render texture lifetimes independently."
+    "semantic_summary": "The ResourceManager acts as the central asset management service for a WebGL engine context, responsible for loading, caching, and lifecycle management of diverse resources like textures, models, shaders, and materials. It utilizes specialized ResourceCache instances for different asset types, ensuring resources are loaded only once and shared across the application. It handles complex loading pipelines, including binary parsing for models (FBX, COLLADA, OBJ) and managing render textures.",
+    "semantic_summary": "The ResourceManager acts as the central asset management service for a WebGL engine context, responsible for loading, caching, and lifecycle management of diverse resources like textures, models, shaders, and materials. It utilizes specialized ResourceCache instances for different asset types, ensuring resources are loaded only once and shared across the application. It handles complex loading pipelines, including binary parsing for models (FBX, COLLADA, OBJ) and managing render textures."
   },
   "graph_edges": [
     {
@@ -41,38 +42,74 @@
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/collada/collada-parser.json",
+      "target": "/core/resources/resource-manager.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/fbx/fbx-parser.json",
+      "target": "/core/resources/resource-manager.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/fbx/fbx-reader.json",
+      "target": "/core/resources/resource-manager.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/props/prop-set.json",
+      "target": "/core/resources/resource-manager.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/shaders/embedded-shaders.json",
+      "target": "/core/resources/resource-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resource-manager.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "fetch",
-      "TextDecoder",
-      "URL",
-      "Blob",
-      "createImageBitmap"
+      "fetch"
     ],
     "has_side_effects": true
   }

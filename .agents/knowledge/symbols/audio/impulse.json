@@ -1,0 +1,65 @@
+{
+  "source_path": "/audio/impulse.ts",
+  "symbols": [
+    {
+      "id": "src/audio/impulse.ts#made",
+      "label": "Variable",
+      "name": "made",
+      "parent": "",
+      "signature": "const made = new Map<string, AudioBuffer>()",
+      "description": "Stores generated impulse responses, keyed by context rate and shape, allowing multiple reverbs to share a single impulse.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global cache state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/impulse.ts#KEPT",
+      "label": "Constant",
+      "name": "KEPT",
+      "parent": "",
+      "signature": "const KEPT = 16",
+      "description": "Defines the maximum number of impulse responses that the cache will retain before evicting the oldest entry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/impulse.ts#ReverbImpulse",
+      "label": "Class",
+      "name": "ReverbImpulse",
+      "parent": "",
+      "signature": "export class ReverbImpulse {",
+      "description": "A utility class responsible for generating and caching synthetic impulse responses, which are used to simulate reverb effects in audio convolvers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/impulse.ts#ReverbImpulse.create",
+      "label": "Method",
+      "name": "ReverbImpulse.create",
+      "parent": "ReverbImpulse",
+      "signature": "static create(ctx: BaseAudioContext, duration: number, decay: number): AudioBuffer",
+      "description": "Generates a synthetic stereo noise impulse response for a ConvolverNode, caching the result if a matching impulse already exists. It clamps the requested duration between 0.05 and 10 seconds before generating the response.",
+      "params": {
+        "ctx": "The audio context in which the impulse is created, expected to be a BaseAudioContext instance.",
+        "duration": "The desired duration of the impulse in seconds.",
+        "decay": "A factor controlling how quickly the impulse fades out; higher values cause an earlier fade."
+      },
+      "returns": "An AudioBuffer containing the generated or retrieved impulse response.",
+      "raises": [],
+      "side_effects": "mutates the global 'made' cache by adding or evicting entries",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

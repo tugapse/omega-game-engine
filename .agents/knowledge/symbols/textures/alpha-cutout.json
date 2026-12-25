@@ -1,0 +1,141 @@
+{
+  "source_path": "/textures/alpha-cutout.ts",
+  "symbols": [
+    {
+      "id": "/src/textures/alpha-cutout.ts#DEFAULT_ALPHA_CUTOFF",
+      "label": "Constant",
+      "name": "DEFAULT_ALPHA_CUTOFF",
+      "parent": "",
+      "signature": "export const DEFAULT_ALPHA_CUTOFF = 0.5;",
+      "description": "Defines the default alpha cutoff value (0.5) used for textures that are determined to have holes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/alpha-cutout.ts#SAMPLE_SIZE",
+      "label": "Constant",
+      "name": "SAMPLE_SIZE",
+      "parent": "",
+      "signature": "const SAMPLE_SIZE = 256;",
+      "description": "Sets the maximum width and height (256) to which texture images are downsampled for pixel analysis.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/alpha-cutout.ts#CLEAR",
+      "label": "Constant",
+      "name": "CLEAR",
+      "parent": "",
+      "signature": "const CLEAR = 26;",
+      "description": "Defines the alpha value threshold (26) below which a texel is classified as clear during hole detection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/alpha-cutout.ts#SOLID",
+      "label": "Constant",
+      "name": "SOLID",
+      "parent": "",
+      "signature": "const SOLID = 230;",
+      "description": "Defines the alpha value threshold (230) above which a texel is classified as solid during hole detection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/alpha-cutout.ts#MIN_CLEAR",
+      "label": "Constant",
+      "name": "MIN_CLEAR",
+      "parent": "",
+      "signature": "const MIN_CLEAR = 0.001;",
+      "description": "Sets the minimum required proportion (0.001) of clear pixels relative to the total pixels for a texture to be considered for alpha cutout.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/alpha-cutout.ts#AlphaCutout",
+      "label": "Class",
+      "name": "AlphaCutout",
+      "parent": "",
+      "signature": "export class AlphaCutout {",
+      "description": "A utility class responsible for determining if a color texture possesses holes suitable for alpha cutout based on its pixel distribution.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/alpha-cutout.ts#AlphaCutout.hasHoles",
+      "label": "Method",
+      "name": "AlphaCutout.hasHoles",
+      "parent": "AlphaCutout",
+      "signature": "static hasHoles(rgba: ArrayLike<number>): boolean",
+      "description": "Determines if a texture has holes by analyzing its RGBA pixel data. It counts pixels below CLEAR as clear and pixels above SOLID as solid, returning true if both clear pixels meet MIN_CLEAR threshold and solid pixels exceed the remaining non-clear/non-solid pixels.",
+      "params": {
+        "rgba": "The raw pixel data array, expected to be structured as RGBA bytes (4 bytes per pixel)."
+      },
+      "returns": "boolean indicating if the texture has holes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/alpha-cutout.ts#AlphaCutout.cutoffFor",
+      "label": "Method",
+      "name": "AlphaCutout.cutoffFor",
+      "parent": "AlphaCutout",
+      "signature": "static async cutoffFor(texture: Texture): Promise<number>",
+      "description": "Calculates the required alpha cutoff for a given texture. It first attempts to load the texture, then samples its pixels. If the sampled pixels show holes (as determined by hasHoles), it returns DEFAULT_ALPHA_CUTOFF; otherwise, or if any step fails, it returns 0.",
+      "params": {
+        "texture": "The color texture object, which must be loaded before analysis."
+      },
+      "returns": "A Promise resolving to the cutoff value (DEFAULT_ALPHA_CUTOFF or 0).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Texture.load",
+        "AlphaCutout.pixels",
+        "AlphaCutout.hasHoles"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/alpha-cutout.ts#AlphaCutout.pixels",
+      "label": "Method",
+      "name": "AlphaCutout.pixels",
+      "parent": "AlphaCutout",
+      "signature": "private static pixels(image: Texture['picture']): Uint8ClampedArray | null",
+      "description": "Samples the pixel data from a texture image by drawing it onto an off-screen canvas. It limits the sampling resolution to SAMPLE_SIZE x SAMPLE_SIZE, returning the raw pixel data array or null if the image dimensions are invalid or the document object is unavailable.",
+      "params": {
+        "image": "The texture's picture object, containing width and height."
+      },
+      "returns": "The raw pixel data as a Uint8ClampedArray, or null if sampling cannot be performed.",
+      "raises": [],
+      "side_effects": "Creates and manipulates a canvas element in the DOM.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

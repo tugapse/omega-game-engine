@@ -6,20 +6,23 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module encapsulates the core logic for defining and calculating terrain placement rules within a landscape generation system. It provides structures for TerrainLayer definitions, default layer configurations, and implements mathematical functions like noise generation and blending. Its primary role is to determine the placement weight of each terrain layer at a specific world coordinate based on height, slope, and noise influence, which is then prepared for shader consumption via uniform packing."
+    "semantic_summary": "This module defines the core logic for determining terrain layers based on physical properties like height and slope. It provides interfaces and classes to manage terrain layer properties, including tiling, roughness, and blending parameters. Key functions calculate layer weights sequentially, allowing for complex, overlapping terrain definitions, and pack these properties into uniform arrays for shader consumption."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-rules.ts",
       "target": "/terrain/terrain-rules.json",
       "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-rules.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "GroundKind"
-    ],
+    "external_dependencies": [],
     "has_side_effects": false
   }
 }

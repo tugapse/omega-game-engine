@@ -1,0 +1,201 @@
+{
+  "source_path": "/prefab/prefab-instances.ts",
+  "symbols": [
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances",
+      "label": "Class",
+      "name": "PrefabInstances",
+      "parent": "",
+      "signature": "export class PrefabInstances {",
+      "description": "Manages the lifecycle, state tracking, and updating of instances of prefabs within a scene, ensuring modifications persist across prefab updates. It provides static methods to check entity status, calculate overrides, and refresh instances based on prefab data changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances.is",
+      "label": "Method",
+      "name": "PrefabInstances.is",
+      "parent": "PrefabInstances",
+      "signature": "static is(entity: SceneEntity | null | undefined): boolean",
+      "description": "Checks if a given entity is the root of a linked prefab instance. It returns true if the entity possesses a prefabUri and has non-empty prefabIds.",
+      "params": {
+        "entity": "The entity to check"
+      },
+      "returns": "True if the entity is a linked prefab instance root, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances.rootOf",
+      "label": "Method",
+      "name": "PrefabInstances.rootOf",
+      "parent": "PrefabInstances",
+      "signature": "static rootOf(entity: SceneEntity | null | undefined): SceneEntity | null",
+      "description": "Finds the root entity of the prefab instance that an entity belongs to by traversing up the entity hierarchy. It iterates up the parent chain until an entity satisfying PrefabInstances.is() is found or the hierarchy top is reached.",
+      "params": {
+        "entity": "The entity to check"
+      },
+      "returns": "The root SceneEntity of the instance, or null if none is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PrefabInstances.is"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances.overrides",
+      "label": "Method",
+      "name": "PrefabInstances.overrides",
+      "parent": "PrefabInstances",
+      "signature": "static overrides(root: SceneEntity, data: PrefabData): PrefabOverrideSet",
+      "description": "Calculates the overrides applied to an instance relative to its original prefab data. It constructs a reverse map from prefab IDs to instance IDs, serializes the instance subtree, and computes the differences using PrefabOverrides.compute.",
+      "params": {
+        "root": "The root entity of the instance in the scene",
+        "data": "The original PrefabData"
+      },
+      "returns": "A PrefabOverrideSet detailing the differences between the instance and the prefab.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Prefabs.subtree",
+        "PrefabOverrides.compute",
+        "PrefabInstances.prefabInInstanceIds",
+        "PrefabInstances.animatedBones"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances.updateOverrides",
+      "label": "Method",
+      "name": "PrefabInstances.updateOverrides",
+      "parent": "PrefabInstances",
+      "signature": "static updateOverrides(root: SceneEntity, data: PrefabData): PrefabOverrideSet",
+      "description": "Stores the current instance changes onto the root entity before saving the scene. It first calculates the overrides using PrefabInstances.overrides and then assigns the resulting PrefabOverrideSet to the root entity's prefabOverrides property.",
+      "params": {
+        "root": "The root entity of the instance",
+        "data": "The original PrefabData"
+      },
+      "returns": "The calculated PrefabOverrideSet.",
+      "raises": [],
+      "side_effects": "mutates root.prefabOverrides",
+      "calls": [
+        "PrefabInstances.overrides"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances.refresh",
+      "label": "Method",
+      "name": "PrefabInstances.refresh",
+      "parent": "PrefabInstances",
+      "signature": "static async refresh(gl: WebGL2RenderingContext, scene: Scene, root: SceneEntity, data: PrefabData, options: RefreshPrefabOptions = {}): Promise<{ root: SceneEntity; entities: SceneEntity[]}>",
+      "description": "Rebuilds a linked instance from a newer prefab data structure, preserving its position and ID mapping. It determines the initial overrides, filters them if options.keep is 'rootTransform', serializes the old subtree, instantiates the new structure using Prefabs.instantiate, removes the old entities from the scene, and re-inserts the new root entity at the original index.",
+      "params": {
+        "gl": "The WebGL2 rendering context",
+        "scene": "The scene where the instance resides",
+        "root": "The root entity of the instance to refresh",
+        "data": "The new PrefabData",
+        "options": "Configuration options for the refresh process"
+      },
+      "returns": "A promise resolving to an object containing the new root entity and all entities.",
+      "raises": [],
+      "side_effects": "mutates scene.objects by removing and re-inserting entities",
+      "calls": [
+        "PrefabInstances.overrides",
+        "Prefabs.subtree",
+        "Prefabs.instantiate",
+        "scene.removeEntity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances.refreshAll",
+      "label": "Method",
+      "name": "PrefabInstances.refreshAll",
+      "parent": "PrefabInstances",
+      "signature": "static async refreshAll(gl: WebGL2RenderingContext, scene: Scene, loadPrefab: (uri: string) => Promise<PrefabData | null>): Promise<SceneEntity[]>",
+      "description": "Iterates over all linked prefab instances in a scene and rebuilds any whose underlying prefab has changed. It filters for roots that are instances and not nested within other instances, uses a cache to manage asynchronous loading of PrefabData via loadPrefab, skips if the content hash matches, calls PrefabInstances.rekey if data is new, and then calls PrefabInstances.refresh for each root.",
+      "params": {
+        "gl": "The WebGL2 rendering context",
+        "scene": "The scene to check for updates",
+        "loadPrefab": "A function that resolves to the PrefabData for a given URI, or null if not found"
+      },
+      "returns": "A promise resolving to an array of roots that were rebuilt.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PrefabInstances.is",
+        "PrefabInstances.rootOf",
+        "PrefabInstances.rekey",
+        "PrefabInstances.refresh",
+        "Prefabs.isData",
+        "PrefabOverrides.contentHash"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances.rekey",
+      "label": "Method",
+      "name": "PrefabInstances.rekey",
+      "parent": "PrefabInstances",
+      "signature": "static rekey(root: SceneEntity, data: PrefabData): number",
+      "description": "Points an instance at the IDs of a prefab made again with new IDs. It determines the expected next prefab IDs from the new data, identifies stale IDs in the root's current prefabIds that are missing from the new data, matches stale IDs against the new structure, updates root.prefabIds with the new mappings, and remaps any existing overrides using PrefabIdMatch.remapOverrides.",
+      "params": {
+        "root": "The root entity of the instance",
+        "data": "The new prefab"
+      },
+      "returns": "The number of ids that were matched again.",
+      "raises": [],
+      "side_effects": "mutates root.prefabIds and root.prefabOverrides",
+      "calls": [
+        "PrefabIdMatch.places",
+        "Prefabs.subtree",
+        "PrefabIdMatch.match",
+        "PrefabIdMatch.remapOverrides"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances.prefabInInstanceIds",
+      "label": "Method",
+      "name": "PrefabInstances.prefabInInstanceIds",
+      "parent": "PrefabInstances",
+      "signature": "static prefabInInstanceIds(data: PrefabData, root: SceneEntity): JsonSerializedData[]",
+      "description": "Maps the prefab's original object IDs to the IDs used within a specific scene instance. It uses Prefabs.remapIds to transform the objects in the PrefabData, substituting original IDs with the corresponding IDs found in the root entity's prefabIds map.",
+      "params": {
+        "data": "The original PrefabData",
+        "root": "The root entity of the instance"
+      },
+      "returns": "An array of JsonSerializedData objects with IDs remapped to the instance's ID space.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Prefabs.remapIds"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/prefab/prefab-instances.ts#PrefabInstances.animatedBones",
+      "label": "Method",
+      "name": "PrefabInstances.animatedBones",
+      "parent": "PrefabInstances",
+      "signature": "private static animatedBones(objects: JsonSerializedData[]): Set<string>",
+      "description": "Identifies the UUIDs of bones used by Animator behaviours within a set of prefab objects. It checks if any behaviour is an 'Animator' and has non-empty clipUris; if so, it collects all boneIds from those behaviours into a Set.",
+      "params": {
+        "objects": "The prefab objects"
+      },
+      "returns": "A Set of UUIDs corresponding to animated bones.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

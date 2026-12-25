@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "UiPass",
+    "source_path": "/ui/ui-pass.ts",
+    "doc_path": "/ui/ui-pass.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, UiPass, is responsible for managing the final rendering pass, specifically drawing UI elements over the primary scene output. It orchestrates the filtering and sorting of active screen canvases based on scene context and interaction state. The core logic involves setting up the drawing context, iterating over relevant canvases, and updating rendering statistics before re-enabling depth testing."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-pass.ts",
+      "target": "/ui/ui-pass.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-pass.ts",
+      "target": "/entities/scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-pass.ts",
+      "target": "/core/render/render-stats.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

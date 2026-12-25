@@ -1,0 +1,146 @@
+{
+  "source_path": "/water/underwater-effect.ts",
+  "symbols": [
+    {
+      "id": "/water/underwater-effect.ts#UP",
+      "label": "Constant",
+      "name": "UP",
+      "parent": "",
+      "signature": "const UP = [0, 1, 0];",
+      "description": "Defines the upward direction vector, used in light calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/water/underwater-effect.ts#FULL_SUN",
+      "label": "Constant",
+      "name": "FULL_SUN",
+      "parent": "",
+      "signature": "const FULL_SUN = 0.2;",
+      "description": "Stores the sine value of the sun's height at which its light passes through the water surface completely.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/water/underwater-effect.ts#WaterLight",
+      "label": "Interface",
+      "name": "WaterLight",
+      "parent": "",
+      "signature": "interface WaterLight { sky: [number, number, number]; sun: [number, number, number]; toSun: vec3; }",
+      "description": "Defines the structure to hold light properties calculated for underwater rendering, including sky and sun light data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/water/underwater-effect.ts#UnderwaterEffect",
+      "label": "Class",
+      "name": "UnderwaterEffect",
+      "parent": "PostEffect",
+      "signature": "export class UnderwaterEffect extends PostEffect {",
+      "description": "A PostEffect responsible for applying a full-screen visual effect when the camera is submerged in water. It manages water detection and uniform setting for the rendering pipeline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/water/underwater-effect.ts#UnderwaterEffect.find",
+      "label": "Method",
+      "name": "UnderwaterEffect.find",
+      "parent": "UnderwaterEffect",
+      "signature": "find(scene: Scene, camera: Camera): boolean",
+      "description": "Iterates through all objects in the scene to determine if the camera is currently intersecting with any water volume. It sets the internal 'water' state if a match is found.",
+      "params": {
+        "scene": "The scene containing all objects to check.",
+        "camera": "The camera whose position is being checked."
+      },
+      "returns": "true if water is detected and the effect should run, false otherwise.",
+      "raises": [],
+      "side_effects": "Mutates the instance property `this.water` to hold the detected water source.",
+      "calls": [
+        "entity.getBehaviour",
+        "UnderwaterEffect.reaches"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/water/underwater-effect.ts#UnderwaterEffect.reaches",
+      "label": "Method",
+      "name": "UnderwaterEffect.reaches",
+      "parent": "UnderwaterEffect",
+      "signature": "private static reaches(water: UnderwaterSource, eye: vec3, near: number): boolean",
+      "description": "Checks if the camera's lens area touches the water surface. It first checks if the eye position is above the water surface plus a lens margin; otherwise, it checks the horizontal position using `water.isUnder`.",
+      "params": {
+        "water": "The water source being checked.",
+        "eye": "The world position of the camera's eye.",
+        "near": "The near plane distance of the camera."
+      },
+      "returns": "true if the lens touches the water, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/water/underwater-effect.ts#UnderwaterEffect.setUniforms",
+      "label": "Method",
+      "name": "UnderwaterEffect.setUniforms",
+      "parent": "UnderwaterEffect",
+      "signature": "protected override setUniforms(program: FullscreenProgram, ctx: RenderContext): void",
+      "description": "Sets the necessary shader uniforms for the underwater effect during the render pass. It calculates camera transformation matrices (`fromClip`, `toSheet`) and gathers light data.",
+      "params": {
+        "program": "The fullscreen rendering program.",
+        "ctx": "The rendering context containing GL state and frame data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes transformation matrices, light colors, and water parameters to the rendering program uniforms.",
+      "calls": [
+        "mat4.clone",
+        "mat4.multiply",
+        "mat4.invert",
+        "program.uniform",
+        "gl.uniform3f",
+        "gl.uniform1f",
+        "gl.uniform4fv",
+        "UnderwaterEffect.light"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/water/underwater-effect.ts#UnderwaterEffect.light",
+      "label": "Method",
+      "name": "UnderwaterEffect.light",
+      "parent": "UnderwaterEffect",
+      "signature": "static light(lights: readonly Light[], skyLight?: Float32Array | null): WaterLight",
+      "description": "Calculates the light properties for underwater rendering, determining the sky color (including ambient light) and the strongest directional sun light. It defaults to a specific color if no sky light is provided.",
+      "params": {
+        "lights": "An array of all lights in the scene.",
+        "skyLight": "Optional ambient light data provided by the sky."
+      },
+      "returns": "A WaterLight object containing the calculated sky color, sun color, and sun direction vector.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AmbientHarmonics.at",
+        "vec3.fromValues",
+        "vec3.negate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

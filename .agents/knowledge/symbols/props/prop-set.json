@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "/props/prop-set.ts#PropSet",
-      "label": "Interface",
+      "label": "Type",
       "name": "PropSet",
       "parent": "",
-      "signature": "export interface PropSet { uri: string; header: PropBinHeader; lods: PackedMeshData[][]; texture: Texture | null; normal: Texture | null; material: LitMaterial; }",
-      "description": "A baked prop, read and ready to draw. It encapsulates all necessary data for rendering, including mesh geometry, textures, and material properties.",
+      "signature": "export interface PropSet { uri: string; header: PropBinHeader; lods: PackedMeshData[][]; texture: Texture | null; normal: Texture | null; material: LitMaterial; impostor?: PropImpostor | null; }",
+      "description": "A baked prop ready to draw, containing its meshes, atlas textures (albedo and normal map), a material, and terrain data like footprint and collision.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,137 +16,149 @@
       "docstring_drift": ""
     },
     {
-      "id": "/props/prop-set.ts#propMesh",
-      "label": "Function",
-      "name": "propMesh",
+      "id": "/props/prop-set.ts#PropSets",
+      "label": "Class",
+      "name": "PropSets",
       "parent": "",
-      "signature": "export function propMesh(set: PropSet, variant: number, lod: number): PackedMeshData | null",
-      "description": "Retrieves the specific mesh data for a given prop variant and level of detail. It implements LOD fallback by iterating backward from the requested LOD to find the first available mesh.",
-      "params": {
-        "set": "The prop set containing mesh data.",
-        "variant": "The index wrapping around the available variants.",
-        "lod": "The requested level of detail."
-      },
-      "returns": "The PackedMeshData for the requested LOD, or null if no meshes are available for that variant.",
+      "signature": "export class PropSets {",
+      "description": "Class responsible for loading, manipulating, and disposing of baked prop assets, providing static methods for asset management.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/props/prop-set.ts#propLodAt",
-      "label": "Function",
-      "name": "propLodAt",
-      "parent": "",
-      "signature": "export function propLodAt(header: Pick<PropBinHeader, 'lod' | 'levels'>, distance: number): number",
-      "description": "Determines the appropriate Level of Detail (LOD) based on the camera distance relative to the prop's header thresholds. It returns the calculated LOD level, defaulting to 0.",
+      "id": "/props/prop-set.ts#PropSets.mesh",
+      "label": "Method",
+      "name": "PropSets.mesh",
+      "parent": "PropSets",
+      "signature": "static mesh(set: PropSet, variant: number, lod: number): PackedMeshData | null",
+      "description": "Retrieves the specific mesh for a given prop variant and level of detail. It calculates the correct LOD array index using modulo arithmetic and iterates backward from the requested LOD to find the first non-null mesh.",
       "params": {
-        "header": "The prop's header containing LOD thresholds and level counts.",
-        "distance": "The distance from the camera in meters."
+        "set": "The prop asset containing mesh data",
+        "variant": "The variant index, which wraps around the available variants",
+        "lod": "The requested level of detail"
       },
-      "returns": "An integer representing the LOD level (0 being the finest).",
+      "returns": "The PackedMeshData object, or null if the prop has no meshes",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/props/prop-set.ts#propSetFromBin",
-      "label": "Function",
-      "name": "propSetFromBin",
-      "parent": "",
-      "signature": "export function propSetFromBin(bin: PropBin, uri: string): PropSet",
-      "description": "Constructs an initial PropSet object from raw binary data. It reads mesh data for all variants and levels of detail, initializes the material, but leaves texture fields as null.",
+      "id": "/props/prop-set.ts#PropSets.lodAt",
+      "label": "Method",
+      "name": "PropSets.lodAt",
+      "parent": "PropSets",
+      "signature": "static lodAt(header: Pick<PropBinHeader, 'lod' | 'levels'>, distance: number): number",
+      "description": "Determines the appropriate Level of Detail (LOD) index based on the distance from the camera. It iterates through the header's LOD thresholds to find the first distance threshold that the input distance meets or exceeds.",
       "params": {
-        "bin": "The parsed PropBin object containing the raw file data.",
-        "uri": "The URI from which the prop was loaded."
+        "header": "A subset of the PropBinHeader containing LOD thresholds and levels",
+        "distance": "The distance in meters from the camera"
       },
-      "returns": "A PropSet object containing mesh data and a default material, but no textures.",
+      "returns": "An integer representing the LOD index, ranging from 0 (finest) to levels - 1",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/props/prop-set.ts#binTexture",
-      "label": "Function",
-      "name": "binTexture",
-      "parent": "",
-      "signature": "async function binTexture(gl: WebGL2RenderingContext, bin: PropBin, uri: string, name: 'albedo' | 'normal'): Promise<Texture | null>",
-      "description": "Asynchronously loads a specific texture (albedo or normal map) from the binary data. It uses the ResourceLoader to create an ImageBitmap and initializes a Texture, setting wrap modes to CLAMP_TO_EDGE.",
+      "id": "/props/prop-set.ts#PropSets.fromBin",
+      "label": "Method",
+      "name": "PropSets.fromBin",
+      "parent": "PropSets",
+      "signature": "static fromBin(bin: PropBin, uri: string): PropSet",
+      "description": "Constructs a base PropSet object from a parsed PropBin structure. It iterates through all variants and levels of detail present in the bin, converting raw mesh data into PackedMeshData objects, but initializes texture fields to null.",
       "params": {
-        "gl": "The WebGL2 rendering context.",
-        "bin": "The parsed PropBin object.",
-        "uri": "The URI of the prop set.",
-        "name": "The name of the texture ('albedo' or 'normal')."
+        "bin": "The parsed PropBin object from the file",
+        "uri": "The URI where the prop was loaded from"
       },
-      "returns": "A Promise resolving to the loaded Texture, or null if the texture data is missing in the binary.",
+      "returns": "A fully initialized PropSet object, with textures set to null",
       "raises": [],
-      "side_effects": "Creates and loads a Texture object on the GPU via the provided WebGL2RenderingContext.",
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/prop-set.ts#PropSets.loadTexture",
+      "label": "Method",
+      "name": "PropSets.loadTexture",
+      "parent": "PropSets",
+      "signature": "static async loadTexture(gl: WebGL2RenderingContext, set: PropSet, bin: PropBin): Promise<void>",
+      "description": "Asynchronously loads the atlas textures (albedo and normal map) for a given PropSet using its binary data. It concurrently attempts to load both textures; if one fails, the other may still load, and a warning is logged if texture loading fails.",
+      "params": {
+        "gl": "The WebGL2 rendering context",
+        "set": "The PropSet instance to be updated with textures",
+        "bin": "The parsed PropBin containing texture data"
+      },
+      "returns": "A Promise that resolves when texture loading operations are complete",
+      "raises": [],
+      "side_effects": "Mutates the PropSet by setting its texture and normal properties if loading is successful",
       "calls": [
-        "ResourceLoader.loadImage"
+        "PropSets.binTexture"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/props/prop-set.ts#loadPropTexture",
-      "label": "Function",
-      "name": "loadPropTexture",
-      "parent": "",
-      "signature": "export async function loadPropTexture(gl: WebGL2RenderingContext, set: PropSet, bin: PropBin): Promise<void>",
-      "description": "Asynchronously loads both the albedo and normal map textures for a PropSet. It uses Promise.all to load them concurrently, updating the PropSet's texture and normal fields upon successful loading.",
+      "id": "/props/prop-set.ts#PropSets.load",
+      "label": "Method",
+      "name": "PropSets.load",
+      "parent": "PropSets",
+      "signature": "static async load(gl: WebGL2RenderingContext, bytes: ArrayBuffer | Uint8Array, uri: string): Promise<PropSet>",
+      "description": "Loads a complete baked prop from raw byte data. It first parses the bytes into a PropBin, creates a base PropSet, and then attempts to load the associated textures. If texture loading fails, it logs a warning and returns the prop untextured.",
       "params": {
-        "gl": "The WebGL2 rendering context.",
-        "set": "The PropSet instance to be updated with textures.",
-        "bin": "The parsed PropBin object containing texture data."
+        "gl": "The WebGL2 rendering context",
+        "bytes": "The raw binary data of the .prop.bin file",
+        "uri": "The URI where the prop was loaded from"
       },
-      "returns": "A Promise that resolves when both texture loading operations have completed.",
+      "returns": "A Promise resolving to the fully loaded PropSet",
       "raises": [],
-      "side_effects": "Mutates the PropSet object by assigning loaded Texture instances to its texture and normal properties.",
+      "side_effects": "Reads the file data, potentially modifies global state via console.warn if texture loading fails",
       "calls": [
-        "binTexture"
+        "PropBinFile.read",
+        "PropSets.fromBin",
+        "PropSets.loadTexture"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/props/prop-set.ts#loadPropSet",
-      "label": "Function",
-      "name": "loadPropSet",
-      "parent": "",
-      "signature": "export async function loadPropSet(gl: WebGL2RenderingContext, bytes: ArrayBuffer | Uint8Array, uri: string): Promise<PropSet>",
-      "description": "Loads a complete PropSet from raw binary data. It first parses the binary into a PropBin, creates an initial PropSet, and then asynchronously loads the required textures. If texture loading fails, it logs a warning and returns the untextured set.",
+      "id": "/props/prop-set.ts#PropSets.dispose",
+      "label": "Method",
+      "name": "PropSets.dispose",
+      "parent": "PropSets",
+      "signature": "static dispose(gl: WebGL2RenderingContext, set: PropSet): void",
+      "description": "Frees all GPU resources associated with a PropSet. It releases all meshes from the LODs array and the impostor, and destroys the texture and normal map objects if they exist.",
       "params": {
-        "gl": "The WebGL2 rendering context.",
-        "bytes": "The raw binary data of the .prop.bin file.",
-        "uri": "The URI identifying the prop."
-      },
-      "returns": "A Promise resolving to the fully loaded PropSet.",
-      "raises": [],
-      "side_effects": "Calls console.warn if texture loading fails; initializes GPU resources via texture loading.",
-      "calls": [
-        "readPropBin",
-        "propSetFromBin",
-        "loadPropTexture"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/props/prop-set.ts#disposePropSet",
-      "label": "Function",
-      "name": "disposePropSet",
-      "parent": "",
-      "signature": "export function disposePropSet(gl: WebGL2RenderingContext, set: PropSet): void",
-      "description": "Frees all GPU resources associated with a PropSet to prevent memory leaks. It iterates through all mesh LOD arrays, releasing shared buffers for meshes, and calls destroy on the associated textures.",
-      "params": {
-        "gl": "The WebGL2 rendering context.",
-        "set": "The PropSet whose resources need to be released."
+        "gl": "The WebGL2 rendering context",
+        "set": "The PropSet instance whose resources are to be released"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Releases GPU memory by calling releaseSharedBuffers and texture.destroy().",
+      "side_effects": "Releases GPU memory via SharedMeshes.release and calls .destroy() on textures",
       "calls": [
-        "releaseSharedBuffers"
+        "SharedMeshes.release"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/prop-set.ts#PropSets.binTexture",
+      "label": "Method",
+      "name": "PropSets.binTexture",
+      "parent": "PropSets",
+      "signature": "private static async binTexture(gl: WebGL2RenderingContext, bin: PropBin, uri: string, name: 'albedo' | 'normal'): Promise<Texture | null>",
+      "description": "Extracts a specific image (albedo or normal) from the PropBin data and loads it as a Texture object onto the GPU. It uses a custom resource loader to create an ImageBitmap from the raw bytes and sets the texture wrapping modes to CLAMP_TO_EDGE.",
+      "params": {
+        "gl": "The WebGL2 rendering context",
+        "bin": "The parsed PropBin object",
+        "uri": "The URI of the prop",
+        "name": "The texture type ('albedo' or 'normal')"
+      },
+      "returns": "A Promise resolving to the Texture object, or null if the texture data is missing",
+      "raises": [],
+      "side_effects": "Creates and loads a Texture object onto the GPU",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

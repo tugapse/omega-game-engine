@@ -1,0 +1,104 @@
+{
+  "source_path": "/ui/ui-pass.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-pass.ts#UiPass",
+      "label": "Class",
+      "name": "UiPass",
+      "parent": "",
+      "signature": "export class UiPass {",
+      "description": "Manages the final rendering pass for screen canvases, drawing UI elements over the main scene rendering output. It controls whether the pass is active and handles the drawing sequence.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-pass.ts#UiPass.enabled",
+      "label": "Property",
+      "name": "UiPass.enabled",
+      "parent": "UiPass",
+      "signature": "enabled = true;",
+      "description": "A boolean flag that determines if the screen canvases are drawn during the rendering pass. If false, the pass is skipped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-pass.ts#UiPass.view",
+      "label": "Property",
+      "name": "UiPass.view",
+      "parent": "UiPass",
+      "signature": "view: UiViewport | null = null;",
+      "description": "Holds the viewport parameters used when drawing screen canvases. If null, it defaults to using the drawing buffer size and calculating density from the canvas client width.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-pass.ts#UiPass.screenCanvases",
+      "label": "Method",
+      "name": "UiPass.screenCanvases",
+      "parent": "UiPass",
+      "signature": "static screenCanvases(scene: Scene): UiCanvas[]",
+      "description": "Filters and sorts the available screen canvases based on several criteria. It selects canvases that are in 'screen' mode, whose parent scene matches the input scene, are marked as shown, and whose parent object is present in the scene's objects list. The results are sorted by the canvas order.",
+      "params": {
+        "scene": "The Scene object against which canvases are filtered."
+      },
+      "returns": "An array of UiCanvas objects that match the filtering criteria, sorted by order.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-pass.ts#UiPass.render",
+      "label": "Method",
+      "name": "UiPass.render",
+      "parent": "UiPass",
+      "signature": "render(gl: WebGL2RenderingContext, scene: Scene, stats: RenderStats): void",
+      "description": "Executes the UI rendering pass for a given frame. It first increments the global frame counter, then checks if the pass is enabled and if any canvases exist. If conditions are met, it retrieves the relevant canvases and calls the draw method.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for drawing.",
+        "scene": "The Scene object to render UI over.",
+        "stats": "The RenderStats object used to track draw calls."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "increments UiSolver.frame",
+      "calls": [
+        "UiSolver.frame++",
+        "UiPass.screenCanvases"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-pass.ts#UiPass.draw",
+      "label": "Method",
+      "name": "UiPass.draw",
+      "parent": "UiPass",
+      "signature": "draw(gl: WebGL2RenderingContext, canvases: readonly UiCanvas[], stats?: RenderStats): void",
+      "description": "Renders the provided list of canvases onto the canvas context. It determines the viewport, binds the framebuffer to null, and iterates over the canvases, calling each canvas's drawScreen method. It updates rendering statistics for each canvas and finally re-enables depth testing.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "canvases": "A read-only array of UiCanvas objects to be drawn.",
+        "stats": "An optional RenderStats object for tracking draw statistics."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the GL state (framebuffer binding, viewport, depth test)",
+      "calls": [
+        "canvas.drawScreen"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -2,12 +2,12 @@
   "source_path": "/terrain/terrain-data.ts",
   "symbols": [
     {
-      "id": "/terrain/terrain-data.ts#TerrainSettings",
+      "id": "src/terrain/terrain-data.ts#TerrainSettings",
       "label": "Interface",
       "name": "TerrainSettings",
       "parent": "",
       "signature": "export interface TerrainSettings { resolution: number; size: number; heightRange: [number, number]; splatResolution: number; }",
-      "description": "Defines the configuration parameters shared across all terrain chunks, including resolution, size, height range, and splat resolution.",
+      "description": "Defines the configuration parameters shared across all terrain chunks, including resolution, size, height range, and splat texture resolution.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#DEFAULT_TERRAIN_SETTINGS",
+      "id": "src/terrain/terrain-data.ts#DEFAULT_TERRAIN_SETTINGS",
       "label": "Constant",
       "name": "DEFAULT_TERRAIN_SETTINGS",
       "parent": "",
-      "signature": "export const DEFAULT_TERRAIN_SETTINGS: TerrainSettings = { resolution: 128, size: 128, heightRange: [-64, 192], splatResolution: 128 };",
-      "description": "Provides a default set of terrain settings used when no custom settings are provided during initialization.",
+      "signature": "export const DEFAULT_TERRAIN_SETTINGS: TerrainSettings = { resolution: 128, size: 128, heightRange: [-64, 192], splatResolution: 128, };",
+      "description": "Provides the default configuration settings used for terrain generation when no custom settings are provided.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#MAX_TERRAIN_LAYERS",
+      "id": "src/terrain/terrain-data.ts#MAX_TERRAIN_LAYERS",
       "label": "Constant",
       "name": "MAX_TERRAIN_LAYERS",
       "parent": "",
       "signature": "export const MAX_TERRAIN_LAYERS = 8;",
-      "description": "Specifies the maximum number of terrain layers that can be supported by the system.",
+      "description": "Specifies the maximum number of terrain layers that can be supported, which is set to 8.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,115 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#PLANT_CHANNELS",
-      "label": "Constant",
-      "name": "PLANT_CHANNELS",
-      "parent": "",
-      "signature": "export const PLANT_CHANNELS = 4;",
-      "description": "Defines the number of channels used in the plant mask byte to store different types of plant data (trees, grass, stones, rocks).",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#OLD_PLANT_CHANNELS",
-      "label": "Constant",
-      "name": "OLD_PLANT_CHANNELS",
-      "parent": "",
-      "signature": "export const OLD_PLANT_CHANNELS = 2;",
-      "description": "Stores the number of channels used in the plant mask for older save formats (6.8 and older).",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#PLANTS_NEUTRAL",
-      "label": "Constant",
-      "name": "PLANTS_NEUTRAL",
-      "parent": "",
-      "signature": "export const PLANTS_NEUTRAL = 128;",
-      "description": "Represents the neutral value (128) in the plant mask, indicating that the layers determine the growth factor.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#PlantChannel",
-      "label": "Type",
-      "name": "PlantChannel",
-      "parent": "",
-      "signature": "export type PlantChannel = 'trees' | 'grass' | 'stones' | 'rocks';",
-      "description": "A type alias representing the specific types of plants that can be stored in the plant mask.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#PLANT_CHANNEL_NAMES",
-      "label": "Constant",
-      "name": "PLANT_CHANNEL_NAMES",
-      "parent": "",
-      "signature": "export const PLANT_CHANNEL_NAMES: readonly PlantChannel[] = ['trees', 'grass', 'stones', 'rocks'];",
-      "description": "An array listing the names corresponding to the plant channels.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#plantChannelIndex",
-      "label": "Function",
-      "name": "plantChannelIndex",
-      "parent": "",
-      "signature": "export const plantChannelIndex = (c: PlantChannel): number => Math.max(0, PLANT_CHANNEL_NAMES.indexOf(c));",
-      "description": "Calculates the zero-based index for a given plant channel type.",
-      "params": {
-        "c": "The plant channel type."
-      },
-      "returns": "The index of the plant channel.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#paintedFit",
-      "label": "Function",
-      "name": "paintedFit",
-      "parent": "",
-      "signature": "export function paintedFit(fit: number, paint: number): number",
-      "description": "Calculates the resulting plant growth factor by combining an automatic layer fit with a hand-painted value. It applies a different formula based on whether the paint value is negative.",
-      "params": {
-        "fit": "The automatic layer fit (0 to 1).",
-        "paint": "The hand-painted value (-1 to 1)."
-      },
-      "returns": "The combined growth factor.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData",
       "label": "Class",
       "name": "TerrainChunkData",
       "parent": "",
       "signature": "export class TerrainChunkData { ... }",
-      "description": "Represents the data for a single square chunk of the terrain, holding height, splat, hole, and plant mask information.",
+      "description": "Represents the complete data for a single, localized piece of terrain (a chunk), holding height, splat, hole, and plant information.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -161,7 +58,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.constructor",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.constructor",
       "label": "Constructor",
       "name": "TerrainChunkData.constructor",
       "parent": "TerrainChunkData",
@@ -179,128 +76,128 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.resolution",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.resolution",
       "label": "Property",
       "name": "TerrainChunkData.resolution",
       "parent": "TerrainChunkData",
       "signature": "get resolution(): number",
-      "description": "Retrieves the resolution (N) of the chunk.",
+      "description": "Retrieves the resolution (N) of the chunk, which is the number of segments along one side.",
       "params": {},
-      "returns": "The chunk's resolution.",
+      "returns": "the chunk's resolution",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.size",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.size",
       "label": "Property",
       "name": "TerrainChunkData.size",
       "parent": "TerrainChunkData",
       "signature": "get size(): number",
       "description": "Retrieves the side length of the chunk in metres.",
       "params": {},
-      "returns": "The chunk's side length in metres.",
+      "returns": "the chunk's side length in metres",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.spacing",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.spacing",
       "label": "Property",
       "name": "TerrainChunkData.spacing",
       "parent": "TerrainChunkData",
       "signature": "get spacing(): number",
       "description": "Calculates the distance in metres between adjacent vertices within the chunk.",
       "params": {},
-      "returns": "The distance between vertices.",
+      "returns": "the spacing between vertices",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.originX",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.originX",
       "label": "Property",
       "name": "TerrainChunkData.originX",
       "parent": "TerrainChunkData",
       "signature": "get originX(): number",
       "description": "Calculates the world X coordinate of the chunk's corner with the lowest X and Z.",
       "params": {},
-      "returns": "The chunk's origin X coordinate in terrain space.",
+      "returns": "the chunk's origin X coordinate in terrain space",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.originZ",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.originZ",
       "label": "Property",
       "name": "TerrainChunkData.originZ",
       "parent": "TerrainChunkData",
       "signature": "get originZ(): number",
       "description": "Calculates the world Z coordinate of the chunk's corner with the lowest X and Z.",
       "params": {},
-      "returns": "The chunk's origin Z coordinate in terrain space.",
+      "returns": "the chunk's origin Z coordinate in terrain space",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.vertex",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.vertex",
       "label": "Method",
       "name": "TerrainChunkData.vertex",
       "parent": "TerrainChunkData",
       "signature": "vertex(i: number, j: number): number",
-      "description": "Retrieves the height of a vertex located at the specified local coordinates (i, j) within the chunk, clamping indices to the chunk boundaries.",
+      "description": "Retrieves the height of a specific vertex within the chunk using its local X (i) and Z (j) indices, clamping indices to the chunk boundaries.",
       "params": {
         "i": "The vertex index along the X axis (0 to N).",
         "j": "The vertex index along the Z axis (0 to N)."
       },
-      "returns": "The height in metres, clamped to the chunk boundaries.",
+      "returns": "the height in metres, clamped to the chunk boundaries",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.isOpen",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.isOpen",
       "label": "Method",
       "name": "TerrainChunkData.isOpen",
       "parent": "TerrainChunkData",
       "signature": "isOpen(i: number, j: number): boolean",
-      "description": "Checks if the cell at the given local coordinates (i, j) is completely open, meaning it has a hole (value 1 in the holes array).",
+      "description": "Checks if the cell at the given local coordinates (i, j) is completely open (a hole), returning true if the hole status is 1.",
       "params": {
         "i": "The cell index along the X axis (0 to N-1).",
         "j": "The cell index along the Z axis (0 to N-1)."
       },
-      "returns": "True if the cell is open, false otherwise.",
+      "returns": "true if the cell is open (value 1 in holes array), false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.isHole",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.isHole",
       "label": "Method",
       "name": "TerrainChunkData.isHole",
       "parent": "TerrainChunkData",
       "signature": "isHole(i: number, j: number): boolean",
-      "description": "Checks if the cell at the given local coordinates (i, j) is part of a hole or on its edge (value 1 or 2 in the holes array).",
+      "description": "Checks if the cell at the given local coordinates (i, j) is part of a hole or on its edge, returning true if the hole status is 1 or 2.",
       "params": {
         "i": "The cell index along the X axis (0 to N-1).",
         "j": "The cell index along the Z axis (0 to N-1)."
       },
-      "returns": "True if the cell is a hole or edge, false otherwise.",
+      "returns": "true if the cell is a hole or edge (value 1 or 2), false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.holeAtLocal",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.holeAtLocal",
       "label": "Method",
       "name": "TerrainChunkData.holeAtLocal",
       "parent": "TerrainChunkData",
@@ -310,68 +207,68 @@
         "u": "The local X coordinate in metres.",
         "v": "The local Z coordinate in metres."
       },
-      "returns": "True if a hole or edge exists at that location, false otherwise.",
+      "returns": "true if a hole or edge exists at that location, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.setHole",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.setHole",
       "label": "Method",
       "name": "TerrainChunkData.setHole",
       "parent": "TerrainChunkData",
       "signature": "setHole(i: number, j: number, hole: boolean): boolean",
-      "description": "Sets the hole status for a specific cell (i, j). If setting it to 'open' (true), it initializes the holes array if it doesn't exist. It increments both holeVersion and heightVersion upon change.",
+      "description": "Sets the hole status for a specific cell (i, j). If setting a cell to ground (false) and no holes remain, it nullifies the holes array. This action increments both heightVersion and holeVersion.",
       "params": {
         "i": "The cell index along the X axis.",
         "j": "The cell index along the Z axis.",
         "hole": "True to make it open (hole), false to fill it with ground."
       },
-      "returns": "True if the state of the cell changed, false otherwise.",
+      "returns": "true if the state of the cell changed, false otherwise",
       "raises": [],
-      "side_effects": "Mutates the chunk's holes array and increments version counters.",
+      "side_effects": "mutates the chunk's holes array and increments version counters",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.setHoles",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.setHoles",
       "label": "Method",
       "name": "TerrainChunkData.setHoles",
       "parent": "TerrainChunkData",
       "signature": "setHoles(mask: Uint8Array | null): void",
-      "description": "Replaces the entire hole mask for the chunk with the provided mask. It throws an error if the mask size is incorrect and increments the holeVersion and heightVersion.",
+      "description": "Replaces the entire hole mask for the chunk with the provided mask. It throws an error if the mask size is incorrect and increments both holeVersion and heightVersion.",
       "params": {
         "mask": "The new hole mask (Uint8Array or null)."
       },
       "returns": "",
       "raises": [
-        "Error if the mask length does not match the required size."
+        "Error if the provided mask length does not match the required size (N*N)"
       ],
-      "side_effects": "Mutates the chunk's holes array and increments version counters.",
+      "side_effects": "mutates the chunk's holes array and increments version counters",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.plantsAtLocal",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.plantsAtLocal",
       "label": "Method",
       "name": "TerrainChunkData.plantsAtLocal",
       "parent": "TerrainChunkData",
       "signature": "plantsAtLocal(u: number, v: number, channel: number): number",
-      "description": "Retrieves the normalized plant value for a specific channel at local coordinates (u, v). It calculates the texel index based on the chunk's splat resolution and returns 0 if no plants are painted.",
+      "description": "Retrieves the normalized plant value for a specific channel at a local terrain-space coordinate (u, v). It returns 0 if no plant data is present.",
       "params": {
         "u": "The local X coordinate in metres.",
         "v": "The local Z coordinate in metres.",
         "channel": "The index of the plant channel (0-3)."
       },
-      "returns": "The normalized plant value (-1.0 to 1.0), or 0 if no plants are painted.",
+      "returns": "the normalized plant value (-1.0 to 1.0), or 0 if no plants are painted",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.setPlants",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.setPlants",
       "label": "Method",
       "name": "TerrainChunkData.setPlants",
       "parent": "TerrainChunkData",
@@ -382,108 +279,52 @@
       },
       "returns": "",
       "raises": [
-        "Error if the mask length does not match the required size."
+        "Error if the provided mask length does not match the required size (S*S*PLANT_CHANNELS)"
       ],
-      "side_effects": "Mutates the chunk's plants array and increments version counters.",
+      "side_effects": "mutates the chunk's plants array and increments version counters",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.heightBounds",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.heightBounds",
       "label": "Method",
       "name": "TerrainChunkData.heightBounds",
       "parent": "TerrainChunkData",
       "signature": "heightBounds(): [number, number]",
-      "description": "Iterates over all heights in the chunk's height array to calculate and return the minimum and maximum height values found.",
+      "description": "Calculates and returns the minimum and maximum height values currently stored within the chunk's height array.",
       "params": {},
-      "returns": "A tuple containing [lowest height, highest height].",
+      "returns": "a tuple containing [lowest height, highest height]",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainChunkData.heightAtLocal",
+      "id": "src/terrain/terrain-data.ts#TerrainChunkData.heightAtLocal",
       "label": "Method",
       "name": "TerrainChunkData.heightAtLocal",
       "parent": "TerrainChunkData",
       "signature": "heightAtLocal(u: number, v: number): number",
-      "description": "Calculates the interpolated height at a specific local coordinate (u, v) within the chunk. It determines the containing cell and uses cellHeight to interpolate based on the four surrounding vertex heights and fractional coordinates.",
+      "description": "Calculates the interpolated height at a local coordinate (u, v) by sampling the four surrounding vertices and using TerrainHeights.inCell for interpolation.",
       "params": {
         "u": "The local X coordinate in metres.",
         "v": "The local Z coordinate in metres."
       },
-      "returns": "The interpolated height in metres.",
+      "returns": "the interpolated height in metres",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "cellHeight"
+        "TerrainHeights.inCell"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#cellHeight",
-      "label": "Function",
-      "name": "cellHeight",
-      "parent": "",
-      "signature": "export function cellHeight(h00: number, h10: number, h01: number, h11: number, fx: number, fz: number): number",
-      "description": "Interpolates the height within a single cell based on the heights of its four corner vertices. It uses a diagonal split interpolation method, returning a height based on the fractional coordinates (fx, fz).",
-      "params": {
-        "h00": "Height at corner (0, 0).",
-        "h10": "Height at corner (1, 0).",
-        "h01": "Height at corner (0, 1).",
-        "h11": "Height at corner (1, 1).",
-        "fx": "Fractional X coordinate within the cell (0 to 1).",
-        "fz": "Fractional Z coordinate within the cell (0 to 1)."
-      },
-      "returns": "The interpolated height.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#encodeHeights",
-      "label": "Function",
-      "name": "encodeHeights",
-      "parent": "",
-      "signature": "export function encodeHeights(heights: Float32Array, range: [number, number]): Uint16Array",
-      "description": "Encodes an array of floating-point heights into a Uint16Array. It scales the input heights relative to the provided range [min, max] and clamps the result to the 16-bit integer range (0-65535).",
-      "params": {
-        "heights": "The input array of heights (Float32Array).",
-        "range": "The [min, max] height range for encoding."
-      },
-      "returns": "The encoded height data (Uint16Array).",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#decodeHeights",
-      "label": "Function",
-      "name": "decodeHeights",
-      "parent": "",
-      "signature": "export function decodeHeights(data: Uint16Array, range: [number, number], out: Float32Array = new Float32Array(data.length)): Float32Array",
-      "description": "Decodes an array of Uint16 height data back into Float32 format. It reverses the encoding process using the specified height range, writing results to an optional output array.",
-      "params": {
-        "data": "The encoded height data (Uint16Array).",
-        "range": "The [min, max] height range used for encoding.",
-        "out": "Optional output array to store results; defaults to a new Float32Array."
-      },
-      "returns": "The decoded height data (Float32Array).",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-data.ts#TerrainGrid",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid",
       "label": "Class",
       "name": "TerrainGrid",
       "parent": "",
       "signature": "export class TerrainGrid { ... }",
-      "description": "Manages the collection of terrain chunks across a grid structure. It provides methods to query terrain properties in world space and at global vertex coordinates.",
+      "description": "Manages the collection of terrain chunks across a grid, providing methods to query terrain properties in world space and at global vertex coordinates.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -492,25 +333,25 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.constructor",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.constructor",
       "label": "Constructor",
       "name": "TerrainGrid.constructor",
       "parent": "TerrainGrid",
       "signature": "constructor(readonly settings: TerrainSettings = { ...DEFAULT_TERRAIN_SETTINGS })",
-      "description": "Creates a new TerrainGrid instance, initializing it with terrain settings. It validates that the resolution provided is a power of two.",
+      "description": "Creates a new TerrainGrid, initializing it with terrain settings, defaulting to DEFAULT_TERRAIN_SETTINGS if none are provided.",
       "params": {
-        "settings": "The terrain settings to use for all chunks in this grid, defaulting to DEFAULT_TERRAIN_SETTINGS."
+        "settings": "The terrain settings to use for all chunks in this grid."
       },
       "returns": "",
       "raises": [
-        "Error if the terrain resolution is not a power of two."
+        "Error if the terrain resolution is not a power of two"
       ],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.key",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.key",
       "label": "Method",
       "name": "TerrainGrid.key",
       "parent": "TerrainGrid",
@@ -520,151 +361,169 @@
         "cx": "The X chunk coordinate.",
         "cz": "The Z chunk coordinate."
       },
-      "returns": "A string key.",
+      "returns": "a string key",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.get",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.get",
       "label": "Method",
       "name": "TerrainGrid.get",
       "parent": "TerrainGrid",
       "signature": "get(cx: number, cz: number): TerrainChunkData | undefined",
-      "description": "Retrieves a specific TerrainChunkData instance using its grid coordinates (cx, cz) by looking it up in the internal map.",
+      "description": "Retrieves a specific TerrainChunkData instance from the internal map using the provided grid coordinates (cx, cz).",
       "params": {
         "cx": "The X chunk coordinate.",
         "cz": "The Z chunk coordinate."
       },
-      "returns": "The TerrainChunkData instance, or undefined if it does not exist.",
+      "returns": "the TerrainChunkData instance, or undefined if it doesn't exist",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.all",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.all",
       "label": "Method",
       "name": "TerrainGrid.all",
       "parent": "TerrainGrid",
       "signature": "all(): TerrainChunkData[]",
-      "description": "Returns a copy of an array containing all TerrainChunkData objects currently loaded within the grid.",
+      "description": "Returns a complete array containing all TerrainChunkData objects currently loaded within the grid.",
       "params": {},
-      "returns": "An array of TerrainChunkData objects.",
+      "returns": "an array of TerrainChunkData objects",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.count",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.count",
       "label": "Property",
       "name": "TerrainGrid.count",
       "parent": "TerrainGrid",
       "signature": "get count(): number",
-      "description": "Returns the total number of chunks currently loaded in the grid.",
+      "description": "Returns the total number of chunks currently managed and loaded in the grid.",
       "params": {},
-      "returns": "The count of loaded chunks.",
+      "returns": "the count of chunks",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.add",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.fitHeightRange",
+      "label": "Method",
+      "name": "TerrainGrid.fitHeightRange",
+      "parent": "TerrainGrid",
+      "signature": "fitHeightRange(): [number, number]",
+      "description": "Analyzes all loaded chunks to determine the absolute minimum and maximum heights. It then widens the terrain's heightRange setting if necessary to accommodate all heights, accounting for 16-bit rounding slack.",
+      "params": {},
+      "returns": "the adjusted height range tuple",
+      "raises": [],
+      "side_effects": "mutates the settings.heightRange property",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.add",
       "label": "Method",
       "name": "TerrainGrid.add",
       "parent": "TerrainGrid",
       "signature": "add(cx: number, cz: number, height = 0): TerrainChunkData",
-      "description": "Adds a chunk at the specified grid location. If a chunk already exists, it returns the existing one. If new, it initializes the chunk to a flat height and ensures border vertices match any existing neighbors using sharedHeight.",
+      "description": "Adds a chunk at the specified grid location. If a chunk already exists, it returns the existing one. If new, it initializes the chunk to the given height and ensures border vertices match any existing neighbors using sharedHeight.",
       "params": {
         "cx": "The X chunk coordinate.",
         "cz": "The Z chunk coordinate.",
-        "height": "The initial height for the chunk (defaults to 0)."
+        "height": "The initial height for the chunk (default 0)."
       },
-      "returns": "The existing or newly created TerrainChunkData instance.",
+      "returns": "the existing or newly created TerrainChunkData instance",
       "raises": [],
-      "side_effects": "Mutates the internal chunks map.",
+      "side_effects": "mutates the internal chunks map",
       "calls": [
+        "TerrainGrid.key",
+        "TerrainChunkData.constructor",
         "TerrainGrid.sharedHeight"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.remove",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.remove",
       "label": "Method",
       "name": "TerrainGrid.remove",
       "parent": "TerrainGrid",
       "signature": "remove(cx: number, cz: number): boolean",
-      "description": "Removes a chunk from the grid at the specified coordinates (cx, cz).",
+      "description": "Removes a chunk from the grid at the specified coordinates, returning true if the chunk was successfully found and deleted.",
       "params": {
         "cx": "The X chunk coordinate.",
         "cz": "The Z chunk coordinate."
       },
-      "returns": "True if the chunk was found and removed, false otherwise.",
+      "returns": "true if the chunk was found and removed, false otherwise",
       "raises": [],
-      "side_effects": "Mutates the internal chunks map.",
-      "calls": [],
+      "side_effects": "mutates the internal chunks map",
+      "calls": [
+        "TerrainGrid.key"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.freeNeighbours",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.freeNeighbours",
       "label": "Method",
       "name": "TerrainGrid.freeNeighbours",
       "parent": "TerrainGrid",
       "signature": "freeNeighbours(): [number, number][]",
-      "description": "Scans all currently loaded chunks and identifies all adjacent grid cells that do not currently contain a chunk, returning their coordinates.",
+      "description": "Scans all loaded chunks and identifies all adjacent grid cells that do not currently have a chunk loaded, returning their coordinates.",
       "params": {},
-      "returns": "An array of [cx, cz] coordinates for free neighbours.",
+      "returns": "an array of [cx, cz] coordinates for free neighbours",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.biomeOverrides",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.biomeOverrides",
       "label": "Method",
       "name": "TerrainGrid.biomeOverrides",
       "parent": "TerrainGrid",
       "signature": "biomeOverrides(): BiomeOverride[]",
-      "description": "Filters all loaded chunks to return an array describing the regions where custom biome overrides have been defined (i.e., where biome >= 0).",
+      "description": "Filters all loaded chunks to return an array describing the regions where custom biome overrides have been defined.",
       "params": {},
-      "returns": "An array of objects describing the biome override regions.",
+      "returns": "an array of objects describing the biome override regions",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.cellAt",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.cellAt",
       "label": "Method",
       "name": "TerrainGrid.cellAt",
       "parent": "TerrainGrid",
       "signature": "cellAt(x: number, z: number): [number, number]",
-      "description": "Calculates the grid cell coordinates (cx, cz) that correspond to a given world-space point (x, z) based on the terrain size.",
+      "description": "Determines the grid cell coordinates (cx, cz) that contain a given world-space point (x, z) by dividing the coordinates by the terrain size.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate."
       },
-      "returns": "A tuple [cx, cz] representing the chunk coordinates.",
+      "returns": "a tuple [cx, cz] representing the chunk coordinates",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.holeAt",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.holeAt",
       "label": "Method",
       "name": "TerrainGrid.holeAt",
       "parent": "TerrainGrid",
       "signature": "holeAt(x: number, z: number): boolean",
-      "description": "Checks if a hole or hole edge exists at a specific world-space coordinate (x, z) by first determining the containing chunk and then querying that chunk locally.",
+      "description": "Checks if a hole or hole edge exists at a specific world-space coordinate (x, z) by first finding the containing chunk and then calling the chunk's local hole check.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate."
       },
-      "returns": "True if a hole exists at that location, false otherwise.",
+      "returns": "true if a hole exists at that location, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -674,18 +533,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.plantsAt",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.plantsAt",
       "label": "Method",
       "name": "TerrainGrid.plantsAt",
       "parent": "TerrainGrid",
       "signature": "plantsAt(x: number, z: number, channel: number): number",
-      "description": "Retrieves the normalized plant value for a specific channel at a world-space coordinate (x, z). It returns 0 if no chunk covers the point.",
+      "description": "Retrieves the normalized plant value for a specific channel at a world-space coordinate (x, z) by finding the relevant chunk and calling its local plant query method.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate.",
         "channel": "The index of the plant channel (0-3)."
       },
-      "returns": "The normalized plant value (-1.0 to 1.0), or 0 if no chunk exists at that location.",
+      "returns": "the normalized plant value (-1.0 to 1.0), or 0 if no chunk exists at that location",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -695,17 +554,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-data.ts#TerrainGrid.heightAt",
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.heightAt",
       "label": "Method",
       "name": "TerrainGrid.heightAt",
       "parent": "TerrainGrid",
       "signature": "heightAt(x: number, z: number): number | undefined",
-      "description": "Retrieves the interpolated height of the terrain surface at a world-space coordinate (x, z). It first finds the containing chunk and then calls the chunk's local heightAtLocal method.",
+      "description": "Retrieves the interpolated height of the terrain surface at a world-space coordinate (x, z) by first determining the containing chunk and then querying the chunk's local height method.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate."
       },
-      "returns": "The interpolated height in metres, or undefined if no chunk covers the point.",
+      "returns": "the interpolated height in metres, or undefined if no chunk covers the point",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -713,4 +572,122 @@
         "TerrainChunkData.heightAtLocal"
       ],
       "docstring_drift": ""
-    }]}
+    },
+    {
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.normalAt",
+      "label": "Method",
+      "name": "TerrainGrid.normalAt",
+      "parent": "TerrainGrid",
+      "signature": "normalAt(x: number, z: number, out = vec3.create()): vec3 | undefined",
+      "description": "Calculates the surface normal vector at a world-space coordinate (x, z) by sampling heights from adjacent vertices across chunk borders and using weighted averaging.",
+      "params": {
+        "x": "The world X coordinate.",
+        "z": "The world Z coordinate.",
+        "out": "An external vec3 object to store the result."
+      },
+      "returns": "the normalized surface normal vector, or undefined if no chunk covers the point",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainGrid.cellAt",
+        "TerrainGrid.vertexNormal"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.holders",
+      "label": "Method",
+      "name": "TerrainGrid.holders",
+      "parent": "TerrainGrid",
+      "signature": "holders(gi: number, gj: number): [TerrainChunkData, number, number][]",
+      "description": "Identifies and returns an array of all chunks that contain a specific global vertex located at (gi, gj). It correctly handles cases where a vertex is shared by one, two, or four chunks.",
+      "params": {
+        "gi": "The global X vertex index.",
+        "gj": "The global Z vertex index."
+      },
+      "returns": "an array of tuples: [ChunkData, local_i, local_j] for each holder",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.vertexHeight",
+      "label": "Method",
+      "name": "TerrainGrid.vertexHeight",
+      "parent": "TerrainGrid",
+      "signature": "vertexHeight(gi: number, gj: number): number | undefined",
+      "description": "Retrieves the height of a vertex at global coordinates (gi, gj) by first finding all chunks holding that vertex and then accessing the height from the first holder found.",
+      "params": {
+        "gi": "The global X vertex index.",
+        "gj": "The global Z vertex index."
+      },
+      "returns": "the height in metres, or undefined if no chunk holds that vertex",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainGrid.holders"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.setVertexHeight",
+      "label": "Method",
+      "name": "TerrainGrid.setVertexHeight",
+      "parent": "TerrainGrid",
+      "signature": "setVertexHeight(gi: number, gj: number, height: number): void",
+      "description": "Sets the height of a global vertex (gi, gj) across all chunks that contain it. For every affected chunk, it updates the height and increments the chunk's heightVersion.",
+      "params": {
+        "gi": "The global X vertex index.",
+        "gj": "The global Z vertex index.",
+        "height": "The new height value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the height arrays of all holding chunks and increments their heightVersion",
+      "calls": [
+        "TerrainGrid.holders"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.vertexNormal",
+      "label": "Method",
+      "name": "TerrainGrid.vertexNormal",
+      "parent": "TerrainGrid",
+      "signature": "vertexNormal(gi: number, gj: number, out = vec3.create()): vec3",
+      "description": "Calculates the surface normal at a global vertex (gi, gj) by sampling the heights of its four immediate neighbors (left, right, down, up) and applying a weighted average to the resulting differences.",
+      "params": {
+        "gi": "The global X vertex index.",
+        "gj": "The global Z vertex index.",
+        "out": "An external vec3 object to store the result."
+      },
+      "returns": "the normalized surface normal vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainGrid.vertexHeight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-data.ts#TerrainGrid.sharedHeight",
+      "label": "Method",
+      "name": "TerrainGrid.sharedHeight",
+      "parent": "TerrainGrid",
+      "signature": "private sharedHeight(c: TerrainChunkData, i: number, j: number): number | undefined",
+      "description": "Determines the height of a border vertex belonging to chunk 'c' that is also held by another chunk. It iterates through all holders of the vertex and returns the height from any holder other than 'c'.",
+      "params": {
+        "c": "The chunk whose border vertex is being checked.",
+        "i": "The local X index of the vertex."
+      },
+      "returns": "the height of the shared vertex, or undefined if no other chunk holds it",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainGrid.holders"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

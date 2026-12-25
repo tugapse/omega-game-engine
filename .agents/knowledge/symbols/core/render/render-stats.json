@@ -1,0 +1,113 @@
+{
+  "source_path": "/core/render/render-stats.ts",
+  "symbols": [
+    {
+      "id": "src/core/render/render-stats.ts#DrawCount",
+      "label": "Type",
+      "name": "DrawCount",
+      "parent": "",
+      "signature": "export interface DrawCount { draws: number; triangles: number; }",
+      "description": "A structure used to hold the aggregated count of draw calls and triangles for a specific rendering category.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/render-stats.ts#RenderStats",
+      "label": "Class",
+      "name": "RenderStats",
+      "parent": "",
+      "signature": "export class RenderStats {",
+      "description": "Manages and aggregates rendering statistics, tracking draw calls and triangle counts categorized by render groups or shadow map types for a single frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/render-stats.ts#RenderStats.reset",
+      "label": "Method",
+      "name": "RenderStats.reset",
+      "parent": "RenderStats",
+      "signature": "reset(): void",
+      "description": "Resets the internal statistics map, clearing all accumulated counts to begin tracking for a new frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal counts Map",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/render-stats.ts#RenderStats.addEntities",
+      "label": "Method",
+      "name": "RenderStats.addEntities",
+      "parent": "RenderStats",
+      "signature": "addEntities(entities: readonly SceneEntity[], group?: string): void",
+      "description": "Processes a list of SceneEntity objects to accumulate statistics. For each entity, it retrieves its RendererBehaviour; if the behaviour exists and is not empty, it calls add with the entity's group or a provided group, 1 draw, and the entity's triangle count.",
+      "params": {
+        "entities": "A readonly array of SceneEntity objects to process",
+        "group": "Optional string specifying the rendering group for the entities"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.getBehaviour",
+        "RenderStats.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/render-stats.ts#RenderStats.add",
+      "label": "Method",
+      "name": "RenderStats.add",
+      "parent": "RenderStats",
+      "signature": "add(group: string, draws: number, triangles: number): void",
+      "description": "Increments the count for a specific rendering group. If the provided draws count is zero or falsy, the call is ignored. If the group does not exist in the internal map, a new entry is created; otherwise, the existing draws and triangles are updated by adding the new values.",
+      "params": {
+        "group": "The string identifier for the rendering group",
+        "draws": "The number of draws to add",
+        "triangles": "The number of triangles to add"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal counts Map",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/render-stats.ts#RenderStats.groups",
+      "label": "Property",
+      "name": "RenderStats.groups",
+      "parent": "RenderStats",
+      "signature": "get groups(): (DrawCount & { name: string })[]",
+      "description": "Returns an array containing the statistics for each rendering group. The results are sorted in descending order based on the triangle count.",
+      "params": {},
+      "returns": "An array of objects, each containing the group name and its associated DrawCount, sorted by triangles descending.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/render-stats.ts#RenderStats.total",
+      "label": "Property",
+      "name": "RenderStats.total",
+      "parent": "RenderStats",
+      "signature": "get total(): DrawCount",
+      "description": "Calculates and returns the aggregate total of draw calls and triangles across all recorded rendering groups for the current frame.",
+      "params": {},
+      "returns": "A DrawCount object representing the sum of all draws and triangles.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

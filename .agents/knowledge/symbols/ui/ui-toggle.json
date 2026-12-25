@@ -1,0 +1,218 @@
+{
+  "source_path": "/ui/ui-toggle.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle",
+      "label": "Class",
+      "name": "UiToggle",
+      "parent": "",
+      "signature": "class UiToggle extends UiControl {",
+      "description": "Implements a UI toggle control that functions as an on/off switch or as one selection within a mutually exclusive group. It manages its state, handles user interaction, and renders itself based on its configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.on",
+      "label": "Property",
+      "name": "UiToggle.on",
+      "parent": "UiToggle",
+      "signature": "on = false;",
+      "description": "Holds the current boolean state of the toggle, indicating whether it is active or inactive.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.look",
+      "label": "Property",
+      "name": "UiToggle.look",
+      "parent": "UiToggle",
+      "signature": "look: 'check' | 'switch' = 'check';",
+      "description": "Determines the visual representation of the toggle, either as a simple check box ('check') or a slider switch ('switch').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.group",
+      "label": "Property",
+      "name": "UiToggle.group",
+      "parent": "UiToggle",
+      "signature": "group = '';",
+      "description": "Stores the name of the group this toggle belongs to; if empty, the toggle operates independently.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.offColor",
+      "label": "Property",
+      "name": "UiToggle.offColor",
+      "parent": "UiToggle",
+      "signature": "offColor = new Color(0.2, 0.23, 0.29);",
+      "description": "Defines the color used for the toggle when it is in the off state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.onColor",
+      "label": "Property",
+      "name": "UiToggle.onColor",
+      "parent": "UiToggle",
+      "signature": "onColor = new Color(0.25, 0.55, 0.95);",
+      "description": "Defines the color used for the toggle when it is in the on state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.markColor",
+      "label": "Property",
+      "name": "UiToggle.markColor",
+      "parent": "UiToggle",
+      "signature": "markColor = new Color(1, 1, 1);",
+      "description": "Defines the color used for markings, such as the checkmark or the knob of the switch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.radius",
+      "label": "Property",
+      "name": "UiToggle.radius",
+      "parent": "UiToggle",
+      "signature": "radius = 5;",
+      "description": "Sets the base radius used for drawing the toggle element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.onChange",
+      "label": "Property",
+      "name": "UiToggle.onChange",
+      "parent": "UiToggle",
+      "signature": "readonly onChange = new UiEvent<boolean>();",
+      "description": "An event emitter that fires whenever the toggle's state changes, passing the new boolean state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.savedFields",
+      "label": "Method",
+      "name": "UiToggle.savedFields",
+      "parent": "UiToggle",
+      "signature": "override get savedFields(): readonly string[] {",
+      "description": "Returns an array containing all fields that must be saved when persisting the instance, including base control fields and toggle-specific properties.",
+      "params": {},
+      "returns": "an array of strings listing all fields to save",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.set",
+      "label": "Method",
+      "name": "UiToggle.set",
+      "parent": "UiToggle",
+      "signature": "set(on: boolean): void {",
+      "description": "Sets the toggle's state to the provided boolean value. If the new state differs from the current one, it checks for group exclusivity: if turning on and a group is defined, it forces all other toggles in that group to false. It then emits a change event and notifies the system of the state change.",
+      "params": {
+        "on": "The new boolean state to set the toggle to"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.on, emits UiEvent, calls this.tell",
+      "calls": [
+        "UiToggle.tell"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.pointerUp",
+      "label": "Method",
+      "name": "UiToggle.pointerUp",
+      "parent": "UiToggle",
+      "signature": "override pointerUp(_node: UiNode, inside: boolean): void {",
+      "description": "Handles the mouse pointer up event on the associated UI node. If the pointer release occurred inside the node area, it triggers the submit method.",
+      "params": {
+        "_node": "The UI node associated with the toggle",
+        "inside": "A boolean indicating if the pointer was released inside the node"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiToggle.submit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.submit",
+      "label": "Method",
+      "name": "UiToggle.submit",
+      "parent": "UiToggle",
+      "signature": "override submit(): void {",
+      "description": "Determines the next state based on the toggle's group status. If the toggle belongs to a group, it sets itself to true (selecting it). If no group is defined, it flips its current state to the opposite.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.on",
+      "calls": [
+        "UiToggle.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-toggle.ts#UiToggle.paint",
+      "label": "Method",
+      "name": "UiToggle.paint",
+      "parent": "UiToggle",
+      "signature": "override paint(painter: UiPainter, node: UiNode): void {",
+      "description": "Renders the toggle element onto the screen using the provided painter and node dimensions. It draws either a simple check box or a switch based on the 'look' property, using appropriate colors based on the 'on' state.",
+      "params": {
+        "painter": "The painter object used for drawing graphics",
+        "node": "The UI node providing dimensions for rendering"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "draws graphics via painter",
+      "calls": [
+        "UiPainter.box",
+        "UiToggle.tell"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

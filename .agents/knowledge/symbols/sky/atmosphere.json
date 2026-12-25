@@ -1,0 +1,362 @@
+{
+  "source_path": "/sky/atmosphere.ts",
+  "symbols": [
+    {
+      "id": "/src/sky/atmosphere.ts#AIR_WIDTH",
+      "label": "Constant",
+      "name": "AIR_WIDTH",
+      "parent": "",
+      "signature": "export const AIR_WIDTH = 32",
+      "description": "Defines the number of columns used for the sky texture, representing the spread from the sun's side to the other.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#AIR_HEIGHT",
+      "label": "Constant",
+      "name": "AIR_HEIGHT",
+      "parent": "",
+      "signature": "export const AIR_HEIGHT = 64",
+      "description": "Defines the number of rows used for the sky texture, representing the vertical spread from straight down to straight up.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#SUN_STEP",
+      "label": "Constant",
+      "name": "SUN_STEP",
+      "parent": "",
+      "signature": "const SUN_STEP = 0.0005",
+      "description": "Determines the minimum change in the sine of the sun's height required before the sky textures are recalculated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#SUNLIGHT",
+      "label": "Constant",
+      "name": "SUNLIGHT",
+      "parent": "",
+      "signature": "const SUNLIGHT = 9",
+      "description": "Sets the base strength of sunlight outside the atmosphere, calibrated for a noon sky to match plain sky colors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#TWILIGHT",
+      "label": "Constant",
+      "name": "TWILIGHT",
+      "parent": "",
+      "signature": "const TWILIGHT = 5",
+      "description": "Controls how much brighter the twilight is rendered compared to its actual value, simulating eye adaptation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#CLOUD_HEIGHT",
+      "label": "Constant",
+      "name": "CLOUD_HEIGHT",
+      "parent": "",
+      "signature": "const CLOUD_HEIGHT = 4",
+      "description": "Specifies the altitude in kilometers at which the cloud light calculation is performed, near the cloud tops.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#AtmosphereOptions",
+      "label": "Interface",
+      "name": "AtmosphereOptions",
+      "parent": "",
+      "signature": "export interface AtmosphereOptions { turbidity: number; density: number; altitude: number; ground: Rgb; }",
+      "description": "Defines the configuration parameters required to initialize or update the atmosphere simulation for a specific location.",
+      "params": {
+        "turbidity": "The measure of atmospheric turbidity.",
+        "density": "The measure of atmospheric density.",
+        "altitude": "The height of the location above sea level in meters.",
+        "ground": "The RGB color representation of the ground."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere",
+      "label": "Class",
+      "name": "Atmosphere",
+      "parent": "",
+      "signature": "export class Atmosphere {",
+      "description": "Manages and calculates pre-rendered light data for the sky and atmosphere based on sun position and environmental parameters. It updates its internal state when sun position or environmental options change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.texels",
+      "label": "Property",
+      "name": "Atmosphere.texels",
+      "parent": "Atmosphere",
+      "signature": "readonly texels = new Float32Array(AIR_WIDTH * AIR_HEIGHT * 4 * 2)",
+      "description": "Stores the calculated light data for the sky and haze, structured as an array of texels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.version",
+      "label": "Property",
+      "name": "Atmosphere.version",
+      "parent": "Atmosphere",
+      "signature": "version = 0",
+      "description": "Tracks the number of times the atmosphere's light data has been updated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.air",
+      "label": "Property",
+      "name": "Atmosphere.air",
+      "parent": "Atmosphere",
+      "signature": "private air: Air | null = null",
+      "description": "Holds the instance of the Air class, which encapsulates the core atmospheric physics calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.paths",
+      "label": "Property",
+      "name": "Atmosphere.paths",
+      "parent": "Atmosphere",
+      "signature": "private paths: AirPath[] = []",
+      "description": "Stores pre-calculated paths for each row of the sky texture, derived from the current air state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.madeFor",
+      "label": "Property",
+      "name": "Atmosphere.madeFor",
+      "parent": "Atmosphere",
+      "signature": "private madeFor = ''",
+      "description": "Stores a composite key string representing the current configuration (turbidity, density, altitude, ground) used for caching.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.sunUp",
+      "label": "Property",
+      "name": "Atmosphere.sunUp",
+      "parent": "Atmosphere",
+      "signature": "private sunUp = NaN",
+      "description": "Stores the sine of the sun's height from the last update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.around",
+      "label": "Property",
+      "name": "Atmosphere.around",
+      "parent": "Atmosphere",
+      "signature": "private readonly around: Rgb = [0, 0, 0]",
+      "description": "Accumulates the mean color of the sky just over the horizon.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.altitude",
+      "label": "Property",
+      "name": "Atmosphere.altitude",
+      "parent": "Atmosphere",
+      "signature": "private altitude = 0",
+      "description": "Stores the altitude of the location in kilometers, derived from the options.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.update",
+      "label": "Method",
+      "name": "Atmosphere.update",
+      "parent": "Atmosphere",
+      "signature": "update(sunUp: number, options: AtmosphereOptions): void",
+      "description": "Updates the atmosphere state by checking if the current state matches the new input parameters. If the state differs or the air object is null, it creates a new Air instance, recalculates paths, and then renders the textures.",
+      "params": {
+        "sunUp": "The sine of the sun's height.",
+        "options": "The configuration options including turbidity, density, altitude, and ground color."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state: this.air, this.madeFor, this.paths, this.sunUp, this.version; calls fill to render textures.",
+      "calls": [
+        "Air.new",
+        "Atmosphere.heightOf",
+        "this.fill"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.horizon",
+      "label": "Property",
+      "name": "Atmosphere.horizon",
+      "parent": "Atmosphere",
+      "signature": "get horizon(): Rgb",
+      "description": "Returns the mean color of the sky located just over the horizon, excluding the glow around the sun.",
+      "params": {},
+      "returns": "Rgb",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.sunlight",
+      "label": "Method",
+      "name": "Atmosphere.sunlight",
+      "parent": "Atmosphere",
+      "signature": "sunlight(sunUp: number): { color: Rgb; strength: number }",
+      "description": "Calculates the sun's light on the ground, returning its color and a strength factor. It returns a default white color and strength of 1 if the internal air object is not initialized.",
+      "params": {
+        "sunUp": "The sine of the sun's height."
+      },
+      "returns": "{ color: Rgb; strength: number}",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.air.sunlight",
+        "Smooth.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.cloudLight",
+      "label": "Method",
+      "name": "Atmosphere.cloudLight",
+      "parent": "Atmosphere",
+      "signature": "cloudLight(sunUp: number): Rgb",
+      "description": "Calculates the sunlight reaching the clouds, which is used to determine cloud illumination. It returns a default white color if the air object is not initialized.",
+      "params": {
+        "sunUp": "The sine of the sun's height."
+      },
+      "returns": "Rgb",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.air.sunlight",
+        "Atmosphere.adapted"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.adapted",
+      "label": "Method",
+      "name": "Atmosphere.adapted",
+      "parent": "Atmosphere",
+      "signature": "private static adapted(sunUp: number): number",
+      "description": "Calculates an adaptation factor based on the sun's height. This factor increases as the sun moves away from the zenith.",
+      "params": {
+        "sunUp": "The sine of the sun's height."
+      },
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.fill",
+      "label": "Method",
+      "name": "Atmosphere.fill",
+      "parent": "Atmosphere",
+      "signature": "private fill(air: Air, ground: Rgb): void",
+      "description": "Renders the sky and haze textures by iterating over all rows and columns. It calculates light spread and scattered light for each texel and accumulates the horizon color.",
+      "params": {
+        "air": "The Air instance containing physics data.",
+        "ground": "The RGB color of the ground."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.texels and this.around by writing texel values and accumulating horizon color.",
+      "calls": [
+        "air.prepare",
+        "air.spread",
+        "air.look"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/atmosphere.ts#Atmosphere.heightOf",
+      "label": "Method",
+      "name": "Atmosphere.heightOf",
+      "parent": "Atmosphere",
+      "signature": "static heightOf(row: number): number",
+      "description": "Calculates the vertical angle (in radians) corresponding to a specific row index in the sky texture, mapping the row index to a value between -PI/2 and PI/2.",
+      "params": {
+        "row": "The row index of the sky texture."
+      },
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

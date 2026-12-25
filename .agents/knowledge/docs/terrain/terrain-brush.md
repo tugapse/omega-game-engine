@@ -1,78 +1,79 @@
-# Terrain Brush (`src/terrain/terrain-brush.ts`)
+# TerrainBrush (`src/terrain/terrain-brush.ts`)
 
-This file provides the core logic for modifying terrain geometry (heights, splat layers, holes, and plants) using various sculpting tools, and it manages the history tracking for these modifications.
+This file provides static methods for sculpting terrain height, painting layer weights, modifying plant masks, and managing terrain hole cutting, alongside a complete system for tracking and reverting these modifications via `TerrainHistory`.
 
 ## Look here to
-- How do I change the falloff curve used by `brushFalloff`?
-- Where is the logic to apply a 'smooth' sculpting tool?
-- How do I implement an undo/redo feature for terrain changes?
-- What are the parameters for `paint` when erasing layers?
-- How can I modify the area affected by `touchAround` after a `sculpt` operation?
-- What is the difference between `paint` and `paintPlants`?
+- How do I apply a height modification using `sculpt`?
+- Where is the logic for painting a specific layer using `paint`?
+- How can I implement undo/redo functionality for terrain edits?
+- What are the parameters for `TerrainBrush.cutHoles`?
+- How is the brush falloff calculated based on `hardness`?
+- Where is the logic for baking automatic layer weights into splats (`fillSplat`)?
 
 ## Not here
-- The definition of `TerrainGrid` or `TerrainChunkData` itself: see [terrain/terrain-data.md].
-- The implementation of the underlying noise function: see [terrain/terrain-noise.md].
-- The main entry point for terrain operations: see [index.md].
+- The definition of `TerrainGrid` or `TerrainChunkData` structures ([terrain/terrain-data.md](/src/terrain/terrain-data.md)).
+- The specific implementation of noise generation ([terrain/terrain-noise.md](/src/terrain/terrain-noise.md)).
+- The overall application entry points or routing logic ([index.md](/index.md)).
 
 ## How it works
-### Sculpting Height Modifications
-1. `sculpt` is called with a `TerrainGrid`, `SculptTool`, center coordinates $(x, z)$, `BrushSettings`, and time step $dt$.
-2. The function calculates the bounding box $(i0, j0)$ to $(i1, j1)$ based on the brush radius and grid resolution.
-3. It reads all initial heights into a temporary array `old` to prevent self-feeding during smoothing.
-4. It iterates over all affected vertices $(i, j)$, calculates the falloff weight $f$ using `brushFalloff`, and determines the next height based on the `tool` case ('raise', 'lower', 'flatten', 'smooth', 'noise').
-5. If the calculated `next` height differs from the original height $h$, `grid.setVertexHeight(i, j, next)` is called, and `changed` is set to true.
-6. If changes occurred, `touchAround` is called to mark affected chunks, and the bounding box is returned.
+### Sculpting Terrain Height
+1. Call `TerrainBrush.sculpt` with the `TerrainGrid`, desired `SculptTool`, center coordinates (`x`, `z`), `BrushSettings`, and time step (`dt`).
+2. The function first reads all current vertex heights into a temporary array (`old`) to prevent immediate writes from affecting calculations.
+3. It iterates over affected grid cells, calculating the falloff weight using `TerrainBrush.falloff`.
+4. Based on the `tool` ('raise', 'lower', 'flatten', 'smooth', 'noise'), the new height (`next`) is calculated using the current height (`h`), strength, and falloff.
+5. If `next` differs from `h`, `grid.setVertexHeight` is called, and `changed` is set to true.
+6. If changes occurred, `TerrainBrush.touchAround` is called to mark neighboring chunks for normal recalculation, and a `VertexRect` is returned.
 
 ### Painting Terrain Layers
-1. `paint` iterates over all chunks in the grid.
-2. For each chunk, it determines the overlapping texel area based on the brush radius and chunk origin.
-3. It iterates over the overlapping texels $(sx, sy)$, calculates the falloff $f$, and determines the influence factor $a$.
-4. For each layer $k$, the weight $w$ is updated: if `erase` is true, $w$ fades towards 0; otherwise, if $k$ matches the target `layer`, $w$ increases towards 255; otherwise, $w$ fades towards 0.
-5. If any weight changes, the chunk's `splatVersion` is incremented and the chunk is added to the result array.
+1. Call `TerrainBrush.paint` providing the `TerrainGrid`, target `layer`, center coordinates, `BrushSettings`, and `dt`.
+2. The function iterates over all chunks in the grid.
+3. For each chunk, it determines the relevant texel area based on the brush radius and calculates the falloff weight.
+4. For each affected texel, it calculates the influence factor `a`.
+5. If `erase` is true, the weight fades towards 0; otherwise, the target layer weight increases towards 255, and other layers fade towards 0.
+6. If any weight changes, the chunk's `splatVersion` is incremented, and the chunk is added to the returned array.
 
-### Filling Splat Layers from Weights
-1. `fillSplat` iterates over every chunk and every texel $(sx, sy)$ within that chunk.
-2. The provided `weightsAt` function is executed to get 8 weights $w$ for the texel in terrain space.
-3. These weights are rounded to bytes (0-255) and stored in the chunk's splat data.
-4. A correction step ensures the sum of the 8 weights equals 255 by adjusting the largest weight.
-5. The chunk's `splatVersion` is incremented.
+### Baking Splat Weights
+1. Call `TerrainBrush.fillSplat` providing the `TerrainGrid` and a callback function `weightsAt`.
+2. The function iterates over every chunk and every splat texel within that chunk.
+3. The provided `weightsAt` function is executed to get 8 weights summing to 1 for the given terrain-space coordinate.
+4. These weights are converted to bytes (0-255) and written to the chunk's splat data.
+5. A final correction step ensures the weights sum exactly to 255 by adjusting the largest weight.
+6. The chunk's `splatVersion` is incremented.
 
 ### Painting Plants
-1. `paintPlants` iterates over all chunks.
-2. It calculates the target value (255 for 'draw', 0 for 'erase', or `PLANTS_NEUTRAL` for 'restore').
-3. It iterates over overlapping texels, calculates falloff $f$ and influence $a$.
-4. The existing plant weight $w$ is updated towards the `target` based on the mode.
-5. If changes occur, the chunk's `plantsVersion` is incremented, or the plant mask is set if it was null.
+1. Call `TerrainBrush.paintPlants` specifying the `channel`, center coordinates, `BrushSettings`, `dt`, and `mode` ('draw', 'erase', or 'restore').
+2. The function iterates over chunks, calculating the falloff and influence factor `a` for each affected texel.
+3. The target value (`target`) is set based on the `mode` (255 for draw, 0 for erase, `PLANTS_NEUTRAL` for restore).
+4. The weight in the plant mask is adjusted towards the target using the influence factor.
+5. If changes occur, the chunk's `plantsVersion` is incremented, or the plant mask is set if it was previously null.
 
 ### History Management
-1. `TerrainHistory` tracks strokes using `undoStack` and `redoStack`.
-2. `begin(kind)` initializes a new stroke, setting the tracking `kind`.
-3. `save(chunk)` and `saveValue(value)` record the state of chunks and specific values the first time they are touched during an open stroke.
-4. `end()` finalizes the stroke, pushing the recorded state onto the `undoStack` and clearing the `redoStack`.
-5. `undo()` or `redo()` calls `swap`, which pops a `Step` from the appropriate stack, applies the saved state back to the chunks/values, and pushes the state onto the opposite stack.
+1. To start tracking, call `TerrainHistory.begin(kind)` to open a stroke, setting the `kind` (e.g., 'heights').
+2. Before modification, call `TerrainHistory.saveAround` to snapshot all relevant chunks.
+3. During modification, call `TerrainHistory.save(chunk)` or `TerrainHistory.saveValue(value)` when a chunk or value is first touched.
+4. After modification, call `TerrainHistory.end()` to finalize the stroke and push it to the `undoStack`.
+5. Use `undo(grid)` or `redo(grid)` to revert or reapply the last recorded stroke.
 
 ## Changing it
-### Modifying Sculpting Tool Behavior
-1. Modify the logic inside the `switch (tool)` block within `sculpt` to change how `next` height is calculated for a specific tool.
-2. If the change affects how the brush interacts with neighbors (e.g., smoothing), ensure the `touchAround` call in `sculpt` correctly uses the resulting `VertexRect`.
-3. If the tool relies on external data (like noise), ensure the `Noise2D` instance is correctly initialized or passed in.
+### Modifying Sculpting Behavior
+1. Adjust the logic inside the `switch (tool)` block within `TerrainBrush.sculpt` to change how 'raise', 'lower', 'smooth', or 'flatten' affect the height calculation.
+2. If changing the 'smooth' calculation, ensure the neighbor offsets `[[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]` are correct for the desired neighborhood.
+3. If changing the 'noise' application, ensure the `noise.get` call uses the correct scaling factors (`i * s * 0.08`, `j * s * 0.08`).
 
-### Changing Plant Painting Modes
-1. Modify the calculation of `target` inside `paintPlants` to introduce a new painting mode.
-2. Update the logic within the loop to handle the new mode's transition calculation instead of the existing 'draw', 'erase', or 'restore' logic.
-3. If the new mode requires different state tracking, update the `StrokeKind` and the `copyOf` function accordingly.
+### Changing Layer Painting Logic
+1. Modify the conditional logic inside the inner loop of `TerrainBrush.paint` to alter how the weight `next` is determined based on `erase` or `layer` matching.
+2. If you need a different decay rate, adjust the calculation of `a` or the target values (255, 0, `PLANTS_NEUTRAL`).
 
-### Adjusting History Stack Limits
-1. Change the `limit` value in the `TerrainHistory` constructor call.
-2. If the limit change requires different behavior upon overflow, modify the logic inside `TerrainHistory.end()` where `this.undoStack.shift()` is called.
+### Altering History Tracking Scope
+1. To change which chunks are snapshotted when starting a stroke, modify the boundary checks within `TerrainHistory.saveAround`.
+2. To change the maximum history depth, modify the `limit` parameter in the `TerrainHistory` constructor or the `limit` property.
 
 ## Contracts & pitfalls
-- `sculpt` relies on reading all initial heights *before* any modification to ensure smoothing operates on the original state.
-- `touchAround` must be called after `sculpt` returns a non-null `VertexRect` to correctly update chunk versions for boundary reads.
-- `TerrainHistory.swap` relies on `c.setHoles` and `c.setPlants` existing on `TerrainChunkData` to correctly restore hole/plant states.
-- `fillSplat` assumes that the 8 weights returned by `weightsAt` are intended to sum to 1, and it enforces a sum of 255 for the byte representation.
-- `paintPlants` relies on `c.plants` being present or being set via `c.setPlants(mask)` if it was null, especially when `mode` is 'restore'.
+- `TerrainBrush.sculpt` requires reading all heights *before* modification begins; failure to do so will cause smoothing/noise to use partially updated data.
+- `TerrainBrush.paint` and `TerrainBrush.paintPlants` rely on the brush falloff (`f`) being calculated correctly relative to the chunk's origin and the global brush center.
+- `TerrainHistory.swap` relies on `TerrainChunkData` having methods like `setHoles` and `setPlants` to correctly apply restored state.
+- The `fillSplat` function enforces that the 8 weights provided by `weightsAt` sum to 1, and then forces the final byte sum to 255, which is a specific baking contract.
+- `TerrainBrush.touchAround` only touches chunks whose boundaries overlap the modified area by one cell, which is the required scope for normal recalculation.
 
 ## Configuration
 No configuration.

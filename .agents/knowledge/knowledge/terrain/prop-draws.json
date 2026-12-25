@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "PropDraws",
+    "source_path": "/terrain/prop-draws.ts",
+    "doc_path": "/terrain/prop-draws.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, PropDraws, manages the lifecycle of rendering props within a terrain system, handling initialization, material application, and Level of Detail (LOD) switching. It orchestrates the creation of transient scene entities paired with InstancedMeshRendererBehaviour instances. Key functionalities include grouping props for impostor rendering and dynamically updating mesh data based on camera distance."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/prop-draws.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/prop-draws.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/prop-draws.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/prop-draws.ts",
+      "target": "/core/packed-mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/prop-draws.ts",
+      "target": "/props/impostor/impostor-planes.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/prop-draws.ts",
+      "target": "/terrain/prop-draws.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/prop-draws.ts",
+      "target": "/props/impostor/impostor-baker.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/prop-draws.ts",
+      "target": "/props/prop-set.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/prop-draws.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "UiPanel",
+    "source_path": "/ui/ui-panel.ts",
+    "doc_path": "/ui/ui-panel.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The UiPanel class is responsible for rendering a customizable rectangular container element within the UI system. It encapsulates properties like color, border, radius, and gradient type to define its visual appearance. Its primary function is executed in the paint method, which utilizes a UiPainter to draw a box, conditionally applying gradients based on the configured type. It inherits from UiElement, managing its state via savedFields."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-panel.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-panel.ts",
+      "target": "/core/quads/quad-batch.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-panel.ts",
+      "target": "/ui/ui-element.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-panel.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-panel.ts",
+      "target": "/ui/ui-painter.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

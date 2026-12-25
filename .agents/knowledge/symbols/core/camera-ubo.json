@@ -2,26 +2,26 @@
   "source_path": "/core/camera-ubo.ts",
   "symbols": [
     {
-      "id": "/core/camera-ubo.ts#CameraUBO",
+      "id": "src/core/camera-ubo.ts#CameraUBO",
       "label": "Class",
       "name": "CameraUBO",
       "parent": "",
       "signature": "export class CameraUBO {",
-      "description": "Service that manages the Uniform Buffer Object (UBO) used to pass the camera's view and projection matrices to all shaders in the rendering pipeline. It initializes the necessary WebGL buffer and provides a method to update its contents per frame.",
+      "description": "Manages the Uniform Buffer Object (UBO) used to share the camera's view and projection matrices across all shaders in the rendering pipeline. It initializes the necessary WebGL buffer and handles the frame-by-frame updates.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Creates and manages WebGLBuffer resources; binds the buffer to a global binding point.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/camera-ubo.ts#CameraUBO.BINDING_POINT",
+      "id": "src/core/camera-ubo.ts#CameraUBO.BINDING_POINT",
       "label": "Constant",
       "name": "BINDING_POINT",
       "parent": "CameraUBO",
       "signature": "public readonly BINDING_POINT = 0;",
-      "description": "The global binding point index used to associate the UBO buffer with the rendering pipeline. All consuming shaders must reference this index.",
+      "description": "Defines the fixed global binding point (0) where all shaders must reference the camera data UBO.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,45 +30,64 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/camera-ubo.ts#CameraUBO.constructor",
+      "id": "src/core/camera-ubo.ts#CameraUBO.constructor",
       "label": "Constructor",
-      "name": "CameraUBO.constructor",
+      "name": "CameraUBO",
       "parent": "CameraUBO",
       "signature": "constructor(gl: WebGL2RenderingContext)",
-      "description": "Creates an instance of CameraUBO by initializing the WebGL buffer. It creates a WebGLBuffer, allocates a Float32Array of size 32 (for two mat4s), binds it to the UNIFORM_BUFFER target with DYNAMIC_DRAW usage, and binds it to the global binding point 0.",
+      "description": "Initializes the CameraUBO instance by creating a WebGLBuffer. It allocates 32 floats (for two mat4s), uploads this data to the GPU using DYNAMIC_DRAW, and binds the buffer to the global binding point 0.",
       "params": {
-        "gl": "The WebGL2RenderingContext required for all buffer operations."
+        "gl": "The WebGL2RenderingContext required for buffer operations."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Creates a WebGLBuffer and initializes it on the GPU.",
-      "calls": [
-        "gl.createBuffer",
-        "gl.bindBuffer",
-        "gl.bufferData",
-        "gl.bindBufferBase"
-      ],
+      "side_effects": "Creates a WebGLBuffer, allocates and uploads data to the GPU, and calls gl.bindBufferBase.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/camera-ubo.ts#CameraUBO.update",
+      "id": "src/core/camera-ubo.ts#CameraUBO.update",
       "label": "Method",
       "name": "CameraUBO.update",
       "parent": "CameraUBO",
       "signature": "public update(viewMatrix: mat4, projectionMatrix: mat4): void",
-      "description": "Updates the GPU buffer with the latest camera data, which consists of the view and projection matrices. It copies the view matrix into the first 16 floats (offset 0) and the projection matrix into the next 16 floats (offset 16) of the internal data array, then pushes this updated data to the GPU buffer.",
+      "description": "Updates the GPU buffer with the latest camera matrices. It copies the view matrix into the first 16 floats and the projection matrix into the next 16 floats (offset 16) of the internal data array, then pushes this updated data to the GPU buffer.",
       "params": {
-        "viewMatrix": "The camera's view matrix (mat4) to be uploaded.",
-        "projectionMatrix": "The camera's projection matrix (mat4) to be uploaded."
+        "viewMatrix": "The camera's view matrix (mat4).",
+        "projectionMatrix": "The camera's projection matrix (mat4)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal data array and updates the GPU buffer.",
-      "calls": [
-        "gl.bindBuffer",
-        "gl.bufferSubData",
-        "gl.bindBuffer"
-      ],
+      "side_effects": "Mutates the internal data array and calls gl.bufferSubData to update the GPU buffer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/camera-ubo.ts#CameraUBO.bind",
+      "label": "Method",
+      "name": "CameraUBO.bind",
+      "parent": "CameraUBO",
+      "signature": "public bind(): void",
+      "description": "Ensures that this UBO remains bound at the global binding point (0) for all shaders to access it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls gl.bindBufferBase to set the buffer at the global binding point.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/camera-ubo.ts#CameraUBO.dispose",
+      "label": "Method",
+      "name": "CameraUBO.dispose",
+      "parent": "CameraUBO",
+      "signature": "public dispose(): void",
+      "description": "Releases the underlying WebGL buffer resources associated with this UBO instance by calling gl.deleteBuffer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes the WebGLBuffer resource.",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

@@ -1,0 +1,174 @@
+{
+  "source_path": "/audio/audio-listener-behaviour.ts",
+  "symbols": [
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#ListenerOrientation",
+      "label": "Type",
+      "name": "ListenerOrientation",
+      "parent": "",
+      "signature": "export type ListenerOrientation = 'camera' | 'entity';",
+      "description": "Defines the orientation context for an audio listener, specifying whether sound direction is relative to the screen or the entity itself.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour",
+      "label": "Class",
+      "name": "AudioListenerBehaviour",
+      "parent": "",
+      "signature": "export class AudioListenerBehaviour extends EntityBehaviour {",
+      "description": "Service that manages how sound is perceived by an entity in a scene, controlling volume, orientation, and applying audio filters. It registers and unregisters itself with the scene's audio system upon initialization and destruction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour.instanciate",
+      "label": "Method",
+      "name": "AudioListenerBehaviour.instanciate",
+      "parent": "AudioListenerBehaviour",
+      "signature": "static override instanciate(): AudioListenerBehaviour {",
+      "description": "Creates and returns a new instance of AudioListenerBehaviour.",
+      "params": {},
+      "returns": "a new AudioListenerBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour.volume",
+      "label": "Property",
+      "name": "AudioListenerBehaviour.volume",
+      "parent": "AudioListenerBehaviour",
+      "signature": "volume = 1;",
+      "description": "Stores the global volume level for all sounds perceived by the listener, ranging from 0 to 2.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour.orientation",
+      "label": "Property",
+      "name": "AudioListenerBehaviour.orientation",
+      "parent": "AudioListenerBehaviour",
+      "signature": "orientation: ListenerOrientation = 'camera';",
+      "description": "Determines the reference point for sound directionality. It can be set to 'camera' (screen-relative) or 'entity' (entity-relative).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour.filters",
+      "label": "Property",
+      "name": "AudioListenerBehaviour.filters",
+      "parent": "AudioListenerBehaviour",
+      "signature": "filters: AudioFilter[] = [];",
+      "description": "Holds an ordered array of audio filters that process all incoming sound data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour.initialize",
+      "label": "Method",
+      "name": "AudioListenerBehaviour.initialize",
+      "parent": "AudioListenerBehaviour",
+      "signature": "override initialize(): boolean {",
+      "description": "Registers the listener with the scene's audio system by calling _addListener on the SceneAudio instance associated with the entity's parent scene. It then calls the base class's initialize method.",
+      "params": {},
+      "returns": "a boolean indicating initialization success",
+      "raises": [],
+      "side_effects": "registers the listener with SceneAudio",
+      "calls": [
+        "SceneAudio.of(this.parent?.scene)?._addListener(this)"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour.destroy",
+      "label": "Method",
+      "name": "AudioListenerBehaviour.destroy",
+      "parent": "AudioListenerBehaviour",
+      "signature": "override destroy(): void {",
+      "description": "Unregisters the listener from the scene's audio system by calling _removeListener on the SceneAudio instance associated with the entity's parent scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "unregisters the listener from SceneAudio",
+      "calls": [
+        "SceneAudio.of(this.parent?.scene)?._removeListener(this)"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour.getFilter",
+      "label": "Method",
+      "name": "AudioListenerBehaviour.getFilter",
+      "parent": "AudioListenerBehaviour",
+      "signature": "getFilter<T extends AudioFilter>(type: new (...args: any[]) => T): T | undefined {",
+      "description": "Retrieves the first audio filter in the internal filters array that matches the provided filter type. It uses an instanceof check to ensure type safety.",
+      "params": {
+        "type": "a constructor function representing the desired AudioFilter type"
+      },
+      "returns": "the matching AudioFilter instance, or undefined if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "AudioListenerBehaviour.toJsonObject",
+      "parent": "AudioListenerBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the behaviour into a JsonSerializedData object. It includes all base object data, automatically serialized data, and maps the internal filters array by calling toJsonObject on each filter.",
+      "params": {},
+      "returns": "a JsonSerializedData object containing the serialized state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.serializeAutomatically()",
+        "f.toJsonObject()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-listener-behaviour.ts#AudioListenerBehaviour.fromJson",
+      "label": "Method",
+      "name": "AudioListenerBehaviour.fromJson",
+      "parent": "AudioListenerBehaviour",
+      "signature": "override fromJson(json: JsonSerializedData): void {",
+      "description": "Deserializes the behaviour from a JsonSerializedData object. It first calls the base class deserialization, then deserializes the remaining data, and finally reconstructs the filter array using AudioFilters.listFromJson.",
+      "params": {
+        "json": "the JsonSerializedData object containing the state to load"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the instance state",
+      "calls": [
+        "super.fromJson(json)",
+        "this.deserializeAutomatically(rest)",
+        "AudioFilters.listFromJson(filters)"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

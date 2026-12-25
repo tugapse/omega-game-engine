@@ -1,0 +1,167 @@
+{
+  "source_path": "/core/smooth.ts",
+  "symbols": [
+    {
+      "id": "src/core/smooth.ts#Smooth",
+      "label": "Class",
+      "name": "Smooth",
+      "parent": "",
+      "signature": "export class Smooth {",
+      "description": "Utility class that provides static methods for performing various mathematical operations such as smoothing, clamping, interpolation, and movement calculations between numerical values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/smooth.ts#Smooth.step",
+      "label": "Method",
+      "name": "Smooth.step",
+      "parent": "Smooth",
+      "signature": "static step(a: number, b: number, x: number): number",
+      "description": "Calculates a value that transitions smoothly from 0 at point 'a' to 1 at point 'b' using a cubic curve. It first normalizes the input 'x' to a time 't' clamped between 0 and 1, and then applies the formula t^2 * (3 - 2*t).",
+      "params": {
+        "a": "The starting value where the function output is 0",
+        "b": "The ending value where the function output is 1",
+        "x": "The input value being evaluated"
+      },
+      "returns": "The smoothed transition value between 0 and 1.",
+      "raises": [
+        "Division by zero if b equals a"
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/smooth.ts#Smooth.edge",
+      "label": "Method",
+      "name": "Smooth.edge",
+      "parent": "Smooth",
+      "signature": "static edge(a: number, b: number, x: number): number",
+      "description": "Returns a hard-edged transition value, behaving like Smooth.step unless the target range 'b' is not greater than 'a'. If b <= a, it returns 0 if x < a, and 1 otherwise; otherwise, it delegates to Smooth.step.",
+      "params": {
+        "a": "The starting value where the function output is 0",
+        "b": "The ending value where the function output is 1",
+        "x": "The input value being evaluated"
+      },
+      "returns": "The hard-edged transition value (0 or 1 if b <= a, or the result of step if b > a).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/smooth.ts#Smooth.band",
+      "label": "Method",
+      "name": "Smooth.band",
+      "parent": "Smooth",
+      "signature": "static band(v: number, lo: number, hi: number, fade: number): number",
+      "description": "Calculates a value that is 1 between 'lo' and 'hi' while fading to 0 on both sides. It computes the left edge transition using Smooth.edge and multiplies it by one minus the right edge transition calculated using Smooth.edge.",
+      "params": {
+        "v": "The value being checked",
+        "lo": "The lower bound of the range",
+        "hi": "The upper bound of the range",
+        "fade": "The amount by which each side fades"
+      },
+      "returns": "The resulting band value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.edge"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/smooth.ts#Smooth.clamp01",
+      "label": "Method",
+      "name": "Smooth.clamp01",
+      "parent": "Smooth",
+      "signature": "static clamp01(v: number): number",
+      "description": "Constrains an input value 'v' to remain within the inclusive range of 0 to 1 by using Math.min and Math.max.",
+      "params": {
+        "v": "The value to be clamped"
+      },
+      "returns": "The clamped value, guaranteed to be between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/smooth.ts#Smooth.clamp",
+      "label": "Method",
+      "name": "Smooth.clamp",
+      "parent": "Smooth",
+      "signature": "static clamp(v: number, min = 0, max = 1): number",
+      "description": "Constrains an input value 'v' to stay within a specified minimum and maximum boundary. It defaults to clamping between 0 and 1 if no bounds are provided.",
+      "params": {
+        "v": "The value to be clamped",
+        "min": "The lowest allowable value, defaults to 0",
+        "max": "The highest allowable value, defaults to 1"
+      },
+      "returns": "The clamped value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/smooth.ts#Smooth.lerp",
+      "label": "Method",
+      "name": "Smooth.lerp",
+      "parent": "Smooth",
+      "signature": "static lerp(a: number, b: number, t: number): number",
+      "description": "Linearly interpolates between two values, 'a' and 'b', based on the interpolation factor 't'.",
+      "params": {
+        "a": "The starting value",
+        "b": "The ending value",
+        "t": "The interpolation factor (0 to 1)"
+      },
+      "returns": "The interpolated value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/smooth.ts#Smooth.follow",
+      "label": "Method",
+      "name": "Smooth.follow",
+      "parent": "Smooth",
+      "signature": "static follow(rate: number, dt: number): number",
+      "description": "Calculates the factor representing the share covered towards a target over a given time step 'dt' based on a specified decay 'rate'. This factor is used in exponential decay movement towards a target.",
+      "params": {
+        "rate": "The decay rate per second",
+        "dt": "The duration of the current frame in seconds"
+      },
+      "returns": "The factor (between 0 and 1) representing the progress towards the target.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/smooth.ts#Smooth.towards",
+      "label": "Method",
+      "name": "Smooth.towards",
+      "parent": "Smooth",
+      "signature": "static towards(value: number, target: number, step: number): number",
+      "description": "Moves the 'value' towards the 'target' by a maximum amount specified by 'step', ensuring the value never overshoots the target.",
+      "params": {
+        "value": "The current value",
+        "target": "The desired target value",
+        "step": "The maximum distance to move in this step"
+      },
+      "returns": "The new value after moving towards the target, constrained by the step limit.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

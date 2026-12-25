@@ -6,41 +6,53 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines TerrainMaterial, a class responsible for managing the rendering properties, layer definitions, and texture array generation for terrain geometry within a WebGL context. It inherits from LitMaterial and handles the complex logic of packing shader uniforms and caching texture arrays based on material versioning. It orchestrates texture loading from URIs and ensures state consistency through version tracking during serialization and deserialization."
+    "semantic_summary": "TerrainMaterial is the core component responsible for managing the rendering properties of terrain, specifically handling the generation and management of WebGL texture arrays for albedo and normal maps. It inherits from LitMaterial and orchestrates texture creation by calling GroundTextures.create based on layer definitions. The material manages state versions to ensure that shader uniforms and texture arrays are regenerated only when necessary, providing a robust mechanism for dynamic terrain rendering based on layer configurations."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-material.ts",
-      "target": "/interfaces/json-serialized-data.ts",
+      "target": "/terrain/terrain-material.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-material.ts",
-      "target": "/materials/lit-material.ts",
+      "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-material.ts",
-      "target": "/textures/texture-array.ts",
+      "target": "/core/resources/resource-loader.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-material.ts",
-      "target": "/terrain/terrain-rules.ts",
+      "target": "/core/resources/resources.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-material.ts",
-      "target": "/terrain/terrain-textures.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-material.ts",
+      "target": "/textures/texture-array.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-material.ts",
+      "target": "/terrain/terrain-rules.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-material.ts",
+      "target": "/terrain/terrain-textures.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext",
-      "Image"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "PlaneShapes",
+    "source_path": "/physics/rapier2d/plane-shapes.ts",
+    "doc_path": "/physics/rapier2d/plane-shapes.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility class, PlaneShapes, is responsible for transforming 3D physics shape representations into their corresponding 2D equivalents suitable for Rapier2D collision detection. It contains static methods to handle conversions for various shapes like spheres, boxes, and convex hulls by projecting them onto the XY plane. The class includes a specific flattening mechanism to reduce 3D point triplets (x, y, z) into 2D coordinate arrays (x, y), which is crucial for hull and mesh representations."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/rapier2d/plane-shapes.ts",
+      "target": "/physics/rapier2d/plane-shapes.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@dimforge/rapier2d-compat"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "source_path": "/physics/scene-physics-settings.ts",
+  "symbols": [
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings",
+      "label": "Class",
+      "name": "ScenePhysicsSettings",
+      "parent": "",
+      "signature": "export class ScenePhysicsSettings {",
+      "description": "Service that defines and manages the physics parameters for a specific scene, allowing it to override global game physics settings. It provides methods to apply these overrides to world options, serialize its state to JSON, and deserialize settings from a JSON structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.STEPS_PER_SECOND",
+      "label": "Constant",
+      "name": "STEPS_PER_SECOND",
+      "parent": "",
+      "signature": "static readonly STEPS_PER_SECOND: readonly [min: number, max: number] = [20, 240];",
+      "description": "A static constant defining the minimum and maximum allowed values for the physics steps per second.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.STEPS_PER_FRAME",
+      "label": "Constant",
+      "name": "STEPS_PER_FRAME",
+      "parent": "",
+      "signature": "static readonly STEPS_PER_FRAME: readonly [min: number, max: number] = [1, 20];",
+      "description": "A static constant defining the minimum and maximum allowed values for the steps per frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.ownGravity",
+      "label": "Property",
+      "name": "ownGravity",
+      "parent": "ScenePhysicsSettings",
+      "signature": "ownGravity = false;",
+      "description": "A boolean flag indicating whether the scene has defined its own gravity setting, overriding the global default.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.gravity",
+      "label": "Property",
+      "name": "gravity",
+      "parent": "ScenePhysicsSettings",
+      "signature": "gravity = { x: 0, y: -9.81, z: 0 };",
+      "description": "An object representing the gravity vector (x, y, z) that the scene uses if it overrides the global setting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.ownSteps",
+      "label": "Property",
+      "name": "ownSteps",
+      "parent": "ScenePhysicsSettings",
+      "signature": "ownSteps = false;",
+      "description": "A boolean flag indicating whether the scene has defined its own physics stepping parameters, overriding the global defaults.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.stepsPerSecond",
+      "label": "Property",
+      "name": "stepsPerSecond",
+      "parent": "ScenePhysicsSettings",
+      "signature": "stepsPerSecond = 60;",
+      "description": "The scene's configured steps per second value, used to calculate the fixed time step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.maxStepsPerFrame",
+      "label": "Property",
+      "name": "maxStepsPerFrame",
+      "parent": "ScenePhysicsSettings",
+      "signature": "maxStepsPerFrame = 5;",
+      "description": "The maximum number of physics steps allowed to occur within a single frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.over",
+      "label": "Method",
+      "name": "ScenePhysicsSettings.over",
+      "parent": "ScenePhysicsSettings",
+      "signature": "over(game: PhysicsWorldOptions = {}): PhysicsWorldOptions",
+      "description": "Calculates and returns a new set of physics world options by merging the base game options with the scene's specific overrides. It updates gravity if ownGravity is true, and sets fixedTimeStep and maxSubSteps if ownSteps is true.",
+      "params": {
+        "game": "The base physics options for the entire game, which are used as the starting point for the scene's options. Defaults to an empty object."
+      },
+      "returns": "The modified PhysicsWorldOptions object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.toJson",
+      "label": "Method",
+      "name": "ScenePhysicsSettings.toJson",
+      "parent": "ScenePhysicsSettings",
+      "signature": "toJson(): JsonSerializedData | undefined",
+      "description": "Constructs and returns a serialized data object containing the scene's physics settings if any overrides are active. It returns undefined if both ownGravity and ownSteps are false, indicating no scene-specific settings need saving.",
+      "params": {},
+      "returns": "A JsonSerializedData object, or undefined if no overrides are set.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/scene-physics-settings.ts#ScenePhysicsSettings.fromJson",
+      "label": "Method",
+      "name": "ScenePhysicsSettings.fromJson",
+      "parent": "ScenePhysicsSettings",
+      "signature": "fromJson(json: JsonSerializedData | undefined): void",
+      "description": "Loads physics settings from a provided JSON structure, updating the instance's state. It first instantiates a default object to establish base values, then parses gravity components using a clamping helper, and sets step values respecting defined static ranges.",
+      "params": {
+        "json": "The serialized physics data structure to load. Can be undefined if no data is available."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the instance's properties (ownGravity, gravity, stepsPerSecond, maxStepsPerFrame).",
+      "calls": [
+        "ScenePhysicsSettings.new",
+        "number"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

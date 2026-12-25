@@ -1,0 +1,89 @@
+{
+  "source_path": "/animation/tracks/animation-track.ts",
+  "symbols": [
+    {
+      "id": "animation/tracks/animation-track.ts#TrackValue",
+      "label": "Type",
+      "name": "TrackValue",
+      "parent": "",
+      "signature": "export type TrackValue = number | boolean | string | number[];",
+      "description": "Represents the possible data types for an animation key's value. It can be a single number, a boolean, a string, or an array of numbers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-track.ts#KeyEase",
+      "label": "Type",
+      "name": "KeyEase",
+      "parent": "",
+      "signature": "export type KeyEase = 'step' | 'linear' | 'smooth' | 'easeIn' | 'easeOut';",
+      "description": "Defines the interpolation behavior between consecutive animation keys. It specifies how the value transitions from one keyframe to the next.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-track.ts#AnimationKey",
+      "label": "Interface",
+      "name": "AnimationKey",
+      "parent": "",
+      "signature": "export interface AnimationKey { time: number; value: TrackValue; ease: KeyEase; }",
+      "description": "Represents a single point in time within an animation sequence. It holds the time offset, the value at that time, and the easing function to use for the subsequent transition.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-track.ts#AnimationTrack",
+      "label": "Interface",
+      "name": "AnimationTrack",
+      "parent": "",
+      "signature": "export interface AnimationTrack { path: string[]; component: string; property: string; turn?: 'shortest'; keys: AnimationKey[]; }",
+      "description": "Defines the structure for a single animation track, which describes how a specific property of an entity or its component changes over time. It includes the hierarchy path, the component type, the property name, and an ordered array of keyframes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-track.ts#TRANSFORM_COMPONENT",
+      "label": "Constant",
+      "name": "TRANSFORM_COMPONENT",
+      "parent": "",
+      "signature": "export const TRANSFORM_COMPONENT = 'Transform';",
+      "description": "Provides the predefined string identifier used to specify that an animation track applies to the 'Transform' component of an entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-track.ts#ENTITY_COMPONENT",
+      "label": "Constant",
+      "name": "ENTITY_COMPONENT",
+      "parent": "",
+      "signature": "export const ENTITY_COMPONENT = 'Entity';",
+      "description": "Provides the predefined string identifier used to specify that an animation track applies to the entity's own fields.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "component": {
+    "name": "TextBehaviour",
+    "source_path": "/text/text-behaviour.ts",
+    "doc_path": "/text/text-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "TextBehaviour is a renderer component responsible for managing the visual representation and rendering pipeline of text entities within the scene. It handles text layout calculation via TextBlock, generates quad geometry using QuadBatch, and utilizes QuadRenderer to draw the text using a specialized shader. Its core logic involves refreshing layout data, calculating world bounds, and applying camera-facing transformations when required for correct 3D placement."
+  },
+  "graph_edges": [
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/text/text-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/core/quads/quad-batch.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/core/quads/quad-renderer.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/core/render/culling.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/core/saved-fields.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/enums/gl-primitive-type.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/enums/render-layer.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/materials/color-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/shaders/shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/text/text-block.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/text/text-layout.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-behaviour.ts",
+      "target": "/text/text-style.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

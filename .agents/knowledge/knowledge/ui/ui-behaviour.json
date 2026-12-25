@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "UiBehaviour",
+    "source_path": "/ui/ui-behaviour.ts",
+    "doc_path": "/ui/ui-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This abstract class establishes the foundational contract for all UI component behaviors within the system. Its primary role is to manage the serialization and deserialization of component-specific state when saving or loading a scene. It extends EntityBehaviour, leveraging SavedFields to inject and extract custom fields defined by subclasses. The `enabled` getter provides a visibility check based on the component's active state and its parent's visibility."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-behaviour.ts",
+      "target": "/core/saved-fields.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "GraphShader",
+    "source_path": "/shader-graph/graph-shader.ts",
+    "doc_path": "/shader-graph/graph-shader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "GraphShader extends LitShader to render surfaces whose appearance is dynamically defined by a shader graph. It manages the lifecycle of the shader binding, ensuring the graph data is correctly injected into the shader program during initialization and rendering. It handles shader recompilation when the underlying graph definition changes, allowing for dynamic material updates within a lit rendering pipeline."
+  },
+  "graph_edges": [
+    {
+      "source": "/shader-graph/graph-shader.ts",
+      "target": "/shaders/lit-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shader.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shader.ts",
+      "target": "/shader-graph/graph-binding.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shader.ts",
+      "target": "/shader-graph/graph-material.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shader.ts",
+      "target": "/shader-graph/graph-source.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

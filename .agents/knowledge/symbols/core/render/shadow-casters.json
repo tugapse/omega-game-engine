@@ -1,0 +1,73 @@
+{
+  "source_path": "/core/render/shadow-casters.ts",
+  "symbols": [
+    {
+      "id": "src/core/render/shadow-casters.ts#bounds",
+      "label": "Constant",
+      "name": "bounds",
+      "parent": "",
+      "signature": "const bounds = Culling.sphere();",
+      "description": "Defines the default sphere used for intersection checks, obtained from the Culling utility.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Culling.sphere"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/shadow-casters.ts#ShadowCasters",
+      "label": "Class",
+      "name": "ShadowCasters",
+      "parent": "",
+      "signature": "export class ShadowCasters {",
+      "description": "Utility class responsible for filtering SceneEntity objects to determine which entities are relevant for shadow rendering, first by casting capability and then by visibility within light frustums.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/shadow-casters.ts#ShadowCasters.among",
+      "label": "Method",
+      "name": "ShadowCasters.among",
+      "parent": "ShadowCasters",
+      "signature": "static among(entities: readonly SceneEntity[]): SceneEntity[]",
+      "description": "Filters an array of entities to select only those that are active, visible, possess a RendererBehaviour, have shadow casting enabled, and are not in the SKYBOX render layer. This determines the initial set of potential shadow casters.",
+      "params": {
+        "entities": "The collection of SceneEntity objects to filter"
+      },
+      "returns": "An array containing only the entities that meet the shadow casting criteria.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/shadow-casters.ts#ShadowCasters.reaching",
+      "label": "Method",
+      "name": "ShadowCasters.reaching",
+      "parent": "ShadowCasters",
+      "signature": "static reaching(casters: readonly SceneEntity[], views: readonly { matrix: mat4 }[], eye: vec3): SceneEntity[]",
+      "description": "Filters the initial set of shadow casters to include only those whose world bounds intersect with the view frustums provided by the light views. It calculates frustum planes for each view and checks for intersection.",
+      "params": {
+        "casters": "The entities already determined to cast shadows",
+        "views": "An array of objects, each containing a 4x4 matrix representing a shadow view",
+        "eye": "The position vector of the camera"
+      },
+      "returns": "An array containing only the entities that are within the view frustums of at least one light.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Culling.frustumPlanes",
+        "RendererBehaviour.prepareShadows",
+        "Culling.sphereInFrustum"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "water-sheet",
+    "source_path": "/water/water-sheet.ts",
+    "doc_path": "/water/water-sheet.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides the `sheetHeightAt` function, which calculates the world height of a water surface at a given (x, z) coordinate, factoring in wave displacement. It transforms world coordinates into local 1x1m sheet space using the provided model matrix. The function returns the height or undefined if the point falls outside the sheet's defined bounds or if the transformation matrix is degenerate."
+  },
+  "graph_edges": [
+    {
+      "source": "/water/water-sheet.ts",
+      "target": "/water/water-waves.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

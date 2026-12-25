@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component is the central input management system, responsible for initializing and binding all input listeners—mouse, keyboard, pointer, and gamepad—to the HTMLCanvasElement and global document/window. It collects raw input data, updates transient input states for the current frame via its `update()` method, and manages the engine's focus state based on browser events. Its primary role is state collection, not event processing or rendering."
+    "semantic_summary": "This component, EngineEventManager, is the central input handling system for the game engine, responsible for initializing and managing all input streams including mouse, keyboard, pointer, and gamepad events. It binds listeners to the HTMLCanvasElement and the global document/window objects to capture user interactions. Its primary role is to translate raw browser events into structured input states that the core engine can consume during its update cycle, ensuring proper focus management and event routing."
   },
   "graph_edges": [
     {
@@ -17,7 +17,7 @@
     {
       "source": "/managers/engine-event-manager.ts",
       "target": "/engine.json",
-      "relation": "depends_on"
+      "relation": "imports"
     }
   ],
   "metadata": {

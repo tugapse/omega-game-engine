@@ -7,21 +7,7 @@
       "name": "SkyboxShader",
       "parent": "",
       "signature": "export class SkyboxShader extends Shader {",
-      "description": "Shader designed specifically for rendering skyboxes using a cubemap texture. It manages various atmospheric effects like sun, moon, clouds, and stars by setting corresponding uniforms.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/shaders/skybox-shader.ts#SkyboxShader._className",
-      "label": "Property",
-      "name": "SkyboxShader._className",
-      "parent": "SkyboxShader",
-      "signature": "protected override _className = \"SkyboxShader\"",
-      "description": "Internal identifier used to name this specific shader implementation.",
+      "description": "Shader designed for rendering skyboxes using a cubemap texture. It manages complex atmospheric, cloud, sun, and moon effects.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +21,7 @@
       "name": "SkyboxShader.instanciate",
       "parent": "SkyboxShader",
       "signature": "public static override instanciate(gl: WebGL2RenderingContext, material: CubemapMaterial): SkyboxShader",
-      "description": "Creates a new instance of SkyboxShader by accepting the WebGL2 context and the associated cubemap material.",
+      "description": "Creates and returns a new instance of SkyboxShader, requiring the WebGL2 context and the associated cubemap material.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "material": "The cubemap material associated with this shader."
@@ -52,9 +38,147 @@
       "name": "SkyboxShader.material",
       "parent": "SkyboxShader",
       "signature": "public declare material: SkyboxMaterial;",
-      "description": "Holds the cubemap material object that is associated with this shader instance.",
+      "description": "The cubemap material object associated with this shader, which holds texture and color data.",
       "params": {},
       "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.withoutSunDisc",
+      "label": "Property",
+      "name": "SkyboxShader.withoutSunDisc",
+      "parent": "SkyboxShader",
+      "signature": "public withoutSunDisc = false;",
+      "description": "A boolean flag that determines if the sun uniform is set to 1 or 2, affecting the sun disc rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.time",
+      "label": "Property",
+      "name": "SkyboxShader.time",
+      "parent": "SkyboxShader",
+      "signature": "public get time(): number",
+      "description": "Retrieves the time elapsed since the sky started, used to animate clouds, stars, and the moon.",
+      "params": {},
+      "returns": "The current time in seconds.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.time",
+      "label": "Method",
+      "name": "SkyboxShader.time",
+      "parent": "SkyboxShader",
+      "signature": "public set time(seconds: number)",
+      "description": "Sets the time variable for the sky, which drives animations for clouds, stars, and the moon.",
+      "params": {
+        "seconds": "The new time value in seconds."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader._followsSunBehaviour",
+      "label": "Property",
+      "name": "SkyboxShader._followsSunBehaviour",
+      "parent": "SkyboxShader",
+      "signature": "private _followsSunBehaviour = false;",
+      "description": "Internal flag indicating whether the sky follows the sun's behavior for lighting calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.followsSunBehaviour",
+      "label": "Property",
+      "name": "SkyboxShader.followsSunBehaviour",
+      "parent": "SkyboxShader",
+      "signature": "public get followsSunBehaviour(): boolean",
+      "description": "Checks if the sky's lighting calculations are tied to the sun's position.",
+      "params": {},
+      "returns": "True if the sky follows the sun's behavior, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.followsSunBehaviour",
+      "label": "Method",
+      "name": "SkyboxShader.followsSunBehaviour",
+      "parent": "SkyboxShader",
+      "signature": "public set followsSunBehaviour(follows: boolean)",
+      "description": "Sets whether the sky's lighting calculations should follow the sun's position.",
+      "params": {
+        "follows": "The boolean value to set the following behavior."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.placeSun",
+      "label": "Method",
+      "name": "SkyboxShader.placeSun",
+      "parent": "SkyboxShader",
+      "signature": "public placeSun(direction: vec3): { color: Color; horizon: Color }",
+      "description": "Places the sun in the sky by setting its direction and updating the atmosphere. It calculates and returns the sun's color and the horizon color for fog and lighting.",
+      "params": {
+        "direction": "A direction vector pointing towards the sun, which must have a length of 1."
+      },
+      "returns": "An object containing the calculated sun color and horizon color.",
+      "raises": [],
+      "side_effects": "Mutates the internal sun configuration.",
+      "calls": [
+        "SkyboxShader.updateAtmosphere"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.updateAtmosphere",
+      "label": "Method",
+      "name": "SkyboxShader.updateAtmosphere",
+      "parent": "SkyboxShader",
+      "signature": "private updateAtmosphere(sunUp: number): void",
+      "description": "Updates the internal atmosphere model using the sun's vertical direction. It reads ground color, turbidity, air density, and altitude from the material.",
+      "params": {
+        "sunUp": "The vertical component of the sun's direction."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Atmosphere.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.horizon",
+      "label": "Property",
+      "name": "SkyboxShader.horizon",
+      "parent": "SkyboxShader",
+      "signature": "private get horizon(): [number, number, number]",
+      "description": "Calculates the color at the horizon line. It returns the material's horizon color if the atmosphere is missing, otherwise, it computes a blended color from the atmosphere's horizon and the material's night/air colors based on sky brightness.",
+      "params": {},
+      "returns": "An array representing the [r, g, b] color of the horizon.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -66,7 +190,7 @@
       "name": "SkyboxShader.sun",
       "parent": "SkyboxShader",
       "signature": "public sun = {",
-      "description": "Configuration object containing parameters for rendering the sun effects in the skybox.",
+      "description": "Configuration object defining parameters for sun rendering effects, including direction, color, size, and ray intensity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -80,7 +204,7 @@
       "name": "SkyboxShader.moon",
       "parent": "SkyboxShader",
       "signature": "public moon = {",
-      "description": "Configuration object containing parameters for rendering the moon effects in the skybox.",
+      "description": "Configuration object defining parameters for moon rendering effects, such as phase, rotation speed, and lighting interaction with the sun.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -93,8 +217,8 @@
       "label": "Property",
       "name": "SkyboxShader.clouds",
       "parent": "SkyboxShader",
-      "signature": "clouds = {",
-      "description": "Configuration object containing parameters for rendering cloud effects in the skybox.",
+      "signature": "public clouds = {",
+      "description": "Configuration object defining parameters for cloud rendering effects, including volumetric settings, speed, and layering.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -107,8 +231,8 @@
       "label": "Property",
       "name": "SkyboxShader.stars",
       "parent": "SkyboxShader",
-      "signature": "stars = {",
-      "description": "Configuration object containing parameters for rendering star effects in the skybox.",
+      "signature": "public stars = {",
+      "description": "Configuration object defining parameters for star rendering effects, such as intensity, scale, and twinkling behavior.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -122,16 +246,115 @@
       "name": "SkyboxShader.initialize",
       "parent": "SkyboxShader",
       "signature": "public override initialize(): Promise<boolean>",
-      "description": "Initializes the shader by setting the correct file paths for the vertex and fragment shaders before calling the parent initialize method.",
+      "description": "Initializes the shader by setting the specific fragment and vertex shader source file URIs. It also sets the program sharing flag and initializes the defines based on current features.",
       "params": {},
       "returns": "A promise that resolves when initialization is complete.",
       "raises": [],
       "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.features",
+      "label": "Property",
+      "name": "SkyboxShader.features",
+      "parent": "SkyboxShader",
+      "signature": "private get features(): string[]",
+      "description": "Calculates and returns an array of strings representing the active defines for the shader program, based on the state of the material and various feature flags (sun, moon, clouds, stars).",
+      "params": {},
+      "returns": "An array of strings representing active shader defines.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.hasVolume",
+      "label": "Property",
+      "name": "SkyboxShader.hasVolume",
+      "parent": "SkyboxShader",
+      "signature": "private get hasVolume(): boolean",
+      "description": "Determines if volumetric clouds should be rendered. This requires the material to have an atmosphere, clouds to be enabled, volumetric mode to be active, and the engine quality to be above CloudQuality.Flat.",
+      "params": {},
+      "returns": "True if volumetric clouds are enabled and conditions are met.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.showsVolume",
+      "label": "Property",
+      "name": "SkyboxShader.showsVolume",
+      "parent": "SkyboxShader",
+      "signature": "private get showsVolume(): boolean",
+      "description": "Indicates whether the cloud volume should be drawn, which is true only if volumetric clouds are enabled and the cloud dome has been successfully initialized and is ready.",
+      "params": {},
+      "returns": "True if the cloud volume is ready to be drawn.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.showsPanorama",
+      "label": "Property",
+      "name": "SkyboxShader.showsPanorama",
+      "parent": "SkyboxShader",
+      "signature": "private get showsPanorama(): boolean",
+      "description": "Checks if panorama rendering should be used instead of the atmosphere, which is true if the material lacks an atmosphere and the panorama object is ready.",
+      "params": {},
+      "returns": "True if panorama rendering is active.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.panoramaVersion",
+      "label": "Property",
+      "name": "SkyboxShader.panoramaVersion",
+      "parent": "SkyboxShader",
+      "signature": "public get panoramaVersion(): number",
+      "description": "Retrieves the current version number of the panorama data, defaulting to 0 if the panorama object is not available.",
+      "params": {},
+      "returns": "The panorama version number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadPanorama",
+      "label": "Method",
+      "name": "SkyboxShader.loadPanorama",
+      "parent": "SkyboxShader",
+      "signature": "private loadPanorama(): void",
+      "description": "Loads panorama data into the shader uniforms if available. It binds the panorama, checks readiness, and sets uniform values for look direction and exposure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
       "calls": [
-        "ShaderSources.frag.skybox",
-        "ShaderSources.vertex.skybox",
-        "Shader.initialize"
+        "Panorama.use",
+        "Panorama.bind",
+        "this.setInt",
+        "this.setVec4"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.use",
+      "label": "Method",
+      "name": "SkyboxShader.use",
+      "parent": "SkyboxShader",
+      "signature": "public override use(): void",
+      "description": "Activates the shader program on the current GL context if it has been successfully compiled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Activates the shader program on the GL context.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -140,58 +363,377 @@
       "name": "SkyboxShader.loadDataIntoShader",
       "parent": "SkyboxShader",
       "signature": "public override async loadDataIntoShader(): Promise<void>",
-      "description": "Loads the cubemap material's properties into the shader's uniforms. It first checks if the material exists; if the main texture is not loaded, it loads it; otherwise, it binds it. It then sets numerous uniforms based on the properties of the sun, moon, clouds, and stars objects before releasing resources.",
+      "description": "Loads all necessary material properties into the shader uniforms. It checks for material presence, initializes panorama if needed, recompiles if features change, loads the main texture, and then sequentially loads atmosphere, panorama, horizon color, sun, moon, clouds, and stars uniforms.",
       "params": {},
-      "returns": "A promise that resolves when all data has been loaded into the shader.",
+      "returns": "A promise that resolves when all data has been loaded.",
       "raises": [],
-      "side_effects": "Mutates the state of the material and shader uniforms; potentially performs file loading for textures.",
+      "side_effects": "Loads textures and sets numerous shader uniforms.",
       "calls": [
-        "this.setTexture",
         "this.material.mainTex.load",
-        "this.setVec3",
+        "this.setTexture",
+        "this.setInt",
         "this.setVec4",
         "this.setFloat",
-        "this.setInt",
+        "vec3.normalize",
+        "this.loadAtmosphere",
+        "this.loadPanorama",
+        "this.loadSun",
+        "this.loadMoon",
+        "this.loadClouds",
+        "this.loadStars",
         "this.release"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/skybox-shader.ts#SkyboxShader.setTexture",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.bindFogSky",
       "label": "Method",
-      "name": "SkyboxShader.setTexture",
+      "name": "SkyboxShader.bindFogSky",
       "parent": "SkyboxShader",
-      "signature": "public override setTexture(name: string, texture: CubemapTexture, textureIndex: number): void",
-      "description": "Binds a cubemap texture to a specified uniform location within the shader program. It retrieves the uniform location and activates the correct texture unit before binding the texture.",
-      "params": {
-        "name": "The name of the uniform.",
-        "texture": "The cubemap texture object.",
-        "textureIndex": "The texture unit index to bind to."
-      },
-      "returns": "",
+      "signature": "public bindFogSky(): FogSky | null",
+      "description": "Binds the sky texture to the appropriate uniform units for fog calculations, provided the material has an atmosphere. It updates the atmosphere based on the sun's vertical direction and returns an object containing the sun vector and air properties.",
+      "params": {},
+      "returns": "An object containing sun direction and air properties, or null if no atmosphere is present.",
       "raises": [],
-      "side_effects": "Modifies the WebGL state by activating a texture unit and setting a uniform.",
+      "side_effects": "Binds atmosphere textures to fog sky units.",
       "calls": [
-        "this.gl.getUniformLocation",
-        "this.gl.activeTexture",
-        "texture.bind",
-        "this.gl.uniform1i"
+        "this.updateAtmosphere",
+        "this.atmosphereTexture.bind",
+        "this.setInt"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/skybox-shader.ts#SkyboxShader.release",
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.drawCloudShadow",
       "label": "Method",
-      "name": "SkyboxShader.release",
+      "name": "SkyboxShader.drawCloudShadow",
       "parent": "SkyboxShader",
-      "signature": "override release(): void",
-      "description": "Releases resources associated with the shader, specifically by unbinding the main texture from the material.",
-      "params": {},
+      "signature": "public drawCloudShadow(eye: vec3): CloudShadow | null",
+      "description": "Calculates and returns the cloud shadow map if the material has an atmosphere and clouds are enabled. It updates the shadow map using the atmosphere layers, the eye position, and the sun direction.",
+      "params": {
+        "eye": "The eye position vector."
+      },
+      "returns": "A CloudShadow object, or null if cloud shadow rendering is not applicable.",
+      "raises": [],
+      "side_effects": "Updates the internal cloud shadow map.",
+      "calls": [
+        "CloudShadowMap.update",
+        "this.setInt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.drawCloudVolume",
+      "label": "Method",
+      "name": "SkyboxShader.drawCloudVolume",
+      "parent": "SkyboxShader",
+      "signature": "public drawCloudVolume(eye: vec3, frame: number): void",
+      "description": "Draws the cloud volume if volumetric rendering is active. It steps the cloud dome using the cloud placement derived from the eye position and updates the dome based on the current frame count.",
+      "params": {
+        "eye": "The eye position vector."
+      },
       "returns": "",
       "raises": [],
-      "side_effects": "Unbinds the material's main texture.",
+      "side_effects": "Updates the cloud dome state.",
       "calls": [
-        "this.material.mainTex.unBind"
+        "this.hasVolume",
+        "this._cloudDome.dispose",
+        "new CloudDome",
+        "this.cloudPlace",
+        "this.cloudSource",
+        "this.loadCloudDome"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.sunRays",
+      "label": "Property",
+      "name": "SkyboxShader.sunRays",
+      "parent": "SkyboxShader",
+      "signature": "public get sunRays(): SunRays | null",
+      "description": "Returns the sun rays effect data if the atmosphere is present and the sun is enabled and rays are configured to be visible. It calculates the direction towards the sun and the light intensity.",
+      "params": {},
+      "returns": "A SunRays object containing direction and light data, or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this._atmosphere.cloudLight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.cloudPlace",
+      "label": "Method",
+      "name": "SkyboxShader.cloudPlace",
+      "parent": "SkyboxShader",
+      "signature": "private cloudPlace(eye: ArrayLike<number>): [number, number, number, number]",
+      "description": "Calculates the cloud placement coordinates by offsetting the eye's X and Z coordinates based on a fixed drift offset.",
+      "params": {
+        "eye": "An array-like structure representing the eye position."
+      },
+      "returns": "An array containing the calculated [x, z, change1, change2] coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.cloudSource",
+      "label": "Method",
+      "name": "SkyboxShader.cloudSource",
+      "parent": "SkyboxShader",
+      "signature": "private cloudSource(sun: vec3): ReturnType<typeof CloudColoring.source>",
+      "description": "Determines the light source for the clouds, which is either the sun or the moon. It calculates the illumination based on the moon's phase and whether the moon is lit by the sun.",
+      "params": {
+        "sun": "The sun direction vector."
+      },
+      "returns": "An object returned by CloudColoring.source containing light and shade information.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CloudColoring.source",
+        "SunPath.moonLit",
+        "this._atmosphere.cloudLight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.cloudShape",
+      "label": "Property",
+      "name": "SkyboxShader.cloudShape",
+      "parent": "SkyboxShader",
+      "signature": "private get cloudShape(): [number, number, number, number]",
+      "description": "Generates the cloud shape parameters by calling SkyMotion.cloudShape, using cloud tiling, weather condition, sparsity, thickness, and repetition settings.",
+      "params": {},
+      "returns": "An array representing the cloud shape parameters.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SkyMotion.cloudShape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.cloudDrift",
+      "label": "Property",
+      "name": "SkyboxShader.cloudDrift",
+      "parent": "SkyboxShader",
+      "signature": "private get cloudDrift(): [number, number, number, number]",
+      "description": "Calculates the cloud drift offset using SkyMotion.cloudDrift, incorporating the current time, cloud speed, wind direction, and seed.",
+      "params": {},
+      "returns": "An array representing the cloud drift offset.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SkyMotion.cloudDrift"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.atmosphereTexture",
+      "label": "Property",
+      "name": "SkyboxShader.atmosphereTexture",
+      "parent": "SkyboxShader",
+      "signature": "private get atmosphereTexture(): AtmosphereTexture",
+      "description": "Provides access to the atmosphere texture, creating a new AtmosphereTexture instance if it has not been initialized yet.",
+      "params": {},
+      "returns": "An AtmosphereTexture instance.",
+      "raises": [],
+      "side_effects": "Creates an AtmosphereTexture instance if null.",
+      "calls": [
+        "new AtmosphereTexture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.air",
+      "label": "Property",
+      "name": "SkyboxShader.air",
+      "parent": "SkyboxShader",
+      "signature": "private get air(): Pick<FogSky, 'tint' | 'night'>",
+      "description": "Calculates and returns the air properties (tint and night color) based on the material's atmosphere color, night color, and sky brightness.",
+      "params": {},
+      "returns": "An object containing the 'tint' and 'night' color arrays.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadAtmosphere",
+      "label": "Method",
+      "name": "SkyboxShader.loadAtmosphere",
+      "parent": "SkyboxShader",
+      "signature": "private loadAtmosphere(sunUp: number): void",
+      "description": "Loads atmospheric data into shader uniforms. It first updates the atmosphere model, then binds the atmosphere texture, and sets the air tint and night color uniforms.",
+      "params": {
+        "sunUp": "The vertical component of the sun's direction."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds atmosphere texture and sets uniforms.",
+      "calls": [
+        "this.updateAtmosphere",
+        "this.atmosphereTexture.bind",
+        "this.setInt",
+        "this.setVec3"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadSun",
+      "label": "Method",
+      "name": "SkyboxShader.loadSun",
+      "parent": "SkyboxShader",
+      "signature": "private loadSun(direction: vec3): void",
+      "description": "Loads sun-related parameters into shader uniforms. It sets the sun tint, radius, direction, color, size, falloff, glow, and the use flag, which depends on whether the sun disc is disabled.",
+      "params": {
+        "direction": "The normalized sun direction vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets multiple shader uniforms.",
+      "calls": [
+        "this.setVec4",
+        "this.setFloat",
+        "this.setVec3",
+        "this.setInt",
+        "SkyMotion.sunGlow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadLitMoon",
+      "label": "Method",
+      "name": "SkyboxShader.loadLitMoon",
+      "parent": "SkyboxShader",
+      "signature": "private loadLitMoon(direction: vec3, sun: vec3): void",
+      "description": "Loads the moon's appearance when it is lit by the sun. It calculates the moon's size based on the sun's angle and sets the color, size, falloff, and light vector, which depends on whether the moon is lit by the sun.",
+      "params": {
+        "direction": "The moon direction vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets multiple shader uniforms.",
+      "calls": [
+        "this._atmosphere.sunlight",
+        "SunPath.moonLit",
+        "SkyMotion.starFade",
+        "this.setVec4",
+        "this.setFloat",
+        "this.setVec3"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadMoon",
+      "label": "Method",
+      "name": "SkyboxShader.loadMoon",
+      "parent": "SkyboxShader",
+      "signature": "private loadMoon(sun: vec3): void",
+      "description": "Loads moon-related parameters into shader uniforms. It calculates the rotation based on time if rotation is enabled, sets the direction, color (potentially tinted by the sun), size, phase, light vector, spin, earthshine, and terminator softness.",
+      "params": {
+        "sun": "The sun direction vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets multiple shader uniforms.",
+      "calls": [
+        "this.setVec3",
+        "Color.lerp",
+        "SkyMotion.moonLight",
+        "this.setVec4",
+        "this.setFloat",
+        "this.setVec2"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadClouds",
+      "label": "Method",
+      "name": "SkyboxShader.loadClouds",
+      "parent": "SkyboxShader",
+      "signature": "private loadClouds(sunDirection: vec3): void",
+      "description": "Loads cloud parameters into shader uniforms. If an atmosphere is present, it calls loadCloudLayers; otherwise, it calculates plain cloud lighting using the horizon color and sun color.",
+      "params": {
+        "sunDirection": "The sun direction vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets multiple shader uniforms.",
+      "calls": [
+        "this.loadCloudLayers",
+        "CloudColoring.plain",
+        "this.setVec3",
+        "this.setInt",
+        "SkyMotion.cloudOffset",
+        "this.setFloat"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadCloudLayers",
+      "label": "Method",
+      "name": "SkyboxShader.loadCloudLayers",
+      "parent": "SkyboxShader",
+      "signature": "private loadCloudLayers(sun: vec3): void",
+      "description": "Loads cloud layers into shader uniforms when an atmosphere is present. It calculates cloud lighting using CloudColoring.lit, binds the cloud map, and sets uniforms for shape, movement, and cirrus density. If volumetric clouds are not active, it sets the cloud steps.",
+      "params": {
+        "sun": "The sun direction vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds cloud map and sets multiple shader uniforms.",
+      "calls": [
+        "this.cloudSource",
+        "CloudColoring.lit",
+        "CloudMap.bind",
+        "this.setInt",
+        "this.setVec3",
+        "this.setVec4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadCloudDome",
+      "label": "Method",
+      "name": "SkyboxShader.loadCloudDome",
+      "parent": "SkyboxShader",
+      "signature": "private loadCloudDome(place: [number, number, number, number]): void",
+      "description": "Loads cloud dome parameters into shader uniforms. It queries the cloud dome's view state (moved and shown) based on the calculated placement and binds the dome.",
+      "params": {
+        "place": "The calculated cloud placement coordinates."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds the cloud dome.",
+      "calls": [
+        "this._cloudDome.view",
+        "this._cloudDome.bind",
+        "this.setInt",
+        "this.setVec4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/skybox-shader.ts#SkyboxShader.loadStars",
+      "label": "Method",
+      "name": "SkyboxShader.loadStars",
+      "parent": "SkyboxShader",
+      "signature": "private loadStars(sunHeight: number): void",
+      "description": "Loads star rendering parameters into shader uniforms. It sets the fade factor based on sun height, rotation matrix, intensity, scale, sparsity, time, and twinkle/milky way settings.",
+      "params": {
+        "sunHeight": "The vertical height of the sun."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets multiple shader uniforms.",
+      "calls": [
+        "SkyMotion.starFade",
+        "SkyMotion.starRotation",
+        "this.setFloat",
+        "this.setMat3",
+        "this.setVec2"
       ],
       "docstring_drift": ""
     }

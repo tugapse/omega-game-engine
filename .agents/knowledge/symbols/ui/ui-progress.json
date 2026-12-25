@@ -1,0 +1,96 @@
+{
+  "source_path": "/ui/ui-progress.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-progress.ts#UiProgress",
+      "label": "Class",
+      "name": "UiProgress",
+      "parent": "",
+      "signature": "export class UiProgress extends UiElement {",
+      "description": "Service that renders a visual bar element to represent a quantifiable value, such as loading status or ammunition remaining. It manages the visual state, including animation smoothing and directionality.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-progress.ts#UiProgress.instanciate",
+      "label": "Method",
+      "name": "UiProgress.instanciate",
+      "parent": "UiProgress",
+      "signature": "static override instanciate(): UiProgress",
+      "description": "Constructs and returns a new instance of the UiProgress class.",
+      "params": {},
+      "returns": "a new UiProgress instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-progress.ts#UiProgress.savedFields",
+      "label": "Method",
+      "name": "UiProgress.savedFields",
+      "parent": "UiProgress",
+      "signature": "override get savedFields(): readonly string[]",
+      "description": "Returns an array of strings listing the properties that should be persisted when the component state is saved.",
+      "params": {},
+      "returns": "a readonly array of strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-progress.ts#UiProgress.part",
+      "label": "Method",
+      "name": "UiProgress.part",
+      "parent": "UiProgress",
+      "signature": "get part(): number",
+      "description": "Calculates the normalized progress value (0 to 1) by dividing the current value by the maximum value, ensuring the result is clamped between 0 and 1.",
+      "params": {},
+      "returns": "the clamped progress value (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-progress.ts#UiProgress.update",
+      "label": "Method",
+      "name": "UiProgress.update",
+      "parent": "UiProgress",
+      "signature": "override update(elapsed: number): void",
+      "description": "Updates the internal shown progress value based on the target part and the elapsed time. If animation is active, it smoothly interpolates towards the target; otherwise, it snaps immediately.",
+      "params": {
+        "elapsed": "the time elapsed since the last update"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-progress.ts#UiProgress.paint",
+      "label": "Method",
+      "name": "UiProgress.paint",
+      "parent": "UiProgress",
+      "signature": "override paint(painter: UiPainter, node: UiNode): void",
+      "description": "Renders the progress bar onto the screen. It first draws the background track, then calculates the effective dimensions based on the bar's direction and draws the filled portion using the current or smoothed progress value.",
+      "params": {
+        "painter": "the painter object used for drawing",
+        "node": "the UI node context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiPainter.box"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

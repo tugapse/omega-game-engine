@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "ImpostorPlanes",
+    "source_path": "/props/impostor/impostor-planes.ts",
+    "doc_path": "/props/impostor/impostor-planes.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the geometric calculations necessary to construct impostor planes, which serve as placeholder meshes for distant props. It calculates the bounding frame (radius, height) from input mesh data and determines camera orientations for various views. Core functions include generating projection matrices and assembling the final packed mesh data structure from the derived geometric parameters."
+  },
+  "graph_edges": [
+    {
+      "source": "/props/impostor/impostor-planes.ts",
+      "target": "/core/packed-mesh.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

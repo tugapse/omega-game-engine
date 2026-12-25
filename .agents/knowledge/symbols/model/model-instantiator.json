@@ -7,11 +7,11 @@
       "name": "InstantiateModelOptions",
       "parent": "",
       "signature": "export interface InstantiateModelOptions { name?: string; scene?: Scene; resolveImage?: (path: string, image: ModelImage) => string | undefined; scale?: number; collider?: ModelColliderKind; }",
-      "description": "Options governing how a model file is instantiated into a scene. It allows specifying the root entity's name, target scene, custom texture resolution logic, scaling factor, and collider type.",
+      "description": "Options governing how a model file is instantiated into a scene. Allows specifying the root entity name, target scene, custom texture resolution logic, global scale factor, and collider type.",
       "params": {
         "name": "Name of the root entity. Default: \"Model\".",
         "scene": "Add the entities to this scene (otherwise only return them).",
-        "resolveImage": "Custom function to resolve texture URIs from relative paths.",
+        "resolveImage": "Function to resolve external texture URIs from relative paths.",
         "scale": "Multiplies the model's own unit scale (1 = as the file says, in metres).",
         "collider": "A collider on the root that fits the model (in its bind pose): a box around it, or the convex hull of its vertices. Default: none."
       },
@@ -27,7 +27,7 @@
       "name": "ModelColliderKind",
       "parent": "",
       "signature": "export type ModelColliderKind = 'none' | 'box' | 'convexHull';",
-      "description": "Defines the type of collider to attach to the model root, allowing selection between no collider, a bounding box, or a convex hull.",
+      "description": "Defines the type of collider to attach to the model root, which can be 'none', 'box', or 'convexHull'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -41,7 +41,7 @@
       "name": "InstantiatedModel",
       "parent": "",
       "signature": "export interface InstantiatedModel { root: SceneEntity; entities: SceneEntity[]; missingTextures: string[]; meshCount: number; materialCount: number; clipCount: number; }",
-      "description": "Contains all necessary components after a model has been successfully instantiated, including the root entity, all created entities, and metadata about loaded resources.",
+      "description": "Contains all necessary components after a model has been successfully instantiated, including the root entity, all created entities, and metadata about loaded assets.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -55,7 +55,7 @@
       "name": "MAX_HULL_POINTS",
       "parent": "",
       "signature": "const MAX_HULL_POINTS = 1024;",
-      "description": "Sets the maximum number of points used when constructing a convex hull collider, influencing the trade-off between performance and accuracy.",
+      "description": "Defines the maximum number of points used when calculating a convex hull collider, influencing the sampling density.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -64,38 +64,69 @@
       "docstring_drift": ""
     },
     {
-      "id": "/model/model-instantiator.ts#instantiateModel",
-      "label": "Function",
-      "name": "instantiateModel",
+      "id": "/model/model-instantiator.ts#ModelInstantiator",
+      "label": "Class",
+      "name": "ModelInstantiator",
       "parent": "",
-      "signature": "export async function instantiateModel(gl: WebGL2RenderingContext, modelUri: string, options: InstantiateModelOptions = {}): Promise<InstantiatedModel>",
-      "description": "Places a model file into a scene by constructing a hierarchy of SceneEntity objects. It fetches model data, creates entities for nodes, sets up renderers (mesh or skinned), and optionally adds an Animator or ColliderBehaviour.",
-      "params": {
-        "gl": "The WebGL2 rendering context used for rendering operations.",
-        "modelUri": "The URI pointing to the model file to be instantiated.",
-        "options": "Configuration options for instantiation, such as naming, scaling, or collider type."
-      },
-      "returns": "A promise that resolves to the InstantiatedModel structure containing the root entity and all associated entities.",
+      "signature": "export class ModelInstantiator { ... }",
+      "description": "Service responsible for taking raw model data from a URI and constructing a complete, runnable hierarchy of SceneEntity objects within a scene context. It handles entity creation, material setup, and collider generation.",
+      "params": {},
+      "returns": "",
       "raises": [],
-      "side_effects": "Creates SceneEntity instances, adds behaviours to entities, and potentially modifies the provided Scene object if options.scene is set.",
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#ModelInstantiator.instantiate",
+      "label": "Method",
+      "name": "ModelInstantiator.instantiate",
+      "parent": "ModelInstantiator",
+      "signature": "static async instantiate(gl: WebGL2RenderingContext, modelUri: string, options: InstantiateModelOptions = {}): Promise<InstantiatedModel>",
+      "description": "Places a model file in a scene as a tree of entities, creating a root entity, one entity per node, and attaching renderers to mesh nodes. It resolves materials, generates colliders if requested, and adds entities to the provided scene.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "modelUri": "The URI pointing to the model file.",
+        "options": "Configuration options for instantiation."
+      },
+      "returns": "A promise that resolves to the InstantiatedModel structure.",
+      "raises": [],
+      "side_effects": "Reads model data from disk via Resources.getModel, mutates the provided Scene if options.scene is set.",
       "calls": [
-        "Resources.for(gl).getModel",
+        "Resources.for",
+        "resources.getModel",
         "SceneEntity.instanciate",
-        "createMaterial",
-        "new SkinnedMeshRendererBehaviour",
-        "new MeshRendererBehaviour",
-        "Animator",
-        "fitCollider"
+        "ModelInstantiator.createMaterial",
+        "ModelInstantiator.fitCollider"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/model/model-instantiator.ts#nodeMatrices",
-      "label": "Function",
-      "name": "nodeMatrices",
-      "parent": "",
-      "signature": "function nodeMatrices(model: ModelData): mat4[]",
-      "description": "Calculates the world transformation matrix for every node within the model hierarchy relative to the root. It uses memoization to ensure each node's matrix is calculated only once.",
+      "id": "/model/model-instantiator.ts#ModelInstantiator.fitCollider",
+      "label": "Method",
+      "name": "ModelInstantiator.fitCollider",
+      "parent": "ModelInstantiator",
+      "signature": "static fitCollider(model: ModelData, kind: Exclude<ModelColliderKind, 'none'>): ColliderBehaviour | null",
+      "description": "Calculates a bounding box or convex hull collider around the model based on its geometry. It sums vertex counts to determine if a collider is needed, and calls points() to sample vertices for hull or bounding box calculation.",
+      "params": {
+        "model": "The ModelData containing the geometry.",
+        "kind": "The desired type of collider ('box' or 'convexHull')."
+      },
+      "returns": "A ColliderBehaviour instance if a collider can be created, otherwise null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelInstantiator.points"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/model/model-instantiator.ts#ModelInstantiator.nodeMatrices",
+      "label": "Method",
+      "name": "ModelInstantiator.nodeMatrices",
+      "parent": "ModelInstantiator",
+      "signature": "private static nodeMatrices(model: ModelData): mat4[]",
+      "description": "Calculates the transformation matrix for every node in the model hierarchy relative to the root. It recursively computes the world matrix by multiplying the parent's world matrix with the node's local transformation matrix (translation, rotation, scale).",
       "params": {
         "model": "The ModelData containing the node structure."
       },
@@ -106,50 +137,31 @@
       "docstring_drift": ""
     },
     {
-      "id": "/model/model-instantiator.ts#modelPoints",
-      "label": "Function",
-      "name": "modelPoints",
-      "parent": "",
-      "signature": "function modelPoints(model: ModelData, step = 1): vec3[]",
-      "description": "Extracts sampled vertices from all meshes present in the model data and transforms them from local space into the root's world space using pre-calculated node matrices. The sampling step controls the density of the extracted points.",
+      "id": "/model/model-instantiator.ts#ModelInstantiator.points",
+      "label": "Method",
+      "name": "ModelInstantiator.points",
+      "parent": "ModelInstantiator",
+      "signature": "private static points(model: ModelData, step = 1): vec3[]",
+      "description": "Extracts sampled vertices from all meshes, transforming them into the root's space (bind pose). It first retrieves the world matrices for all nodes and then iterates over the vertices of each mesh, sampling them based on the provided step size and transforming them using the corresponding node's matrix.",
       "params": {
         "model": "The ModelData containing the mesh and node structure.",
-        "step": "The sampling step size for vertices, defaulting to 1."
+        "step": "The sampling step size for vertices. Defaults to 1."
       },
-      "returns": "An array of vec3 representing the transformed points in world space.",
+      "returns": "An array of vec3 representing the transformed points.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "nodeMatrices"
+        "ModelInstantiator.nodeMatrices"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/model/model-instantiator.ts#fitCollider",
-      "label": "Function",
-      "name": "fitCollider",
-      "parent": "",
-      "signature": "export function fitCollider(model: ModelData, kind: Exclude<ModelColliderKind, 'none'>): ColliderBehaviour | null",
-      "description": "Calculates either a bounding box or a convex hull collider that encloses the model geometry in its root's local units. It uses modelPoints to gather vertices for the calculation.",
-      "params": {
-        "model": "The ModelData containing the geometry.",
-        "kind": "The desired type of collider ('box' or 'convexHull')."
-      },
-      "returns": "A ColliderBehaviour instance if a collider can be created, otherwise null.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "modelPoints"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/model/model-instantiator.ts#createMaterial",
-      "label": "Function",
-      "name": "createMaterial",
-      "parent": "",
-      "signature": "async function createMaterial(gl: WebGL2RenderingContext, modelUri: string, model: ModelData, source?: ModelMaterial, resolveImage?: InstantiateModelOptions['resolveImage'], missing: string[] = []): Promise<LitMaterial>",
-      "description": "Creates a LitMaterial instance by loading necessary textures (albedo, normal, specular, emissive) based on the model data and provided options. It handles texture resolution, falling back to built-in textures if necessary, and accumulates paths of missing textures.",
+      "id": "/model/model-instantiator.ts#ModelInstantiator.createMaterial",
+      "label": "Method",
+      "name": "ModelInstantiator.createMaterial",
+      "parent": "ModelInstantiator",
+      "signature": "private static async createMaterial(gl: WebGL2RenderingContext, modelUri: string, model: ModelData, source?: ModelMaterial, resolveImage?: InstantiateModelOptions['resolveImage'], missing: string[] = []): Promise<LitMaterial>",
+      "description": "Creates a LitMaterial instance by loading textures based on the model data and provided options. It initializes the material with base color and attempts to load albedo, normal, specular, and emissive textures, falling back to white if albedo is missing.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "modelUri": "The URI of the model file.",
@@ -160,10 +172,11 @@
       },
       "returns": "A promise that resolves to the configured LitMaterial.",
       "raises": [],
-      "side_effects": "Writes warnings to console if textures are not found; mutates the 'missing' array.",
+      "side_effects": "Mutates the 'missing' array if texture paths cannot be resolved or found.",
       "calls": [
-        "Resources.for(gl).getTexture",
-        "BuiltinTextures.white"
+        "Resources.for",
+        "resources.getTexture",
+        "AlphaCutout.cutoffFor"
       ],
       "docstring_drift": ""
     }

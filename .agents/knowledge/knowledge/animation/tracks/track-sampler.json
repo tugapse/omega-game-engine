@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "TrackSampler",
+    "source_path": "/animation/tracks/track-sampler.ts",
+    "doc_path": "/animation/tracks/track-sampler.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides static utility methods for sampling values from animation tracks at specific times and blending values between two points. It handles complex interpolation logic, including standard mixing and specialized shortest-path rotation interpolation using quaternion mathematics. It is responsible for determining the correct interpolated value based on time, easing curves, and whether the track represents a rotation.",
+    "semantic_summary": "This component provides static utility methods for sampling values from animation tracks at specific times and blending values between two points. It handles complex interpolation logic, including standard mixing and specialized shortest-path rotation interpolation using quaternion mathematics. It is responsible for determining the correct interpolated value based on time, easing curves, and whether the track represents a rotation."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/tracks/track-sampler.ts",
+      "target": "/animation/tracks/track-sampler.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/animation/tracks/track-sampler.ts",
+      "target": "/core/transform.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

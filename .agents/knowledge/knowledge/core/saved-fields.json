@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "SavedFields",
+    "source_path": "/core/saved-fields.ts",
+    "doc_path": "/core/saved-fields.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides static utility methods for serializing and deserializing named fields from an object into a structured JsonSerializedData format. The `write` method handles custom serialization via `toJsonObject` or performs deep copying for standard objects. The `read` method reconstructs the original object, applying custom deserialization via `fromJson` or merging object structures from the saved data."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/saved-fields.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

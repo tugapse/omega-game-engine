@@ -6,17 +6,22 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the rendering pipeline for generating shadow depth maps by compiling multiple shadow views into a single texture atlas. It handles view caching, determining which entities are 'dirty' based on state changes, and orchestrating the depth rendering process using various caster programs. It is responsible for updating and binding the resulting shadow data to a Uniform Buffer Object (ubo) for consumption by lit shaders."
+    "semantic_summary": "This component implements the ShadowAtlasPass, responsible for rendering depth maps of all shadow casters into a single texture atlas. It manages the lifecycle of the atlas, including resizing and invalidation, and handles the rendering loop by checking if individual shadow views are 'dirty' based on caster movement or state changes. It interfaces heavily with WebGL context operations to bind the atlas and upload shadow data to a Uniform Buffer Object for consumption by lit shaders."
   },
   "graph_edges": [
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/entities/lights/light.json",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
       "target": "/core/render/pass/shadow-atlas-pass.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/entities/lights/light.json",
       "relation": "imports"
     },
     {
@@ -32,6 +37,11 @@
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
       "target": "/shaders/shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/pass/shadow-atlas-pass.ts",
+      "target": "/materials/unlit-material.json",
       "relation": "imports"
     }
   ],

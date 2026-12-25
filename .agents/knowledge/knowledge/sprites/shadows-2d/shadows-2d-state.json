@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "shadows-2d-state",
+    "source_path": "/sprites/shadows-2d/shadows-2d-state.ts",
+    "doc_path": "/sprites/shadows-2d/shadows-2d-state.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the global state for 2D shadow rendering within the application. It maintains flags to enable/disable shadow detection, stores the necessary occlusion mask texture reference, and holds static arrays for point and spot light occlusion data. It defines the default shadow area and provides a method to globally turn shadow lookups off for the current frame."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/shadows-2d/shadows-2d-state.ts",
+      "target": "/core/render/lights-ubo.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/sprites/shadows-2d/shadows-2d-state.ts",
+      "target": "/sprites/shadows-2d/shadows-2d-area.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

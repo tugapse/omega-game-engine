@@ -1,0 +1,127 @@
+{
+  "source_path": "/terrain/plants/plant-cells.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/plants/plant-cells.ts#PLANT_CELL",
+      "label": "Constant",
+      "name": "PLANT_CELL",
+      "parent": "",
+      "signature": "export const PLANT_CELL = 32;",
+      "description": "Defines the fixed side length of a square cell used for spatial division of plants.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-cells.ts#SWAY",
+      "label": "Constant",
+      "name": "SWAY",
+      "parent": "",
+      "signature": "const SWAY = 1;",
+      "description": "Determines how far a plant can be pushed from its still shape, simulating wind effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-cells.ts#PackedPlant",
+      "label": "Interface",
+      "name": "PackedPlant",
+      "parent": "",
+      "signature": "export interface PackedPlant { group: PlantGroup; data: Float32Array; }",
+      "description": "Represents a single plant instance that has been packed for rendering, containing its group and raw data array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-cells.ts#PlantCell",
+      "label": "Interface",
+      "name": "PlantCell",
+      "parent": "",
+      "signature": "export interface PlantCell { readonly id: number; readonly box: Box; readonly parts: readonly { group: PlantGroup; data: Float32Array; count: number }[]; }",
+      "description": "Represents a single square cell containing a collection of plants, storing its bounding box and the parts data for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-cells.ts#lastId",
+      "label": "Variable",
+      "name": "lastId",
+      "parent": "",
+      "signature": "let lastId = 0;",
+      "description": "A global counter used to assign a unique identifier to each newly created PlantCell.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global state by incrementing the ID",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-cells.ts#PlantCells",
+      "label": "Class",
+      "name": "PlantCells",
+      "parent": "",
+      "signature": "export class PlantCells {",
+      "description": "Service responsible for dividing a collection of packed plant instances into discrete square cells based on spatial coordinates, calculating bounding boxes and ordering plants within those cells.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-cells.ts#PlantCells.cut",
+      "label": "Method",
+      "name": "PlantCells.cut",
+      "parent": "PlantCells",
+      "signature": "static cut(plants: readonly PackedPlant[], size = PLANT_CELL): PlantCell[]",
+      "description": "Divides the input array of packed plants into an array of PlantCell structures. It groups plants by spatial cell key, calculates the bounding box for each cell, and sorts the plants within each cell based on a deterministic order.",
+      "params": {
+        "plants": "The array of packed plant instances to be divided into cells.",
+        "size": "The side length of a cell in meters, defaulting to PLANT_CELL."
+      },
+      "returns": "An array of PlantCell objects, one for each spatial cell containing plants.",
+      "raises": [],
+      "side_effects": "mutates the global state by incrementing lastId; reads data from input plant arrays",
+      "calls": [
+        "Boxes.empty",
+        "PlantGroups.reach",
+        "PlantCells.order",
+        "Boxes.include"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-cells.ts#PlantCells.order",
+      "label": "Method",
+      "name": "PlantCells.order",
+      "parent": "PlantCells",
+      "signature": "private static order(p: Float32Array): number",
+      "description": "Calculates a deterministic, pseudo-random number between 0 and 1 based solely on the plant's X and Z coordinates (indices 0 and 2 of the data array). This value is used to enforce a fixed, reproducible drawing order within a cell.",
+      "params": {
+        "p": "The plant's data array containing coordinates."
+      },
+      "returns": "A number between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

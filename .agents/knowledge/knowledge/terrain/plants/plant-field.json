@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "PlantField",
+    "source_path": "/terrain/plants/plant-field.ts",
+    "doc_path": "/terrain/plants/plant-field.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The PlantField class manages the spatial organization and rendering preparation for plant assets across a terrain chunk. It utilizes a QuadTree to efficiently query visible plants for both camera views and light shadow projections. It handles view-dependent batching, level-of-detail selection, and plant thinning based on distance, ensuring rendering efficiency by only processing necessary data for each view.",
+    "semantic_summary": "The PlantField class manages the spatial organization and rendering preparation for plant assets across a terrain chunk. It utilizes a QuadTree to efficiently query visible plants for both camera views and light shadow projections. It handles view-dependent batching, level-of-detail selection, and plant thinning based on distance, ensuring rendering efficiency by only processing necessary data for each view."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/plants/plant-field.ts",
+      "target": "/terrain/plants/plant-field.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/plant-field.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,427 @@
+{
+  "source_path": "/core/inspector/inspector-attributes.ts",
+  "symbols": [
+    {
+      "id": "/core/inspector/inspector-attributes.ts#InspectorFieldDecorator",
+      "label": "Type",
+      "name": "InspectorFieldDecorator",
+      "parent": "",
+      "signature": "export type InspectorFieldDecorator = <This, Value>(value: undefined, context: ClassFieldDecoratorContext<This, Value>) => void;",
+      "description": "A type definition for a decorator applied to a field of any type. It accepts a value and a context object to perform field metadata operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#InspectorNumberDecorator",
+      "label": "Type",
+      "name": "InspectorNumberDecorator",
+      "parent": "",
+      "signature": "export type InspectorNumberDecorator = <This, Value extends number | undefined>(value: undefined, context: ClassFieldDecoratorContext<This, Value>) => void;",
+      "description": "A type definition for a decorator specifically applied to a number field. It accepts a value and a context object for metadata manipulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#InspectorClassOrFieldDecorator",
+      "label": "Type",
+      "name": "InspectorClassOrFieldDecorator",
+      "parent": "",
+      "signature": "export type InspectorClassOrFieldDecorator = (value: unknown, context: ClassDecoratorContext | ClassFieldDecoratorContext) => void;",
+      "description": "A type definition for a decorator that can be applied either to a class or to one of its fields. It accepts a value and a context object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#onField",
+      "label": "Function",
+      "name": "onField",
+      "parent": "",
+      "signature": "function onField(context: ClassFieldDecoratorContext, part: FieldSpec): void",
+      "description": "Writes a specified part of a field's specification into the field's metadata. It first validates that the context kind is 'field' and skips writing if the field is static or private.",
+      "params": {
+        "context": "The context object containing field metadata and state",
+        "part": "The FieldSpec part to write to the metadata"
+      },
+      "returns": "",
+      "raises": [
+        "Error when context.kind is not 'field'"
+      ],
+      "side_effects": "",
+      "calls": [
+        "writeField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#fieldAttribute",
+      "label": "Function",
+      "name": "fieldAttribute",
+      "parent": "",
+      "signature": "const fieldAttribute = (part: FieldSpec): InspectorFieldDecorator => (_value, context) => onField(context as ClassFieldDecoratorContext, part);",
+      "description": "Creates a decorator function that applies a given FieldSpec part to a field, utilizing the onField helper.",
+      "params": {
+        "part": "The FieldSpec part to apply"
+      },
+      "returns": "InspectorFieldDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "onField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#numberAttribute",
+      "label": "Function",
+      "name": "numberAttribute",
+      "parent": "",
+      "signature": "const numberAttribute = (part: FieldSpec): InspectorNumberDecorator => (_value, context) => onField(context as ClassFieldDecoratorContext, part);",
+      "description": "Creates a decorator function that applies a given FieldSpec part to a number field, utilizing the onField helper.",
+      "params": {
+        "part": "The FieldSpec part to apply"
+      },
+      "returns": "InspectorNumberDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "onField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#header",
+      "label": "Function",
+      "name": "header",
+      "parent": "",
+      "signature": "export function header(title: string): InspectorFieldDecorator",
+      "description": "Creates a decorator that sets a section header in the inspector. Fields declared after this decorator without their own header will join this section.",
+      "params": {
+        "title": "The section's title"
+      },
+      "returns": "InspectorFieldDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#space",
+      "label": "Function",
+      "name": "space",
+      "parent": "",
+      "signature": "export function space(pixels?: number): InspectorFieldDecorator",
+      "description": "Creates a decorator that inserts empty vertical space before a field in the inspector, allowing fields to be visually separated without creating a new section.",
+      "params": {
+        "pixels": "How much space (optional)"
+      },
+      "returns": "InspectorFieldDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#label",
+      "label": "Function",
+      "name": "label",
+      "parent": "",
+      "signature": "export function label(text: string): InspectorFieldDecorator",
+      "description": "Creates a decorator that overrides the field's name in the inspector with a custom label text, displayed in Title Case.",
+      "params": {
+        "text": "The custom label text"
+      },
+      "returns": "InspectorFieldDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#tooltip",
+      "label": "Function",
+      "name": "tooltip",
+      "parent": "",
+      "signature": "export function tooltip(text: string): InspectorFieldDecorator",
+      "description": "Creates a decorator that displays a tooltip when the user hovers over the field's label in the inspector, providing extra contextual information.",
+      "params": {
+        "text": "The tip text"
+      },
+      "returns": "InspectorFieldDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#description",
+      "label": "Function",
+      "name": "description",
+      "parent": "",
+      "signature": "export function description(text: string): InspectorClassOrFieldDecorator",
+      "description": "Creates a decorator that sets a descriptive paragraph. If applied to a class, it sets the description on the class metadata; if applied to a field, it sets the description on that field's metadata.",
+      "params": {
+        "text": "The paragraph text"
+      },
+      "returns": "InspectorClassOrFieldDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inspectorRecord",
+        "onField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#hidden",
+      "label": "Function",
+      "name": "hidden",
+      "parent": "",
+      "signature": "export function hidden<This, Value>(_value: undefined, context: ClassFieldDecoratorContext<This, Value>): void",
+      "description": "Creates a decorator that prevents a field from being visible in the inspector UI, although its value is still saved with the scene data.",
+      "params": {
+        "_value": "The field value (unused)",
+        "context": "The field context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "onField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#readOnly",
+      "label": "Function",
+      "name": "readOnly",
+      "parent": "",
+      "signature": "export function readOnly<This, Value>(_value: undefined, context: ClassFieldDecoratorContext<This, Value>): void",
+      "description": "Creates a decorator that displays a field's value in the inspector but makes it read-only, preventing any modification through the inspector UI.",
+      "params": {
+        "_value": "The field value (unused)",
+        "context": "The field context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "onField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#range",
+      "label": "Function",
+      "name": "range",
+      "parent": "",
+      "signature": "export function range(min: number, max: number, step?: number): InspectorNumberDecorator",
+      "description": "Creates a decorator that configures a number field to be displayed as a slider between a minimum and maximum value. It optionally accepts a step value for finer control over the slider increments.",
+      "params": {
+        "min": "The lowest value for the range",
+        "max": "The highest value for the range",
+        "step": "The slider's step size (optional)"
+      },
+      "returns": "InspectorNumberDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "numberAttribute"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#min",
+      "label": "Function",
+      "name": "min",
+      "parent": "",
+      "signature": "export function min(value: number): InspectorNumberDecorator",
+      "description": "Creates a decorator that sets the minimum allowable value for a number field in the inspector, effectively disabling the slider if only a minimum is provided.",
+      "params": {
+        "value": "The lowest value"
+      },
+      "returns": "InspectorNumberDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "numberAttribute"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#max",
+      "label": "Function",
+      "name": "max",
+      "parent": "",
+      "signature": "export function max(value: number): InspectorNumberDecorator",
+      "description": "Creates a decorator that sets the maximum allowable value for a number field in the inspector, effectively disabling the slider if only a maximum is provided.",
+      "params": {
+        "value": "The highest value"
+      },
+      "returns": "InspectorNumberDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "numberAttribute"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#unit",
+      "label": "Function",
+      "name": "unit",
+      "parent": "",
+      "signature": "export function unit(text: InspectorUnit): InspectorNumberDecorator",
+      "description": "Creates a decorator that appends a specified unit string next to the number field's value in the inspector UI.",
+      "params": {
+        "text": "The unit string (e.g., 'm/s')"
+      },
+      "returns": "InspectorNumberDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "numberAttribute"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#enumOf",
+      "label": "Function",
+      "name": "enumOf",
+      "parent": "",
+      "signature": "export function enumOf<E extends Record<string, string | number>>(values: E): <This, Value extends E[keyof E] | undefined>(value: undefined, context: ClassFieldDecoratorContext<This, Value>) => void",
+      "description": "Creates a decorator that forces a field to be displayed as a selection list populated by the names of the provided enum values. It applies the enum specification to the field's metadata.",
+      "params": {
+        "values": "The enum object containing string or number values"
+      },
+      "returns": "Function",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "onField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#order",
+      "label": "Function",
+      "name": "order",
+      "parent": "",
+      "signature": "export function order(position: number): InspectorFieldDecorator",
+      "description": "Creates a decorator that explicitly sets the display order of a field within its section in the inspector UI. Fields without an explicit order maintain their declaration sequence.",
+      "params": {
+        "position": "The desired field position"
+      },
+      "returns": "InspectorFieldDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "fieldAttribute"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#prefab",
+      "label": "Function",
+      "name": "prefab",
+      "parent": "",
+      "signature": "export function prefab<This, Value extends string | undefined>(_value: undefined, context: ClassFieldDecoratorContext<This, Value>): void",
+      "description": "Creates a decorator that marks a field as holding a prefab asset reference. This tells the inspector to show a slot for dropping or selecting a prefab asset.",
+      "params": {
+        "_value": "The field value (unused)",
+        "context": "The field context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "onField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#entity",
+      "label": "Function",
+      "name": "entity",
+      "parent": "",
+      "signature": "export function entity(needs: EntityRequirement): InspectorEntityDecorator;",
+      "description": "Creates a decorator that marks a field as holding a reference to an entity in the scene. If a context is provided, it applies the entity reference directly; otherwise, it returns a decorator that uses classNameOf to determine the required behavior.",
+      "params": {
+        "needs": "A string or a class representing the required entity behavior"
+      },
+      "returns": "InspectorEntityDecorator",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "classNameOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#entity",
+      "label": "Method",
+      "name": "entity",
+      "parent": "",
+      "signature": "export function entity<This, Value extends { readonly uuid: string } | null | undefined>(value: undefined, context: ClassFieldDecoratorContext<This, Value>): void",
+      "description": "Applies the entity reference decorator directly to a field context, setting the reference kind to 'entity' without specifying a required behavior.",
+      "params": {
+        "value": "The field value (unused)",
+        "context": "The field context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "onField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#entity",
+      "label": "Function",
+      "name": "entity",
+      "parent": "",
+      "signature": "export function entity(first: EntityRequirement | undefined, context?: ClassFieldDecoratorContext): InspectorEntityDecorator | void",
+      "description": "Provides flexible application of the entity decorator. If a context is provided, it applies the entity reference directly; otherwise, it returns a decorator that uses classNameOf to determine the required behavior.",
+      "params": {
+        "first": "The required behavior (string or class) (optional)",
+        "context": "The field context (optional)"
+      },
+      "returns": "InspectorEntityDecorator | void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "onField",
+        "classNameOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-attributes.ts#classNameOf",
+      "label": "Function",
+      "name": "classNameOf",
+      "parent": "",
+      "signature": "function classNameOf(type: abstract new (...args: any[]) => unknown): string",
+      "description": "Determines the canonical name for a class as used by the scene saving mechanism. It prioritizes the 'name' property within the class's metadata; if that is absent, it falls back to the class's own name.",
+      "params": {
+        "type": "The class type"
+      },
+      "returns": "The canonical class name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

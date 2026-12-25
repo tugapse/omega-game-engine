@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, VoiceFactory, serves as the core audio synthesis engine, responsible for orchestrating the creation and playback of various synthesized sounds like sine, noise, and sampled voices. It manages the entire audio processing chain, including applying ADSR envelope shaping, stereo panning, and routing to parallel effects buses such as reverb and delay. It relies heavily on the Web Audio API to build and manage complex node graphs for each triggered voice."
+    "semantic_summary": "This component, VoiceFactory, is responsible for synthesizing and managing various audio voices—sine, noise, and sampler—utilizing the Web Audio API. It orchestrates the creation of complex audio processing chains, including ADSR envelope shaping, filtering, and effects routing (reverb, delay, distortion). It handles the scheduling and cleanup of all generated audio nodes to ensure proper resource management within the audio context."
   },
   "graph_edges": [
     {
@@ -19,14 +19,10 @@
     "environment_variables": [],
     "external_dependencies": [
       "AudioContext",
-      "AudioNode",
       "AudioBuffer",
-      "AudioBufferSourceNode",
-      "OscillatorNode",
-      "GainNode",
-      "BiquadFilterNode",
-      "StereoPannerNode",
-      "WaveShaperNode"
+      "AudioNode",
+      "OscillatorType",
+      "AudioCache"
     ],
     "has_side_effects": true
   }

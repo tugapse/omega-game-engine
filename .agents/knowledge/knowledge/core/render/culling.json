@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "culling",
+    "name": "Culling",
     "source_path": "/core/render/culling.ts",
     "doc_path": "/core/render/culling.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component provides core geometric utilities for rendering optimization, specifically focusing on bounding sphere calculations. It handles creating spheres, determining the six planes of a view frustum from a projection matrix, and checking if a sphere intersects that frustum. It also includes logic to calculate the axis-aligned bounding sphere for mesh data, caching results based on vertex array references, and transforming local spheres into world space using matrix scaling."
+    "semantic_summary": "This component provides core geometric utilities for visibility determination within a rendering pipeline. It handles the calculation of view frustum planes from a view-projection matrix, checks if a bounding sphere intersects the frustum, and computes the axis-aligned bounding sphere for meshes in local space. It also manages the transformation of local spheres into world space using matrix scaling factors."
   },
   "graph_edges": [
     {

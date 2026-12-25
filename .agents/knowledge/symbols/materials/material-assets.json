@@ -1,0 +1,95 @@
+{
+  "source_path": "/materials/material-assets.ts",
+  "symbols": [
+    {
+      "id": "src/materials/material-assets.ts#MaterialAssets",
+      "label": "Class",
+      "name": "MaterialAssets",
+      "parent": "",
+      "signature": "export class MaterialAssets {",
+      "description": "Manages the serialization and deserialization of material assets (.mat files), providing utilities to convert material data to and from file text, and determining the appropriate shader for a given material.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/materials/material-assets.ts#MaterialAssets.parse",
+      "label": "Method",
+      "name": "MaterialAssets.parse",
+      "parent": "MaterialAssets",
+      "signature": "static async parse(text: string, uri: string): Promise<ColorMaterial>",
+      "description": "Parses raw material file text into a fully constructed ColorMaterial instance. It parses the text into JSON, determines the material class name, instantiates the object using ObjectInstanciator, sets the asset URI, and populates the material's properties from the JSON data.",
+      "params": {
+        "text": "The raw text content of the material file.",
+        "uri": "The URI from which the material was read, which is set as the material's assetUri."
+      },
+      "returns": "A fully constructed ColorMaterial instance.",
+      "raises": [
+        "Error if the engine has no material matching the determined className."
+      ],
+      "side_effects": "Mutates the material instance by setting its assetUri.",
+      "calls": [
+        "ObjectInstanciator.instanciateObjectFromJsonData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/materials/material-assets.ts#MaterialAssets.text",
+      "label": "Method",
+      "name": "MaterialAssets.text",
+      "parent": "MaterialAssets",
+      "signature": "static text(material: ColorMaterial): string",
+      "description": "Serializes a ColorMaterial instance back into a formatted JSON string suitable for saving to a material file. It retrieves the material's JSON object, explicitly removes the assetUri property, and then stringifies the resulting object.",
+      "params": {
+        "material": "The ColorMaterial instance to serialize."
+      },
+      "returns": "The material data serialized as a formatted JSON string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/materials/material-assets.ts#MaterialAssets.shaderClassFor",
+      "label": "Method",
+      "name": "MaterialAssets.shaderClassFor",
+      "parent": "MaterialAssets",
+      "signature": "static async shaderClassFor(material: ColorMaterial): Promise<string>",
+      "description": "Determines the appropriate shader class name for a given material. It first checks if the material has a loadGraph function; if so, it calls it to check the graph mode. If not, it checks if the material's className is 'LitMaterial' or if it contains 'specularStrength' to decide between 'LitShader' and 'UnlitShader'.",
+      "params": {
+        "material": "The ColorMaterial instance whose shader class needs to be determined."
+      },
+      "returns": "A string representing the required shader class name ('GraphUnlitShader', 'GraphShader', 'LitShader', or 'UnlitShader').",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/materials/material-assets.ts#MaterialAssets.shaderFor",
+      "label": "Method",
+      "name": "MaterialAssets.shaderFor",
+      "parent": "MaterialAssets",
+      "signature": "static async shaderFor(gl: WebGL2RenderingContext, material: ColorMaterial, settings?: JsonSerializedData): Promise<Shader>",
+      "description": "Generates a new Shader instance based on a material and optional settings. It first determines the required shader class name using shaderClassFor, instantiates the shader using ObjectInstanciator, and then optionally deserializes the shader using provided settings.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "material": "The ColorMaterial instance used to determine shader properties.",
+        "settings": "Optional JSONSerializedData containing settings for the shader."
+      },
+      "returns": "A constructed Shader instance.",
+      "raises": [
+        "Error if the engine has no shader matching the determined className."
+      ],
+      "side_effects": "",
+      "calls": [
+        "MaterialAssets.shaderClassFor",
+        "ObjectInstanciator.instanciateObjectFromJsonData"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

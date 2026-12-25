@@ -1,0 +1,452 @@
+{
+  "source_path": "/sky/cloud-shadow-map.ts",
+  "symbols": [
+    {
+      "id": "/sky/cloud-shadow-map.ts#CLOUD_SHADOW_LAYER",
+      "label": "Constant",
+      "name": "CLOUD_SHADOW_LAYER",
+      "parent": "",
+      "signature": "export const CLOUD_SHADOW_LAYER = 2;",
+      "description": "Specifies the layer index within the sky's pictures where the shadow texture should be attached.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#SIDE",
+      "label": "Constant",
+      "name": "SIDE",
+      "parent": "",
+      "signature": "const SIDE = 8192, CLOUD_HEIGHT = 1600;",
+      "description": "Defines the side dimension (in meters) for the shadow map texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CLOUD_HEIGHT",
+      "label": "Constant",
+      "name": "CLOUD_HEIGHT",
+      "parent": "",
+      "signature": "const SIDE = 8192, CLOUD_HEIGHT = 1600;",
+      "description": "Defines the height of the clouds in meters, used in shadow calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#LOWEST",
+      "label": "Constant",
+      "name": "LOWEST",
+      "parent": "",
+      "signature": "const LOWEST = 0.2;",
+      "description": "Sets the minimum sun height (sine) threshold below which shadows are considered to be at their maximum darkness.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#Vec4",
+      "label": "Type",
+      "name": "Vec4",
+      "parent": "",
+      "signature": "type Vec4 = [number, number, number, number];",
+      "description": "A type alias representing a 4-dimensional vector, typically used for coordinates or shape data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadow",
+      "label": "Interface",
+      "name": "CloudShadow",
+      "parent": "",
+      "signature": "export interface CloudShadow {",
+      "description": "Defines the structure holding the calculated shadow information for a scene, including its placement and the direction towards the sun.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadow.place",
+      "label": "Property",
+      "name": "CloudShadow.place",
+      "parent": "CloudShadow",
+      "signature": "place: Vec4;",
+      "description": "The calculated position of the shadow in 4D space, used for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadow.sun",
+      "label": "Property",
+      "name": "CloudShadow.sun",
+      "parent": "CloudShadow",
+      "signature": "sun: [number, number, number];",
+      "description": "The vector indicating the direction towards the sun.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#shadows",
+      "label": "Variable",
+      "name": "shadows",
+      "parent": "",
+      "signature": "const shadows = new WeakMap<SceneFog, CloudShadow>();",
+      "description": "A WeakMap used to cache the calculated CloudShadow object for each unique SceneFog instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadows",
+      "label": "Class",
+      "name": "CloudShadows",
+      "parent": "",
+      "signature": "export class CloudShadows {",
+      "description": "Provides static methods to retrieve or set the cached CloudShadow associated with a specific SceneFog object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadows.of",
+      "label": "Method",
+      "name": "CloudShadows.of",
+      "parent": "CloudShadows",
+      "signature": "static of(fog: SceneFog): CloudShadow | null",
+      "description": "Retrieves the cached CloudShadow for a given SceneFog; returns null if no shadow has been calculated or cached for it.",
+      "params": {
+        "fog": "The SceneFog object whose shadow is being requested"
+      },
+      "returns": "the cached CloudShadow, or null if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadows.set",
+      "label": "Method",
+      "name": "CloudShadows.set",
+      "parent": "CloudShadows",
+      "signature": "static set(fog: SceneFog, shadow: CloudShadow | null): void",
+      "description": "Sets or removes the cached CloudShadow for a specific SceneFog. If the shadow is null, the entry is deleted from the cache.",
+      "params": {
+        "fog": "The SceneFog object to associate the shadow with",
+        "shadow": "The CloudShadow object to store, or null to remove the entry"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#STRAY",
+      "label": "Constant",
+      "name": "STRAY",
+      "parent": "",
+      "signature": "const STRAY = SIDE / 16, CHANGE = 0.0005;",
+      "description": "Calculates the maximum allowable positional difference (in map units) for the shadow map to be considered valid for reuse.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CHANGE",
+      "label": "Constant",
+      "name": "CHANGE",
+      "parent": "",
+      "signature": "const STRAY = SIDE / 16, CHANGE = 0.0005;",
+      "description": "Defines the maximum allowable change in cloud drift for the shadow map to be considered valid for reuse.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap",
+      "label": "Class",
+      "name": "CloudShadowMap",
+      "parent": "",
+      "signature": "export class CloudShadowMap {",
+      "description": "Manages the rendering and retrieval of the shadow cast by atmospheric clouds onto the ground plane using a dedicated framebuffer texture. It determines when a re-render is necessary based on cloud movement and shape.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.program",
+      "label": "Property",
+      "name": "CloudShadowMap.program",
+      "parent": "CloudShadowMap",
+      "signature": "private program: FullscreenProgram | null = null;",
+      "description": "Holds the FullscreenProgram instance used for rendering the shadow map.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.target",
+      "label": "Property",
+      "name": "CloudShadowMap.target",
+      "parent": "CloudShadowMap",
+      "signature": "private target: WebGLFramebuffer | null = null;",
+      "description": "Holds the WebGLFramebuffer object used as the render target for the shadow map.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.works",
+      "label": "Property",
+      "name": "CloudShadowMap.works",
+      "parent": "CloudShadowMap",
+      "signature": "private works = true;",
+      "description": "A boolean flag indicating whether the shadow map is currently valid and ready for use.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.middle",
+      "label": "Property",
+      "name": "CloudShadowMap.middle",
+      "parent": "CloudShadowMap",
+      "signature": "private middle: [number, number] = [0, 0];",
+      "description": "Stores the calculated center coordinates of the clouds when the shadow map was last drawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.shape",
+      "label": "Property",
+      "name": "CloudShadowMap.shape",
+      "parent": "CloudShadowMap",
+      "signature": "private shape: Vec4 | null = null;",
+      "description": "Stores the shape data (Vec4) used when the shadow map was last drawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.change",
+      "label": "Property",
+      "name": "CloudShadowMap.change",
+      "parent": "CloudShadowMap",
+      "signature": "private change: [number, number] = [0, 0];",
+      "description": "Stores the cloud drift change values used when the shadow map was last drawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.<init>",
+      "label": "Constructor",
+      "name": "CloudShadowMap.<init>",
+      "parent": "CloudShadowMap",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the CloudShadowMap instance, requiring a WebGL2RenderingContext to perform rendering operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext instance"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.strength",
+      "label": "Method",
+      "name": "CloudShadowMap.strength",
+      "parent": "CloudShadowMap",
+      "signature": "static strength(sunHeight: number, shadows: number): number",
+      "description": "Calculates the shadow darkness by multiplying the shadow intensity by a factor derived from the sun's height using Smooth.step. This determines how dark the shadow should be at a given sun angle.",
+      "params": {
+        "sunHeight": "The sine of the sun's height",
+        "shadows": "The base shadow intensity value"
+      },
+      "returns": "the calculated shadow darkness value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.slope",
+      "label": "Method",
+      "name": "CloudShadowMap.slope",
+      "parent": "CloudShadowMap",
+      "signature": "static slope(sun: ArrayLike<number>): [number, number]",
+      "description": "Calculates the shadow slope vector by dividing the sun's X and Z components by the maximum value between the sun's Y component and the LOWEST threshold.",
+      "params": {
+        "sun": "An array-like structure containing sun vector components"
+      },
+      "returns": "a tuple [number, number] representing the shadow slope vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.update",
+      "label": "Method",
+      "name": "CloudShadowMap.update",
+      "parent": "CloudShadowMap",
+      "signature": "update(pictures: WebGLTexture, eye: ArrayLike<number>, sun: ArrayLike<number>, shadows: number, shape: Vec4, move: Vec4): CloudShadow | null",
+      "description": "Determines if the cloud shadow map needs to be re-rendered. It first checks if the shadow strength is zero or if the map is invalid. If a redraw is needed (checked via fits), it calculates new center coordinates, updates its state, and calls draw. Otherwise, it returns the cached CloudShadow object if the map is valid.",
+      "params": {
+        "pictures": "The WebGLTexture representing the cloud pictures",
+        "eye": "The camera position vector",
+        "sun": "The sun vector",
+        "shadows": "The base shadow intensity",
+        "shape": "The cloud shape data",
+        "move": "The cloud drift data"
+      },
+      "returns": "a CloudShadow object if the map is valid, or null if it should not be rendered",
+      "raises": [],
+      "side_effects": "mutates this.middle, this.shape, and this.change if a redraw occurs",
+      "calls": [
+        "CloudShadowMap.strength",
+        "CloudShadowMap.slope",
+        "this.fits",
+        "this.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.fits",
+      "label": "Method",
+      "name": "CloudShadowMap.fits",
+      "parent": "CloudShadowMap",
+      "signature": "private fits(wanted: number[], shape: Vec4, move: Vec4): boolean",
+      "description": "Checks if the current state of the shadow map (middle, shape, change) matches the required state based on the desired coordinates (wanted), shape, and movement. It returns true if the map is suitable for reuse.",
+      "params": {
+        "wanted": "The desired coordinates for the shadow map center",
+        "shape": "The cloud shape data",
+        "move": "The cloud drift data"
+      },
+      "returns": "true if the current map state matches the required state, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.dispose",
+      "label": "Method",
+      "name": "CloudShadowMap.dispose",
+      "parent": "CloudShadowMap",
+      "signature": "dispose(): void",
+      "description": "Releases all GPU resources associated with the shadow map, including the rendering program and the framebuffer target.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "disposes of the program and deletes the framebuffer from the GL context",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.draw",
+      "label": "Method",
+      "name": "CloudShadowMap.draw",
+      "parent": "CloudShadowMap",
+      "signature": "private draw(pictures: WebGLTexture, shape: Vec4, move: Vec4): void",
+      "description": "Renders the shadow map into the designated framebuffer layer of the provided pictures texture if the target is not yet set up. It initializes the program if necessary and sets all required uniforms.",
+      "params": {
+        "pictures": "The WebGLTexture to render into",
+        "shape": "The cloud shape data",
+        "move": "The cloud drift data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.program and this.target if they are null, performs GL state changes",
+      "calls": [
+        "new FullscreenProgram",
+        "CloudMap.bind"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sky/cloud-shadow-map.ts#CloudShadowMap.attach",
+      "label": "Method",
+      "name": "CloudShadowMap.attach",
+      "parent": "CloudShadowMap",
+      "signature": "private attach(pictures: WebGLTexture): boolean",
+      "description": "Attaches the provided pictures texture to a new framebuffer target, provided the necessary floating-point extension is available. It returns true only if the framebuffer status is complete.",
+      "params": {
+        "pictures": "The WebGLTexture to attach to the framebuffer"
+      },
+      "returns": "true if the framebuffer is complete, false otherwise",
+      "raises": [],
+      "side_effects": "creates a new WebGLFramebuffer and sets it as this.target",
+      "calls": [
+        "gl.getExtension"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

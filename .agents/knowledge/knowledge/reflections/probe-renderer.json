@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ProbeRenderer",
+    "source_path": "/reflections/probe-renderer.ts",
+    "doc_path": "/reflections/probe-renderer.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ProbeRenderer, is responsible for orchestrating the rendering process required to generate reflection probes for a scene. It manages the scheduling, stepping, and execution of multiple photographic passes—including rendering individual faces and subsequent mipmap levels—to construct cubemaps. It interfaces with scene objects to identify active probes and utilizes specialized rendering targets and filters to manage the complex multi-pass rendering pipeline."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/probe-renderer.ts",
+      "target": "/entities/scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/probe-renderer.ts",
+      "target": "/core/render/render-target.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/probe-renderer.ts",
+      "target": "/reflections/probe-renderer.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

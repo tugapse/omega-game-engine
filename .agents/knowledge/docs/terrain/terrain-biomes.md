@@ -1,62 +1,53 @@
-# Terrain Biomes (`src/terrain/terrain-biomes.ts`)
+# Biomes (`src/terrain/terrain-biomes.ts`)
 
-This file defines the structures and logic for determining terrain biomes based on height noise, including methods for generating default biomes, applying local overrides, and calculating plant density factors.
+This file defines the data structures and logic for determining terrain biomes based on height noise, including methods for generating default configurations, applying local overrides, and packing biome rules for rendering.
 
 ## Look here to
-- How do I adjust the default biome settings (scale, height, blend) for a new world generation?
-- Where is the logic to blend biome influence between adjacent chunks?
-- How can I inject custom biome data for specific areas within a chunk (BiomeOverride)?
-- What is the process for converting biome layer rules into shader-readable packed data?
-- How is the base height value derived from the noise generator?
+- How to define a new standard biome type and its height threshold (`upTo`)
+- Where to find the default biome configuration settings (`Biomes.defaults()`)
+- How to calculate the noise-derived biome weights based on height (`Biomes.weightsFromBase`)
+- How to apply localized biome overrides to the noise-derived weights (`Biomes.applyOverrides`)
+- How to convert biome layer inclusion rules into a shader-consumable packed array (`Biomes.packLayers`)
+- How to create a functional terrain field that calculates both height and biome weights (`Biomes.field`)
 
 ## Not here
-- The implementation of the underlying 2D noise function is in [./terrain-noise.ts](/src/terrain/terrain-noise.ts).
-- The definition of a terrain object capable of providing biome data is in [BiomeCoverSource](/src/terrain/terrain-biomes.ts).
+- The underlying 2D noise generation mechanism (`Noise2D` from `./terrain-noise`).
+- The specific implementation of smooth interpolation used for blending (`Smooth` from `../core/smooth`).
+- The definition of how plant density is retrieved from a terrain source (`BiomeCoverSource` interface).
 
 ## How it works
-### Generating Default Biomes
-1. Call `defaultBiomes()` to retrieve a standard `BiomeOptions` object containing predefined biomes.
-2. The `makeBiome` helper function is used within `defaultBiomes()` to construct individual `TerrainBiome` instances, setting default values like `trees: 1` and `grass: 1`.
+### Generating Noise Height
+1. Call `Biomes.softNoise(noise, x, z, size, shift)` to generate a smooth, un-clamped fractal noise value.
+2. Call `Biomes.baseValue(noise, x, z, scale)` to normalize the noise output to a height value clamped between 0 and 1.
 
-### Calculating Base Height Value
-1. Call `baseValue(noise, x, z, scale)` to get a normalized height value (0 to 1) at coordinates (x, z).
-2. This relies on `softNoise(noise, x, z, scale)` which calculates a smooth fractal noise value using three octaves.
-3. The result of `softNoise` is shifted and clamped to produce the final height value.
-
-### Calculating Noise-Derived Biome Weights
-1. Call `biomeWeightsFromBase(o, base)` using the height value.
-2. This iterates through the defined biomes, using `smoothstep` to calculate how much the base height falls within the blending range (`upTo ± blend/2`) of each biome.
-3. The resulting weights are stored in the output `Float32Array`.
-
-### Applying Local Biome Overrides
-1. Call `applyBiomeOverrides(weights, x, z, overrides, spread)` starting with the noise-derived weights.
-2. For each `BiomeOverride`, the distance `d` from the point (x, z) to the override area is calculated.
-3. A reach factor `r` is determined using `smoothstep` based on the `spread`.
-4. The final weight is a weighted blend between the original weight and the influence of the strongest override found.
+### Calculating Noise Biome Weights
+1. Call `Biomes.weightsFromBase(o, base)`: Initialize weights to zero, iterate through defined biomes, and use `Smooth.edge` to calculate the influence of each biome based on the `base` height against the biome's `upTo` threshold, accumulating weights.
+2. Call `Biomes.applyOverrides(weights, x, z, overrides, o.spread)`: If overrides exist, calculate the influence radius (`r`) of each override using distance checks against the point `(x, z)`. The final weight is a blend between the noise weight and the override weight, weighted by the strongest override influence.
 
 ### Creating a BiomeField Instance
-1. Call `biomeField(o, seed, overrides)` to instantiate the field.
-2. The returned object implements `BiomeField`, where `add` calculates the height offset using `softNoise` and `weights` calls `biomeWeightsFromBase` followed by `applyBiomeOverrides`.
+1. Call `Biomes.field(o, seed, overrides)`: Initializes a `Noise2D` generator using a derived seed.
+2. The returned `BiomeField` instance uses `Biomes.softNoise` and `Biomes.baseValue` for the `add` method (height calculation).
+3. The `weights` method first calls `Biomes.weightsFromBase` and then passes the result to `Biomes.applyOverrides`.
+
+### Reading Configuration from Data
+1. Call `Biomes.read(j)`: Checks if input `j` is an object. It defaults to `Biomes.defaults()` if data is missing. It iterates through the input `biomes` array, using `Biomes.make` to construct `TerrainBiome` objects, applying type checks and fallbacks for numeric and array fields.
 
 ## Changing it
-### Adjusting Default Biome Profiles
-1. Modify the `biomes` array within the `defaultBiomes()` function to change the height thresholds (`upTo`), growth rates (`trees`, `grass`), or colors of the standard biomes.
-2. If you need a new biome, use `makeBiome` to define its properties and insert it into the `biomes` array in `defaultBiomes()`.
+### Adjusting Default Biome Ranges
+1. Modify the `biomes` array within `Biomes.defaults()`.
+2. Adjust the `upTo` value for each biome to change the height threshold where that biome begins or ends.
+3. Optionally, modify the `trees` or `grass` values in the `make` call for the desired biome.
 
-### Implementing Custom Biome Generation Logic
-1. Create a class or object that implements the `BiomeField` interface.
-2. Implement the `add(px, pz)` method to define height modification logic.
-3. Implement the `weights(px, pz, x, z, out)` method to define biome weighting logic, potentially calling `biomeWeightsFromBase` or custom logic.
-
-### Parsing Custom Biome Data from Files
-1. Modify `readBiomeOptions(j)` to handle new fields in the input data structure `j`.
-2. Ensure that any new fields are correctly mapped to the `BiomeOptions` interface and that default values are applied using the `num` helper function.
+### Implementing a New Biome Override Logic
+1. Define the new biome type and its properties in the `TerrainBiome` interface if necessary (though this file primarily uses the interface).
+2. Modify `Biomes.applyOverrides` to incorporate a new calculation or weighting scheme when processing `BiomeOverride` inputs.
+3. Ensure the `BiomeOverride` structure (`x0`, `z0`, `x1`, `z1`, `biome`) is correctly populated when calling `Biomes.field`.
 
 ## Contracts & pitfalls
-- `TerrainBiome.upTo` must be between 0 and 1; the last biome must have `upTo: 1` to cover the highest terrain.
-- `biomeWeightsFromBase` relies on `smoothstep` correctly interpolating between biome boundaries; altering `blend` or `upTo` requires careful testing of the resulting weight distribution.
-- `applyBiomeOverrides` assumes that if `strongest <= 0`, no overrides are applied, which is true only if `spread` is zero or if no overrides fall within the calculated reach.
-- `packBiomeLayers` assumes a maximum of 8 layers are relevant for packing; if more layers are needed, the output array size must be increased.
+- `Biomes.softNoise` returns a value that is never clamped; this value is used in `Biomes.baseValue` which *does* clamp the result to [0, 1].
+- `Biomes.weightsFromBase` relies on `Smooth.edge` to handle blending; if `Smooth.edge` behaves unexpectedly, biome transitions will be incorrect.
+- `Biomes.applyOverrides` assumes that the `spread` parameter dictates the fade distance; if `spread` is 0, the fade is instantaneous.
+- `Biomes.read` handles missing or invalid data by falling back to `Biomes.defaults()`, but complex data structures might require manual validation outside this function.
 
 ## Configuration
 No configuration.

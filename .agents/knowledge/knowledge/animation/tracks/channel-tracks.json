@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ChannelTracks",
+    "source_path": "/animation/tracks/channel-tracks.ts",
+    "doc_path": "/animation/tracks/channel-tracks.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides utilities for converting raw animation clips from model files into structured AnimationClipData tracks suitable for editor manipulation. It handles complex tasks such as mapping entity names to internal paths, sampling keyframes at a specified frame rate, and performing keyframe reduction to optimize data size. The core logic revolves around transforming raw channel data into discrete, manageable animation tracks for runtime use."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/tracks/channel-tracks.ts",
+      "target": "/animation/tracks/channel-tracks.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/animation/tracks/channel-tracks.ts",
+      "target": "/core/transform.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/animation/tracks/channel-tracks.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "source_path": "/sky/cloud-noise.ts",
+  "symbols": [
+    {
+      "id": "/src/sky/cloud-noise.ts#SIZE",
+      "label": "Constant",
+      "name": "SIZE",
+      "parent": "",
+      "signature": "const SIZE = 64;",
+      "description": "Defines the cubic dimension (SIZE x SIZE x SIZE) for the cloud noise 3D texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-noise.ts#CLOUD_NOISE_UNIT",
+      "label": "Constant",
+      "name": "CLOUD_NOISE_UNIT",
+      "parent": "",
+      "signature": "export const CLOUD_NOISE_UNIT = SKY_NOISE_UNIT;",
+      "description": "Specifies the texture unit index that the cloud noise 3D texture is bound to when rendering clouds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-noise.ts#made",
+      "label": "Variable",
+      "name": "made",
+      "parent": "",
+      "signature": "const made = new WeakMap<WebGL2RenderingContext, WebGLTexture>();",
+      "description": "Maintains a WeakMap to track and ensure that only one WebGLTexture instance is created per WebGL2RenderingContext.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-noise.ts#CloudNoise",
+      "label": "Class",
+      "name": "CloudNoise",
+      "parent": "",
+      "signature": "export class CloudNoise {",
+      "description": "Manages the creation and binding of a 3D texture used to represent cloud noise for rendering cloud volumes. It ensures texture uniqueness per rendering context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-noise.ts#CloudNoise.bind",
+      "label": "Method",
+      "name": "CloudNoise.bind",
+      "parent": "CloudNoise",
+      "signature": "static bind(gl: WebGL2RenderingContext): void",
+      "description": "Binds the pre-existing or newly created cloud noise texture to the designated texture unit. It first attempts to retrieve the texture from the internal map, creating it if necessary.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "activates and binds the 3D texture to the specified texture unit.",
+      "calls": [
+        "CloudNoise.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sky/cloud-noise.ts#CloudNoise.create",
+      "label": "Method",
+      "name": "CloudNoise.create",
+      "parent": "CloudNoise",
+      "signature": "private static create(gl: WebGL2RenderingContext): WebGLTexture",
+      "description": "Creates a new 3D WebGLTexture, initializes its parameters, and populates it slice-by-slice using a fullscreen rendering pass. It registers the texture in the internal map and cleans up temporary resources.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering."
+      },
+      "returns": "A new WebGLTexture instance containing the noise data.",
+      "raises": [],
+      "side_effects": "creates a WebGLTexture and a framebuffer, renders noise data to all slices, and disposes of the framebuffer and program.",
+      "calls": [
+        "GlStateGuard"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -2,12 +2,12 @@
   "source_path": "/core/render/lights-ubo.ts",
   "symbols": [
     {
-      "id": "/core/render/lights-ubo.ts#MAX_DIRECTIONAL_LIGHTS",
+      "id": "/src/core/render/lights-ubo.ts#MAX_DIRECTIONAL_LIGHTS",
       "label": "Constant",
       "name": "MAX_DIRECTIONAL_LIGHTS",
       "parent": "",
       "signature": "export const MAX_DIRECTIONAL_LIGHTS = 5;",
-      "description": "Defines the maximum number of directional lights that can be stored and processed within the Uniform Buffer Object.",
+      "description": "Defines the maximum number of directional lights that can be supported within the uniform buffer.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/lights-ubo.ts#MAX_POINT_LIGHTS",
+      "id": "/src/core/render/lights-ubo.ts#MAX_POINT_LIGHTS",
       "label": "Constant",
       "name": "MAX_POINT_LIGHTS",
       "parent": "",
       "signature": "export const MAX_POINT_LIGHTS = 20;",
-      "description": "Defines the maximum number of point lights that can be stored and processed within the Uniform Buffer Object.",
+      "description": "Defines the maximum number of point lights that can be supported within the uniform buffer.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/lights-ubo.ts#MAX_SPOT_LIGHTS",
+      "id": "/src/core/render/lights-ubo.ts#MAX_SPOT_LIGHTS",
       "label": "Constant",
       "name": "MAX_SPOT_LIGHTS",
       "parent": "",
       "signature": "export const MAX_SPOT_LIGHTS = 20;",
-      "description": "Defines the maximum number of spot lights that can be stored and processed within the Uniform Buffer Object.",
+      "description": "Defines the maximum number of spot lights that can be supported within the uniform buffer.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/lights-ubo.ts#LIGHTS_BINDING_POINT",
+      "id": "/src/core/render/lights-ubo.ts#LIGHTS_BINDING_POINT",
       "label": "Constant",
       "name": "LIGHTS_BINDING_POINT",
       "parent": "",
       "signature": "export const LIGHTS_BINDING_POINT = 1;",
-      "description": "Specifies the uniform block binding point used for the LightsBlock in the rendering pipeline, ensuring it is distinct from other blocks like CameraBlock (which is at 0).",
+      "description": "Specifies the uniform block binding point for the LightsBlock in the shader, which is 1 (CameraBlock is 0).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,26 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/lights-ubo.ts#LIGHTS_LAYOUT",
+      "id": "/src/core/render/lights-ubo.ts#LIGHTS_LAYOUT",
       "label": "Constant",
       "name": "LIGHTS_LAYOUT",
       "parent": "",
       "signature": "export const LIGHTS_LAYOUT = (() => { ... })();",
-      "description": "Defines the memory layout structure for the LightsBlock according to the std140 layout expected by the shader. It calculates the total required slot count based on the maximum capacities of directional, point, and spot lights.",
-      "params": {},
-      "returns": "An object defining the offsets and sizes of various light data fields.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/lights-ubo.ts#DEFAULT_AMBIENT",
-      "label": "Constant",
-      "name": "DEFAULT_AMBIENT",
-      "parent": "",
-      "signature": "const DEFAULT_AMBIENT = [0.01, 0.01, 0.01, 1];",
-      "description": "Provides a default ambient light color vector [R, G, B, A] to be used if no ambient light entity is found in the scene.",
+      "description": "Defines the std140 memory layout structure for the LightsBlock expected by the shader, mapping various light properties to specific vec4 slots.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,90 +72,102 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/lights-ubo.ts#packLights",
-      "label": "Function",
-      "name": "packLights",
+      "id": "/src/core/render/lights-ubo.ts#DEFAULT_AMBIENT",
+      "label": "Variable",
+      "name": "DEFAULT_AMBIENT",
       "parent": "",
-      "signature": "export function packLights(lights: Light[], shadowSlots: Map<Light, number> = new Map(), out?: Float32Array): Float32Array",
-      "description": "Packs all scene lights (directional, point, spot) into the standardized std140 format required by the GPU Uniform Buffer Object. It first finds the ambient light, then filters and processes directional, point, and spot lights into their respective arrays, calculating counts and packing position, color, and attenuation data into a Float32Array.",
-      "params": {
-        "lights": "An array containing all light entities present in the scene.",
-        "shadowSlots": "An optional map associating each light entity with its unique shadow slot index.",
-        "out": "An optional pre-allocated Float32Array buffer to write the packed data into."
-      },
-      "returns": "The Float32Array containing the packed light data.",
+      "signature": "const DEFAULT_AMBIENT = [0.01, 0.01, 0.01, 1];",
+      "description": "Holds the default ambient light color used when no ambient light source or sky data is provided during packing.",
+      "params": {},
+      "returns": "",
       "raises": [],
-      "side_effects": "Reads light properties (color, position, direction, range, attenuation) from the provided light entities.",
-      "calls": [
-        "Light.color.toVec4",
-        "vec3.normalize",
-        "lights.find",
-        "lights.filter",
-        "shadowSlots.get"
-      ],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/lights-ubo.ts#LightsUBO",
+      "id": "/src/core/render/lights-ubo.ts#LightsUBO",
       "label": "Class",
       "name": "LightsUBO",
       "parent": "",
       "signature": "export class LightsUBO {",
-      "description": "Manages the creation, updating, and disposal of the GPU Uniform Buffer Object dedicated to holding scene light data. It initializes the underlying WebGLBuffer and provides methods to populate it with current scene light information.",
+      "description": "Service that manages the creation, updating, and disposal of the GPU buffer (Uniform Buffer Object) holding all scene light data for rendering.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates and manages a WebGLBuffer resource on the GPU.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/lights-ubo.ts#LightsUBO.constructor",
+      "id": "/src/core/render/lights-ubo.ts#LightsUBO.constructor",
       "label": "Constructor",
       "name": "LightsUBO.constructor",
       "parent": "LightsUBO",
       "signature": "constructor(private readonly gl: WebGL2RenderingContext)",
-      "description": "Initializes the LightsUBO by creating a new WebGLBuffer and setting its initial size based on the LIGHTS_LAYOUT structure. The buffer is bound and then unbound.",
+      "description": "Creates an instance of LightsUBO by initializing the underlying WebGLBuffer using the provided rendering context.",
       "params": {
-        "gl": "The WebGL 2 rendering context used to manage GPU resources."
+        "gl": "The WebGL 2 rendering context used to create and manage the buffer."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Creates a WebGLBuffer resource on the GPU and allocates initial memory for it.",
+      "side_effects": "Creates and initializes a WebGLBuffer on the GPU.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/lights-ubo.ts#LightsUBO.update",
+      "id": "/src/core/render/lights-ubo.ts#LightsUBO.update",
       "label": "Method",
       "name": "LightsUBO.update",
       "parent": "LightsUBO",
-      "signature": "update(lights: Light[], shadowSlots?: Map<Light, number>): void",
-      "description": "Updates the contents of the internal uniform buffer with the current state of scene lights. It first calls packLights to generate the necessary data, then binds the buffer, transfers the new data to the GPU using bufferSubData, and finally sets the buffer to be active at the defined LIGHTS_BINDING_POINT.",
+      "signature": "update(lights: Light[], shadowSlots?: Map<Light, number>, sky: ArrayLike<number> | null = null): void",
+      "description": "Updates the contents of the uniform buffer with the current scene lights. It first packs the light data, then uploads the packed data to the GPU buffer, and finally binds the buffer to the designated binding point.",
       "params": {
-        "lights": "The array of light entities to be packed into the buffer.",
-        "shadowSlots": "An optional map providing shadow slot indices for the lights."
+        "lights": "The array of Light objects representing the lights in the scene.",
+        "shadowSlots": "Optional map associating each light with its shadow slot index.",
+        "sky": "Optional array-like data representing sky lighting information."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the GPU buffer data on the GPU; sets the buffer binding point.",
+      "side_effects": "Mutates the internal GPU buffer state by uploading new data.",
       "calls": [
-        "packLights"
+        "LightsUBO.pack"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/lights-ubo.ts#LightsUBO.dispose",
+      "id": "/src/core/render/lights-ubo.ts#LightsUBO.dispose",
       "label": "Method",
       "name": "LightsUBO.dispose",
       "parent": "LightsUBO",
       "signature": "dispose(): void",
-      "description": "Releases the underlying WebGLBuffer resource held by the instance, preventing memory leaks within the WebGL context.",
+      "description": "Releases the underlying WebGLBuffer resource from the GPU to prevent memory leaks.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Deletes the WebGLBuffer resource from the GPU.",
+      "side_effects": "Deletes the associated WebGLBuffer on the GPU.",
       "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/render/lights-ubo.ts#LightsUBO.pack",
+      "label": "Method",
+      "name": "LightsUBO.pack",
+      "parent": "LightsUBO",
+      "signature": "static pack(lights: Light[], shadowSlots: Map<Light, number> = new Map(), out?: Float32Array, sky: ArrayLike<number> | null = null): Float32Array",
+      "description": "Serializes the light data from the input array into the std140 memory layout defined by LIGHTS_LAYOUT. It determines ambient light (from entity or sky, falling back to DEFAULT_AMBIENT), calculates light counts, and iterates over directional, point, and spot lights to pack their respective properties into the output buffer.",
+      "params": {
+        "lights": "An array of all light entities in the scene.",
+        "shadowSlots": "A map associating each light with its shadow slot index, defaulting to an empty map.",
+        "out": "Optional pre-allocated Float32Array to write the packed data into.",
+        "sky": "Optional array-like data representing sky lighting information."
+      },
+      "returns": "The packed light data buffer (Float32Array).",
+      "raises": [],
+      "side_effects": "Mutates the provided or newly created Float32Array with light data.",
+      "calls": [
+        "vec3.normalize"
+      ],
       "docstring_drift": ""
     }
   ]
