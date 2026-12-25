@@ -2,26 +2,28 @@
   "source_path": "/core/json-serializable.ts",
   "symbols": [
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable",
+      "id": "/core/json-serializable.ts#JsonSerializable",
       "label": "Class",
       "name": "JsonSerializable",
       "parent": "",
       "signature": "export class JsonSerializable {",
-      "description": "Abstract base class providing a common interface for objects that can be serialized to and deserialized from a JSON object. It manages class identity, instance UUIDs, and handles the boilerplate logic for serialization and deserialization.",
+      "description": "Abstract base class providing a common interface for objects that can be serialized to and deserialized from a JSON object. It manages class identity, UUIDs, and recursive serialization/deserialization logic.",
       "params": {},
       "returns": "",
-      "raises": [],
+      "raises": [
+        "Error when className is not provided during construction"
+      ],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable.className",
+      "id": "/core/json-serializable.ts#JsonSerializable.className",
       "label": "Property",
       "name": "JsonSerializable.className",
       "parent": "JsonSerializable",
       "signature": "public get className(): string {",
-      "description": "Retrieves the fully qualified name of the class instance.",
+      "description": "Gets the fully qualified name of the class instance.",
       "params": {},
       "returns": "The class name string.",
       "raises": [],
@@ -30,26 +32,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable.uuid",
+      "id": "/core/json-serializable.ts#JsonSerializable.uuid",
       "label": "Property",
       "name": "JsonSerializable.uuid",
       "parent": "JsonSerializable",
       "signature": "public get uuid(): string {",
-      "description": "Retrieves the unique identifier (UUID) assigned to this instance.",
+      "description": "Gets the unique identifier (UUID) assigned to this instance.",
       "params": {},
-      "returns": "The instance UUID string.",
+      "returns": "The UUID string of the instance.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable",
+      "id": "/core/json-serializable.ts#JsonSerializable",
       "label": "Constructor",
       "name": "JsonSerializable",
       "parent": "JsonSerializable",
       "signature": "constructor(className: string) {",
-      "description": "Creates a new instance of JsonSerializable. It validates that a className is provided, sets the internal class name, generates a unique UUID, and initializes a list of keys to ignore during serialization.",
+      "description": "Creates a new instance of JsonSerializable, initializing its class name and generating a unique UUID. It sets default properties to ignore during serialization.",
       "params": {
         "className": "The name of the class this instance belongs to."
       },
@@ -57,35 +59,36 @@
       "raises": [
         "Error if className is not provided"
       ],
-      "side_effects": "Generates a unique UUID and initializes internal state.",
-      "calls": [
-        "uuidV4"
-      ],
+      "side_effects": "Generates a UUID for the instance; initializes internal state.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable.loopAndSaveProperties",
+      "id": "/core/json-serializable.ts#JsonSerializable.loopAndSaveProperties",
       "label": "Method",
       "name": "JsonSerializable.loopAndSaveProperties",
       "parent": "JsonSerializable",
       "signature": "private loopAndSaveProperties(value: any): any {",
-      "description": "Recursively processes a given value to determine its serializable form. It handles primitives directly, calls toJsonObject() on objects that implement it, or recursively processes plain objects. It returns undefined for types it cannot serialize, such as functions.",
+      "description": "Recursively processes a value to determine its serializable representation. It handles primitives, converts entities to references, calls toJsonObject for objects with that method, and recursively serializes plain objects.",
       "params": {
         "value": "The value to process."
       },
       "returns": "The serialized value, or undefined if it cannot be serialized.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "EntityRefs.isEntity",
+        "EntityRefs.save"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable.getBaseJsonInfo",
+      "id": "/core/json-serializable.ts#JsonSerializable.getBaseJsonInfo",
       "label": "Method",
       "name": "JsonSerializable.getBaseJsonInfo",
       "parent": "JsonSerializable",
       "signature": "protected getBaseJsonInfo(): JsonSerializedData {",
-      "description": "Generates the base metadata structure required for serialization, including the type, name, class name, and unique UUID of the instance.",
+      "description": "Generates the base metadata structure required for serialization, including the type name, instance name, class name, and UUID.",
       "params": {},
       "returns": "The base information object conforming to JsonSerializedData.",
       "raises": [],
@@ -94,29 +97,29 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable.serializeAutomatically",
+      "id": "/core/json-serializable.ts#JsonSerializable.serializeAutomatically",
       "label": "Method",
       "name": "JsonSerializable.serializeAutomatically",
       "parent": "JsonSerializable",
       "signature": "protected serializeAutomatically(): JsonSerializedData {",
-      "description": "Serializes the current instance into a JSON-compatible data structure. It iterates over all instance properties, skips those listed in _serializationIgnoreKeys, recursively processes values using loopAndSaveProperties, and merges the resulting data with the base metadata.",
+      "description": "Serializes the current instance into a JSON-compatible data structure. It iterates over all properties, skips ignored keys, checks for entity references, and recursively serializes values using loopAndSaveProperties.",
       "params": {},
-      "returns": "A JsonSerializedData object representing the serialized state.",
+      "returns": "A JSON data object representing the serialized state.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "JsonSerializable.loopAndSaveProperties",
-        "JsonSerializable.getBaseJsonInfo"
+        "EntityRefs.waitingFor",
+        "JsonSerializable.loopAndSaveProperties"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable.populateProperties",
+      "id": "/core/json-serializable.ts#JsonSerializable.populateProperties",
       "label": "Method",
       "name": "JsonSerializable.populateProperties",
       "parent": "JsonSerializable",
       "signature": "private populateProperties(target: any, source: JsonSerializedData): void {",
-      "description": "Populates the properties of a target object using data from a source JSON structure. It assigns primitives directly, calls fromJson() if the target property has this method, or recursively calls itself for nested plain objects.",
+      "description": "Populates the properties of a target object using data from a source JSON structure. It handles entity references by registering waits, assigns primitives directly, or delegates deserialization by calling the target property's fromJson method.",
       "params": {
         "target": "The object instance to populate.",
         "source": "The JSON data object containing the values."
@@ -125,57 +128,56 @@
       "raises": [],
       "side_effects": "Mutates the target object.",
       "calls": [
-        "JsonSerializable.populateProperties"
+        "EntityRefs.isSaved",
+        "EntityRefs.wait"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable.deserializeAutomatically",
+      "id": "/core/json-serializable.ts#JsonSerializable.deserializeAutomatically",
       "label": "Method",
       "name": "JsonSerializable.deserializeAutomatically",
       "parent": "JsonSerializable",
       "signature": "protected deserializeAutomatically(jsonObject: JsonSerializedData): void {",
-      "description": "Deserializes the object from a JSON structure by populating its properties. It first creates a copy of the input JSON object, removes base and ignored keys, and then calls populateProperties to fill the instance's properties.",
+      "description": "Deserializes the object from a JSON structure by populating its properties. It first strips base and ignored keys from the input object before calling populateProperties.",
       "params": {
         "jsonObject": "The JSON data object to deserialize from."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the instance state.",
+      "side_effects": "",
       "calls": [
         "JsonSerializable.populateProperties"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable.toJsonObject",
+      "id": "/core/json-serializable.ts#JsonSerializable.toJsonObject",
       "label": "Method",
       "name": "JsonSerializable.toJsonObject",
       "parent": "JsonSerializable",
       "signature": "public toJsonObject(): JsonSerializedData {",
-      "description": "Returns the base metadata structure of the current instance as a JsonSerializedData object. This method is intended to be overridden by subclasses to provide custom serialization logic.",
+      "description": "Returns the base metadata information of the current instance as a JsonSerializedData object.",
       "params": {},
       "returns": "A JsonSerializedData object.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "JsonSerializable.getBaseJsonInfo"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/core/json-serializable.ts#JsonSerializable.fromJson",
+      "id": "/core/json-serializable.ts#JsonSerializable.fromJson",
       "label": "Method",
       "name": "JsonSerializable.fromJson",
       "parent": "JsonSerializable",
       "signature": "public fromJson(jsonObject: JsonSerializedData): void {",
-      "description": "Deserializes the object from a JsonSerializedData object, specifically setting the instance's name and UUID from the provided JSON data. Subclasses should override this to handle custom property hydration.",
+      "description": "Deserializes the instance by updating its name and UUID from the provided JSON object. Subclasses are expected to override this method to handle their specific properties.",
       "params": {
         "jsonObject": "The JSON data object to deserialize from."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the instance state (name and uuid).",
+      "side_effects": "Mutates the instance's name and UUID.",
       "calls": [],
       "docstring_drift": ""
     }

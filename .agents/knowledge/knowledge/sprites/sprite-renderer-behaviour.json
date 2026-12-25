@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "SpriteRendererBehaviour",
+    "source_path": "/sprites/sprite-renderer-behaviour.ts",
+    "doc_path": "/sprites/sprite-renderer-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the SpriteRendererBehaviour, responsible for rendering 2D sprites or sprite sheet frames within a scene. It inherits from MeshRendererBehaviour and manages the lifecycle of rendering by synchronizing its state before each draw call. Key responsibilities include loading textures via the Resources system, calculating sprite dimensions based on pixel density, and rebuilding the underlying mesh geometry when size parameters change. It handles texture filtering based on pixel art settings and manages sorting order for correct layering."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/sprite-renderer-behaviour.ts",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sprites/sprite-renderer-behaviour.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sprites/sprite-renderer-behaviour.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sprites/sprite-renderer-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sprites/sprite-renderer-behaviour.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sprites/sprite-renderer-behaviour.ts",
+      "target": "/shaders/sprite-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sprites/sprite-renderer-behaviour.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

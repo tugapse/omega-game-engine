@@ -1,25 +1,24 @@
 # Props Index (`src/props/index.ts`)
 
-This file acts as a barrel export, aggregating and exposing functionality from specific property handling modules within the props directory.
+This file acts as a barrel export, aggregating access to various property-related modules within the `props` directory.
 
 ## Look here to
-- Access the `prop-bin-reader` functionality from the props module.
-- Import the `prop-set` functionality into another part of the application.
-- Find the entry point for property-related utilities.
+- access the `prop-bin-reader` functionality
+- use the `prop-set` module
+- interact with impostor planes definitions
+- use the `impostor-baker` functionality
 
 ## Not here
-- The implementation details of reading binary properties (see [props/prop-bin-reader.md](/src/props/prop-bin-reader.md)).
-- The implementation details of setting properties (see [props/prop-set.md](/src/props/prop-set.md)).
+- detailed implementation of `prop-bin-reader` logic (see [props/prop-bin-reader.md](/src/props/prop-bin-reader.md))
+- specifics of `prop-set` operations (see [props/prop-set.md](/src/props/prop-set.md))
+- detailed impostor plane definitions (see [props/impostor/impostor-planes.md](/src/props/impostor/impostor-planes.md))
+- impostor baking process details (see [props/impostor/impostor-baker.md](/src/props/impostor/impostor-baker.md))
 
 ## How it works
-### Exporting modules
-1. The file uses `export * from './prop-bin-reader'` to make all public symbols from `prop-bin-reader` available at the root of the props namespace.
-2. The file uses `export * from './prop-set'` to make all public symbols from `prop-set` available at the root of the props namespace.
+Definitions only: no runtime flow. This file exports all public symbols from the modules `./prop-bin-reader`, `./prop-set`, `./impostor/impostor-planes`, and `./impostor/impostor-baker`.
 
 ## Changing it
-### Adding a new property module
-1. Create the new module file (e.g., `new-prop-module.ts`).
-2. Add `export * from './new-prop-module'` to `src/props/index.ts`.
+No extension points: change the code directly.
 
 ## Contracts & pitfalls
 No special contracts.

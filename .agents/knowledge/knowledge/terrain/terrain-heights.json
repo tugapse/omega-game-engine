@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "TerrainHeights",
+    "source_path": "/terrain/terrain-heights.ts",
+    "doc_path": "/terrain/terrain-heights.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, TerrainHeights, provides static utility methods for managing height data within a terrain system. Its primary functions include interpolating height values within a terrain cell using corner heights and fractional coordinates. It also handles the serialization and deserialization of height data, converting between high-precision Float32Array and compact Uint16Array formats using specified min/max ranges."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-heights.ts",
+      "target": "/terrain/terrain-heights.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

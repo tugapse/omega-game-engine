@@ -1,63 +1,65 @@
 # ResourceManager (`core/resources/resource-manager.ts`)
 
-This file manages the lifecycle, loading, and caching of all core assets within a single WebGL context, including textures, meshes, models, and shaders.
+This file manages the lifecycle, loading, and caching of all core engine assets, including textures, models, shaders, and materials, scoped to a single WebGL context.
 
 ## Look here to
-- How to load a texture, ensuring render textures are handled correctly?
-- Where is the logic to load FBX vs. COLLADA model files?
-- How do I get a shared, non-owning reference to a loaded resource like a mesh or texture?
-- What is the process for disposing of all cached resources when the context is destroyed?
-- How to load a binary file if the primary loader lacks a `loadBinary` method?
+- How do I retrieve a shared `MeshData` instance from a URI?
+- Where is the logic to load a model file, supporting FBX, COLLADA, and OBJ formats?
+- How can I get a specific `RenderTexture` by its logical name?
+- What is the process for loading a texture, including fallback to a missing texture?
+- How do I handle loading embedded images within a model file?
+- Where can I find the statistics on how many resources of each type are currently loaded?
 
 ## Not here
-- The definition of resource statistics structures: see `ResourceManagerStats` interface.
-- The specific implementation details of how individual resources are loaded: see `ResourceLoader` or `ObjParser`.
-- The logic for parsing specific file formats: see [parsers/fbx/fbx-parser.ts](/parsers/fbx/fbx-parser.md) or [parsers/collada/collada-parser.ts](/parsers/collada/collada-parser.md).
-- The definition of the resource cache mechanism itself: see `ResourceCache`.
+- The definition of the `ResourceLoader` interface or its implementation details ([index.ts](/index.md)).
+- The specific implementation of texture loading from disk or network ([textures/texture.ts](/textures/texture.md)).
+- The structure of the `PropSet` data ([props/prop-set.ts](/props/prop-set.md)).
 
 ## How it works
-### Initialization and Caching
-1. The `ResourceManager` is constructed with a `WebGL2RenderingContext` (`gl`) and a `ResourceLoader`.
-2. Six distinct `ResourceCache` instances are initialized: `textures`, `cubemaps`, `meshes`, `shaders`, `models`, and `props`.
-3. **Texture Loading Flow:** When `textures.load(uri)` is called:
-    a. If `uri` is a render texture URI, `getRenderTexture(uri)` is called to retrieve or create the `RenderTexture`.
-    b. Otherwise, a `Texture` is created, and its loader is determined (using `builtinLoader` if it's a built-in, or `modelImageLoader` if it's an image part of a model, otherwise the primary `loader`).
-    c. The texture attempts to load; if it fails, a warning is logged, and the texture's loader is switched to `missingLoader` to ensure it displays the magenta placeholder.
-4. **Model Loading Flow:** When `models.load(uri)` is called:
-    a. The binary content is loaded via `loadBinary(uri)`.
-    b. The content is checked using `isFbx(buffer)` or `isCollada(buffer)`.
-    c. If FBX, `parseFbx(buffer)` is used; if COLLADA, the decoded buffer is passed to `parseCollada`.
-5. **Prop Loading Flow:** When `props.load(uri)` is called:
-    a. `loadBinary(uri)` retrieves the binary data.
-    b. The module `../../props/prop-set` is dynamically imported to execute `loadPropSet(gl, binary, uri)`.
+### Initializing ResourceManager
+1. The `ResourceManager` constructor is called with a `WebGL2RenderingContext` (`gl`) and a `ResourceLoader`.
+2. It initializes eight distinct `ResourceCache` instances (textures, cubemaps, meshes, shaders, models, props, materials, animations), each configured with a specific loading strategy.
+3. The `textures` cache uses a custom loader that checks if the URI is a `RenderTexture` URI; if not, it attempts to load the texture, falling back to `missingLoader` on load failure.
+4. The `models` cache uses `loadBinary` to fetch data, then checks the buffer type (FBX, COLLADA, OBJ) to dispatch to the correct parser.
 
-### Resource Retrieval Flow
-1. To get a shared resource (e.g., `getMesh(uri)`), the resource cache is acquired using `acquire(uri)`.
-2. The resulting handle is passed to `ResourceManager.peekValue()`, which executes `handle.release()` and returns the stored value.
-3. Render textures are retrieved via `getRenderTexture(name)`, which checks the internal `renderTextures` Map first, creating a new `RenderTexture` if absent.
+### Retrieving a Texture
+1. Call `getTexture(uri)`.
+2. This calls `this.textures.acquire(uri)`, which uses the texture cache's load logic.
+3. `ResourceManager.peekValue` is used to retrieve the result and automatically release the handle.
+
+### Retrieving a Model
+1. Call `getModel(uri)`.
+2. This calls `this.models.acquire(uri.split('#')[0])`, ensuring the fragment part is stripped for caching.
+3. The cache's load function calls `loadBinary(uri)` to get the raw buffer.
+4. The buffer is inspected using `FbxReader.isFbx`, `ColladaParser.isCollada`, or `ObjModelParser.isObj` to determine the correct parser.
+
+### Loading a Binary File
+1. Call `loadBinary(uri)`.
+2. It first checks if the provided `this.loader` has a `loadBinary` method; if so, it uses it.
+3. Otherwise, it falls back to using the global `fetch(uri)` API.
+
+### Loading an Embedded Model Image
+1. The private `modelImageLoader` is used when `ModelPartUri.parse(uri)` identifies an embedded image.
+2. It first calls `getModel(part.modelUri)` to get the parent model data.
+3. It retrieves the image data from the model's `images` array.
+4. If the image has data, it creates an `ImageBitmap`; otherwise, if it has a path, it recursively calls `this.loader.loadImage` using a constructed URL.
 
 ## Changing it
-### Modifying Texture Loading Fallback
-1. Locate the `textures` cache initialization in the constructor.
-2. Modify the `catch` block within the texture loading lambda to change the fallback behavior (e.g., logging a different message or using a different placeholder).
-3. Ensure the `missingLoader` is correctly configured if the fallback needs to point to a different asset.
+### Modifying Model Format Support
+1. Add logic to the `models` cache's `load` function to check for a new model format signature.
+2. Implement or integrate a parser for the new format, ensuring it can handle binary or text input as required.
+3. Update `loadBinary` if the new format requires a different loading mechanism than the current binary/fetch fallback.
 
-### Changing Model Format Support
-1. Locate the `models` cache initialization in the constructor.
-2. Add a new conditional check (e.g., `if (isNewFormat(buffer))`) before the existing `isFbx` and `isCollada` checks.
-3. Implement the corresponding parsing logic, ensuring the new parser function is available and returns `ModelData`.
-
-### Altering Prop Disposal Logic
-1. Locate the `props` cache initialization in the constructor.
-2. Modify the `dispose` function to change how `disposePropSet` is called, potentially by changing the context check or the way the module is imported.
-3. Verify that the `gl` context is available when `dispose` is called, as it relies on `this.gl!`.
+### Changing Texture Loading Fallback Behavior
+1. Modify the `load` function within the `textures` cache initialization.
+2. Change the condition under which `console.warn` is logged or modify the logic that switches the texture's loader to `this.missingLoader`.
 
 ## Contracts & pitfalls
-- **GL Context Dependency:** Any operation requiring GL objects (e.g., texture creation, `requireGl`) will throw if `this.gl` is null during construction or operation.
-- **Resource Ownership:** Resources must be acquired via `acquire()` and released via `peekValue()` or `trim()` to prevent memory leaks.
-- **Render Texture Lifetime:** Render textures are managed separately in `renderTextures` and persist until `dispose()` is called, regardless of cache usage.
-- **Model URI Parsing:** When loading models, the URI must be stripped of any `#part` fragment before being used as the cache key (`uri.split('#')[0]`).
-- **Model Image Loading:** The `modelImageLoader` requires that external images referenced within a model part have a resolvable path structure (`/^(https?:|\/|\.)/.test(part.modelUri)`), otherwise, it throws an error requiring manual intervention.
+- The `ResourceManager` requires a valid `WebGL2RenderingContext` (`this.gl`) to be set before any resource requiring GL objects (like textures or meshes) can be loaded, otherwise `requireGl` throws.
+- `getTexture` and `getCubemap` only return the value after acquiring and immediately releasing the handle via `peekValue`; they do not retain ownership.
+- The `models` cache strips `#part` fragments from URIs when acquiring resources, meaning `getModel("model.fbx#part1")` and `getModel("model.fbx")` resolve to the same shared `ModelData`.
+- The `modelImageLoader` relies on the model URI being resolvable relative to the current location (`location.href`) if the image path is not absolute.
+- The `props` cache's `dispose` method requires asynchronous execution to call `PropSets.dispose` if `this.gl` is available.
 
 ## Configuration
 No configuration.

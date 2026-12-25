@@ -1,0 +1,35 @@
+{
+  "source_path": "/core/seeded-random.ts",
+  "symbols": [
+    {
+      "id": "/src/core/seeded-random.ts#SeededRandom",
+      "label": "Class",
+      "name": "SeededRandom",
+      "parent": "",
+      "signature": "export class SeededRandom {",
+      "description": "Utility class that provides a method to generate deterministic, repeatable pseudo-random numbers based on an initial seed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/seeded-random.ts#SeededRandom.create",
+      "label": "Method",
+      "name": "SeededRandom.create",
+      "parent": "SeededRandom",
+      "signature": "static create(seed: number): () => number",
+      "description": "Creates and returns a function that generates a pseudo-random float between 0 and 1, ensuring that the sequence of numbers is deterministic based on the provided seed. It initializes the internal state 'a' from the seed using unsigned 32-bit conversion.",
+      "params": {
+        "seed": "The initial seed for the random number generator."
+      },
+      "returns": "A function that, when called, generates the next pseudo-random float.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

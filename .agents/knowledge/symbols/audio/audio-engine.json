@@ -2,15 +2,32 @@
   "source_path": "/audio/audio-engine.ts",
   "symbols": [
     {
+      "id": "/src/audio/audio-engine.ts#AudioBus",
+      "label": "Type",
+      "name": "AudioBus",
+      "parent": "",
+      "signature": "export type AudioBus = 'synth' | 'sfx' | 'music';",
+      "description": "Defines the possible categories for sound buses within the audio engine.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
       "id": "/src/audio/audio-engine.ts#AudioEngineConfig",
       "label": "Interface",
       "name": "AudioEngineConfig",
       "parent": "",
-      "signature": "export interface AudioEngineConfig { sampleRate?: number; latencyHint?: AudioContextLatencyCategory; }",
-      "description": "Configuration options that dictate how the AudioEngine should be initialized, specifically regarding the sample rate and latency hint of the underlying AudioContext.",
+      "signature": "export interface AudioEngineConfig { sampleRate?: number; latencyHint?: AudioContextLatencyCategory; context?: BaseAudioContext; masterVolume?: number; compressor?: Partial<Record<'threshold' | 'knee' | 'ratio' | 'attack' | 'release', number>>; }",
+      "description": "Specifies configuration options for initializing the AudioEngine, including sample rate, latency hints, and initial volume/compressor settings.",
       "params": {
         "sampleRate": "Optional sample rate for the AudioContext.",
-        "latencyHint": "Hint for the desired latency of the AudioContext."
+        "latencyHint": "Hint for the desired latency of the AudioContext.",
+        "context": "An existing AudioContext to use instead of creating a new one.",
+        "masterVolume": "The initial overall volume (0 to 1), defaults to 0.8.",
+        "compressor": "Settings to override the master compressor's parameters."
       },
       "returns": "",
       "raises": [],
@@ -23,18 +40,21 @@
       "label": "Class",
       "name": "AudioEngine",
       "parent": "",
-      "signature": "export class AudioEngine { private ctx: AudioContext; private masterVolumeNode!: GainNode; private dynamicsCompressor!: DynamicsCompressorNode; private masterAnalyser!: AnalyserNode; private synthSubBus!: GainNode; private sfxSubBus!: GainNode; private musicSubBus!: GainNode; private reverbReturnBus!: ConvolverNode; private delayReturnBus!: DelayNode; private delayFeedbackGain!: GainNode; constructor(private config: AudioEngineConfig = {}) { ... } }",
+      "signature": "export class AudioEngine { private ctx: AudioContext; private masterVolumeNode!: GainNode; private dynamicsCompressor!: DynamicsCompressorNode; private masterAnalyser!: AnalyserNode; private synthSubBus!: GainNode; private sfxSubBus!: GainNode; private musicSubBus!: GainNode; private mixBus!: GainNode; private mixInsert: { input: AudioNode; output: AudioNode } | null = null; private reverbReturnBus!: ConvolverNode; private delayReturnBus!: DelayNode; private delayFeedbackGain!: GainNode; constructor(private config: AudioEngineConfig = {}) { ... } public async initialize(): Promise<void> { ... } public async suspend(): Promise<void> { ... } public async resume(): Promise<void> { ... } private buildMasterGraph(): void { ... } private buildFXReturnBuses(): void { ... } private buildSubMixBuses(): void { ... } public getContext(): AudioContext { ... } public getAnalyser(): AnalyserNode { ... } public getSynthBus(): GainNode { ... } public getSfxBus(): GainNode { ... } public getMusicBus(): GainNode { ... } public getReverbBus(): ConvolverNode { ... } public getDelayBus(): DelayNode { ... } public getBus(category: AudioBus): GainNode { ... } public setMixInsert(insert: { input: AudioNode; output: AudioNode } | null): void { ... } public getMixInsert(): { input: AudioNode; output: AudioNode } | null { ... } public setMasterVolume(value: number): void { ... } public setBusVolume(category: AudioBus, value: number): void { ... } }",
       "description": "Manages the entire Web Audio API graph, including master processing, sub-mix routing for different sound categories (synth, SFX, music), and parallel return effects like reverb and delay.",
       "params": {
         "config": "Configuration settings for the engine."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Instantiates AudioContext and builds the entire audio topology upon construction.",
+      "side_effects": "Creates and configures the Web Audio API graph upon construction.",
       "calls": [
-        "this.buildMasterGraph",
-        "this.buildFXReturnBuses",
-        "this.buildSubMixBuses"
+        "this.ctx.createGain",
+        "this.ctx.createDynamicsCompressor",
+        "this.ctx.createAnalyser",
+        "this.ctx.createConvolver",
+        "this.ctx.createDelay",
+        "this.ctx.createGain"
       ],
       "docstring_drift": ""
     },
@@ -44,17 +64,20 @@
       "name": "AudioEngine.constructor",
       "parent": "AudioEngine",
       "signature": "constructor(private config: AudioEngineConfig = {})",
-      "description": "Creates an instance of AudioEngine, immediately instantiating the AudioContext based on provided configuration. It then constructs the master graph, FX return buses, and sub-mix buses to establish the full audio topology.",
+      "description": "Initializes the engine by creating the AudioContext and immediately building the entire audio graph topology, including master, FX return, and sub-mix buses.",
       "params": {
-        "config": "Configuration settings for the engine."
+        "config": "Configuration settings for the engine, defaults to empty object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Instantiates AudioContext; calls buildMasterGraph, buildFXReturnBuses, and buildSubMixBuses.",
+      "side_effects": "Creates the AudioContext, sets up all internal nodes (GainNode, Compressor, etc.), and establishes the initial signal flow.",
       "calls": [
-        "this.buildMasterGraph",
-        "this.buildFXReturnBuses",
-        "this.buildSubMixBuses"
+        "this.ctx.createGain",
+        "this.ctx.createDynamicsCompressor",
+        "this.ctx.createAnalyser",
+        "this.ctx.createConvolver",
+        "this.ctx.createDelay",
+        "this.ctx.createGain"
       ],
       "docstring_drift": ""
     },
@@ -64,12 +87,14 @@
       "name": "AudioEngine.initialize",
       "parent": "AudioEngine",
       "signature": "public async initialize(): Promise<void>",
-      "description": "Activates the audio context by calling resume() if the context state is currently 'suspended'. This method must be called within a user gesture handler to start audio playback.",
+      "description": "Activates the audio context if it is currently suspended. This must be called after construction, typically in response to a user gesture, to start the audio thread.",
       "params": {},
       "returns": "A promise that resolves when the context is running.",
       "raises": [],
-      "side_effects": "Mutates the state of the internal AudioContext.",
-      "calls": [],
+      "side_effects": "Changes the state of the internal AudioContext from 'suspended' to 'running'.",
+      "calls": [
+        "this.ctx.resume"
+      ],
       "docstring_drift": ""
     },
     {
@@ -78,12 +103,14 @@
       "name": "AudioEngine.suspend",
       "parent": "AudioEngine",
       "signature": "public async suspend(): Promise<void>",
-      "description": "Suspends the audio context thread, which is used to free up system CPU and audio hardware resources if the context is currently running.",
+      "description": "Suspends the audio context thread, which is used to free up system CPU and audio hardware resources when the engine is not actively in use.",
       "params": {},
       "returns": "A promise that resolves when the context is suspended.",
       "raises": [],
-      "side_effects": "Mutates the state of the internal AudioContext.",
-      "calls": [],
+      "side_effects": "Changes the state of the internal AudioContext from 'running' to 'suspended'.",
+      "calls": [
+        "this.ctx.suspend"
+      ],
       "docstring_drift": ""
     },
     {
@@ -92,12 +119,14 @@
       "name": "AudioEngine.resume",
       "parent": "AudioEngine",
       "signature": "public async resume(): Promise<void>",
-      "description": "Resumes the audio context thread if it is currently in a 'suspended' state, allowing audio playback to continue.",
+      "description": "Resumes the audio context thread if it is currently suspended, allowing audio processing to continue.",
       "params": {},
       "returns": "A promise that resolves when the context is resumed.",
       "raises": [],
-      "side_effects": "Mutates the state of the internal AudioContext.",
-      "calls": [],
+      "side_effects": "Changes the state of the internal AudioContext from 'suspended' to 'running'.",
+      "calls": [
+        "this.ctx.resume"
+      ],
       "docstring_drift": ""
     },
     {
@@ -106,11 +135,11 @@
       "name": "AudioEngine.buildMasterGraph",
       "parent": "AudioEngine",
       "signature": "private buildMasterGraph(): void",
-      "description": "Constructs the main master output block by creating and connecting a GainNode, DynamicsCompressorNode, and AnalyserNode. The chain flows from the master volume node through the compressor to the analyser, which finally connects to the audio context destination.",
+      "description": "Constructs the primary output chain: Master Gain -> Dynamics Compressor -> Analyser -> AudioContext Destination. It applies configured master volume and compressor settings.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates and configures several internal audio nodes and establishes connections between them.",
+      "side_effects": "Creates and connects GainNode, DynamicsCompressorNode, and AnalyserNode instances.",
       "calls": [
         "this.ctx.createGain",
         "this.ctx.createDynamicsCompressor",
@@ -124,16 +153,16 @@
       "name": "AudioEngine.buildFXReturnBuses",
       "parent": "AudioEngine",
       "signature": "private buildFXReturnBuses(): void",
-      "description": "Configures the shared return FX buses, specifically the reverb and delay chains. It initializes the convolver with a synthetic impulse response and sets up a feedback loop for the delay bus, routing both outputs to the master volume node.",
+      "description": "Configures the parallel return effect buses, setting up the Reverb (ConvolverNode) and Feedback Delay (DelayNode) chains, connecting them to the main mix bus.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates and configures ConvolverNode, DelayNode, and GainNode, establishing connections between them and the master volume node.",
+      "side_effects": "Creates and connects ConvolverNode, DelayNode, and GainNode instances for FX returns.",
       "calls": [
+        "ReverbImpulse.create",
         "this.ctx.createConvolver",
         "this.ctx.createDelay",
-        "this.ctx.createGain",
-        "this.generateSyntheticImpulseResponse"
+        "this.ctx.createGain"
       ],
       "docstring_drift": ""
     },
@@ -143,31 +172,14 @@
       "name": "AudioEngine.buildSubMixBuses",
       "parent": "AudioEngine",
       "signature": "private buildSubMixBuses(): void",
-      "description": "Constructs isolated summing channels (GainNodes) for different sound categories: synth, SFX, and music. Each sub-mix bus is connected directly to the master volume node, enabling category-specific volume control.",
+      "description": "Creates three isolated GainNodes (synth, sfx, music) that serve as sub-mix buses, connecting each one into the main mix bus.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates three GainNodes and connects them to the master volume node.",
+      "side_effects": "Creates and connects three GainNode instances to the mix bus.",
       "calls": [
         "this.ctx.createGain"
       ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/audio/audio-engine.ts#AudioEngine.generateSyntheticImpulseResponse",
-      "label": "Method",
-      "name": "AudioEngine.generateSyntheticImpulseResponse",
-      "parent": "AudioEngine",
-      "signature": "private generateSyntheticImpulseResponse(duration: number, decay: number): AudioBuffer",
-      "description": "Generates a procedurally synthesized stereo impulse response buffer. It creates a buffer of the specified length and populates it with random values modulated by an exponential decay envelope.",
-      "params": {
-        "duration": "The desired duration of the impulse response in seconds.",
-        "decay": "The decay rate of the impulse response."
-      },
-      "returns": "The generated impulse response buffer.",
-      "raises": [],
-      "side_effects": "Creates and populates an AudioBuffer.",
-      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -176,9 +188,9 @@
       "name": "AudioEngine.getContext",
       "parent": "AudioEngine",
       "signature": "public getContext(): AudioContext",
-      "description": "Returns the underlying Web Audio API AudioContext instance managed by the engine.",
+      "description": "Returns the underlying Web Audio API context instance that manages the entire audio graph.",
       "params": {},
-      "returns": "The AudioContext.",
+      "returns": "The AudioContext object.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -190,7 +202,7 @@
       "name": "AudioEngine.getAnalyser",
       "parent": "AudioEngine",
       "signature": "public getAnalyser(): AnalyserNode",
-      "description": "Returns the master analyser node, which can be used for frequency or time domain analysis of the audio signal.",
+      "description": "Provides access to the master analyser node, which is used for analyzing the frequency or time domain of the audio signal.",
       "params": {},
       "returns": "The AnalyserNode.",
       "raises": [],
@@ -204,9 +216,9 @@
       "name": "AudioEngine.getSynthBus",
       "parent": "AudioEngine",
       "signature": "public getSynthBus(): GainNode",
-      "description": "Returns the gain node associated with the synthesizer sub-mix bus, allowing external control over synth volume.",
+      "description": "Returns the gain node associated with the synthesizer sub-mix bus, allowing external control over its volume.",
       "params": {},
-      "returns": "The GainNode for the synth bus.",
+      "returns": "The synth sub-mix GainNode.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -218,9 +230,9 @@
       "name": "AudioEngine.getSfxBus",
       "parent": "AudioEngine",
       "signature": "public getSfxBus(): GainNode",
-      "description": "Returns the gain node associated with the sound effects sub-mix bus, allowing external control over SFX volume.",
+      "description": "Returns the gain node associated with the sound effects sub-mix bus, allowing external control over its volume.",
       "params": {},
-      "returns": "The GainNode for the SFX bus.",
+      "returns": "The SFX sub-mix GainNode.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -232,9 +244,9 @@
       "name": "AudioEngine.getMusicBus",
       "parent": "AudioEngine",
       "signature": "public getMusicBus(): GainNode",
-      "description": "Returns the gain node associated with the music sub-mix bus, allowing external control over music volume.",
+      "description": "Returns the gain node associated with the music sub-mix bus, allowing external control over its volume.",
       "params": {},
-      "returns": "The GainNode for the music bus.",
+      "returns": "The music sub-mix GainNode.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -246,7 +258,7 @@
       "name": "AudioEngine.getReverbBus",
       "parent": "AudioEngine",
       "signature": "public getReverbBus(): ConvolverNode",
-      "description": "Returns the convolver node used for the reverb return bus, allowing external manipulation of the reverb effect.",
+      "description": "Provides access to the convolver node used for the reverb return bus, enabling external manipulation of the reverb effect.",
       "params": {},
       "returns": "The ConvolverNode.",
       "raises": [],
@@ -260,9 +272,55 @@
       "name": "AudioEngine.getDelayBus",
       "parent": "AudioEngine",
       "signature": "public getDelayBus(): DelayNode",
-      "description": "Returns the delay node used for the feedback delay return bus, allowing external manipulation of the delay effect.",
+      "description": "Provides access to the delay node used for the feedback delay return bus, allowing external manipulation of the delay effect.",
       "params": {},
       "returns": "The DelayNode.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-engine.ts#AudioEngine.getBus",
+      "label": "Method",
+      "name": "AudioEngine.getBus",
+      "parent": "AudioEngine",
+      "signature": "public getBus(category: AudioBus): GainNode",
+      "description": "Retrieves the specific gain node corresponding to a given sound category ('synth', 'sfx', or 'music').",
+      "params": {
+        "category": "The sound category to retrieve the bus for."
+      },
+      "returns": "The corresponding GainNode.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-engine.ts#AudioEngine.setMixInsert",
+      "label": "Method",
+      "name": "AudioEngine.setMixInsert",
+      "parent": "AudioEngine",
+      "signature": "public setMixInsert(insert: { input: AudioNode; output: AudioNode } | null): void",
+      "description": "Replaces the current processing chain inserted between the mix bus and the master volume. It handles disconnecting previous nodes to prevent audio artifacts.",
+      "params": {
+        "insert": "An object containing the input and output AudioNodes for the new processing chain, or null to bypass."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disconnects previous nodes and updates the internal mixInsert state, changing the signal path.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-engine.ts#AudioEngine.getMixInsert",
+      "label": "Method",
+      "name": "AudioEngine.getMixInsert",
+      "parent": "AudioEngine",
+      "signature": "public getMixInsert(): { input: AudioNode; output: AudioNode } | null",
+      "description": "Returns the currently active processing insert object, which defines the custom chain between the mix bus and the master volume.",
+      "params": {},
+      "returns": "The active mix insert object, or null if none is set.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -274,14 +332,16 @@
       "name": "AudioEngine.setMasterVolume",
       "parent": "AudioEngine",
       "signature": "public setMasterVolume(value: number): void",
-      "description": "Sets the overall master volume level by adjusting the gain on the master volume node. The input value is clamped between 0 and 1.",
+      "description": "Adjusts the overall master volume level smoothly using a glide parameter, ensuring the value is clamped between 0 and 1.",
       "params": {
-        "value": "The volume level, clamped between 0 and 1."
+        "value": "The desired volume level, clamped between 0 and 1."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the gain value of the masterVolumeNode.",
-      "calls": [],
+      "side_effects": "Mutates the gain value of the master volume node over time.",
+      "calls": [
+        "SmoothParam.glide"
+      ],
       "docstring_drift": ""
     },
     {
@@ -289,16 +349,19 @@
       "label": "Method",
       "name": "AudioEngine.setBusVolume",
       "parent": "AudioEngine",
-      "signature": "public setBusVolume(category: 'synth' | 'sfx' | 'music', value: number): void",
-      "description": "Sets the volume for a specific sound category sub-mix bus by adjusting its associated GainNode's gain. The input value is clamped between 0 and 2.",
+      "signature": "public setBusVolume(category: AudioBus, value: number): void",
+      "description": "Sets the volume for a specific sound category bus smoothly, clamping the input value between 0 and 2.",
       "params": {
         "category": "The category of the bus to adjust ('synth', 'sfx', or 'music').",
-        "value": "The volume level, clamped between 0 and 2."
+        "value": "The desired volume level, clamped between 0 and 2."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the gain value of the selected sub-mix bus node.",
-      "calls": [],
+      "side_effects": "Mutates the gain value of the specified sub-mix bus over time.",
+      "calls": [
+        "SmoothParam.glide",
+        "AudioEngine.getBus"
+      ],
       "docstring_drift": ""
     }
   ]

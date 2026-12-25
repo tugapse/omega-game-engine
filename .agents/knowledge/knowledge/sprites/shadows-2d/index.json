@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/sprites/shadows-2d/index.ts",
+    "doc_path": "/sprites/shadows-2d/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as a barrel export for the entire shadows-2d feature set. Its primary role is to aggregate and expose all public symbols from four constituent sub-modules: shadows-2d-area, shadows-2d-lights, shadows-2d-state, and shadows-2d-pass. It provides a unified entry point for consumers needing access to 2D shadow core logic, light definitions, state management, and rendering passes."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/shadows-2d/index.ts",
+      "target": "/sprites/shadows-2d/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

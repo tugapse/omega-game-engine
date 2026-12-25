@@ -3,10 +3,10 @@
     "name": "collada-parser",
     "source_path": "/parsers/collada/collada-parser.ts",
     "doc_path": "/parsers/collada/collada-parser.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component is a comprehensive parser responsible for ingesting COLLADA (.dae) XML files and transforming their hierarchical structure, geometry, materials, and animation data into a structured ModelData object. It manages the complex process of reading nodes, resolving geometry primitives, calculating local transformations, and decomposing matrix animations into discrete translation, rotation, and scale clips. It acts as the primary ingestion layer for 3D model assets within the system."
+    "semantic_summary": "This module provides the core logic for parsing COLLADA (.dae) XML files into a structured ModelData object. It orchestrates the conversion process by indexing XML elements, reading node hierarchies, processing geometry primitives, and handling complex features like skinning and animation extraction. It serves as the primary ingestion pipeline for 3D model data from the COLLADA format into the application's internal model representation."
   },
   "graph_edges": [
     {

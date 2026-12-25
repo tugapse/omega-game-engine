@@ -1,58 +1,55 @@
 # AudioEngine (`src/audio/audio-engine.ts`)
 
-This file manages the entire Web Audio API graph, handling master output, routing for distinct sound categories (synth, SFX, music), and parallel return effects like reverb and delay.
+This file manages the entire Web Audio API graph, handling master output, routing for sound categories (synth, SFX, music), and parallel return effects like reverb and delay.
 
 ## Look here to
-- How do I configure the `AudioContext` sample rate or latency hint when creating the engine?
-- Where do I find the nodes for the synth, SFX, or music sub-mix buses to connect sources?
-- What is the correct procedure to start or stop audio playback using `initialize()` and `suspend()`?
-- How can I programmatically adjust the overall master volume or a specific sub-mix bus volume?
-- Where is the logic for generating the synthetic impulse response for the reverb?
+- How do I change the default compressor settings applied to the master output?
+- Where do I connect a custom processing chain before the master volume?
+- How can I change the sample rate or latency hint when initializing the engine?
+- What is the correct way to activate the audio context after initialization?
+- How do I adjust the volume for the 'sfx' or 'music' sub-mix buses?
 
 ## Not here
-- The main application logic that *uses* the engine to play sounds is not defined here; look at [engine.ts](/engine.md).
-- The definition of `AudioContextLatencyCategory` is external to this file.
+- Logic for creating impulse responses: handled by `ReverbImpulse` ([./impulse.md]).
+- General engine lifecycle management: related to `engine.ts` ([engine.md]).
 
 ## How it works
-### Engine Initialization Flow
-1. An `AudioEngine` instance is created, receiving an optional `AudioEngineConfig`.
-2. The `AudioContext` (`this.ctx`) is instantiated immediately, respecting `sampleRate` and `latencyHint` from the configuration.
-3. The engine calls `buildMasterGraph()`, `buildFXReturnBuses()`, and `buildSubMixBuses()` to construct the entire audio topology.
-4. To start audio, `initialize()` must be called, which checks if `this.ctx.state` is 'suspended' and calls `this.ctx.resume()` if necessary.
+### Engine Instantiation and Graph Setup
+1. The `AudioEngine` constructor is called with an optional `AudioEngineConfig`.
+2. An `AudioContext` (`this.ctx`) is created, using provided `sampleRate` or `latencyHint`, or falling back to a browser default context.
+3. `buildMasterGraph()` is called: `GainNode` (masterVolumeNode) -> `DynamicsCompressorNode` -> `AnalyserNode` -> `AudioContext.destination`. The `mixBus` connects into the `masterVolumeNode`.
+4. `buildFXReturnBuses()` is called: Sets up the `ConvolverNode` (reverb) and `DelayNode` (delay) with feedback loops, both connecting into the `mixBus`.
+5. `buildSubMixBuses()` is called: Creates three `GainNode`s (`synthSubBus`, `sfxSubBus`, `musicSubBus`), each connecting into the `mixBus`.
 
-### Master Graph Construction Flow
-1. `buildMasterGraph()` creates `masterVolumeNode`, `dynamicsCompressor`, and `masterAnalyser`.
-2. Connections are established sequentially: `masterVolumeNode` $\rightarrow$ `dynamicsCompressor` $\rightarrow$ `masterAnalyser` $\rightarrow$ `this.ctx.destination`.
-3. Default values are set on the compressor (threshold: -12, ratio: 12) and volume (0.8).
+### Initializing Audio Context
+1. The `initialize()` method checks if `this.ctx.state` is 'suspended'.
+2. If suspended, it calls `this.ctx.resume()` to activate the audio thread.
 
-### FX Return Bus Construction Flow
-1. `buildFXReturnBuses()` creates the `reverbReturnBus` (ConvolverNode) and `delayReturnBus` (DelayNode).
-2. The reverb bus is initialized using `generateSyntheticImpulseResponse(2.0, 2.0)` and connected to `masterVolumeNode`.
-3. The delay bus creates a feedback loop: `delayReturnBus` $\rightarrow$ `delayFeedbackGain` $\rightarrow$ `delayReturnBus`, and the output is also routed to `masterVolumeNode`.
-
-### Sub-Mix Bus Construction Flow
-1. `buildSubMixBuses()` creates `synthSubBus`, `sfxSubBus`, and `musicSubBus` (all GainNodes).
-2. Each sub-mix bus is connected directly to `masterVolumeNode`, allowing category-specific volume control.
+### Setting Custom Mix Insert
+1. `setMixInsert()` first disconnects the current connections on `this.mixBus` and the previous insert's output.
+2. It updates `this.mixInsert` to the new provided structure.
+3. It connects `this.mixBus` to the new insert's input (or directly to `this.masterVolumeNode` if no insert is provided).
+4. It connects the new insert's output to `this.masterVolumeNode`.
 
 ## Changing it
-### Adjusting Default Compressor Settings
-1. Modify the `threshold`, `knee`, `ratio`, `attack`, or `release` values within `buildMasterGraph()`.
-2. Ensure any components feeding into the master chain are aware of the new expected dynamic range.
+### Adjusting Master Compressor Defaults
+1. Modify the default values within the `buildMasterGraph()` method for `threshold`, `knee`, `ratio`, `attack`, or `release` when accessing `this.config.compressor`.
+2. If you want to change the default values used when `compressor` is omitted, update the hardcoded defaults in `buildMasterGraph()`.
 
-### Changing the Reverb Characteristics
-1. Modify the parameters passed to `generateSyntheticImpulseResponse` (e.g., duration or decay).
-2. If loading external impulse responses is desired, modify `buildFXReturnBuses()` to load a buffer instead of calling `generateSyntheticImpulseResponse`.
-
-### Modifying Sub-Mix Bus Routing
-1. Change the connection target in `buildSubMixBuses()` if a bus needs to route to a different node than `masterVolumeNode`.
-2. If a new category is needed, add a new `GainNode` instance, update the constructor logic, and add a corresponding getter/setter.
+### Adding a New Sound Category Bus
+1. Define a new entry in the `AudioBus` type union.
+2. Add a new private `GainNode` instance (e.g., `newCategorySubBus`) to `AudioEngine`.
+3. In `buildSubMixBuses()`, instantiate the new bus and connect it to `this.mixBus`.
+4. Implement a corresponding getter method (e.g., `getNewCategoryBus()`) and update `getBus()` to handle the new category.
 
 ## Contracts & pitfalls
-- The `AudioContext` is created in a suspended state by default; `initialize()` *must* be called via a user gesture handler to start playback.
-- The master volume is clamped between 0 and 1 via `setMasterVolume()`.
-- Sub-mix bus volumes are clamped between 0 and 2 via `setBusVolume()`.
-- The delay feedback loop in `buildFXReturnBuses()` is hardcoded with a gain of 0.4; changing this affects the perceived decay time of the delay effect.
-- `generateSyntheticImpulseResponse` relies on `this.ctx.sampleRate` being correctly set during construction.
+- The `AudioContext` must be explicitly activated via `initialize()` after construction, as it starts in a suspended state.
+- `setMixInsert()` requires careful disconnection logic; failure to disconnect previous nodes can lead to audio artifacts or graph corruption.
+- The `masterVolume` default is 0.8, but `setMasterVolume` uses `SmoothParam.glide` for smooth transitions.
+- Sub-mix bus volumes can be set up to 2.0, which exceeds the standard 0-1 gain range.
 
 ## Configuration
-No configuration.
+- `sampleRate`: Controls the sample rate of the `AudioContext`. Default: Unset (browser default).
+- `latencyHint`: Controls the desired latency of the `AudioContext`. Default: 'interactive'.
+- `masterVolume`: Controls the initial overall volume. Default: 0.8.
+- `compressor`: An object allowing overriding `threshold`, `knee`, `ratio`, `attack`, or `release` for the master compressor. Defaults are hardcoded within `buildMasterGraph()`.

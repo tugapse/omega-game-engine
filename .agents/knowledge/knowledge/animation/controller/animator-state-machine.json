@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "AnimatorStateMachine",
+    "source_path": "/animation/controller/animator-state-machine.ts",
+    "doc_path": "/animation/controller/animator-state-machine.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the core logic for an animation state machine, managing the current state and parameter values without handling clip playback. It determines the next valid transition by evaluating time constraints and parameter conditions against stored values. The state machine supports initialization, state entry, and replacing the underlying controller data while preserving compatible parameter states."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/controller/animator-state-machine.ts",
+      "target": "/animation/controller/animator-state-machine.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "TextBlock",
+    "source_path": "/text/text-block.ts",
+    "doc_path": "/text/text-block.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The TextBlock class is responsible for managing the layout calculation and subsequent rendering of styled text content. It determines if a text block needs recalculation by generating a unique key based on style and bounding box parameters. The paint method iterates over glyphs from the calculated layout, generating quad batches, and utilizes a static method to snap the rendering matrix to whole pixels for precise alignment."
+  },
+  "graph_edges": [
+    {
+      "source": "/text/text-block.ts",
+      "target": "/core/quads/affine.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-block.ts",
+      "target": "/core/quads/quad-batch.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-block.ts",
+      "target": "/text/text-block.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "model-data",
+    "name": "model-data.ts",
     "source_path": "/core/model/model-data.ts",
     "doc_path": "/core/model/model-data.json",
     "type": "model"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the core TypeScript interfaces and structures for representing imported 3D model assets, such as ModelData, ModelNode, and ModelSkin. It encapsulates the entire scene hierarchy, mesh definitions, materials, and animation clips derived from formats like FBX or glTF. It also provides utility functions, parseModelPartUri and modelPartUri, to manipulate URI fragments used for addressing specific model parts within a larger asset."
+    "semantic_summary": "This component defines the comprehensive data structures required to represent imported 3D model assets, serving as the central repository for all model components. It aggregates scene hierarchy (`ModelNode`), geometry (`MeshData`), skinning data (`ModelSkin`), materials (`ModelMaterial`), and image assets (`ModelImage`). The `ModelData` interface acts as the root container, allowing parts of the model to be referenced via URI fragments for easy access during runtime loading."
   },
   "graph_edges": [
     {
@@ -16,17 +16,12 @@
     },
     {
       "source": "/core/model/model-data.ts",
-      "target": "/core/model/model-data.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/core/model/model-data.ts",
-      "target": "/animation/animation-clip.json",
+      "target": "/core/model/mesh.json",
       "relation": "imports"
     },
     {
       "source": "/core/model/model-data.ts",
-      "target": "/index.json",
+      "target": "/animation/animation-clip.json",
       "relation": "imports"
     }
   ],

@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "UiFactory",
+    "source_path": "/ui/ui-factory.ts",
+    "doc_path": "/ui/ui-factory.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as a static factory for constructing various UI components and scenes within the application. It provides methods like `canvas`, `element`, and `entity` to instantiate specific UI elements (e.g., buttons, panels) and assemble them into a scene structure. It manages the initial configuration and relationships between these entities, abstracting complex creation logic for consumers. The factory also includes a specialized `label` method for positioning text relative to a parent element."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-factory.ts",
+      "target": "/ui/ui-factory.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-factory.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-factory.ts",
+      "target": "/core/transform.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-factory.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-factory.ts",
+      "target": "/entities/scene.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the ColorMaterial class, which encapsulates a material defined solely by a Color property. It inherits from JsonSerializable, providing built-in serialization and deserialization capabilities. The class manages its state by serializing its name and the nested Color object into a structured JSON format. It is responsible for reconstructing itself accurately from a deserialized JSON input."
+    "semantic_summary": "ColorMaterial is a concrete implementation of a material, inheriting from JsonSerializable, designed to encapsulate a single color property. It manages the material's state, including its color and an optional asset URI, enabling full serialization and deserialization via JSON. Its primary role is to provide a data-driven representation of a color-based material within the system's asset pipeline."
   },
   "graph_edges": [
     {
@@ -22,6 +22,11 @@
     {
       "source": "/materials/color-material.ts",
       "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/color-material.ts",
+      "target": "/core/inspector/inspector-spec.json",
       "relation": "imports"
     }
   ],

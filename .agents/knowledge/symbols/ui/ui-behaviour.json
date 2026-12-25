@@ -1,0 +1,83 @@
+{
+  "source_path": "/ui/ui-behaviour.ts",
+  "symbols": [
+    {
+      "id": "ui/ui-behaviour.ts#UiBehaviour",
+      "label": "Class",
+      "name": "UiBehaviour",
+      "parent": "",
+      "signature": "export abstract class UiBehaviour extends EntityBehaviour {",
+      "description": "Abstract class defining the base contract for UI component behaviors, ensuring they can serialize and deserialize their specific fields when saved with a scene. It extends EntityBehaviour to inherit base behavior logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-behaviour.ts#UiBehaviour.savedFields",
+      "label": "Property",
+      "name": "UiBehaviour.savedFields",
+      "parent": "UiBehaviour",
+      "signature": "abstract get savedFields(): readonly string[];",
+      "description": "Abstract getter that must be implemented by subclasses to return an array of strings listing the specific fields managed by that UI component behavior that need to be saved with the scene.",
+      "params": {},
+      "returns": "readonly string[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-behaviour.ts#UiBehaviour.enabled",
+      "label": "Property",
+      "name": "UiBehaviour.enabled",
+      "parent": "UiBehaviour",
+      "signature": "get enabled(): boolean {",
+      "description": "Determines if the UI component and its associated entity are currently active and visible within the scene hierarchy. It checks the component's active state, its parent's active state, and its parent's visibility.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-behaviour.ts#UiBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "UiBehaviour.toJsonObject",
+      "parent": "UiBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the UI behavior instance into a JSON structure. It first calls the base class's serialization method to get base data, then uses SavedFields.write to inject subclass-specific fields.",
+      "params": {},
+      "returns": "JsonSerializedData",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SavedFields.write",
+        "EntityBehaviour.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-behaviour.ts#UiBehaviour.fromJson",
+      "label": "Method",
+      "name": "UiBehaviour.fromJson",
+      "parent": "UiBehaviour",
+      "signature": "override fromJson(json: JsonSerializedData): void {",
+      "description": "Deserializes a UI behavior instance from a JSON structure. It first calls the base class's deserialization method, then uses SavedFields.read to populate the subclass-specific fields from the provided JSON.",
+      "params": {
+        "json": "The JSON structure containing serialized data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SavedFields.read",
+        "EntityBehaviour.fromJson"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

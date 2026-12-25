@@ -1,0 +1,104 @@
+{
+  "source_path": "/text/text-block.ts",
+  "symbols": [
+    {
+      "id": "src/text/text-block.ts#TextBox",
+      "label": "Type",
+      "name": "TextBox",
+      "parent": "",
+      "signature": "export type TextBox = Pick<TextLayoutOptions, 'width' | 'height' | 'wrap' | 'overflow' | 'verticalAlign' | 'minSize'>;",
+      "description": "A type alias representing the subset of TextLayoutOptions that defines the bounding box constraints for a text block.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-block.ts#TextPaint",
+      "label": "Interface",
+      "name": "TextPaint",
+      "parent": "",
+      "signature": "export interface TextPaint { matrix: AffineMatrix; opacity?: number; clip?: QuadClip; tint?: QuadColor; pixels?: number; }",
+      "description": "An interface containing rendering parameters for painting a text block, including the transformation matrix, clipping information, and pixel density.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-block.ts#TextBlock",
+      "label": "Class",
+      "name": "TextBlock",
+      "parent": "",
+      "signature": "export class TextBlock {",
+      "description": "Manages the layout calculation and subsequent rendering of a text block, converting styled text into drawable quad batches. It caches the layout based on input parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-block.ts#TextBlock.layout",
+      "label": "Method",
+      "name": "TextBlock.layout",
+      "parent": "TextBlock",
+      "signature": "layout(style: TextStyle, box: TextBox = {}): TextLayout | null",
+      "description": "Calculates the text layout based on the provided style and optional bounding box. It retrieves the font, constructs a unique key from all relevant parameters, and only recalculates the layout if the key changes or if no layout has been kept previously. Returns null if the font is not ready.",
+      "params": {
+        "style": "The text style defining appearance.",
+        "box": "The bounding box constraints for the text block (default is empty)."
+      },
+      "returns": "The calculated TextLayout, or null if the font is not ready.",
+      "raises": [],
+      "side_effects": "Mutates this.font and this.key; caches the result in this.kept.",
+      "calls": [
+        "Font.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-block.ts#TextBlock.paint",
+      "label": "Method",
+      "name": "TextBlock.paint",
+      "parent": "TextBlock",
+      "signature": "paint(batch: QuadBatch, style: TextStyle, layout: TextLayout, paint: TextPaint): boolean",
+      "description": "Renders the text block's characters into a provided QuadBatch. It iterates over the layout's glyphs, retrieves corresponding glyph data from the font, and adds quads for shadows, outlines, and the main color. It returns false if any glyph cannot be found.",
+      "params": {
+        "batch": "The QuadBatch where glyph quads will be added.",
+        "style": "The TextStyle defining the text's look.",
+        "layout": "The pre-calculated TextLayout.",
+        "paint": "The TextPaint containing rendering context like matrix and pixels."
+      },
+      "returns": "A boolean indicating if all characters were successfully processed.",
+      "raises": [],
+      "side_effects": "Mutates the provided QuadBatch by adding glyph quads.",
+      "calls": [
+        "TextBlock.snapped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-block.ts#TextBlock.snapped",
+      "label": "Method",
+      "name": "TextBlock.snapped",
+      "parent": "TextBlock",
+      "signature": "private static snapped(paint: TextPaint, layout: TextLayout): AffineMatrix",
+      "description": "Adjusts the transformation matrix to ensure the first line of text snaps to a whole pixel position on the Y-axis, provided pixel information is available and the matrix is not fully defined. It modifies the translation component of the matrix.",
+      "params": {
+        "paint": "The TextPaint containing rendering parameters.",
+        "layout": "The TextLayout containing glyph information."
+      },
+      "returns": "The adjusted AffineMatrix.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

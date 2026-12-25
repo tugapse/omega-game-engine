@@ -1,61 +1,61 @@
 # SunBehaviour (`src/behaviours/sun-behaviour.ts`)
 
-This file controls the simulation of the sun's movement, color, and the overall day/night cycle within the scene, managing associated lighting and skybox properties.
+This file controls the sun's position, color, and the overall day/night cycle within the scene by managing light sources and skybox rendering parameters.
 
 ## Look here to
-- How to adjust the speed of the day/night cycle progression (`dayCycleSettings.speed`).
-- Where to modify the specific times for sunrise, noon, sunset, and night (`hours`).
-- How to change the visual appearance of the sun or moon in the skybox (`sun` or `moon` settings).
-- How to control the transition speed of shadows during day/night transitions (`shadows.fadeDuration`).
-- How to modify the colors used for the skybox during different phases (`dayPhaseColors`).
+- How to adjust the speed or range of the time of day progression (`dayCycleSettings.speed` or `dayCycleSettings.timeOfDay`).
+- Where to modify the specific times for sunrise, noon, sunset, or night (`hours`).
+- How to change the color palettes used for lighting (`lighColor`) or the skybox (`dayPhaseColors`).
+- How to enable or disable the moon simulation using `moon.useDirectionalLight`.
+- How to tune the shadow strength during day or night using `shadows`.
+- Where to find the logic for calculating the sun's and moon's positions in the sky (`SunPath.sun` and `SunPath.moon`).
 
 ## Not here
-- The definition of the core light or entity structures ([entities/entity.ts](/entities/entity.md)).
-- The logic for interpolating between colors ([core/color.ts](/core/color.md)).
-- The structure for time-based numerical ranges ([core/range.ts](/core/range.md)).
-- The specific shader uniforms for the skybox ([shaders/skybox-shader.ts](/shaders/skybox-shader.md)).
+- The definition of the light entities themselves: handled by [entities/lights/directional-light.ts](/entities/lights/directional-light.md) and [entities/lights/light.ts](/entities/lights/light.md).
+- The structure of the scene entities: defined in [entities/entity.ts](/entities/entity.md).
+- The logic for color interpolation: handled by [core/color.ts](/core/color.md).
 
 ## How it works
 ### Initialization Flow
-1. `initialize()` is called: It attempts to find or create the `SkyboxRenderer` instance associated with the parent scene.
-2. `update(elapsed)` is called every frame: It first calls `updateTime(elapsed)` to advance the time and moon phase.
-3. `updateOrCreateMoonLinght()` is called: It ensures a `DirectionalLight` named 'MoonLight' exists if `moon.useDirectionalLight` is true, activating/deactivating it as needed.
-4. `updateSunPosition(light, moonLight)` is called: It calculates the sun's 3D position based on `timeOfDay` and `sunHeight`, setting the main light's transform.
-5. `updateLightColor(light, moonLight)` is called:
-    a. `getInterpolationData()` determines the color endpoints and the interpolation factor (`delta`) based on the current time.
-    b. The main light's color is interpolated using `Color.lerp`.
-    c. Sun/Moon alpha values are calculated based on time relative to sunset/sunrise fade durations.
-    d. `light.shadowStrength` is set using `_calculateShadowStrength`.
-    e. `updateSceneColors()` updates the scene's ambient color and fog color.
-    f. `updateSkybox()` is called, which in turn calls `_updateSkyboxShaderVariables()` to pass all calculated parameters (colors, positions, toggles) to the `SkyboxShader`.
+1. `initialize()`: Checks for the parent scene; calls `update(0)`; calls `super.initialize()`.
+2. `update(elapsed)`: Checks for parent scene; calls `super.update(elapsed)`; calls `updateTime(elapsed)`; finds the main `DirectionalLight`; calls `updateOrCreateMoonLinght()`; calls `updateSunPosition(light, this.moonLight)`; calls `updateLightColor(light, this.moonLight)`.
 
-### Time and Phase Progression Flow
-1. `updateTime(elapsed)` advances `dayCycleSettings.timeOfDay.value` based on `dayCycleSettings.speed` and `elapsed`.
-2. It wraps `timeOfDay` between 0 and 24.
-3. If `moon.show` is true, `moon.phase.value` is advanced based on `moon.phaseSpeed` and `elapsed`, wrapping between 0 and 1.
+### Time Progression Flow
+1. `updateTime(elapsed)`: Checks if the scene is running; increments `dayCycleSettings.timeOfDay.value` based on `elapsed` and `dayCycleSettings.speed.value`; wraps `timeOfDay` between 0 and 24; updates `moon.moonPhase` if `skyShader` exists.
+
+### Sun and Moon Positioning Flow
+1. `updateSunPosition(light, moonLight)`: Retrieves the sun's position using `SunPath.sun(timeOfDay, sunHeight)`; sets the `light.transform.setWorldPosition` and looks at origin for the main light; if `moonLight` exists, calls `moonPlace()` to get moon coordinates and sets the moon light's position and lookAt.
+2. `moonPlace()`: Determines the moon's position using `SunPath.moon(timeOfDay, sunHeight, phase)`, where `phase` is derived from `skyShader?.moon.moonPhase` if `moon.followsPhase` is true and atmosphere is present.
+
+### Light and Sky Color Update Flow
+1. `getInterpolationData()`: Determines the current time segment (Sunrise-Noon, Noon-Sunset, etc.) based on `timeOfDay.value` and returns the corresponding start/end colors and the interpolation factor (`delta`).
+2. `updateLightColor(light, moonLight)`: Calls `getInterpolationData()` to get color transitions; calculates `sunAlpha` based on time relative to `fadeDuration` around sunrise/sunset; sets `light.color` using `Color.lerp` and adjusts `moonLight.color.a` based on time segment and `transitionDelta`; sets `light.shadowStrength` via `_calculateShadowStrength()`; calls `updateSceneColors(light.color)`; calls `updateSkybox(...)`.
+3. `_calculateShadowStrength(time, maxDayStrength)`: Determines shadow strength by checking the time against various fade start/end points (e.g., `sunsetFadeStart`, `sunriseFadeEnd`) and applying `Smooth.step` based on the current phase.
+4. `updateSkybox(...)`: Retrieves `skyShader`; calls `_updateSkyboxShaderVariables(...)` to pass calculated colors and positions to the shader.
+5. `_updateSkyboxShaderVariables(...)`: Sets `shader.followsSunBehaviour = true`; interpolates sky/horizon colors if atmosphere is absent; calculates normalized direction from `this.transform.worldPosition` and sets `shader.sun.sunDirection` and `shader.sun.sunColor`; if atmosphere is present, calculates sun/horizon color via `shader.placeSun()` and updates scene fog; sets moon direction via `this.moonPlace()`.
 
 ## Changing it
 ### Adjusting Day/Night Transition Timing
-1. Modify the values in `hours` (e.g., change `sunrise: 6.0`).
-2. If changing these hours breaks the interpolation logic, also review the `fadeDuration` in `shadows` to ensure transitions align correctly.
-3. If the transition speed is too fast/slow, adjust `dayCycleSettings.speed.value` in `dayCycleSettings`.
+1. Modify the values in `this.hours` (e.g., change `sunset` from 18.5 to 19.0).
+2. If changing these times affects the interpolation logic, ensure the corresponding `fadeDuration` in `this.shadows` is reviewed for consistency.
+3. If the change requires a different shadow falloff, update `this.shadows.fadeDuration`.
+
+### Modifying Skybox Appearance During Transitions
+1. Change the colors in `this.dayPhaseColors` (e.g., alter `noonSkyColor`).
+2. If the change requires a different interpolation curve, adjust the logic within `getInterpolationData()` to use different time boundaries or weighting.
+3. If the skybox rendering relies on atmosphere, ensure `this.sun.colorFromSky` is set correctly, as this dictates if `light.color` is overridden by the shader.
 
 ### Implementing a Custom Moon Light Behavior
-1. Set `moon.useDirectionalLight` to true in the component settings.
-2. If the light does not exist, the `updateOrCreateMoonLinght` logic will create a `DirectionalLight` tagged 'MoonLight' and add it to the scene.
-3. To change the moon's appearance, modify `moon.color`, `moon.earthshine`, or `moon.terminatorSoftness`.
-
-### Modifying Skybox Visuals (Clouds/Stars)
-1. To enable/disable clouds, change `clouds.show` and update the corresponding uniform in `_updateSkyboxShaderVariables`.
-2. To change cloud movement, adjust `clouds.speed.value` or `clouds.tiling.value`.
-3. To change star intensity, modify `stars.intensity.value` and ensure `stars.show` is set correctly.
+1. Modify the logic inside `updateOrCreateMoonLinght()` to change the conditions under which `this.moonLight` is created or activated.
+2. If the moon's appearance needs to be tied to a different cycle, adjust the calculation of `phase` within `moonPlace()` or modify the `moon.phaseSpeed`.
+3. If the moon should always be visible regardless of the sun, adjust the conditional logic in `updateLightColor` regarding `moonLight.color.a`.
 
 ## Contracts & pitfalls
-- The `SunBehaviour` must be attached to an entity that has access to a `Scene` object containing a `SkyboxRenderer`.
-- The main directional light passed to `update()` must be present and of type `DirectionalLight` for the simulation to function.
-- The moon light's position is calculated as being exactly opposite the sun's position (`-x, -y, -z`) in `updateSunPosition`.
-- Shadow strength calculation relies on precise time boundaries defined by `hours` and `shadows.fadeDuration`. Incorrect boundary values will result in incorrect shadow strength application.
-- The `_updateSkyboxShaderVariables` relies on the `SkyboxShader` having specific properties (`sun`, `moon`, `clouds`, `stars`) that match the expected structure.
+- The `SunBehaviour` must be attached to an entity that is a `DirectionalLight` for `update()` to function correctly.
+- The `skyShader` must be retrievable from the scene via `SkyboxRenderer` for time progression and color updates to work.
+- The `dayCycleSettings.timeOfDay` wraps around 24.0; logic relying on absolute time must account for this wrap-around.
+- If `this.moon.followsPhase` is true, the `skyShader` must have an atmosphere material for `moonPlace()` to correctly calculate the moon's phase.
+- The shadow strength calculation relies on specific time boundaries (`sunsetFadeStart`, etc.); altering `this.hours` requires recalculating these boundaries manually.
 
 ## Configuration
 No configuration.

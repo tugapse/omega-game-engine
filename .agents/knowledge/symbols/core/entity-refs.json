@@ -1,0 +1,180 @@
+{
+  "source_path": "/core/entity-refs.ts",
+  "symbols": [
+    {
+      "id": "src/core/entity-refs.ts#ENTITY_REF",
+      "label": "Constant",
+      "name": "ENTITY_REF",
+      "parent": "",
+      "signature": "export const ENTITY_REF = '$entity';",
+      "description": "The key used to store an entity's ID when it is saved as a reference within an object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#SavedEntityRef",
+      "label": "Interface",
+      "name": "SavedEntityRef",
+      "parent": "",
+      "signature": "export interface SavedEntityRef { [ENTITY_REF]: string; }",
+      "description": "Defines the structure for an entity reference as it is persisted or saved, containing only the entity's UUID under the ENTITY_REF key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#Referable",
+      "label": "Interface",
+      "name": "Referable",
+      "parent": "",
+      "signature": "interface Referable { readonly uuid: string; readonly isSceneEntity?: boolean; }",
+      "description": "Defines the structure for an object that can be referenced as an entity, requiring a unique UUID and optionally indicating if it is a scene entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#EntityRefs",
+      "label": "Class",
+      "name": "EntityRefs",
+      "parent": "",
+      "signature": "export class EntityRefs {",
+      "description": "Manages entity references by ensuring fields store entity IDs instead of copies. It provides static methods to save, wait for, and resolve these references during loading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#EntityRefs.isEntity",
+      "label": "Method",
+      "name": "EntityRefs.isEntity",
+      "parent": "EntityRefs",
+      "signature": "static isEntity(value: unknown): value is Referable",
+      "description": "Checks if a given value conforms to the Referable structure, indicating it is an entity that should be referenced.",
+      "params": {
+        "value": "The value to check"
+      },
+      "returns": "true if the value is a Referable object, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#EntityRefs.isSaved",
+      "label": "Method",
+      "name": "EntityRefs.isSaved",
+      "parent": "EntityRefs",
+      "signature": "static isSaved(value: unknown): value is SavedEntityRef",
+      "description": "Checks if a given value conforms to the SavedEntityRef structure, indicating it is a saved entity reference.",
+      "params": {
+        "value": "The value to check"
+      },
+      "returns": "true if the value is a SavedEntityRef, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#EntityRefs.save",
+      "label": "Method",
+      "name": "EntityRefs.save",
+      "parent": "EntityRefs",
+      "signature": "static save(entity: Referable): SavedEntityRef",
+      "description": "Creates a SavedEntityRef object from a Referable entity by extracting its UUID and placing it under the ENTITY_REF key.",
+      "params": {
+        "entity": "The Referable entity to save"
+      },
+      "returns": "A SavedEntityRef object containing the entity's UUID",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#EntityRefs.wait",
+      "label": "Method",
+      "name": "EntityRefs.wait",
+      "parent": "EntityRefs",
+      "signature": "static wait(target: object, key: string, id: string): void",
+      "description": "Registers a field within a target object to wait for a specific entity ID. It stores the ID associated with the key in the static waiting map.",
+      "params": {
+        "target": "The object whose field is waiting for an entity",
+        "key": "The name of the field waiting for the entity",
+        "id": "The UUID of the entity being waited for"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the static waiting WeakMap to store the target and key-ID mapping",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#EntityRefs.waitingFor",
+      "label": "Method",
+      "name": "EntityRefs.waitingFor",
+      "parent": "EntityRefs",
+      "signature": "static waitingFor(target: object, key: string): string | undefined",
+      "description": "Retrieves the entity ID that a specific field within a target object is currently waiting for.",
+      "params": {
+        "target": "The object whose field is waiting",
+        "key": "The field name"
+      },
+      "returns": "The entity ID string, or undefined if no wait state exists for that key on the target",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#EntityRefs.forget",
+      "label": "Method",
+      "name": "EntityRefs.forget",
+      "parent": "EntityRefs",
+      "signature": "static forget(target: object, key: string): void",
+      "description": "Removes a waiting state from a specific field on a target object, indicating that the entity has either been found or the wait state was intentionally cleared.",
+      "params": {
+        "target": "The object whose wait state is being cleared",
+        "key": "The field name"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the static waiting WeakMap by deleting the key-ID mapping",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/entity-refs.ts#EntityRefs.resolve",
+      "label": "Method",
+      "name": "EntityRefs.resolve",
+      "parent": "EntityRefs",
+      "signature": "static resolve(targets: Iterable<object>, find: (id: string) => object | undefined): string[]",
+      "description": "Iterates over a collection of targets to resolve entity references. For each waiting field, it calls the provided find function with the stored ID; if an entity is found, it replaces the waiting state with the actual entity object and removes the wait state; otherwise, it records the missing reference.",
+      "params": {
+        "targets": "An iterable collection of objects that might contain waiting entity references",
+        "find": "A function that takes an entity ID string and returns the corresponding entity object or undefined"
+      },
+      "returns": "An array of strings detailing the references that could not be found",
+      "raises": [],
+      "side_effects": "Mutates the target objects by replacing waiting fields with resolved entity objects; modifies the static waiting WeakMap by deleting resolved entries",
+      "calls": [
+        "find"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

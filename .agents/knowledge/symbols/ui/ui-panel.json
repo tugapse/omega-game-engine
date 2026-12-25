@@ -1,0 +1,150 @@
+{
+  "source_path": "/ui/ui-panel.ts",
+  "symbols": [
+    {
+      "id": "ui/ui-panel.ts#UiPanel",
+      "label": "Class",
+      "name": "UiPanel",
+      "parent": "",
+      "signature": "class UiPanel extends UiElement:",
+      "description": "Service that renders a rectangular container element, allowing customization of its appearance via color, gradient, border, and rounded corners. It inherits from UiElement and manages its rendering state through properties like color and gradient.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-panel.ts#UiPanel.instanciate",
+      "label": "Method",
+      "name": "UiPanel.instanciate",
+      "parent": "UiPanel",
+      "signature": "static override instanciate(): UiPanel",
+      "description": "Constructs and returns a new instance of the UiPanel class.",
+      "params": {},
+      "returns": "a new UiPanel instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-panel.ts#UiPanel.color",
+      "label": "Property",
+      "name": "UiPanel.color",
+      "parent": "UiPanel",
+      "signature": "color = new Color(0.1, 0.12, 0.16, 0.85)",
+      "description": "Represents the primary background color of the panel, initialized to a specific RGBA value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-panel.ts#UiPanel.gradient",
+      "label": "Property",
+      "name": "UiPanel.gradient",
+      "parent": "UiPanel",
+      "signature": "gradient: 'none' | 'vertical' | 'horizontal' = 'none'",
+      "description": "Determines the type of gradient applied to the panel. It can be set to 'none', 'vertical', or 'horizontal' to control rendering behavior.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-panel.ts#UiPanel.endColor",
+      "label": "Property",
+      "name": "UiPanel.endColor",
+      "parent": "UiPanel",
+      "signature": "endColor = new Color(0.05, 0.06, 0.08, 0.85)",
+      "description": "Stores the color that the gradient transitions towards, used when a gradient is active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-panel.ts#UiPanel.radius",
+      "label": "Property",
+      "name": "UiPanel.radius",
+      "parent": "UiPanel",
+      "signature": "radius = 8",
+      "description": "Defines the corner radius for the panel, controlling how rounded the corners appear.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-panel.ts#UiPanel.border",
+      "label": "Property",
+      "name": "UiPanel.border",
+      "parent": "UiPanel",
+      "signature": "border = 0",
+      "description": "Sets the width of the border around the panel; a value of 0 disables the border.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-panel.ts#UiPanel.borderColor",
+      "label": "Property",
+      "name": "UiPanel.borderColor",
+      "parent": "UiPanel",
+      "signature": "borderColor = new Color(1, 1, 1, 0.25)",
+      "description": "Defines the color used for the panel's border.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-panel.ts#UiPanel.savedFields",
+      "label": "Property",
+      "name": "UiPanel.savedFields",
+      "parent": "UiPanel",
+      "signature": "override get savedFields(): readonly string[]",
+      "description": "Returns an array listing all properties of the panel that should be persisted when saving its state.",
+      "params": {},
+      "returns": "an array of strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-panel.ts#UiPanel.paint",
+      "label": "Method",
+      "name": "UiPanel.paint",
+      "parent": "UiPanel",
+      "signature": "override paint(painter: UiPainter, node: UiNode): void",
+      "description": "Renders the panel onto the provided painter using the dimensions from the UiNode. It draws a box using the panel's color, radius, and border. If a gradient is set to 'vertical' or 'horizontal', it also passes the endColor and the corresponding QuadGradient to the painter.",
+      "params": {
+        "painter": "The object responsible for drawing graphics",
+        "node": "The node containing the dimensions (width and height) for rendering"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiPainter.box"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

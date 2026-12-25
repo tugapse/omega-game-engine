@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "PlantCells",
+    "source_path": "/terrain/plants/plant-cells.ts",
+    "doc_path": "/terrain/plants/plant-cells.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for spatially partitioning a collection of packed plant instances into discrete square cells based on their X and Z coordinates. It calculates the bounding box for each resulting cell by aggregating the spatial extent of all plants within it. The core logic involves grouping plants by cell key, sorting them based on a deterministic order, and then constructing a PlantCell structure containing the aggregated data and bounding box."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/plants/plant-cells.ts",
+      "target": "/core/render/instancing.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/plant-cells.ts",
+      "target": "/core/spatial.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/plant-cells.ts",
+      "target": "/terrain/plants/plant-group.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

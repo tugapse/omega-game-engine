@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a central aggregation point for the omega-engine, specifically designed to re-export various behaviour implementations. It consolidates exports related to rendering, entity logic, camera controls, and environmental effects. Its primary role is to provide a unified entry point for consuming different engine behaviours across the application."
+    "semantic_summary": "This module acts as a central aggregation point for the omega-engine's behaviour system. Its sole responsibility is to re-export various specific behaviour implementations related to rendering, entities, cameras, and environmental effects. It defines the public API surface for these behaviours without containing any runtime logic itself. Consumers interact with this file to access all available engine behaviours."
   },
   "graph_edges": [
     {

@@ -1,0 +1,225 @@
+{
+  "source_path": "/terrain/grass-tiles.ts",
+  "symbols": [
+    {
+      "id": "/terrain/grass-tiles.ts#GrassTuftOptions",
+      "label": "Type",
+      "name": "GrassTuftOptions",
+      "parent": "",
+      "signature": "export interface GrassTuftOptions { blades?: number; segments?: number; seed?: number; spread?: number; lean?: number; droop?: number; bladeWidth?: number; heightVariation?: number; }",
+      "description": "Defines the shape parameters for a single grass tuft. These options control geometric aspects like the number of blades, how they are segmented, and their physical characteristics such as spread, lean, and droop.",
+      "params": {
+        "blades": "Number of blades in the tuft",
+        "segments": "Number of pieces a blade is made of (2 to 6)",
+        "seed": "Seed for deterministic generation",
+        "spread": "How far from the middle the blades stand (0 all together, 1 spread to the edge)",
+        "lean": "How far a blade's tip bends out (0 straight up)",
+        "droop": "How far the tips droop back down (0 none, 1 a lot)",
+        "bladeWidth": "A blade's width at its foot",
+        "heightVariation": "How much shorter some blades are than the tallest (0 all alike)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#DEFAULT_TUFT",
+      "label": "Constant",
+      "name": "DEFAULT_TUFT",
+      "parent": "",
+      "signature": "export const DEFAULT_TUFT: Required<GrassTuftOptions> = { blades: 5, segments: 3, seed: 3, spread: 0.7, lean: 0.7, droop: 0, bladeWidth: 0.14, heightVariation: 0.35, };",
+      "description": "Provides a default set of configuration options for generating grass tufts, ensuring a standard shape and behavior when specific options are not provided.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#GRASS_PRESETS",
+      "label": "Constant",
+      "name": "GRASS_PRESETS",
+      "parent": "",
+      "signature": "export const GRASS_PRESETS: GrassKind[] = [ { name: 'Meadow', tuft: { ...DEFAULT_TUFT }, height: 0.45, width: 0.3, color: [0.36, 0.56, 0.2], tipShade: 0.55, tipColor: [0.75, 0.85, 0.4], tipAmount: 0.15, weight: 1 }, { name: 'Dry', tuft: { ...DEFAULT_TUFT, blades: 7, lean: 0.5, droop: 0.35, bladeWidth: 0.09 }, height: 0.6, width: 0.32, color: [0.55, 0.52, 0.25], tipShade: 0.45, tipColor: [0.92, 0.82, 0.5], tipAmount: 0.6, weight: 1 }, { name: 'Moss', tuft: { ...DEFAULT_TUFT, blades: 9, spread: 1, lean: 0.9, bladeWidth: 0.22, heightVariation: 0.6, segments: 2 }, height: 0.12, width: 0.35, color: [0.2, 0.38, 0.14], tipShade: 0.4, tipColor: [0.45, 0.6, 0.2], tipAmount: 0.3, weight: 1 }, { name: 'Rushes', tuft: { ...DEFAULT_TUFT, blades: 4, spread: 0.3, lean: 0.15, bladeWidth: 0.07, heightVariation: 0.2, segments: 4 }, height: 1.1, width: 0.25, color: [0.27, 0.45, 0.2], tipShade: 0.5, tipColor: [0.6, 0.5, 0.3], tipAmount: 0.4, weight: 1 }, { name: 'Autumn', tuft: { ...DEFAULT_TUFT, blades: 6, droop: 0.5, lean: 0.8 }, height: 0.4, width: 0.32, color: [0.62, 0.4, 0.16], tipShade: 0.5, tipColor: [0.85, 0.3, 0.12], tipAmount: 0.5, weight: 1 }, ];",
+      "description": "Contains an array of predefined grass presets, such as 'Meadow' or 'Dry'. Each preset encapsulates specific geometric and visual properties for a type of grass tuft, allowing for easy selection and application during tile generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#GrassOptions",
+      "label": "Type",
+      "name": "GrassOptions",
+      "parent": "",
+      "signature": "export interface GrassOptions { seed: number; density: number; layers: number[]; height: number; width: number; water: number | null; fill: boolean; }",
+      "description": "Defines the parameters required for generating grass across an entire terrain tile. It controls density, which terrain layers are used, and environmental constraints like water level.",
+      "params": {
+        "seed": "Seed for deterministic generation",
+        "density": "Tufts per square metre",
+        "layers": "Array of indices representing the terrain layers grass grows on",
+        "height": "A tuft's height at scale 1 (in meters)",
+        "width": "A tuft's width at scale 1 (in meters)",
+        "water": "The water's level (terrain space) or null if no grass is under it",
+        "fill": "Boolean indicating if grass should grow on grass layers (true) or only where painted in (false)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#DEFAULT_GRASS",
+      "label": "Constant",
+      "name": "DEFAULT_GRASS",
+      "parent": "",
+      "signature": "export const DEFAULT_GRASS: GrassOptions = { seed: 1, density: 2.5, layers: [0], height: 0.45, width: 0.3, water: null, fill: true };",
+      "description": "Provides the default set of options for grass generation across a tile, setting standard values for seed, density, and layer usage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#GrassCover",
+      "label": "Type",
+      "name": "GrassCover",
+      "parent": "",
+      "signature": "export type GrassCover = (x: number, z: number, out: Float32Array) => Float32Array;",
+      "description": "A function type used to sample grass layer coverage at a specific point (x, z). It takes coordinates and an output array, returning the calculated coverage data.",
+      "params": {
+        "x": "X coordinate in terrain space",
+        "z": "Z coordinate in terrain space",
+        "out": "Output Float32Array for coverage data"
+      },
+      "returns": "Float32Array",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#GRASS_CHANNEL",
+      "label": "Constant",
+      "name": "GRASS_CHANNEL",
+      "parent": "",
+      "signature": "export const GRASS_CHANNEL = PlantChannels.index('grass');",
+      "description": "A constant representing the specific channel index used to store grass data within the plant channels system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PlantChannels.index"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#GrassTiles",
+      "label": "Class",
+      "name": "GrassTiles",
+      "parent": "",
+      "signature": "export class GrassTiles { ... }",
+      "description": "Manages the generation, packing, and distribution of grass tufts across terrain tiles. It provides static methods to create mesh data for individual tufts, generate packed tile data, and split tufts into different grass kinds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#GrassTiles.tuft",
+      "label": "Method",
+      "name": "GrassTiles.tuft",
+      "parent": "GrassTiles",
+      "signature": "static tuft(options: GrassTuftOptions | number = {}, segmentsArg?: number, seedArg?: number): MeshData",
+      "description": "Generates the mesh data for a single grass tuft based on provided shape parameters. It calculates blade positions, normals, and UV coordinates, constructing a MeshData instance.",
+      "params": {
+        "options": "Configuration options for the tuft shape, or a number representing the blade count",
+        "segmentsArg": "Optional segment count, overrides options.segments",
+        "seedArg": "Optional seed, overrides options.seed"
+      },
+      "returns": "MeshData",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SeededRandom.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#GrassTiles.create",
+      "label": "Method",
+      "name": "GrassTiles.create",
+      "parent": "GrassTiles",
+      "signature": "static create(grid: TerrainGrid, tx: number, tz: number, size: number, cover: GrassCover, options: Partial<GrassOptions> = {}): { data: Float32Array; count: number }",
+      "description": "Generates the packed instance data and count for all grass tufts within a specified tile area. It samples grass layer coverage, checks terrain validity, and uses Instancing.pack to add tuft data.",
+      "params": {
+        "grid": "The terrain grid context",
+        "tx": "The tile X coordinate",
+        "tz": "The tile Z coordinate",
+        "size": "The side length of the tile in meters",
+        "cover": "Function to sample grass layer coverage at a point",
+        "options": "Optional overrides for grass generation parameters"
+      },
+      "returns": "{ data: Float32Array; count: number }",
+      "raises": [],
+      "side_effects": "reads terrain data from grid, modifies the data array via Instancing.pack",
+      "calls": [
+        "SeededRandom.create",
+        "PlantChannels.fit",
+        "Instancing.pack"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#GrassTiles.falloff",
+      "label": "Method",
+      "name": "GrassTiles.falloff",
+      "parent": "GrassTiles",
+      "signature": "static falloff(distance: number, radius: number, far = 0.15): number",
+      "description": "Calculates the falloff multiplier for grass visibility based on distance from the center of a radius. It returns a value between 0 and 1, where 1 is full visibility at the center and 0 is beyond the radius.",
+      "params": {
+        "distance": "The distance from the camera/center",
+        "radius": "The maximum radius where grass is visible",
+        "far": "The falloff factor at the edge (default 0.15)"
+      },
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/grass-tiles.ts#GrassTiles.split",
+      "label": "Method",
+      "name": "GrassTiles.split",
+      "parent": "GrassTiles",
+      "signature": "static split(data: Float32Array, count: number, kinds: { weight: number; height: number; width: number }[], seed = 1, patches = 0.7): { data: Float32Array; count: number }[]",
+      "description": "Distributes packed grass tuft data across different grass kinds based on weighted shares determined by noise. It scales each tuft's data to match the dimensions of its assigned kind.",
+      "params": {
+        "data": "The packed instance data from GrassTiles.create",
+        "count": "The total number of tufts in the data",
+        "kinds": "Array of GrassKind definitions to split among",
+        "seed": "The seed for noise generation (default 1)",
+        "patches": "Controls patchiness (0=even mix, 1=clear patches) (default 0.7)"
+      },
+      "returns": "{ data: Float32Array; count: number }[]",
+      "raises": [],
+      "side_effects": "mutates the output data arrays by copying and scaling tuft data",
+      "calls": [
+        "Noise2D"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

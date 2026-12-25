@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "CubeTarget",
+    "source_path": "/reflections/cube-target.ts",
+    "doc_path": "/reflections/cube-target.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages a WebGL cubemap texture and its associated framebuffer, designed for rendering into specific faces or levels of the cube map. It handles the initialization of the texture and framebuffer, setting up appropriate filtering and wrapping parameters. Key methods include binding a specific face for rendering, copying data from an external framebuffer, and generating mipmaps across all levels."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/cube-target.ts",
+      "target": "/reflections/cube-target.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLTexture",
+      "WebGLFramebuffer"
+    ],
+    "has_side_effects": true
+  }
+}

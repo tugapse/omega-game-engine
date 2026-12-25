@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "MaterialAssets",
+    "source_path": "/materials/material-assets.ts",
+    "doc_path": "/materials/material-assets.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, MaterialAssets, serves as the primary utility for managing the lifecycle of material assets stored in .mat files. It handles the complex serialization (to JSON text) and deserialization (from text) of material data. Its core responsibilities include determining the correct shader type required for a given material, either based on graph loading capabilities or material properties like specular strength, and instantiating the corresponding shader object."
+  },
+  "graph_edges": [
+    {
+      "source": "/materials/material-assets.ts",
+      "target": "/core/object-instanciator.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/material-assets.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/material-assets.ts",
+      "target": "/shaders/shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/material-assets.ts",
+      "target": "/materials/material-assets.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

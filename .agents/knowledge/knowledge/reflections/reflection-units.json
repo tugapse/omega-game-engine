@@ -1,0 +1,17 @@
+{
+  "component": {
+    "name": "reflection-units",
+    "source_path": "/reflections/reflection-units.ts",
+    "doc_path": "/reflections/reflection-units.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines a constant object, REFLECTION_UNITS, which maps symbolic names to specific integer texture unit IDs used for binding cubmaps during rendering. Its sole responsibility is to provide fixed configuration values for reflection texture slots, such as skybox and probe reflections. It contains no runtime logic, acting purely as a static configuration export for the rendering pipeline."
+  },
+  "graph_edges": [],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

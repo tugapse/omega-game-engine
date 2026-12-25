@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "SpriteAnimatorBehaviour",
+    "source_path": "/sprites/sprite-animator-behaviour.ts",
+    "doc_path": "/sprites/sprite-animator-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the animation playback logic for an entity by controlling the frame displayed by a SpriteRendererBehaviour. It initializes by playing a default or first available clip, and its update loop advances the current animation frame based on elapsed time and a configurable speed. It provides methods to programmatically start specific named clips and handles serialization/deserialization of its state, including clip definitions and speed settings."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/sprite-animator-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/sprite-animator-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/sprite-animator-behaviour.ts",
+      "target": "/sprites/sprite-renderer-behaviour.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

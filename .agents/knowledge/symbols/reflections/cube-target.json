@@ -1,0 +1,100 @@
+{
+  "source_path": "/reflections/cube-target.ts",
+  "symbols": [
+    {
+      "id": "/reflections/cube-target.ts#CubeTarget",
+      "label": "Class",
+      "name": "CubeTarget",
+      "parent": "",
+      "signature": "export class CubeTarget {",
+      "description": "Service that manages a WebGL cubemap texture and its associated framebuffer, allowing rendering into specific faces or copying data into them. It initializes the texture and framebuffer, sets texture parameters, and provides methods for binding faces, copying content, and generating mipmaps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and manages WebGLTexture and WebGLFramebuffer resources.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-target.ts#CubeTarget.constructor",
+      "label": "Constructor",
+      "name": "CubeTarget.constructor",
+      "parent": "CubeTarget",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext, readonly size: number, readonly levels: number, readonly hdr: boolean)",
+      "description": "Initializes the cubemap target by creating a WebGLTexture and WebGLFramebuffer using the provided GL context. It allocates storage for the texture, sets filtering and wrapping parameters, and binds the texture.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for operations.",
+        "size": "The side length of a face, which must be a power of two.",
+        "levels": "The number of mipmap levels the cubemap will contain, starting from the first level.",
+        "hdr": "A boolean indicating whether the texture should support HDR values (using RGBA16F)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates WebGLTexture and WebGLFramebuffer objects; configures texture parameters on the GL context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-target.ts#CubeTarget.bindFace",
+      "label": "Method",
+      "name": "CubeTarget.bindFace",
+      "parent": "CubeTarget",
+      "signature": "bindFace(face: number, level = 0): void",
+      "description": "Sets the active framebuffer to the internal framebuffer and attaches the specified face and level of the cubemap texture to the color attachment. It also sets the viewport to match the face's dimensions.",
+      "params": {
+        "face": "The index of the cubemap face (0-5) to render into.",
+        "level": "The mipmap level to target, defaulting to 0."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds the internal framebuffer and sets the viewport on the GL context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-target.ts#CubeTarget.copyFace",
+      "label": "Method",
+      "name": "CubeTarget.copyFace",
+      "parent": "CubeTarget",
+      "signature": "copyFace(face: number, from: { framebuffer: WebGLFramebuffer | null; width: number; height: number }): void",
+      "description": "Copies pixel data from a specified source framebuffer to a target face of the cubemap. It first prepares the target face using bindFace, then uses gl.blitFramebuffer to transfer the data.",
+      "params": {
+        "face": "The index of the cubemap face to receive the copied data.",
+        "from": "An object containing the source framebuffer, width, and height."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds the target and source framebuffers on the GL context, performing a pixel copy.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-target.ts#CubeTarget.average",
+      "label": "Method",
+      "name": "CubeTarget.average",
+      "parent": "CubeTarget",
+      "signature": "average(): void",
+      "description": "Generates mipmaps for the cubemap texture across all levels starting from the first. It binds the texture, calls gl.generateMipmap, and then unbinds the texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers mipmap generation on the GL context for the texture.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-target.ts#CubeTarget.dispose",
+      "label": "Method",
+      "name": "CubeTarget.dispose",
+      "parent": "CubeTarget",
+      "signature": "dispose(): void",
+      "description": "Releases the WebGL resources held by the object by deleting the associated framebuffer and texture from the GL context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes WebGLTexture and WebGLFramebuffer resources.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "source_path": "/reflections/sky-state.ts",
+  "symbols": [
+    {
+      "id": "src/reflections/sky-state.ts#SkyState",
+      "label": "Class",
+      "name": "SkyState",
+      "parent": "",
+      "signature": "export class SkyState {",
+      "description": "Manages the state representation of the sky, determining when the sky's visual data needs to be re-rendered based on changes in its underlying components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-state.ts#SkyState.of",
+      "label": "Method",
+      "name": "SkyState.of",
+      "parent": "SkyState",
+      "signature": "static of(sky: RendererBehaviour | null, background: ArrayLike<number>): unknown[]",
+      "description": "Constructs a state array representing the current sky state. If no sky renderer is provided, it returns an array containing the three RGB components of the background. If the sky's shader is not a SkyboxShader, it returns [sky, {}]. Otherwise, it constructs a detailed state array by extracting values from the sky, material, and properties of sun, moon, clouds, and stars, appending RGB components and scalar/vector values as necessary.",
+      "params": {
+        "sky": "The sky renderer, or null if no renderer exists.",
+        "background": "The color seen where there is no sky, provided as an array-like structure."
+      },
+      "returns": "An array of unknown types representing the sky state.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-state.ts#SkyState.same",
+      "label": "Method",
+      "name": "SkyState.same",
+      "parent": "SkyState",
+      "signature": "static same(a: readonly unknown[] | null, b: readonly unknown[]): boolean",
+      "description": "Compares two state arrays to determine if they represent the same sky state. It returns true only if both inputs are non-null, have the same length, and every element at the corresponding index is strictly equal.",
+      "params": {
+        "a": "The first state array, which may be null.",
+        "b": "The second state array."
+      },
+      "returns": "True if the arrays are identical in content and length, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-state.ts#SkyState.ready",
+      "label": "Method",
+      "name": "SkyState.ready",
+      "parent": "SkyState",
+      "signature": "static ready(sky: RendererBehaviour | undefined): RendererBehaviour | null",
+      "description": "Checks if the sky renderer is ready to be drawn. It returns null if the sky is null, if the shader or mesh data is missing, or if the SkyboxShader's main texture has not finished loading. Otherwise, it returns the sky object.",
+      "params": {
+        "sky": "The sky renderer object, which may be undefined."
+      },
+      "returns": "The sky renderer object if it is ready, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

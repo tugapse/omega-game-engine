@@ -1,61 +1,49 @@
-# Instancing (`src/core/render/instancing.ts`)
+# Instancing (`core/render/instancing.ts`)
 
-This file manages the packing, calculation, and binding of per-instance data (like position, scale, and tint) for rendering multiple copies of a mesh in a single draw call.
+This file manages the packing, bounding, and WebGL setup for rendering multiple copies (instances) of a single mesh efficiently.
 
 ## Look here to
-- How to structure the 8 floats required for a single instance's data in a buffer.
-- Where to find the attribute names ('a_instanceA', 'a_instanceB') used by shaders for instancing.
-- How to calculate the bounding sphere that encompasses all instances based on their data.
-- How to correctly set up WebGL attributes for instanced rendering using `gl.vertexAttribDivisor(loc, 1)`.
-- How to revert attribute divisors back to per-vertex mode after instancing is complete.
+- How do I write instance data (position, scale, tint, phase) into a buffer?
+- What is the correct way to calculate the combined bounding sphere for a set of instances?
+- How do I set up the WebGL program to read instance attributes correctly?
+- Where is the constant defining the size of instance data in floats?
 
 ## Not here
-- The definition of the `Sphere` object used for bounding calculations ([core/render/instancing.ts](/src/core/render/instancing.md)).
-- The specific shaders that read these instance attributes (e.g., `default.vert`, `shadow-caster.vert`).
+- The definition of the `Sphere` object structure: see the `Sphere` import.
+- The implementation details of `ProgramState`: see `./program-state.ts`.
+- The logic for mesh culling: see `Sphere` import from `./culling.ts`.
 
 ## How it works
 ### Packing instance data
-1. Call `packInstance(out, i, x, y, z, turn, width, height, tint, phase)` to write the 8 required floats for instance `i` into the `out` buffer array at offset `i * INSTANCE_FLOATS`.
+1. Call `Instancing.pack(out, i, x, y, z, turn, width, height, tint, phase)` to write instance data into the `out` buffer at offset `i * INSTANCE_FLOATS`.
+2. Data is structured as: [x, y, z, turn, width, height, tint, phase].
 
 ### Calculating instance bounds
-1. Call `instanceBounds(out, data, count, mesh)`:
-    a. If `count` is zero or less, return `false`.
-    b. Initialize min/max trackers for X, Y, Z, and `scale` to extreme values.
-    c. Iterate from `i = 0` to `count - 1`, reading data from the `data` buffer using `i * INSTANCE_FLOATS`.
-    d. Update min/max bounds and track the maximum absolute scale factor.
-    e. Set `out.center` using the average of the min/max bounds.
-    f. Set `out.radius` based on the spread of the bounds plus a factor derived from the base mesh's reach and the calculated `scale`.
-    g. Return `true` if bounds were calculated.
+1. Call `Instancing.bounds(out, data, count, mesh)` with the instance data buffer, count, and base mesh sphere.
+2. The function iterates through the first `count` instances, tracking min/max coordinates and maximum scale factor.
+3. The resulting center and radius are calculated using the min/max bounds and the base mesh's reach.
 
-### Binding instance attributes
-1. Call `bindInstances(gl, program, buffer)`:
-    a. Bind the provided `buffer` to `gl.ARRAY_BUFFER`.
-    b. For each attribute name in `INSTANCE_ATTRIBUTES`, retrieve its location (`loc`) from the `program`.
-    c. If the location is valid, enable the attribute array, set the pointer (stride is `INSTANCE_FLOATS * 4`, offset is `n * 16`), and crucially, set the divisor to `1` (`gl.vertexAttribDivisor(loc, 1)`).
-    d. Return the array of attribute locations.
+### Binding instance attributes to WebGL
+1. Call `Instancing.bind(gl, program, buffer)` to configure the shader program.
+2. It maps `INSTANCE_ATTRIBUTES` to attribute locations using `ProgramState.of(gl, program).attribute(name)`.
+3. For each attribute, it enables the array, sets the pointer (stride is `INSTANCE_FLOATS * 4`), and crucially sets the divisor to 1 (`gl.vertexAttribDivisor(loc, 1)`).
 
 ### Unbinding instance attributes
-1. Call `unbindInstances(gl, locations)`:
-    a. Iterate over the provided `locations`.
-    b. For each location, set the divisor back to `0` and disable the vertex attribute array.
+1. Call `Instancing.unbind(gl, locations)` to revert the state after rendering.
+2. It iterates over the provided locations, setting the divisor back to 0 and disabling the vertex attribute array.
 
 ## Changing it
-### Adjusting the data packed per instance
-1. Modify the parameters accepted by `packInstance`.
-2. Update the calculation logic within `packInstance` to map new parameters to the 8 float slots.
-3. If the number of floats changes, update `INSTANCE_FLOATS` and `INSTANCE_ATTRIBUTES`.
-4. Update the pointer calculation in `bindInstances` to reflect the new stride (`INSTANCE_FLOATS * 4`).
-
-### Changing how instance bounds are calculated
-1. Modify the logic inside `instanceBounds` to incorporate new data fields from the `data` buffer.
-2. Adjust the initialization of `x0`, `y0`, `z0`, `x1`, `y1`, `z1`, and `scale` if the required data changes.
-3. Verify that the final radius calculation correctly incorporates the new data influence.
+### Modifying instance data layout
+1. Change the constants `INSTANCE_FLOATS` or `INSTANCE_ATTRIBUTES` in this file.
+2. Update the `Instancing.pack` method to match the new layout.
+3. Update the `Instancing.bounds` method to correctly read the new data offsets.
+4. Update the `Instancing.bind` method to use the new stride calculation (`INSTANCE_FLOATS * 4`) and attribute mapping.
 
 ## Contracts & pitfalls
-- `packInstance` assumes the input `out` buffer has sufficient capacity for `i * INSTANCE_FLOATS` elements.
-- `instanceBounds` relies on the base mesh's `reach` calculation being accurate for the scene context.
-- `bindInstances` assumes the shader program (`program`) actually contains attributes matching `INSTANCE_ATTRIBUTES`. If an attribute is missing, `loc` will be negative, and the code handles this by skipping configuration for that attribute.
-- `unbindInstances` must be called after `bindInstances` to restore standard per-vertex attribute behavior.
+- `INSTANCE_FLOATS` must accurately reflect the number of floats written in `Instancing.pack`.
+- `INSTANCE_ATTRIBUTES` must exactly match the names expected by the shaders compiled with INSTANCED (e.g., `default.vert`).
+- When using `Instancing.bind`, the caller must ensure the buffer passed is correctly sized for `count * INSTANCE_FLOATS`.
+- After rendering, `Instancing.unbind` *must* be called with the exact locations returned by `Instancing.bind` to restore per-vertex attribute behavior.
 
 ## Configuration
 No configuration.

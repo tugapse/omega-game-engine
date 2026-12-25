@@ -1,51 +1,49 @@
 # Resources (`src/core/resources/resources.ts`)
 
-This file manages the lifecycle and access points for all engine resources, specifically handling context-specific resource managers for WebGL contexts.
+This file manages the lifecycle, loading, and caching of engine resources, primarily textures, scoped to specific WebGL rendering contexts.
 
 ## Look here to
-- How do I get the resource manager for a specific WebGL context?
-- Where do I set a custom `ResourceLoader` for all resource managers?
-- How can I force the engine to clean up all resources for a specific WebGL context?
-- What is the flow for resolving a URI before loading a resource?
-- How do I check the current usage statistics across all active resource managers?
+- How do I get the resource manager associated with a specific WebGL context?
+- Where can I change the global mechanism for how URIs are resolved before loading?
+- How do I globally replace the resource loader used by all active resource managers?
+- What is the correct way to dispose of all resources for a specific WebGL context?
+- How can I manually remove a texture from a manager's cache without freeing the underlying resource?
+- How do I check the current memory/resource usage across all active contexts?
 
 ## Not here
 - The definition of a `Texture` object: see [textures/texture.md](/textures/texture.md).
-- The implementation details of `ResourceManager`: see ./resource-manager.md.
-- The implementation of `ResourceLoader` or `UriResolver`: see ./resource-loader.md.
+- The implementation details of the `ResourceManager`: see [core/resources/resource-manager.md](/core/resources/resource-manager.md).
+- The implementation of the default resource loader: see [core/resources/resource-loader.md](/core/resources/resource-loader.md).
 
 ## How it works
-### Getting a Resource Manager
-1. Call `Resources.for(gl)`: If `gl` is provided, it sets `Resources.currentGl` to `gl` and retrieves/creates a `ResourceManager` keyed by `gl`. If `gl` is null/undefined, it uses `Resources.currentGl` to retrieve/create the manager.
-2. If the manager does not exist for the key, a new `ResourceManager` is instantiated using `Resources.loader`.
+### Obtaining a Context-Specific Manager
+1. Call `Resources.for(gl)`: If `gl` is provided, it sets `Resources.currentGl` to `gl` and retrieves/creates a `ResourceManager` for that context. If `gl` is null/undefined, it uses `Resources.currentGl` to retrieve/create the manager.
+2. If the manager does not exist in `Resources.managers`, a new `ResourceManager` is instantiated using `Resources.loader`.
 
 ### Resolving a URI
-1. Call `Resources.resolveUri(uri)`: First, check if `builtinTextureUrl(uri)` returns a built-in URL; if so, return it immediately.
-2. If no built-in URL is found, check if `Resources.uriResolver` is set; if so, await `Resources.uriResolver(uri)`.
-3. If no custom resolver is set, the original `uri` is returned.
+1. Call `Resources.resolveUri(uri)`: First, it checks if the `uri` matches a built-in URL defined in `BuiltinTextureUrls`.
+2. If not built-in, it checks if `Resources.uriResolver` is set; if so, it awaits the resolver's transformation of the `uri`.
+3. If no resolver is set, the original `uri` is returned.
 
-### Context Cleanup
-1. Call `Resources.releaseContext(gl)`: Retrieves the manager for `gl`, calls `manager.dispose()`, deletes the manager from `Resources.managers`, and resets `Resources.currentGl` if it matched `gl`.
-
-### Global Cleanup
-1. Call `Resources.clear()`: Iterates over all managers, calls `manager.dispose()` on each, clears `Resources.managers`, and sets `Resources.currentGl` to null.
+### Global Resource Cleanup
+1. Call `Resources.trim()`: Iterates through all managers in `Resources.managers` and calls `manager.trim()` on each, summing the results to report total freed resources.
+2. Call `Resources.clear()`: Iterates through all managers, calling `manager.dispose()` on each, then clears `Resources.managers` and resets `Resources.currentGl`.
 
 ## Changing it
-### Injecting a Custom ResourceLoader
-1. Implement the desired `ResourceLoader` logic.
-2. Call `Resources.setLoader(newLoader)` to replace the engine's default loader.
-3. This change automatically propagates to all existing managers via `manager.setLoader(Resources.loader)`.
+### Replacing the global resource loader
+1. Implement a custom `ResourceLoader` instance.
+2. Call `Resources.setLoader(customLoader)` to apply the new loader globally.
+3. Ensure any dependent systems that rely on the old loader are updated to use the new mechanism if necessary.
 
-### Modifying URI Pre-processing
-1. Implement a custom `UriResolver` logic.
-2. Call `Resources.setUriResolver(newResolver)` to enable custom URI rewriting.
-3. Setting it to `null` disables custom resolution, reverting to built-in checks or original URI.
+### Implementing custom URI rewriting
+1. Implement a `UriResolver` that accepts a URI and returns a Promise resolving to a new URI.
+2. Call `Resources.setUriResolver(resolverInstance)` to activate the custom resolver for all resource loading operations.
 
 ## Contracts & pitfalls
-- `Resources.for(gl)` relies on `Resources.currentGl` being correctly set or managed for context-specific resource retrieval.
-- `Resources.setLoader` requires iterating over all existing managers to apply the new loader; if managers are added concurrently, this might be inconsistent.
-- `Resources.forgetTexture(texture)` iterates over *all* active managers; if a texture URI is not found in any manager's cache, the function silently exits.
-- `Resources.trim()` relies on each `ResourceManager` correctly implementing `trim()` to report freed resources.
+- `Resources.for(gl)` relies on `Resources.currentGl` being correctly managed, especially during context switching.
+- `Resources.setLoader` requires iterating over all existing managers to apply the new loader configuration.
+- `Resources.forgetTexture` iterates over *all* active managers; if a texture is held by multiple contexts, this method will only remove the cache entry from the first manager it finds.
+- `Resources.releaseContext(gl)` must be called when a WebGL context is destroyed to prevent memory leaks in `Resources.managers`.
 
 ## Configuration
 No configuration.

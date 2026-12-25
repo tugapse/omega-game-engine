@@ -3,10 +3,10 @@
     "name": "shadows",
     "source_path": "/core/render/shadows.ts",
     "doc_path": "/core/render/shadows.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for the planning phase of shadow mapping, determining which lights cast shadows and how their corresponding depth views are spatially organized within a fixed-size shadow atlas. It calculates necessary projection and view matrices for directional, spot, and point lights, ensuring matrices are snapped to texel boundaries to prevent visual artifacts. The module provides functions to plan the layout and then packs this plan into a GPU-ready buffer structure defined by SHADOWS_LAYOUT."
+    "semantic_summary": "This module manages the entire process of generating shadow maps across multiple lights into a single atlas texture. It defines the planning logic to select relevant lights, calculate their required view matrices, and determine their placement within the atlas structure. It also contains the packing mechanism to serialize this plan into a contiguous data buffer suitable for GPU consumption via a ShadowsBlock structure."
   },
   "graph_edges": [
     {
@@ -33,6 +33,11 @@
       "source": "/core/render/shadows.ts",
       "target": "/enums/entity-type.enum.json",
       "relation": "imports"
+    },
+    {
+      "source": "/core/render/shadows.ts",
+      "target": "/core/render/shadows.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

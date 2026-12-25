@@ -1,0 +1,198 @@
+{
+  "source_path": "/ui/ui-input.ts",
+  "symbols": [
+    {
+      "id": "/src/ui/ui-input.ts#UiInput",
+      "label": "Class",
+      "name": "UiInput",
+      "parent": "",
+      "signature": "class UiInput extends UiControl:",
+      "description": "Control that renders a text field allowing user input. It manages its state, handles keyboard/mouse interactions via a hidden HTML input element, and paints the displayed text based on its current value or placeholder.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.instanciate",
+      "label": "Method",
+      "name": "UiInput.instanciate",
+      "parent": "UiInput",
+      "signature": "static override instanciate(): UiInput",
+      "description": "Creates and returns a new instance of the UiInput control.",
+      "params": {},
+      "returns": "a new UiInput instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.savedFields",
+      "label": "Method",
+      "name": "UiInput.savedFields",
+      "parent": "UiInput",
+      "signature": "override get savedFields(): readonly string[]",
+      "description": "Returns a read-only array listing all fields of the UiInput instance that should be saved.",
+      "params": {},
+      "returns": "a readonly array of strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.editing",
+      "label": "Property",
+      "name": "UiInput.editing",
+      "parent": "UiInput",
+      "signature": "get editing(): boolean",
+      "description": "Determines if the input control is currently in an editing state, which is true if an underlying HTML input element exists.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.pointerUp",
+      "label": "Method",
+      "name": "UiInput.pointerUp",
+      "parent": "UiInput",
+      "signature": "override pointerUp(_node: UiNode, inside: boolean): void",
+      "description": "Handles pointer up events on the node; if the event occurred inside the control, it triggers the submission process.",
+      "params": {
+        "_node": "the UI node associated with the event",
+        "inside": "boolean indicating if the event occurred inside the control"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.submit",
+      "label": "Method",
+      "name": "UiInput.submit",
+      "parent": "UiInput",
+      "signature": "override submit(): void",
+      "description": "Initiates the input editing process by creating and appending a hidden HTML input element to the document body. It attaches event listeners to capture input changes, key presses (Enter/Escape), and blur events, setting the internal state to editing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and appends a hidden HTML input element to document.body, modifies this.value, and sets UiInteraction.editing.",
+      "calls": [
+        "UiInteraction.editing.end",
+        "this.tell"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.end",
+      "label": "Method",
+      "name": "UiInput.end",
+      "parent": "UiInput",
+      "signature": "end(): void",
+      "description": "Stops the input editing process by nullifying the internal HTML field reference and removing the element from the document body. It also clears the global editing state if this instance was managing it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes the HTML input element from document.body and sets this._field to null.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.destroy",
+      "label": "Method",
+      "name": "UiInput.destroy",
+      "parent": "UiInput",
+      "signature": "override destroy(): void",
+      "description": "Cleans up the input control by calling end() to remove the underlying HTML element before calling the parent's destroy method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.paint",
+      "label": "Method",
+      "name": "UiInput.paint",
+      "parent": "UiInput",
+      "signature": "override paint(painter: UiPainter, node: UiNode): void",
+      "description": "Renders the input field onto the canvas. It determines the displayed text (value, placeholder, or dots), calculates text layout using TextBlock, and draws the text, selection box, and a blinking caret if an HTML field is active.",
+      "params": {
+        "painter": "the painter object used for drawing",
+        "node": "the UI node defining the drawing area"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the painter object by drawing elements onto the canvas.",
+      "calls": [
+        "this.style",
+        "this._block.layout",
+        "painter.within",
+        "painter.box",
+        "painter.text"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.canvas",
+      "label": "Property",
+      "name": "UiInput.canvas",
+      "parent": "UiInput",
+      "signature": "private get canvas(): unknown",
+      "description": "Retrieves the underlying HTML canvas element from the first available canvas in UiInteraction.canvases.",
+      "params": {},
+      "returns": "the canvas element or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiInteraction.canvases[0]._gl.canvas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.charAt",
+      "label": "Method",
+      "name": "UiInput.charAt",
+      "parent": "UiInput",
+      "signature": "private static characterAt(text: string, index: number): number",
+      "description": "Calculates the character index in UTF-16 units based on a given character position index, which is used for layout calculations.",
+      "params": {
+        "text": "the string to measure",
+        "index": "the index to find the character count at"
+      },
+      "returns": "the count of characters up to the given index",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextLayout.characters"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/ui/ui-input.ts#UiInput.style",
+      "label": "Method",
+      "name": "UiInput.style",
+      "parent": "UiInput",
+      "signature": "private style(text: string, color: Color): TextStyle",
+      "description": "Constructs a TextStyle object by mapping the input's current appearance properties (font, size, color) to the required structure for text rendering.",
+      "params": {
+        "text": "the text content to be displayed",
+        "color": "the color to apply to the text"
+      },
+      "returns": "a TextStyle object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,90 +1,72 @@
 # ColladaParser (`src/parsers/collada/collada-parser.ts`)
 
-This file is responsible for parsing COLLADA (.dae) XML files, converting the hierarchical structure, geometry, materials, and animation data into a structured `ModelData` object.
+This file is responsible for parsing COLLADA (.dae) XML files into a structured `ModelData` object, handling node hierarchies, geometry, materials, skinning, and animations.
 
 ## Look here to
-- determine if an input buffer contains a COLLADA document using `isCollada`.
-- understand the overall flow of converting raw COLLADA XML text into a `ModelData` structure via `parseCollada`.
-- find out how node transformations (translation, rotation, scale) are calculated from XML tags using `localMatrix`.
-- see how geometry primitives are processed, including vertex deduplication and skinning setup in `readPrimitive`.
-- check how animation channels are decomposed from matrices into translation, rotation, and scale clips in `matrixChannels`.
-- investigate the process of resolving external references (like images or geometry) using the `ref` helper.
+- determine if a given buffer contains a valid COLLADA document using `ColladaParser.isCollada`.
+- understand the overall conversion flow from raw XML text to `ModelData` via `ColladaConverter.convert()`.
+- find how geometry primitives are mapped to nodes and how skinning data is calculated in `ColladaConverter.readPrimitive`.
+- see how material properties like albedo and normal maps are extracted from COLLADA effects in `ColladaConverter.readMaterial`.
+- trace how animation channels are decomposed from matrix data into translation, rotation, and scale clips in `ColladaConverter.matrixChannels`.
 
 ## Not here
-- The definition of the final `ModelData` structure itself, which is in [core/model/model-data.md](/core/model/model-data.md).
-- The specific implementation details of `MeshData` or `ModelMaterial`, which are defined in [core/mesh.md](/core/mesh.md) and [core/model/model-data.md](/core/model/model-data.md).
-- The logic for resolving image paths relative to the model, which is handled by `instantiateModel` (mentioned in the docstring of `parseCollada`).
+- The definition of the final `ModelData` structure: see [core/model/model-data.md](/core/model/model-data.md).
+- The specific structure of an animation clip: see [animation/animation-clip.md](/animation/animation-clip.md).
+- The definition of raw mesh data: see [core/mesh.md](/core/mesh.md).
+- The resolution of external image paths: this is handled by `ModelInstantiator.instantiate`'s `resolveImage`.
 
 ## How it works
-### Parsing the document
-1. `parseCollada(text)` is called, which instantiates `ColladaConverter` with the parsed XML.
-2. `ColladaConverter.convert()` is executed:
-    a. It reads `unitScale` and checks for `up_axis` from the `<asset>` tag.
-    b. It locates the scene, either via `instance_visual_scene` or by finding the first `<visual_scene>`.
-    c. It iterates over all `<node>` elements within the scene, calling `readNode` for each.
-    d. After nodes are processed, it iterates over `pendingSkins` and calls `readSkin` for each.
-    e. Finally, `readAnimations()` is called to extract animation clips.
-3. The resulting `ModelData` is returned.
+### Initializing Conversion
+1. Call `ColladaParser.parse(text)` to initiate parsing.
+2. This creates a `ColladaConverter` instance, which indexes all XML elements using `ColladaConverter` constructor.
+3. `ColladaConverter.convert()` is called, which reads asset metadata (unit scale, up axis).
+4. It locates the scene, then iterates over all `<node>` elements within the scene, calling `readNode(node, -1)` for each.
+5. After nodes are processed, it iterates through `pendingSkins` and calls `readSkin(skin)` for each.
+6. Finally, `readAnimations()` is called to extract all animation clips.
 
 ### Reading a Node
-1. `readNode(el, parent)` is called for each node element.
+1. `readNode(el, parent)` is called for a node element.
 2. It calculates the node's local transformation matrix using `localMatrix(el)`.
 3. It registers the node in `this.model.nodes` and updates index maps.
-4. It checks for `<instance_geometry>` children: if found, it calls `readGeometry` and `attachPrimitives` to add meshes.
-5. It checks for `<instance_controller>` children: if found, it pushes a pending skin entry to `pendingSkins` after determining material bindings.
-6. It recursively calls `readNode` for all child `<node>` elements.
+4. It checks for `<instance_geometry>` children, calling `readGeometry(geometry)` and `attachPrimitives(...)` to link geometry to the node.
+5. It checks for `<instance_controller>` children, pushing a pending skin entry to `this.pendingSkins`.
+6. It recursively calls `readNode(child, index)` for all child nodes.
 
 ### Reading Geometry
 1. `readGeometry(geometry)` is called, checking `geometryCache` first.
-2. It iterates over primitive lists (`triangles`, `polylist`, `polygons`) within the `<mesh>` element.
-3. For each list, `readPrimitive` is called.
-4. `readPrimitive` gathers input data (position, normal, texcoord) by resolving source references via `readSource`.
-5. It constructs the `MeshData` object, using `byKey` to deduplicate vertices based on position/normal/UV combination.
-6. It generates the `positionOf` array, mapping vertices to their index in the geometry data.
-7. The resulting `Primitive` object is cached and returned.
+2. It iterates over primitive lists (`triangles`, `polylist`, `polygons`) within the geometry's `<mesh>`.
+3. `readPrimitive(mesh, list)` is called for each list.
+4. `readPrimitive` gathers input data (position, normal, UV) by resolving sources via `readSource()`.
+5. It constructs `MeshData` by iterating over vertices, generating unique keys (`pi/ni/ui`) to de-duplicate vertices, and populating `positionOf`.
+6. The resulting `Primitive` object is returned and cached.
 
 ### Reading a Skin
-1. `readSkin(entry)` is called for each pending skin entry.
-2. It locates the `<skin>` element and resolves the geometry source.
-3. It reads joint names and inverse bind matrices using `readNames` and `readSource`.
-4. It calculates the `ModelSkin` structure, applying the `bindShape` matrix to the inverse bind matrices.
-5. It parses vertex weights and joint influences from `<vertex_weights>`.
-6. It calls `readGeometry` to get the base primitives, then transforms them using `toSkinned` to create `SkinnedMeshData`.
-7. It calls `attachPrimitives` to link the skinned mesh to the correct node.
-
-### Reading Materials
-1. `readMaterial(id)` is called to retrieve or create a `ModelMaterial`.
-2. It resolves the material's effect URL and parses parameters within `profile_COMMON`.
-3. It uses helper functions to resolve texture sources (e.g., diffuse, specular) by looking up Samplers and Images.
-4. It populates `ModelMaterial` fields (albedo, emissive, normal) based on found textures or color definitions.
-
-### Reading Animations
-1. `readAnimations()` iterates through `<animation>` elements in `<library_animations>`.
-2. For each channel, it resolves the node ID and the sampler source.
-3. It reads time and output matrix data using `readSource`.
-4. If the output is a full matrix, `matrixChannels` is called to decompose the matrix data into separate translation, rotation, and scale `AnimationChannel`s.
-5. These channels are aggregated into a new `AnimationClip` and added to `this.model.clips`.
+1. `readSkin(entry)` is called for a pending skin entry.
+2. It reads the `<skin>` element and resolves the geometry source.
+3. It reads joint names and inverse bind matrices (`invBind`) from sources.
+4. For each joint, it finds the corresponding node index and calculates the skin's `inverseBindMatrices` by multiplying the matrix by the bind shape matrix.
+5. It reads vertex weights and influences from `<vertex_weights>`.
+6. It transforms the raw primitives into `SkinnedMeshData` using `ColladaConverter.toSkinned()`, which calculates final joint assignments and weights per vertex.
+7. The resulting skin is added to `this.model.skins`, and primitives are attached to the node using `attachPrimitives`.
 
 ## Changing it
-### Changing how units scale the model
-1. Modify the logic within `ColladaConverter.convert()` where `meter` is read from the `<asset>` tag.
-2. Adjust the condition `if (meter > 0)` if different scaling behavior is required for zero or negative values.
+### Modifying how geometry is de-duplicated during skinning
+1. Locate `ColladaConverter.readPrimitive` to understand how `positionOf` is populated.
+2. Modify the key generation logic (`const key = \`${pi}/${ni}/${ui}\`;`) within `readPrimitive` if a different vertex uniqueness criterion is required.
+3. Ensure that if the key logic changes, the subsequent use of `positionOf` in `ColladaConverter.toSkinned` remains valid.
+4. Test against a complex skinned model to verify vertex mapping integrity.
 
-### Modifying how geometry is deduplicated
-1. Change the key generation logic inside `readPrimitive` within the loop over `counts`.
-2. Alter the key construction: `const key = \`${pi}/${ni}/${ui}\`;` to include or exclude specific vertex attributes.
-
-### Altering skinning influence calculation
-1. Modify the `toSkinned` function.
-2. Change the logic for selecting the top 4 influences or how the final weight is normalized: `const sum = top.reduce((s, w) => s + w[1], 0);`.
-3. Ensure that the resulting `joints` and `weights` arrays match the expected size for `SkinnedMeshData`.
+### Changing animation channel extraction logic
+1. Modify `ColladaConverter.matrixChannels` to change how matrices are decomposed (e.g., if a different rotation representation is needed).
+2. Update the logic that checks for negative quaternion scaling (`if (k > 0 && q[0] * r[k * 4 - 4] + ... < 0)`) if the sign convention needs adjustment.
+3. Verify that the resulting `AnimationChannel` properties (`translation`, `rotation`, `scale`) match the expected format in [animation/animation-clip.md](/animation/animation-clip.md).
 
 ## Contracts & pitfalls
-- The `readSource` function assumes that data arrays are present and correctly structured within `<float_array>` and `<accessor>`. Failure to find these results in default values (e.g., stride 1).
-- `readPrimitive` relies on the assumption that if `polylist` is used, the first element (`pLists[0]`) contains the vertex count (`vcount`).
-- `readSkin` relies on the presence of specific semantic inputs (`JOINT`, `INV_BIND_MATRIX`, `WEIGHT`) within the skin's input definitions.
-- The `toSkinned` function assumes a maximum of 4 joints per vertex and handles normalization by dividing by the sum of weights, defaulting to a fallback if the sum is zero.
-- COLLADA UV coordinates are inverted in the parser: `1 - uv.data[ui * uv.stride + 1]` because COLLADA textures are assumed to be top-row first while the parser expects bottom-row first.
+- Geometry primitives are indexed based on the order they appear in the primitive list (`k > 0` in `attachPrimitives`), which dictates if a new child node is created.
+- Material binding relies on the material symbol (`im.attrs.symbol`) matching a key in the instance element. If the symbol is missing, the primitive's material name is used as a fallback.
+- COLLADA matrices are read row-by-row but stored in `gl-matrix` column-major format, requiring the use of `ColladaConverter.rowMajor()`.
+- Skinning relies on the assumption that the number of joints read matches the expected structure for vertex weights/influences.
+- Image paths are resolved relative to the COLLADA file structure, and the path must be correctly formatted for `ModelInstantiator.instantiate` to resolve it.
 
 ## Configuration
 No configuration.

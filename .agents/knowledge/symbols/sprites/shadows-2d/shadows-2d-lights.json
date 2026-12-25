@@ -1,0 +1,68 @@
+{
+  "source_path": "/sprites/shadows-2d/shadows-2d-lights.ts",
+  "symbols": [
+    {
+      "id": "/sprites/shadows-2d/shadows-2d-lights.ts#ShadowStrengths2D",
+      "label": "Type",
+      "name": "ShadowStrengths2D",
+      "parent": "",
+      "signature": "export interface ShadowStrengths2D { point: Float32Array; spot: Float32Array; casting: ShadowLight2D[]; }",
+      "description": "Structure that holds the calculated shadow strengths for point and spot lights, along with a list of lights that actually cast shadows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sprites/shadows-2d/shadows-2d-lights.ts#Shadows2DLights",
+      "label": "Class",
+      "name": "Shadows2DLights",
+      "parent": "",
+      "signature": "export class Shadows2DLights {",
+      "description": "Class responsible for calculating and structuring the shadow strengths and casting lights for 2D rendering based on an array of Light entities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sprites/shadows-2d/shadows-2d-lights.ts#Shadows2DLights.strengths",
+      "label": "Method",
+      "name": "Shadows2DLights.strengths",
+      "parent": "Shadows2DLights",
+      "signature": "static strengths(lights: readonly Light[]): ShadowStrengths2D",
+      "description": "Calculates the shadow strengths for point and spot lights by iterating over the provided array of Light entities. It initializes Float32Arrays for point and spot strengths, filters lights based on their type and shadow casting properties, and populates a list of casting lights.",
+      "params": {
+        "lights": "A read-only array of Light entities to process"
+      },
+      "returns": "A ShadowStrengths2D object containing the point strengths, spot strengths, and the list of casting lights.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Shadows2DLights.fill"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/sprites/shadows-2d/shadows-2d-lights.ts#Shadows2DLights.fill",
+      "label": "Method",
+      "name": "Shadows2DLights.fill",
+      "parent": "Shadows2DLights",
+      "signature": "const fill = (type: EntityType, into: Float32Array) => { ... }",
+      "description": "Filters the input lights array for a specific EntityType and populates the provided Float32Array with shadow strengths. It only processes lights where casting shadows is true and shadow strength is positive, clamping the strength to a maximum of 1.",
+      "params": {
+        "type": "The EntityType to filter lights by (e.g., LIGHT_POINT)",
+        "into": "The Float32Array where the calculated strengths will be stored"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'into' Float32Array and the 'casting' array by adding shadow light data.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

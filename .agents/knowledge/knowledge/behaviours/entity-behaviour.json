@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the base class for all entity behavior components, providing a standardized framework for entity scripting. It manages the lifecycle (initialize, update, destroy) and serialization of entity logic components. It integrates with core systems like Transform and JsonSerializable to ensure state persistence across scene loads. Custom behavior logic is implemented by extending this base class."
+    "semantic_summary": "This component defines the abstract base class for all entity behaviors, serving as the core logic container for an entity's runtime behavior. It manages the entity's lifecycle through distinct phases: initialization, starting, readying, updating, and stopping. It enforces serialization contracts via JsonSerializable, allowing state persistence while providing hooks for custom logic implementation in subclasses."
   },
   "graph_edges": [
     {

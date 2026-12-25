@@ -1,0 +1,151 @@
+{
+  "source_path": "/core/spatial/box.ts",
+  "symbols": [
+    {
+      "id": "src/core/spatial/box.ts#Box",
+      "label": "Type",
+      "name": "Box",
+      "parent": "",
+      "signature": "export type Box = [number, number, number, number, number, number];",
+      "description": "Represents an axis-aligned bounding box using six numbers: min x, min y, min z, max x, max y, max z.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/box.ts#Containment",
+      "label": "Enum",
+      "name": "Containment",
+      "parent": "",
+      "signature": "export enum Containment { Outside = 0, Partly = 1, Inside = 2, }",
+      "description": "Defines the spatial relationship between a box and a frustum, indicating if the box is entirely outside, partially intersecting, or fully inside the frustum.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/box.ts#Boxes",
+      "label": "Class",
+      "name": "Boxes",
+      "parent": "",
+      "signature": "export class Boxes {",
+      "description": "A utility class providing static methods for geometric operations on axis-aligned bounding boxes, such as growing, calculating distance, and testing containment against frustum planes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/box.ts#Boxes.empty",
+      "label": "Method",
+      "name": "Boxes.empty",
+      "parent": "Boxes",
+      "signature": "static empty(): Box",
+      "description": "Returns a new box initialized to represent no bounds, using Infinity and -Infinity for its coordinates.",
+      "params": {},
+      "returns": "A Box initialized with Infinity and -Infinity values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/box.ts#Boxes.include",
+      "label": "Method",
+      "name": "Boxes.include",
+      "parent": "Boxes",
+      "signature": "static include(out: Box, b: Box): Box",
+      "description": "Grows the 'out' box to encompass all coordinates of the box 'b' by iterating over the three dimensions and updating the min/max coordinates of 'out' if 'b' extends beyond them.",
+      "params": {
+        "out": "The box that will be modified to hold the new bounds.",
+        "b": "The box whose bounds must be included in the result."
+      },
+      "returns": "The modified 'out' box.",
+      "raises": [],
+      "side_effects": "Mutates the 'out' box parameter.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/box.ts#Boxes.distance",
+      "label": "Method",
+      "name": "Boxes.distance",
+      "parent": "Boxes",
+      "signature": "static distance(b: Box, x: number, y: number, z: number): number",
+      "description": "Calculates the shortest Euclidean distance from a given point (x, y, z) to the nearest point on the surface or inside the box 'b'.",
+      "params": {
+        "b": "The axis-aligned bounding box.",
+        "x": "The x-coordinate of the point.",
+        "y": "The y-coordinate of the point.",
+        "z": "The z-coordinate of the point."
+      },
+      "returns": "The calculated shortest distance (a non-negative number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/box.ts#Boxes.reach",
+      "label": "Method",
+      "name": "Boxes.reach",
+      "parent": "Boxes",
+      "signature": "static reach(b: Box, x: number, y: number, z: number): number",
+      "description": "Calculates the distance from a point (x, y, z) to the farthest corner of the box 'b' by taking the maximum difference along each axis and then finding the hypotenuse.",
+      "params": {
+        "b": "The axis-aligned bounding box.",
+        "x": "The x-coordinate of the point.",
+        "y": "The y-coordinate of the point.",
+        "z": "The z-coordinate of the point."
+      },
+      "returns": "The distance to the farthest corner.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/box.ts#Boxes.contained",
+      "label": "Method",
+      "name": "Boxes.contained",
+      "parent": "Boxes",
+      "signature": "static contained(planes: Float32Array, b: Box): Containment",
+      "description": "Tests the containment of a box 'b' against six frustum planes provided in a Float32Array. It checks if the box is entirely outside any plane, entirely inside all planes, or partially intersecting.",
+      "params": {
+        "planes": "An array containing six planes, each represented by four coefficients (A, Q, C, D).",
+        "b": "The box to be tested against the planes."
+      },
+      "returns": "A Containment enum value (Outside, Partly, or Inside).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/box.ts#Boxes.toModelSpace",
+      "label": "Method",
+      "name": "Boxes.toModelSpace",
+      "parent": "Boxes",
+      "signature": "static toModelSpace(planes: Float32Array, model: mat4, out: Float32Array): Float32Array",
+      "description": "Transforms world-space planes into model space using a provided model matrix. It iterates over the plane coefficients and applies the linear transformation using the matrix components to populate the output array.",
+      "params": {
+        "planes": "The planes defined in world space.",
+        "model": "The model's transformation matrix (mat4).",
+        "out": "The output array where the transformed planes will be written."
+      },
+      "returns": "The array containing the planes transformed into model space.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

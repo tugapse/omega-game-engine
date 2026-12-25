@@ -1,0 +1,50 @@
+{
+  "component": {
+    "name": "UiPainter",
+    "source_path": "/ui/ui-painter.ts",
+    "doc_path": "/ui/ui-painter.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "UiPainter is the core component responsible for aggregating and preparing all graphical drawing instructions—including boxes, images, and text—into a renderable batch for a WebGL2 context. It manages the current transformation matrix, opacity, and clipping region for drawing operations. It provides methods like `box`, `image`, and `text` to queue drawing primitives, ensuring they are correctly shaded and positioned relative to the current rendering state."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-painter.ts",
+      "target": "/core/quads/affine.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-painter.ts",
+      "target": "/core/quads/quad-batch.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-painter.ts",
+      "target": "/text/text-block.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-painter.ts",
+      "target": "/text/text-layout.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-painter.ts",
+      "target": "/text/text-style.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-painter.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": true
+  }
+}

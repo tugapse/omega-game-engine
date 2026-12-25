@@ -1,28 +1,55 @@
 {
   "component": {
-    "name": "terrain-shapes",
+    "name": "TerrainShaping",
     "source_path": "/terrain/terrain-shapes.ts",
     "doc_path": "/terrain/terrain-shapes.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component provides geometric shaping utilities for modifying terrain heightmaps, including functions for creating straight ramps, terracing, and various stamped profiles like hills, craters, and volcanoes. It operates on a grid structure, calculating height modifications based on brush falloff, distance, and predefined mathematical profiles. The functions return a bounding box of affected vertices or null if no changes occur, facilitating localized terrain updates."
+    "semantic_summary": "This component provides static methods for applying complex, non-brush-based modifications to a terrain grid, such as creating terraces, stamps (hills, craters), and straight ramps. It calculates height changes based on geometric profiles and falloff factors, updating vertex heights within a specified radius. The logic relies heavily on interacting with terrain grid data and brush mechanics to achieve terrain sculpting effects."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-shapes.ts",
-      "target": "/terrain/terrain-brush.ts",
+      "target": "/terrain/terrain-shapes.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-shapes.ts",
-      "target": "/terrain/terrain-data.ts",
+      "target": "/terrain/terrain-shapes.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-shapes.ts",
+      "target": "/terrain/terrain-shapes.json",
       "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-shapes.ts",
+      "target": "/terrain/terrain-shapes.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-shapes.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-shapes.ts",
+      "target": "/core/smooth.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "TerrainGrid",
+      "BrushSettings",
+      "VertexRect",
+      "TerrainBrush",
+      "StampShape",
+      "RampEnd"
+    ],
     "has_side_effects": true
   }
 }

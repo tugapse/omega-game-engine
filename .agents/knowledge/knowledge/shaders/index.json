@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module functions as a barrel export, centralizing access points for various shader definitions and source files within the rendering engine. It aggregates exports from several related shader modules, providing a single entry point for consumers. Its role is purely organizational, aggregating definitions without handling runtime compilation or engine initialization logic."
+    "semantic_summary": "This module functions as a barrel export, aggregating and centralizing access to various shader definitions and source files within the rendering engine. It re-exports specific shader implementations such as unlit, lit, sprite, and skybox shaders. Its primary role is to provide a unified namespace for consuming shader assets across the application."
   },
   "graph_edges": [
     {

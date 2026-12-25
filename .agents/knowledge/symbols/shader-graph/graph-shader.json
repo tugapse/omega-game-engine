@@ -1,0 +1,164 @@
+{
+  "source_path": "/shader-graph/graph-shader.ts",
+  "symbols": [
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader",
+      "label": "Class",
+      "name": "GraphShader",
+      "parent": "",
+      "signature": "export class GraphShader extends LitShader {",
+      "description": "Service that renders a lit surface where the surface appearance is defined by a shader graph. It extends LitShader to incorporate graph-defined lighting, shadows, and reflections, and ensures that renderers sharing the same graph and defines use a single compiled program.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader.instanciate",
+      "label": "Method",
+      "name": "GraphShader.instanciate",
+      "parent": "GraphShader",
+      "signature": "public static override instanciate(gl: WebGL2RenderingContext, material: GraphMaterial): GraphShader",
+      "description": "Constructs and returns a new instance of GraphShader, initializing it with the provided WebGL2RenderingContext and GraphMaterial.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering",
+        "material": "The GraphMaterial defining the shader graph"
+      },
+      "returns": "A new GraphShader instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader.constructor",
+      "label": "Constructor",
+      "name": "GraphShader.constructor",
+      "parent": "GraphShader",
+      "signature": "constructor(override gl: WebGL2RenderingContext, override material: GraphMaterial)",
+      "description": "Initializes the GraphShader instance by calling the parent constructor and setting the fragment URI to ShaderSources.frag.graph_lit and enabling program sharing.",
+      "params": {
+        "gl": "The WebGL2RenderingContext",
+        "material": "The GraphMaterial"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader.initialize",
+      "label": "Method",
+      "name": "GraphShader.initialize",
+      "parent": "GraphShader",
+      "signature": "public override async initialize(): Promise<boolean>",
+      "description": "Initializes the shader by checking if it is already initialized. If not, it attempts to create a GraphBinding by loading the graph from the material. It returns true if initialization succeeds, and false if loading the graph fails.",
+      "params": {},
+      "returns": "A promise resolving to true if initialization succeeded, false otherwise",
+      "raises": [],
+      "side_effects": "Logs an error to the console if graph loading fails",
+      "calls": [
+        "this.material.loadGraph"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader.boundsMargin",
+      "label": "Property",
+      "name": "GraphShader.boundsMargin",
+      "parent": "GraphShader",
+      "signature": "public override get boundsMargin(): number",
+      "description": "Returns the vertex reach value from the graph binding, defaulting to 0 if the binding is null.",
+      "params": {},
+      "returns": "The vertex reach value, or 0",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader.readsScene",
+      "label": "Property",
+      "name": "GraphShader.readsScene",
+      "parent": "GraphShader",
+      "signature": "public override get readsScene(): boolean",
+      "description": "Determines if the shader graph requires reading scene data by checking the readsScene flag within the graph binding, defaulting to false if the binding is null.",
+      "params": {},
+      "returns": "A boolean indicating if scene reading is required",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader.rebuild",
+      "label": "Method",
+      "name": "GraphShader.rebuild",
+      "parent": "GraphShader",
+      "signature": "public async rebuild(): Promise<boolean>",
+      "description": "Recompiles the material's graph by nullifying the current binding and setting the initialized flag to false, then re-running the initialization process.",
+      "params": {},
+      "returns": "A promise resolving to true if the new program compiled successfully",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader.editSource",
+      "label": "Method",
+      "name": "GraphShader.editSource",
+      "parent": "GraphShader",
+      "signature": "protected override editSource(source: string, stage: 'vertex' | 'fragment'): string",
+      "description": "Augments the raw shader source code with graph-specific data based on the shader stage. It uses fillGraphTemplate for fragment shaders and fillGraphVertex for vertex shaders if a binding exists.",
+      "params": {
+        "source": "The raw shader source string",
+        "stage": "The shader stage ('vertex' or 'fragment')"
+      },
+      "returns": "The augmented shader source string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "fillGraphTemplate",
+        "fillGraphVertex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader.bindMaps",
+      "label": "Method",
+      "name": "GraphShader.bindMaps",
+      "parent": "GraphShader",
+      "signature": "protected override bindMaps(): void",
+      "description": "Implements the binding maps method by doing nothing, as the graph binds its own textures rather than the standard lit maps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shader.ts#GraphShader.loadDataIntoShader",
+      "label": "Method",
+      "name": "GraphShader.loadDataIntoShader",
+      "parent": "GraphShader",
+      "signature": "public override loadDataIntoShader(): void",
+      "description": "Loads data into the shader by first calling the parent's method, and then applying graph-specific data to the shader using the binding if it exists.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.loadDataIntoShader",
+        "this.binding.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

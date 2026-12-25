@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as a centralized registry for static mappings between named shader identifiers and their corresponding relative asset file paths. It defines two read-only objects, 'frag' and 'vertex', which hold these path references for fragment and vertex shaders, respectively. Its primary role is to decouple shader usage logic from hardcoded asset paths within the rendering engine. It contains no runtime execution logic, only configuration data."
+    "semantic_summary": "This component serves as a centralized registry for static path mappings, linking abstract shader identifiers (keys) to their concrete relative asset file paths (values). It defines two read-only maps, 'frag' and 'vertex', which store references to various fragment and vertex shader assets used throughout the rendering pipeline. Its sole responsibility is path resolution, decoupling shader usage logic from asset location details. It is crucial for the engine's asset loading mechanism."
   },
   "graph_edges": [
     {

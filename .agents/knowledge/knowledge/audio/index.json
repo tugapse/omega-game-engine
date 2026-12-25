@@ -6,37 +6,12 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as the central aggregation point for the entire audio subsystem. Its primary role is to re-export public interfaces from specialized submodules, including audio caching, the core processing engine, sequencing logic, voice creation, and diagnostics. It defines the public API boundary for the audio domain without containing implementation logic itself."
+    "semantic_summary": "This module acts as the central aggregation and re-export entry point for the entire audio processing system. It consolidates functionality from various submodules, including caching, engine logic, sequencing, spatialization, and diagnostics. Its primary role is to provide a unified API surface to consumers by re-exporting core components like AudioVoice and VoiceSource."
   },
   "graph_edges": [
     {
       "source": "/audio/index.ts",
       "target": "/audio/index.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/audio/index.ts",
-      "target": "/audio/audio-cache.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/audio/index.ts",
-      "target": "/audio/audio-engine.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/audio/index.ts",
-      "target": "/audio/sequencer-clock.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/audio/index.ts",
-      "target": "/audio/voice-factory.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/audio/index.ts",
-      "target": "/audio/audio-diagnostics.ts",
       "relation": "imports"
     }
   ],

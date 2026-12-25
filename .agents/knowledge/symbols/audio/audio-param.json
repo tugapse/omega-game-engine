@@ -1,0 +1,90 @@
+{
+  "source_path": "/audio/audio-param.ts",
+  "symbols": [
+    {
+      "id": "src/audio/audio-param.ts#GLIDE",
+      "label": "Constant",
+      "name": "GLIDE",
+      "parent": "",
+      "signature": "const GLIDE = 0.015;",
+      "description": "Defines the default duration in seconds that an audio parameter takes to transition smoothly to a new value, ensuring a fast and click-free change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-param.ts#SmoothParam",
+      "label": "Class",
+      "name": "SmoothParam",
+      "parent": "",
+      "signature": "export class SmoothParam {",
+      "description": "Service that wraps an AudioParam to manage its value transitions smoothly over time using audio scheduling methods. It prevents unnecessary scheduling if the target value is negligibly close to the current value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-param.ts#SmoothParam.constructor",
+      "label": "Constructor",
+      "name": "SmoothParam.constructor",
+      "parent": "SmoothParam",
+      "signature": "constructor(private readonly param: AudioParam, private readonly ctx: BaseAudioContext, start?: number)",
+      "description": "Initializes a SmoothParam instance by accepting an AudioParam, a BaseAudioContext, and an optional starting value. If a start value is provided, it immediately calls the set method to establish the initial state.",
+      "params": {
+        "param": "The AudioParam to be controlled",
+        "ctx": "The BaseAudioContext providing the current time",
+        "start": "An optional initial value to set immediately"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls this.set(start) if start is provided",
+      "calls": [
+        "SmoothParam.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-param.ts#SmoothParam.set",
+      "label": "Method",
+      "name": "SmoothParam.set",
+      "parent": "SmoothParam",
+      "signature": "set(value: number): void",
+      "description": "Updates the controlled audio parameter to a new target value. It first checks if the new value is negligibly different from the last recorded value; if so, it exits early. Otherwise, it schedules a smooth transition using the static glide method and updates its internal last value.",
+      "params": {
+        "value": "The new target value for the parameter"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates this.last",
+      "calls": [
+        "SmoothParam.glide"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/audio-param.ts#SmoothParam.glide",
+      "label": "Method",
+      "name": "SmoothParam.glide",
+      "parent": "SmoothParam",
+      "signature": "static glide(param: AudioParam, value: number, now: number, jump = false): void",
+      "description": "Applies a value change to an audio parameter, either immediately or smoothly. It first verifies that the target value is finite; if not, it returns. If the 'jump' flag is true, it sets the value instantly using setValueAtTime; otherwise, it schedules a smooth transition using setTargetAtTime over the GLIDE duration.",
+      "params": {
+        "param": "The AudioParam to modify",
+        "value": "The target value for the parameter",
+        "now": "The current time in the audio context",
+        "jump": "A flag indicating whether the change should be immediate (default false)"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "calls param.setValueAtTime or param.setTargetAtTime",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

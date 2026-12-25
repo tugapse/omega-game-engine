@@ -1,0 +1,559 @@
+{
+  "source_path": "/audio/audio-emitter-behaviour.ts",
+  "symbols": [
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioClip",
+      "label": "Type",
+      "name": "AudioClip",
+      "parent": "",
+      "signature": "export interface AudioClip { name: string; uri: string; }",
+      "description": "Represents a single sound asset that an emitter can play, containing both a descriptive name and its URI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour",
+      "label": "Class",
+      "name": "AudioEmitterBehaviour",
+      "parent": "EntityBehaviour",
+      "signature": "export class AudioEmitterBehaviour extends EntityBehaviour implements EmissionSettings {",
+      "description": "Service that controls the spatial and playback properties of sound sources attached to an entity within the scene. It manages clip selection, spatialization, and playback lifecycle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.clips",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.clips",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "clips: AudioClip[] = [];",
+      "description": "Holds an array of {@link AudioClip} objects representing all the sound clips this emitter is capable of playing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.volume",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.volume",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "volume = 1;",
+      "description": "Sets the overall volume level for the emitter's sounds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.pitch",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.pitch",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "pitch = 1;",
+      "description": "Sets the base pitch multiplier for the emitter's sounds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.pitchVariation",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.pitchVariation",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "pitchVariation = 0;",
+      "description": "Controls the maximum random variation applied to the pitch of each playback to prevent sounds from sounding identical.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.loop",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.loop",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "loop = false;",
+      "description": "Determines whether the sound should loop continuously upon playback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.playOnStart",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.playOnStart",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "playOnStart = true;",
+      "description": "A flag indicating whether the emitter should start playing sounds automatically when the scene begins or the entity becomes active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.bus",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.bus",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "bus: AudioBus = 'sfx';",
+      "description": "Specifies the default audio bus that the emitter should route its sound through.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.spatial",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.spatial",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "spatial = 1;",
+      "description": "Controls the spatial audio behavior of the emitter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.minDistance",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.minDistance",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "minDistance = 1;",
+      "description": "Defines the minimum distance at which the sound reaches its full volume.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.maxDistance",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.maxDistance",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "maxDistance = 50;",
+      "description": "Defines the maximum distance at which the sound can be heard.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.rolloff",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.rolloff",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "rolloff: AudioRolloff = 'natural';",
+      "description": "Sets the rate at which the sound volume decreases as the listener moves away from the source.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.cone",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.cone",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "cone = false;",
+      "description": "A boolean flag indicating whether directional cone properties should be used for spatial audio.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.coneInner",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.coneInner",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "coneInner = 60;",
+      "description": "Defines the inner angle of the sound cone, where the sound is at full volume.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.coneOuter",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.coneOuter",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "coneOuter = 120;",
+      "description": "Defines the outer angle of the sound cone, where the sound volume is significantly reduced.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.coneVolume",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.coneVolume",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "coneVolume = 0.2;",
+      "description": "Sets the volume level at the outer edge of the sound cone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.reverb",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.reverb",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "reverb = 0;",
+      "description": "Controls the amount of reverb applied to the sound.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.filters",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.filters",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "filters: AudioFilter[] = [];",
+      "description": "An ordered list of {@link AudioFilter} instances that the sound must pass through during playback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.onEnded",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.onEnded",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "onEnded?: (voice: AudioVoice) => void;",
+      "description": "A callback function that is executed when a specific sound voice finishes playing naturally (not when it is explicitly stopped).",
+      "params": {
+        "voice": "The {@link AudioVoice} object that has finished playing."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.lastClip",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.lastClip",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "private lastClip = -1;",
+      "description": "Internal state tracking the index of the last clip played to ensure the next random selection is different if multiple clips are available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.constructor",
+      "label": "Constructor",
+      "name": "AudioEmitterBehaviour.constructor",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "constructor() {",
+      "description": "Initializes the emitter by adding 'onEnded' and 'lastClip' to the list of keys that should be ignored during serialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.initialize",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.initialize",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "override initialize(): boolean {",
+      "description": "Registers the emitter with the scene's audio system by calling {@code this.audio?._addEmitter(this)}. It then calls the parent's initialization method.",
+      "params": {},
+      "returns": "true if initialization is successful",
+      "raises": [],
+      "side_effects": "registers the emitter with the audio system",
+      "calls": [
+        "SceneAudio._addEmitter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.destroy",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.destroy",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "override destroy(): void {",
+      "description": "Unregisters the emitter from the scene's audio system by calling {@code this.audio?._removeEmitter(this)}.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "unregisters the emitter from the audio system",
+      "calls": [
+        "SceneAudio._removeEmitter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.play",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.play",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "play(clip?: string, options: PlayOptions = {}): AudioVoice | null",
+      "description": "Plays a sound, either by resolving a clip name/URI or by randomly selecting one from the available clips. It returns the playback voice or null if no audio engine is available or no clip can be found.",
+      "params": {
+        "clip": "A clip's name, or an audio file's URI. If undefined, a random clip is selected.",
+        "options": "Playback options, such as loop state or pitch."
+      },
+      "returns": "The {@link AudioVoice} object representing the playback, or null if playback cannot be initiated.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEmitterBehaviour.pickClip",
+        "AudioEmitterBehaviour.findClip",
+        "AudioEmitterBehaviour.start"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.playBuffer",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.playBuffer",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "playBuffer(buffer: AudioBuffer, options: PlayOptions = {}): AudioVoice | null",
+      "description": "Plays a sound directly from an provided {@link AudioBuffer}, bypassing clip resolution. It returns the playback voice or null if the audio system is unavailable.",
+      "params": {
+        "buffer": "The {@link AudioBuffer} containing the audio data to play.",
+        "options": "Playback options."
+      },
+      "returns": "The {@link AudioVoice} object representing the playback, or null if playback cannot be initiated.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEmitterBehaviour.start"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.connectSource",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.connectSource",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "connectSource(node: AudioNode, options: PlayOptions = {}): AudioVoice | null",
+      "description": "Injects a custom Web Audio node (like a synthesizer) into the playback system for the emitter. It returns the playback voice or null if the audio system is unavailable.",
+      "params": {
+        "node": "The custom {@link AudioNode} to use as the sound source.",
+        "options": "Playback options."
+      },
+      "returns": "The {@link AudioVoice} object representing the playback, or null if playback cannot be initiated.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneAudio._play"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.stop",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.stop",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "stop(fade = 0): void",
+      "description": "Stops every sound currently playing through this emitter. It iterates over all active voices and calls the stop method on each, applying the specified fade time.",
+      "params": {
+        "fade": "The duration in seconds over which to fade out the sounds (default is 0)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops all active audio voices associated with this emitter",
+      "calls": [
+        "SceneAudio._voicesOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.isPlaying",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.isPlaying",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "get isPlaying(): boolean {",
+      "description": "Checks if any sound associated with this emitter is currently active and playing.",
+      "params": {},
+      "returns": "true if at least one voice is playing, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneAudio._voicesOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.getFilter",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.getFilter",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "getFilter<T extends AudioFilter>(type: new (...args: any[]) => T): T | undefined",
+      "description": "Retrieves the first {@link AudioFilter} instance in the emitter's filter chain that matches the provided filter type.",
+      "params": {
+        "type": "A constructor representing the desired type of {@link AudioFilter}."
+      },
+      "returns": "The matching {@link AudioFilter} instance, or undefined if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.toJsonObject",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the emitter's state into a {@link JsonSerializedData} object. It includes its clips and filters, mapping them to serializable structures.",
+      "params": {},
+      "returns": "A {@link JsonSerializedData} object containing the emitter's state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioEmitterBehaviour.serializeAutomatically",
+        "AudioFilter.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.fromJson",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.fromJson",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "override fromJson(json: JsonSerializedData): void {",
+      "description": "Deserializes the emitter's state from a {@link JsonSerializedData} object. It reconstructs the clips and filters from the provided JSON structure.",
+      "params": {
+        "json": "The {@link JsonSerializedData} object containing saved state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the instance state based on the input JSON",
+      "calls": [
+        "AudioEmitterBehaviour.deserializeAutomatically",
+        "AudioFilters.listFromJson"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.audio",
+      "label": "Property",
+      "name": "AudioEmitterBehaviour.audio",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "private get audio(): SceneAudio | null {",
+      "description": "Provides access to the active {@link SceneAudio} instance associated with the emitter's parent scene.",
+      "params": {},
+      "returns": "The {@link SceneAudio} instance, or null if the parent or scene is unavailable",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneAudio.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.start",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.start",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "private start(audio: SceneAudio, source: VoiceSource, options: PlayOptions): AudioVoice | null {",
+      "description": "Initiates the actual audio playback via the {@link SceneAudio} engine. It checks for looping, calculates a randomized pitch variation, and sets up the onEnded callback chain.",
+      "params": {
+        "audio": "The active {@link SceneAudio} instance.",
+        "source": "The {@link VoiceSource} (either a clip or an AudioBuffer) to be played.",
+        "options": "Playback options, including loop state and pitch."
+      },
+      "returns": "The resulting {@link AudioVoice} object, or null if playback fails.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneAudio._voicesOf",
+        "SceneAudio._play"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.pickClip",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.pickClip",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "private pickClip(): string | null {",
+      "description": "Selects a random clip URI from the available clips. It ensures that if more than one clip exists, the chosen clip is different from the last one played, maintaining a probabilistic guarantee.",
+      "params": {},
+      "returns": "The URI string of the selected clip, or null if no clips are available",
+      "raises": [],
+      "side_effects": "mutates the internal state {@code this.lastClip}",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/audio-emitter-behaviour.ts#AudioEmitterBehaviour.findClip",
+      "label": "Method",
+      "name": "AudioEmitterBehaviour.findClip",
+      "parent": "AudioEmitterBehaviour",
+      "signature": "private findClip(clip: string): string | null {",
+      "description": "Attempts to resolve a given string input into a valid clip URI. It first checks if the string matches a clip name; if not, it treats the input as a potential URI. If resolution fails, it logs a warning to the console.",
+      "params": {
+        "clip": "The name or URI string provided for the clip."
+      },
+      "returns": "The URI string if found, or null if the clip cannot be resolved",
+      "raises": [],
+      "side_effects": "logs a warning to the console if the clip is not found",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

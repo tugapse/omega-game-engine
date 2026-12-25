@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "cloud-colors",
+    "source_path": "/sky/cloud-colors.ts",
+    "doc_path": "/sky/cloud-colors.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module, CloudColoring, provides static methods for calculating the light and shade colors of clouds based on environmental parameters such as sun position, horizon color, and weather conditions. It implements distinct logic for plain sky, atmospheric lighting, and determining the light source, which transitions from sunlight to moonlight below a defined night threshold. The component relies on external color structures and a smoothing utility for its calculations."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/cloud-colors.ts",
+      "target": "/core/smooth.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-colors.ts",
+      "target": "/sky/cloud-colors.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Rgb"
+    ],
+    "has_side_effects": false
+  }
+}

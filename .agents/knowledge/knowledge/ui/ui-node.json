@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "UiNode",
+    "source_path": "/ui/ui-node.ts",
+    "doc_path": "/ui/ui-node.json",
+    "type": "interface"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the UiNode interface, which serves as the structural blueprint for any visual element rendered on the canvas. It encapsulates geometric data, including dimensions (width, height), positioning (x, y, room), and hierarchical context via a parent reference. It manages rendering transformations using AffineMatrix types and defines clipping boundaries via QuadClip, ensuring elements are correctly positioned and visible within the scene hierarchy."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-node.ts",
+      "target": "/core/quads/affine.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-node.ts",
+      "target": "/core/quads/quad-batch.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-node.ts",
+      "target": "/entities/entity.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-node.ts",
+      "target": "/ui/ui-rect.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "graph-binding",
+    "source_path": "/shader-graph/graph-binding.ts",
+    "doc_path": "/shader-graph/graph-binding.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, GraphBinding, is responsible for synchronizing properties from a compiled shader graph to a specific shader instance during rendering. It handles the application of numerical uniforms (floats, vectors) and manages the binding of textures to appropriate texture units. It orchestrates asynchronous texture loading for default properties and utilizes fallback textures when resources are unavailable, ensuring the rendering pipeline receives necessary data for drawing operations."
+  },
+  "graph_edges": [
+    {
+      "source": "/shader-graph/graph-binding.ts",
+      "target": "/core/resources/builtin-textures.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-binding.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-binding.ts",
+      "target": "/core/render/fallback-textures.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-binding.ts",
+      "target": "/core/render/scene-copy.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-binding.ts",
+      "target": "/core/render/engine-quality.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-binding.ts",
+      "target": "/shaders/shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-binding.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

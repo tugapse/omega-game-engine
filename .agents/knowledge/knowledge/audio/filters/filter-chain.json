@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "FilterChain",
+    "source_path": "/audio/filters/filter-chain.ts",
+    "doc_path": "/audio/filters/filter-chain.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The FilterChain class manages the sequential execution and state synchronization of audio processing nodes within an audio context. It maintains an ordered chain from an input gain node to an output gain node, dynamically rebuilding connections when the sequence or filter parameters change. Its core responsibility is ensuring audio continuity by handling filter updates and gracefully substituting failed filters with pass-through nodes."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/filters/filter-chain.ts",
+      "target": "/audio/filters/audio-filter.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "GainNode",
+      "BaseAudioContext",
+      "AudioNode"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "source_path": "/sky/fog-sky.ts",
+  "symbols": [
+    {
+      "id": "src/sky/fog-sky.ts#FOG_SKY_UNITS",
+      "label": "Constant",
+      "name": "FOG_SKY_UNITS",
+      "parent": "",
+      "signature": "export const FOG_SKY_UNITS = { common: 12, sceneReaders: 10 } as const;",
+      "description": "Defines the texture units used for storing atmosphere pictures during scene rendering, separating common and scene reader units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/fog-sky.ts#FogSky",
+      "label": "Interface",
+      "name": "FogSky",
+      "parent": "",
+      "signature": "export interface FogSky { sun: ArrayLike<number>; tint: Rgb; night: Rgb; }",
+      "description": "Defines the structure for sky data that a fog instance uses when deriving its color from the atmosphere.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/fog-sky.ts#skies",
+      "label": "Variable",
+      "name": "skies",
+      "parent": "",
+      "signature": "const skies = new WeakMap<SceneFog, FogSky>();",
+      "description": "A WeakMap used internally to store and retrieve FogSky data, keyed by a SceneFog instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal map state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/fog-sky.ts#FogSkies",
+      "label": "Class",
+      "name": "FogSkies",
+      "parent": "",
+      "signature": "export class FogSkies {",
+      "description": "Provides static methods to retrieve and set FogSky configuration data associated with specific SceneFog instances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/fog-sky.ts#FogSkies.of",
+      "label": "Method",
+      "name": "FogSkies.of",
+      "parent": "FogSkies",
+      "signature": "static of(fog: SceneFog): FogSky | null",
+      "description": "Retrieves the FogSky data for a given SceneFog instance if the fog is configured to use the sky. It returns null if the fog is not configured to use the sky or if no associated sky data is found in the internal map.",
+      "params": {
+        "fog": "The SceneFog instance for which to retrieve the sky data"
+      },
+      "returns": "The FogSky object, or null if the fog does not use the sky or if no data is stored.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "skies.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/fog-sky.ts#FogSkies.set",
+      "label": "Method",
+      "name": "FogSkies.set",
+      "parent": "FogSkies",
+      "signature": "static set(fog: SceneFog, sky: FogSky | null): void",
+      "description": "Registers or removes the FogSky data associated with a SceneFog instance. If a sky object is provided, it is stored; otherwise, any existing association is deleted.",
+      "params": {
+        "fog": "The SceneFog instance to associate the sky data with",
+        "sky": "The FogSky object to store, or null to remove the association"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'skies' WeakMap by setting or deleting an entry",
+      "calls": [
+        "skies.set",
+        "skies.delete"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

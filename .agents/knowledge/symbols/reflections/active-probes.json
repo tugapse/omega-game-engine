@@ -1,0 +1,128 @@
+{
+  "source_path": "/reflections/active-probes.ts",
+  "symbols": [
+    {
+      "id": "/reflections/active-probes.ts#ActiveProbe",
+      "label": "Type",
+      "name": "ActiveProbe",
+      "parent": "",
+      "signature": "interface ActiveProbe { probe: ReflectionProbe; toBox: mat4; margin: [number, number, number]; volume: number; }",
+      "description": "Structure that holds a ReflectionProbe along with its calculated bounding box, margin, and volume for efficient spatial querying.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/active-probes.ts#ActiveProbes",
+      "label": "Class",
+      "name": "ActiveProbes",
+      "parent": "",
+      "signature": "export class ActiveProbes {",
+      "description": "Manages and provides access to a sorted list of active ReflectionProbe instances, determining which probe should be used for rendering based on a given point in space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/active-probes.ts#ActiveProbes.use",
+      "label": "Method",
+      "name": "ActiveProbes.use",
+      "parent": "ActiveProbes",
+      "signature": "static use(probes: readonly ReflectionProbe[]): void",
+      "description": "Sets the set of probes that meshes can use for rendering. It iterates over the provided probes, calculates their bounding box and margin, and stores them in an internal list, sorting the list by volume ascendingly to ensure smaller, more specific probes are checked first.",
+      "params": {
+        "probes": "An array of ReflectionProbe objects to be used for rendering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal static list of probes.",
+      "calls": [
+        "ReflectionProbe.worldToBox",
+        "ReflectionProbe.size"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/active-probes.ts#ActiveProbes.any",
+      "label": "Property",
+      "name": "ActiveProbes.any",
+      "parent": "ActiveProbes",
+      "signature": "static get any(): boolean",
+      "description": "Returns a boolean indicating whether any probes have been loaded into the active list.",
+      "params": {},
+      "returns": "true if the internal list contains one or more probes, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/active-probes.ts#ActiveProbes.at",
+      "label": "Method",
+      "name": "ActiveProbes.at",
+      "parent": "ActiveProbes",
+      "signature": "static at(point: vec3): ReflectionProbe | null",
+      "description": "Retrieves the ReflectionProbe corresponding to a specific world point. It delegates the search to the internal find method and returns the probe object or null if no probe contains the point.",
+      "params": {
+        "point": "The world point coordinates to check."
+      },
+      "returns": "the ReflectionProbe found at the point, or null if none is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ActiveProbes.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/active-probes.ts#ActiveProbes.bind",
+      "label": "Method",
+      "name": "ActiveProbes.bind",
+      "parent": "ActiveProbes",
+      "signature": "static bind(gl: WebGL2RenderingContext, shader: Shader, point: vec3 | null): void",
+      "description": "Binds the appropriate reflection probe data to a shader for rendering. It first checks if the shader supports the necessary uniform ('u_probeOn'). If a point is provided, it finds the active probe; otherwise, it assumes no probe is active. It then sets uniform values for the probe's box, eye position, blend factor, and level, and binds the probe's cube map texture to the correct texture unit.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "shader": "The Shader object currently in use.",
+        "point": "The world point coordinates for which to find the active probe, or null if none is specified."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the provided shader by setting uniforms and binds textures to the GL context.",
+      "calls": [
+        "ActiveProbes.find",
+        "shader.setInt",
+        "shader.setMat4",
+        "shader.setVec3",
+        "shader.setVec2",
+        "gl.activeTexture",
+        "gl.bindTexture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/active-probes.ts#ActiveProbes.find",
+      "label": "Method",
+      "name": "ActiveProbes.find",
+      "parent": "ActiveProbes",
+      "signature": "private static find(point: vec3): ActiveProbe | null",
+      "description": "Searches the internal, volume-sorted list of probes to find the first probe whose bounding box contains the given point. Because the list is sorted by volume ascendingly, the first match found is guaranteed to be the most specific probe.",
+      "params": {
+        "point": "The world point coordinates to check for containment."
+      },
+      "returns": "the ActiveProbe object that contains the point, or null if no probe contains it.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReflectionProbe.inBox"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

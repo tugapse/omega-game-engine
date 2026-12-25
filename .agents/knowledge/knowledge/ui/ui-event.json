@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "UiEvent",
+    "source_path": "/ui/ui-event.ts",
+    "doc_path": "/ui/ui-event.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a generic publish-subscribe pattern designed to manage and broadcast UI events across an application. It maintains an internal set of listeners and provides methods to subscribe, emit, and clear these callbacks. The emit function ensures that even if one listener throws an error, the notification process continues for all other registered subscribers."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-event.ts",
+      "target": "/ui/ui-event.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

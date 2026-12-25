@@ -1,0 +1,104 @@
+{
+  "source_path": "/sprites/sprite-sheet.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/sprite-sheet.ts#SpriteFrameUv",
+      "label": "Type",
+      "name": "SpriteFrameUv",
+      "parent": "",
+      "signature": "export interface SpriteFrameUv { scale: [number, number]; offset: [number, number]; }",
+      "description": "Represents the UV coordinates for a single frame within a texture atlas. It stores the scale and offset required to sample the correct portion of the texture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-sheet.ts#SpriteSheet",
+      "label": "Class",
+      "name": "SpriteSheet",
+      "parent": "",
+      "signature": "export class SpriteSheet { ... }",
+      "description": "A utility class that manages the geometry and coordinate calculations for frames within a sprite sheet texture atlas. It provides static methods to determine UV coordinates and pixel sizes based on grid layout.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-sheet.ts#SpriteSheet.EDGE_INSET",
+      "label": "Constant",
+      "name": "SpriteSheet.EDGE_INSET",
+      "parent": "SpriteSheet",
+      "signature": "static readonly EDGE_INSET = 0.001;",
+      "description": "Defines the fractional inset applied to the edges of a frame during UV sampling. This prevents sampling artifacts caused by thin lines between adjacent frames.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-sheet.ts#SpriteSheet.frameCount",
+      "label": "Method",
+      "name": "SpriteSheet.frameCount",
+      "parent": "SpriteSheet",
+      "signature": "static frameCount(columns: number, rows: number): number",
+      "description": "Calculates the total number of frames available in a sprite sheet grid. It ensures that the result is at least 1, even if input dimensions are zero.",
+      "params": {
+        "columns": "The number of columns in the sprite sheet grid",
+        "rows": "The number of rows in the sprite sheet grid"
+      },
+      "returns": "the total count of frames (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-sheet.ts#SpriteSheet.frameSize",
+      "label": "Method",
+      "name": "SpriteSheet.frameSize",
+      "parent": "SpriteSheet",
+      "signature": "static frameSize(width: number, height: number, columns: number, rows: number): [number, number]",
+      "description": "Determines the pixel dimensions of a single frame based on the total texture size and the grid layout. It prevents division by zero by using Math.max(1, ...).",
+      "params": {
+        "width": "The total width of the texture atlas",
+        "height": "The total height of the texture atlas",
+        "columns": "The number of columns in the sprite sheet grid",
+        "rows": "The number of rows in the sprite sheet grid"
+      },
+      "returns": "a tuple containing the frame width and frame height ([number, number])",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-sheet.ts#SpriteSheet.frameUv",
+      "label": "Method",
+      "name": "SpriteSheet.frameUv",
+      "parent": "SpriteSheet",
+      "signature": "static frameUv(columns: number, rows: number, frame: number, flipX = false, flipY = false, inset = 0): SpriteFrameUv",
+      "description": "Calculates the UV scale and offset required to sample a specific frame on a quad. It normalizes the frame index to wrap correctly within the grid and applies optional flipping and edge inset adjustments.",
+      "params": {
+        "columns": "The number of columns in the sprite sheet grid",
+        "rows": "The number of rows in the sprite sheet grid",
+        "frame": "The zero-based index of the frame to look up",
+        "flipX": "Boolean flag to mirror the frame horizontally",
+        "flipY": "Boolean flag to mirror the frame vertically",
+        "inset": "The fractional inset applied to the frame edges"
+      },
+      "returns": "a SpriteFrameUv object containing the calculated scale and offset",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

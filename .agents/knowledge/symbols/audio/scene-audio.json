@@ -1,0 +1,631 @@
+{
+  "source_path": "/audio/scene-audio.ts",
+  "symbols": [
+    {
+      "id": "/audio/scene-audio.ts#SceneAudioOptions",
+      "label": "Type",
+      "name": "SceneAudioOptions",
+      "parent": "",
+      "signature": "export interface SceneAudioOptions { engine?: AudioEngine; clips?: ClipLibrary; maxVoices?: number; }",
+      "description": "Defines configuration options for the SceneAudio class, allowing customization of the audio engine, clip library, and voice limiting.",
+      "params": {
+        "engine": "The audio engine to use, defaults to the game's own output.",
+        "clips": "The clip library to use, defaults to Sound.clips.",
+        "maxVoices": "The maximum number of simultaneous sounds that can be heard, defaults to 32."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#FAREWELL",
+      "label": "Constant",
+      "name": "FAREWELL",
+      "parent": "",
+      "signature": "const FAREWELL = 0.2;",
+      "description": "Defines the duration in seconds that a scene or repeating sound takes to fade out when it is removed or paused.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#Place",
+      "label": "Interface",
+      "name": "Place",
+      "parent": "",
+      "signature": "interface Place { channel: AudioChannel; active: boolean; }",
+      "description": "Holds the state information for an emitter within the scene audio context, tracking its associated channel and activity status.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneNodes",
+      "label": "Interface",
+      "name": "SceneNodes",
+      "parent": "",
+      "signature": "interface SceneNodes { engine: AudioEngine; ctx: BaseAudioContext; buses: Map<AudioBus, GainNode>; reverb: GainNode; ears: { chain: FilterChain; volume: GainNode; level: SmoothParam; insert: { input: AudioNode; output: AudioNode } }; }",
+      "description": "Represents the collection of audio nodes and context objects managed by SceneAudio for a given audio engine instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio",
+      "label": "Class",
+      "name": "SceneAudio",
+      "parent": "EntityBehaviour",
+      "signature": "export class SceneAudio extends EntityBehaviour implements SceneEntityBehaviour { ... }",
+      "description": "Manages the entire audio system for a scene, handling the registration of emitters and listeners, stepping the audio simulation, and interfacing with the underlying audio engine.",
+      "params": {
+        "options": "Configuration options for SceneAudio, including engine, clips, and maxVoices."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.clips",
+      "label": "Property",
+      "name": "SceneAudio.clips",
+      "parent": "SceneAudio",
+      "signature": "readonly clips: ClipLibrary;",
+      "description": "The library containing all available sound clips used by the scene audio system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.maxVoices",
+      "label": "Property",
+      "name": "SceneAudio.maxVoices",
+      "parent": "SceneAudio",
+      "signature": "maxVoices: number;",
+      "description": "The maximum number of concurrent voices that the scene audio system will allow to be heard at any given time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.ownEngine",
+      "label": "Property",
+      "name": "SceneAudio.ownEngine",
+      "parent": "SceneAudio",
+      "signature": "private readonly ownEngine: AudioEngine | null;",
+      "description": "Holds a reference to the specific AudioEngine instance if one was provided during construction, otherwise it is null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.emitters",
+      "label": "Property",
+      "name": "SceneAudio.emitters",
+      "parent": "SceneAudio",
+      "signature": "private readonly emitters = new Map<AudioEmitterBehaviour, Place>();",
+      "description": "A map storing all registered AudioEmitterBehaviour instances along with their associated state (Place).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.loose",
+      "label": "Property",
+      "name": "SceneAudio.loose",
+      "parent": "SceneAudio",
+      "signature": "private readonly loose = new Set<AudioChannel>();",
+      "description": "A set tracking AudioChannel instances that are playing sounds without being tied to a specific emitter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.listeners",
+      "label": "Property",
+      "name": "SceneAudio.listeners",
+      "parent": "SceneAudio",
+      "signature": "private readonly listeners = new Set<AudioListenerBehaviour>();",
+      "description": "A set containing all registered AudioListenerBehaviour instances within the scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.nodes",
+      "label": "Property",
+      "name": "SceneAudio.nodes",
+      "parent": "SceneAudio",
+      "signature": "private nodes: SceneNodes | null = null;",
+      "description": "Stores the constructed set of audio nodes (SceneNodes) for the current audio engine context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.lastTime",
+      "label": "Property",
+      "name": "SceneAudio.lastTime",
+      "parent": "SceneAudio",
+      "signature": "private lastTime = 0;",
+      "description": "Stores the timestamp of the last audio simulation step, used to calculate accurate time deltas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.gone",
+      "label": "Property",
+      "name": "SceneAudio.gone",
+      "parent": "SceneAudio",
+      "signature": "private gone = false;",
+      "description": "A flag indicating whether the scene audio system has been marked for destruction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.constructor",
+      "label": "Constructor",
+      "name": "SceneAudio.constructor",
+      "parent": "SceneAudio",
+      "signature": "constructor(options: SceneAudioOptions = {})",
+      "description": "Initializes the SceneAudio instance, setting up default audio engine and clip library if none are provided in the options.",
+      "params": {
+        "options": "Configuration options for SceneAudio."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.of",
+      "label": "Method",
+      "name": "SceneAudio.of",
+      "parent": "SceneAudio",
+      "signature": "static of(scene: Scene | null | undefined): SceneAudio | null",
+      "description": "Retrieves the SceneAudio instance associated with a given scene, returning null if no such instance exists.",
+      "params": {
+        "scene": "The Scene object to check for an associated SceneAudio instance."
+      },
+      "returns": "the SceneAudio instance, or null if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.initialize",
+      "label": "Method",
+      "name": "SceneAudio.initialize",
+      "parent": "SceneAudio",
+      "signature": "override initialize(): boolean",
+      "description": "Initializes the audio system by iterating over all entities in the parent scene and registering any found AudioEmitterBehaviour or AudioListenerBehaviour.",
+      "params": {},
+      "returns": "true if initialization succeeds, otherwise the result of the parent's initialize method",
+      "raises": [],
+      "side_effects": "registers emitters and listeners into the scene's audio context",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.listener",
+      "label": "Property",
+      "name": "SceneAudio.listener",
+      "parent": "SceneAudio",
+      "signature": "get listener(): AudioListenerBehaviour | null",
+      "description": "Returns the primary active listener for the scene audio; it prioritizes the first active listener found, falling back to null if none are active.",
+      "params": {},
+      "returns": "the active AudioListenerBehaviour, or null if none is active",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.stats",
+      "label": "Property",
+      "name": "SceneAudio.stats",
+      "parent": "SceneAudio",
+      "signature": "get stats(): { voices: number; heard: number }",
+      "description": "Calculates and returns the current statistics of the audio system, detailing the total number of voices and how many are currently considered 'heard'.",
+      "params": {},
+      "returns": "{ voices: number; heard: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.playLoose",
+      "label": "Method",
+      "name": "SceneAudio.playLoose",
+      "parent": "SceneAudio",
+      "signature": "playLoose(uri: string, position: ArrayLike<number>, options: LooseSoundOptions = {}): AudioVoice | null",
+      "description": "Plays a sound clip identified by a URI at a specific world position without associating it with an emitter. It creates a new AudioChannel for this playback.",
+      "params": {
+        "uri": "The URI of the sound clip to play.",
+        "position": "An array-like structure defining the 3D position [x, y, z] for playback.",
+        "options": "Optional settings for the sound playback, such as an onEnded callback."
+      },
+      "returns": "the created AudioVoice, or null if playback cannot be initiated",
+      "raises": [],
+      "side_effects": "adds the channel to the loose set",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._addEmitter",
+      "label": "Method",
+      "name": "SceneAudio._addEmitter",
+      "parent": "SceneAudio",
+      "signature": "_addEmitter(emitter: AudioEmitterBehaviour): void",
+      "description": "Registers an AudioEmitterBehaviour into the scene's tracking system, provided the scene is not destroyed and the emitter is not already registered.",
+      "params": {
+        "emitter": "The AudioEmitterBehaviour instance to register."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "adds the emitter to the internal map and ensures its clips are known to the clip library",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._removeEmitter",
+      "label": "Method",
+      "name": "SceneAudio._removeEmitter",
+      "parent": "SceneAudio",
+      "signature": "_removeEmitter(emitter: AudioEmitterBehaviour): void",
+      "description": "Gracefully removes an emitter from tracking. It stops looping or infinite sounds with a FAREWELL delay and cleans up the associated channel.",
+      "params": {
+        "emitter": "The AudioEmitterBehaviour instance to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "removes the emitter from the map, stops associated voices, and closes the channel if no voices remain",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._voicesOf",
+      "label": "Method",
+      "name": "SceneAudio._voicesOf",
+      "parent": "SceneAudio",
+      "signature": "_voicesOf(emitter: AudioEmitterBehaviour): Iterable<AudioVoice>",
+      "description": "Retrieves an iterable collection of all AudioVoice instances currently associated with a specific emitter.",
+      "params": {
+        "emitter": "The AudioEmitterBehaviour whose voices are requested."
+      },
+      "returns": "an iterable of AudioVoice objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._play",
+      "label": "Method",
+      "name": "SceneAudio._play",
+      "parent": "SceneAudio",
+      "signature": "_play(emitter: AudioEmitterBehaviour, source: VoiceSource, options: PlayOptions): AudioVoice | null",
+      "description": "Plays a sound source through a specified emitter by first ensuring the emitter is registered and then calling the internal start method.",
+      "params": {
+        "emitter": "The AudioEmitterBehaviour to play the sound through.",
+        "source": "The VoiceSource containing the audio data.",
+        "options": "Playback options for the sound."
+      },
+      "returns": "the resulting AudioVoice, or null if the emitter cannot be found or played",
+      "raises": [],
+      "side_effects": "registers the emitter if it's not already tracked",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._addListener",
+      "label": "Method",
+      "name": "SceneAudio._addListener",
+      "parent": "SceneAudio",
+      "signature": "_addListener(listener: AudioListenerBehaviour): void",
+      "description": "Adds a new AudioListenerBehaviour to the set of active listeners for the scene, provided the scene is not destroyed.",
+      "params": {
+        "listener": "The AudioListenerBehaviour instance to add."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "adds the listener to the internal set",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._removeListener",
+      "label": "Method",
+      "name": "SceneAudio._removeListener",
+      "parent": "SceneAudio",
+      "signature": "_removeListener(listener: AudioListenerBehaviour): void",
+      "description": "Removes a specified AudioListenerBehaviour from the scene's tracking set.",
+      "params": {
+        "listener": "The AudioListenerBehaviour instance to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "removes the listener from the internal set",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.beforeUpdate",
+      "label": "Method",
+      "name": "SceneAudio.beforeUpdate",
+      "parent": "SceneAudio",
+      "signature": "beforeUpdate(): void",
+      "description": "Checks the scene's running state; if the scene is paused, it calls Sound.hold('scene') to pause audio related to this scene, otherwise it calls Sound.release('scene').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates global sound state via Sound.hold or Sound.release",
+      "calls": [
+        "Sound.hold",
+        "Sound.release"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.afterUpdate",
+      "label": "Method",
+      "name": "SceneAudio.afterUpdate",
+      "parent": "SceneAudio",
+      "signature": "afterUpdate(): void",
+      "description": "Executes the audio simulation step if the scene is running and the audio system is not yet configured with an engine; otherwise, it calls step() to advance the audio simulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls step() to advance audio simulation",
+      "calls": [
+        "SceneAudio.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.beforeDraw",
+      "label": "Method",
+      "name": "SceneAudio.beforeDraw",
+      "parent": "SceneAudio",
+      "signature": "beforeDraw(): void",
+      "description": "A hook method called before the scene is drawn; it performs no operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.afterDraw",
+      "label": "Method",
+      "name": "SceneAudio.afterDraw",
+      "parent": "SceneAudio",
+      "signature": "afterDraw(): void",
+      "description": "A hook method called after the scene is drawn; it performs no operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.step",
+      "label": "Method",
+      "name": "SceneAudio.step",
+      "parent": "SceneAudio",
+      "signature": "step(): void",
+      "description": "Advances the audio simulation by updating emitter positions, calculating time deltas, advancing voice states, selecting active voices based on voice pool limits, and applying final channel states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state, calls audio engine methods to open/apply channels",
+      "calls": [
+        "SceneAudio.followEmitters",
+        "this.channels",
+        "VoicePool.choose",
+        "channel.open",
+        "voice._advance",
+        "voice._sleep",
+        "channel.apply",
+        "this.hear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.destroy",
+      "label": "Method",
+      "name": "SceneAudio.destroy",
+      "parent": "SceneAudio",
+      "signature": "override destroy(): void",
+      "description": "Initiates a graceful shutdown of the audio system. It clears all registered emitters and listeners, disconnects audio nodes, and ramps down bus gains over the FAREWELL period before closing the audio context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears internal maps/sets, disconnects audio nodes, schedules context closure",
+      "calls": [
+        "channel.close",
+        "node.disconnect",
+        "nodes.engine.setMixInsert"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._channels",
+      "label": "Method",
+      "name": "SceneAudio._channels",
+      "parent": "SceneAudio",
+      "signature": "private channels(): AudioChannel[]",
+      "description": "Collects and returns an array containing all active audio channels, which includes those tied to emitters and those playing loose sounds.",
+      "params": {},
+      "returns": "an array of AudioChannel objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._start",
+      "label": "Method",
+      "name": "SceneAudio._start",
+      "parent": "SceneAudio",
+      "signature": "private start(channel: AudioChannel, source: VoiceSource, options: PlayOptions): AudioVoice | null",
+      "description": "Creates and starts a new AudioVoice instance on a given channel, provided the scene is not destroyed. It returns null if the sound is not intended to be heard (e.g., a non-looping, non-node-based sound without an engine).",
+      "params": {
+        "channel": "The AudioChannel to host the voice.",
+        "source": "The VoiceSource containing the audio data.",
+        "options": "Playback options for the sound."
+      },
+      "returns": "the created AudioVoice, or null if playback is suppressed",
+      "raises": [],
+      "side_effects": "adds the voice to the channel's voice list",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._followEmitters",
+      "label": "Method",
+      "name": "SceneAudio._followEmitters",
+      "parent": "SceneAudio",
+      "signature": "private followEmitters(): void",
+      "description": "Updates the position and activity state for every registered emitter. It updates the channel's position/direction based on the emitter's transform and checks if the emitter's active state has changed to trigger start/stop logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'active' state in the emitter's Place object, stops voices if activation is lost, and triggers playOnStart if activation begins",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._pose",
+      "label": "Method",
+      "name": "SceneAudio._pose",
+      "parent": "SceneAudio",
+      "signature": "private pose(): ListenerPose",
+      "description": "Calculates the current listener pose by prioritizing the active listener's transform; if no listener is active, it falls back to the main camera's transform.",
+      "params": {},
+      "returns": "the ListenerPose describing the listener's position and orientation",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneAudio.unit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._hear",
+      "label": "Method",
+      "name": "SceneAudio._hear",
+      "parent": "SceneAudio",
+      "signature": "private hear(nodes: SceneNodes): void",
+      "description": "Applies the listener's current filters and volume settings to the audio nodes by syncing the filter chain and setting the volume level.",
+      "params": {
+        "nodes": "The SceneNodes object containing the audio context and nodes."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the gain and filter chain of the scene nodes' ears",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._build",
+      "label": "Method",
+      "name": "SceneAudio._build",
+      "parent": "SceneAudio",
+      "signature": "private build(engine: AudioEngine): SceneNodes",
+      "description": "Constructs the necessary audio node graph for the scene, including reverb, filter chain, and volume controls, and sets the initial time reference.",
+      "params": {
+        "engine": "The AudioEngine instance to build the graph for."
+      },
+      "returns": "a SceneNodes object representing the audio graph",
+      "raises": [],
+      "side_effects": "sets this.lastTime to the current audio context time",
+      "calls": [
+        "engine.getContext",
+        "ctx.createGain",
+        "engine.getReverbBus",
+        "ctx.createGain",
+        "engine.setMixInsert"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio._outputs",
+      "label": "Method",
+      "name": "SceneAudio._outputs",
+      "parent": "SceneAudio",
+      "signature": "private outputs(nodes: SceneNodes): ChannelOutputs",
+      "description": "Generates the ChannelOutputs object, providing access to the reverb node and a function to retrieve or create a specific audio bus gain node.",
+      "params": {
+        "nodes": "The SceneNodes object."
+      },
+      "returns": "an object containing reverb and bus accessors",
+      "raises": [],
+      "side_effects": "creates new gain nodes for buses if they do not exist in the nodes map",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/scene-audio.ts#SceneAudio.unit",
+      "label": "Method",
+      "name": "SceneAudio.unit",
+      "parent": "SceneAudio",
+      "signature": "private static unit(v: ArrayLike<number>): number[]",
+      "description": "Normalizes a 3D vector (array-like) to a unit vector by dividing each component by the vector's magnitude.",
+      "params": {
+        "v": "The 3D vector to normalize."
+      },
+      "returns": "the normalized 3D vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

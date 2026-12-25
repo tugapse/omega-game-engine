@@ -1,0 +1,29 @@
+{
+  "component": {
+    "name": "Panorama",
+    "source_path": "/sky/panorama.ts",
+    "doc_path": "/sky/panorama.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the lifecycle of panoramic sky textures, handling loading, processing, and binding for WebGL rendering. It orchestrates fetching binary data via a resource manager, resizing textures to adhere to a maximum width constraint (WIDEST), and converting the resulting image data into a usable WebGLTexture. It provides methods for updating the active texture, binding it to a specific texture unit, and safely disposing of the resource."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/panorama.ts",
+      "target": "/core/resources/resources.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLTexture",
+      "ImageBitmap",
+      "Blob",
+      "Uint8Array"
+    ],
+    "has_side_effects": true
+  }
+}

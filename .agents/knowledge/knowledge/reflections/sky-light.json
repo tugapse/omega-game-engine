@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SkyLight",
+    "source_path": "/reflections/sky-light.ts",
+    "doc_path": "/reflections/sky-light.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The SkyLight class manages the dynamic representation and smooth transition of a scene's ambient light derived from captured sky data. It initializes a CubeReader using a WebGL2RenderingContext to sample light from a CubeTarget. The core logic involves an initial capture to set the baseline, followed by continuous updates that blend the current light state towards newly sampled data using an exponential smoothing factor (EASE). The component is responsible for maintaining the current light state ('shown') and managing resource cleanup via its dispose method."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/sky-light.ts",
+      "target": "/reflections/sky-light.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": true
+  }
+}

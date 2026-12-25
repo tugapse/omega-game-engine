@@ -1,0 +1,250 @@
+{
+  "source_path": "/sky/sun-rays-effect.ts",
+  "symbols": [
+    {
+      "id": "src/sky/sun-rays-effect.ts#SMALLER",
+      "label": "Constant",
+      "name": "SMALLER",
+      "parent": "",
+      "signature": "const SMALLER = 4;",
+      "description": "Defines the scaling factor for rendering targets, indicating they are drawn at a fraction of the screen size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#OUTSIDE",
+      "label": "Constant",
+      "name": "OUTSIDE",
+      "parent": "",
+      "signature": "const OUTSIDE = 1.5;",
+      "description": "Determines the radial extent of the sun rays on the screen, measured in half-screen units from the sun's center.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRays",
+      "label": "Interface",
+      "name": "SunRays",
+      "parent": "",
+      "signature": "export interface SunRays { towards: ArrayLike<number>; light: readonly [number, number, number]; strength: number; }",
+      "description": "Defines the structure containing data necessary for sun ray effects, including direction, light color, and intensity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect",
+      "label": "Class",
+      "name": "SunRaysEffect",
+      "parent": "PostEffect",
+      "signature": "export class SunRaysEffect extends PostEffect { ... }",
+      "description": "A post-processing effect responsible for rendering sun rays emanating from the sun, smearing the bright sky around the sun.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.name",
+      "label": "Property",
+      "name": "SunRaysEffect.name",
+      "parent": "SunRaysEffect",
+      "signature": "readonly name = 'Sun rays';",
+      "description": "A constant string identifying this effect as 'Sun rays'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.fragUri",
+      "label": "Property",
+      "name": "SunRaysEffect.fragUri",
+      "parent": "SunRaysEffect",
+      "signature": "protected readonly fragUri = ShaderSources.frag.sun_rays_add;",
+      "description": "Stores the URI pointing to the fragment shader used for adding sun rays.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.gather",
+      "label": "Property",
+      "name": "SunRaysEffect.gather",
+      "parent": "SunRaysEffect",
+      "signature": "private gather: FullscreenProgram | null = null;",
+      "description": "Holds the FullscreenProgram instance used for rendering the sun rays effect.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.small",
+      "label": "Property",
+      "name": "SunRaysEffect.small",
+      "parent": "SunRaysEffect",
+      "signature": "private small: RenderTarget[] = [];",
+      "description": "An array holding the small RenderTarget instances used during the ray rendering pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.rays",
+      "label": "Property",
+      "name": "SunRaysEffect.rays",
+      "parent": "SunRaysEffect",
+      "signature": "private rays: SunRays | null = null;",
+      "description": "Stores the current SunRays data structure if the effect is active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.at",
+      "label": "Property",
+      "name": "SunRaysEffect.at",
+      "parent": "SunRaysEffect",
+      "signature": "private at: [number, number] = [0, 0];",
+      "description": "Stores the calculated screen coordinates [x, y] of the sun.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.seen",
+      "label": "Property",
+      "name": "SunRaysEffect.seen",
+      "parent": "SunRaysEffect",
+      "signature": "private seen = 0;",
+      "description": "A value (0 to 1) indicating the visibility of the sun rays effect based on screen projection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.find",
+      "label": "Method",
+      "name": "SunRaysEffect.find",
+      "parent": "SunRaysEffect",
+      "signature": "find(rays: SunRays | null, camera: Camera): boolean",
+      "description": "Checks if the sun is visible and calculates the ray strength. It updates internal state (`this.rays`, `this.at`, `this.seen`) based on the input rays and camera position. Returns true if the effect should be drawn.",
+      "params": {
+        "rays": "The SunRays data structure, or null if no rays are present",
+        "camera": "The Camera object used for projection calculations"
+      },
+      "returns": "boolean indicating if the effect should be drawn",
+      "raises": [],
+      "side_effects": "Mutates `this.rays`, `this.at`, and `this.seen`",
+      "calls": [
+        "SunRaysEffect.onScreen"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.onScreen",
+      "label": "Method",
+      "name": "SunRaysEffect.onScreen",
+      "parent": "SunRaysEffect",
+      "signature": "static onScreen(towards: ArrayLike<number>, camera: Camera): [number, number] | null",
+      "description": "Projects a far direction vector onto screen coordinates. It transforms the vector using the camera's view and projection matrices and returns the normalized screen coordinates, or null if the point is behind the camera.",
+      "params": {
+        "towards": "The direction vector to project",
+        "camera": "The Camera object containing view and projection matrices"
+      },
+      "returns": "An array [x, y] representing screen coordinates (-1 to 1), or null if behind the camera",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.render",
+      "label": "Method",
+      "name": "SunRaysEffect.render",
+      "parent": "SunRaysEffect",
+      "signature": "override render(ctx: RenderContext): void",
+      "description": "Executes the rendering pipeline for the sun rays effect. It ensures necessary render targets are sized correctly, initializes the gather program if needed, and iterates twice to draw the rays into small targets before calling the parent render method.",
+      "params": {
+        "ctx": "The rendering context containing GL state, source texture, and depth information"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the rendering pipeline state by binding textures and drawing to render targets",
+      "calls": [
+        "RenderTarget.resize",
+        "FullscreenProgram.use",
+        "FullscreenProgram.bindTexture",
+        "FullscreenProgram.draw",
+        "super.render"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.setUniforms",
+      "label": "Method",
+      "name": "SunRaysEffect.setUniforms",
+      "parent": "SunRaysEffect",
+      "signature": "protected override setUniforms(program: FullscreenProgram, ctx: RenderContext): void",
+      "description": "Sets the necessary uniforms on the rendering program during the final pass. It calculates a multiplier based on ray strength and visibility and binds the depth and sun ray texture.",
+      "params": {
+        "program": "The FullscreenProgram instance to configure",
+        "ctx": "The rendering context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the rendering program state by setting uniforms",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-rays-effect.ts#SunRaysEffect.dispose",
+      "label": "Method",
+      "name": "SunRaysEffect.dispose",
+      "parent": "SunRaysEffect",
+      "signature": "override dispose(): void",
+      "description": "Cleans up all resources associated with the effect, including the fullscreen program and all associated render targets, preventing memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disposes of `this.gather` and all targets in `this.small`",
+      "calls": [
+        "super.dispose"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

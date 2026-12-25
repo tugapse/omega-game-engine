@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "TilemapBehaviour",
+    "source_path": "/sprites/tilemap-behaviour.ts",
+    "doc_path": "/sprites/tilemap-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements TilemapBehaviour, responsible for rendering a grid of tiles from a tileset image as a single mesh within the XY plane. It manages texture loading, mesh synchronization, and optional collision detection for solid tiles. The component updates its mesh based on grid changes or configuration modifications, ensuring rendering integrity across different lifecycle stages."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/tilemap-behaviour.ts",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/tilemap-behaviour.ts",
+      "target": "/core/mesh.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/tilemap-behaviour.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/tilemap-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/tilemap-behaviour.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/tilemap-behaviour.ts",
+      "target": "/physics/collider-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/tilemap-behaviour.ts",
+      "target": "/physics/physics-world.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/tilemap-behaviour.ts",
+      "target": "/shaders/sprite-shader.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/tilemap-behaviour.ts",
+      "target": "/textures/texture.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

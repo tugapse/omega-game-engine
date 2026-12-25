@@ -1,0 +1,90 @@
+{
+  "source_path": "/shaders/vertex-array.ts",
+  "symbols": [
+    {
+      "id": "src/shaders/vertex-array.ts#VertexArray",
+      "label": "Class",
+      "name": "VertexArray",
+      "parent": "",
+      "signature": "export class VertexArray {",
+      "description": "Manages and caches the state of a Vertex Array Object (VAO) for a specific shader program and set of mesh buffers, ensuring efficient re-use of rendering state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/vertex-array.ts#VertexArray.constructor",
+      "label": "Constructor",
+      "name": "VertexArray.constructor",
+      "parent": "VertexArray",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the VertexArray instance by storing a reference to the WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for all rendering operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/vertex-array.ts#VertexArray.bind",
+      "label": "Method",
+      "name": "VertexArray.bind",
+      "parent": "VertexArray",
+      "signature": "bind(program: WebGLProgram, buffers: WebGLBuffers, instances: WebGLBuffer | null, record: () => void): void",
+      "description": "Binds the VAO, first checking if the current dependencies (program, buffers, instances) match the previously recorded state. If they match, it binds the existing VAO and returns early; otherwise, it destroys the old VAO, creates a new one, binds it, executes the provided record callback, and updates the recorded dependencies.",
+      "params": {
+        "program": "The shader program whose attributes the VAO feeds",
+        "buffers": "The mesh's buffers",
+        "instances": "The instances' buffer, or null",
+        "record": "A function that configures the vertex attributes for the bound VAO"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls gl.destroyVertexArray if dependencies change; creates and binds a new VAO if dependencies change.",
+      "calls": [
+        "this.destroy",
+        "this.gl.createVertexArray",
+        "this.gl.bindVertexArray"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/vertex-array.ts#VertexArray.unbind",
+      "label": "Method",
+      "name": "VertexArray.unbind",
+      "parent": "VertexArray",
+      "signature": "unbind(): void",
+      "description": "Returns control to the context's default array by binding null to the vertex array, effectively unbinding the current VAO.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls gl.bindVertexArray(null) to reset the bound VAO state.",
+      "calls": [
+        "this.gl.bindVertexArray"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shaders/vertex-array.ts#VertexArray.destroy",
+      "label": "Method",
+      "name": "VertexArray.destroy",
+      "parent": "VertexArray",
+      "signature": "destroy(): void",
+      "description": "Frees the associated VAO resource if it is currently set. It deletes the VAO using the graphics context and then resets both the internal VAO reference and the recorded dependency array to null or empty.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls gl.deleteVertexArray if vao is set; resets internal state (vao and recorded).",
+      "calls": [
+        "this.gl.deleteVertexArray"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,60 +1,52 @@
 # TerrainChunkData (`src/terrain/terrain-data.ts`)
 
-This file defines the structure and methods for managing terrain data, including individual chunks, the grid holding them, and utility functions for height interpolation and encoding/decoding.
+This file defines the data structure for a single, localized piece of terrain (a chunk) and a manager (`TerrainGrid`) for coordinating these chunks across a larger terrain map.
 
 ## Look here to
-- How do I query the height or normal at a specific world coordinate (x, z)?
-- Where is the logic for ensuring shared border vertices between chunks match?
-- How do I modify the hole mask or plant mask for a specific chunk?
-- What are the constraints on `resolution` when initializing a `TerrainGrid`?
-- How is the surface normal calculated at a world coordinate?
+- How to query the height at a specific world-space coordinate (x, z) using `TerrainGrid.heightAt(x, z)`.
+- Where to find the data structure holding height, splat, and hole information for one chunk (`TerrainChunkData`).
+- How to calculate the surface normal at a world-space point using `TerrainGrid.normalAt(x, z, out)`.
+- How to ensure height consistency across chunk borders when adding a new chunk (`TerrainGrid.add`).
+- Where to find the default parameters for terrain generation (`DEFAULT_TERRAIN_SETTINGS`).
 
 ## Not here
-- The definition of `BiomeOverride` or its usage in the grid is handled by the structure of the grid itself ([terrain/terrain-data.ts](/src/terrain/terrain-data.ts.md)).
-- The core logic for terrain generation or noise functions is not present here.
-- The overall system entry points or high-level routing are defined in [index.ts](/index.md).
+- The definition of a biome override region, which is managed by `TerrainGrid.biomeOverrides()`.
+- The specific logic for interpolating height between four vertices, which is delegated to `TerrainHeights.inCell`.
+- The mechanism for determining which chunks share a specific global vertex, handled by `TerrainGrid.holders()`.
 
 ## How it works
-### TerrainChunkData Initialization
-1. A `TerrainChunkData` is instantiated with chunk coordinates (`cx`, `cz`) and `TerrainSettings`.
-2. `heights` (`Float32Array`) and `splat` (`[Uint8Array, Uint8Array]`) are initialized based on `settings.resolution` and `settings.splatResolution`.
+### TerrainGrid Initialization and Querying
+1. `TerrainGrid` is initialized with `TerrainSettings` (defaulting to `DEFAULT_TERRAIN_SETTINGS`).
+2. To query a world-space point (x, z), `TerrainGrid.cellAt(x, z)` determines the containing chunk coordinates (cx, cz).
+3. `TerrainGrid.get(cx, cz)` retrieves the `TerrainChunkData` instance.
+4. If found, `TerrainChunkData.heightAtLocal(u, v)` calculates the interpolated height using `TerrainHeights.inCell` based on local coordinates derived from (x, z) and the chunk's origin.
+5. For normals, `TerrainGrid.normalAt(x, z, out)` samples heights from adjacent vertices (using `vertexHeight`) and calculates the normal vector using weighted averaging.
 
-### Height Interpolation (World Space)
-1. `TerrainGrid.heightAt(x, z)` calls `TerrainGrid.cellAt(x, z)` to find the containing chunk (`c`).
-2. If found, it calls `c.heightAtLocal(u, v)`, which calculates fractional coordinates (`gx`, `gz`) within the cell.
-3. `c.heightAtLocal` then calls `cellHeight` using the four surrounding vertex heights (`this.vertex(...)`) and the fractional coordinates to return the interpolated height.
+### Global Vertex Height Setting
+1. To set a height at a global vertex (gi, gj), `TerrainGrid.holders(gi, gj)` identifies all chunks holding that vertex.
+2. The height is then written to the `heights` array of every identified chunk using `TerrainChunkData.heights[j * n1 + i] = height`.
+3. The `heightVersion` of each affected chunk is incremented.
 
-### Global Vertex Height Retrieval
-1. `TerrainGrid.vertexHeight(gi, gj)` calls `TerrainGrid.holders(gi, gj)` to find all chunks covering the global vertex.
-2. It takes the first returned chunk (`c`) and uses its local index (`i`, `j`) to retrieve the height from `c.heights`.
-
-### TerrainGrid Chunk Addition
-1. `TerrainGrid.add(cx, cz, height)` checks if the chunk exists; if not, it creates a new `TerrainChunkData`.
-2. The chunk's `heights` are filled with the initial `height`.
-3. The code iterates over the four border vertices of the new chunk.
-4. For each border vertex, it calls `this.sharedHeight` to find the height from any existing neighbor chunk, ensuring border consistency, and updates the new chunk's height.
+### Chunk Addition
+1. `TerrainGrid.add(cx, cz, height)` checks if a chunk exists; if not, it creates a new `TerrainChunkData` instance.
+2. The new chunk's heights are initialized to `height`.
+3. Border vertices are explicitly checked against neighbors using `sharedHeight` to ensure continuity before the chunk is added to the internal map.
 
 ## Changing it
-### Adjusting Terrain Resolution
-1. Modify `DEFAULT_TERRAIN_SETTINGS.resolution` or pass a custom `TerrainSettings` object to `TerrainGrid` constructor.
-2. Ensure any downstream systems relying on `resolution` (e.g., `TerrainChunkData` constructor, `TerrainGrid` initialization checks) are updated to handle the new power-of-two value.
+### Modifying Terrain Resolution or Size
+1. Update `DEFAULT_TERRAIN_SETTINGS` or pass custom `TerrainSettings` to `TerrainGrid` constructor.
+2. If changing resolution, ensure all dependent systems (e.g., rendering, physics) are aware of the new `resolution` and `size` values, as these affect vertex counts and world scaling.
 
-### Modifying Height Interpolation Logic
-1. Change the implementation of `cellHeight(h00, h10, h01, h11, fx, fz)` in `src/terrain/terrain-data.ts`.
-2. Verify that `TerrainChunkData.heightAtLocal` correctly passes the necessary corner heights and fractional coordinates to the modified `cellHeight`.
-
-### Implementing a New Terrain Layer Type
-1. Update `MAX_TERRAIN_LAYERS` if necessary.
-2. Modify `TerrainChunkData.splat` structure or initialization if the number of layers changes.
-3. Update `PLANT_CHANNELS` and related constants if the plant mask structure changes.
+### Altering Hole/Plant Data Persistence
+1. To change how holes are managed, modify `TerrainChunkData.setHole` or `TerrainChunkData.setHoles`.
+2. Remember that setting holes automatically increments `heightVersion` and `holeVersion`, which other systems rely on for invalidation.
+3. If changing plant data, modify `TerrainChunkData.setPlants`, ensuring the new mask size matches `s * s * PLANT_CHANNELS`.
 
 ## Contracts & pitfalls
-- Neighboring chunks must maintain border consistency; `TerrainGrid.add` enforces this by checking `sharedHeight`.
-- Changes to `heights` or `holes` in a `TerrainChunkData` must increment `heightVersion` to notify renderers/colliders.
-- Changes to `splat` or `plants` must increment `splatVersion` or `plantsVersion` respectively.
-- `TerrainGrid` constructor requires `resolution` to be a power of two.
-- `TerrainChunkData.setHole` increments both `holeVersion` and `heightVersion` because hole changes affect ground structure.
-- `TerrainGrid.holders` logic relies on `gi % n === 0` to correctly identify vertices shared between chunks.
+- **Border Consistency:** When using `TerrainGrid.add`, the `sharedHeight` logic ensures border vertices match neighbors; bypassing this risks visual seams.
+- **Version Tracking:** Changes to `holes` or `plants` automatically increment `heightVersion` and `holeVersion` respectively; dependent systems must respect these version checks for data freshness.
+- **Coordinate Systems:** Be precise when mixing local coordinates (used in `TerrainChunkData` methods) and world/global coordinates (used in `TerrainGrid` methods).
+- **Vertex Sharing:** `TerrainGrid.holders(gi, gj)` can return 1, 2, or 4 chunks for a vertex; `setVertexHeight` correctly updates all holders.
 
 ## Configuration
 No configuration.

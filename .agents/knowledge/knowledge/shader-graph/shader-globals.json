@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "shader-globals",
+    "source_path": "/shader-graph/shader-globals.ts",
+    "doc_path": "/shader-graph/shader-globals.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ShaderGlobals, acts as a centralized registry for global numerical parameters accessible across multiple shader graphs during rendering. It provides static methods to set, retrieve, and clear these values, which can represent concepts like player position or world wetness. Values must be arrays of 1 to 4 finite numbers, ensuring type safety for shader consumption. It manages state via an internal Map, allowing for scene-specific overrides of shader inputs."
+  },
+  "graph_edges": [
+    {
+      "source": "/shader-graph/shader-globals.ts",
+      "target": "/shader-graph/shader-globals.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

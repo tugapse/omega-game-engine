@@ -1,33 +1,41 @@
 {
   "component": {
-    "name": "terrain-noise.ts",
+    "name": "terrain-noise",
     "source_path": "/terrain/terrain-noise.ts",
     "doc_path": "/terrain/terrain-noise.json",
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for generating deterministic terrain relief and heightmaps using Perlin-style gradient noise and fractal summation techniques. It provides core functions like `relief` for calculating single height values and `reliefField` for generating complete height and biome weight functions over a specified area. It supports advanced features such as coordinate warping and edge island falloff, allowing for complex terrain generation from noise or pre-existing heightmaps."
+    "semantic_summary": "This module is the core engine for generating deterministic terrain relief by combining seeded 2D gradient noise with fractal summation techniques. It provides static methods to calculate height fields, supporting optional warping, island falloff, and integration with external heightmaps. Its primary role is to translate abstract noise parameters into concrete, spatially defined terrain height functions for chunk population."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-noise.ts",
-      "target": "/terrain/terrain-data.ts",
+      "target": "/terrain/terrain-noise.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-noise.ts",
-      "target": "/terrain/terrain-heightmap.ts",
+      "target": "/terrain/terrain-noise.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-noise.ts",
-      "target": "/terrain/terrain-biomes.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-noise.ts",
+      "target": "/core/seeded-random.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "Heightmap",
+      "Biomes"
+    ],
     "has_side_effects": false
   }
 }

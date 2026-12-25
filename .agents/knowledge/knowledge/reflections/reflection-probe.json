@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ReflectionProbe",
+    "source_path": "/reflections/reflection-probe.ts",
+    "doc_path": "/reflections/reflection-probe.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The ReflectionProbe class implements EntityBehaviour to capture and manage environmental reflections within a defined cubic volume around an entity. It controls capture frequency via modes like Load, Frames, or Script, and manages reflection intensity, ambient contribution, and viewing range using NumberRange properties. The probe calculates world-to-local transformations to determine if world points fall within its defined reflection volume."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/reflection-probe.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/reflections/reflection-probe.ts",
+      "target": "/core/range.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/reflections/reflection-probe.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

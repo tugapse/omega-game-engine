@@ -1,0 +1,109 @@
+{
+  "source_path": "/prefab/prefab-id-match.ts",
+  "symbols": [
+    {
+      "id": "/prefab/prefab-id-match.ts#PrefabIdMatch",
+      "label": "Class",
+      "name": "PrefabIdMatch",
+      "parent": "",
+      "signature": "export class PrefabIdMatch {",
+      "description": "Utility class that provides static methods for determining object identity across different instances of prefabs by matching their spatial 'place' rather than their unique IDs. It is used to maintain object overrides when prefabs are replaced.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-id-match.ts#PrefabIdMatch.places",
+      "label": "Method",
+      "name": "PrefabIdMatch.places",
+      "parent": "PrefabIdMatch",
+      "signature": "static places(objects: JsonSerializedData[], root: string): Map<string, string>",
+      "description": "Calculates the spatial 'place' for every entity, transform, and behaviour within a set of prefab objects. It builds a map where the object's ID maps to its calculated place string, respecting a depth limit of 1000.",
+      "params": {
+        "objects": "Array of JsonSerializedData representing the prefab objects.",
+        "root": "The ID of the root entity, which is excluded from the path calculation."
+      },
+      "returns": "A Map where keys are object IDs and values are their corresponding place strings.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PrefabIdMatch.idOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-id-match.ts#PrefabIdMatch.match",
+      "label": "Method",
+      "name": "PrefabIdMatch.match",
+      "parent": "PrefabIdMatch",
+      "signature": "static match(from: Map<string, string>, to: Map<string, string>): Map<string, string>",
+      "description": "Determines which IDs from the 'from' set correspond to objects occupying the same spatial 'place' in the 'to' set. It iterates through the 'from' set and checks for a matching place in the 'to' set.",
+      "params": {
+        "from": "Map of IDs to places from the source set.",
+        "to": "Map of IDs to places from the target set."
+      },
+      "returns": "A Map where keys are IDs from 'from' and values are the corresponding IDs from 'to'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-id-match.ts#PrefabIdMatch.keepIds",
+      "label": "Method",
+      "name": "PrefabIdMatch.keepIds",
+      "parent": "PrefabIdMatch",
+      "signature": "static keepIds(previous: PrefabData, next: PrefabData): PrefabData",
+      "description": "Handles the process of keeping object IDs consistent when a prefab is replaced by a newer version. It calculates place maps for both prefabs, finds the ID mappings, and then remaps the IDs within the 'next' prefab's objects and root.",
+      "params": {
+        "previous": "The PrefabData object representing the prefab being replaced.",
+        "next": "The PrefabData object representing the new prefab."
+      },
+      "returns": "The 'next' PrefabData object with remapped IDs.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PrefabIdMatch.match",
+        "PrefabIdMatch.places",
+        "Prefabs.remapIds"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-id-match.ts#PrefabIdMatch.remapOverrides",
+      "label": "Method",
+      "name": "PrefabIdMatch.remapOverrides",
+      "parent": "PrefabIdMatch",
+      "signature": "static remapOverrides(overrides: PrefabOverrideSet, ids: Map<string, string>): PrefabOverrideSet",
+      "description": "Recursively traverses an override set structure to replace any string value that matches an old ID with its corresponding new ID from the provided map. Non-string values are preserved.",
+      "params": {
+        "overrides": "The PrefabOverrideSet structure containing overrides.",
+        "ids": "A map containing old prefab IDs mapped to new prefab IDs."
+      },
+      "returns": "A new PrefabOverrideSet with IDs updated according to the mapping.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-id-match.ts#PrefabIdMatch.idOf",
+      "label": "Method",
+      "name": "PrefabIdMatch.idOf",
+      "parent": "PrefabIdMatch",
+      "signature": "private static idOf(o: JsonSerializedData): string | undefined",
+      "description": "Retrieves the primary identifier for a given JsonSerializedData object. It checks for 'uuid' first, falling back to '_uuid' if 'uuid' is not present.",
+      "params": {
+        "o": "The JsonSerializedData object to check for an ID."
+      },
+      "returns": "The object's UUID or _uuid, or undefined if neither is present.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/core/spatial/index.ts",
+    "doc_path": "/core/spatial/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as a barrel export, aggregating and re-exporting the primary spatial indexing structures of the repository. It provides a single entry point for consumers to access structures like Box, QuadTree, and LooseTree. Its role is purely organizational, consolidating related spatial data types without containing runtime logic itself."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/spatial/index.ts",
+      "target": "/core/spatial/box.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/spatial/index.ts",
+      "target": "/core/spatial/quad-tree.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/spatial/index.ts",
+      "target": "/core/spatial/loose-tree.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

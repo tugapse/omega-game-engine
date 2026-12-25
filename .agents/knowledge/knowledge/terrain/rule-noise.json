@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "RuleNoise",
+    "source_path": "/terrain/rule-noise.ts",
+    "doc_path": "/terrain/rule-noise.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a noise generation utility, providing static methods to calculate 3D Perlin-like noise values. It features a core `value` method utilizing tri-linear interpolation over 8 surrounding integer points, driven by a deterministic `hash` function. The `at` method combines two different frequency noise samples using a weighted average to generate a shared terrain noise value for placement rules."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/rule-noise.ts",
+      "target": "/terrain/rule-noise.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

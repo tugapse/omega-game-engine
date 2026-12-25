@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the WebGL program for rendering terrain chunks, dynamically compiling variants based on material properties like triplanar shading or cave geometry. It handles the loading of chunk-specific data, such as splat and biome textures, into the GPU uniforms during rendering setup. It acts as the primary interface between terrain chunk data and the rendering pipeline, managing shader state transitions and resource updates."
+    "semantic_summary": "This component implements the TerrainShader class, which manages the WebGL shader program responsible for rendering terrain chunks. It dynamically compiles shader variants based on material properties like triplanar shading, layer count, and cave presence. It handles loading chunk-specific data, such as biome maps and splat textures, into the GPU uniforms during rendering. The class ensures efficient rendering by reusing compiled programs across chunks sharing the same variant."
   },
   "graph_edges": [
     {

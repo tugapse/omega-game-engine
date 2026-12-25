@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "QuadTree",
+    "source_path": "/core/spatial/quad-tree.ts",
+    "doc_path": "/core/spatial/quad-tree.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a QuadTree data structure designed for efficient spatial querying of static items based on their bounding boxes. It recursively partitions space into quadrants until a leaf size limit or maximum depth is reached. The primary function is to allow fast visibility queries against a set of view frustums by traversing the tree structure.",
+    "semantic_summary": "The QuadTree manages items by building a hierarchical structure based on the bounding box encompassing all input items. Querying involves checking node containment against view frustums, allowing for early pruning of large sections of the tree that are entirely outside the view.",
+    "semantic_summary": "It relies on external geometry definitions for Box and Containment, providing methods to build the tree from an initial set of items and execute visibility queries using view frustum planes."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/spatial/quad-tree.ts",
+      "target": "/core/spatial/quad-tree.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "./box"
+    ],
+    "has_side_effects": false
+  }
+}

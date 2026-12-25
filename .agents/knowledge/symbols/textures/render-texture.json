@@ -2,12 +2,12 @@
   "source_path": "/textures/render-texture.ts",
   "symbols": [
     {
-      "id": "/textures/render-texture.ts#RENDER_TEXTURE_SCHEME",
+      "id": "textures/render-texture.ts#RENDER_TEXTURE_SCHEME",
       "label": "Constant",
       "name": "RENDER_TEXTURE_SCHEME",
       "parent": "",
       "signature": "export const RENDER_TEXTURE_SCHEME = 'rendertexture://';",
-      "description": "Defines the specific URI scheme used to identify render texture resources within the application.",
+      "description": "Defines the specific URI scheme used to identify textures that are targets for camera rendering.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,46 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#isRenderTextureUri",
-      "label": "Function",
-      "name": "isRenderTextureUri",
-      "parent": "",
-      "signature": "export function isRenderTextureUri(uri: string | undefined | null): boolean",
-      "description": "Checks if a given URI string begins with the predefined render texture scheme. It returns true if the URI is valid and matches the scheme, otherwise false.",
-      "params": {
-        "uri": "The URI string to check, which can be a string, undefined, or null."
-      },
-      "returns": "True if the URI is a render texture URI, false otherwise.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/textures/render-texture.ts#renderTextureUri",
-      "label": "Function",
-      "name": "renderTextureUri",
-      "parent": "",
-      "signature": "export function renderTextureUri(name: string): string",
-      "description": "Constructs a complete render texture URI from a base name. If the input name already conforms to the render texture scheme, it is returned unmodified.",
-      "params": {
-        "name": "The base name intended for the render texture."
-      },
-      "returns": "The complete render texture URI string.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "isRenderTextureUri"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/textures/render-texture.ts#RenderTexture",
+      "id": "textures/render-texture.ts#RenderTexture",
       "label": "Class",
       "name": "RenderTexture",
       "parent": "",
       "signature": "export class RenderTexture extends Texture {",
-      "description": "A specialized texture class designed to manage two color targets and facilitate ping-pong rendering. It allows a camera to render into a target while materials read from the other, preventing rendering feedback loops.",
+      "description": "A specialized texture class that manages two color targets, allowing a camera to render into one buffer while materials read from the other to prevent rendering feedback loops.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -64,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#RenderTexture.textureName",
+      "id": "textures/render-texture.ts#RenderTexture.textureName",
       "label": "Property",
       "name": "RenderTexture.textureName",
       "parent": "RenderTexture",
-      "signature": "get textureName(): string",
-      "description": "Retrieves the name component of the texture URI by slicing off the 'rendertexture://' prefix from the texture's URI.",
+      "signature": "get textureName(): string {",
+      "description": "Returns the name component of the texture URI by stripping the RENDER_TEXTURE_SCHEME prefix from the texture's URI.",
       "params": {},
       "returns": "The name component of the texture URI.",
       "raises": [],
@@ -78,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#RenderTexture.glTexture",
+      "id": "textures/render-texture.ts#RenderTexture.glTexture",
       "label": "Property",
       "name": "RenderTexture.glTexture",
       "parent": "RenderTexture",
-      "signature": "override get glTexture(): WebGLTexture | null",
-      "description": "Returns the WebGLTexture associated with the target that was last successfully written to. It returns null if no render has been completed (i.e., if the 'written' flag is false).",
+      "signature": "override get glTexture(): WebGLTexture | null {",
+      "description": "Returns the texture associated with the current read index only if the texture has been marked as written. Otherwise, it returns null.",
       "params": {},
       "returns": "The texture ready for reading, or null if no render has finished.",
       "raises": [],
@@ -92,78 +58,76 @@
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#RenderTexture.constructor",
+      "id": "textures/render-texture.ts#RenderTexture.constructor",
       "label": "Constructor",
       "name": "RenderTexture.constructor",
       "parent": "RenderTexture",
-      "signature": "constructor(gl: WebGL2RenderingContext, uri: string)",
-      "description": "Creates a new RenderTexture instance, initializing it with a WebGL 2 rendering context and a base URI. It sets the internal state to indicate it is loaded and sets its name.",
+      "signature": "constructor(gl: WebGL2RenderingContext, uri: string) {",
+      "description": "Creates a new RenderTexture instance, initializing it with a WebGL 2 rendering context and a base URI. It sets its internal state to loaded and assigns its name.",
       "params": {
         "gl": "The WebGL 2 rendering context.",
         "uri": "The base name for the render texture."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes internal state, sets 'isLoaded' to true.",
-      "calls": [
-        "super"
-      ],
+      "side_effects": "Initializes internal state and sets the texture name.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#RenderTexture.beginWrite",
+      "id": "textures/render-texture.ts#RenderTexture.beginWrite",
       "label": "Method",
       "name": "RenderTexture.beginWrite",
       "parent": "RenderTexture",
-      "signature": "beginWrite(width: number, height: number): RenderTarget",
-      "description": "Obtains the specific RenderTarget buffer for the current frame by calculating the alternate index (1 - readIndex). If the target does not exist, a new one is created and resized. It updates the internal width and height state.",
+      "signature": "beginWrite(width: number, height: number): RenderTarget {",
+      "description": "Selects the non-read target for rendering, creates a new RenderTarget if one doesn't exist for that slot, resizes it, and returns the target ready for drawing. It calculates the target index as 1 minus the current read index.",
       "params": {
         "width": "The desired width of the render target.",
         "height": "The desired height of the render target."
       },
-      "returns": "The RenderTarget object ready for drawing.",
+      "returns": "The RenderTarget ready for drawing.",
       "raises": [],
-      "side_effects": "Creates a new RenderTarget if the target slot is null; updates internal width/height state.",
+      "side_effects": "Creates or reuses a RenderTarget and updates internal width/height state.",
       "calls": [
-        "RenderTarget"
+        "RenderTarget.new"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#RenderTexture.endWrite",
+      "id": "textures/render-texture.ts#RenderTexture.endWrite",
       "label": "Method",
       "name": "RenderTexture.endWrite",
       "parent": "RenderTexture",
-      "signature": "endWrite(): void",
-      "description": "Marks the completion of the current rendering pass. This method flips the internal readIndex to point to the newly written target and sets the 'written' flag to true, making the result available for reading in the next frame.",
+      "signature": "endWrite(): void {",
+      "description": "Marks the current render operation as finished by flipping the read index and setting the 'written' state to true, making the rendered content available for reading in the subsequent frame.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal state by flipping readIndex and setting written to true.",
+      "side_effects": "Mutates the internal readIndex and written state.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#RenderTexture.load",
+      "id": "textures/render-texture.ts#RenderTexture.load",
       "label": "Method",
       "name": "RenderTexture.load",
       "parent": "RenderTexture",
-      "signature": "override load(): Promise<void>",
-      "description": "Overrides the base load method to return a resolved promise immediately, as the texture data is generated dynamically by the camera rendering process rather than being loaded from a file.",
+      "signature": "override load(): Promise<void> {",
+      "description": "Resolves immediately, indicating that the texture data is provided dynamically by the camera rendering process rather than by loading external files.",
       "params": {},
-      "returns": "A promise that resolves to void.",
+      "returns": "A resolved promise indicating no loading is required.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#RenderTexture.setTextureParameters",
+      "id": "textures/render-texture.ts#RenderTexture.setTextureParameters",
       "label": "Method",
       "name": "RenderTexture.setTextureParameters",
       "parent": "RenderTexture",
       "signature": "override setTextureParameters(): void {}",
-      "description": "Overrides the base method to do nothing, as the targets are configured with fixed filtering (LINEAR) and no mipmaps.",
+      "description": "Overrides the base method to explicitly do nothing, as the targets are configured to use LINEAR filtering and no mipmaps by default.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -172,32 +136,56 @@
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#RenderTexture.bind",
+      "id": "textures/render-texture.ts#RenderTexture.bind",
       "label": "Method",
       "name": "RenderTexture.bind",
       "parent": "RenderTexture",
-      "signature": "override bind(): void",
-      "description": "Binds the texture's current read target to the rendering context. It uses the texture retrieved via glTexture and sets an internal bound flag.",
+      "signature": "override bind(): void {",
+      "description": "Binds the texture's current read target to the rendering context if the texture has been written to. It sets the internal bound state to true.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Binds the texture to the WebGL context; sets internal bound state.",
+      "side_effects": "Mutates the internal _isBound state and interacts with the WebGL context.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/textures/render-texture.ts#RenderTexture.destroy",
+      "id": "textures/render-texture.ts#RenderTexture.destroy",
       "label": "Method",
       "name": "RenderTexture.destroy",
       "parent": "RenderTexture",
-      "signature": "override destroy(): void",
-      "description": "Disposes of all associated RenderTarget objects within the internal targets array and resets the internal state variables, including setting the written flag to false.",
+      "signature": "override destroy(): void {",
+      "description": "Disposes of all associated render targets by calling dispose() on each one, and then resets the internal targets array and the written state to false.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Calls dispose() on all managed RenderTarget instances; resets internal state.",
+      "side_effects": "Releases resources held by the RenderTargets.",
       "calls": [],
       "docstring_drift": ""
+    },
+    {
+      "id": "textures/render-texture.ts#RenderTexture.isUri",
+      "label": "Method",
+      "name": "RenderTexture.isUri",
+      "parent": "",
+      "signature": "static isUri(uri: string | undefined | null): boolean {",
+      "description": "Checks if a provided URI string begins with the defined RENDER_TEXTURE_SCHEME, indicating it is a render texture URI.",
+      "params": {
+        "uri": "The URI string to check."
+      },
+      "returns": "True if the URI starts with the scheme, false otherwise."
+    },
+    {
+      "id": "textures/render-texture.ts#RenderTexture.uriOf",
+      "label": "Method",
+      "name": "RenderTexture.uriOf",
+      "parent": "",
+      "signature": "static uriOf(name: string): string {",
+      "description": "Constructs a full render texture URI from a given name. It returns the name unchanged if it already matches the render texture scheme.",
+      "params": {
+        "name": "The base name for the render texture."
+      },
+      "returns": "The complete render texture URI."
     }
   ]
 }

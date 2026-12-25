@@ -1,0 +1,108 @@
+{
+  "source_path": "/sprites/shape-path.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/shape-path.ts#Point2",
+      "label": "Type",
+      "name": "Point2",
+      "parent": "",
+      "signature": "export type Point2 = [number, number];",
+      "description": "Represents a point in the XY plane, defined as a tuple containing two numbers (x and y coordinates).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shape-path.ts#ShapePath",
+      "label": "Class",
+      "name": "ShapePath",
+      "parent": "",
+      "signature": "export class ShapePath {",
+      "description": "A utility class providing geometric functions to represent and manipulate the outline of a sprite shape using sequences of 2D points.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shape-path.ts#ShapePath.outline",
+      "label": "Method",
+      "name": "ShapePath.outline",
+      "parent": "ShapePath",
+      "signature": "static outline(points: readonly Point2[], closed: boolean, smooth: boolean, steps = 8): Point2[]",
+      "description": "Generates the outline of a shape, either as a sequence of straight points or as a smooth curve through the input points. It first cleans the input points using ShapePath.distinct, and if smoothing is enabled and there are enough points, it generates curve segments using ShapePath.catmullRom.",
+      "params": {
+        "points": "The shape's points, in order.",
+        "closed": "Determines if the last point joins the first.",
+        "smooth": "If true, a Catmull-Rom curve is generated through the points instead of straight lines.",
+        "steps": "The number of segments used for the curve between two points (default is 8)."
+      },
+      "returns": "An array of Point2 representing the calculated outline points.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapePath.distinct",
+        "ShapePath.catmullRom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shape-path.ts#ShapePath.area",
+      "label": "Method",
+      "name": "ShapePath.area",
+      "parent": "ShapePath",
+      "signature": "static area(points: readonly Point2[]): number",
+      "description": "Calculates twice the signed area enclosed by the given sequence of points. It iterates through sequential points, summing the cross-product (a[0]*b[1] - b[0]*a[1]) for each edge, wrapping around to the starting point for the final edge.",
+      "params": {
+        "points": "The sequence of points defining the shape."
+      },
+      "returns": "A number representing twice the signed area (positive for anticlockwise ordering).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shape-path.ts#ShapePath.distinct",
+      "label": "Method",
+      "name": "ShapePath.distinct",
+      "parent": "ShapePath",
+      "signature": "static distinct(points: readonly Point2[], closed: boolean): Point2[]",
+      "description": "Removes sequential duplicate points from a path definition. It iterates over the input points, only adding a point to the output if it is not coincident (within a 1e-6 tolerance) to the last point added. If the path is closed, it checks and removes the last point if it coincides with the first.",
+      "params": {
+        "points": "The input sequence of points.",
+        "closed": "Indicates whether the path should be treated as closed for the final check."
+      },
+      "returns": "An array of Point2 containing only the non-duplicate points.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shape-path.ts#ShapePath.catmullRom",
+      "label": "Method",
+      "name": "ShapePath.catmullRom",
+      "parent": "ShapePath",
+      "signature": "private static catmullRom(p0: Point2, p1: Point2, p2: Point2, p3: Point2, t: number): Point2",
+      "description": "Calculates a point along a Catmull-Rom spline segment defined by four control points (p0 through p3) at a normalized time 't'. It uses a specific cubic function to interpolate between the points.",
+      "params": {
+        "p0": "The first control point.",
+        "p1": "The second control point (the start of the segment).",
+        "p2": "The third control point (the end of the segment).",
+        "p3": "The fourth control point.",
+        "t": "The interpolation parameter, ranging from 0 to 1."
+      },
+      "returns": "A Point2 representing the interpolated point on the curve.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

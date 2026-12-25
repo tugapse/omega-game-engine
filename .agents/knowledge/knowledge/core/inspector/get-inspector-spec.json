@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "get-inspector-spec.ts",
+    "source_path": "/core/inspector/get-inspector-spec.ts",
+    "doc_path": "/core/inspector/get-inspector-spec.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module is responsible for calculating the complete ResolvedInspectorSpec for a given class or object by traversing its entire inheritance chain. It merges metadata from parent classes first, allowing subclass metadata to augment or override inherited fields. The function relies on determining the constructor and then iterating through the prototype lineage to aggregate specifications, including those found in static 'inspector' properties."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/inspector/get-inspector-spec.ts",
+      "target": "/core/inspector/inspector-metadata.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/inspector/get-inspector-spec.ts",
+      "target": "/core/inspector/inspector-spec.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

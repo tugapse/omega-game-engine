@@ -1,18 +1,23 @@
 {
   "component": {
-    "name": "terrain-grow.ts",
+    "name": "TerrainGrowth",
     "source_path": "/terrain/terrain-grow.ts",
     "doc_path": "/terrain/terrain-grow.json",
-    "type": "script"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the core logic for filling a terrain chunk by blending a provided relief function against the height data of its neighboring chunks. It calculates weighted averages of height offsets near the borders, using an inverse distance weighting scheme modulated by a cubic fade factor. The function ensures seamless height transitions between adjacent terrain sections based on a configurable blending distance."
+    "semantic_summary": "This component, TerrainGrowth, provides a static method, fillChunk, designed to calculate and update the height data of a terrain chunk. It achieves seamless integration with neighboring chunks by blending a provided relief function with existing border heights. The blending process uses weighted averages of height offsets from adjacent chunks, modulated by a distance-based fade factor derived from the blend distance."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-grow.ts",
-      "target": "/terrain/terrain-grow.json",
-      "relation": "imports"
+      "target": "/terrain/terrain-data.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-grow.ts",
+      "target": "/index.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

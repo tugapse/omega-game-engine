@@ -7,7 +7,7 @@
       "name": "GeometryPass",
       "parent": "",
       "signature": "export class GeometryPass extends JsonSerializable implements IRenderPass",
-      "description": "Service that implements the core rendering logic for drawing scene entities in a specific order: opaque, then skybox, then transparent. It manages the WebGL context and camera uniform buffer object.",
+      "description": "Service that draws the frame's entities into the bound target, handling opaque, skybox, and transparent geometry in specific drawing orders. It manages the WebGL context and camera uniform buffer object.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,15 +21,15 @@
       "name": "GeometryPass.constructor",
       "parent": "GeometryPass",
       "signature": "constructor(gl: WebGL2RenderingContext)",
-      "description": "Creates a new instance of GeometryPass, initializing the internal WebGL context and the CameraUBO.",
+      "description": "Creates a new instance of GeometryPass, initializing the internal WebGL context and creating a CameraUBO.",
       "params": {
         "gl": "The WebGL2RenderingContext to use for rendering operations."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "initializes internal state with the provided gl context and creates a CameraUBO instance.",
+      "side_effects": "initializes internal state (this.gl, this.ubo)",
       "calls": [
-        "CameraUBO.constructor"
+        "CameraUBO.new"
       ],
       "docstring_drift": ""
     },
@@ -39,7 +39,7 @@
       "name": "GeometryPass.initialize",
       "parent": "GeometryPass",
       "signature": "public initialize(): void",
-      "description": "Initializes the render pass, performing no observable actions according to the implementation.",
+      "description": "Initializes the render pass. This method currently performs no operations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -53,16 +53,18 @@
       "name": "GeometryPass.execute",
       "parent": "GeometryPass",
       "signature": "public execute(_scene: Scene, ctx?: RenderContext): void",
-      "description": "Executes the geometry rendering pass by updating the camera uniform buffer and iterating over opaque, skybox, and transparent entities in sequence. It returns immediately if no render context is provided.",
+      "description": "Executes the geometry rendering pass by updating the camera UBO, then sequentially drawing opaque, skybox, and transparent entities. It conditionally captures the scene if a transparent entity requires it.",
       "params": {
         "_scene": "The scene containing the entities to render.",
         "ctx": "The render context containing frame data and camera information."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal state by calling ubo.update and triggers drawing calls on entities within the context's frame data.",
+      "side_effects": "mutates ctx.sceneCopy if capture is called",
       "calls": [
-        "CameraUBO.update"
+        "CameraUBO.update",
+        "entity.draw",
+        "ctx.sceneCopy.capture"
       ],
       "docstring_drift": ""
     },
@@ -72,7 +74,7 @@
       "name": "GeometryPass.cleanup",
       "parent": "GeometryPass",
       "signature": "public cleanup(): void",
-      "description": "Cleans up resources associated with the render pass, performing no observable actions according to the implementation.",
+      "description": "Cleans up resources associated with the render pass. This method currently performs no operations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,7 +88,7 @@
       "name": "GeometryPass.resize",
       "parent": "GeometryPass",
       "signature": "public resize(_width: number, _height: number): void",
-      "description": "Handles resizing of the rendering viewport, performing no observable actions according to the implementation.",
+      "description": "Handles resizing of the rendering viewport. This method currently performs no operations.",
       "params": {
         "_width": "The new width of the viewport.",
         "_height": "The new height of the viewport."
@@ -102,16 +104,16 @@
       "label": "Method",
       "name": "GeometryPass.setGl",
       "parent": "GeometryPass",
-      "signature": "setGl(gl: WebGL2RenderingContext): void",
-      "description": "Sets or updates the internal WebGL2RenderingContext and subsequently reinitializes the CameraUBO to match the new context.",
+      "signature": "public setGl(gl: WebGL2RenderingContext): void",
+      "description": "Sets or updates the WebGL2RenderingContext and reinitializes the CameraUBO, allowing the pass to adapt to a new rendering context.",
       "params": {
         "gl": "The new WebGL2RenderingContext."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "updates the internal gl context and creates a new CameraUBO instance.",
+      "side_effects": "mutates this.gl and re-instantiates this.ubo",
       "calls": [
-        "CameraUBO.constructor"
+        "CameraUBO.new"
       ],
       "docstring_drift": ""
     },
@@ -121,9 +123,9 @@
       "name": "GeometryPass.toJsonObject",
       "parent": "GeometryPass",
       "signature": "public override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the current instance into a JSON structure by calling the base class method.",
+      "description": "Serializes the current instance of GeometryPass into a JSON structure using the base class implementation.",
       "params": {},
-      "returns": "The serialized data conforming to JsonSerializedData.",
+      "returns": "The serialized data.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -137,7 +139,7 @@
       "name": "GeometryPass.fromJson",
       "parent": "GeometryPass",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the instance from a provided JSON structure by calling the base class method.",
+      "description": "Deserializes the instance from a JSON structure by calling the base class deserialization method.",
       "params": {
         "jsonObject": "The JSON data to load from."
       },

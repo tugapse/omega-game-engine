@@ -1,0 +1,426 @@
+{
+  "source_path": "/text/font.ts",
+  "symbols": [
+    {
+      "id": "src/text/font.ts#Glyph",
+      "label": "Interface",
+      "name": "Glyph",
+      "parent": "",
+      "signature": "export interface Glyph { advance: number; left: number; top: number; width: number; height: number; slot: GlyphSlot | null; }",
+      "description": "Represents a single character's glyph within a font. It stores geometric data such as advance, bounding box coordinates, and a reference to its slot in the shared atlas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#FontChoice",
+      "label": "Interface",
+      "name": "FontChoice",
+      "parent": "",
+      "signature": "export interface FontChoice { font: string; weight: number; italic: boolean; }",
+      "description": "Defines the specific parameters required to select a particular font variant. It specifies the font source (URI or name), its weight, and whether it should be italicized.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#FRAME_BUDGET",
+      "label": "Constant",
+      "name": "FRAME_BUDGET",
+      "parent": "",
+      "signature": "const FRAME_BUDGET = 6;",
+      "description": "Sets the maximum time allowed, in milliseconds, for glyph drawing operations within a single frame. If this budget is exceeded, glyph drawing is deferred to the next frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#files",
+      "label": "Variable",
+      "name": "files",
+      "parent": "",
+      "signature": "let files = 0;",
+      "description": "Tracks the total number of font files processed or loaded, used for generating unique names during font family resolution.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global 'files' counter",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font",
+      "label": "Class",
+      "name": "Font",
+      "parent": "",
+      "signature": "export class Font {",
+      "description": "Manages a specific font instance defined by a FontChoice. It handles loading the font resource, calculating metrics, and generating glyphs on demand, caching results to ensure font consistency per choice.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates static caches (fonts, families) and internal state (ready, failed)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.source",
+      "label": "Property",
+      "name": "Font.source",
+      "parent": "Font",
+      "signature": "static source: GlyphSource = new CanvasGlyphSource();",
+      "description": "Provides the underlying mechanism responsible for drawing characters. It is instantiated as a CanvasGlyphSource and is used by the Font instance to perform glyph advancement and drawing operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.fonts",
+      "label": "Property",
+      "name": "Font.fonts",
+      "parent": "Font",
+      "signature": "private static readonly fonts = new Map<string, Font>();",
+      "description": "A static cache that stores instantiated Font objects, keyed by a unique string derived from the FontChoice. This ensures that the same font configuration is reused across the application.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the static font cache",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.families",
+      "label": "Property",
+      "name": "Font.families",
+      "parent": "Font",
+      "signature": "private static readonly families = new Map<string, Promise<string>>();",
+      "description": "A static cache holding promises that resolve to font family names for specific URIs. This prevents redundant asynchronous loading of the same font resource.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the static font family cache",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.spent",
+      "label": "Property",
+      "name": "Font.spent",
+      "parent": "Font",
+      "signature": "private static spent = 0;",
+      "description": "A static counter tracking the cumulative time spent drawing glyphs across all active Font instances in the current frame. It is reset at the start of each frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the static frame budget counter",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.ready",
+      "label": "Property",
+      "name": "Font.ready",
+      "parent": "Font",
+      "signature": "ready = false;",
+      "description": "A boolean flag indicating whether the font's resource loading process has successfully completed. It is set to true upon successful loading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.failed",
+      "label": "Property",
+      "name": "Font.failed",
+      "parent": "Font",
+      "signature": "failed = false;",
+      "description": "A boolean flag set to true if the font resource failed to load. When this is true, the system font is used as a fallback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.ascent",
+      "label": "Property",
+      "name": "Font.ascent",
+      "parent": "Font",
+      "signature": "ascent = 0.9;",
+      "description": "Stores the calculated ascent value for the font, representing the height from the baseline to the top of the characters, normalized by GLYPH_SIZE.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.descent",
+      "label": "Property",
+      "name": "Font.descent",
+      "parent": "Font",
+      "signature": "descent = 0.25;",
+      "description": "Stores the calculated descent value for the font, representing the height from the baseline to the bottom of the characters, normalized by GLYPH_SIZE.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.css",
+      "label": "Property",
+      "name": "Font.css",
+      "parent": "Font",
+      "signature": "private css = '';",
+      "description": "Stores the computed CSS string used to define the font style, including weight, size, and family name, which is passed to the glyph source for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.glyphs",
+      "label": "Property",
+      "name": "Font.glyphs",
+      "parent": "Font",
+      "signature": "private readonly glyphs = new Map<string, Glyph>();",
+      "description": "A map storing the glyphs that have already been generated for this specific font instance, keyed by the character string. This acts as a local cache.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal glyph cache",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.kernings",
+      "label": "Property",
+      "name": "Font.kernings",
+      "parent": "Font",
+      "signature": "private readonly kernings = new Map<string, number>();",
+      "description": "A map storing the calculated kerning values between pairs of characters. This prevents recalculating the spacing adjustment for the same character pair.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal kerning cache",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.loading",
+      "label": "Property",
+      "name": "Font.loading",
+      "parent": "Font",
+      "signature": "private readonly loading: Promise<void>;",
+      "description": "Holds the promise returned by the load method. This promise represents the asynchronous state of the font resource loading process, allowing external callers to wait for readiness.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.constructor",
+      "label": "Constructor",
+      "name": "Font",
+      "parent": "Font",
+      "signature": "private constructor(readonly choice: FontChoice)",
+      "description": "Initializes a new Font instance based on the provided FontChoice. Upon construction, it immediately initiates the asynchronous loading process by calling its internal load method.",
+      "params": {
+        "choice": "The specific FontChoice defining the font to load"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initiates the asynchronous loading process via this.load()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.get",
+      "label": "Method",
+      "name": "Font.get",
+      "parent": "Font",
+      "signature": "static get(choice: FontChoice): Font",
+      "description": "Retrieves a cached Font instance corresponding to the given FontChoice. If no instance exists for the unique key derived from the choice, it creates a new Font instance, which automatically starts the loading process.",
+      "params": {
+        "choice": "The FontChoice specifying the desired font"
+      },
+      "returns": "the cached or newly created Font instance",
+      "raises": [],
+      "side_effects": "mutates the static Font.fonts cache if a new instance is created",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.isFile",
+      "label": "Method",
+      "name": "Font.isFile",
+      "parent": "Font",
+      "signature": "static isFile(font: string): boolean",
+      "description": "Determines if a given font string URI represents a local file path or asset URI rather than a pre-installed font name. It uses a regular expression check for common file extensions or URI delimiters.",
+      "params": {
+        "font": "The font string to check"
+      },
+      "returns": "true if the string matches a file pattern, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.clear",
+      "label": "Method",
+      "name": "Font.clear",
+      "parent": "Font",
+      "signature": "static clear(): void",
+      "description": "Clears all cached Font instances and font family mappings. This method must be called when font assets are known to have changed to force a reload of all fonts on subsequent requests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears the static Font.fonts and Font.families caches",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.beginFrame",
+      "label": "Method",
+      "name": "Font.beginFrame",
+      "parent": "Font",
+      "signature": "static beginFrame(): void",
+      "description": "Resets the static frame budget counter to zero at the start of a new rendering frame. This allows glyph drawing time to be tracked independently for each frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "resets the static Font.spent counter",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.whenReady",
+      "label": "Method",
+      "name": "Font.whenReady",
+      "parent": "Font",
+      "signature": "whenReady(): Promise<void>",
+      "description": "Returns the promise associated with the font's loading process. Callers can await this promise to ensure the font resource is fully loaded and ready for use.",
+      "params": {},
+      "returns": "a Promise that resolves when the font is loaded",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.glyph",
+      "label": "Method",
+      "name": "Font.glyph",
+      "parent": "Font",
+      "signature": "glyph(character: string): Glyph | undefined",
+      "description": "Generates a glyph for a given character, drawing it into the shared atlas if it hasn't been cached. It checks the global frame budget before proceeding; if the budget is exceeded, it returns undefined, deferring the draw to the next frame.",
+      "params": {
+        "character": "The single character string for which the glyph is requested"
+      },
+      "returns": "the Glyph object if successfully generated and cached, or undefined if the frame budget is exceeded",
+      "raises": [],
+      "side_effects": "mutates the internal Font.glyphs cache and updates the static Font.spent counter",
+      "calls": [
+        "Font.source.advance",
+        "Font.source.draw",
+        "DistanceField.from",
+        "GlyphAtlas.shared.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.advance",
+      "label": "Method",
+      "name": "Font.advance",
+      "parent": "Font",
+      "signature": "advance(character: string): number",
+      "description": "Returns the horizontal advance distance for a specified character. It prioritizes the cached value from the internal glyph map; otherwise, it calculates it using the font source.",
+      "params": {
+        "character": "The character string"
+      },
+      "returns": "the calculated advance distance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Font.source.advance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.kerning",
+      "label": "Method",
+      "name": "Font.kerning",
+      "parent": "Font",
+      "signature": "kerning(a: string, b: string): number",
+      "description": "Calculates the adjustment needed between two adjacent characters (a and b) to achieve proper spacing. It checks its internal kerning cache; if the pair is new, it calculates the difference between the combined advance and the sum of individual advances.",
+      "params": {
+        "a": "The first character in the pair",
+        "b": "The second character in the pair"
+      },
+      "returns": "the calculated kerning adjustment value",
+      "raises": [],
+      "side_effects": "mutates the internal Font.kernings cache if a new pair is processed",
+      "calls": [
+        "Font.source.advance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.load",
+      "label": "Method",
+      "name": "Font.load",
+      "parent": "Font",
+      "signature": "private async load(): Promise<void>",
+      "description": "Asynchronously loads the font resource based on the choice. If the font is identified as a file, it attempts to resolve its family name using Font.familyOf. If loading fails, it sets the 'failed' flag and defaults to system fonts; otherwise, it computes CSS metrics and sets the ascent/descent.",
+      "params": {},
+      "returns": "a Promise that resolves when loading is complete",
+      "raises": [],
+      "side_effects": "mutates Font.css, Font.ascent, Font.descent, Font.ready, and Font.failed",
+      "calls": [
+        "Font.familyOf",
+        "Resources.for().loadBinary"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/font.ts#Font.familyOf",
+      "label": "Method",
+      "name": "Font.familyOf",
+      "parent": "Font",
+      "signature": "private static familyOf(uri: string): Promise<string>",
+      "description": "Resolves a font URI to a standardized family name. It checks the static cache first; if not present, it asynchronously loads the binary resource using Resources.for().loadBinary, creates a new FontFace, loads it, and adds it to document.fonts, storing the resulting family name in the cache.",
+      "params": {
+        "uri": "The font URI to resolve"
+      },
+      "returns": "a Promise resolving to the font family name",
+      "raises": [],
+      "side_effects": "mutates the static Font.families cache and adds a FontFace to document.fonts",
+      "calls": [
+        "Resources.for().loadBinary"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

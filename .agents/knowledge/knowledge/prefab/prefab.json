@@ -6,9 +6,24 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module provides the core logic for managing reusable prefab assets within the scene graph. It handles the conversion of live scene entities into static PrefabData structures, and conversely, instantiates these prefabs into the active scene. Key functionality includes deep traversal, ID remapping for unique instances, and managing instance overrides to track modifications against the source prefab definition. It supports both creating new prefabs from entities and refreshing existing linked instances when the source prefab changes."
+    "semantic_summary": "This module, Prefabs, serves as the core system for managing reusable asset templates within the application. It provides static methods to convert live entities or imported models into serializable PrefabData structures, and conversely, to instantiate these templates into active scene entities. It handles complex logic including ID remapping, texture loading coordination with SceneManager, and applying instance-specific overrides during instantiation or spawning."
   },
   "graph_edges": [
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/core/transform.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
     {
       "source": "/prefab/prefab.ts",
       "target": "/entities/entity.json",
@@ -32,16 +47,6 @@
     {
       "source": "/prefab/prefab.ts",
       "target": "/model/model-instantiator.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/prefab/prefab.ts",
-      "target": "/prefab-overrides.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/prefab/prefab.ts",
-      "target": "/behaviours/renderer/renderer-behaviour.json",
       "relation": "imports"
     }
   ],

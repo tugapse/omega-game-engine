@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "ShapeFill",
+    "source_path": "/sprites/shape-fill.ts",
+    "doc_path": "/sprites/shape-fill.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides static methods for performing geometric operations on polygons, primarily implementing the ear clipping algorithm to triangulate a closed outline. It manages the iterative process of finding valid 'ears' within a set of points to decompose the polygon into triangles. The logic relies on checking winding order, point inclusion within potential triangles, and cross-product calculations to ensure geometric validity."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/shape-fill.ts",
+      "target": "/sprites/shape-fill.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Point2",
+      "ShapePath"
+    ],
+    "has_side_effects": false
+  }
+}

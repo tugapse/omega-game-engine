@@ -6,12 +6,22 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for procedurally generating ground texture assets, specifically albedo and normal maps, for various terrain types like grass, dirt, and rock. It utilizes predefined 'Recipes' to define how height maps and colors are derived from noise functions. The generation process involves iterating over a specified texture size, calculating height values, and then deriving color and normal vectors based on height differences between neighboring pixels."
+    "semantic_summary": "This module, GroundTextures, is responsible for procedurally generating 2D ground texture assets, specifically albedo and normal maps, based on predefined terrain types like 'grass' or 'rock'. It utilizes noise functions and specific 'Recipes' to calculate height fields and corresponding color/normal data for various ground kinds. The core functionality involves iterating over texels, deriving height from noise, and then calculating color and tangent-space normals using neighbor height samples."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-textures.ts",
       "target": "/terrain/terrain-textures.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-textures.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-textures.ts",
+      "target": "/index.json",
       "relation": "imports"
     }
   ],

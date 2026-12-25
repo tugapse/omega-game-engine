@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "Rapier2DBackend",
+    "source_path": "/physics/rapier2d/rapier2d-backend.ts",
+    "doc_path": "/physics/rapier2d/rapier2d-backend.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary interface implementation for 2D physics simulation, wrapping the external @dimforge/rapier2d-compat library. It handles the asynchronous loading of the underlying WebAssembly module and provides methods to create, step, and manipulate physics worlds. It translates high-level physics descriptions into Rapier2D structures, managing body creation, collider setup, and raycasting operations within the 2D plane."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/rapier2d/rapier2d-backend.ts",
+      "target": "/physics/rapier2d/rapier2d-backend.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@dimforge/rapier2d-compat",
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

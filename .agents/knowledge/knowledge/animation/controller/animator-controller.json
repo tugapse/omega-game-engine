@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "animator-controller",
+    "source_path": "/animation/controller/animator-controller.ts",
+    "doc_path": "/animation/controller/animator-controller.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides utility methods for creating, normalizing, and managing the data structure of an Animator Controller. It handles the construction of controller data from raw clip names or complex JSON inputs, ensuring data integrity by applying defaults and validating transitions and conditions. Its primary role is to serve as a pure data factory and validator for animation state machines, abstracting away runtime execution logic."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/controller/animator-controller.ts",
+      "target": "/animation/controller/animator-controller.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

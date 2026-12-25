@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "ScenePhysicsSettings",
+    "source_path": "/physics/scene-physics-settings.ts",
+    "doc_path": "/physics/scene-physics-settings.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This class encapsulates scene-specific physics overrides, allowing a game scene to deviate from global physics settings like gravity or time stepping. It provides methods to apply these overrides to a base set of world options, serialize its state to JSON, and deserialize from a saved JSON structure. It manages configurable ranges for physics steps and determines if overrides are active based on internal flags."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/scene-physics-settings.ts",
+      "target": "/physics/scene-physics-settings.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/physics/scene-physics-settings.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/physics/scene-physics-settings.ts",
+      "target": "/physics/scene-physics-settings.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

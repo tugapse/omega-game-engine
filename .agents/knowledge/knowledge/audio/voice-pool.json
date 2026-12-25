@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "voice-pool",
+    "source_path": "/audio/voice-pool.ts",
+    "doc_path": "/audio/voice-pool.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the VoicePool class and the VoiceClaim interface, responsible for selecting the most prominent voices from a collection of competing claims. It filters out silent claims and then ranks the remaining voices based on loudness, applying a multiplicative boost if the voice is already marked as 'live'. The selection process is truncated to a specified limit, ensuring only the loudest voices are returned as a Set."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/voice-pool.ts",
+      "target": "/audio/voice-pool.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "source_path": "/props/impostor/impostor-baker.ts",
+  "symbols": [
+    {
+      "id": "/props/impostor/impostor-baker.ts#PropImpostor",
+      "label": "Type",
+      "name": "PropImpostor",
+      "parent": "",
+      "signature": "export interface PropImpostor {",
+      "description": "Represents a visual substitute for a prop when viewed from a distance. It contains the necessary data to render simplified planes that replace the complex 3D meshes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#IMPOSTOR_CUTOFF",
+      "label": "Constant",
+      "name": "IMPOSTOR_CUTOFF",
+      "parent": "",
+      "signature": "export const IMPOSTOR_CUTOFF = 0.4;",
+      "description": "Defines the alpha threshold (texels) below which a pixel is considered transparent and will not be drawn in the impostor atlas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#CELL",
+      "label": "Constant",
+      "name": "CELL",
+      "parent": "",
+      "signature": "const CELL = 192",
+      "description": "A constant defining the size (in texels) of an individual photograph within the atlas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#OVERSIZE",
+      "label": "Constant",
+      "name": "OVERSIZE",
+      "parent": "",
+      "signature": "const OVERSIZE = 4",
+      "description": "A constant specifying how many times larger the photographs are taken compared to the base cell size, used for resolution scaling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#LAST_MIP",
+      "label": "Constant",
+      "name": "LAST_MIP",
+      "parent": "",
+      "signature": "const LAST_MIP = 4",
+      "description": "Determines the maximum number of mip levels generated for the atlas textures to prevent photographs from overlapping in smaller representations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#MIN_TRIANGLES",
+      "label": "Constant",
+      "name": "MIN_TRIANGLES",
+      "parent": "",
+      "signature": "const MIN_TRIANGLES = 24",
+      "description": "Sets the minimum number of triangles required in the coarsest LOD for a prop to be considered eligible for impostor baking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#FADE",
+      "label": "Constant",
+      "name": "FADE",
+      "parent": "",
+      "signature": "const FADE = 0.15",
+      "description": "Controls the distance factor by which the impostor's end distance is extended beyond its start distance, governing the dissolve effect.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#BakedTexture",
+      "label": "Class",
+      "name": "BakedTexture",
+      "parent": "",
+      "signature": "class BakedTexture extends Texture {",
+      "description": "A specialized texture wrapper that holds a WebGLTexture and is marked as loaded, specifically for textures generated during the impostor baking process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#ImpostorBaker",
+      "label": "Class",
+      "name": "ImpostorBaker",
+      "parent": "",
+      "signature": "export class ImpostorBaker {",
+      "description": "Manages the creation and retrieval of PropImpostor assets. It handles the entire pipeline from checking for existing impostors to baking new ones by photographing the prop from multiple views.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#ImpostorBaker.of",
+      "label": "Method",
+      "name": "ImpostorBaker.of",
+      "parent": "ImpostorBaker",
+      "signature": "static of(gl: WebGL2RenderingContext, set: PropSet): PropImpostor | null",
+      "description": "Retrieves the impostor for a given PropSet. It checks if an impostor already exists on the set; if not, it attempts to bake one using ImpostorBaker.bake. If baking fails, it logs a warning and returns null.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations.",
+        "set": "The PropSet object containing prop data."
+      },
+      "returns": "The PropImpostor object if found or successfully baked, or null if no impostor can be created.",
+      "raises": [],
+      "side_effects": "Mutates the PropSet by setting set.impostor to the result of the bake operation.",
+      "calls": [
+        "ImpostorBaker.bake"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#ImpostorBaker.bake",
+      "label": "Method",
+      "name": "ImpostorBaker.bake",
+      "parent": "ImpostorBaker",
+      "signature": "static bake(gl: WebGL2RenderingContext, set: PropSet): PropImpostor | null",
+      "description": "Generates a PropImpostor for a PropSet if the prop meets complexity requirements. It first checks LOD data and triangle count, then calls ImpostorBaker.photograph to generate atlases, configures a LitMaterial, and constructs the final PropImpostor structure.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "set": "The PropSet object containing prop data."
+      },
+      "returns": "The newly created PropImpostor object, or null if the prop does not meet the minimum triangle count or LOD requirements.",
+      "raises": [],
+      "side_effects": "Restores the rendering state using GlStateGuard.",
+      "calls": [
+        "ImpostorBaker.photograph",
+        "LitMaterial",
+        "ImpostorPlanes.mesh",
+        "ImpostorPlanes.frame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#ImpostorBaker.photograph",
+      "label": "Method",
+      "name": "ImpostorBaker.photograph",
+      "parent": "ImpostorBaker",
+      "signature": "private static photograph(gl: WebGL2RenderingContext, set: PropSet): { color: WebGLTexture; normal: WebGLTexture } | null",
+      "description": "Generates the color and normal texture atlases for the prop. It sets up necessary WebGL resources like framebuffers and programs, iterates through LOD rows and viewing angles, renders the prop into the camera's framebuffer, and then resolves the results into the final atlas textures.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "set": "The PropSet object containing prop data."
+      },
+      "returns": "An object containing the color and normal WebGLTextures of the atlas, or null if the initial framebuffer check fails.",
+      "raises": [],
+      "side_effects": "Creates and manages multiple WebGL resources (framebuffers, textures, buffers, programs) which are cleaned up upon completion or failure.",
+      "calls": [
+        "ImpostorBaker.texture",
+        "ImpostorBaker.point",
+        "ImpostorBaker.take",
+        "FullscreenProgram",
+        "gl.createRenderbuffer",
+        "gl.createFramebuffer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#ImpostorBaker.take",
+      "label": "Method",
+      "name": "ImpostorBaker.take",
+      "parent": "ImpostorBaker",
+      "signature": "private static take(gl: WebGL2RenderingContext, bake: FullscreenProgram, camera: WebGLFramebuffer | null, vao: WebGLVertexArrayObject | null, set: PropSet, mesh: PackedMeshData, matrix: Float32Array): void",
+      "description": "Renders a single photograph of the prop into the camera's framebuffer. It sets up the viewport, enables depth testing, clears the buffer, and uses the bake program to draw the mesh, applying the view matrix and texture settings.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "bake": "The FullscreenProgram used for baking.",
+        "camera": "The WebGLFramebuffer where the rendering output is directed.",
+        "vao": "The Vertex Array Object containing mesh data.",
+        "set": "The PropSet object.",
+        "mesh": "The PackedMeshData for the current LOD.",
+        "matrix": "The view matrix for the current viewing angle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Renders geometry to the specified framebuffer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#ImpostorBaker.point",
+      "label": "Method",
+      "name": "ImpostorBaker.point",
+      "parent": "ImpostorBaker",
+      "signature": "private static point(gl: WebGL2RenderingContext, bake: FullscreenProgram, mesh: PackedMeshData): void",
+      "description": "Configures the attributes of the bake program to point to the interleaved vertex data of the provided mesh. It retrieves attribute locations and sets up vertex attribute pointers for position, normal, UV, and extra data.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "bake": "The FullscreenProgram instance.",
+        "mesh": "The PackedMeshData containing vertex layout information."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Configures the state of the WebGL context for attribute reading.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-baker.ts#ImpostorBaker.texture",
+      "label": "Method",
+      "name": "ImpostorBaker.texture",
+      "parent": "ImpostorBaker",
+      "signature": "private static texture(gl: WebGL2RenderingContext, width: number, height: number, levels: number): WebGLTexture",
+      "description": "Creates and configures a new WebGLTexture object. It allocates storage for the texture with the specified mip levels and sets appropriate filtering and wrapping parameters.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "width": "The width of the texture in texels.",
+        "height": "The height of the texture in texels.",
+        "levels": "The number of mipmap levels to store in the texture."
+      },
+      "returns": "The newly created and configured WebGLTexture.",
+      "raises": [],
+      "side_effects": "Creates a new GPU texture resource.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

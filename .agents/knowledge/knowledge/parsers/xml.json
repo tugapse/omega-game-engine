@@ -1,17 +1,17 @@
 {
   "component": {
-    "name": "xml.ts",
+    "name": "xml",
     "source_path": "/parsers/xml.ts",
     "doc_path": "/parsers/xml.json",
-    "type": "module"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module provides a self-contained, forgiving parser for XML strings, specifically tailored for formats like COLLADA. It constructs a tree representation of the XML document, handling elements, attributes, and text content. Core functionality includes parsing the raw string, decoding character entities, and traversing the resulting tree structure to find specific descendants or children based on tag names."
+    "semantic_summary": "This module provides a self-contained, forgiving parser for XML strings, specifically designed to handle structures like COLLADA files. It implements logic to traverse the XML tree, extract elements, and decode character entities. The core functionality revolves around state management using a stack to correctly handle nesting, comments, and CDATA sections during parsing."
   },
   "graph_edges": [
     {
       "source": "/parsers/xml.ts",
-      "target": "/parsers/xml.json",
+      "target": "/index.ts",
       "relation": "imports"
     }
   ],

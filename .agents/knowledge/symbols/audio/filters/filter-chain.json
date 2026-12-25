@@ -1,0 +1,225 @@
+{
+  "source_path": "/audio/filters/filter-chain.ts",
+  "symbols": [
+    {
+      "id": "src/audio/filters/filter-chain.ts#Built",
+      "label": "Type",
+      "name": "Built",
+      "parent": "",
+      "signature": "interface Built { nodes: AudioFilterNodes; applied: Record<string, unknown>; }",
+      "description": "A structure holding the generated audio nodes and the last applied field configuration for a filter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain",
+      "label": "Class",
+      "name": "FilterChain",
+      "parent": "",
+      "signature": "export class FilterChain {",
+      "description": "Manages the sequence and state synchronization of audio filters, connecting an input gain node to an output gain node through a configurable chain of audio processing nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.input",
+      "label": "Property",
+      "name": "FilterChain.input",
+      "parent": "FilterChain",
+      "signature": "readonly input: GainNode;",
+      "description": "The input GainNode for the audio filter chain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.output",
+      "label": "Property",
+      "name": "FilterChain.output",
+      "parent": "FilterChain",
+      "signature": "readonly output: GainNode;",
+      "description": "The output GainNode for the audio filter chain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.built",
+      "label": "Property",
+      "name": "FilterChain.built",
+      "parent": "FilterChain",
+      "signature": "private readonly built = new Map<AudioFilter, Built>();",
+      "description": "Internal map storing the built nodes and applied field states for each filter in the chain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.order",
+      "label": "Property",
+      "name": "FilterChain.order",
+      "parent": "FilterChain",
+      "signature": "private order: AudioFilter[] = [];",
+      "description": "An array maintaining the ordered sequence of active AudioFilter instances in the chain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain",
+      "label": "Constructor",
+      "name": "FilterChain",
+      "parent": "FilterChain",
+      "signature": "constructor(private readonly ctx: BaseAudioContext)",
+      "description": "Initializes the chain by creating an input and output GainNode within the provided BaseAudioContext and connecting them.",
+      "params": {
+        "ctx": "The audio context used to create nodes."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates GainNode instances and connects them within the audio context.",
+      "calls": [
+        "BaseAudioContext.createGain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.sync",
+      "label": "Method",
+      "name": "FilterChain.sync",
+      "parent": "FilterChain",
+      "signature": "sync(filters: readonly AudioFilter[]): void",
+      "description": "Makes the internal nodes match the provided list of filters by reordering, adding, or removing them. It first filters the input list to include only enabled filters, and if the sequence or length changes, it calls rewire. It then iterates over the wanted filters, checks if their fields have changed compared to the stored state, and applies the settings if they differ.",
+      "params": {
+        "filters": "The list of AudioFilter instances to be used in the chain."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (built map, order array) and potentially calls AudioFilters.apply.",
+      "calls": [
+        "FilterChain.rewire",
+        "FilterChain.fieldsOf",
+        "FilterChain.same",
+        "AudioFilters.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.tail",
+      "label": "Method",
+      "name": "FilterChain.tail",
+      "parent": "FilterChain",
+      "signature": "get tail(): number",
+      "description": "Calculates the total tail time of the filter chain by summing the 'tail' property of every filter currently in the chain's order.",
+      "params": {},
+      "returns": "the aggregated tail time as a number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.dispose",
+      "label": "Method",
+      "name": "FilterChain.dispose",
+      "parent": "FilterChain",
+      "signature": "dispose(): void",
+      "description": "Cleans up the chain by disconnecting all audio nodes and resetting the internal state, preventing resource leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "disconnects audio nodes and clears internal maps/arrays.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.build",
+      "label": "Method",
+      "name": "FilterChain.build",
+      "parent": "FilterChain",
+      "signature": "private build(filter: AudioFilter): AudioFilterNodes",
+      "description": "Attempts to build the necessary audio nodes for a given filter by calling filter.build(this.ctx). If this call throws an error, it logs the failure and returns a fallback structure where both input and output are connected to a new GainNode.",
+      "params": {
+        "filter": "The AudioFilter instance to build nodes for."
+      },
+      "returns": "The resulting AudioFilterNodes structure, or a fallback structure if building fails.",
+      "raises": [],
+      "side_effects": "may log errors to console; creates a GainNode on failure.",
+      "calls": [
+        "filter.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.rewire",
+      "label": "Method",
+      "name": "FilterChain.rewire",
+      "parent": "FilterChain",
+      "signature": "private rewire(wanted: AudioFilter[]): void",
+      "description": "Rebuilds the audio chain connections based on the new desired list of filters. It disconnects existing connections, removes filters no longer in 'wanted' from the built state, and then iteratively rebuilds the chain by connecting the input to the first filter, connecting subsequent filters sequentially, and finally connecting the last filter to the output.",
+      "params": {
+        "wanted": "The new, ordered list of AudioFilter instances."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "disconnects and reconnects audio nodes; mutates internal state (built map, order array).",
+      "calls": [
+        "FilterChain.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.fieldsOf",
+      "label": "Method",
+      "name": "FilterChain.fieldsOf",
+      "parent": "FilterChain",
+      "signature": "private static fieldsOf(filter: AudioFilter): Record<string, unknown>",
+      "description": "Extracts a plain object containing the filter's own fields, specifically including only properties that are not prefixed with '_' and are of type number, string, or boolean.",
+      "params": {
+        "filter": "The AudioFilter instance whose fields are to be extracted."
+      },
+      "returns": "A record containing the extracted, relevant fields of the filter.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-chain.ts#FilterChain.same",
+      "label": "Method",
+      "name": "FilterChain.same",
+      "parent": "FilterChain",
+      "signature": "private static same(a: Record<string, unknown>, b: Record<string, unknown>): boolean",
+      "description": "Compares two records (objects) to determine if they contain the exact same set of keys and if the values associated with those keys are strictly equal.",
+      "params": {
+        "a": "The first record to compare.",
+        "b": "The second record to compare."
+      },
+      "returns": "True if both records have the same keys and corresponding values, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

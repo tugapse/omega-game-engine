@@ -1,55 +1,54 @@
-# MeshRendererBehaviour (`src/behaviours/renderer/mesh-renderer-behaviour.ts`)
+# MeshRendererBehaviour (`behaviours/renderer/mesh-renderer-behaviour.ts`)
 
-This class extends `RendererBehaviour` to handle the rendering of mesh-based objects, supporting advanced features like normal maps, lighting, and shadow mapping.
+This file implements a renderer behaviour for mesh objects, handling advanced features like normal maps, lighting, and shadow mapping, and supports loading mesh geometry directly from external model files.
 
 ## Look here to
-- How to configure the object to receive shadows from the scene?
-- Where is the logic to load mesh data from a model file based on `meshUri`?
-- How to ensure texture maps (normal, specular, roughness, AO, emissive) are correctly bound, including fallbacks?
-- What is the flow when drawing a mesh that originates from a model file versus one saved directly in the scene?
-- How to change the default primitive type used for rendering?
+- How do I enable or disable shadow reception for a mesh?
+- Where do I set the `meshUri` to load geometry from a specific model file?
+- How is the fog configuration (`SceneFog`) accessed and used during rendering?
+- What is the flow for loading a mesh when `meshUri` is set?
+- How can I modify the shader uniforms related to cloud shadows or fog?
 
 ## Not here
-- The definition of the base rendering behavior: see `RendererBehaviour` in `./renderer-behaviour.ts`.
-- The structure of the model part URI parsing: see `parseModelPartUri` in `core/model/model-data.md`.
-- The definition of the shadow atlas unit: see `SHADOW_ATLAS_UNIT` in `core/render/pass/shadow-atlas-pass.md`.
-- The structure of the serialized data: see `JsonSerializedData` in `interfaces/json-serialized-data.ts`.
+- The definition of the base rendering behaviour: `RendererBehaviour` ([behaviours/renderer/renderer-behaviour.md]).
+- The structure of the mesh data itself: `Mesh` ([core/mesh.md]).
+- The logic for parsing model URIs: `ModelPartUri` ([core/model/model-part-uri.md]).
+- The definition of the inspector fields: `defineInspector` ([core/inspector/inspector-spec.md]).
 
 ## How it works
-### Mesh loading from model file
-1. If `meshUri` is set, `initializeShader` triggers `loadMesh()`.
-2. `loadMesh()` uses `parseModelPartUri` to extract model and mesh index.
-3. It fetches the model via `Resources.for(this._gl).getModel(part.modelUri)` from `core/resources/resources.md`.
-4. It retrieves `meshData` from the model and sets `this.mesh.meshData`.
-5. If successful, `this.shader.initBuffers` is called to set up buffers.
+### Initialization and Setup
+1. The `MeshRendererBehaviour` is instantiated, setting `drawPrimitiveType` to `GLPrimitiveType.TRIANGLES`.
+2. If `meshUri` is empty, `serializesMesh` returns true, meaning the mesh data is saved with the scene object.
+3. If `meshUri` is set, `initializeShader` triggers `loadMesh()` to asynchronously load the geometry from the model file.
 
-### Drawing the mesh
-1. `draw()` checks if `this.mesh` and `this.shader` are available.
-2. If the shader is a `LitShader`, it sets shadow uniforms (`u_receiveShadows`, `u_shadowAtlasMap`) and calls `setShaderVariables()`.
-3. If the shader is not `LitShader`, it calls `getWorldMatrixLocations()` to ensure the mesh doesn't collapse to a point.
-4. The view matrix is set using `Camera.mainCamera.viewMatrix`.
-5. Fog parameters are set conditionally based on `this.fog.enabled`.
-6. `super.setShaderVariables()` and `super.draw()` complete the rendering.
+### Drawing a Mesh
+1. The `draw()` method first checks if `this.mesh` and `this.shader` are available.
+2. If the shader is a `LitShader`, it sets uniforms for `u_receiveShadows`, `u_shadowAtlasMap`, and calculates cloud shadow uniforms using `CloudShadows.of(this.fog)`.
+3. `ActiveProbes.bind` is called to set up reflections if the shader is `LitShader` and `ActiveProbes.any` is true.
+4. View and fog uniforms are set using data from `Camera.mainCamera` and `this.fog`.
+5. `setShaderVariables()` is called, followed by `super.draw()`.
 
-### Texture Map Setup
-1. `setNormalMapsInformation()` is called during setup.
-2. It calls `getNormalMapLocations()` to find uniform/attribute locations for maps and matrices.
-3. It iterates over material textures (`material.normalTex`, etc.) and calls `bindMap()`.
-4. `bindMap()` uses the texture from `mapData` if present, otherwise it calls `getDefaultTexture()` to generate a 1x1 fallback texture.
+### Loading Mesh from URI
+1. `useMeshUri(uri)` sets `this.meshUri` and initiates `loadMesh()`.
+2. `loadMesh()` parses the `meshUri` using `ModelPartUri.parse()`.
+3. It fetches the model using `Resources.for(this._gl).getModel(part.modelUri)`.
+4. It retrieves the specific mesh data (`model.meshes[part.index]`) and assigns it to `this.mesh.meshData`.
+5. If the shader is initialized, `this.shader.initBuffers()` is called to populate buffers.
 
 ## Changing it
-### Changing the default rendering primitive
-1. Modify the `constructor` to change `this.drawPrimitiveType = GLPrimitiveType.TRIANGLES;` to a different `GLPrimitiveType`.
+### Modifying Fog Uniforms
+1. Modify the logic within `draw()` where `this.fog` is used to set uniforms like `u_fogSun`, `u_fogAirTint`, etc.
+2. Ensure that `this.fog.enabled` correctly gates the setting of these uniforms.
 
-### Implementing a custom texture map fallback
-1. Modify `getDefaultTexture()` to change the `Uint8Array` pixel data for a specific `type` ('white', 'black', or 'normal').
-2. If the fallback logic needs to be more complex, consider extending `getDefaultTexture` or modifying `bindMap`.
+### Changing Mesh Loading Behavior
+1. Alter the `loadMesh()` method to change how `Resources.for(this._gl).getModel()` is called or how `ModelPartUri.parse()` is validated.
+2. If changing the required URI format, update the error message thrown in `loadMesh()`.
 
 ## Contracts & pitfalls
-- The `meshUri` determines serialization: if it is empty, the mesh data is saved in the scene; if it is set, the mesh is loaded from the model file and not saved.
-- When drawing, if the shader is not a `LitShader`, `u_worldMatrix` will remain zero unless `getWorldMatrixLocations()` is called, causing the mesh to collapse to a point.
-- `getDefaultTexture` relies on specific `Uint8Array` values for its fallback types; changing these affects rendering behavior when maps are missing.
-- The `_meshLoading` promise must be respected via `whenMeshLoaded()` before relying on mesh data loaded from a model file.
+- If `meshUri` is set, the mesh data is loaded asynchronously via `loadMesh()`, and `draw()` will return early if loading is in progress.
+- The `reflectionPoint()` defaults to `middle.center` if `worldBounds(middle)` is true, otherwise it uses `this.transform.worldPosition`.
+- When loading from a model file, the mesh data is *not* saved in the scene object unless `meshUri` is empty (checked via `serializesMesh`).
+- The `LitShader` must have a material with `reflection > 0` for `reflectsSky` to be true.
 
 ## Configuration
 No configuration.

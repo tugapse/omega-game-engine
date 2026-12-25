@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as the primary aggregation and entry point for the entire physics simulation subsystem. Its core responsibility is to consolidate and re-export public interfaces from several specialized sub-modules, including world management, rigid body behavior, collision handling, and the Rapier backend. It functions purely as an interface layer, providing consumers a single point of access to all physics-related components within the repository structure."
+    "semantic_summary": "This module serves as the primary aggregation point and public API surface for the entire physics subsystem. It consolidates exports from various specialized physics components, including world management, rigid body logic, collision handling, and backend implementations like Rapier. Its sole function is to re-export these sub-modules, providing a unified entry point for consumers to interact with the physics simulation framework."
   },
   "graph_edges": [
     {

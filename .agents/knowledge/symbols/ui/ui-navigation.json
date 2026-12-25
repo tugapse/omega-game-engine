@@ -1,0 +1,189 @@
+{
+  "source_path": "/ui/ui-navigation.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-navigation.ts#FIRST_REPEAT",
+      "label": "Constant",
+      "name": "FIRST_REPEAT",
+      "parent": "",
+      "signature": "const FIRST_REPEAT = 0.4",
+      "description": "Defines the initial delay (in seconds) before UI movement begins when a direction is first detected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#REPEAT",
+      "label": "Constant",
+      "name": "REPEAT",
+      "parent": "",
+      "signature": "const REPEAT = 0.13",
+      "description": "Defines the interval (in seconds) at which UI movement repeats once input has been held past the initial delay.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#STICK",
+      "label": "Constant",
+      "name": "STICK",
+      "parent": "",
+      "signature": "const STICK = 0.55",
+      "description": "Sets the threshold magnitude for analog stick movement to be considered active input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#SUBMIT",
+      "label": "Constant",
+      "name": "SUBMIT",
+      "parent": "",
+      "signature": "const SUBMIT = 0",
+      "description": "Represents the button index used for the submit action on a standard gamepad.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#CROSS",
+      "label": "Constant",
+      "name": "CROSS",
+      "parent": "",
+      "signature": "const CROSS: [number, UiDirectionKey][] = [[12, 'up'], [13, 'down'], [14, 'left'], [15, 'right']]",
+      "description": "Maps specific gamepad button indices to their corresponding UI directional keys.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#UiNavigation",
+      "label": "Class",
+      "name": "UiNavigation",
+      "parent": "",
+      "signature": "export class UiNavigation {",
+      "description": "Manages navigation logic for UI elements based on gamepad input, determining the nearest element in a given direction and handling input repetition.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#UiNavigation.held",
+      "label": "Variable",
+      "name": "UiNavigation.held",
+      "parent": "UiNavigation",
+      "signature": "private static held: UiDirectionKey | null = null;",
+      "description": "Stores the currently held directional input key detected from the gamepad.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#UiNavigation.wait",
+      "label": "Variable",
+      "name": "UiNavigation.wait",
+      "parent": "UiNavigation",
+      "signature": "private static wait = 0;",
+      "description": "Tracks the remaining time until the next input action, managing input repetition timing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#UiNavigation.submitting",
+      "label": "Variable",
+      "name": "UiNavigation.submitting",
+      "parent": "UiNavigation",
+      "signature": "private static submitting = false;",
+      "description": "Tracks whether the submit action has been triggered during the current frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#UiNavigation.next",
+      "label": "Method",
+      "name": "UiNavigation.next",
+      "parent": "UiNavigation",
+      "signature": "static next(from: UiNode, nodes: readonly UiNode[], key: UiDirectionKey): UiNode | null",
+      "description": "Calculates the nearest UI node in a specified direction from a starting node by scoring candidates based on alignment and perpendicular distance. It iterates through all provided nodes, skipping the starting node, and selects the one with the lowest calculated score.",
+      "params": {
+        "from": "The node from which the focus originates",
+        "nodes": "A read-only array of all potential nodes",
+        "key": "The direction of movement (e.g., 'up', 'down')"
+      },
+      "returns": "The best candidate UiNode, or null if no suitable node is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiNavigation.centre"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#UiNavigation.update",
+      "label": "Method",
+      "name": "UiNavigation.update",
+      "parent": "UiNavigation",
+      "signature": "static update(elapsed: number, move: (key: UiDirectionKey) => void, submit: () => void): void",
+      "description": "Processes gamepad input on a per-frame basis. It reads connected gamepads, determines directional input from buttons or analog sticks, and manages state transitions for submitting or moving to the next UI element based on input timing.",
+      "params": {
+        "elapsed": "Time elapsed since the last frame",
+        "move": "Callback function to execute movement based on a direction key",
+        "submit": "Callback function to execute the submit action"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads gamepad state via navigator.getGamepads(), mutates static state (held, wait, submitting)",
+      "calls": [
+        "UiNavigation.centre"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-navigation.ts#UiNavigation.centre",
+      "label": "Method",
+      "name": "UiNavigation.centre",
+      "parent": "UiNavigation",
+      "signature": "private static centre(node: UiNode): [number, number]",
+      "description": "Calculates the center coordinates of a given UiNode by applying the node's transformation matrix to its center point.",
+      "params": {
+        "node": "The UiNode whose center coordinates are to be calculated"
+      },
+      "returns": "A tuple containing the [x, y] coordinates of the node's center",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Affine.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

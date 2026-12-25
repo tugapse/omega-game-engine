@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "TrackBinding",
+    "source_path": "/animation/tracks/track-binding.ts",
+    "doc_path": "/animation/tracks/track-binding.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the TrackBinding class, which serves as the concrete link between an animation track's definition and the actual data property on a SceneEntity or its associated holder object. It provides static methods to resolve this binding from a root entity and an animation track, and instance methods to read or write the animated value. The class handles complex logic for reading and writing values, distinguishing between direct property assignment and specialized transformations like local position/rotation when binding to transform components."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/tracks/track-binding.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

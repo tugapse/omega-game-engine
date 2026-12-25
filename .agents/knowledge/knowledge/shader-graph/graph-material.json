@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "GraphMaterial",
+    "source_path": "/shader-graph/graph-material.ts",
+    "doc_path": "/shader-graph/graph-material.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "GraphMaterial extends LitMaterial to manage materials driven by a compiled shader graph, linking the material instance to a specific shader graph file via `graphUri`. It handles the asynchronous loading of the compiled graph using `Resources.for().getShader()` and provides mechanisms for overriding graph defaults through custom `values` and `textures`. Serialization and deserialization methods ensure the graph URI, compiled graph data, and custom properties are correctly persisted across scene loads."
+  },
+  "graph_edges": [
+    {
+      "source": "/shader-graph/graph-material.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shader-graph/graph-material.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-material.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-material.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

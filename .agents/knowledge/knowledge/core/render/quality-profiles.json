@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "quality-profiles",
+    "source_path": "/core/render/quality-profiles.ts",
+    "doc_path": "/core/render/quality-profiles.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages named quality level profiles that override scene-specific rendering settings for a project. It provides static methods to load, read, and activate predefined quality profiles, which dictate global rendering parameters like shadow map size and render scale. It determines suggested profiles based on the rendering context, distinguishing between desktop and mobile configurations."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/quality-profiles.ts",
+      "target": "/core/render/engine-quality.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/quality-profiles.ts",
+      "target": "/core/render/render-pipeline.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/quality-profiles.ts",
+      "target": "/core/render/shadows.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

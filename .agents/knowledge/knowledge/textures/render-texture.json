@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements RenderTexture, a specialized texture designed for camera rendering pipelines to prevent feedback loops. It manages two internal color targets, allowing the system to alternate between writing to one buffer and reading from the other across frames. It provides methods to initiate a write cycle (beginWrite) and finalize it (endWrite), ensuring the rendered data is available for subsequent texture access via glTexture."
+    "semantic_summary": "RenderTexture is a specialized texture class designed to manage two color targets, facilitating a double-buffering swap mechanism essential for preventing rendering feedback loops in camera rendering pipelines. It controls the rendering cycle by providing a target via `beginWrite()` and finalizing the frame's data availability via `endWrite()`. This component manages the state of the two targets and provides utility methods for URI construction related to its specific rendering scheme."
   },
   "graph_edges": [
     {
@@ -16,15 +16,13 @@
     },
     {
       "source": "/textures/render-texture.ts",
-      "target": "/textures/texture.ts",
+      "target": "/textures/render-texture.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext"
-    ],
-    "has_side_effects": true
+    "external_dependencies": [],
+    "has_side_effects": false
   }
 }

@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "SpriteShapeMesh",
+    "source_path": "/sprites/sprite-shape-mesh.ts",
+    "doc_path": "/sprites/sprite-shape-mesh.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for generating geometric mesh data for sprites, supporting both filled interiors and drawn outlines. It utilizes methods like `build` and `collider` to create `MeshData` structures from a shape outline. The core logic involves path orientation, triangulation for filled areas, and generating edge strips based on defined width and length parameters."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/sprite-shape-mesh.ts",
+      "target": "/sprites/sprite-shape-mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sprites/sprite-shape-mesh.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

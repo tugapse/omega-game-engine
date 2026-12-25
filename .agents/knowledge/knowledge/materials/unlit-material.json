@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the UnlitMaterial class, which extends ColorMaterial to manage materials that rely on a base color and a primary texture. Its core responsibility involves handling the serialization and deserialization of its state, specifically incorporating texture data, UV scaling, and UV offset. It provides explicit methods for instantiation and resource cleanup via the destroy method, ensuring proper management of loaded textures."
+    "semantic_summary": "This component defines the UnlitMaterial class, which extends ColorMaterial to manage materials that rely on a color and a main texture without complex lighting calculations. It handles serialization and deserialization of its state, including texture references, UV scaling, and alpha cutoff values. Key responsibilities involve asynchronously loading textures via the Resources service and ensuring proper resource cleanup through a destroy method."
   },
   "graph_edges": [
     {
@@ -31,8 +31,8 @@
     },
     {
       "source": "/materials/unlit-material.ts",
-      "target": "/materials/unlit-material.json",
-      "relation": "depends_on"
+      "target": "/core/inspector/inspector-spec.json",
+      "relation": "imports"
     }
   ],
   "metadata": {

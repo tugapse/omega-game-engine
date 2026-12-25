@@ -1,0 +1,262 @@
+{
+  "source_path": "/terrain/plants/plant-batch.ts",
+  "symbols": [
+    {
+      "id": "/terrain/plants/plant-batch.ts#BatchUse",
+      "label": "Type",
+      "name": "BatchUse",
+      "parent": "",
+      "signature": "export type BatchUse = 'view' | 'shadows';",
+      "description": "Defines the purpose for which a plant batch is being rendered, specifically whether it is for the main view or for shadow calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#BatchOwner",
+      "label": "Interface",
+      "name": "BatchOwner",
+      "parent": "",
+      "signature": "export interface BatchOwner { prepareView(planes: Float32Array, eye: vec3): void; prepareShadows(views: readonly Float32Array[], eye: vec3): void; }",
+      "description": "Defines the contract for an object responsible for providing view and shadow preparation logic to the PlantBatch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch",
+      "label": "Class",
+      "name": "PlantBatch",
+      "parent": "InstancedMeshRendererBehaviour",
+      "signature": "export class PlantBatch extends InstancedMeshRendererBehaviour { ... }",
+      "description": "Renderer behaviour responsible for drawing instances of plants for a specific view or shadow pass at a given level of detail across the terrain. It manages packing plant data and calculating bounding boxes for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.serial",
+      "label": "Property",
+      "name": "PlantBatch.serial",
+      "parent": "PlantBatch",
+      "signature": "readonly serial = ++lastSerial;",
+      "description": "A unique serial identifier assigned to the batch instance upon creation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.packed",
+      "label": "Property",
+      "name": "PlantBatch.packed",
+      "parent": "PlantBatch",
+      "signature": "private packed = new Float32Array(0);",
+      "description": "A Float32Array buffer used to store the packed instance data for all plants in the batch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.filled",
+      "label": "Property",
+      "name": "PlantBatch.filled",
+      "parent": "PlantBatch",
+      "signature": "private filled = 0;",
+      "description": "Tracks the total number of plant instances currently added to the batch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.box",
+      "label": "Property",
+      "name": "PlantBatch.box",
+      "parent": "PlantBatch",
+      "signature": "private box: Box = Boxes.empty();",
+      "description": "Stores the aggregated bounding box encompassing all plant instances added to the batch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.ends",
+      "label": "Property",
+      "name": "PlantBatch.ends",
+      "parent": "PlantBatch",
+      "signature": "private ends: { box: Box; end: number }[] = [];",
+      "description": "An array tracking the bounding box and the cumulative instance count where each cell's data ends.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.constructor",
+      "label": "Constructor",
+      "name": "PlantBatch.constructor",
+      "parent": "PlantBatch",
+      "signature": "constructor(gl: WebGL2RenderingContext, private readonly owner: BatchOwner, readonly use: BatchUse, group: PlantGroup, level: number)",
+      "description": "Constructs a PlantBatch instance, setting up its mesh using geometry from the specified PlantGroup and level. It configures rendering properties based on whether the batch is for 'view' or 'shadows'.",
+      "params": {
+        "gl": "WebGL2RenderingContext",
+        "owner": "The object responsible for view/shadow preparation",
+        "use": "The purpose of the batch ('view' or 'shadows')",
+        "group": "The PlantGroup containing plant definitions",
+        "level": "The level of detail for the plant mesh"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the mesh using group.levels[level] and calls group.dress(this, level). Sets this.fade if use is 'view' and group.impostor exists.",
+      "calls": [
+        "group.dress"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.shadowOnly",
+      "label": "Method",
+      "name": "PlantBatch.shadowOnly",
+      "parent": "PlantBatch",
+      "signature": "override get shadowOnly(): boolean",
+      "description": "Returns true if the batch is intended for shadow rendering, as shadows are never seen by the camera.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.prepareView",
+      "label": "Method",
+      "name": "PlantBatch.prepareView",
+      "parent": "PlantBatch",
+      "signature": "override prepareView(planes: Float32Array, eye: vec3): void",
+      "description": "Delegates the view preparation process to the owner object, passing the view planes and eye position.",
+      "params": {
+        "planes": "The view planes data",
+        "eye": "The camera eye position"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "owner.prepareView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.prepareShadows",
+      "label": "Method",
+      "name": "PlantBatch.prepareShadows",
+      "parent": "PlantBatch",
+      "signature": "override prepareShadows(views: readonly Float32Array[], eye: vec3): void",
+      "description": "Delegates the shadow preparation process to the owner object, passing the array of shadow views and the eye position.",
+      "params": {
+        "views": "Array of shadow view matrices",
+        "eye": "The camera eye position"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "owner.prepareShadows"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.instancesWithin",
+      "label": "Method",
+      "name": "PlantBatch.instancesWithin",
+      "parent": "PlantBatch",
+      "signature": "override instancesWithin(planes: Float32Array): number",
+      "description": "Determines the number of plant instances visible within the given view planes. It transforms the planes into model space and iterates backward through stored cell ends to find the first cell whose bounding box is not outside the transformed planes.",
+      "params": {
+        "planes": "The view planes data"
+      },
+      "returns": "The index marking the end of the last contained cell, or 0 if none are contained.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Boxes.toModelSpace",
+        "Boxes.contained"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.begin",
+      "label": "Method",
+      "name": "PlantBatch.begin",
+      "parent": "PlantBatch",
+      "signature": "begin(total: number): void",
+      "description": "Resets the batch state in preparation for adding new plant data. It resizes the packed buffer if necessary based on the total expected instances and clears the filled count and end tracking array.",
+      "params": {
+        "total": "The total number of instances expected in the batch"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resizes the internal packed buffer and resets internal state (filled, ends).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.add",
+      "label": "Method",
+      "name": "PlantBatch.add",
+      "parent": "PlantBatch",
+      "signature": "add(data: Float32Array, count: number, box: Box): void",
+      "description": "Appends plant data for a specific cell to the batch's packed buffer. It copies the data, increments the filled count, updates the overall bounding box, and records the cell's box and current filled count.",
+      "params": {
+        "data": "The plant instance data array",
+        "count": "The number of instances in the provided data",
+        "box": "The bounding box of the plant instances in this cell"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.packed, this.filled, this.box, and this.ends.",
+      "calls": [
+        "Boxes.include"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-batch.ts#PlantBatch.end",
+      "label": "Method",
+      "name": "PlantBatch.end",
+      "parent": "PlantBatch",
+      "signature": "end(): void",
+      "description": "Finalizes the batch by calculating the center and radius of the overall bounding box based on the accumulated data. If data exists, it calls setInstances to commit the packed data and metadata for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls setInstances with the final packed data, filled count, and calculated bounding sphere.",
+      "calls": [
+        "this.setInstances"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

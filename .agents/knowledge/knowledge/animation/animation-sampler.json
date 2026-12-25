@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "AnimationSampler",
+    "source_path": "/animation/animation-sampler.ts",
+    "doc_path": "/animation/animation-sampler.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component provides static methods for calculating interpolated values from animation keyframes at a specific time. It supports both linear and cubic spline interpolation for various properties, dynamically determining the required component size (3 or 4 for quaternions). The core logic involves finding the correct keyframe index via binary search and then applying the appropriate mathematical formula based on the specified interpolation type."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/animation-sampler.ts",
+      "target": "/animation/animation-sampler.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

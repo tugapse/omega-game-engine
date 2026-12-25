@@ -2,12 +2,12 @@
   "source_path": "/physics/rigid-body-behaviour.ts",
   "symbols": [
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour",
       "label": "Class",
       "name": "RigidBodyBehaviour",
       "parent": "",
       "signature": "export class RigidBodyBehaviour extends EntityBehaviour {",
-      "description": "Service that manages an entity's behavior as a rigid body within a physics simulation. It handles initialization, state synchronization, and interaction with the physics world, supporting Dynamic, Kinematic, or Fixed body types.",
+      "description": "Service that makes an entity a rigid body within a PhysicsWorld, managing its physical properties and interactions. It supports dynamic, kinematic, and fixed body types, and handles registration/deregistration with the physics world.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.instanciate",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.instanciate",
       "label": "Method",
       "name": "RigidBodyBehaviour.instanciate",
       "parent": "RigidBodyBehaviour",
       "signature": "static override instanciate(): RigidBodyBehaviour",
-      "description": "Creates and returns a new instance of the RigidBodyBehaviour class.",
+      "description": "Creates and returns a new instance of RigidBodyBehaviour.",
       "params": {},
       "returns": "A new instance of RigidBodyBehaviour",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.bodyType",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.bodyType",
       "label": "Property",
       "name": "RigidBodyBehaviour.bodyType",
       "parent": "RigidBodyBehaviour",
       "signature": "bodyType: RigidBodyType = RigidBodyType.Dynamic;",
-      "description": "Defines the type of the rigid body (Dynamic, Kinematic, or Fixed). This property must be set before initialization.",
+      "description": "Defines the type of the rigid body, which can be Dynamic, Kinematic, or Fixed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.mass",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.mass",
       "label": "Property",
       "name": "RigidBodyBehaviour.mass",
       "parent": "RigidBodyBehaviour",
       "signature": "mass = 0;",
-      "description": "Stores the total mass of the body in kilograms. If set to 0, the mass is derived from the colliders' density.",
+      "description": "Stores the total mass of the body in kilograms; if zero, mass is derived from collider densities.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.linearDamping",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.linearDamping",
       "label": "Property",
       "name": "RigidBodyBehaviour.linearDamping",
       "parent": "RigidBodyBehaviour",
       "signature": "linearDamping = 0;",
-      "description": "Sets the linear damping factor for the rigid body.",
+      "description": "Sets the linear damping factor applied to the body's movement.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.angularDamping",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.angularDamping",
       "label": "Property",
       "name": "RigidBodyBehaviour.angularDamping",
       "parent": "RigidBodyBehaviour",
       "signature": "angularDamping = 0.05;",
-      "description": "Sets the angular damping factor for the rigid body.",
+      "description": "Sets the angular damping factor applied to the body's rotation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.ccd",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.ccd",
       "label": "Property",
       "name": "RigidBodyBehaviour.ccd",
       "parent": "RigidBodyBehaviour",
       "signature": "ccd = false;",
-      "description": "Determines whether continuous collision detection should be used for this body, typically for fast-moving objects.",
+      "description": "Determines if continuous collision detection should be used for this body, typically for fast-moving objects.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,12 +100,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.gravityScale",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.gravityScale",
       "label": "Property",
       "name": "RigidBodyBehaviour.gravityScale",
       "parent": "RigidBodyBehaviour",
       "signature": "gravityScale = 1;",
-      "description": "Scales the effect of gravity on this rigid body.",
+      "description": "Scales the effect of gravity on this body.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -114,7 +114,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.canSleep",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.canSleep",
       "label": "Property",
       "name": "RigidBodyBehaviour.canSleep",
       "parent": "RigidBodyBehaviour",
@@ -128,12 +128,40 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.world",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.freezePosition",
+      "label": "Property",
+      "name": "RigidBodyBehaviour.freezePosition",
+      "parent": "RigidBodyBehaviour",
+      "signature": "freezePosition: AxisFlags = [false, false, false];",
+      "description": "Specifies which world axes (x, y, z) prevent the body from moving along them.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.freezeRotation",
+      "label": "Property",
+      "name": "RigidBodyBehaviour.freezeRotation",
+      "parent": "RigidBodyBehaviour",
+      "signature": "freezeRotation: AxisFlags = [false, false, false];",
+      "description": "Specifies which world axes (x, y, z) prevent the body from rotating around them.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.world",
       "label": "Property",
       "name": "RigidBodyBehaviour.world",
       "parent": "RigidBodyBehaviour",
       "signature": "world: PhysicsWorld | null = null;",
-      "description": "Holds a reference to the PhysicsWorld instance this body belongs to. It defaults to PhysicsWorld.main upon initialization if null.",
+      "description": "Holds a reference to the PhysicsWorld this body belongs to; defaults to PhysicsWorld.main upon initialization.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -142,12 +170,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._handle",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._handle",
       "label": "Property",
       "name": "RigidBodyBehaviour._handle",
       "parent": "RigidBodyBehaviour",
       "signature": "_handle = -1;",
-      "description": "Internal handle assigned by the physics backend to uniquely identify this body within the simulation.",
+      "description": "Internal handle assigned by the physics backend to uniquely identify this body.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -156,12 +184,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._position",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._position",
       "label": "Property",
       "name": "RigidBodyBehaviour._position",
       "parent": "RigidBodyBehaviour",
       "signature": "_position = vec3.create();",
-      "description": "Internal storage for the cached world position of the body.",
+      "description": "Internal cache storing the body's current world position.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -170,12 +198,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._rotation",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._rotation",
       "label": "Property",
       "name": "RigidBodyBehaviour._rotation",
       "parent": "RigidBodyBehaviour",
       "signature": "_rotation = quat.create();",
-      "description": "Internal storage for the cached world rotation of the body.",
+      "description": "Internal cache storing the body's current world rotation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -184,12 +212,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._prevPosition",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._prevPosition",
       "label": "Property",
       "name": "RigidBodyBehaviour._prevPosition",
       "parent": "RigidBodyBehaviour",
       "signature": "_prevPosition = vec3.create();",
-      "description": "Internal storage for the previous world position, used in velocity calculations.",
+      "description": "Internal cache storing the body's previous world position, used for velocity calculation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -198,12 +226,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._prevRotation",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._prevRotation",
       "label": "Property",
       "name": "RigidBodyBehaviour._prevRotation",
       "parent": "RigidBodyBehaviour",
       "signature": "_prevRotation = quat.create();",
-      "description": "Internal storage for the previous world rotation, used in velocity calculations.",
+      "description": "Internal cache storing the body's previous world rotation, used for velocity calculation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -212,58 +240,58 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour",
       "label": "Constructor",
       "name": "RigidBodyBehaviour",
       "parent": "RigidBodyBehaviour",
-      "signature": "constructor() {",
-      "description": "Initializes the RigidBodyBehaviour instance, specifically adding internal state tracking keys to the serialization ignore list.",
+      "signature": "constructor()",
+      "description": "Initializes the RigidBodyBehaviour by setting up internal state and ensuring that world-related properties are ignored during serialization.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "modifies internal serialization ignore keys",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.initialize",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.initialize",
       "label": "Method",
       "name": "RigidBodyBehaviour.initialize",
       "parent": "RigidBodyBehaviour",
       "signature": "override initialize(): boolean",
-      "description": "Initializes the rigid body by ensuring it has a PhysicsWorld reference, defaulting to PhysicsWorld.main if necessary. It then registers the body with the physics world and calls the base class initialization.",
+      "description": "Initializes the rigid body by ensuring it has a PhysicsWorld reference (defaulting to PhysicsWorld.main) and then registering the body with that world.",
       "params": {},
       "returns": "True if initialization was successful",
       "raises": [],
-      "side_effects": "Mutates the instance's `world` property and calls `_addBody` on the world.",
+      "side_effects": "registers the body with the physics world",
       "calls": [
-        "PhysicsWorld._addBody"
+        "PhysicsWorld.main._addBody"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.destroy",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.destroy",
       "label": "Method",
       "name": "RigidBodyBehaviour.destroy",
       "parent": "RigidBodyBehaviour",
       "signature": "override destroy(): void",
-      "description": "Removes the rigid body from the physics world by calling the world's removal method.",
+      "description": "Deregisters the rigid body from the physics world when the entity is destroyed.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Calls `_removeBody` on the world, deregistering the body.",
+      "side_effects": "deregisters the body from the physics world",
       "calls": [
         "PhysicsWorld._removeBody"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.created",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.created",
       "label": "Property",
       "name": "RigidBodyBehaviour.created",
       "parent": "RigidBodyBehaviour",
       "signature": "get created(): boolean",
-      "description": "Checks if the physics body has been successfully created and registered in the simulation by verifying if the internal handle is non-negative.",
+      "description": "Checks if the body has been successfully created and registered in the physics simulation by verifying the body handle is non-negative.",
       "params": {},
       "returns": "True if the body handle is valid",
       "raises": [],
@@ -272,12 +300,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.isSleeping",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.isSleeping",
       "label": "Property",
       "name": "RigidBodyBehaviour.isSleeping",
       "parent": "RigidBodyBehaviour",
       "signature": "get isSleeping(): boolean",
-      "description": "Checks if the physics body is currently in a sleeping state. It delegates this check to the backend if available, otherwise returns false.",
+      "description": "Checks if the physics body is currently in a sleeping (inactive) state by querying the backend.",
       "params": {},
       "returns": "True if the body is sleeping",
       "raises": [],
@@ -288,12 +316,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.wakeUp",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.wakeUp",
       "label": "Method",
       "name": "RigidBodyBehaviour.wakeUp",
       "parent": "RigidBodyBehaviour",
       "signature": "wakeUp(): void",
-      "description": "Forces the physics body to become active in the simulation by calling the wakeUp method on the backend if one is available.",
+      "description": "Wakes up the physics body, forcing it to become active in the simulation via the backend.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -304,12 +332,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.getLinearVelocity",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.getLinearVelocity",
       "label": "Method",
       "name": "RigidBodyBehaviour.getLinearVelocity",
       "parent": "RigidBodyBehaviour",
       "signature": "getLinearVelocity(out = vec3.create()): vec3",
-      "description": "Retrieves the linear velocity of the body. It delegates the call to the physics backend; if the backend is unavailable, it returns a zero vector.",
+      "description": "Retrieves the linear velocity of the body from the physics backend, returning a zero vector if the backend is unavailable.",
       "params": {
         "out": "The vector to store the resulting velocity"
       },
@@ -322,12 +350,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.setLinearVelocity",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.setLinearVelocity",
       "label": "Method",
       "name": "RigidBodyBehaviour.setLinearVelocity",
       "parent": "RigidBodyBehaviour",
       "signature": "setLinearVelocity(velocity: vec3): void",
-      "description": "Sets the linear velocity of the body by calling the corresponding method on the physics backend.",
+      "description": "Sets the linear velocity of the body by sending the desired velocity to the physics backend.",
       "params": {
         "velocity": "The desired linear velocity"
       },
@@ -340,12 +368,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.getAngularVelocity",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.getAngularVelocity",
       "label": "Method",
       "name": "RigidBodyBehaviour.getAngularVelocity",
       "parent": "RigidBodyBehaviour",
       "signature": "getAngularVelocity(out = vec3.create()): vec3",
-      "description": "Retrieves the angular velocity of the body. It delegates the call to the physics backend; if the backend is unavailable, it returns a zero vector.",
+      "description": "Retrieves the angular velocity of the body from the physics backend, returning a zero vector if the backend is unavailable.",
       "params": {
         "out": "The vector to store the resulting angular velocity"
       },
@@ -358,12 +386,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.setAngularVelocity",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.setAngularVelocity",
       "label": "Method",
       "name": "RigidBodyBehaviour.setAngularVelocity",
       "parent": "RigidBodyBehaviour",
       "signature": "setAngularVelocity(velocity: vec3): void",
-      "description": "Sets the angular velocity of the body by calling the corresponding method on the physics backend.",
+      "description": "Sets the angular velocity of the body by sending the desired angular velocity to the physics backend.",
       "params": {
         "velocity": "The desired angular velocity in radians per second"
       },
@@ -376,12 +404,31 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.applyImpulse",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.freeze",
+      "label": "Method",
+      "name": "RigidBodyBehaviour.freeze",
+      "parent": "RigidBodyBehaviour",
+      "signature": "freeze(position: AxisFlags, rotation: AxisFlags): void",
+      "description": "Changes the frozen axes for the body, even if it is moving. It modifies the body's linear and angular velocities to match the newly frozen axes if the body is dynamic.",
+      "params": {
+        "position": "The axes of the world it does not move along",
+        "rotation": "The axes of the world it does not turn around"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal freezePosition and freezeRotation properties, modifies body velocities in the physics world",
+      "calls": [
+        "RigidBodyBehaviour.backend"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.applyImpulse",
       "label": "Method",
       "name": "RigidBodyBehaviour.applyImpulse",
       "parent": "RigidBodyBehaviour",
       "signature": "applyImpulse(impulse: vec3, point?: vec3): void",
-      "description": "Applies an instantaneous impulse to the body. It calls the backend method, optionally specifying the point of application.",
+      "description": "Applies an instantaneous impulse to the body, optionally specifying the world point of application.",
       "params": {
         "impulse": "The impulse vector (change in momentum)",
         "point": "Optional world point where the impulse is applied"
@@ -395,12 +442,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.applyTorqueImpulse",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.applyTorqueImpulse",
       "label": "Method",
       "name": "RigidBodyBehaviour.applyTorqueImpulse",
       "parent": "RigidBodyBehaviour",
       "signature": "applyTorqueImpulse(impulse: vec3): void",
-      "description": "Applies an instantaneous torque impulse to the body by calling the backend method.",
+      "description": "Applies an instantaneous torque impulse to the body by sending the impulse vector to the physics backend.",
       "params": {
         "impulse": "The torque impulse vector"
       },
@@ -413,12 +460,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.addForce",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.addForce",
       "label": "Method",
       "name": "RigidBodyBehaviour.addForce",
       "parent": "RigidBodyBehaviour",
       "signature": "addForce(force: vec3): void",
-      "description": "Adds a continuous force to be applied during the current physics step. This force accumulates until `resetForces()` is called.",
+      "description": "Adds a continuous force (in Newtons) to be applied to the body during the physics step until forces are reset.",
       "params": {
         "force": "The force vector"
       },
@@ -431,12 +478,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.resetForces",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.resetForces",
       "label": "Method",
       "name": "RigidBodyBehaviour.resetForces",
       "parent": "RigidBodyBehaviour",
       "signature": "resetForces(): void",
-      "description": "Clears all accumulated forces applied to the body for the current physics step by calling the backend reset method.",
+      "description": "Resets all accumulated forces applied to the body for the current physics simulation step.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -447,67 +494,67 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.teleport",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.teleport",
       "label": "Method",
       "name": "RigidBodyBehaviour.teleport",
       "parent": "RigidBodyBehaviour",
       "signature": "teleport(position: vec3, rotation: quat = this.transform.worldRotationQuat): void",
-      "description": "Moves the body and its entity instantly to a new position and rotation. It updates the entity's transform and then instructs the backend to set the body's pose, followed by resetting internal pose caches.",
+      "description": "Moves the body and its associated entity instantly to a new world position and rotation, while preserving the current velocities.",
       "params": {
         "position": "The target world position",
         "rotation": "The target world rotation quaternion (defaults to current rotation)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the entity's transform properties and calls `setBodyPose` and `_resetPose` on the backend.",
+      "side_effects": "mutates entity transform properties, updates body pose in the physics world",
       "calls": [
-        "RigidBodyBehaviour._resetPose",
         "RigidBodyBehaviour.backend"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._resetPose",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour._resetPose",
       "label": "Method",
       "name": "RigidBodyBehaviour._resetPose",
       "parent": "RigidBodyBehaviour",
       "signature": "_resetPose(position: vec3, rotation: quat): void",
-      "description": "Updates the internal cached pose variables (_position, _prevPosition, _rotation, _prevRotation) to match the provided world pose, ensuring consistency between simulation and entity state.",
+      "description": "Resets the internal cached pose variables (_position, _prevPosition, _rotation, _prevRotation) to match the provided world pose.",
       "params": {
         "position": "The new world position",
         "rotation": "The new world rotation"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal state variables (_position, _prevPosition, _rotation, _prevRotation).",
+      "side_effects": "mutates internal cached pose vectors/quaternions",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.backend",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.backend",
       "label": "Method",
       "name": "RigidBodyBehaviour.backend",
       "parent": "RigidBodyBehaviour",
       "signature": "private backend(): PhysicsWorld['_backendWorld'] | null",
-      "description": "Retrieves the active physics backend instance associated with this body. If the body handle is invalid, it triggers a flush of pending additions on the world before returning null.",
+      "description": "Retrieves the active physics backend instance associated with this body. It automatically calls world.flush() if the body handle is invalid (less than 0).",
       "params": {},
       "returns": "The backend world instance, or null if not initialized",
       "raises": [],
-      "side_effects": "Calls `flush()` on the world if `_handle` is invalid.",
+      "side_effects": "calls PhysicsWorld.flush() if _handle < 0",
       "calls": [
-        "PhysicsWorld.flush"
+        "PhysicsWorld.flush",
+        "PhysicsWorld._backendWorld"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.toJsonObject",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.toJsonObject",
       "label": "Method",
       "name": "RigidBodyBehaviour.toJsonObject",
       "parent": "RigidBodyBehaviour",
       "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the rigid body state into a JSON structure by merging the base object's serialization with its own automatically serialized data.",
+      "description": "Serializes the rigid body state into a JsonSerializedData structure, including its current freeze axes.",
       "params": {},
-      "returns": "The serialized data conforming to JsonSerializedData",
+      "returns": "The serialized data object",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -516,21 +563,37 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.fromJson",
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.fromJson",
       "label": "Method",
       "name": "RigidBodyBehaviour.fromJson",
       "parent": "RigidBodyBehaviour",
       "signature": "override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the rigid body state from a provided JSON structure. It first calls the base class deserialization and then applies automatic deserialization.",
+      "description": "Deserializes the rigid body state from a JsonSerializedData object, specifically loading the freeze position and rotation axes.",
       "params": {
         "jsonObject": "The data to load from"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates internal state based on loaded data",
       "calls": [
         "RigidBodyBehaviour.deserializeAutomatically"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/physics/rigid-body-behaviour.ts#RigidBodyBehaviour.readAxes",
+      "label": "Method",
+      "name": "RigidBodyBehaviour.readAxes",
+      "parent": "RigidBodyBehaviour",
+      "signature": "private static readAxes(value: unknown): AxisFlags",
+      "description": "Converts an unknown value (expected to be an array) into the AxisFlags structure, defaulting to all false if the input is not an array.",
+      "params": {
+        "value": "The value to interpret as axes flags"
+      },
+      "returns": "An AxisFlags array",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

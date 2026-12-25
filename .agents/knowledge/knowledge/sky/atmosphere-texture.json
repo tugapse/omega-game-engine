@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "AtmosphereTexture",
+    "source_path": "/sky/atmosphere-texture.ts",
+    "doc_path": "/sky/atmosphere-texture.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the WebGLTexture resource for storing layered atmosphere pictures on the GPU. It is responsible for creating, binding, and uploading texture data from an Atmosphere object to a 2D array texture. The `bind` method handles activation and conditional data updates, while `send` manages the low-level texture sub-image uploads, ensuring correct pixel store states are maintained during the process."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/atmosphere-texture.ts",
+      "target": "/sky/atmosphere-texture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": true
+  }
+}

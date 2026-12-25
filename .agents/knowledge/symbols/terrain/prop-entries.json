@@ -1,0 +1,143 @@
+{
+  "source_path": "/terrain/prop-entries.ts",
+  "symbols": [
+    {
+      "id": "/src/terrain/prop-entries.ts#PropEntries",
+      "label": "Class",
+      "name": "PropEntries",
+      "parent": "",
+      "signature": "export class PropEntries {",
+      "description": "Service that manages the definition, loading, scaling, and selection logic for terrain prop entries. It provides static methods to calculate prop fit, scale entries, and select a suitable entry from a library.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-entries.ts#PropEntries.unit",
+      "label": "Method",
+      "name": "PropEntries.unit",
+      "parent": "PropEntries",
+      "signature": "static unit(set: PropSet | null | undefined, metres: number, by: 'height' | 'width'): number",
+      "description": "Calculates the reference size factor for a prop based on its footprint dimensions relative to a given measurement. It returns 1 if the prop set is null or if the footprint dimensions are zero.",
+      "params": {
+        "set": "The loaded prop set, if any.",
+        "metres": "The reference size in meters.",
+        "by": "The dimension to measure: 'height' or 'width'."
+      },
+      "returns": "The calculated reference size factor.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-entries.ts#PropEntries.scaled",
+      "label": "Method",
+      "name": "PropEntries.scaled",
+      "parent": "PropEntries",
+      "signature": "static scaled(entry: TerrainPropEntry, unit: number): TerrainPropEntry",
+      "description": "Returns a new TerrainPropEntry instance where the size property has been scaled by the provided unit factor. If the unit is 1, the original entry is returned.",
+      "params": {
+        "entry": "The entry to scale.",
+        "unit": "The scaling factor."
+      },
+      "returns": "A new TerrainPropEntry with scaled size.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-entries.ts#PropEntries.create",
+      "label": "Method",
+      "name": "PropEntries.create",
+      "parent": "PropEntries",
+      "signature": "static create(asset: string, rest: Partial<TerrainPropEntry> = {}): TerrainPropEntry",
+      "description": "Constructs a new TerrainPropEntry object with default values for weight, layers, size, and enabled status, allowing overrides via the rest parameter.",
+      "params": {
+        "asset": "The asset identifier, potentially prefixed with 'builtin:'.",
+        "rest": "Optional partial data to override default entry properties."
+      },
+      "returns": "A newly created TerrainPropEntry.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-entries.ts#PropEntries.read",
+      "label": "Method",
+      "name": "PropEntries.read",
+      "parent": "PropEntries",
+      "signature": "static read(raw: unknown): TerrainPropEntry[]",
+      "description": "Parses raw, unknown data into an array of validated TerrainPropEntry objects. It filters out invalid entries, clamps weights, validates layer indices (0-7), and stops processing once MAX_PROP_ENTRIES is reached.",
+      "params": {
+        "raw": "The raw data, expected to be an array."
+      },
+      "returns": "An array of TerrainPropEntry objects, or an empty array if the input is not an array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-entries.ts#PropEntries.write",
+      "label": "Method",
+      "name": "PropEntries.write",
+      "parent": "PropEntries",
+      "signature": "static write(entries: TerrainPropEntry[]): TerrainPropEntry[]",
+      "description": "Creates a deep copy of the provided array of TerrainPropEntry objects, ensuring the returned entries are independent of the input array.",
+      "params": {
+        "entries": "The array of TerrainPropEntry objects to copy."
+      },
+      "returns": "A new array containing deep copies of the input entries.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-entries.ts#PropEntries.fit",
+      "label": "Method",
+      "name": "PropEntries.fit",
+      "parent": "PropEntries",
+      "signature": "static fit(entry: TerrainPropEntry, cover: Float32Array, fallback: readonly number[], h: number, slope = 0): number",
+      "description": "Calculates the suitability score (fit) of a prop entry for a given location. It sums weights from relevant layers, then multiplies this sum by fade factors derived from ground height and slope using Smooth.step, finally clamping the result to a maximum of 1.",
+      "params": {
+        "entry": "The prop entry being evaluated.",
+        "cover": "An array containing the weights for all 8 terrain layers at the location.",
+        "fallback": "The terrain's own layers to use if the entry has no specific layers defined.",
+        "h": "The ground height at the location.",
+        "slope": "The ground slope in degrees, defaults to 0."
+      },
+      "returns": "The calculated fit score, clamped between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-entries.ts#PropEntries.pick",
+      "label": "Method",
+      "name": "PropEntries.pick",
+      "parent": "PropEntries",
+      "signature": "static pick(fits: ArrayLike<number>, entries: readonly TerrainPropEntry[], r: number): number",
+      "description": "Selects a single prop entry index based on a weighted random selection process. It calculates the total weighted fit, determines a target pick value scaled by this total, and iterates through entries to find the index whose cumulative share causes the pick value to drop below zero. A fallback loop ensures an index is returned if the initial iteration fails.",
+      "params": {
+        "fits": "An array-like object containing the calculated fit score for each entry.",
+        "entries": "The array of TerrainPropEntry objects, used to access weights.",
+        "r": "A random number between 0 and 1."
+      },
+      "returns": "The index of the selected entry, or -1 if the total weighted fit is zero or less.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

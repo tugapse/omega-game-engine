@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "AudioListenerBehaviour",
+    "source_path": "/audio/audio-listener-behaviour.ts",
+    "doc_path": "/audio/audio-listener-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the AudioListenerBehaviour, defining how an entity perceives sound within a scene by managing volume and orientation. It registers itself with the scene's SceneAudio instance upon initialization and unregisters upon destruction. It handles serialization by mapping its internal array of AudioFilter instances to JSON objects and reconstructing them upon deserialization."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/audio-listener-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/audio/audio-listener-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "SceneAudio"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "source_path": "/terrain/outcrop-rocks.ts",
+  "symbols": [
+    {
+      "id": "/terrain/outcrop-rocks.ts#OutcropOptions",
+      "label": "Interface",
+      "name": "OutcropOptions",
+      "parent": "",
+      "signature": "export interface OutcropOptions { seed: number; density: number; cell: number; size: [number, number]; slope: [number, number]; heights: [number, number]; layers: number[]; clusters: number; sink: number; water: number | null; fill: boolean; }",
+      "description": "Configuration options that dictate how terrain rock outcrops are procedurally generated. It controls parameters like seed, density, size, and suitability checks.",
+      "params": {
+        "seed": "The seed used for random number generation.",
+        "density": "A value between 0 and 1 determining the probability of an outcrop forming.",
+        "cell": "The distance between candidate rock positions.",
+        "size": "A tuple defining the smallest and largest size of an outcrop.",
+        "slope": "A tuple defining the minimum and maximum slopes (in degrees) the rocks can stand on.",
+        "heights": "A tuple defining the minimum and maximum heights (in terrain space) the rocks can stand at.",
+        "layers": "An array of layer indices that the outcrop suits; empty array means all layers.",
+        "clusters": "A value between 0 and 1 controlling the influence of noise clustering on placement.",
+        "sink": "The proportion of a rock's height that is submerged below the terrain surface.",
+        "water": "The water level in terrain space, or null if no water level check is performed.",
+        "fill": "A boolean indicating whether suitability is calculated based on slope and height bands, or only by plant channel suitability."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#DEFAULT_OUTCROPS",
+      "label": "Constant",
+      "name": "DEFAULT_OUTCROPS",
+      "parent": "",
+      "signature": "export const DEFAULT_OUTCROPS: OutcropOptions = { seed: 1, density: 0.35, cell: 40, size: [8, 30], slope: [18, 55], heights: [-1000, 1000], layers: [], clusters: 0.5, sink: 0.4, water: null, fill: false, };",
+      "description": "Provides the default configuration settings used when generating terrain rock outcrops if no specific options are provided.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#ROCKS_CHANNEL",
+      "label": "Constant",
+      "name": "ROCKS_CHANNEL",
+      "parent": "",
+      "signature": "export const ROCKS_CHANNEL = PlantChannels.index('rocks');",
+      "description": "A constant representing the specific channel index used by the terrain's plant channels for rock outcrops.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PlantChannels.index"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#OutcropRock",
+      "label": "Interface",
+      "name": "OutcropRock",
+      "parent": "",
+      "signature": "export interface OutcropRock { variant: number; x: number; y: number; z: number; turn: number; width: number; height: number; }",
+      "description": "Defines the structure for a single rock instance generated during the outcrop placement process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#OutcropGround",
+      "label": "Interface",
+      "name": "OutcropGround",
+      "parent": "",
+      "signature": "export interface OutcropGround { grid: TerrainGrid; cover(x: number, z: number, out: Float32Array): Float32Array; }",
+      "description": "Provides the necessary terrain data, including grid access and cover information, required to determine valid placement locations for rock outcrops.",
+      "params": {
+        "cover": "x: X coordinate in terrain space; z: Z coordinate in terrain space; out: Output array to store cover data (e.g., biome/plant weights)."
+      },
+      "returns": "The output array containing cover data.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#OutcropArea",
+      "label": "Interface",
+      "name": "OutcropArea",
+      "parent": "",
+      "signature": "export interface OutcropArea { x: number; z: number; size: number; }",
+      "description": "Defines a rectangular region within the terrain space where rock outcrop generation should occur.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#ANY_LAYER",
+      "label": "Constant",
+      "name": "ANY_LAYER",
+      "parent": "",
+      "signature": "export const ANY_LAYER = [0, 1, 2, 3, 4, 5, 6, 7];",
+      "description": "A constant array representing all terrain layers, used as a fallback when no specific layer suitability is defined.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#OutcropRocks",
+      "label": "Class",
+      "name": "OutcropRocks",
+      "parent": "",
+      "signature": "export class OutcropRocks { ... }",
+      "description": "Service that manages the procedural generation, meshing, and instancing of rock outcrops based on terrain suitability and configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#OutcropRocks.place",
+      "label": "Method",
+      "name": "OutcropRocks.place",
+      "parent": "OutcropRocks",
+      "signature": "static place(ground: OutcropGround, area: OutcropArea | TerrainChunkData, variants: number, options: Partial<OutcropOptions> = {}): OutcropRock[]",
+      "description": "Calculates the list of rock instances for a given area by iterating over grid cells, checking terrain validity (slope, height, water), and applying suitability checks based on configuration. It generates multiple rocks along the hillside direction if a candidate is accepted.",
+      "params": {
+        "ground": "Terrain data providing grid access and cover information.",
+        "area": "The area (tile or chunk) to generate rocks within.",
+        "variants": "The total number of rock mesh variants available.",
+        "options": "Configuration options overriding defaults."
+      },
+      "returns": "An array of OutcropRock instances.",
+      "raises": [],
+      "side_effects": "Reads terrain data from the grid and calculates suitability based on terrain properties.",
+      "calls": [
+        "SeededRandom.create",
+        "ground.grid.cellAt",
+        "ground.grid.get",
+        "c.holeAtLocal",
+        "c.heightAtLocal",
+        "ground.grid.normalAt",
+        "Smooth.band",
+        "ground.cover",
+        "PlantChannels.fit",
+        "ground.grid.heightAt",
+        "Math.atan2"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#OutcropRocks.meshes",
+      "label": "Method",
+      "name": "OutcropRocks.meshes",
+      "parent": "OutcropRocks",
+      "signature": "static meshes(count: number, uvX = 3): MeshData[]",
+      "description": "Generates an array of MeshData objects, one for each specified rock variant count. For each variant, it creates a RockMesh, scales its vertices and normals based on the variant index, and constructs a MeshData object.",
+      "params": {
+        "count": "The total number of rock variants for which to generate meshes.",
+        "uvX": "The UV coordinate value to set in the corner of each mesh."
+      },
+      "returns": "An array of MeshData objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RockMesh.create",
+        "vec3.fromValues",
+        "vec3.normalize",
+        "new MeshData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#OutcropRocks.instances",
+      "label": "Method",
+      "name": "OutcropRocks.instances",
+      "parent": "OutcropRocks",
+      "signature": "static instances(rocks: OutcropRock[], variants: number): Float32Array[]",
+      "description": "Packs individual rock instances into separate Float32Array buffers, grouping them by their corresponding mesh variant. It first counts the occurrences of each variant and then iterates through the rocks, calling Instancing.pack for each one.",
+      "params": {
+        "rocks": "An array of OutcropRock instances.",
+        "variants": "The total number of rock mesh variants."
+      },
+      "returns": "An array of Float32Array buffers, one for each variant.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Instancing.pack"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/outcrop-rocks.ts#OutcropRocks.entryInstances",
+      "label": "Method",
+      "name": "OutcropRocks.entryInstances",
+      "parent": "OutcropRocks",
+      "signature": "static entryInstances(rocks: OutcropRock[], entries: TerrainPropEntry[], sets: (PropSet | null)[], ground: OutcropGround, layers: number[], sink: number): { builtin: OutcropRock[]; props: Map<string, Float32Array> }",
+      "description": "Distributes each rock instance to either a built-in rock list or to a specific prop set instance. It calculates terrain cover and suitability scores for all enabled entries, uses a hash to pick the best fitting entry, and then scales and packs the rock data into buffers keyed by entry and variant.",
+      "params": {
+        "rocks": "The array of rocks to process.",
+        "entries": "The enabled terrain prop entries.",
+        "sets": "An array containing the prop set associated with each entry.",
+        "ground": "The terrain data providing grid access and cover information.",
+        "layers": "The behaviour's layers, used to determine fallback layer suitability.",
+        "sink": "The depth factor determining how much the rock sinks into the terrain."
+      },
+      "returns": "{ builtin: OutcropRock[]; props: Map<string, Float32Array> }",
+      "raises": [],
+      "side_effects": "Reads terrain cover data and mutates the internal state of the returned Map by populating Float32Array buffers.",
+      "calls": [
+        "ground.grid.heightAt",
+        "ground.grid.normalAt",
+        "ground.cover",
+        "PropEntries.fit",
+        "PropEntries.pick"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

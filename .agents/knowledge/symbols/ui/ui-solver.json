@@ -1,0 +1,211 @@
+{
+  "source_path": "/ui/ui-solver.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver",
+      "label": "Class",
+      "name": "UiSolver",
+      "parent": "",
+      "signature": "export class UiSolver {",
+      "description": "Service that traverses a scene graph to calculate the final screen placement and rendering properties for all visible UI elements within a canvas boundary. It manages the recursive process of determining positions, sizes, and transformations for UI nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.frame",
+      "label": "Variable",
+      "name": "UiSolver.frame",
+      "parent": "",
+      "signature": "static frame = 0;",
+      "description": "A static counter tracking the number of frames drawn, used for animation timing within the UI solving process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the static frame counter",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.nodes",
+      "label": "Variable",
+      "name": "UiSolver.nodes",
+      "parent": "UiSolver",
+      "signature": "private readonly nodes: UiNode[] = [];",
+      "description": "Internal array that accumulates all the calculated UiNode instances during the solving process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal nodes array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.constructor",
+      "label": "Constructor",
+      "name": "UiSolver",
+      "parent": "UiSolver",
+      "signature": "private constructor(private readonly time: number, private readonly running: boolean) {}",
+      "description": "Constructs a UiSolver instance, initializing it with the current time and a flag indicating if the scene is actively running.",
+      "params": {
+        "time": "The current time value",
+        "running": "A boolean indicating if the scene is running"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.solve",
+      "label": "Method",
+      "name": "UiSolver.solve",
+      "parent": "UiSolver",
+      "signature": "static solve(root: SceneEntity, box: UiBox, running: boolean): UiNode[]",
+      "description": "Initiates the UI placement process for a canvas root entity. It creates a new UiSolver instance and starts the recursive traversal from the root entity using the provided canvas bounding box.",
+      "params": {
+        "root": "The canvas's entity",
+        "box": "The canvas's size and starting position box",
+        "running": "A boolean indicating if the scene is running"
+      },
+      "returns": "an array of UiNode instances representing the placed elements",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiSolver.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.childrenOf",
+      "label": "Method",
+      "name": "UiSolver.childrenOf",
+      "parent": "UiSolver",
+      "signature": "private static childrenOf(transform: Transform, out: Child[] = []): Child[]",
+      "description": "Recursively gathers all active children of a given transform. It checks if an entity is active and visible; if it has an active UiRect behaviour, it is included; otherwise, it recurses into its children.",
+      "params": {
+        "transform": "The transform object to search within",
+        "out": "An array to accumulate the found children (default empty)"
+      },
+      "returns": "an array of Child objects found under the transform",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.children",
+      "label": "Method",
+      "name": "UiSolver.children",
+      "parent": "UiSolver",
+      "signature": "private children(entity: SceneEntity, place: Place): void",
+      "description": "Recursively traverses the entity's children to calculate their placement. It first gathers children, applies layout calculations if UiLayout is active, adjusts clipping and matrix if UiScroll is active, and then calls node() for each child.",
+      "params": {
+        "entity": "The current entity being processed",
+        "place": "The current placement context (width, height, matrix, clip, opacity, node)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiSolver.childrenOf",
+        "UiSolver.item",
+        "UiLayout.contentSize",
+        "UiLayout.arrange",
+        "this.fit",
+        "this.node"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.node",
+      "label": "Method",
+      "name": "UiSolver.node",
+      "parent": "UiSolver",
+      "signature": "private node({ entity, rect }: Child, box: UiBox, place: Place, inLayout: boolean): void",
+      "description": "Calculates the final transformation and opacity for a child entity and creates a UiNode. It then pushes this node to the solver's list and recursively calls children() for the child's subtree.",
+      "params": {
+        "entity": "The child entity",
+        "rect": "The rectangle associated with the child entity",
+        "box": "The calculated bounding box for the child",
+        "place": "The placement context for the child",
+        "inLayout": "A boolean indicating if the child was placed via layout"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates UiSolver.nodes by pushing a new UiNode",
+      "calls": [
+        "Affine.about",
+        "Affine.multiply",
+        "this.children"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.fit",
+      "label": "Method",
+      "name": "UiSolver.fit",
+      "parent": "UiSolver",
+      "signature": "private fit({ entity, rect }: Child, parentWidth: number, parentHeight: number): Partial<UiPoint> | undefined",
+      "description": "Determines the required size adjustments for an element based on its fit properties. It checks if the element requires fitting width or height, calculates its natural size using this.natural(), and returns the necessary positional offsets if fitting is required.",
+      "params": {
+        "entity": "The child entity",
+        "rect": "The rectangle associated with the child entity",
+        "parentWidth": "The width of the parent area",
+        "parentHeight": "The height of the parent area"
+      },
+      "returns": "a partial UiPoint containing x and y offsets if fitting is required, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.natural"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.natural",
+      "label": "Method",
+      "name": "UiSolver.natural",
+      "parent": "UiSolver",
+      "signature": "private natural(entity: SceneEntity, width: number | undefined): UiPoint | null",
+      "description": "Calculates the intrinsic size of an entity. It iterates through active UiElement behaviours to find the maximum required size, and if UiLayout is active, it calculates the required size based on its children's content size.",
+      "params": {
+        "entity": "The entity whose natural size is being calculated",
+        "width": "The width constraint passed to the natural size calculation (can be undefined)"
+      },
+      "returns": "the calculated UiPoint representing the maximum required size, or null if no size can be determined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.item",
+        "UiSolver.childrenOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-solver.ts#UiSolver.item",
+      "label": "Method",
+      "name": "UiSolver.item",
+      "parent": "UiSolver",
+      "signature": "private item(child: Child, layout: UiLayout, width: number, height: number): UiLayoutItem",
+      "description": "Calculates the dimensions of a child element within a layout context. It adjusts the initial size based on layout direction and padding, and then refines the size if the element has fitWidth or fitHeight properties by calling this.natural().",
+      "params": {
+        "child": "The child entity and its rectangle",
+        "layout": "The active UiLayout instance",
+        "width": "The available width for layout calculation",
+        "height": "The available height for layout calculation"
+      },
+      "returns": "a UiLayoutItem object containing the calculated width, height, and grow property",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.natural"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

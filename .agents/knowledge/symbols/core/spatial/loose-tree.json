@@ -1,0 +1,292 @@
+{
+  "source_path": "/core/spatial/loose-tree.ts",
+  "symbols": [
+    {
+      "id": "src/core/spatial/loose-tree.ts#TreeItem",
+      "label": "Type",
+      "name": "TreeItem",
+      "parent": "",
+      "signature": "export interface TreeItem { x: number; y: number; z: number; radius: number; node: LooseNode<TreeItem> | null; }",
+      "description": "Represents an item stored within the spatial tree, typically a moving sphere. It must contain coordinates, a radius, and a reference to the node it currently resides in.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseNode",
+      "label": "Interface",
+      "name": "LooseNode",
+      "parent": "",
+      "signature": "interface LooseNode<T> { x: number; y: number; z: number; half: number; box: Box; parent: LooseNode<T> | null; children: (LooseNode<T> | null)[]; items: Set<T>; count: number; }",
+      "description": "Defines the structure of a node within the loose spatial tree. It holds spatial information (center, half-size, bounding box) and manages its contents (items and children).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#SMALLEST",
+      "label": "Constant",
+      "name": "SMALLEST",
+      "parent": "",
+      "signature": "const SMALLEST = 2;",
+      "description": "Defines the minimum spatial resolution threshold for node subdivision. Nodes smaller than this size will not be subdivided further.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree",
+      "label": "Class",
+      "name": "LooseTree",
+      "parent": "",
+      "signature": "export class LooseTree<T extends TreeItem> {",
+      "description": "Implements a loose quadtree or octree structure designed for efficiently storing and querying moving spherical objects. It manages the spatial partitioning and item placement within the tree.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.size",
+      "label": "Property",
+      "name": "LooseTree.size",
+      "parent": "LooseTree",
+      "signature": "get size(): number {",
+      "description": "Returns the total count of items currently stored in the tree, derived from the root node's count.",
+      "params": {},
+      "returns": "the total count of items",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.constructor",
+      "label": "Constructor",
+      "name": "LooseTree.constructor",
+      "parent": "LooseTree",
+      "signature": "constructor(readonly octree: boolean) {}",
+      "description": "Initializes the spatial tree, determining its dimensionality (quadtree or octree) based on the provided flag. If octree is true, the tree splits along the Y-axis as well.",
+      "params": {
+        "octree": "A boolean flag determining if the tree should be an octree (true) or a quadtree (false)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.place",
+      "label": "Method",
+      "name": "LooseTree.place",
+      "parent": "LooseTree",
+      "signature": "place(item: T): void",
+      "description": "Places an item into the tree, ensuring it is removed from its previous location first. It iteratively grows the tree structure if necessary until the item can be inserted into the deepest appropriate node.",
+      "params": {
+        "item": "The TreeItem to be placed in the tree."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the tree structure by adding the item to a node and updating node counts.",
+      "calls": [
+        "LooseTree.remove",
+        "LooseTree.holds",
+        "LooseTree.grow",
+        "LooseTree.child",
+        "LooseTree.stretch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.remove",
+      "label": "Method",
+      "name": "LooseTree.remove",
+      "parent": "LooseTree",
+      "signature": "remove(item: T): void",
+      "description": "Removes an item from the tree by first clearing its node reference. It then traverses up from the item's node to the root, decrementing the count at each level and removing nodes if their count reaches zero.",
+      "params": {
+        "item": "The TreeItem to be removed from the tree."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the tree structure by removing the item from its node's set and decrementing ancestor counts.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.stays",
+      "label": "Method",
+      "name": "LooseTree.stays",
+      "parent": "LooseTree",
+      "signature": "stays(item: T): boolean",
+      "description": "Checks if a given item remains within the spatial bounds of the node it is currently assigned to. It verifies that the item's bounding sphere is fully contained within the node's bounding box.",
+      "params": {
+        "item": "The TreeItem whose position is being checked."
+      },
+      "returns": "true if the item is contained within its node's box, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.query",
+      "label": "Method",
+      "name": "LooseTree.query",
+      "parent": "LooseTree",
+      "signature": "query(views: readonly Float32Array[], visit: (item: T) => void): void",
+      "description": "Performs a spatial query against the tree using a set of viewing frustum planes. It initiates a recursive traversal starting from the root, executing the provided callback for items that intersect the views.",
+      "params": {
+        "views": "An array of frustum planes defining the viewing area.",
+        "visit": "A callback function executed for every item found within the query area."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LooseTree.walk"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.walk",
+      "label": "Method",
+      "name": "LooseTree.walk",
+      "parent": "LooseTree",
+      "signature": "private static walk<T>(node: LooseNode<T>, views: readonly Float32Array[], visit: (item: T) => void): void",
+      "description": "Recursively traverses the tree starting from a given node. It checks the relationship between the node's bounding box and the provided view planes to determine traversal depth and continuation.",
+      "params": {
+        "node": "The current node being examined.",
+        "views": "The set of frustum planes defining the query area.",
+        "visit": "The callback function to execute for items found in the current node."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Boxes.contained"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.grow",
+      "label": "Method",
+      "name": "LooseTree.grow",
+      "parent": "LooseTree",
+      "signature": "private grow(item: T): void",
+      "description": "Ensures the tree structure is large enough to contain the item. If the root is null, it creates a new root sized appropriately. Otherwise, it expands the existing root by creating a new, larger root node that encompasses the old root and the item.",
+      "params": {
+        "item": "The item that needs to be contained by the tree."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the tree by potentially creating a new root node and re-parenting the old root.",
+      "calls": [
+        "LooseTree.node"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.holds",
+      "label": "Method",
+      "name": "LooseTree.holds",
+      "parent": "LooseTree",
+      "signature": "private holds(n: LooseNode<T>, item: T): boolean",
+      "description": "Determines if an item can be kept within a specific node. This requires the item's center to be spatially located within the node's bounds and the item's radius must not exceed half the node's side length.",
+      "params": {
+        "n": "The node to check containment against.",
+        "item": "The item being tested for containment."
+      },
+      "returns": "true if the item's center is inside the node and its radius is small enough relative to the node's size.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.child",
+      "label": "Method",
+      "name": "LooseTree.child",
+      "parent": "LooseTree",
+      "signature": "private child(n: LooseNode<T>, at: { x: number; y: number; z: number }): LooseNode<T>",
+      "description": "Calculates and returns the appropriate child node for a given item's position within a parent node. If the child does not exist, it creates a new one using the internal node factory.",
+      "params": {
+        "n": "The parent node.",
+        "at": "The coordinates (x, y, z) of the item's center."
+      },
+      "returns": "The child node corresponding to the item's position.",
+      "raises": [],
+      "side_effects": "may create a new child node if one does not exist.",
+      "calls": [
+        "LooseTree.node"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.quarter",
+      "label": "Method",
+      "name": "LooseTree.quarter",
+      "parent": "LooseTree",
+      "signature": "private quarter(n: LooseNode<T>, at: { x: number; y: number; z: number }): number",
+      "description": "Calculates a quadrant or octant index based on the item's position relative to the node's center. The index is determined by comparing the item's coordinates to the node's center coordinates, respecting the tree's dimensionality.",
+      "params": {
+        "n": "The parent node.",
+        "at": "The coordinates (x, y, z) of the item."
+      },
+      "returns": "An integer representing the quadrant/octant index (0-7).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.node",
+      "label": "Method",
+      "name": "LooseTree.node",
+      "parent": "LooseTree",
+      "signature": "private node(x: number, y: number, z: number, half: number, parent: LooseNode<T> | null): LooseNode<T>",
+      "description": "Constructs a new node instance for the tree. It initializes the node's bounding box based on whether the tree is a quadtree or octree, setting appropriate infinities for the non-primary axes.",
+      "params": {
+        "x": "The center X coordinate of the node.",
+        "y": "The center Y coordinate of the node.",
+        "z": "The center Z coordinate of the node.",
+        "half": "Half the side length of the node.",
+        "parent": "The parent node, if one exists."
+      },
+      "returns": "A newly constructed LooseNode instance.",
+      "raises": [],
+      "side_effects": "creates a new node object.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/spatial/loose-tree.ts#LooseTree.stretch",
+      "label": "Method",
+      "name": "LooseTree.stretch",
+      "parent": "LooseTree",
+      "signature": "private static stretch(box: Box, item: TreeItem): void",
+      "description": "Adjusts the bounding box of a node to encompass the item's vertical extent. It updates the minimum Y coordinate (index 1) and maximum Y coordinate (index 4) of the box based on the item's radius.",
+      "params": {
+        "box": "The bounding box array to be modified.",
+        "item": "The item whose vertical extent is used to expand the box."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided bounding box array.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

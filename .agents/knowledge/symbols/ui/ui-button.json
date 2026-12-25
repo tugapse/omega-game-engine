@@ -1,0 +1,138 @@
+{
+  "source_path": "/ui/ui-button.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-button.ts#UiButton",
+      "label": "Class",
+      "name": "UiButton",
+      "parent": "",
+      "signature": "export class UiButton extends UiControl {",
+      "description": "Class that extends UiControl to implement interactive button behavior for UI elements. It manages three distinct events: onPress, onRelease, and onClick, to signal user interaction states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-button.ts#UiButton.instanciate",
+      "label": "Method",
+      "name": "UiButton.instanciate",
+      "parent": "UiButton",
+      "signature": "static override instanciate(): UiButton",
+      "description": "Constructs and returns a new instance of UiButton.",
+      "params": {},
+      "returns": "a new UiButton instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-button.ts#UiButton.onClick",
+      "label": "Property",
+      "name": "UiButton.onClick",
+      "parent": "UiButton",
+      "signature": "readonly onClick = new UiEvent();",
+      "description": "An event object that is emitted when the button is successfully clicked (submitted).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-button.ts#UiButton.onPress",
+      "label": "Property",
+      "name": "UiButton.onPress",
+      "parent": "UiButton",
+      "signature": "readonly onPress = new UiEvent();",
+      "description": "An event object that is emitted when the button is pressed down by the pointer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-button.ts#UiButton.onRelease",
+      "label": "Property",
+      "name": "UiButton.onRelease",
+      "parent": "UiButton",
+      "signature": "readonly onRelease = new UiEvent();",
+      "description": "An event object that is emitted when the button is released by the pointer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-button.ts#UiButton.savedFields",
+      "label": "Method",
+      "name": "UiButton.savedFields",
+      "parent": "UiButton",
+      "signature": "override get savedFields(): readonly string[] {",
+      "description": "Returns an array of strings representing the fields that have been saved, inheriting from UiControl.CONTROL_FIELDS.",
+      "params": {},
+      "returns": "an array of strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-button.ts#UiButton.pointerDown",
+      "label": "Method",
+      "name": "UiButton.pointerDown",
+      "parent": "UiButton",
+      "signature": "override pointerDown(): void {",
+      "description": "Emits the onPress event when a pointer event triggers a press down action on the element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits UiButton.onPress",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-button.ts#UiButton.pointerUp",
+      "label": "Method",
+      "name": "UiButton.pointerUp",
+      "parent": "UiButton",
+      "signature": "override pointerUp(_node: UiNode, inside: boolean): void {",
+      "description": "Emits the onRelease event upon pointer up. It conditionally calls submit() if the pointer release occurred inside the element.",
+      "params": {
+        "_node": "The node associated with the pointer event",
+        "inside": "A boolean indicating if the pointer was released inside the element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits UiButton.onRelease, potentially calls UiButton.submit",
+      "calls": [
+        "UiButton.submit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-button.ts#UiButton.submit",
+      "label": "Method",
+      "name": "UiButton.submit",
+      "parent": "UiButton",
+      "signature": "override submit(): void {",
+      "description": "Triggers the click action by emitting the onClick event and sending a message 'onUiClick' to the system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits UiButton.onClick, calls tell('onUiClick')",
+      "calls": [
+        "this.tell"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

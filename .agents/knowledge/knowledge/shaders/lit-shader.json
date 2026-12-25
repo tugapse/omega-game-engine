@@ -6,13 +6,18 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the shader logic for Physically-Based Rendering (PBR) materials, managing the binding and loading of various texture maps such as color, normal, specular, and roughness. It reads material properties like color and roughness from an associated LitMaterial and sets them as uniforms on the shader program. The component handles asynchronous texture loading, falling back to predefined built-in textures if material textures are missing, and provides serialization methods for state persistence."
+    "semantic_summary": "This component implements the LitShader class, which manages the rendering pipeline for materials using a Physically Based Rendering (PBR) lighting model. It is responsible for binding various PBR texture maps (color, normal, roughness, etc.) to specific texture units and loading material properties into shader uniforms. It handles asynchronous texture loading by falling back to predefined built-in textures if a material map is not yet ready."
   },
   "graph_edges": [
     {
       "source": "/shaders/lit-shader.ts",
-      "target": "/materials/lit-material.ts",
-      "relation": "depends_on"
+      "target": "/shaders/lit-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/reflections/reflection-units.ts",
+      "relation": "imports"
     },
     {
       "source": "/shaders/lit-shader.ts",
@@ -22,6 +27,11 @@
     {
       "source": "/shaders/lit-shader.ts",
       "target": "/core/resources/builtin-textures.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/core/render/fallback-textures.ts",
       "relation": "imports"
     },
     {
@@ -36,8 +46,18 @@
     },
     {
       "source": "/shaders/lit-shader.ts",
+      "target": "/materials/lit-material.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
       "target": "/textures/texture.ts",
       "relation": "imports"
+    },
+    {
+      "source": "/shaders/lit-shader.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

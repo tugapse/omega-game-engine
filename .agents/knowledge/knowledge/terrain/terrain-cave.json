@@ -6,22 +6,18 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module provides the core logic for modeling subterranean cave structures within a terrain system. It defines data structures like TerrainCave and implements algorithms to generate cave meshes, calculate signed distances to the cave's air volume, and determine the spatial overlap of caves. It handles complex geometric calculations involving capsule segments and incorporates roughness and mouth-based noise modifications for realistic surface detail."
+    "semantic_summary": "This module defines the mathematical structures and algorithms for representing subterranean cave systems within a terrain engine. It provides methods to generate cave shapes, calculate the signed distance field (SDF) from a point to the cave's air volume, and pack cave data for consumption by a ground shader. Key functions involve creating pit-shaped caves, calculating distances using capsule segments, and applying roughness/noise modifications based on depth."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-cave.ts",
-      "target": "/terrain/terrain-data.md",
+      "target": "/terrain/terrain-cave.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "Uint8Array",
-      "Float32Array",
-      "Uint32Array"
-    ],
+    "external_dependencies": [],
     "has_side_effects": false
   }
 }

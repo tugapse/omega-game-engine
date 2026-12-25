@@ -2,12 +2,12 @@
   "source_path": "/physics/collider-behaviour.ts",
   "symbols": [
     {
-      "id": "physics/collider-behaviour.ts#ColliderBehaviour",
+      "id": "src/physics/collider-behaviour.ts#ColliderBehaviour",
       "label": "Class",
       "name": "ColliderBehaviour",
       "parent": "",
       "signature": "export class ColliderBehaviour extends EntityBehaviour {",
-      "description": "Service that attaches a collision shape to an entity, determining how it interacts physically within the simulation. It manages properties like friction, restitution, and collision detection modes.",
+      "description": "Service that manages the physical collision shape and properties of an entity within the physics simulation. It extends EntityBehaviour and handles initialization, destruction, and serialization specific to collision data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,7 +16,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "physics/collider-behaviour.ts#ColliderBehaviour.instanciate",
+      "id": "src/physics/collider-behaviour.ts#ColliderBehaviour.instanciate",
       "label": "Method",
       "name": "ColliderBehaviour.instanciate",
       "parent": "ColliderBehaviour",
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "physics/collider-behaviour.ts#ColliderBehaviour.constructor",
+      "id": "src/physics/collider-behaviour.ts#ColliderBehaviour.constructor",
       "label": "Constructor",
       "name": "ColliderBehaviour.constructor",
       "parent": "ColliderBehaviour",
       "signature": "constructor(shape?: ColliderShape)",
-      "description": "Creates an instance of ColliderBehaviour, optionally setting an initial collision shape.",
+      "description": "Creates an instance of ColliderBehaviour, optionally setting an initial collision shape. It registers keys to be ignored during serialization.",
       "params": {
         "shape": "Optional initial shape for the collider"
       },
@@ -46,44 +46,44 @@
       "docstring_drift": ""
     },
     {
-      "id": "physics/collider-behaviour.ts#ColliderBehaviour.initialize",
+      "id": "src/physics/collider-behaviour.ts#ColliderBehaviour.initialize",
       "label": "Method",
       "name": "ColliderBehaviour.initialize",
       "parent": "ColliderBehaviour",
       "signature": "override initialize(): boolean",
-      "description": "Initializes the collider behaviour by ensuring it has a PhysicsWorld context and registering itself with that world. It warns if no world is available during initialization.",
+      "description": "Initializes the collider behaviour by ensuring it has a PhysicsWorld and adding itself to it. If no world exists, it defaults to PhysicsWorld.main.",
       "params": {},
       "returns": "True if initialization was successful",
       "raises": [],
-      "side_effects": "Registers the collider with the PhysicsWorld; logs a warning if no world is present during initialization",
+      "side_effects": "Mutates the 'world' property by setting it to PhysicsWorld.main if null, and calls _addCollider on the world.",
       "calls": [
-        "PhysicsWorld._addCollider"
+        "PhysicsWorld.main._addCollider"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/collider-behaviour.ts#ColliderBehaviour.destroy",
+      "id": "src/physics/collider-behaviour.ts#ColliderBehaviour.destroy",
       "label": "Method",
       "name": "ColliderBehaviour.destroy",
       "parent": "ColliderBehaviour",
       "signature": "override destroy(): void",
-      "description": "Destroys the collider behaviour by removing it from the physics world it is currently associated with.",
+      "description": "Destroys the collider behaviour by removing it from the associated physics world.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Removes the collider from the PhysicsWorld",
+      "side_effects": "Calls _removeCollider on the world.",
       "calls": [
         "PhysicsWorld._removeCollider"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/collider-behaviour.ts#ColliderBehaviour.body",
+      "id": "src/physics/collider-behaviour.ts#ColliderBehaviour.body",
       "label": "Property",
       "name": "ColliderBehaviour.body",
       "parent": "ColliderBehaviour",
       "signature": "get body(): RigidBodyBehaviour | null",
-      "description": "Retrieves the rigid body associated with this collider. Returns null if the collider is fixed and not associated with a body.",
+      "description": "Retrieves the rigid body associated with this collider. Returns null if the collider is fixed and has no associated body.",
       "params": {},
       "returns": "The associated RigidBodyBehaviour, or null if fixed",
       "raises": [],
@@ -92,232 +92,50 @@
       "docstring_drift": ""
     },
     {
-      "id": "physics/collider-behaviour.ts#ColliderBehaviour.toJsonObject",
+      "id": "src/physics/collider-behaviour.ts#ColliderBehaviour.toJsonObject",
       "label": "Method",
       "name": "ColliderBehaviour.toJsonObject",
       "parent": "ColliderBehaviour",
       "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the collider behaviour into a JSON-compatible data structure. It merges base serialization with automatically serialized data and explicitly includes the shape and offset.",
+      "description": "Serializes the collider behaviour into a JSON-compatible data structure. It combines base serialization with specific collider data, ensuring the shape is converted to a plain structure.",
       "params": {},
       "returns": "The serialized data structure conforming to JsonSerializedData",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ColliderBehaviour.serializeAutomatically",
-        "plainShape"
+        "ColliderBehaviour.plainShape"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/collider-behaviour.ts#ColliderBehaviour.fromJson",
+      "id": "src/physics/collider-behaviour.ts#ColliderBehaviour.fromJson",
       "label": "Method",
       "name": "ColliderBehaviour.fromJson",
       "parent": "ColliderBehaviour",
       "signature": "override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the collider behaviour from a provided JSON data structure. It first deserializes the base object, then reconstructs the shape and offset from the input object.",
+      "description": "Deserializes the collider behaviour from a JSON data structure. It first calls the superclass deserializer, then reconstructs the shape and offset from the provided data.",
       "params": {
-        "jsonObject": "The data object containing serialized collider behaviour"
+        "jsonObject": "The data object containing serialized collider information"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the instance properties (shape, offset) based on the input JSON",
       "calls": [
-        "ColliderBehaviour.deserializeAutomatically",
-        "plainShape"
+        "ColliderBehaviour.plainShape"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/collider-behaviour.ts#shape",
-      "label": "Property",
-      "name": "ColliderBehaviour.shape",
+      "id": "src/physics/collider-behaviour.ts#ColliderBehaviour.plainShape",
+      "label": "Method",
+      "name": "ColliderBehaviour.plainShape",
       "parent": "ColliderBehaviour",
-      "signature": "shape: ColliderShape = { type: 'box', halfExtents: [0.5, 0.5, 0.5] }",
-      "description": "Defines the collision shape attached to the entity, sized relative to the entity's local units. This shape must be convertible to a plain object for serialization.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#offset",
-      "label": "Property",
-      "name": "ColliderBehaviour.offset",
-      "parent": "ColliderBehaviour",
-      "signature": "offset: number[] = [0, 0, 0]",
-      "description": "Represents the center point of the shape in the entity's local coordinate space.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#friction",
-      "label": "Property",
-      "name": "ColliderBehaviour.friction",
-      "parent": "ColliderBehaviour",
-      "signature": "friction = 0.5",
-      "description": "Sets the friction coefficient applied during collisions.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#restitution",
-      "label": "Property",
-      "name": "ColliderBehaviour.restitution",
-      "parent": "ColliderBehaviour",
-      "signature": "restitution = 0",
-      "description": "Determines the bounciness of the collider, ranging from 0 (no bounce) to 1 (perfectly elastic).",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#density",
-      "label": "Property",
-      "name": "ColliderBehaviour.density",
-      "parent": "ColliderBehaviour",
-      "signature": "density = 1",
-      "description": "Specifies the mass per cubic unit, used when neither the collider nor its associated rigid body defines a mass.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#mass",
-      "label": "Property",
-      "name": "ColliderBehaviour.mass",
-      "parent": "ColliderBehaviour",
-      "signature": "mass = 0",
-      "description": "Sets the mass of the collider in kilograms. A value of 0 indicates that mass should be derived from the associated rigid body or density.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#sensor",
-      "label": "Property",
-      "name": "ColliderBehaviour.sensor",
-      "parent": "ColliderBehaviour",
-      "signature": "sensor = false",
-      "description": "A boolean flag that determines if the collider only detects overlaps (contact events) without applying physical forces.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#contactEvents",
-      "label": "Property",
-      "name": "ColliderBehaviour.contactEvents",
-      "parent": "ColliderBehaviour",
-      "signature": "contactEvents = false",
-      "description": "Controls whether the collider reports contact start and end events to both the `onContact` callback and the physics world's listeners.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#contactForceThreshold",
-      "label": "Property",
-      "name": "ColliderBehaviour.contactForceThreshold",
-      "parent": "ColliderBehaviour",
-      "signature": "contactForceThreshold = -1",
-      "description": "Sets the minimum contact force (in Newtons) required for the collider to report forces to the physics world. A value of -1 disables force reporting.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#onContact",
-      "label": "Property",
-      "name": "ColliderBehaviour.onContact",
-      "parent": "ColliderBehaviour",
-      "signature": "onContact?: (event: ContactEvent, other: ColliderBehaviour) => void",
-      "description": "A callback function executed upon each contact start and end involving this collider. The callback receives the event and the other colliding collider.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#world",
-      "label": "Property",
-      "name": "ColliderBehaviour.world",
-      "parent": "ColliderBehaviour",
-      "signature": "world: PhysicsWorld | null = null",
-      "description": "Holds a reference to the physics world this collider belongs to. It defaults to PhysicsWorld.main if not set during initialization.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#_handle",
-      "label": "Property",
-      "name": "ColliderBehaviour._handle",
-      "parent": "ColliderBehaviour",
-      "signature": "_handle = -1",
-      "description": "Internal identifier used by the physics system to track this collider.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#_body",
-      "label": "Property",
-      "name": "ColliderBehaviour._body",
-      "parent": "ColliderBehaviour",
-      "signature": "_body: RigidBodyBehaviour | null = null",
-      "description": "Internal reference to the rigid body this collider is attached to, or null if it is a fixed collider.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "physics/collider-behaviour.ts#plainShape",
-      "label": "Function",
-      "name": "plainShape",
-      "description": "Converts a complex ColliderShape object into a plain object structure suitable for JSON serialization. It ensures that typed arrays or arrays are converted to standard JavaScript arrays.",
+      "signature": "private static plainShape(shape: ColliderShape): ColliderShape",
+      "description": "Converts an original ColliderShape object into a plain representation suitable for JSON serialization. It iterates over the shape's entries, converting ArrayBuffers or Arrays into standard JavaScript Arrays.",
       "params": {
-        "shape": "The original ColliderShape object"
+        "shape": "The original shape object to be converted"
       },
-      "returns": "A plain representation of the shape conforming to ColliderShape",
+      "returns": "A plain representation of the shape",
       "raises": [],
       "side_effects": "",
       "calls": [],

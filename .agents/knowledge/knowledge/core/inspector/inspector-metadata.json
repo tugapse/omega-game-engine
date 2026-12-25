@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "inspector-metadata",
+    "source_path": "/core/inspector/inspector-metadata.ts",
+    "doc_path": "/core/inspector/inspector-metadata.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages the storage and retrieval of inspector-specific metadata attached to classes via decorators, ensuring that subclass metadata is correctly isolated from parent class metadata. It defines symbols like `METADATA` and `INSPECTOR_METADATA` to manage this data within class metadata bags. Key functions allow reading the class's own inspector record or writing field metadata into the existing record."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/inspector/inspector-metadata.ts",
+      "target": "/core/inspector/inspector-metadata.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

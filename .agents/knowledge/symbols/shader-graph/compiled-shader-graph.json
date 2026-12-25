@@ -1,0 +1,234 @@
+{
+  "source_path": "/shader-graph/compiled-shader-graph.ts",
+  "symbols": [
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#COMPILED_SHADER_GRAPH_VERSION",
+      "label": "Constant",
+      "name": "COMPILED_SHADER_GRAPH_VERSION",
+      "parent": "",
+      "signature": "export const COMPILED_SHADER_GRAPH_VERSION = 1;",
+      "description": "Defines the version number of the compiled shader graph format that this engine expects to read.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#ShaderGraphMode",
+      "label": "Type",
+      "name": "ShaderGraphMode",
+      "parent": "",
+      "signature": "export type ShaderGraphMode = 'lit' | 'unlit';",
+      "description": "Specifies how the graph's surface should be rendered, either fully lit by scene lights or rendered without lighting effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#GraphPropertyType",
+      "label": "Type",
+      "name": "GraphPropertyType",
+      "parent": "",
+      "signature": "export type GraphPropertyType = 'float' | 'vec2' | 'vec3' | 'vec4' | 'color' | 'texture';",
+      "description": "Enumerates the different kinds of values that a graph property can hold, including scalar, vector, color, and texture types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#GraphPropertyValue",
+      "label": "Type",
+      "name": "GraphPropertyValue",
+      "parent": "",
+      "signature": "export type GraphPropertyValue = number[] | string;",
+      "description": "Defines the possible data types for a property's default value, which can be an array of numbers (for vectors) or a string (for texture URIs).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#GraphProperty",
+      "label": "Interface",
+      "name": "GraphProperty",
+      "parent": "",
+      "signature": "export interface GraphProperty { name: string; uniform: string; type: GraphPropertyType; default: GraphPropertyValue; }",
+      "description": "Represents an exposed property of a shader graph that can be set by a material. It links a user-friendly name to a specific GLSL uniform.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#GraphGlobal",
+      "label": "Interface",
+      "name": "GraphGlobal",
+      "parent": "",
+      "signature": "export interface GraphGlobal { name: string; uniform: string; type: 'float' | 'vec2' | 'vec3' | 'vec4'; default: number[]; }",
+      "description": "Represents a global value accessible across the entire shader graph, which is typically set by the game engine for every draw call.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#CompiledShaderGraph",
+      "label": "Interface",
+      "name": "CompiledShaderGraph",
+      "parent": "",
+      "signature": "export interface CompiledShaderGraph { version: number; mode: ShaderGraphMode; declarations: string; body: string; properties: GraphProperty[]; readsScene?: boolean; globals?: GraphGlobal[]; vertex?: { declarations: string; body: string; reach?: number; }; }",
+      "description": "Defines the structure of a shader graph asset after it has been compiled into GLSL and property definitions, which the engine consumes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#MODES",
+      "label": "Constant",
+      "name": "MODES",
+      "parent": "",
+      "signature": "const MODES: readonly ShaderGraphMode[] = ['lit', 'unlit'];",
+      "description": "A read-only array listing all valid ShaderGraphMode values ('lit' and 'unlit').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#TYPES",
+      "label": "Constant",
+      "name": "TYPES",
+      "parent": "",
+      "signature": "const TYPES: readonly GraphPropertyType[] = ['float', 'vec2', 'vec3', 'vec4', 'color', 'texture'];",
+      "description": "A read-only array listing all valid GraphPropertyType values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#UNIFORM_NAME",
+      "label": "Constant",
+      "name": "UNIFORM_NAME",
+      "parent": "",
+      "signature": "const UNIFORM_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;",
+      "description": "A regular expression used to validate that a uniform name conforms to standard naming conventions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#graphPropertySize",
+      "label": "Function",
+      "name": "graphPropertySize",
+      "parent": "",
+      "signature": "export function graphPropertySize(type: GraphPropertyType): number",
+      "description": "Calculates the number of components a value of a specific vector kind requires. It returns 1 for 'float', 2 for 'vec2', 3 for 'vec3', 4 for 'vec4' or 'color', and 0 for 'texture'.",
+      "params": {
+        "type": "The type of the graph property to check."
+      },
+      "returns": "The component count (number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#parseCompiledShaderGraph",
+      "label": "Function",
+      "name": "parseCompiledShaderGraph",
+      "parent": "",
+      "signature": "export function parseCompiledShaderGraph(data: string | unknown): CompiledShaderGraph",
+      "description": "Parses raw data (either a JSON string or an object) into a validated CompiledShaderGraph structure. It performs extensive validation, checking version compatibility, mode validity, structure integrity (declarations/body types), and ensuring uniform names are unique across properties and globals before returning the validated object.",
+      "params": {
+        "data": "The file's text (string) or the parsed object containing the graph data."
+      },
+      "returns": "The fully validated CompiledShaderGraph object.",
+      "raises": [
+        "Error when data is not an object.",
+        "Error if the graph version does not match COMPILED_SHADER_GRAPH_VERSION.",
+        "Error if the mode is not one of the allowed ShaderGraphMode values.",
+        "Error if declarations or body are not strings.",
+        "Error if properties is not an array.",
+        "Error if readsScene is defined but is not a boolean.",
+        "Error if globals is present but is not an array.",
+        "Error if vertex structure is invalid (missing declarations/body as text).",
+        "Error if vertex reach is not a finite number >= 0."
+      ],
+      "side_effects": "",
+      "calls": [
+        "checkProperty",
+        "checkGlobal"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#checkProperty",
+      "label": "Function",
+      "name": "checkProperty",
+      "parent": "",
+      "signature": "function checkProperty(p: GraphProperty, uniforms: Set<string>): void",
+      "description": "Validates a single GraphProperty instance. It ensures the uniform name matches the required regex, checks for uniform name uniqueness against a provided set, verifies the property's type against the defined types, and confirms that the default value matches the expected structure for its type (e.g., correct array length or string format).",
+      "params": {
+        "p": "The GraphProperty instance to validate.",
+        "uniforms": "A Set tracking all uniform names encountered so far to check for duplication."
+      },
+      "returns": "",
+      "raises": [
+        "Error if the property is invalid or its uniform does not match UNIFORM_NAME.",
+        "Error if the uniform name is already present in the uniforms set.",
+        "Error if the property type is unknown.",
+        "Error if the default value structure does not match the expected type (e.g., wrong array length or non-number elements)."
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/compiled-shader-graph.ts#checkGlobal",
+      "label": "Function",
+      "name": "checkGlobal",
+      "parent": "",
+      "signature": "function checkGlobal(g: GraphGlobal, uniforms: Set<string>): void",
+      "description": "Validates a single GraphGlobal instance. It verifies the global's name and uniform conform to naming rules, checks for uniform duplication against the provided set, confirms the type is one of the allowed global types, and ensures the default value is an array of the correct length containing only numbers.",
+      "params": {
+        "g": "The GraphGlobal instance to validate.",
+        "uniforms": "A Set tracking all uniform names encountered so far to check for duplication."
+      },
+      "returns": "",
+      "raises": [
+        "Error if the global is invalid or its uniform does not match UNIFORM_NAME.",
+        "Error if the uniform name is already present in the uniforms set.",
+        "Error if the global type is unknown.",
+        "Error if the default value is not an array of the correct size or contains non-number elements."
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

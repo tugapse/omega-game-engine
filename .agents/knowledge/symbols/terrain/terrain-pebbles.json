@@ -2,181 +2,12 @@
   "source_path": "/terrain/terrain-pebbles.ts",
   "symbols": [
     {
-      "id": "src/terrain/terrain-pebbles.ts#StoneSphere",
+      "id": "/src/terrain/terrain-pebbles.ts#PebbleTile",
       "label": "Type",
-      "name": "StoneSphere",
-      "parent": "",
-      "signature": "interface StoneSphere { x: number; y: number; z: number; r: number }",
-      "description": "Represents a stone that collides, defined as a sphere in the terrain's space.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-pebbles.ts#stoneSpheres",
-      "label": "Function",
-      "name": "stoneSpheres",
-      "parent": "",
-      "signature": "export function stoneSpheres(set: PropSet, data: Float32Array, count: number): StoneSphere[]",
-      "description": "Calculates the spheres for stones belonging to a prop set that collide. It checks if the collision kind is 'sphere' and if the radius is positive before iterating through instances.",
-      "params": {
-        "set": "The prop set containing collision and footprint data",
-        "data": "The packed instance data array",
-        "count": "The number of instances to check"
-      },
-      "returns": "An array of StoneSphere objects, or an empty array if the prop does not collide as a sphere.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-pebbles.ts#PebbleOptions",
-      "label": "Type",
-      "name": "PebbleOptions",
-      "parent": "",
-      "signature": "export interface PebbleOptions { seed: number; density: number; layers: number[]; size: [number, number]; maxSlope: number; clusters: number; water: number | null; variation: number; variants: number; fill: boolean; }",
-      "description": "Configuration options used to control the generation of pebble instances on the terrain, governing density, size, and placement rules.",
-      "params": {
-        "seed": "The random seed used for generation",
-        "density": "Stones per square metre where the ground suits them fully",
-        "layers": "The layers (indices) they lie on",
-        "size": "Smallest and largest dimensions (m across)",
-        "maxSlope": "Steepest ground they lie on (degrees), thinning over the 8° below",
-        "clusters": "Controls clustering behavior (0 an even spread to 1 clear patches)",
-        "water": "The water's level (terrain space), or null: none under it",
-        "variation": "How much lighter or darker each stone is (0 to 1)",
-        "variants": "How many rock meshes they are spread over",
-        "fill": "Determines if stones are placed where layers say (true), or only where painted (false)"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-pebbles.ts#STONES_CHANNEL",
-      "label": "Constant",
-      "name": "STONES_CHANNEL",
-      "parent": "",
-      "signature": "export const STONES_CHANNEL = plantChannelIndex('stones');",
-      "description": "The terrain's plant channel index specifically designated for stones.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-pebbles.ts#DEFAULT_PEBBLES",
-      "label": "Constant",
-      "name": "DEFAULT_PEBBLES",
-      "parent": "",
-      "signature": "export const DEFAULT_PEBBLES: PebbleOptions = { seed: 1, density: 1.2, layers: [], size: [0.06, 0.3], maxSlope: 40, clusters: 0.5, water: null, variation: 0.5, variants: 3, fill: true, };",
-      "description": "Default configuration settings used for pebble generation when no specific options are provided.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-pebbles.ts#PebbleGround",
-      "label": "Interface",
-      "name": "PebbleGround",
-      "parent": "",
-      "signature": "export interface PebbleGround { grid: TerrainGrid; cover(x: number, z: number, out: Float32Array): Float32Array; }",
-      "description": "Holds the necessary terrain data structure required for performing pebble placement checks within a specific tile area.",
-      "params": {
-        "grid": "The terrain grid data structure",
-        "x": "The X coordinate in terrain space",
-        "z": "The Z coordinate in terrain space",
-        "out": "The array to store the resulting layer weights"
-      },
-      "returns": "The calculated layer weights as a Float32Array.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-pebbles.ts#smoothstep",
-      "label": "Function",
-      "name": "smoothstep",
-      "parent": "",
-      "signature": "const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };",
-      "description": "Calculates a smooth interpolation factor between 0 and 1 by clamping the input value between the start and end values and applying a cubic easing function.",
-      "params": {
-        "a": "The start value",
-        "b": "The end value",
-        "x": "The input value"
-      },
-      "returns": "The smoothed value between 0 and 1.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-pebbles.ts#pebbleTile",
-      "label": "Function",
-      "name": "pebbleTile",
-      "parent": "",
-      "signature": "export function pebbleTile(ground: PebbleGround, tx: number, tz: number, size: number, options: Partial<PebbleOptions> = {}): { data: Float32Array; count: number }[]",
-      "description": "Generates the instanced data for pebbles within a specific tile area. It iterates over grid cells, applying multiple checks like water level, slope, and layer suitability before generating instances and shuffling the data.",
-      "params": {
-        "ground": "The ground data context for the tile",
-        "tx": "The tile X index",
-        "tz": "The tile Z index",
-        "size": "The side length of the tile in meters",
-        "options": "Optional overrides for default pebble options"
-      },
-      "returns": "An array, where each element contains the instance data (Float32Array) and count for one rock variant.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "ground.cover",
-        "ground.grid.cellAt",
-        "ground.grid.get",
-        "ground.grid.holeAtLocal",
-        "ground.grid.heightAtLocal",
-        "ground.grid.normalAt",
-        "paintedFit",
-        "seededRandom",
-        "Noise2D",
-        "packInstance"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-pebbles.ts#stonyLayers",
-      "label": "Function",
-      "name": "stonyLayers",
-      "parent": "",
-      "signature": "export function stonyLayers(terrain: TerrainBehaviour): number[]",
-      "description": "Determines which terrain layers are suitable for stones by checking if the layer's ground type is 'dirt', 'gravel', or 'rock' within the provided terrain behaviour.",
-      "params": {
-        "terrain": "The terrain behaviour instance"
-      },
-      "returns": "An array of layer indices suitable for stones.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-pebbles.ts#PebbleTile",
-      "label": "Interface",
       "name": "PebbleTile",
       "parent": "",
       "signature": "interface PebbleTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number; draw?: PropDraw }[]; spheres: StoneSphere[]; colliders: SceneEntity | null; }",
-      "description": "Represents a single tile's generated pebble data, linking it to its rendering components and collision spheres.",
+      "description": "Represents a single tile's generated pebble data, linking it to its rendering components.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -185,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour",
       "label": "Class",
       "name": "TerrainPebblesBehaviour",
       "parent": "EntityBehaviour",
-      "signature": "export class TerrainPebblesBehaviour extends EntityBehaviour { ... }",
-      "description": "Manages the generation, rendering, and updating of small stone pebbles across the terrain surface near the camera. It handles both built-in and custom prop placements, refreshing tiles based on camera movement and terrain state.",
+      "signature": "export class TerrainPebblesBehaviour extends EntityBehaviour {",
+      "description": "Manages the generation, rendering, and updating of small stone pebbles across the terrain surface near the camera. It handles tile generation, LOD updates, and collider synchronization based on camera proximity.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -199,58 +30,58 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.instanciate",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.instanciate",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.instanciate",
       "parent": "TerrainPebblesBehaviour",
       "signature": "static override instanciate(gl: WebGL2RenderingContext): TerrainPebblesBehaviour",
-      "description": "Factory method used to create a new instance of TerrainPebblesBehaviour, requiring a WebGL 2 rendering context.",
+      "description": "Factory method to create a new instance of TerrainPebblesBehaviour by accepting a WebGL 2 rendering context.",
       "params": {
-        "gl": "The WebGL 2 rendering context"
+        "gl": "The WebGL 2 rendering context."
       },
-      "returns": "A new instance of TerrainPebblesBehaviour",
+      "returns": "A new instance of the behaviour.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.get terrain",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.terrain",
       "label": "Property",
       "name": "TerrainPebblesBehaviour.terrain",
       "parent": "TerrainPebblesBehaviour",
       "signature": "get terrain(): TerrainBehaviour | undefined",
       "description": "Retrieves the associated TerrainBehaviour instance from the parent entity, or returns undefined if it cannot be found.",
       "params": {},
-      "returns": "The terrain behaviour instance, or undefined.",
+      "returns": "The terrain behaviour, or undefined if not found.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.toJsonObject",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.toJsonObject",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.toJsonObject",
       "parent": "TerrainPebblesBehaviour",
       "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the current state of the behaviour, including its configuration and tile data, into a JSON structure for persistence.",
+      "description": "Serializes the behaviour's current state, including layers, size, color, and custom entries, into a JSON structure suitable for saving.",
       "params": {},
-      "returns": "The serialized data object conforming to JsonSerializedData.",
+      "returns": "The serialized data object.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.fromJson",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.fromJson",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.fromJson",
       "parent": "TerrainPebblesBehaviour",
       "signature": "override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the behaviour state from a provided JSON object, restoring configuration and tile data.",
+      "description": "Deserializes the behaviour's state from a provided JSON object, restoring layers, size, color, and custom entries.",
       "params": {
-        "jsonObject": "The data object to load from"
+        "jsonObject": "The data object to load from."
       },
       "returns": "",
       "raises": [],
@@ -259,12 +90,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.get drawn",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.drawn",
       "label": "Property",
       "name": "TerrainPebblesBehaviour.drawn",
       "parent": "TerrainPebblesBehaviour",
       "signature": "get drawn(): number",
-      "description": "Calculates and returns the total number of pebble instances that are currently being drawn across all managed tiles.",
+      "description": "Calculates and returns the total number of pebble instances currently being drawn across all managed tiles by summing the instances drawn by each renderer.",
       "params": {},
       "returns": "The total count of drawn instances.",
       "raises": [],
@@ -273,12 +104,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.rebuild",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.rebuild",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.rebuild",
       "parent": "TerrainPebblesBehaviour",
       "signature": "rebuild(): void",
-      "description": "Forces a complete recalculation and regeneration of all pebble tiles by dropping existing tiles and incrementing the internal version counter.",
+      "description": "Forces a complete recalculation and regeneration of all pebble tiles by dropping all existing tiles and incrementing the internal version counter.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -287,14 +118,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.update",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.update",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.update",
       "parent": "TerrainPebblesBehaviour",
       "signature": "override update(elapsed: number): void",
-      "description": "Updates the behaviour by calling the refresh method, which recalculates pebble tiles based on the current camera position and terrain state.",
+      "description": "Updates the behaviour by calling refresh(), which triggers a recalculation of pebble tiles based on the current camera position and time elapsed.",
       "params": {
-        "elapsed": "The time elapsed since the last update"
+        "elapsed": "The time elapsed since the last update."
       },
       "returns": "",
       "raises": [],
@@ -305,37 +136,33 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.refresh",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.refresh",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.refresh",
       "parent": "TerrainPebblesBehaviour",
       "signature": "refresh(): void",
-      "description": "Determines which tiles should be visible by calculating the reachable area based on camera position and quality settings. It generates new tiles if necessary and drops tiles that fall outside the calculated view radius.",
+      "description": "Determines which tiles should be visible by calculating the camera's reach, iterating over potential tiles in a bounding box, generating new tiles if necessary, and dropping old tiles outside the view radius.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Reads camera position and terrain state; updates internal tile map.",
       "calls": [
-        "Camera.mainCamera.transform.worldPosition",
-        "TerrainBehaviour.toLocal",
-        "TerrainGrid.heightAt",
-        "EngineQuality.scale",
         "TerrainPebblesBehaviour.resolveLooks",
-        "TerrainPebblesBehaviour.make",
-        "TerrainPebblesBehaviour.makeFromEntries",
+        "TerrainBehaviour.toLocal",
+        "GrassTiles.falloff",
         "TerrainPebblesBehaviour.syncColliders",
-        "TerrainPebblesBehaviour.dropColliders",
-        "TerrainPebblesBehaviour.drop"
+        "TerrainPebblesBehaviour.make",
+        "TerrainPebblesBehaviour.makeFromEntries"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.destroy",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.destroy",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.destroy",
       "parent": "TerrainPebblesBehaviour",
       "signature": "override destroy(): void",
-      "description": "Cleans up all associated entities and tiles by dropping every tile and clearing the internal tile map.",
+      "description": "Cleans up all associated entities and tiles by dropping every tile in the internal map before calling the parent's destroy method.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -347,173 +174,162 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.resolveLooks",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.resolveLooks",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.resolveLooks",
       "parent": "TerrainPebblesBehaviour",
       "signature": "private resolveLooks(): void",
-      "description": "Rebuilds or updates the material and mesh data if the pebble color or configuration parameters have changed. It initializes the mesh data if it hasn't been done already.",
+      "description": "Rebuilds or updates the material and mesh data if the pebble color or configuration has changed. It initializes the mesh variants and creates a new LitMaterial based on the current color.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates internal material and mesh data.",
       "calls": [
-        "rockVariants",
-        "LitMaterial",
-        "Color"
+        "RockMesh.variants"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.make",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.make",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.make",
       "parent": "TerrainPebblesBehaviour",
       "signature": "private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number): PebbleTile",
-      "description": "Generates the PebbleTile structure for a specific tile location. It first checks if custom entries are enabled; if not, it uses the default pebble generation flow.",
+      "description": "Generates the PebbleTile structure for a specific tile location. It checks if custom entries are enabled; if so, it calls makeFromEntries, otherwise, it generates tiles using built-in stone data.",
       "params": {
-        "terrain": "The terrain behaviour providing grid access",
-        "tx": "The tile X index",
-        "tz": "The tile Z index",
-        "key": "A unique key identifying the tile's state",
-        "density": "The density factor to use for generation"
+        "terrain": "The terrain behaviour providing grid access.",
+        "tx": "The tile X index.",
+        "tz": "The tile Z index.",
+        "key": "A unique key identifying the tile's state.",
+        "density": "The density factor to use for generation."
       },
-      "returns": "The newly created PebbleTile structure.",
+      "returns": "The newly created tile structure.",
       "raises": [],
       "side_effects": "",
       "calls": [
         "TerrainPebblesBehaviour.makeFromEntries",
-        "pebbleTile",
-        "TerrainPebblesBehaviour.stonePart"
+        "PebbleTiles.create"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.makeFromEntries",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.makeFromEntries",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.makeFromEntries",
       "parent": "TerrainPebblesBehaviour",
       "signature": "private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number, enabled: TerrainPropEntry[]): PebbleTile",
-      "description": "Generates a PebbleTile structure when custom prop entries are enabled. It determines suitable placements using entryTile, generates collision spheres for props, and creates rendering parts for both built-in and custom props.",
+      "description": "Generates a PebbleTile using custom entries. It maps enabled entries to assets in the PropLibrary, calculates scaled rules, and uses PropTiles.create to generate groups, then processes them into parts and spheres.",
       "params": {
-        "terrain": "The terrain behaviour providing grid access",
-        "tx": "The tile X index",
-        "tz": "The tile Z index",
-        "key": "A unique key identifying the tile's state",
-        "density": "The density factor to use for generation",
-        "enabled": "The list of enabled terrain prop entries"
+        "terrain": "The terrain behaviour providing grid access.",
+        "tx": "The tile X index.",
+        "tz": "The tile Z index.",
+        "key": "A unique key identifying the tile's state.",
+        "density": "The density factor to use for generation.",
+        "enabled": "An array of enabled TerrainPropEntry objects."
       },
-      "returns": "The newly created PebbleTile structure.",
+      "returns": "The newly created tile structure.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Creates PropDraws and adds them to the scene if custom props are used.",
       "calls": [
-        "scaledEntry",
-        "propUnit",
-        "entryTile",
-        "biomeCover",
-        "stoneSpheres",
-        "splitVariants",
-        "makePropDraw",
-        "this.parent!.scene!.addEntity"
+        "PropLibrary.get",
+        "PropEntries.scaled",
+        "PropTiles.create",
+        "PebbleTiles.spheres",
+        "PropTiles.splitVariants",
+        "PropDraws.create"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.syncColliders",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.syncColliders",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.syncColliders",
       "parent": "TerrainPebblesBehaviour",
       "signature": "private syncColliders(tile: PebbleTile, id: string, want: boolean): void",
-      "description": "Manages the collision entities for a tile's stones. If the tile should collide, it creates and adds sphere colliders to the scene; otherwise, it removes them.",
+      "description": "Manages the presence of sphere colliders for a tile. If the tile should collide (based on `want` and configuration), it creates and adds sphere colliders to the physics world; otherwise, it removes them.",
       "params": {
-        "tile": "The tile whose colliders are being synchronized",
-        "id": "The unique identifier of the tile",
-        "want": "A boolean indicating whether the tile should currently have colliders"
+        "tile": "The tile to check for collider synchronization.",
+        "id": "The unique identifier of the tile.",
+        "want": "A boolean indicating if the tile should currently have colliders."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the physics world by adding or removing SceneEntity colliders.",
       "calls": [
-        "ColliderBehaviour",
-        "PhysicsWorld.main",
-        "this.parent!.scene!.addEntity",
-        "this.dropColliders"
+        "TerrainPebblesBehaviour.dropColliders",
+        "ColliderBehaviour"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.dropColliders",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.dropColliders",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.dropColliders",
       "parent": "TerrainPebblesBehaviour",
       "signature": "private dropColliders(tile: PebbleTile): void",
-      "description": "Removes the collision entity associated with a tile from the scene and clears the tile's collider reference.",
+      "description": "Removes any existing sphere colliders associated with a tile by removing the collider entity from the scene and resetting the tile's collider reference.",
       "params": {
-        "tile": "The tile whose colliders are being dropped"
+        "tile": "The tile whose colliders are to be dropped."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [
-        "this.parent?.scene?.removeEntity"
-      ],
+      "side_effects": "Removes entities from the scene.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.stonePart",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.stonePart",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.stonePart",
       "parent": "TerrainPebblesBehaviour",
       "signature": "private stonePart(variant: number, tx: number, tz: number, data: Float32Array, count: number): PebbleTile['parts'][number]",
-      "description": "Creates a rendering part for a single built-in stone mesh on a tile. It instantiates an InstancedMeshRendererBehaviour, sets up the mesh and shader, and adds the resulting entity to the scene.",
+      "description": "Creates a rendering part for a single built-in stone mesh on a tile. It instantiates a renderer, sets up the mesh data, and adds the resulting entity to the scene.",
       "params": {
-        "variant": "The index of the rock variant mesh",
-        "tx": "The tile X index",
-        "tz": "The tile Z index",
-        "data": "The instance data array",
-        "count": "The number of instances to render"
+        "variant": "The variant index of the mesh.",
+        "tx": "The tile X index.",
+        "tz": "The tile Z index.",
+        "data": "The float array containing instance data.",
+        "count": "The number of instances to draw."
       },
-      "returns": "A PebbleTile part object containing the entity and renderer.",
+      "returns": "A new part object containing the entity, renderer, and count.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Adds a new entity to the scene.",
       "calls": [
         "InstancedMeshRendererBehaviour",
-        "Mesh",
         "LitShader",
-        "this.parent!.scene!.addEntity"
+        "Mesh"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.get libraryKey",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.libraryKey",
       "label": "Property",
       "name": "TerrainPebblesBehaviour.libraryKey",
       "parent": "TerrainPebblesBehaviour",
       "signature": "private get libraryKey(): string",
-      "description": "Generates a unique key based on the enabled prop entries and the library version. This key is used to determine if the tile state needs to be recalculated.",
+      "description": "Calculates a unique key based on whether any custom entries are enabled. If entries are present, it includes a stringified version of the entries and the library's version; otherwise, it returns an empty string.",
       "params": {},
-      "returns": "A string representing the library state key.",
+      "returns": "A unique string key.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.drop",
+      "id": "/src/terrain/terrain-pebbles.ts#TerrainPebblesBehaviour.drop",
       "label": "Method",
       "name": "TerrainPebblesBehaviour.drop",
       "parent": "TerrainPebblesBehaviour",
       "signature": "private drop(t: PebbleTile): void",
-      "description": "Removes a tile from the active set. It first drops any associated colliders and then removes all rendering entities associated with the tile parts from the scene.",
+      "description": "Removes a tile and all its associated components from the scene. It first drops any colliders and then iterates through all parts to remove their entities from the scene.",
       "params": {
-        "t": "The tile to be dropped"
+        "t": "The tile to be dropped."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Removes entities from the scene.",
       "calls": [
-        "TerrainPebblesBehaviour.dropColliders",
-        "this.parent?.scene?.removeEntity"
+        "TerrainPebblesBehaviour.dropColliders"
       ],
       "docstring_drift": ""
     }

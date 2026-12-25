@@ -1,0 +1,63 @@
+{
+  "source_path": "/physics/rapier2d/plane-shapes.ts",
+  "symbols": [
+    {
+      "id": "physics/rapier2d/plane-shapes.ts#PlaneShapes",
+      "label": "Class",
+      "name": "PlaneShapes",
+      "parent": "",
+      "signature": "export class PlaneShapes {",
+      "description": "Utility class responsible for converting 3D physics shapes into their 2D equivalents suitable for Rapier2D collision detection by projecting them onto the XY plane.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/rapier2d/plane-shapes.ts#PlaneShapes.desc",
+      "label": "Method",
+      "name": "PlaneShapes.desc",
+      "parent": "PlaneShapes",
+      "signature": "static desc(R: R, shape: ColliderShape): Rapier2D.ColliderDesc",
+      "description": "Converts a given 3D ColliderShape into a Rapier2D.ColliderDesc by inspecting the shape's type. It handles specific conversions for sphere, box, capsule, cylinder, convexHull, trimesh, and heightfield.",
+      "params": {
+        "R": "The Rapier2D type object",
+        "shape": "The ColliderShape object to convert"
+      },
+      "returns": "A Rapier2D.ColliderDesc representing the 2D projection of the input shape",
+      "raises": [
+        "Error when the convex hull points are degenerate"
+      ],
+      "side_effects": "",
+      "calls": [
+        "Rapier2D.ColliderDesc.ball",
+        "Rapier2D.ColliderDesc.cuboid",
+        "Rapier2D.ColliderDesc.capsule",
+        "PlaneShapes.flatten",
+        "Rapier2D.ColliderDesc.convexHull",
+        "Rapier2D.ColliderDesc.trimesh",
+        "PlaneShapes.flatten",
+        "Rapier2D.ColliderDesc.heightfield"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/rapier2d/plane-shapes.ts#PlaneShapes.flatten",
+      "label": "Method",
+      "name": "PlaneShapes.flatten",
+      "parent": "PlaneShapes",
+      "signature": "static flatten(points: ArrayLike<number>): Float32Array",
+      "description": "Projects an array of 3D points (expected as triplets: x, y, z) into a 2D representation by extracting only the x and y coordinates. It constructs a Float32Array of double the expected size.",
+      "params": {
+        "points": "An array-like structure containing 3D points (x, y, z)"
+      },
+      "returns": "A Float32Array containing the flattened 2D coordinates (x1, y1, x2, y2, ...)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "inspector-attributes",
+    "source_path": "/core/inspector/inspector-attributes.ts",
+    "doc_path": "/core/inspector/inspector-attributes.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides a collection of TypeScript decorators designed to customize how fields are displayed and managed within an editor inspector. These decorators write metadata to the class definition rather than executing runtime logic on instances. It handles various display controls such as setting headers, labels, tooltips, and defining field types like prefab references or entity requirements. The core functionality relies on writing specific FieldSpec parts via the onField helper function, ensuring that metadata is correctly attached to the class or field context."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/inspector/inspector-attributes.ts",
+      "target": "/core/inspector/inspector-metadata.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/inspector/inspector-attributes.ts",
+      "target": "/core/inspector/inspector-spec.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

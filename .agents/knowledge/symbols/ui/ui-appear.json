@@ -1,0 +1,66 @@
+{
+  "source_path": "/ui/ui-appear.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-appear.ts#UiAppear",
+      "label": "Class",
+      "name": "UiAppear",
+      "parent": "",
+      "signature": "export class UiAppear extends UiBehaviour {",
+      "description": "Service that controls the visual behavior of an element appearing on screen, managing its fade, slide, and scaling animation over a defined duration. It tracks animation state based on time and frame to determine the element's current visual properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-appear.ts#UiAppear.instanciate",
+      "label": "Method",
+      "name": "UiAppear.instanciate",
+      "parent": "UiAppear",
+      "signature": "static override instanciate(): UiAppear",
+      "description": "Constructs and returns a new instance of UiAppear.",
+      "params": {},
+      "returns": "a new UiAppear instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-appear.ts#UiAppear.savedFields",
+      "label": "Method",
+      "name": "UiAppear.savedFields",
+      "parent": "UiAppear",
+      "signature": "override get savedFields(): readonly string[]",
+      "description": "Returns a read-only array containing the names of fields that should be saved for this instance.",
+      "params": {},
+      "returns": "an array of strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-appear.ts#UiAppear.at",
+      "label": "Method",
+      "name": "UiAppear.at",
+      "parent": "UiAppear",
+      "signature": "at(time: number, frame: number): { opacity: number; x: number; y: number; scale: number } | null",
+      "description": "Calculates the element's visual state (opacity, x, y, scale) at a specific time and frame. It resets the animation start time if the element has been hidden for more than 2 frames or if the animation state is uninitialized. It returns null when the animation is complete.",
+      "params": {
+        "time": "The time in seconds",
+        "frame": "The current frame number"
+      },
+      "returns": "an object containing opacity, x, y, and scale, or null if the animation is finished",
+      "raises": [],
+      "side_effects": "mutates internal state (_start and _seen)",
+      "calls": [
+        "UiTweens.ease"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

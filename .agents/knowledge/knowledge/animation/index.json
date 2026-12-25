@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module functions as the public facade for the entire animation subsystem. Its primary role is to aggregate and re-export core functionalities from its constituent parts, specifically animation clips and the animator logic. It acts as a single, unified entry point for external consumers to access the animation features of the system. It abstracts away internal implementation details by only exposing the necessary public interfaces."
+    "semantic_summary": "This module functions as the public facade for the entire animation subsystem, aggregating and re-exporting all core interfaces. It exposes components such as Animator, AnimationClip, AnimatorController, and various track definitions. Its role is purely organizational, providing a single entry point for consumers to access the subsystem's public API without needing to know internal module structures. It defines no runtime flow but aggregates definitions across multiple internal modules."
   },
   "graph_edges": [
     {

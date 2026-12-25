@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ShapePath",
+    "source_path": "/sprites/shape-path.ts",
+    "doc_path": "/sprites/shape-path.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides geometric utilities for defining and manipulating 2D sprite outlines using sequences of points. It offers methods to generate smooth, curved outlines via Catmull-Rom interpolation, calculate the signed area enclosed by a path, and simplify point sequences by removing sequential duplicates. It is purely computational, focusing on path geometry rather than rendering logic."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/shape-path.ts",
+      "target": "/sprites/shape-path.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

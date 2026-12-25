@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "FilterMix",
+    "source_path": "/audio/filters/mix.ts",
+    "doc_path": "/audio/filters/mix.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the MixNodes interface and the FilterMix class, which is responsible for splitting an audio signal into distinct dry and wet paths required for audio filtering effects. It provides a static method to instantiate the necessary gain nodes within an audio context and another static method to calculate corresponding dry and wet gain values based on a normalized mix parameter. The core logic uses trigonometric functions (cosine and sine) to ensure balanced loudness across the mix range."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/filters/mix.ts",
+      "target": "/audio/filters/mix.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "GainNode",
+      "BaseAudioContext",
+      "AudioFilterNodes"
+    ],
+    "has_side_effects": false
+  }
+}

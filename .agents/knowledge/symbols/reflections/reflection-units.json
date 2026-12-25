@@ -1,0 +1,19 @@
+{
+  "source_path": "/reflections/reflection-units.ts",
+  "symbols": [
+    {
+      "id": "/reflections/reflection-units.ts#REFLECTION_UNITS",
+      "label": "Constant",
+      "name": "REFLECTION_UNITS",
+      "parent": "",
+      "signature": "export const REFLECTION_UNITS = { sky: 14, probe: 15 } as const;",
+      "description": "An object that maps symbolic names to specific integer texture unit IDs used for binding cubmaps that surfaces reflect during rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

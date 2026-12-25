@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "SkyState",
+    "source_path": "/reflections/sky-state.ts",
+    "doc_path": "/reflections/sky-state.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, SkyState, is responsible for encapsulating the dynamic state of the sky rendering system. It provides static methods to generate a comprehensive state array based on the sky's renderer and background, allowing for efficient change detection. It also offers methods to check if the renderer is fully initialized and ready for drawing, ensuring texture and shader prerequisites are met."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/sky-state.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-state.ts",
+      "target": "/shaders/skybox-shader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

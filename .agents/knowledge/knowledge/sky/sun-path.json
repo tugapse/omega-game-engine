@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SunPath",
+    "source_path": "/sky/sun-path.ts",
+    "doc_path": "/sky/sun-path.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, SunPath, is a utility module responsible for calculating directional vectors for celestial bodies, specifically the sun and moon, based on time and lunar phase. It provides static methods to determine the sun's direction vector using an hour and noon height, and calculates the moon's position by adjusting the sun's position based on the lunar phase. Furthermore, it computes the illumination factor and the light direction vector for the moon's disc, serving as a core input provider for rendering shaders."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/sun-path.ts",
+      "target": "/sky/sun-path.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

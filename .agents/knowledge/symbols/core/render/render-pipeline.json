@@ -2,12 +2,12 @@
   "source_path": "/core/render/render-pipeline.ts",
   "symbols": [
     {
-      "id": "/core/render/render-pipeline.ts#ViewTargets",
+      "id": "/src/core/render/render-pipeline.ts#ViewTargets",
       "label": "Type",
       "name": "ViewTargets",
       "parent": "",
-      "signature": "interface ViewTargets { scene: RenderTarget; post: RenderTarget[]; }",
-      "description": "Holds the off-screen targets for a single view, consisting of the main scene target and an array of colour-only targets used for post-processing effects.",
+      "signature": "interface ViewTargets { scene: RenderTarget; post: RenderTarget[]; copy: SceneCopy; }",
+      "description": "Defines the off-screen targets associated with a single rendering view, including the main scene target, sequential post-effect targets, and a copy target for transparent meshes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#CANVAS_VIEW",
+      "id": "/src/core/render/render-pipeline.ts#CANVAS_VIEW",
       "label": "Constant",
       "name": "CANVAS_VIEW",
       "parent": "",
       "signature": "const CANVAS_VIEW = \"\";",
-      "description": "A constant string used as the unique key to identify the main canvas view within the pipeline's view targets map.",
+      "description": "A constant string used as the key to identify the main canvas view target within the pipeline's view map.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#ToneMapping",
+      "id": "/src/core/render/render-pipeline.ts#PROBE_VIEW",
+      "label": "Constant",
+      "name": "PROBE_VIEW",
+      "parent": "",
+      "signature": "const PROBE_VIEW = \" probe\";",
+      "description": "A constant string used as the key to identify the view targets used specifically for reflection probes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/render/render-pipeline.ts#ToneMapping",
       "label": "Enum",
       "name": "ToneMapping",
       "parent": "",
       "signature": "export enum ToneMapping { None = 0, Reinhard = 1, ACES = 2, }",
-      "description": "Defines methods for mapping High Dynamic Range (HDR) color values to a displayable Low Dynamic Range (LDR) format.",
+      "description": "Enumerates the available tone mapping algorithms used to convert High Dynamic Range (HDR) color values into a displayable Low Dynamic Range (LDR) format.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings",
       "label": "Class",
       "name": "RenderPipelineSettings",
       "parent": "",
       "signature": "export class RenderPipelineSettings extends JsonSerializable { ... }",
-      "description": "Manages all persistent rendering configuration settings for the pipeline, including quality presets, exposure, and shadow parameters. It extends JsonSerializable to allow state persistence.",
+      "description": "Manages all configurable rendering parameters for the pipeline, such as shadow distances, tone mapping, and resolution scaling. It extends JsonSerializable to allow state persistence.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.shadowDistance",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.shadowDistance",
       "label": "Property",
       "name": "RenderPipelineSettings.shadowDistance",
       "parent": "RenderPipelineSettings",
       "signature": "public shadowDistance = new NumberRange(60, 5, 500, 1);",
-      "description": "Stores the maximum distance a directional light's shadow extends from the camera in world units, managed by a NumberRange.",
+      "description": "Stores the maximum distance in world units that a directional light's shadow is projected. It is managed by a NumberRange for controlled adjustment.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,40 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.hdr",
-      "label": "Property",
-      "name": "RenderPipelineSettings.hdr",
-      "parent": "RenderPipelineSettings",
-      "signature": "public hdr = true;",
-      "description": "A boolean flag indicating whether the scene color should be rendered in HDR format (RGBA16F).",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.toneMapping",
-      "label": "Property",
-      "name": "RenderPipelineSettings.toneMapping",
-      "parent": "RenderPipelineSettings",
-      "signature": "public toneMapping = ToneMapping.None;",
-      "description": "Specifies the tone mapping algorithm to be used when converting HDR colors to LDR for final output.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.exposure",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.exposure",
       "label": "Property",
       "name": "RenderPipelineSettings.exposure",
       "parent": "RenderPipelineSettings",
       "signature": "public exposure = new NumberRange(1, 0, 8, 0.01);",
-      "description": "Controls the exposure level of the rendered scene, allowing values above 1 for brighter scenes.",
+      "description": "Controls the exposure level applied during color grading after tone mapping, allowing for brighter or darker overall scene output.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -114,12 +100,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.saturation",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.saturation",
       "label": "Property",
       "name": "RenderPipelineSettings.saturation",
       "parent": "RenderPipelineSettings",
       "signature": "public saturation = new NumberRange(1, 0, 2, 0.01);",
-      "description": "Adjusts the color saturation of the scene after tone mapping; 1 is unchanged.",
+      "description": "Adjusts the color saturation of the scene output after tone mapping. Values above 1 increase vividness.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -128,12 +114,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.contrast",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.contrast",
       "label": "Property",
       "name": "RenderPipelineSettings.contrast",
       "parent": "RenderPipelineSettings",
       "signature": "public contrast = new NumberRange(1, 0.5, 2, 0.01);",
-      "description": "Modifies the contrast around mid-grey in the scene, where 1 represents no change.",
+      "description": "Controls the contrast around mid-grey after gamma correction. A value of 1 maintains the original contrast.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -142,26 +128,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.retroEffect",
-      "label": "Property",
-      "name": "RenderPipelineSettings.retroEffect",
-      "parent": "RenderPipelineSettings",
-      "signature": "public retroEffect = false;",
-      "description": "A boolean flag to enable or disable the CRT retro effect post-processing filter.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.renderScale",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.renderScale",
       "label": "Property",
       "name": "RenderPipelineSettings.renderScale",
       "parent": "RenderPipelineSettings",
       "signature": "public renderScale = new NumberRange(1, 0.25, 2, 0.05);",
-      "description": "Determines the rendering resolution scale relative to the canvas size; values below 1 result in lower pixel counts.",
+      "description": "Determines the size of the scene image relative to the canvas. A value below 1 renders fewer pixels, which is a performance optimization.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -170,12 +142,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.dynamicResolution",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.dynamicResolution",
       "label": "Property",
       "name": "RenderPipelineSettings.dynamicResolution",
       "parent": "RenderPipelineSettings",
       "signature": "public dynamicResolution = false;",
-      "description": "A flag that enables dynamic resolution scaling, which adjusts rendering scale based on frame time performance.",
+      "description": "A boolean flag indicating whether the pipeline should dynamically adjust rendering resolution based on performance metrics.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -184,12 +156,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.targetFrameRate",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.targetFrameRate",
       "label": "Property",
       "name": "RenderPipelineSettings.targetFrameRate",
       "parent": "RenderPipelineSettings",
       "signature": "public targetFrameRate = new NumberRange(30, 15, 120, 1);",
-      "description": "Sets the target frame rate for the pipeline, which is used as a baseline for dynamic resolution calculations.",
+      "description": "Sets the desired target frame rate for the rendering pipeline, which is used by the dynamic resolution logic to calculate performance budgets.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -198,12 +170,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.shadowMapSize",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.shadowMapSize",
       "label": "Property",
       "name": "RenderPipelineSettings.shadowMapSize",
       "parent": "RenderPipelineSettings",
       "signature": "public shadowMapSize = ShadowMapSize.Large;",
-      "description": "Configures the size of the shadow map generated during rendering, defaulting to Large.",
+      "description": "Configures the size of the shadow maps used in the rendering process, defaulting to Large.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -212,12 +184,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.shadowFilter",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.shadowFilter",
       "label": "Property",
       "name": "RenderPipelineSettings.shadowFilter",
       "parent": "RenderPipelineSettings",
       "signature": "public shadowFilter = ShadowFilter.Softer;",
-      "description": "Selects the filtering method applied to the generated shadow maps, defaulting to Softer.",
+      "description": "Selects the filtering method applied to the generated shadow maps, defaulting to a softer filter.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -226,12 +198,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.maxSpotShadows",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.maxSpotShadows",
       "label": "Property",
       "name": "RenderPipelineSettings.maxSpotShadows",
       "parent": "RenderPipelineSettings",
       "signature": "public maxSpotShadows = new NumberRange(4, 0, 4, 1);",
-      "description": "Limits the number of spot lights that can have a shadow rendered per frame, defaulting to 4.",
+      "description": "Limits the number of spot lights that can have a shadow rendered per frame, with a maximum of 4.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -240,12 +212,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.maxPointShadows",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.maxPointShadows",
       "label": "Property",
       "name": "RenderPipelineSettings.maxPointShadows",
       "parent": "RenderPipelineSettings",
       "signature": "public maxPointShadows = new NumberRange(2, 0, 2, 1);",
-      "description": "Limits the number of point lights that can have a shadow rendered per frame, defaulting to 2.",
+      "description": "Limits the number of point lights that can have a shadow rendered per frame, with a maximum of 2.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -254,12 +226,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.cacheShadows",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.cacheShadows",
       "label": "Property",
       "name": "RenderPipelineSettings.cacheShadows",
       "parent": "RenderPipelineSettings",
       "signature": "public cacheShadows = true;",
-      "description": "A flag that determines if shadow views should be redrawn only when the light or caster within them has changed.",
+      "description": "Determines if shadow views should be redrawn only when the light source or any caster within that view has changed, enabling caching.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -268,12 +240,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.terrainDetailDistance",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.terrainDetailDistance",
       "label": "Property",
       "name": "RenderPipelineSettings.terrainDetailDistance",
       "parent": "RenderPipelineSettings",
       "signature": "public terrainDetailDistance = new NumberRange(EngineQuality.DEFAULT_DETAIL_DISTANCE, 20, 1000, 10);",
-      "description": "Sets the maximum distance in meters at which terrains are rendered in full detail; beyond this, detail fades out.",
+      "description": "Sets the distance in meters up to which terrains are rendered in full detail; beyond this, detail fades out.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -282,12 +254,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.constructor",
-      "label": "Constructor",
-      "name": "RenderPipelineSettings.constructor",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.reflections",
+      "label": "Property",
+      "name": "RenderPipelineSettings.reflections",
       "parent": "RenderPipelineSettings",
-      "signature": "constructor() { super(\"RenderPipelineSettings\"); }",
-      "description": "Initializes a new RenderPipelineSettings instance.",
+      "signature": "public reflections: ReflectionQuality = ReflectionQuality.Screen;",
+      "description": "Configures what types of reflective surfaces and water features are rendered in the scene.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -296,122 +268,127 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.applyQuality",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.clouds",
+      "label": "Property",
+      "name": "RenderPipelineSettings.clouds",
+      "parent": "RenderPipelineSettings",
+      "signature": "public clouds: CloudQuality = CloudQuality.Volume;",
+      "description": "Specifies how the volumetric clouds in the sky are rendered.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.applyQuality",
       "label": "Method",
       "name": "RenderPipelineSettings.applyQuality",
       "parent": "RenderPipelineSettings",
       "signature": "public applyQuality(quality: RenderQuality): TerrainQuality",
-      "description": "Applies rendering quality settings based on a provided RenderQuality preset. It first applies the pipeline-specific settings from the preset and then returns the terrain-specific settings from that preset.",
+      "description": "Applies a predefined rendering quality preset to the pipeline settings, while returning the terrain-specific settings from that preset.",
       "params": {
         "quality": "The desired RenderQuality preset."
       },
       "returns": "The terrain quality settings from the preset.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "qualityPreset"
-      ],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.applyPipelineQuality",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.applyPipelineQuality",
       "label": "Method",
       "name": "RenderPipelineSettings.applyPipelineQuality",
       "parent": "RenderPipelineSettings",
       "signature": "public applyPipelineQuality(p: PipelineQuality): void",
-      "description": "Updates the pipeline-specific settings (like render scale, shadow distance, etc.) using values provided in a PipelineQuality object.",
+      "description": "Updates the pipeline's internal settings (like render scale, shadow distance, etc.) based on a provided pipeline quality preset object.",
       "params": {
-        "p": "An object containing the pipeline's part of a preset."
+        "p": "The pipeline quality preset object."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.pipelineQuality",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.pipelineQuality",
       "label": "Method",
       "name": "RenderPipelineSettings.pipelineQuality",
       "parent": "RenderPipelineSettings",
       "signature": "public pipelineQuality(): PipelineQuality",
-      "description": "Returns an object containing the current pipeline-specific settings as they are stored in this instance.",
+      "description": "Returns an object containing the current pipeline-specific settings as they are currently configured on this instance.",
       "params": {},
-      "returns": "An object containing the pipeline's current settings.",
+      "returns": "The current pipeline quality settings.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.suggestedQuality",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.suggestedQuality",
       "label": "Method",
       "name": "RenderPipelineSettings.suggestedQuality",
       "parent": "RenderPipelineSettings",
       "signature": "public static suggestedQuality(gl?: WebGL2RenderingContext): RenderQuality",
-      "description": "Suggests an appropriate rendering quality preset based on the environment. It checks for the presence of navigator, user agent data indicating mobile, or if the provided GL context suggests a mobile GPU.",
+      "description": "Suggests an appropriate rendering quality preset based on the execution environment. It defaults to High if no navigator object is available, otherwise checks for mobile indicators or GPU type.",
       "params": {
         "gl": "Optional WebGL2RenderingContext for hardware detection."
       },
-      "returns": "The suggested quality preset.",
+      "returns": "The suggested RenderQuality preset.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.isMobileGpu",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.isMobileGpu",
       "label": "Method",
       "name": "RenderPipelineSettings.isMobileGpu",
       "parent": "RenderPipelineSettings",
       "signature": "public static isMobileGpu(gl?: WebGL2RenderingContext): boolean",
-      "description": "Checks if the provided WebGL2RenderingContext belongs to a known mobile GPU family (Mali, Adreno, PowerVR, etc.) by inspecting the renderer string.",
+      "description": "Checks if the provided WebGL2RenderingContext belongs to a known family of mobile GPUs (Mali, Adreno, etc.).",
       "params": {
         "gl": "Optional WebGL2RenderingContext."
       },
       "returns": "True if the GPU is identified as mobile, false otherwise.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.toJsonObject",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.toJsonObject",
       "label": "Method",
       "name": "RenderPipelineSettings.toJsonObject",
       "parent": "RenderPipelineSettings",
       "signature": "public override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the current state of the settings object into a JsonSerializedData structure, leveraging the automatic serialization mechanism.",
+      "description": "Serializes the current state of the settings object into a JsonSerializedData structure.",
       "params": {},
       "returns": "The serialized pipeline state.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipelineSettings.fromJson",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipelineSettings.fromJson",
       "label": "Method",
       "name": "RenderPipelineSettings.fromJson",
       "parent": "RenderPipelineSettings",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the settings object from a JsonSerializedData structure, first calling the base class deserializer and then applying automatic deserialization.",
+      "description": "Deserializes the settings object from a JsonSerializedData structure, calling super.fromJson and then deserializing automatically.",
       "params": {
         "jsonObject": "The JSON object containing serialized settings."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline",
       "label": "Class",
       "name": "RenderPipeline",
       "parent": "",
       "signature": "export class RenderPipeline extends JsonSerializable { ... }",
-      "description": "Manages the entire forward rendering pipeline, coordinating shadow map generation, scene rendering to off-screen targets, post-processing effects, and final output to the canvas. It is designed to be serializable.",
+      "description": "Manages the entire forward rendering pipeline, orchestrating the sequence from shadow map generation through scene rendering, post-processing effects, and final tone-mapped output to the canvas. It handles initialization, drawing, and resource management.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -420,263 +397,293 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.instanciate",
-      "label": "Method",
-      "name": "RenderPipeline.instanciate",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.stats",
+      "label": "Property",
+      "name": "RenderPipeline.stats",
       "parent": "RenderPipeline",
-      "signature": "static instanciate() { return new RenderPipeline(); }",
-      "description": "Creates and returns a new instance of the RenderPipeline.",
+      "signature": "public readonly stats = new RenderStats();",
+      "description": "A read-only instance of RenderStats used to accumulate performance metrics for the current frame.",
       "params": {},
-      "returns": "A new RenderPipeline instance.",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.shadowMap",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.ui",
+      "label": "Property",
+      "name": "RenderPipeline.ui",
+      "parent": "RenderPipeline",
+      "signature": "public readonly ui = new UiPass();",
+      "description": "A read-only instance of UiPass responsible for drawing the user interface overlay on top of the rendered frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.instanciate",
+      "label": "Method",
+      "name": "RenderPipeline.instanciate",
+      "parent": "RenderPipeline",
+      "signature": "static instanciate() { return new RenderPipeline(); }",
+      "description": "Provides a static factory method to create a new instance of the RenderPipeline.",
+      "params": {},
+      "returns": "A new RenderPipeline instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": []
+    },
+    {
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.settings",
+      "label": "Property",
+      "name": "RenderPipeline.settings",
+      "parent": "RenderPipeline",
+      "signature": "public settings = new RenderPipelineSettings();",
+      "description": "Holds the configuration object containing all adjustable rendering parameters for the pipeline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": []
+    },
+    {
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.shadowMap",
       "label": "Property",
       "name": "RenderPipeline.shadowMap",
       "parent": "RenderPipeline",
       "signature": "public get shadowMap(): ShadowAtlasPass { return this._shadowmapPass; }",
       "description": "Provides access to the ShadowAtlasPass instance responsible for rendering shadow atlases.",
       "params": {},
-      "returns": "The shadow map pass.",
+      "returns": "The ShadowAtlasPass instance.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.hostScale",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.hostScale",
       "label": "Property",
       "name": "RenderPipeline.hostScale",
       "parent": "RenderPipeline",
       "signature": "public static get hostScale(): number { return EngineQuality.host.renderScale ?? 1; }",
-      "description": "Retrieves the host's rendering scale, defaulting to 1 if not explicitly set.",
+      "description": "Retrieves the host's current render scale factor, defaulting to 1 if not explicitly set.",
       "params": {},
       "returns": "The host's render scale factor.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "EngineQuality.host.renderScale"
-      ],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.hostScale",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.hostScale",
       "label": "Property",
       "name": "RenderPipeline.hostScale",
       "parent": "RenderPipeline",
       "signature": "public static set hostScale(value: number) { EngineQuality.host.renderScale = value === 1 ? undefined : value; }",
-      "description": "Sets the host's rendering scale, setting it to undefined if the provided value is 1.",
+      "description": "Sets the host's render scale factor, setting it to undefined if the provided value is 1.",
       "params": {
-        "value": "The new scale value."
+        "value": "The new render scale value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [
-        "EngineQuality.host.renderScale"
-      ],
-      "docstring_drift": ""
+      "side_effects": "Mutates EngineQuality.host.renderScale.",
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.hostDynamicResolution",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.hostDynamicResolution",
       "label": "Property",
       "name": "RenderPipeline.hostDynamicResolution",
       "parent": "RenderPipeline",
       "signature": "public static get hostDynamicResolution(): boolean | null { return EngineQuality.host.dynamicResolution ?? null; }",
-      "description": "Retrieves the host's dynamic resolution setting, returning null if not set.",
+      "description": "Retrieves the host's current dynamic resolution setting, which may be null if not set.",
       "params": {},
-      "returns": "The host's dynamic resolution state.",
+      "returns": "The host's dynamic resolution boolean or null.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "EngineQuality.host.dynamicResolution"
-      ],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.hostDynamicResolution",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.hostDynamicResolution",
       "label": "Property",
       "name": "RenderPipeline.hostDynamicResolution",
       "parent": "RenderPipeline",
       "signature": "public static set hostDynamicResolution(value: boolean | null) { EngineQuality.host.dynamicResolution = value ?? undefined; }",
-      "description": "Sets the host's dynamic resolution state, setting it to undefined if the provided value is null.",
+      "description": "Sets the host's dynamic resolution setting, setting it to undefined if the provided value is null.",
       "params": {
-        "value": "The new dynamic resolution state."
+        "value": "The new dynamic resolution boolean or null."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [
-        "EngineQuality.host.dynamicResolution"
-      ],
-      "docstring_drift": ""
+      "side_effects": "Mutates EngineQuality.host.dynamicResolution.",
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.dynamicResolution",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.dynamicResolution",
       "label": "Property",
       "name": "RenderPipeline.dynamicResolution",
       "parent": "RenderPipeline",
-      "signature": "private get dynamicResolution(): boolean",
-      "description": "Determines if dynamic resolution is active by checking the pipeline's settings and factoring in host settings.",
+      "signature": "private get dynamicResolution(): boolean { return EngineQuality.pick(this.settings.dynamicResolution, \"dynamicResolution\"); }",
+      "description": "Determines if dynamic resolution is active by checking the settings, potentially factoring in host-level overrides.",
       "params": {},
       "returns": "True if dynamic resolution is active.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "EngineQuality.pick"
-      ],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.currentRenderScale",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.currentRenderScale",
       "label": "Property",
       "name": "RenderPipeline.currentRenderScale",
       "parent": "RenderPipeline",
-      "signature": "public get currentRenderScale(): number",
-      "description": "Calculates the effective render scale by combining the base render scale from settings, the host's scale factor, and the dynamic resolution factor if active.",
+      "signature": "public get currentRenderScale(): number { const base = EngineQuality.scale(this.settings.renderScale.value, \"renderScale\"); return this.dynamicResolution ? base * this._dynamicFactor : base; }",
+      "description": "Calculates the effective render scale by combining the base setting with the dynamic resolution factor if dynamic resolution is active.",
       "params": {},
-      "returns": "The current effective render scale.",
+      "returns": "The current effective render scale factor.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "EngineQuality.scale"
-      ],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.sceneTarget",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.sceneTarget",
       "label": "Property",
       "name": "RenderPipeline.sceneTarget",
       "parent": "RenderPipeline",
-      "signature": "public get sceneTarget(): RenderTarget | null",
-      "description": "Retrieves the RenderTarget dedicated to the scene for the canvas view, or null if the view has not been initialized.",
+      "signature": "public get sceneTarget(): RenderTarget | null { return this._views.get(CANVAS_VIEW)?.scene ?? null; }",
+      "description": "Retrieves the RenderTarget associated with the canvas view, which holds the primary scene rendering output.",
       "params": {},
-      "returns": "The scene target for the canvas view, or null.",
+      "returns": "The scene target for the canvas view, or null if not initialized.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.setGlRenderingContext",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.setGlRenderingContext",
       "label": "Method",
       "name": "RenderPipeline.setGlRenderingContext",
       "parent": "RenderPipeline",
       "signature": "public setGlRenderingContext(gl: WebGL2RenderingContext): void",
-      "description": "Initializes all necessary GPU resources for the pipeline, including CameraUBO, LightsUBO, ShadowAtlasPass, GeometryPass, and FullscreenProgram. It also applies current settings and disposes of existing targets.",
+      "description": "Initializes all necessary GPU resources for the pipeline, including UBOs, shadow passes, and fullscreen programs, using the provided WebGL2RenderingContext.",
       "params": {
         "gl": "The WebGL2RenderingContext."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes GPU resources, disposes old resources, and applies settings.",
-      "calls": [
-        "CameraUBO",
-        "LightsUBO",
-        "ShadowAtlasPass",
-        "GeometryPass",
-        "FullscreenProgram"
-      ],
-      "docstring_drift": ""
+      "side_effects": "Initializes and disposes various GPU resources (UBOs, passes, programs).",
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.initialize",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.initialize",
       "label": "Method",
       "name": "RenderPipeline.initialize",
       "parent": "RenderPipeline",
-      "signature": "public initialize(scene: Scene): void",
-      "description": "Sets the scene object that the pipeline will render frames for.",
+      "signature": "public initialize(scene: Scene)",
+      "description": "Sets the scene object that the pipeline will render in subsequent frames.",
       "params": {
         "scene": "The scene object to render."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "side_effects": "Sets the internal scene reference.",
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.addPass",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.addPass",
       "label": "Method",
       "name": "RenderPipeline.addPass",
       "parent": "RenderPipeline",
       "signature": "public addPass(pass: IRenderPass): void",
-      "description": "Registers a custom rendering pass. If the GL context is already set, it initializes the pass; otherwise, it adds it to the internal list.",
+      "description": "Registers a custom rendering pass to be executed sequentially after the main scene geometry has been drawn into the scene target.",
       "params": {
         "pass": "The IRenderPass implementation to add."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes the pass if GL context is present.",
-      "calls": [
-        "IRenderPass.initialize"
-      ],
-      "docstring_drift": ""
+      "side_effects": "Initializes the pass if GL context is available and adds it to the internal list.",
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.draw",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.draw",
       "label": "Method",
       "name": "RenderPipeline.draw",
       "parent": "RenderPipeline",
       "signature": "public draw(): void",
-      "description": "Executes a single rendering frame. It first renders all texture cameras, then renders the main camera view to the canvas. It calculates time, applies settings, adjusts resolution, and resets shadow map statistics.",
+      "description": "Executes a full frame render cycle. It first renders texture cameras, then the main camera view to the canvas, updates reflection probes, and finally renders the UI overlay.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Performs rendering operations, updates internal state like frame times and dynamic factor.",
+      "side_effects": "Updates internal statistics, calls various rendering methods, and interacts with the GL context.",
       "calls": [
-        "this.textureCameras",
         "this.applySettings",
         "this.adjustResolution",
         "this._shadowmapPass.resetStats",
-        "Resources.for",
-        "this.renderView"
-      ],
-      "docstring_drift": ""
+        "this.textureCameras",
+        "this.renderView",
+        "this.updateProbes",
+        "this.ui.render"
+      ]
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.adjustResolution",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.updateProbes",
+      "label": "Method",
+      "name": "RenderPipeline.updateProbes",
+      "parent": "RenderPipeline",
+      "signature": "private updateProbes(main: Camera, clearColor: Float32Array, time: number, now: number): void",
+      "description": "Manages the process of updating reflection probes. It checks if probe rendering is enabled, calculates frustum planes, and iterates over necessary views to capture probe photographs.",
+      "params": {
+        "main": "The main camera.",
+        "clearColor": "The color used to clear the target.",
+        "time": "The current time in seconds.",
+        "now": "The current time in milliseconds."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls _probes.step() and ensures the final viewport is set to the drawing buffer size.",
+      "calls": [
+        "this.ensureView",
+        "Camera.setMainCamera",
+        "this.drawScene",
+        "this._probes.step"
+      ]
+    },
+    {
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.adjustResolution",
       "label": "Method",
       "name": "RenderPipeline.adjustResolution",
       "parent": "RenderPipeline",
       "signature": "private adjustResolution(now: number): void",
-      "description": "Adjusts the rendering factor based on frame time performance. If dynamic resolution is enabled, it records frame times, and every second, it compares the average time against the target budget, modifying the dynamic factor by 0.1 or 0.05.",
+      "description": "Dynamically adjusts the rendering factor based on frame time performance. It checks if the frame time is significantly above or below the target budget and modifies _dynamicFactor accordingly, ignoring short gaps.",
       "params": {
         "now": "The current time in milliseconds."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal frame time tracking and the _dynamicFactor.",
-      "calls": [],
-      "docstring_drift": ""
+      "side_effects": "Mutates _dynamicFactor and resets frame time tracking.",
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.textureCameras",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.textureCameras",
       "label": "Method",
       "name": "RenderPipeline.textureCameras",
       "parent": "RenderPipeline",
       "signature": "private textureCameras(main: Camera): Camera[]",
-      "description": "Filters the scene's objects to return an array of cameras that are instances of Camera, are not the main camera, are active, and possess a target texture.",
+      "description": "Filters the scene objects to return an array containing only active cameras that are not the main camera and possess a target texture.",
       "params": {
-        "main": "The main camera instance."
+        "main": "The main camera."
       },
       "returns": "An array of texture cameras.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "calls": []
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.renderView",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.renderView",
       "label": "Method",
       "name": "RenderPipeline.renderView",
       "parent": "RenderPipeline",
       "signature": "private renderView(camera: Camera, key: string, width: number, height: number, clearColor: Float32Array, time: number, output: RenderTarget | null): void",
-      "description": "Renders a single view (either a texture or the canvas). It ensures the view targets exist, updates entity matrices, builds frame data, renders shadows via ShadowAtlasPass, executes geometry and custom passes, runs post-processing effects via ping-ponging, and finally copies the result to the specified output target.",
+      "description": "Renders a single view (either a texture target or the canvas). It first ensures the view targets exist, draws the scene content, applies sequential post-processing effects (including conditional ones like underwater or sun rays), and finally copies the result to the specified output.",
       "params": {
         "camera": "The camera for this view.",
         "key": "The unique key for this view.",
@@ -688,73 +695,30 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Reads scene state, performs GPU rendering operations, and mutates view targets.",
+      "side_effects": "Mutates the internal view targets and performs GL rendering operations.",
       "calls": [
         "this.ensureView",
-        "this.buildFrameData",
-        "planShadows",
-        "this._shadowmapPass.render",
-        "this._shadowmapPass.bindAtlas",
-        "this.ubo.update",
-        "this.lightsUbo!.update",
-        "target.bind",
-        "target.clear",
-        "this._geometryPass.execute",
-        "pass.execute",
+        "this.drawScene",
         "this.postTarget",
-        "this.copyTo"
-      ],
-      "docstring_drift": ""
+        "this.copyTo",
+        "this.findSunRays"
+      ]
     },
     {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.resize",
+      "id": "/src/core/render/render-pipeline.ts#RenderPipeline.clearFor",
       "label": "Method",
-      "name": "RenderPipeline.resize",
+      "name": "RenderPipeline.clearFor",
       "parent": "RenderPipeline",
-      "signature": "public resize(width: number, height: number): void",
-      "description": "Resizes all internal targets and passes within the pipeline based on new dimensions. It first calculates the scaled width and height using the current render scale.",
+      "signature": "static clearFor(camera: Camera, canvasClear: Float32Array): Float32Array",
+      "description": "Calculates the appropriate clear color for a camera's view target. If the camera has a background color, it converts it from sRGB to linear space; otherwise, it uses the canvas's clear color.",
       "params": {
-        "width": "The new width."
+        "camera": "The camera object.",
+        "canvasClear": "The canvas's clear color array."
       },
-      "returns": "",
+      "returns": "The calculated clear color array.",
       "raises": [],
-      "side_effects": "Resizes RenderTarget and IRenderPass instances.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.destroy",
-      "label": "Method",
-      "name": "RenderPipeline.destroy",
-      "parent": "RenderPipeline",
-      "signature": "public destroy(): void",
-      "description": "Cleans up all GPU resources associated with the pipeline, including targets, UBOs, effects, and passes.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "Disposes of GPU resources.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/render-pipeline.ts#RenderPipeline.copyTo",
-      "label": "Method",
-      "name": "RenderPipeline.copyTo",
-      "parent": "RenderPipeline",
-      "signature": "private copyTo(output: RenderTarget | null, color: RenderTarget, depth: RenderTarget): void",
-      "description": "Writes the final color (tone mapped) and depth information from the color and depth render targets to the specified output target, or directly to the canvas if output is null. It uses the fullscreen program to perform the copy.",
-      "params": {
-        "output": "The target to write the final result to (null for canvas).",
-        "color": "The color render target."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Performs GPU rendering operations to copy texture data.",
-      "calls": [
-        "this.withFullscreenState",
-        "this._copy.use",
-        "this._copy.bindTexture",
-        "this.copy.uniform"
-      ],
-      "docstring_drift": ""
-    }]}
+      "side_effects": "",
+      "calls": []
+    }
+  ]
+}
