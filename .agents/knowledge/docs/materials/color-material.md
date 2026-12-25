@@ -1,48 +1,52 @@
 # ColorMaterial (`src/materials/color-material.ts`)
 
-This file defines the `ColorMaterial` class, which represents a material characterized solely by a single `Color` property and implements serialization/deserialization logic.
+This file defines `ColorMaterial`, a concrete material implementation that holds a single color property and supports serialization/deserialization via JSON.
 
 ## Look here to
-- How to create a new instance of `ColorMaterial`?
-- What structure is expected when serializing a `ColorMaterial` to JSON?
-- How does `ColorMaterial` reconstruct itself from a JSON object?
-- Where is the `color` property defined and what type does it hold?
+- How to expose the `ColorMaterial` properties in the editor inspector?
+- What is the correct way to instantiate a `ColorMaterial` instance?
+- How does `ColorMaterial` handle serialization when it has an `assetUri`?
+- Where is the logic to reconstruct the `Color` object from serialized data?
 
 ## Not here
-- The definition or behavior of the `Color` type: see [core/color.md](/core/color.md).
-- The base serialization contract: see [core/json-serializable.ts](/core/json-serializable.md).
-- The structure of the serialized data container: see [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.ts).
+- The definition of the `Color` type: see [core/color.md](/core/color.md).
+- The structure of the JSON data used for serialization: see [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.ts).
+- The definition of the inspector specification structure: see [core/inspector/inspector-spec.ts](/core/inspector/inspector-spec.md).
+- The base class implementation for serialization: see [core/json-serializable.ts](/core/json-serializable.ts).
 
 ## How it works
 ### Instantiating ColorMaterial
 1. Call `ColorMaterial.instanciate()` to create a new instance.
 2. The constructor calls `super("ColorMaterial")` to initialize the base class.
-3. The `color` property is initialized to a new instance of `Color`.
+3. The instance is initialized with a default `Color` object and an empty `assetUri`.
 
 ### Serializing ColorMaterial
 1. Call `toJsonObject()` on the instance.
 2. The method calls `super.toJsonObject()` to get base properties.
-3. It adds `name` (from `this.name`) and serializes the `color` property using `this.color.toJsonObject()`.
+3. It merges in `name`, the serialized form of `this.color` (via `this.color.toJsonObject()`), and conditionally includes `assetUri` if it is not an empty string.
 
 ### Deserializing ColorMaterial
 1. Call `fromJson(jsonObject)` on the instance.
-2. The method calls `super.fromJson(jsonObject)` for base deserialization.
-3. It sets `this.name` using `jsonObject['name']`.
-4. It reconstructs the color using `Color.createFromJsonData(jsonObject['color'])` and assigns it to `this.color`.
+2. The method calls `super.fromJson(jsonObject)` to handle base properties.
+3. It sets `this.assetUri` from `jsonObject['assetUri']` (using the existing value as a fallback).
+4. It sets `this.name` from `jsonObject['name']`.
+5. It reconstructs `this.color` by calling `Color.createFromJsonData(jsonObject['color'])`.
 
 ## Changing it
-### Modifying the default color
-1. Change the initialization line: `public color: Color = new Color();` to instantiate a different default color.
-2. Ensure any downstream logic relying on the default color handles the new state correctly.
+### Modifying the Editor Inspector Fields
+1. Update the `fields` object within the static `inspector` property.
+2. Adjust `header`, `order`, or `label` for existing fields, or add new fields.
+3. Ensure any new fields are correctly typed and handled by the underlying inspector system.
 
-### Changing serialization output structure
-1. Modify the return object in `toJsonObject()` to include or exclude properties.
-2. If a new property is added, ensure the corresponding deserialization logic in `fromJson` is updated to read it.
+### Changing Serialization Logic
+1. Modify the `toJsonObject()` method to include or exclude specific properties from the output JSON.
+2. If a new property is added, ensure the corresponding deserialization logic is added to `fromJson()` to handle the input.
 
 ## Contracts & pitfalls
-- The `color` property must always be initialized to a valid `Color` instance upon construction.
-- `fromJson` relies on the input `jsonObject` containing keys `'name'` and `'color'` with expected types.
-- The `Color.createFromJsonData` method must correctly parse the structure provided by `this.color.toJsonObject()`.
+- The `color` property must always be initialized to a new `Color()` instance upon construction.
+- `fromJson` relies on `jsonObject['color']` containing valid data that `Color.createFromJsonData` can process.
+- If `assetUri` is empty (`''`), it should not appear in the serialized JSON output from `toJsonObject()`.
+- The `name` property must be set correctly during deserialization via `fromJson`.
 
 ## Configuration
 No configuration.

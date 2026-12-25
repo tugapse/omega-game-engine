@@ -1,50 +1,50 @@
-# Terrain Scatter (`src/terrain/terrain-scatter.ts`)
+# TerrainScatter (`src/terrain/terrain-scatter.ts`)
 
-This file is responsible for procedurally determining and scattering instances of plant species across a terrain chunk based on terrain features like layer coverage, height, slope, and noise patterns.
+This file handles the procedural scattering of plant species across a terrain chunk by determining suitable locations based on terrain features, noise patterns, and species criteria.
 
 ## Look here to
-- How to adjust the density or cell size when scattering plants across a chunk.
-- Where to modify the criteria for a specific plant species (e.g., required layers, height range).
-- How to influence the scattering based on proximity to water or shorelines.
-- How to change the influence of the 'woods' noise pattern on plant placement.
-- Where to find the default configuration for plant scattering.
+- How to adjust the density or cell size for plant placement in `TerrainScatter.place`.
+- Where to modify the criteria for a specific plant species in `ScatterSpecies`.
+- How to influence plant placement based on terrain height or slope using `TerrainScatter.fit`.
+- What the default scattering parameters are (`DEFAULT_SCATTER`).
+- How to provide custom logic for calculating terrain layer coverage (`LayerCover`).
 
 ## Not here
-- The definition of the terrain grid structure itself: ([TerrainGrid](/manifest/terrain/terrain-data.md)).
-- The specific data for a single chunk: ([TerrainChunkData](/manifest/terrain/terrain-data.md)).
-- The implementation of noise generation: ([Noise2D](/manifest/terrain/terrain-noise.md)).
+- The definition of a single placed plant instance (`ScatterItem`) is defined here, but its usage is external.
+- The implementation details of noise generation are in `terrain-noise.ts` (referenced by `Noise2D`).
+- The specific logic for terrain data retrieval (height, normal) resides in `TerrainChunkData` methods.
 
 ## How it works
-### Generating Plant Instances
-1. The function `scatter` initializes options by merging `DEFAULT_SCATTER` with any provided `options`.
-2. A seeded random number generator is created using `seededRandom` based on the chunk's coordinates and the provided seed.
-3. The code iterates over a jittered grid defined by `cells` (derived from `c.size / o.cell`).
-4. For each grid point $(x, z)$, it checks for holes using `c.holeAtLocal` and checks water level constraints using `o.water` and `o.shore`.
-5. Terrain properties (height $h$, slope) are retrieved using `c.heightAtLocal` and `grid.normalAt`.
-6. Layer coverage is calculated by calling the provided `cover(x, z, weights)` function.
-7. For each species, a fit score is calculated using `speciesFit`, which incorporates layer coverage, height smoothing (using `smoothstep`), and slope checks. The fit is adjusted based on whether the terrain is "painted in" or "painted out" relative to existing plants (`c.plantsAtLocal`).
-8. The total weighted fit (`total`) is calculated across all species. If `total <= 0`, the point is skipped.
-9. A wood factor (`wild` and `wood`) is determined using `o.woods` and the `Noise2D` instance, which modifies placement probability based on the woods noise.
-10. A random check (`r0 >= best * wood * o.density * 1.6`) determines if a plant should be placed at this location.
-11. If placement occurs, the species index ($k$) is selected probabilistically based on the weighted fit scores (`fits[k] * (s.weight ?? 1)`).
-12. A `ScatterItem` is created, calculating its scale based on the species fit score and random variation, and added to the results array.
+### Generating Plant Scatter
+1. The `TerrainScatter.place` function initializes options by merging `DEFAULT_SCATTER` with provided `options`.
+2. A `SeededRandom` instance is created using a seed derived from the input `options.seed` and chunk coordinates (`c.cx`, `c.cz`).
+3. The process iterates over a jittered grid defined by `cells` (derived from `c.size / o.cell`).
+4. For each grid point (x, z), checks are performed: if the chunk has a hole (`c.holeAtLocal`) or if the height is below the water level plus shore buffer (`o.water`), the point is skipped.
+5. Terrain properties (height `h`, slope) and layer coverage (`weights`) are calculated for the point.
+6. The `fit` score is calculated for every species, considering `o.fill` (whether to use layer coverage or painted data).
+7. A total suitability score (`total`) is calculated for all species. If `total <= 0`, the point is skipped.
+8. A random factor (`wild`) is determined based on the `woods` noise and `o.open` setting.
+9. The final placement probability is checked against the density and suitability (`r0 >= best * wood * o.density * 1.6`).
+10. If placement occurs, the species index (`k`) is chosen probabilistically based on the weighted `fits` array.
+11. A `ScatterItem` is created, calculating its scale based on the species fit score, and added to the results.
 
 ## Changing it
-### Adjusting Species Growth Requirements
-1. Modify the `layers` array within a `ScatterSpecies` definition to change which terrain layers a species requires.
-2. Adjust `heights` or `fade` in `ScatterSpecies` to change the required height range for a species.
-3. Modify `maxSlope` in `ScatterSpecies` to change the maximum steepness a species can tolerate.
-4. Ensure that if `o.fill` is set to `false` in `ScatterOptions`, the logic correctly relies on `c.plantsAtLocal` for placement decisions.
+### Adjusting placement density and grid size
+1. Modify the `density` or `cell` values within `DEFAULT_SCATTER` or pass them in `options` to `TerrainScatter.place`.
+2. If you need to change the default seed, update `DEFAULT_SCATTER.seed`.
 
-### Modifying Scattering Density and Spacing
-1. Change the `density` value in `DEFAULT_SCATTER` or via `options` to control the overall probability of placement.
-2. Change the `cell` value in `DEFAULT_SCATTER` or via `options` to control the spacing between candidate points.
+### Modifying species growth criteria
+1. Update the `layers`, `heights`, `maxSlope`, or `weight` properties of a `ScatterSpecies` object passed to `TerrainScatter.place`.
+2. If you need to change how height fades, modify the `fade` property on the species definition.
+
+### Changing the influence of painted trees
+1. Modify the logic within the `fits[k]` calculation inside `TerrainScatter.place` to alter how `painted` data interacts with the base `fit` score when `o.fill` is false.
 
 ## Contracts & pitfalls
-- The `cover` function passed to `scatter` must correctly return a `Float32Array` of layer coverage values corresponding to the indices used in `ScatterSpecies.layers`.
-- The `speciesFit` calculation relies on `smoothstep` correctly interpolating values between 0 and 1; inputs outside the expected range will be clamped by `smoothstep`.
-- The selection of the species in `scatter` is probabilistic, weighted by `fits[k] * (s.weight ?? 1)`; changes to weights or fits will alter the distribution of species placement.
-- The calculation of scale in `ScatterItem` uses `Math.min(fits[k] * 1.4, 1)`, meaning the scale adjustment is capped by the fit score.
+- The `fit` calculation relies on `Smooth.step` behavior; changes to `Smooth.step` in `core/smooth.ts` will affect all fit scores.
+- The random number generation in `TerrainScatter.place` is deterministic based on `seed`, `c.cx`, and `c.cz`. Changing the seed or chunk coordinates will yield different results.
+- The calculation of slope uses `Math.acos(Math.min(Math.max(n[1], 0), 1)) * 180 / Math.PI`, assuming the normal vector `n` is correctly provided by `grid.normalAt`.
+- The `LayerCover` function must correctly return a `Float32Array` of the required size for the subsequent calculations.
 
 ## Configuration
 No configuration.

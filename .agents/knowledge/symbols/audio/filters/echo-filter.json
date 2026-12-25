@@ -1,0 +1,156 @@
+{
+  "source_path": "/audio/filters/echo-filter.ts",
+  "symbols": [
+    {
+      "id": "src/audio/filters/echo-filter.ts#MAX_TIME",
+      "label": "Constant",
+      "name": "MAX_TIME",
+      "parent": "",
+      "signature": "const MAX_TIME = 2;",
+      "description": "Defines the maximum allowed delay time in seconds for the echo effect.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/echo-filter.ts#EchoFilter",
+      "label": "Class",
+      "name": "EchoFilter",
+      "parent": "",
+      "signature": "export class EchoFilter extends AudioFilter {",
+      "description": "Service that implements an audio echo effect by repeating the input sound with decreasing volume, managing delay and feedback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/echo-filter.ts#EchoFilter.instanciate",
+      "label": "Method",
+      "name": "EchoFilter.instanciate",
+      "parent": "EchoFilter",
+      "signature": "static instanciate = () => new EchoFilter();",
+      "description": "Creates and returns a new instance of the EchoFilter.",
+      "params": {},
+      "returns": "a new EchoFilter instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/echo-filter.ts#EchoFilter.time",
+      "label": "Property",
+      "name": "EchoFilter.time",
+      "parent": "EchoFilter",
+      "signature": "time = 0.3;",
+      "description": "Stores the time interval in seconds between successive echoes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/echo-filter.ts#EchoFilter.feedback",
+      "label": "Property",
+      "name": "EchoFilter.feedback",
+      "parent": "EchoFilter",
+      "signature": "feedback = 0.4;",
+      "description": "Controls how much of each echo repeats, ranging from 0 to 0.95.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/echo-filter.ts#EchoFilter.mix",
+      "label": "Property",
+      "name": "EchoFilter.mix",
+      "parent": "EchoFilter",
+      "signature": "mix = 0.4;",
+      "description": "Determines the balance between the original dry sound and the generated echoes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/echo-filter.ts#EchoFilter.loss",
+      "label": "Method",
+      "name": "EchoFilter.loss",
+      "parent": "EchoFilter",
+      "signature": "private get loss(): number {",
+      "description": "Calculates the effective feedback level, ensuring it is clamped between 0 and 0.95 based on the stored feedback property.",
+      "params": {},
+      "returns": "the clamped loss value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/echo-filter.ts#EchoFilter.tail",
+      "label": "Method",
+      "name": "EchoFilter.tail",
+      "parent": "EchoFilter",
+      "signature": "override get tail(): number {",
+      "description": "Calculates the total duration of the echo tail. It determines the number of repeats until the echo level falls below one-thousandth, and returns the minimum of 20 or the time multiplied by (1 + repeats).",
+      "params": {},
+      "returns": "the total tail length in seconds",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/echo-filter.ts#EchoFilter.build",
+      "label": "Method",
+      "name": "EchoFilter.build",
+      "parent": "EchoFilter",
+      "signature": "build(ctx: BaseAudioContext): AudioFilterNodes {",
+      "description": "Constructs the audio processing graph for the echo effect. It initializes nodes using FilterMix.create, creates a delay and gain node, wires the input to the delay, creates the feedback loop from delay to gain, and connects the delay to the wet output.",
+      "params": {
+        "ctx": "The base audio context object"
+      },
+      "returns": "an object containing the input, delay, and feedback nodes, merged with base nodes",
+      "raises": [],
+      "side_effects": "creates audio nodes (delay, gain) within the context",
+      "calls": [
+        "FilterMix.create",
+        "ctx.createDelay",
+        "ctx.createGain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/echo-filter.ts#EchoFilter.apply",
+      "label": "Method",
+      "name": "EchoFilter.apply",
+      "parent": "EchoFilter",
+      "signature": "apply(nodes: AudioFilterNodes): void {",
+      "description": "Applies the filter parameters to the constructed audio nodes. It calculates dry/wet gains using FilterMix.gains, then uses the glide method to smoothly transition the dry gain, wet gain, delay time, and feedback gain based on the instance's mix, time, and loss properties.",
+      "params": {
+        "nodes": "The object containing the audio nodes (dry, wet, delay, feedback)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the gain and delayTime properties of the provided nodes",
+      "calls": [
+        "FilterMix.gains",
+        "this.glide"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

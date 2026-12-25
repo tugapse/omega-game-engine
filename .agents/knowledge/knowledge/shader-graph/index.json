@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/shader-graph/index.ts",
+    "doc_path": "/shader-graph/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as the primary aggregation point for the shader graph system, serving as the main entry point for accessing various shader graph definitions. It re-exports core components related to the compiled representation, source definitions, binding structures, materials, and shader implementations. Its role is purely organizational, aggregating exports from several specialized sub-modules without containing runtime logic itself."
+  },
+  "graph_edges": [
+    {
+      "source": "/shader-graph/index.ts",
+      "target": "/shader-graph/compiled-shader-graph.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/index.ts",
+      "target": "/shader-graph/graph-source.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/index.ts",
+      "target": "/shader-graph/graph-binding.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/index.ts",
+      "target": "/shader-graph/graph-material.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/index.ts",
+      "target": "/shader-graph/graph-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/index.ts",
+      "target": "/shader-graph/graph-unlit-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/index.ts",
+      "target": "/shader-graph/shader-globals.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

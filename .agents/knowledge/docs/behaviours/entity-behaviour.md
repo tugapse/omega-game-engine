@@ -1,50 +1,49 @@
 # EntityBehaviour (`src/behaviours/entity-behaviour.ts`)
 
-This file defines the base class for all components that dictate the behavior of a scene entity, providing lifecycle hooks and serialization capabilities.
+This file defines the base class for all components that dictate the behavior of an entity within the scene, managing its lifecycle, state, and serialization.
 
 ## Look here to
-- How do I implement a custom behavior script for an entity?
-- Where is the base structure for entity behavior components defined?
-- How should I handle the lifecycle (initialize, update, destroy) of a behavior?
-- What properties must I manage when serializing/deserializing a behavior?
+- How to implement the lifecycle methods (`onStart`, `onReady`, `onStop`) for a custom entity behavior.
+- Where to hook into the entity's update loop, both during game runtime and in the editor.
+- How to register cleanup functions that run when the behavior is stopped or destroyed.
+- What properties must be overridden or managed when serializing/deserializing the behavior state.
 
 ## Not here
-- The specific implementation of entity logic: this is the base class; custom logic resides in subclasses.
-- The definition of the entity itself: refer to [entities/entity.md](/entities/entity.md).
-- The structure of the data being saved: refer to [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.md).
-- The rendering order logic: this class sets `renderLayer`, but rendering is handled elsewhere.
+- The definition of the parent entity itself: see [entities/entity.ts](/entities/entity.md).
+- The structure of the data used for serialization: see [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.ts).
+- The implementation details of the `Transform` component: see [core/transform.ts](/core/transform.ts).
+- The overall engine execution flow: see [engine.ts](/engine.md).
 
 ## How it works
-### Instantiating a Behaviour
-1. Call `EntityBehaviour.instanciate(args?)` to create a new instance.
-2. The constructor runs, assigning a unique `_uuid` and registering internal keys for serialization exclusion.
+### Entity Lifecycle Flow
+1. The behavior is instantiated, setting its UUID and initializing internal state.
+2. `initialize()` is called once when the behavior is first attached to an entity.
+3. The behavior can be started via `startPlay()`, which sets `_playPhase` to 'started' and calls `onStart()`.
+4. If the scene progresses, `readyPlay()` is called, setting `_playPhase` to 'ready' and calling `onReady()`.
+5. During runtime, `update(elapsed)` is called every frame if `active` is true.
+6. If the entity leaves the scene or the behavior is removed, `stopPlay()` is called, setting `_playPhase` to 'idle', executing `onStop()`, and running all registered cleanups via `_cleanups`.
+7. `destroy()` is called when the behavior is removed from the entity.
 
-### Lifecycle Execution
-1. When attached, the behavior is initialized via `initialize()`, setting `_initialized` to true.
-2. On each frame, if `active` is true, the `update(elapsed)` method is called.
-3. If the engine is in editor mode, `updateEditor(elapsed)` is called alongside `update`.
-4. When removed, `destroy()` is called to clean up resources.
-
-### Serialization Flow
-1. To save state, `toJsonObject()` is called, which merges the base serialization with `active` status and the behavior's `uuid`.
-2. To load state, `fromJson(jsonObject)` is called, which updates `active` status and `_uuid` from the provided data.
+### Editor Update Flow
+1. If `updatesOutsideGame` is true (default), `update(0)` runs when the entity is initialized, even in the editor.
+2. If the engine is in editor mode, `updateEditor(elapsed)` is called every frame.
 
 ## Changing it
-### Implementing a New Custom Behavior
-1. Extend `EntityBehaviour` to create the new behavior class.
-2. Override `initialize()` to set up initial state specific to the new behavior.
-3. Override `update(elapsed)` to implement the per-frame logic.
-4. Override `toJsonObject()` and `fromJson()` if the new behavior requires custom state serialization beyond the base fields.
+### Implementing a new behavior script
+1. Extend `EntityBehaviour` to create a new custom behavior class.
+2. Override `onStart()` to execute setup logic that requires the scene to be running.
+3. Override `update(elapsed)` to contain the per-frame logic for the behavior.
+4. Override `onStop()` to execute necessary teardown logic before cleanup runs.
 
-### Modifying Serialization Behavior
-1. Override `toJsonObject()` to include or modify specific state fields.
-2. Override `fromJson(jsonObject)` to correctly parse and set those custom fields upon loading.
+### Customizing serialization for a behavior
+1. Override `toJsonObject()` to include custom state data specific to the behavior.
+2. Override `fromJson(jsonObject)` to correctly restore the custom state data upon loading.
 
 ## Contracts & pitfalls
-- The `parent` property must be set externally by the system attaching the behavior to a `SceneEntity`.
-- `_initialized` is a protected flag; relying on its state without calling `initialize()` is unsafe.
-- Subclasses must override `clone()` if deep cloning of the behavior state is required; the base implementation returns `null`.
-- The `transform` getter relies on `this.parent` existing; accessing it before attachment may result in `undefined` access.
+- The `parent` property must be set by the system before `onStart()` or `update()` is called; accessing it before it is set may result in null access.
+- `_cleanups` must be managed via `own()`; failing to call the cleanup function in `stopPlay()` will result in resource leaks.
+- `onStop()` is guaranteed to run before the cleanup functions in `stopPlay()`.
+- `updatesInEditor` defaults to false, meaning custom logic in `update()` will not run during editor preview unless explicitly set to true.
 
 ## Configuration
 No configuration.

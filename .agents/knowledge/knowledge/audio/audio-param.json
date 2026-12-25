@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "SmoothParam",
+    "source_path": "/audio/audio-param.ts",
+    "doc_path": "/audio/audio-param.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the SmoothParam class, which acts as a wrapper around an AudioParam to manage smooth, time-based transitions for audio parameters. It utilizes a static 'glide' method to schedule either an immediate value set or a smooth target change using AudioContext timing functions. The class ensures efficient updates by checking for negligible changes before scheduling any audio events, thereby controlling parameter evolution over time."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/audio-param.ts",
+      "target": "/audio/audio-param.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "AudioParam",
+      "BaseAudioContext"
+    ],
+    "has_side_effects": true
+  }
+}

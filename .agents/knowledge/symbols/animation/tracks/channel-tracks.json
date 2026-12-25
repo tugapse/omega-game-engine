@@ -1,0 +1,209 @@
+{
+  "source_path": "/animation/tracks/channel-tracks.ts",
+  "symbols": [
+    {
+      "id": "/animation/tracks/channel-tracks.ts#PROPERTY",
+      "label": "Constant",
+      "name": "PROPERTY",
+      "parent": "",
+      "signature": "const PROPERTY = { translation: 'position', rotation: 'rotation', scale: 'scale' } as const;",
+      "description": "Defines a mapping from internal property names (like 'translation') to the corresponding string used in the animation system ('position').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#TOLERANCE",
+      "label": "Constant",
+      "name": "TOLERANCE",
+      "parent": "",
+      "signature": "const TOLERANCE = { rotation: 0.4, other: 2e-3 };",
+      "description": "Stores tolerance values used during keyframe reduction. 'rotation' specifies the angular tolerance in degrees, while 'other' is used for linear property comparisons.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#ChannelTracks",
+      "label": "Class",
+      "name": "ChannelTracks",
+      "parent": "",
+      "signature": "export class ChannelTracks {",
+      "description": "Service that converts raw animation clips from model files into structured AnimationClipData tracks, handling keyframe reduction and entity path mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#ChannelTracks.of",
+      "label": "Method",
+      "name": "ChannelTracks.of",
+      "parent": "ChannelTracks",
+      "signature": "static of(root: SceneEntity, clip: AnimationClip, fps = 30): AnimationClipData",
+      "description": "Converts a model's animation clip into structured animation file data. It first maps entity names to paths, then iterates over channels to generate AnimationTrack objects, applying keyframe reduction where necessary.",
+      "params": {
+        "root": "The Animator's entity under which the clip's bones are looked for by name.",
+        "clip": "The AnimationClip containing the animation channels.",
+        "fps": "Frames per second used to sample smooth channels (default 30)."
+      },
+      "returns": "An AnimationClipData object containing the converted tracks and original metadata.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ChannelTracks.paths",
+        "ChannelTracks.alias",
+        "ChannelTracks.reduce",
+        "ChannelTracks.keys",
+        "ChannelTracks.isAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#ChannelTracks.isAt",
+      "label": "Method",
+      "name": "ChannelTracks.isAt",
+      "parent": "ChannelTracks",
+      "signature": "private static isAt(root: SceneEntity, path: string[], scale: number[]): boolean",
+      "description": "Checks if the provided scale values match the entity's current local scale at a specific path within the root entity, considering the defined tolerance.",
+      "params": {
+        "root": "The root SceneEntity.",
+        "path": "The entity path to check.",
+        "scale": "The scale values to compare against the entity's current scale."
+      },
+      "returns": "True if the scale values are within tolerance, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackBinding.entityAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#ChannelTracks.paths",
+      "label": "Method",
+      "name": "ChannelTracks.paths",
+      "parent": "ChannelTracks",
+      "signature": "private static paths(root: SceneEntity): Map<string, string[]>",
+      "description": "Builds and returns a map where keys are entity names (after aliasing) and values are their absolute paths relative to the root entity. It traverses the transform hierarchy starting from the root's transform.",
+      "params": {
+        "root": "The root SceneEntity whose hierarchy is traversed."
+      },
+      "returns": "A Map where keys are aliased entity names and values are their corresponding absolute paths.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ChannelTracks.alias",
+        "TrackBinding.pathTo",
+        "TrackBinding.entityAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#ChannelTracks.alias",
+      "label": "Method",
+      "name": "ChannelTracks.alias",
+      "parent": "ChannelTracks",
+      "signature": "private static alias(name: string): string",
+      "description": "Converts a given entity name by replacing all colons (':') with underscores ('_'), accommodating variations between file formats like FBX and COLLADA.",
+      "params": {
+        "name": "The entity name to be aliased."
+      },
+      "returns": "The name with colons replaced by underscores.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#ChannelTracks.keys",
+      "label": "Method",
+      "name": "ChannelTracks.keys",
+      "parent": "ChannelTracks",
+      "signature": "private static keys(channel: AnimationChannel, fps: number): AnimationKey[]",
+      "description": "Samples the data from an animation channel at specified frame rates. If the interpolation is CUBICSPLINE, it generates evenly spaced time points; otherwise, it uses the channel's existing times. It then samples the value at each time point and transforms rotation values into Euler angles.",
+      "params": {
+        "channel": "The AnimationChannel containing time, interpolation, and property data.",
+        "fps": "The desired frames per second for sampling."
+      },
+      "returns": "An array of AnimationKey objects representing the sampled keyframes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ChannelTracks.frames",
+        "AnimationSampler.sample",
+        "Transform.eulerOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#ChannelTracks.frames",
+      "label": "Method",
+      "name": "ChannelTracks.frames",
+      "parent": "ChannelTracks",
+      "signature": "private static frames(from: number, to: number, fps: number): number[]",
+      "description": "Generates an array of time points between a 'from' and 'to' time, inclusive, based on the specified frames per second (fps). It ensures at least one frame is generated.",
+      "params": {
+        "from": "The starting time point.",
+        "to": "The ending time point.",
+        "fps": "The sampling rate."
+      },
+      "returns": "An array of calculated time points.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#ChannelTracks.reduce",
+      "label": "Method",
+      "name": "ChannelTracks.reduce",
+      "parent": "ChannelTracks",
+      "signature": "private static reduce(keys: AnimationKey[], rotation: boolean): AnimationKey[]",
+      "description": "Performs keyframe reduction on a set of keys to remove redundant points. It iteratively finds the point furthest from the line segment connecting its neighbors within a calculated tolerance and splits the span, continuing until all spans are processed.",
+      "params": {
+        "keys": "The array of AnimationKey objects to be reduced.",
+        "rotation": "A boolean indicating if the keys represent rotation data, which affects tolerance calculation."
+      },
+      "returns": "A filtered array of AnimationKey objects containing only the necessary keyframes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ChannelTracks.distance",
+        "TrackSampler.turn",
+        "TrackSampler.mix"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/channel-tracks.ts#ChannelTracks.distance",
+      "label": "Method",
+      "name": "ChannelTracks.distance",
+      "parent": "ChannelTracks",
+      "signature": "private static distance(a: number[], b: number[], rotation: boolean): number",
+      "description": "Calculates the distance between two points, which differs based on whether the data represents rotation or linear values. For rotation, it calculates the angle between two quaternions derived from Euler angles.",
+      "params": {
+        "a": "The first set of values (point A).",
+        "b": "The second set of values (point B).",
+        "rotation": "A boolean indicating if the distance calculation should use quaternion math."
+      },
+      "returns": "The calculated distance (in degrees for rotation, or max absolute difference for linear values).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "quat.fromEuler",
+        "quat.multiply",
+        "quat.conjugate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

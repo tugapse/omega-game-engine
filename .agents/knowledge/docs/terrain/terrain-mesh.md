@@ -1,59 +1,55 @@
-# Terrain Mesh (`src/terrain/terrain-mesh.ts`)
+# ChunkMesh (`src/terrain/terrain-mesh.ts`)
 
-This file calculates the vertex counts, triangle indices, and fills the geometric data (positions, normals, UVs) for terrain chunks, handling Level of Detail (LOD) and mesh holes.
+This file defines the structure and methods for generating the mesh data (vertices, indices, normals, UVs) for a terrain chunk, including handling Level of Detail (LOD) and collision geometry.
 
 ## Look here to
-- determine the total vertex count for a terrain chunk given its resolution `N`.
-- generate the triangle indices for a chunk mesh at a specific LOD, accounting for holes.
-- implement the logic for generating the collision mesh from chunk height data, excluding holes.
-- understand how vertex positions and normals are calculated and filled for rendering, including skirt generation.
-- find the function that selects the appropriate LOD level based on camera distance and distance thresholds.
+- determine the correct LOD level for a chunk based on camera distance
+- generate the triangle indices for a chunk mesh, accounting for holes
+- generate the collision mesh geometry for a chunk based on its height data
+- calculate the total vertex count for a chunk mesh given its resolution
+- implement the skirt geometry for hiding cracks between LOD chunks
 
 ## Not here
-- The definition of terrain chunk data structures (`TerrainChunkData`, `TerrainGrid`): found in `./terrain-data`.
-- The global terrain grid structure used for normal lookups: referenced as `TerrainGrid`.
+- The definition of terrain chunk data or grid structures ([./terrain-data.md]).
+- The global terrain grid structure used for normal lookups ([TerrainGrid]).
 
 ## How it works
-### Calculating Chunk Vertex Count
-1. Call `chunkVertexCount(n)` to return the total number of vertices, which is calculated as `(n + 1) * (n + 1) + 4 * (n + 1)`.
-
-### Generating Chunk Indices (Mesh Triangles)
-1. Call `chunkIndices(n, lod, holes)` to generate the triangle indices.
-2. Determine the effective step size `st` based on `lod` (`Math.min(1 << lod, n)`).
-3. If `holes` are provided, iterate over cells to determine an `open` mask, calculating `holeCount` and identifying cells that are fully open.
-4. Initialize the output array `out` based on the number of non-hole cells and skirt segments.
-5. Iterate over the grid in steps of `st` (`for j... for i...`). If a cell is not open, calculate and add the two triangles forming the quad to `out`.
-6. Iterate over the four sides (`for side = 0 to 3`). For each side, iterate along the edge in steps of `st`. If the adjacent cell is open, skip; otherwise, calculate and add the four triangles forming the skirt wall to `out`.
+### Generating Mesh Indices (LOD and Holes)
+1. `ChunkMesh.indices(n, lod, holes)` calculates the mesh indices.
+2. It first determines the effective cell size (`st`) based on `lod` and calculates the number of cells (`cells`).
+3. If `holes` are provided, it iterates over all cells to create an `open` mask, determining which cells are completely open (1) or contain holes (0).
+4. It calculates `skirtOpen` by checking the border cells in the `open` mask.
+5. It iterates over the grid cells, adding triangles to the output array (`out`) only if the cell is not marked as a hole in the `open` mask.
+6. It then iterates over the four sides of the chunk, adding skirt triangles if the adjacent cell is marked as open in the `open` mask.
 
 ### Generating Collision Mesh
-1. Call `chunkCollisionMesh(c)` to generate the collision geometry.
-2. Initialize the `vertices` array by iterating over all grid points $(i, j)$ from $(0, 0)$ to $(n, n)$. For each point, set its position $(x, y, z)$ using chunk spacing $s$ and height $c.heights[v]$.
-3. Initialize the `indices` array by iterating over all cells $(i, j)$ from $(0, 0)$ to $(n-1, n-1)$. If `c.isHole(i, j)` is false, push the indices for the two triangles forming the cell quad.
+1. `ChunkMesh.collision(c)` constructs the collision geometry.
+2. It iterates over the grid points (i, j) of the chunk, calculating vertex positions (x, y, z) using chunk spacing (`s`) and height data (`c.heights`).
+3. It iterates over the grid cells (i, j), and if `c.isHole(i, j)` is false, it pushes the indices for the two triangles forming the cell quad.
 
-### Filling Chunk Vertices (Rendering Mesh)
-1. Call `fillChunkVertices(grid, c, skirtDepth, positions, normals, uvs)` to populate rendering buffers.
-2. First, iterate over all grid points $(i, j)$ from $(0, 0)$ to $(n, n)$. Set the position $(x, y, z)$ using chunk spacing $s$ and $c.heights[v]$. Query the global `grid` using `grid.vertexNormal()` to set the normal, and set the UV coordinates $(u, v)$ based on normalized grid position.
-3. Second, iterate over the four sides (`for side = 0 to 3`). For each side, iterate along the edge points $k$. Determine the corresponding grid point $(i, j)$ using `skirtSource`. Set the skirt vertex's position, normal, and UVs by copying the values from the corresponding grid vertex, but setting the Y position to be lowered by `skirtDepth`.
+### Filling Vertices and Normals
+1. `ChunkMesh.fillVertices(...)` populates the vertex, normal, and UV arrays.
+2. It iterates over the grid points (i, j), setting positions based on chunk spacing and height, and queries the global `grid` for vertex normals.
+3. It then iterates over the four sides, calculating the skirt vertices by referencing the grid vertex coordinates and applying a vertical offset (`skirtDepth`) to the Y position.
 
 ### Choosing LOD
-1. Call `chooseLod(distance, distances)` to select the appropriate LOD.
-2. Iterate through the `distances` array. If the input `distance` is less than the threshold `distances[l]`, return the index `l`.
-3. If the distance exceeds all thresholds, return the minimum of the array length and `TERRAIN_LODS - 1`.
+1. `ChunkMesh.chooseLod(distance, distances)` iterates through the provided `distances` array.
+2. It returns the index `l` immediately if `distance` is less than `distances[l]`.
+3. If the distance exceeds all thresholds, it returns the minimum of the array length or `TERRAIN_LODS - 1`.
 
 ## Changing it
-### Adjusting Skirt Depth
-1. Modify the `skirtDepth` parameter passed into `fillChunkVertices`.
-2. Ensure that any caller of `fillChunkVertices` is updated to provide the new depth value.
+### Adjusting LOD Calculation Thresholds
+1. Modify the `distances` array passed to `ChunkMesh.chooseLod` to change when LOD transitions occur.
+2. If the maximum LOD level needs changing, update `TERRAIN_LODS` constant.
 
-### Changing LOD Calculation Logic
-1. Modify the comparison logic within `chooseLod` if the distance thresholding needs to change.
-2. If the maximum LOD level needs to change, update the constant `TERRAIN_LODS`.
+### Modifying Skirt Depth
+1. Change the `skirtDepth` parameter passed to `ChunkMesh.fillVertices` to alter how far the skirt hangs below the border.
 
 ## Contracts & pitfalls
-- `chunkIndices` assumes that if `holes` is provided, the `holes` array size is $N^2$ where $N$ is the resolution, and values of 1 indicate an open cell.
-- The skirt generation in `chunkIndices` relies on `skirtSource` correctly mapping side/index to grid coordinates.
-- `fillChunkVertices` assumes that `grid.vertexNormal(gi0 + i, gj0 + j, nrm as any)` successfully retrieves a valid normal vector for the given global coordinates.
-- The collision mesh generation (`chunkCollisionMesh`) explicitly excludes edges, relying on adjacent chunks to provide collision geometry for those shared borders.
+- The skirt geometry relies on the assumption that the grid vertex coordinates are correctly calculated and available in the `positions` array for the corresponding grid point `g`.
+- `ChunkMesh.indices` assumes that if a cell is marked as a hole, it should be entirely excluded from the mesh generation for that LOD level.
+- `ChunkMesh.fillVertices` relies on `grid.vertexNormal` correctly providing smooth normals across chunk borders.
+- The vertex indexing for the skirt in `ChunkMesh.indices` depends on the specific definition of `skirtSource` mapping side/k to grid coordinates.
 
 ## Configuration
 No configuration.

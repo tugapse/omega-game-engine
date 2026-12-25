@@ -1,0 +1,33 @@
+{
+  "source_path": "/text/text-style.ts",
+  "symbols": [
+    {
+      "id": "/text/text-style.ts#TextStyle",
+      "label": "Interface",
+      "name": "TextStyle",
+      "parent": "",
+      "signature": "export interface TextStyle { text: string; font: string; weight: number; italic: boolean; size: number; color: Color; align: TextAlign; letterSpacing: number; lineSpacing: number; outline: number; outlineColor: Color; shadow: boolean; shadowColor: Color; shadowOffset: { x: number; y: number }; shadowBlur: number; }",
+      "description": "Interface that encapsulates all visual properties for rendering text, applicable both on the interface and in the world. It holds parameters like text, font, weight, size, color, align, letterSpacing, lineSpacing, outline, outlineColor, shadow, shadowColor, shadowOffset, and shadowBlur.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/text/text-style.ts#TEXT_STYLE_FIELDS",
+      "label": "Constant",
+      "name": "TEXT_STYLE_FIELDS",
+      "parent": "",
+      "signature": "export const TEXT_STYLE_FIELDS = ['text', 'font', 'weight', 'italic', 'size', 'color', 'align', 'letterSpacing', 'lineSpacing', 'outline', 'outlineColor', 'shadow', 'shadowColor', 'shadowOffset', 'shadowBlur'] as const satisfies readonly (keyof TextStyle)[]",
+      "description": "An array containing the string keys of all fields present in the TextStyle interface, used for serialization or saving the style.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

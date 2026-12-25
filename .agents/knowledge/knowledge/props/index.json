@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as a barrel export file for the props directory, aggregating and exposing functionality from related property handling modules. It specifically re-exports all public symbols from './prop-bin-reader' and './prop-set'. Its primary architectural role is to provide a unified entry point for consumers needing access to property reading and setting utilities within the application namespace."
+    "semantic_summary": "This module serves as a barrel export, aggregating public symbols from several related property-handling submodules within the props directory. Its primary architectural role is to provide a unified entry point for consumers to access functionalities like prop-bin-reader, prop-set operations, and impostor plane definitions. It strictly aggregates exports without containing runtime logic itself."
   },
   "graph_edges": [
     {
@@ -17,6 +17,16 @@
     {
       "source": "/props/index.ts",
       "target": "/props/prop-set.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/index.ts",
+      "target": "/props/impostor/impostor-planes.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/index.ts",
+      "target": "/props/impostor/impostor-baker.ts",
       "relation": "imports"
     }
   ],

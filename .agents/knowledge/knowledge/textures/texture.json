@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the Texture class, responsible for managing 2D textures within a WebGL context. It handles the entire lifecycle, including asynchronous loading from URIs, creation of solid color and depth textures, and GPU resource management. It provides methods to set filtering, wrapping parameters, update pixel data, and safely destroy the associated GPU resources."
+    "semantic_summary": "This component defines the Texture class, responsible for managing 2D textures within a WebGL rendering context. It handles the entire lifecycle, including asynchronous loading from URIs, creation of depth or solid color textures, and parameter configuration. It provides methods to upload data, read pixel information, and manage GPU resource destruction, interacting heavily with the resource loading system."
   },
   "graph_edges": [
     {

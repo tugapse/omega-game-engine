@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "SpriteSheet",
+    "source_path": "/sprites/sprite-sheet.ts",
+    "doc_path": "/sprites/sprite-sheet.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides mathematical utilities for calculating the UV coordinates and dimensions of individual frames within a texture atlas or sprite sheet. It handles grid-based frame indexing, calculating frame size from total dimensions, and determining UV scale/offset for rendering. It is designed to abstract the geometric mapping of sprites, assuming external systems handle texture loading and rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/sprite-sheet.ts",
+      "target": "/sprites/sprite-sheet.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

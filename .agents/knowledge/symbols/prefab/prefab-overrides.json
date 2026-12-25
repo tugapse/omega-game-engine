@@ -2,12 +2,12 @@
   "source_path": "/prefab/prefab-overrides.ts",
   "symbols": [
     {
-      "id": "/src/prefab/prefab-overrides.ts#PrefabOverrideSet",
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrideSet",
       "label": "Interface",
       "name": "PrefabOverrideSet",
       "parent": "",
       "signature": "export interface PrefabOverrideSet { changes: { target: string; path: string[]; value?: unknown }[]; added: JsonSerializedData[]; addedBehaviours: { target: string; behaviour: JsonSerializedData }[]; removed: string[]; removedBehaviours: { target: string; id: string }[]; }",
-      "description": "Defines the structure holding all differences and additions required to transform a base prefab into a specific instance configuration. It tracks changes to entity data, entities added, behaviours added, entities removed, and behaviours removed.",
+      "description": "Defines the structure containing all differences (overrides) required to transform a base prefab definition into a specific entity instance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab-overrides.ts#emptyOverrides",
-      "label": "Function",
-      "name": "emptyOverrides",
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides",
+      "label": "Class",
+      "name": "PrefabOverrides",
       "parent": "",
-      "signature": "export function emptyOverrides(): PrefabOverrideSet",
-      "description": "Creates and returns a new PrefabOverrideSet instance initialized with empty arrays for all change tracking fields.",
+      "signature": "export class PrefabOverrides {",
+      "description": "Service that calculates and applies the necessary differences (overrides) between a base prefab definition and a specific entity instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.empty",
+      "label": "Method",
+      "name": "PrefabOverrides.empty",
+      "parent": "PrefabOverrides",
+      "signature": "static empty(): PrefabOverrideSet",
+      "description": "Creates and returns a new, empty set of prefab overrides.",
       "params": {},
       "returns": "An empty PrefabOverrideSet",
       "raises": [],
@@ -30,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab-overrides.ts#overrideCount",
-      "label": "Function",
-      "name": "overrideCount",
-      "parent": "",
-      "signature": "export function overrideCount(o: PrefabOverrideSet | null | undefined): number",
-      "description": "Calculates the total number of recorded overrides within a given PrefabOverrideSet. It returns 0 if the input set is null or undefined.",
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.count",
+      "label": "Method",
+      "name": "PrefabOverrides.count",
+      "parent": "PrefabOverrides",
+      "signature": "static count(o: PrefabOverrideSet | null | undefined): number",
+      "description": "Calculates the total number of modifications present within a given override set by summing the lengths of all change, addition, and removal arrays.",
       "params": {
         "o": "The override set to count"
       },
@@ -46,40 +60,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab-overrides.ts#ENTITY_SKIP",
-      "label": "Constant",
-      "name": "ENTITY_SKIP",
-      "parent": "",
-      "signature": "const ENTITY_SKIP = new Set(['uuid', '_uuid', 'behaviours', 'prefabUri', 'prefabIds', 'prefabOverrides', 'prefabHash']);",
-      "description": "A set containing keys whose values are explicitly ignored during structural comparison (diffing) of entities.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab-overrides.ts#BEHAVIOUR_SKIP",
-      "label": "Constant",
-      "name": "BEHAVIOUR_SKIP",
-      "parent": "",
-      "signature": "const BEHAVIOUR_SKIP = new Set(['uuid', '_uuid']);",
-      "description": "A set containing keys whose values are explicitly ignored during structural comparison (diffing) of behaviours.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab-overrides.ts#idOf",
-      "label": "Function",
-      "name": "idOf",
-      "parent": "",
-      "signature": "export function idOf(json: any): string | undefined",
-      "description": "Retrieves the unique identifier (UUID or _UUID) from a serialized JSON object. It checks for 'uuid' first, then '_uuid'.",
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.idOf",
+      "label": "Method",
+      "name": "PrefabOverrides.idOf",
+      "parent": "PrefabOverrides",
+      "signature": "static idOf(json: any): string | undefined",
+      "description": "Retrieves the unique identifier (UUID or _UUID) from a serialized JSON object by checking for 'uuid' or '_uuid' properties.",
       "params": {
         "json": "The JSON object to inspect"
       },
@@ -90,65 +76,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab-overrides.ts#isPlainObject",
-      "label": "Function",
-      "name": "isPlainObject",
-      "parent": "",
-      "signature": "function isPlainObject(v: unknown): v is Record<string, unknown>",
-      "description": "Checks if a given value is a plain JavaScript object, ensuring it is not null or an array.",
-      "params": {
-        "v": "The value to check"
-      },
-      "returns": "True if the value is a plain object",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab-overrides.ts#equal",
-      "label": "Function",
-      "name": "equal",
-      "parent": "",
-      "signature": "function equal(a: unknown, b: unknown): boolean",
-      "description": "Performs a deep equality check between two values. It handles strict equality, floating-point comparisons with a tolerance of 1e-6, array equality recursively, and plain object equality by comparing all keys.",
-      "params": {
-        "a": "The first value",
-        "b": "The second value"
-      },
-      "returns": "True if the values are deeply equal",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab-overrides.ts#diffObject",
-      "label": "Function",
-      "name": "diffObject",
-      "parent": "",
-      "signature": "function diffObject(base: Record<string, unknown>, inst: Record<string, unknown>, path: string[], skip: Set<string>, out: { path: string[]; value?: unknown }[]): void",
-      "description": "Recursively compares a base object against an instance object to find differences. It populates the 'out' array with path and value information for any discrepancies found, respecting the provided skip set.",
-      "params": {
-        "base": "The base (prefab) object",
-        "inst": "The instance object",
-        "path": "The current path in the object structure",
-        "skip": "A set of keys to ignore during comparison",
-        "out": "The array to push differences into"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/prefab/prefab-overrides.ts#computeOverrides",
-      "label": "Function",
-      "name": "computeOverrides",
-      "parent": "",
-      "signature": "export function computeOverrides(prefabObjects: JsonSerializedData[], instanceObjects: JsonSerializedData[], toPrefabId: (instanceId: string) => string | undefined, rootInstanceId: string, options: { ignoreTransformOf?: Set<string> } = {}): PrefabOverrideSet",
-      "description": "Calculates the necessary set of overrides to transform a prefab structure into an instance structure. It maps instance objects to IDs, iterates through prefabs to find changes, and then checks for instances that were added.",
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.compute",
+      "label": "Method",
+      "name": "PrefabOverrides.compute",
+      "parent": "PrefabOverrides",
+      "signature": "static compute(prefabObjects: JsonSerializedData[], instanceObjects: JsonSerializedData[], toPrefabId: (instanceId: string) => string | undefined, rootInstanceId: string, options: { ignoreTransformOf?: Set<string> } = {}): PrefabOverrideSet",
+      "description": "Computes the set of overrides needed to transform a prefab structure into an instance structure by comparing prefab and instance objects. It handles object diffing, behaviour comparison (addition/removal), and records entity removals.",
       "params": {
         "prefabObjects": "The list of objects defining the prefab",
         "instanceObjects": "The list of objects defining the instance",
@@ -160,19 +93,119 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "emptyOverrides",
-        "idOf",
-        "diffObject"
+        "PrefabOverrides.empty",
+        "PrefabOverrides.idOf",
+        "PrefabOverrides.diffObject",
+        "PrefabOverrides.isPlainObject",
+        "PrefabOverrides.equal",
+        "toPrefabId"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab-overrides.ts#setPath",
-      "label": "Function",
-      "name": "setPath",
-      "parent": "",
-      "signature": "function setPath(obj: any, path: string[], value: unknown, mapId: (prefabId: string) => string): void",
-      "description": "Modifies a value within a nested object structure using a provided path array. It includes special logic to handle modifications within the 'behaviours' array by mapping prefab IDs to instance IDs.",
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.apply",
+      "label": "Method",
+      "name": "PrefabOverrides.apply",
+      "parent": "PrefabOverrides",
+      "signature": "static apply(objects: JsonSerializedData[], overrides: PrefabOverrideSet | null | undefined, mapId: (prefabId: string) => string): JsonSerializedData[]",
+      "description": "Applies the computed overrides to the base prefab objects, transforming them into instance-specific objects. It filters out removed entities, modifies behaviours, applies data changes via setPath, and handles the linking of newly added entities.",
+      "params": {
+        "objects": "The base prefab objects",
+        "overrides": "The computed override set",
+        "mapId": "A function mapping prefab IDs to instance IDs"
+      },
+      "returns": "The resulting list of instance-specific objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PrefabOverrides.idOf",
+        "PrefabOverrides.setPath",
+        "PrefabOverrides.isPlainObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.contentHash",
+      "label": "Method",
+      "name": "PrefabOverrides.contentHash",
+      "parent": "PrefabOverrides",
+      "signature": "static contentHash(objects: JsonSerializedData[]): string",
+      "description": "Generates a short, stable FNV-1a hash of the serialized content of a prefab's objects to determine if the prefab has changed.",
+      "params": {
+        "objects": "The list of prefab objects"
+      },
+      "returns": "The hexadecimal string representation of the content hash",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.isPlainObject",
+      "label": "Method",
+      "name": "PrefabOverrides.isPlainObject",
+      "parent": "PrefabOverrides",
+      "signature": "private static isPlainObject(v: unknown): v is Record<string, unknown>",
+      "description": "Checks if a given value is a plain JavaScript object, ensuring it is not an array or null.",
+      "params": {
+        "v": "The value to check"
+      },
+      "returns": "True if the value is a plain object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.equal",
+      "label": "Method",
+      "name": "PrefabOverrides.equal",
+      "parent": "PrefabOverrides",
+      "signature": "private static equal(a: unknown, b: unknown): boolean",
+      "description": "Performs a deep equality check between two values, handling primitive types (with float tolerance), arrays, and plain objects recursively.",
+      "params": {
+        "a": "The first value",
+        "b": "The second value"
+      },
+      "returns": "True if the values are deeply equal",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PrefabOverrides.equal",
+        "PrefabOverrides.isPlainObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.diffObject",
+      "label": "Method",
+      "name": "PrefabOverrides.diffObject",
+      "parent": "PrefabOverrides",
+      "signature": "private static diffObject(base: Record<string, unknown>, inst: Record<string, unknown>, path: string[], skip: Set<string>, out: { path: string[]; value?: unknown }[]): void",
+      "description": "Recursively calculates and records differences between a base object and an instance object. It iterates over all keys present in either object, skipping specified keys, and pushes differences into the provided output array.",
+      "params": {
+        "base": "The base (prefab) object",
+        "inst": "The instance object",
+        "path": "The current path in the object structure",
+        "skip": "A set of keys to ignore during comparison",
+        "out": "The array to push differences into"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PrefabOverrides.isPlainObject",
+        "PrefabOverrides.equal"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/prefab/prefab-overrides.ts#PrefabOverrides.setPath",
+      "label": "Method",
+      "name": "PrefabOverrides.setPath",
+      "parent": "PrefabOverrides",
+      "signature": "private static setPath(obj: any, path: string[], value: unknown, mapId: (prefabId: string) => string): void",
+      "description": "Sets a value within a nested object structure following a specified path. It includes special logic to locate and modify behaviours within the 'behaviours' array when the path segment is 'behaviours'.",
       "params": {
         "obj": "The object to modify",
         "path": "The path to the target key(s)",
@@ -183,43 +216,34 @@
       "raises": [],
       "side_effects": "Mutates the input object 'obj'",
       "calls": [
-        "idOf",
-        "isPlainObject"
+        "PrefabOverrides.idOf",
+        "PrefabOverrides.isPlainObject"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab-overrides.ts#applyOverrides",
-      "label": "Function",
-      "name": "applyOverrides",
+      "id": "/prefab/prefab-overrides.ts#ENTITY_SKIP",
+      "label": "Constant",
+      "name": "ENTITY_SKIP",
       "parent": "",
-      "signature": "export function applyOverrides(objects: JsonSerializedData[], overrides: PrefabOverrideSet | null | undefined, mapId: (prefabId: string) => string): JsonSerializedData[]",
-      "description": "Applies the computed overrides to the base prefab objects, transforming them into instance-specific objects. It filters out removed entities, modifies data and behaviours, and processes any added entities by adjusting parent transforms.",
-      "params": {
-        "objects": "The base prefab objects",
-        "overrides": "The computed override set",
-        "mapId": "A function mapping prefab IDs to instance IDs"
-      },
-      "returns": "The resulting list of instance-specific objects",
+      "signature": "const ENTITY_SKIP = new Set(['uuid', '_uuid', 'behaviours', 'prefabUri', 'prefabIds', 'prefabOverrides', 'prefabHash']);",
+      "description": "A set containing keys that represent identity or link data and should be ignored during the object comparison process.",
+      "params": {},
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates copies of the input objects and returns a new array",
-      "calls": [
-        "idOf",
-        "setPath"
-      ],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/prefab/prefab-overrides.ts#prefabContentHash",
-      "label": "Function",
-      "name": "prefabContentHash",
+      "id": "/prefab/prefab-overrides.ts#BEHAVIOUR_SKIP",
+      "label": "Constant",
+      "name": "BEHAVIOUR_SKIP",
       "parent": "",
-      "signature": "export function prefabContentHash(objects: JsonSerializedData[]): string",
-      "description": "Generates a short, stable hash of a prefab's content using the FNV-1a algorithm. This hash is used to detect if the prefab content has changed.",
-      "params": {
-        "objects": "The list of prefab objects"
-      },
-      "returns": "A hexadecimal string representing the content hash",
+      "signature": "const BEHAVIOUR_SKIP = new Set(['uuid', '_uuid']);",
+      "description": "A set containing keys that represent identity data and should be ignored when comparing behaviours.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],

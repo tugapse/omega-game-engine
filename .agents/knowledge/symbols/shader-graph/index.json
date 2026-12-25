@@ -1,0 +1,103 @@
+{
+  "source_path": "/shader-graph/index.ts",
+  "symbols": [
+    {
+      "id": "/shader-graph/index.ts#",
+      "label": "Variable",
+      "name": "compiled-shader-graph",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all symbols from the './compiled-shader-graph' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shader-graph/index.ts#",
+      "label": "Variable",
+      "name": "graph-source",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all symbols from the './graph-source' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shader-graph/index.ts#",
+      "label": "Variable",
+      "name": "graph-binding",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all symbols from the './graph-binding' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shader-graph/index.ts#",
+      "label": "Variable",
+      "name": "graph-material",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all symbols from the './graph-material' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shader-graph/index.ts#",
+      "label": "Variable",
+      "name": "graph-shader",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all symbols from the './graph-shader' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shader-graph/index.ts#",
+      "label": "Variable",
+      "name": "graph-unlit-shader",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all symbols from the './graph-unlit-shader' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shader-graph/index.ts#",
+      "label": "Variable",
+      "name": "shader-globals",
+      "parent": "",
+      "signature": "",
+      "description": "Exports all symbols from the './shader-globals' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

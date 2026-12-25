@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "impostor-baker",
+    "source_path": "/props/impostor/impostor-baker.ts",
+    "doc_path": "/props/impostor/impostor-baker.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ImpostorBaker, is responsible for generating 'PropImpostor' assets, which are texture atlases used to represent complex 3D props at a distance. It orchestrates a multi-step baking process involving rendering the prop from multiple viewpoints and LODs into color and normal maps. The baker relies on various core rendering utilities, including FullscreenProgram and LitMaterial, to construct the final impostor structure for efficient distant rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/props/impostor/impostor-baker.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/impostor/impostor-baker.ts",
+      "target": "/core/packed-mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/impostor/impostor-baker.ts",
+      "target": "/core/render/fallback-textures.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/impostor/impostor-baker.ts",
+      "target": "/core/render/fullscreen-program.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/impostor/impostor-baker.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/impostor/impostor-baker.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/props/impostor/impostor-baker.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

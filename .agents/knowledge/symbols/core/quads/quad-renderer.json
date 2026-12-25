@@ -1,0 +1,182 @@
+{
+  "source_path": "/core/quads/quad-renderer.ts",
+  "symbols": [
+    {
+      "id": "/core/quads/quad-renderer.ts#QuadWorld",
+      "label": "Interface",
+      "name": "QuadWorld",
+      "parent": "",
+      "signature": "export interface QuadWorld { model: mat4; eye: ArrayLike<number>; fog: SceneFog | null; }",
+      "description": "Defines the necessary world data for rendering quads in world space. It includes the model matrix, eye position, and optional scene fog parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#QuadProgram",
+      "label": "Interface",
+      "name": "QuadProgram",
+      "parent": "",
+      "signature": "interface QuadProgram { program: WebGLProgram; uniform(name: string): WebGLUniformLocation | null }",
+      "description": "An interface representing a compiled shader program, providing access to the underlying WebGLProgram and a method to retrieve uniform locations by name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#QuadRenderer",
+      "label": "Class",
+      "name": "QuadRenderer",
+      "parent": "",
+      "signature": "export class QuadRenderer {",
+      "description": "Manages the rendering pipeline for batches of quads. It handles GPU buffer uploads, selects appropriate shader programs (world vs. screen space), and applies scene effects like fog.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#QuadRenderer.constructor",
+      "label": "Constructor",
+      "name": "QuadRenderer.constructor",
+      "parent": "QuadRenderer",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the QuadRenderer instance by storing the WebGL2RenderingContext it will use for all rendering operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#QuadRenderer.draw",
+      "label": "Method",
+      "name": "QuadRenderer.draw",
+      "parent": "QuadRenderer",
+      "signature": "draw(batch: QuadBatch, matrix: mat4, world: QuadWorld | null = null): number",
+      "description": "Draws a specified QuadBatch. It selects the correct shader program based on the 'world' flag, uploads batch data, sets rendering states (depth testing, blending), and executes the draw calls. It returns the total number of runs drawn.",
+      "params": {
+        "batch": "The QuadBatch containing the data to draw.",
+        "matrix": "The transformation matrix from the batch's space to the clip space.",
+        "world": "Optional QuadWorld object providing scene context for world space rendering."
+      },
+      "returns": "The number of draws executed.",
+      "raises": [],
+      "side_effects": "Mutates the global WebGL state (e.g., enabling/disabling depth test, setting blend functions), and performs GPU buffer operations.",
+      "calls": [
+        "QuadRenderer.program",
+        "this.upload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#QuadRenderer.dispose",
+      "label": "Method",
+      "name": "QuadRenderer.dispose",
+      "parent": "QuadRenderer",
+      "signature": "dispose(): void",
+      "description": "Releases all GPU resources held by the renderer instance, specifically deleting the associated WebGLBuffer and VertexArrayObject to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes WebGLBuffer and WebGLVertexArrayObject from the GPU context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#QuadRenderer.upload",
+      "label": "Method",
+      "name": "QuadRenderer.upload",
+      "parent": "QuadRenderer",
+      "signature": "private upload(batch: QuadBatch): void",
+      "description": "Uploads the data from a QuadBatch to the GPU buffers if the batch version has changed since the last upload. It initializes the VAO and VBO if they do not exist.",
+      "params": {
+        "batch": "The QuadBatch whose data needs to be uploaded."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates or updates the VAO and VBO on the GPU. Mutates internal state tracking the last uploaded batch version.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#QuadRenderer.setWorld",
+      "label": "Method",
+      "name": "QuadRenderer.setWorld",
+      "parent": "QuadRenderer",
+      "signature": "private static setWorld(gl: WebGL2RenderingContext, program: QuadProgram, world: QuadWorld): void",
+      "description": "Uploads world-specific uniforms to the active shader program when rendering in world space. It calculates fog parameters if fog is enabled and uses FogSkies to derive necessary values.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "program": "The active QuadProgram instance.",
+        "world": "The QuadWorld object containing world parameters."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets multiple uniforms on the GPU program, potentially involving calls to FogSkies.of().",
+      "calls": [
+        "FogSkies.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#QuadRenderer.program",
+      "label": "Method",
+      "name": "QuadRenderer.program",
+      "parent": "QuadRenderer",
+      "signature": "private static program(gl: WebGL2RenderingContext, world: boolean): QuadProgram",
+      "description": "Retrieves or builds a cached QuadProgram for a given WebGL context and world rendering mode. If not cached, it constructs the shader source by conditionally prepending '#define WORLD' and links the shaders via FullscreenProgram.link.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "world": "A boolean indicating whether world rendering mode is active."
+      },
+      "returns": "A QuadProgram instance.",
+      "raises": [],
+      "side_effects": "Populates the static cache QuadRenderer.programs. If a new program is built, it compiles and links shaders on the GPU.",
+      "calls": [
+        "FullscreenProgram.link",
+        "withIncludes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#ATTRIBUTES",
+      "label": "Constant",
+      "name": "ATTRIBUTES",
+      "parent": "",
+      "signature": "const ATTRIBUTES = QUAD_FLOATS / 4;",
+      "description": "A constant representing the number of vertex attributes per quad, calculated based on the size of a quad float structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/quads/quad-renderer.ts#BYTES",
+      "label": "Constant",
+      "name": "BYTES",
+      "parent": "",
+      "signature": "const BYTES = QUAD_FLOATS * 4;",
+      "description": "A constant representing the total byte size occupied by the quad data structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

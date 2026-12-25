@@ -1,0 +1,61 @@
+{
+  "source_path": "/sprites/shadows-2d/index.ts",
+  "symbols": [
+    {
+      "id": "/src/sprites/shadows-2d/index.ts#",
+      "label": "Variable",
+      "name": "export * from './shadows-2d-area';",
+      "parent": "",
+      "signature": "export * from './shadows-2d-area';",
+      "description": "Exports all public symbols from the './shadows-2d-area' module, aggregating its contents into this entry point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/shadows-2d/index.ts#",
+      "label": "Variable",
+      "name": "export * from './shadows-2d-lights';",
+      "parent": "",
+      "signature": "export * from './shadows-2d-lights';",
+      "description": "Exports all public symbols from the './shadows-2d-lights' module, aggregating its contents into this entry point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/shadows-2d/index.ts#",
+      "label": "Variable",
+      "name": "export * from './shadows-2d-state';",
+      "parent": "",
+      "signature": "export * from './shadows-2d-state';",
+      "description": "Exports all public symbols from the './shadows-2d-state' module, aggregating its contents into this entry point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/shadows-2d/index.ts#",
+      "label": "Variable",
+      "name": "export * from './shadows-2d-pass';",
+      "parent": "",
+      "signature": "export * from './shadows-2d-pass';",
+      "description": "Exports all public symbols from the './shadows-2d-pass' module, aggregating its contents into this entry point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

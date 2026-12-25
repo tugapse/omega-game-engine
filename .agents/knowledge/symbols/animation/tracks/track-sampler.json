@@ -1,0 +1,222 @@
+{
+  "source_path": "/animation/tracks/track-sampler.ts",
+  "symbols": [
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#EASES",
+      "label": "Variable",
+      "name": "EASES",
+      "parent": "",
+      "signature": "const EASES: Record<KeyEase, (t: number) => number> = { ... }",
+      "description": "Stores a collection of predefined easing functions, mapping a KeyEase type to a function that takes a normalized time 't' and returns an eased value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler",
+      "label": "Class",
+      "name": "TrackSampler",
+      "parent": "",
+      "signature": "export class TrackSampler { ... }",
+      "description": "Provides static utilities for sampling animation track values at specific times, mixing values between keyframes, and handling rotational interpolation logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.eases",
+      "label": "Property",
+      "name": "TrackSampler.eases",
+      "parent": "TrackSampler",
+      "signature": "static readonly eases = Object.keys(EASES) as KeyEase[];",
+      "description": "Exposes a static array containing all available easing keys defined in the EASES object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.keyAt",
+      "label": "Method",
+      "name": "TrackSampler.keyAt",
+      "parent": "TrackSampler",
+      "signature": "static keyAt(track: AnimationTrack, time: number): number",
+      "description": "Determines the index of the keyframe within an animation track that occurs at or immediately before the specified time, using binary search.",
+      "params": {
+        "track": "The AnimationTrack whose keys are being searched",
+        "time": "The time point at which to find the preceding keyframe"
+      },
+      "returns": "The index of the last keyframe at or before the given time, or 0 if no keys exist.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.sample",
+      "label": "Method",
+      "name": "TrackSampler.sample",
+      "parent": "TrackSampler",
+      "signature": "static sample(track: AnimationTrack, time: number): TrackValue | undefined",
+      "description": "Samples the value of an animation track at a specific time by finding the relevant keyframes and interpolating between them. It uses either shortest path rotation or standard mixing based on the track's configuration.",
+      "params": {
+        "track": "The AnimationTrack to sample",
+        "time": "The time point at which to sample the track"
+      },
+      "returns": "The interpolated TrackValue, or undefined if the track contains no keys.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackSampler.keyAt",
+        "TrackSampler.isShortest",
+        "TrackSampler.turn",
+        "TrackSampler.mix"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.mix",
+      "label": "Method",
+      "name": "TrackSampler.mix",
+      "parent": "TrackSampler",
+      "signature": "static mix(from: TrackValue, to: TrackValue, part: number): TrackValue",
+      "description": "Blends two values based on a mixing factor 'part'. If both inputs are numbers, it performs linear interpolation. If both are arrays of equal length, it maps over them to perform element-wise linear interpolation. Otherwise, it returns 'to' if 'part' is 1 or greater, or 'from' otherwise.",
+      "params": {
+        "from": "The starting value",
+        "to": "The target value",
+        "part": "The interpolation factor (0 to 1)"
+      },
+      "returns": "The resulting blended TrackValue.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.blend",
+      "label": "Method",
+      "name": "TrackSampler.blend",
+      "parent": "TrackSampler",
+      "signature": "static blend(track: AnimationTrack, from: TrackValue, to: TrackValue, weight: number): TrackValue",
+      "description": "Blends two track values, applying specific logic based on the track type. If 'to' is a boolean or string, it is returned immediately. If the track is configured for shortest path rotation, it calls 'turn'. If the track is a rotation and both inputs are arrays, it calculates nearest angles before mixing; otherwise, it uses standard mixing.",
+      "params": {
+        "track": "The AnimationTrack being blended",
+        "from": "The starting value",
+        "to": "The target value",
+        "weight": "The blending weight"
+      },
+      "returns": "The resulting blended TrackValue.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackSampler.isShortest",
+        "TrackSampler.turn",
+        "TrackSampler.isRotation",
+        "TrackSampler.nearestAngles",
+        "TrackSampler.mix"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.isRotation",
+      "label": "Method",
+      "name": "TrackSampler.isRotation",
+      "parent": "TrackSampler",
+      "signature": "static isRotation(track: Pick<AnimationTrack, 'component' | 'property'>): boolean",
+      "description": "Checks if a given track represents a rotation property. This is true if the track's component is TRANSFORM_COMPONENT and its property is 'rotation'.",
+      "params": {
+        "track": "The track object containing component and property"
+      },
+      "returns": "True if the track is a rotation, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.turn",
+      "label": "Method",
+      "name": "TrackSampler.turn",
+      "parent": "TrackSampler",
+      "signature": "static turn(from: TrackValue, to: TrackValue, part: number): TrackValue",
+      "description": "Calculates the interpolated value between two rotation angles using the shortest path on a sphere (SLERP). It requires both inputs to be arrays, and if the interpolation factor 'part' is zero or less, it returns the starting value 'from'.",
+      "params": {
+        "from": "The starting rotation angles (array)",
+        "to": "The target rotation angles (array)",
+        "part": "The interpolation factor (0 to 1)"
+      },
+      "returns": "The resulting rotation angles array after shortest path interpolation.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "quat.fromEuler",
+        "quat.slerp",
+        "Transform.eulerOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.isShortest",
+      "label": "Method",
+      "name": "TrackSampler.isShortest",
+      "parent": "TrackSampler",
+      "signature": "private static isShortest(track: AnimationTrack): boolean",
+      "description": "Determines if a track should use shortest path interpolation. This is true if the track's 'turn' property is set to 'shortest' and the track is identified as a rotation track.",
+      "params": {
+        "track": "The AnimationTrack to check"
+      },
+      "returns": "True if shortest path interpolation is required.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackSampler.isRotation"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.nearestAngles",
+      "label": "Method",
+      "name": "TrackSampler.nearestAngles",
+      "parent": "TrackSampler",
+      "signature": "static nearestAngles(angles: readonly number[], near: readonly number[]): number[]",
+      "description": "Calculates the rotation angles equivalent to the input 'angles' that are closest to the 'near' reference angles. It compares the distance of the 'other' rotation (180 degrees offset) against the 'same' rotation to determine the correct path.",
+      "params": {
+        "angles": "The rotation angles to check",
+        "near": "The reference angles to stay close to"
+      },
+      "returns": "An array of numbers representing the angles closest to the reference.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-sampler.ts#TrackSampler.sameRotation",
+      "label": "Method",
+      "name": "TrackSampler.sameRotation",
+      "parent": "TrackSampler",
+      "signature": "static sameRotation(a: readonly number[], b: readonly number[]): boolean",
+      "description": "Compares two sets of rotation angles to determine if they represent the same orientation. It converts both angle sets to quaternions and checks if the dot product of the resulting quaternions is greater than 1 minus a small epsilon (1e-7).",
+      "params": {
+        "a": "The first set of rotation angles",
+        "b": "The second set of rotation angles"
+      },
+      "returns": "True if the rotations are considered equivalent, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "quat.fromEuler",
+        "quat.dot"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

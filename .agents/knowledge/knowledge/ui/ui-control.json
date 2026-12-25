@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "UiControl",
+    "source_path": "/ui/ui-control.ts",
+    "doc_path": "/ui/ui-control.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This abstract class serves as the foundational blueprint for all interactive user interface elements within the system. It manages the core state transitions—such as being hovered, pressed, or focused—that respond to various input types like pointer events, keyboard presses, and gamepad inputs. It dictates the base interaction flow, including how visual shading is calculated and how behaviors attached to the same entity communicate with each other via a 'tell' mechanism."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-control.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-control.ts",
+      "target": "/ui/ui-element.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-control.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-control.ts",
+      "target": "/ui/ui-painter.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

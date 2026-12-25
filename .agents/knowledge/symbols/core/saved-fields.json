@@ -1,0 +1,69 @@
+{
+  "source_path": "/core/saved-fields.ts",
+  "symbols": [
+    {
+      "id": "/core/saved-fields.ts#Fields",
+      "label": "Type",
+      "name": "Fields",
+      "parent": "",
+      "signature": "type Fields = Record<string, any>;",
+      "description": "A type alias representing a record where keys are strings and values can be of any type, used to map named fields.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/saved-fields.ts#SavedFields",
+      "label": "Class",
+      "name": "SavedFields",
+      "parent": "",
+      "signature": "export class SavedFields {",
+      "description": "A utility class providing static methods to serialize named fields from an object into a JsonSerializedData structure and deserialize them back.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/saved-fields.ts#SavedFields.write",
+      "label": "Method",
+      "name": "SavedFields.write",
+      "parent": "SavedFields",
+      "signature": "static write(from: object, keys: readonly string[], json: JsonSerializedData): JsonSerializedData",
+      "description": "Writes specified named fields from a source object into a JsonSerializedData structure. It checks if a field has a toJsonObject method; if so, it calls it; otherwise, it deep copies the object or assigns the value directly.",
+      "params": {
+        "from": "The object from which fields are read",
+        "keys": "An array of strings representing the names of the fields to write",
+        "json": "The JsonSerializedData object where the serialized fields will be stored"
+      },
+      "returns": "The modified JsonSerializedData object",
+      "raises": [],
+      "side_effects": "mutates the provided json object",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/saved-fields.ts#SavedFields.read",
+      "label": "Method",
+      "name": "SavedFields.read",
+      "parent": "SavedFields",
+      "signature": "static read(into: object, keys: readonly string[], json: JsonSerializedData): void",
+      "description": "Reads fields from a JsonSerializedData structure and updates the target object. It skips null/undefined values, calls fromJson if available, deep copies arrays, or merges objects into the existing target field.",
+      "params": {
+        "into": "The object where fields will be read into",
+        "keys": "An array of strings representing the names of the fields to read",
+        "json": "The JsonSerializedData object containing the saved data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided into object",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

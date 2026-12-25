@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the central registry for the entire application's dependency injection system, specifically managing the registration of all core entities, materials, shaders, and behaviors. It populates the global ObjectInstanciator with instantiation logic for components like SceneEntity, various Lights, and geometric primitives. Its primary role is to define the application's available building blocks, ensuring they can be correctly instantiated and linked across different systems."
+    "semantic_summary": "This component serves as the central registry for the entire application's dependency injection system, populating the global ObjectInstanciator. It systematically registers all core entities, materials, shaders, and various behaviors (like terrain, physics, and UI) by providing factory functions or instantiators. Its primary role is to define the architectural map of available components for the runtime system to consume."
   },
   "graph_edges": [
     {
@@ -16,177 +16,522 @@
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/entities/entity.ts",
+      "target": "/shaders/shader.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/entities/camera.ts",
+      "target": "/shaders/skybox-shader.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/entities/lights.ts",
+      "target": "/shaders/unlit-shader.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/core/color.ts",
+      "target": "/shaders/sprite-shader.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/core/mesh.ts",
+      "target": "/shaders/graph-shader.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/materials/color-material.ts",
+      "target": "/shaders/graph-unlit-shader.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/materials/cubemap-material.ts",
+      "target": "/shaders/lit-shader.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/materials/lit-material.ts",
+      "target": "/terrain/terrain-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/materials/unlit-material.ts",
+      "target": "/physics/collider-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/primitives/cube-primitive.ts",
+      "target": "/sprites/sprite-animator-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/primitives/plane-primitive.ts",
+      "target": "/sprites/sprite-renderer-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/primitives/quad-primitive.ts",
+      "target": "/sprites/sprite-shape-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/primitives/skybox-primitive.ts",
+      "target": "/sprites/tilemap-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/primitives/sphere-primitive.ts",
+      "target": "/physics/rigid-body-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/primitives/triangle-primitive.ts",
+      "target": "/terrain/terrain-vegetation.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/shaders/shader.ts",
+      "target": "/terrain/terrain-grass.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/shaders/skybox-shader.ts",
+      "target": "/terrain/terrain-pebbles.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/shaders/unlit-shader.ts",
+      "target": "/terrain/terrain-outcrops.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/shaders/lit-shader.ts",
+      "target": "/terrain/terrain-erosion-rules.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/enums/class-type.enum.ts",
+      "target": "/reflections/reflection-probe.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/materials/skybox-material.ts",
+      "target": "/water/water-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/terrain/terrain-behaviour.ts",
+      "target": "/water/water-volume-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/physics/collider-behaviour.ts",
+      "target": "/text/text-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/physics/rigid-body-behaviour.ts",
+      "target": "/ui/ui-canvas.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/terrain/terrain-vegetation.ts",
+      "target": "/ui/ui-rect.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/terrain/terrain-grass.ts",
+      "target": "/ui/ui-panel.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/terrain/terrain-pebbles.ts",
+      "target": "/ui/ui-image.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/terrain/terrain-outcrops.ts",
+      "target": "/ui/ui-text.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/terrain/terrain-erosion-rules.ts",
+      "target": "/ui/ui-progress.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
+      "target": "/ui/ui-button.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/animation/animator.ts",
+      "target": "/ui/ui-toggle.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/behaviours/camera-fly-behaviour.ts",
+      "target": "/ui/ui-slider.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/behaviours/sun-behaviour.ts",
+      "target": "/ui/ui-input.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/behaviours/rotate-behaviour.ts",
+      "target": "/ui/ui-layout.json",
       "relation": "imports"
     },
     {
       "source": "/managers/dependency-manager.ts",
-      "target": "/behaviours/renderer/skybox-renderer.ts",
+      "target": "/ui/ui-scroll.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-appear.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/audio/audio-emitter-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/audio/audio-listener-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/audio/filters/register.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/camera-fly-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/renderer/skinned-mesh-renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/renderer/skybox-renderer.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/rotate-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/sun-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/enums/class-type.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/color-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/cubemap-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/skybox-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/physics/collider-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/physics/rigid-body-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/primitives/cube-primitive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/primitives/plane-primitive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/primitives/quad-primitive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/primitives/skybox-primitive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/primitives/sphere-primitive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/primitives/triangle-primitive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/shaders/shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/shaders/skybox-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/shaders/sprite-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/shaders/graph-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/shaders/graph-unlit-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/color-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/graph-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/cubemap-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/materials/skybox-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/camera-fly-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/renderer/skinned-mesh-renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/renderer/skybox-renderer.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/rotate-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/behaviours/sun-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/terrain/terrain-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/terrain/terrain-vegetation.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/terrain/terrain-grass.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/terrain/terrain-pebbles.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/terrain/terrain-outcrops.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/terrain/terrain-erosion-rules.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/reflections/reflection-probe.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/water/water-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/water/water-volume-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/text/text-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-canvas.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-rect.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-panel.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-image.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-text.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-progress.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-button.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-toggle.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-slider.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-input.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-layout.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-scroll.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/ui/ui-appear.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/audio/audio-emitter-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/dependency-manager.ts",
+      "target": "/audio/audio-listener-behaviour.json",
       "relation": "imports"
     }
   ],

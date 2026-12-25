@@ -1,0 +1,101 @@
+{
+  "source_path": "/terrain/terrain-bytes.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/terrain-bytes.ts#TerrainBytes",
+      "label": "Class",
+      "name": "TerrainBytes",
+      "parent": "",
+      "signature": "export class TerrainBytes {",
+      "description": "Utility class that provides static methods for packing, unpacking, encoding, and comparing hole presence masks represented as byte arrays for terrain data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-bytes.ts#TerrainBytes.packHoles",
+      "label": "Method",
+      "name": "TerrainBytes.packHoles",
+      "parent": "TerrainBytes",
+      "signature": "static packHoles(cells: Uint8Array): Uint8Array",
+      "description": "Packs a 1D array of hole presence (0 or 1) into a compact Uint8Array bitmask. It iterates through the input cells, and if a cell value is 1, it sets the corresponding bit in the output byte array using bitwise OR and shifting.",
+      "params": {
+        "cells": "A Uint8Array where each element represents a cell (1 if hole, 0 otherwise)."
+      },
+      "returns": "A Uint8Array containing the packed bits.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-bytes.ts#TerrainBytes.unpackHoles",
+      "label": "Method",
+      "name": "TerrainBytes.unpackHoles",
+      "parent": "TerrainBytes",
+      "signature": "static unpackHoles(bits: Uint8Array, count: number): Uint8Array",
+      "description": "Reconstructs a 1D hole presence array from a packed Uint8Array bitmask. It iterates from 0 up to the specified count, extracting the corresponding bit from the packed byte array using right shifting and bitwise AND.",
+      "params": {
+        "bits": "The packed Uint8Array.",
+        "count": "The total number of cells represented by the mask."
+      },
+      "returns": "A Uint8Array where each element is 1 if a hole exists at that cell, 0 otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-bytes.ts#TerrainBytes.toBase64",
+      "label": "Method",
+      "name": "TerrainBytes.toBase64",
+      "parent": "TerrainBytes",
+      "signature": "static toBase64(bytes: Uint8Array): string",
+      "description": "Converts a Uint8Array of bytes into a Base64 encoded string. It iterates over the input bytes in chunks of 128 bytes (0x8000), converts each chunk to a character string using String.fromCharCode, and then encodes that string using the global btoa function.",
+      "params": {
+        "bytes": "The byte array to encode."
+      },
+      "returns": "The Base64 string representation.",
+      "raises": [],
+      "side_effects": "relies on the global btoa function being available",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-bytes.ts#TerrainBytes.fromBase64",
+      "label": "Method",
+      "name": "TerrainBytes.fromBase64",
+      "parent": "TerrainBytes",
+      "signature": "static fromBase64(text: string): Uint8Array",
+      "description": "Decodes a Base64 encoded string back into a Uint8Array of bytes. It first decodes the input text using the global atob function, and then iterates over the resulting string, populating the output Uint8Array with the character codes.",
+      "params": {
+        "text": "The Base64 string."
+      },
+      "returns": "The decoded Uint8Array.",
+      "raises": [],
+      "side_effects": "relies on the global atob function being available",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-bytes.ts#TerrainBytes.same",
+      "label": "Method",
+      "name": "TerrainBytes.same",
+      "parent": "TerrainBytes",
+      "signature": "static same(a: Uint8Array | null, b: Uint8Array | null): boolean",
+      "description": "Compares two hole masks, which can be Uint8Array or null, for equality. It returns true if both inputs are null, or if they are non-null and have identical lengths and byte contents.",
+      "params": {
+        "a": "The first hole mask.",
+        "b": "The second hole mask."
+      },
+      "returns": "True if both are null or if they contain identical bit patterns, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

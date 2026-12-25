@@ -1,0 +1,83 @@
+{
+  "source_path": "/core/render/fallback-textures.ts",
+  "symbols": [
+    {
+      "id": "core/render/fallback-textures.ts#FallbackTexture",
+      "label": "Type",
+      "name": "FallbackTexture",
+      "parent": "",
+      "signature": "export type FallbackTexture = 'white' | 'black' | 'normal';",
+      "description": "Defines the possible kinds of one-texel fallback textures available for rendering contexts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/fallback-textures.ts#TEXELS",
+      "label": "Constant",
+      "name": "TEXELS",
+      "parent": "",
+      "signature": "const TEXELS: Record<FallbackTexture, [number, number, number, number]> = { ... };",
+      "description": "Stores the RGBA color data for the predefined fallback textures ('white', 'black', 'normal').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/fallback-textures.ts#made",
+      "label": "Variable",
+      "name": "made",
+      "parent": "",
+      "signature": "const made = new WeakMap<WebGL2RenderingContext, Partial<Record<FallbackTexture, WebGLTexture>>>();",
+      "description": "A WeakMap used to store and retrieve texture maps associated with specific WebGL2RenderingContext instances, ensuring textures are context-specific.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "maintains state across calls based on the WebGL2RenderingContext instance",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/fallback-textures.ts#FallbackTextures",
+      "label": "Class",
+      "name": "FallbackTextures",
+      "parent": "",
+      "signature": "export class FallbackTextures {",
+      "description": "Manages and provides shared, one-texel fallback textures for use when material maps are missing or loading within a WebGL2 rendering context. It ensures textures are created only once per context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates and binds WebGL textures to the active texture unit upon first request for a given context",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/render/fallback-textures.ts#FallbackTextures.get",
+      "label": "Method",
+      "name": "FallbackTextures.get",
+      "parent": "FallbackTextures",
+      "signature": "static get(gl: WebGL2RenderingContext, kind: FallbackTexture): WebGLTexture",
+      "description": "Retrieves a specific one-texel texture for a given WebGL2 context and texture kind. If the texture does not exist for the context, it creates a new texture, uploads the corresponding color data, and binds it to the active texture unit before returning it.",
+      "params": {
+        "gl": "The WebGL2RenderingContext instance used for texture operations",
+        "kind": "The specific texture type requested ('white', 'black', or 'normal')"
+      },
+      "returns": "The WebGLTexture object corresponding to the requested kind",
+      "raises": [],
+      "side_effects": "creates a new WebGLTexture via gl.createTexture() if one does not exist for the context/kind, and binds it to the active texture unit",
+      "calls": [
+        "gl.createTexture",
+        "gl.bindTexture",
+        "gl.texImage2D",
+        "gl.texParameteri"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

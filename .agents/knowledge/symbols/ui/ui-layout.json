@@ -1,0 +1,158 @@
+{
+  "source_path": "/ui/ui-layout.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-layout.ts#UiDirection",
+      "label": "Type",
+      "name": "UiDirection",
+      "parent": "",
+      "signature": "export type UiDirection = 'row' | 'column' | 'grid';",
+      "description": "Defines the possible layout directions for arranging child elements: row, column, or grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-layout.ts#UiAlign",
+      "label": "Type",
+      "name": "UiAlign",
+      "parent": "",
+      "signature": "export type UiAlign = 'start' | 'center' | 'end' | 'stretch';",
+      "description": "Defines how children are aligned along the cross-axis when space is available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-layout.ts#UiJustify",
+      "label": "Type",
+      "name": "UiJustify",
+      "parent": "",
+      "signature": "export type UiJustify = 'start' | 'center' | 'end' | 'between';",
+      "description": "Defines how children are distributed along the main axis when there is extra space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-layout.ts#UiSides",
+      "label": "Interface",
+      "name": "UiSides",
+      "parent": "",
+      "signature": "export interface UiSides { left: number; top: number; right: number; bottom: number }",
+      "description": "Represents the spatial offsets (left, top, right, bottom) used for padding.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-layout.ts#UiLayoutItem",
+      "label": "Interface",
+      "name": "UiLayoutItem",
+      "parent": "",
+      "signature": "export interface UiLayoutItem { width: number; height: number; grow: number }",
+      "description": "Defines the required dimensions and growth factor for a single child element within the layout.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-layout.ts#UiLayout",
+      "label": "Class",
+      "name": "UiLayout",
+      "parent": "UiBehaviour",
+      "signature": "export class UiLayout extends UiBehaviour {",
+      "description": "Service that manages the arrangement and sizing of child elements within a container based on specified layout directions (row, column, grid).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-layout.ts#UiLayout.instanciate",
+      "label": "Method",
+      "name": "UiLayout.instanciate",
+      "parent": "UiLayout",
+      "signature": "static override instanciate(): UiLayout",
+      "description": "Constructs and returns a new instance of the UiLayout class.",
+      "params": {},
+      "returns": "a new UiLayout instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-layout.ts#UiLayout.contentSize",
+      "label": "Method",
+      "name": "UiLayout.contentSize",
+      "parent": "UiLayout",
+      "signature": "contentSize(items: readonly UiLayoutItem[], width: number): UiPoint",
+      "description": "Calculates the total required size of the layout, including padding. If the direction is 'grid', it determines size based on calculated rows and columns; otherwise, it sums item dimensions and accounts for gaps and padding.",
+      "params": {
+        "items": "array of child layout items",
+        "width": "the available width for the layout"
+      },
+      "returns": "the total required size as a UiPoint",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiLayout.columnsIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-layout.ts#UiLayout.arrange",
+      "label": "Method",
+      "name": "UiLayout.arrange",
+      "parent": "UiLayout",
+      "signature": "arrange(items: readonly UiLayoutItem[], width: number, height: number): UiBox[]",
+      "description": "Determines the final position and dimensions (UiBox) for each child element. For grid layouts, it positions items based on calculated row/column indices; for row/column layouts, it calculates positions based on alignment and available free space.",
+      "params": {
+        "items": "array of child layout items",
+        "width": "the available width for the layout",
+        "height": "the available height for the layout"
+      },
+      "returns": "an array of UiBox objects representing the final placement of each child",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiLayout.columnsIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-layout.ts#UiLayout.columnsIn",
+      "label": "Method",
+      "name": "UiLayout.columnsIn",
+      "parent": "UiLayout",
+      "signature": "private columnsIn(width: number): number",
+      "description": "Calculates the number of columns for a grid layout given a specific width. If the internal 'columns' property is set, it returns that value; otherwise, it calculates the maximum number of columns that can fit based on cell size and padding, using an epsilon for floating-point safety.",
+      "params": {
+        "width": "the available width"
+      },
+      "returns": "the calculated number of columns",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

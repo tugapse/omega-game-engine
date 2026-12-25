@@ -1,56 +1,55 @@
 # PhysicsWorld (`src/physics/physics-world.ts`)
 
-This file implements the `PhysicsWorld` class, which manages the entire physics simulation lifecycle, including stepping, collision detection, and event dispatching, using an injected `PhysicsBackend`.
+This file manages the entire physics simulation lifecycle, integrating a specific `PhysicsBackend` to handle rigid body dynamics, collisions, and raycasting within the application's scene structure.
 
 ## Look here to
-- How do I configure the simulation step rate or gravity for `PhysicsWorld`?
-- Where do I register callbacks for contact events or force events in the physics world?
-- How should I ensure bodies and colliders are correctly synchronized with the physics backend before a step?
-- What is the correct flow for calling `step()` versus relying on `beforeUpdate()`?
-- How can I perform a raycast query against the current physics simulation state?
+- How to configure gravity, fixed time step, or interpolation for the physics simulation?
+- Where to register callbacks for collision events (`ContactEvent`) or contact forces (`ContactForceEvent`)?
+- How to manually advance the simulation step using `stepOnce()` for testing or replay?
+- How to perform a raycast query against the physics world, ignoring specific entities?
+- What is the correct flow for adding or removing bodies and colliders to the simulation?
 
 ## Not here
-- The definition of `PhysicsBackend` or its concrete implementations: See `physics/physics-backend.md` (implied by usage).
-- The definition of `RigidBodyBehaviour` or `ColliderBehaviour`: These are used as inputs/state, see related behaviour files.
-- The specific logic for how a body finds its nearest ancestor: Handled by the `findBody` helper function.
+- The definition of the underlying physics backend implementation: `PhysicsBackend` ([./physics-backend.md]).
+- The structure of entities themselves: `SceneEntity` ([../entities/entity.md]).
+- The base class implementation for scene behavior: `EntityBehaviour` ([../behaviours/entity-behaviour.md]).
+- The specific interface for scene behavior implementation: `SceneEntityBehaviour` ([../interfaces/scene-behaviour.md]).
 
 ## How it works
 ### Simulation Step Flow
-1. The simulation time is accumulated by adding `elapsed * timeScale` to `accumulator` within `step(elapsed)`.
+1. `step(elapsed)` is called, accumulating time into `accumulator`.
 2. A `while` loop executes `stepOnce()` as long as `accumulator` is greater than or equal to `fixedTimeStep` and `maxSubSteps` has not been reached.
-3. Inside the loop, `stepOnce()` is called, which first calls `flush()` to synchronize pending changes.
-4. `stepOnce()` executes the backend step (`this.world.step(this.fixedTimeStep)`), then updates dynamic body poses from the backend, and finally calls `dispatchEvents()`.
-5. After the loop, `writeTransforms()` is called, using the remaining `accumulator` to calculate interpolation factor (`alpha`) for smooth rendering.
+3. Inside `stepOnce()`:
+    a. `flush()` is called to process pending bodies and colliders into the backend.
+    b. Step listeners are invoked with `fixedTimeStep`.
+    c. Kinematic bodies are updated in the backend using `world.setKinematicTarget`.
+    d. `world.step(this.fixedTimeStep)` advances the simulation.
+    e. Dynamic bodies' previous poses are saved, and current poses are retrieved from the backend via `world.getBodyPose`.
+    f. Events are dispatched via `dispatchEvents()`.
+    g. Transforms are written back to entities via `writeTransforms(1)`.
+4. After the loop, `writeTransforms` is called using the remaining `accumulator` divided by `dt` if interpolation is enabled.
 
-### Scene Update Flow
-1. When the scene updates, `beforeUpdate(elapsed)` is called.
-2. If `paused` is false, `step(elapsed)` is called, initiating the simulation step flow.
-3. After the scene updates, `afterUpdate()` is called.
-
-### Body/Collider Synchronization Flow (Flush)
-1. `flush()` iterates over `pendingBodies` and calls `createBody()` for each.
-2. It then groups `pendingColliders` by their associated body handle.
-3. For each group, it calls `createCollider()`, passing the associated body and a calculated mass share.
+### Entity Integration Flow
+1. Entities register their physics components (`RigidBodyBehaviour`, `ColliderBehaviour`) with the `PhysicsWorld` instance.
+2. When `flush()` is called, pending bodies are created via `createBody()`, which calls `world.createBody()`.
+3. Pending colliders are grouped by their associated body and created via `createCollider()`, which calls `world.createCollider()`.
+4. During `stepOnce()`, the resulting body poses are read from the backend and applied to the entity transforms via `writeTransforms()`.
 
 ## Changing it
-### Adjusting Physics Step Timing
-1. Modify `fixedTimeStep` or `maxSubSteps` within `PhysicsWorldOptions` passed to the constructor.
-2. If changing `fixedTimeStep`, ensure any dependent systems relying on the old rate are updated.
-3. If changing `maxSubSteps`, be aware that very slow frames might still cause simulation lag if the new limit is too low.
+### Adjusting Simulation Timing
+1. Modify `fixedTimeStep` in the constructor options to change the simulation tick rate.
+2. Adjust `maxSubSteps` in the constructor options to control how many steps can run in one frame.
+3. Change `timeScale` property to implement slow motion or speed-up effects globally.
 
-### Modifying Body Creation Logic
-1. Change the logic inside `createBody(body: RigidBodyBehaviour)` to alter how `this.world.createBody` is called.
-2. Ensure that if `body.transform` is null, the body is not created, as this is a required input for the backend call.
-
-### Customizing Collider Shape Scaling
-1. Modify the `scaleShape(shape: ColliderShape, s: vec3)` helper function.
-2. Be careful when modifying the `heightfield` case, as it specifically checks `sy === 1` for height array scaling.
+### Modifying Body/Collider Creation Logic
+1. To change how mass is calculated for static colliders, modify the logic within `createCollider` where `shareOfMass` is determined.
+2. To change how local offsets are translated to world space for a collider, modify the calculation inside `createCollider` involving `vec3.transformQuat` and `body._rotation`.
 
 ## Contracts & pitfalls
-- Bodies and colliders must be set up *before* the next call to `step()` or `flush()`; setting transforms after this point will not affect the current step.
-- `PhysicsWorld.main` must be set correctly in the constructor; if multiple instances are created, only the first one will be registered as `main`.
-- When creating a collider, if the associated `RigidBodyBehaviour` has `mass <= 0`, the collider mass defaults to `shareOfMass` (which is calculated based on the number of colliders sharing the body).
-- The `step()` function caps the accumulator if `maxSubSteps` is reached, preventing infinite catch-up loops at the cost of simulation accuracy for that frame.
+- Bodies and colliders must be set up *before* the next call to `step()` or `flush()`, as creation happens at the start of the next step.
+- If `maxSubSteps` is reached, the remaining time in `accumulator` is capped to `dt`, preventing the simulation from falling too far behind in a single frame.
+- `PhysicsWorld.main` must be set correctly upon construction; if multiple instances are created, only the first one will be referenced by `PhysicsWorld.main`.
+- When removing a body (`_removeBody`), all associated colliders must be cleaned up from the `this.colliders` map to prevent stale handles.
 
 ## Configuration
 No configuration.

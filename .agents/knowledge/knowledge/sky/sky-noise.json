@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "SkyNoise",
+    "source_path": "/sky/sky-noise.ts",
+    "doc_path": "/sky/sky-noise.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the creation and binding of a repeating 3D texture used to define noise patterns for sky elements. It handles the generation of raw texture data (`texels`) and ensures the texture is created only once per WebGL context using a WeakMap. The primary responsibility is providing a pre-calculated, efficient noise source for rendering pipelines."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/sky-noise.ts",
+      "target": "/sky/sky-noise.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLTexture"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "ShadowCasters",
+    "source_path": "/core/render/shadow-casters.ts",
+    "doc_path": "/core/render/shadow-casters.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ShadowCasters, is responsible for determining which SceneEntity objects are relevant for shadow rendering within a scene. It provides static methods to first filter entities that are configured to cast shadows and are active, and subsequently filters those casters based on whether they fall within the view frustums of light sources. It relies on external culling logic to perform accurate intersection checks against light views."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/shadow-casters.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/shadow-casters.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/shadow-casters.ts",
+      "target": "/enums/render-layer.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/shadow-casters.ts",
+      "target": "/core/render/culling.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

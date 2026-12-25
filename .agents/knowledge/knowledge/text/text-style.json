@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "text-style",
+    "source_path": "/text/text-style.ts",
+    "doc_path": "/text/text-style.json",
+    "type": "interface"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the TextStyle interface, which serves as a comprehensive data structure encapsulating all visual rendering properties for text, applicable across both interface and world contexts. It specifies parameters such as font, size, weight, color, and advanced effects like shadows and outlines. It also exports TEXT_STYLE_FIELDS, a constant array listing all keys of the interface for serialization purposes."
+  },
+  "graph_edges": [
+    {
+      "source": "/text/text-style.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-style.ts",
+      "target": "/text/text-layout.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

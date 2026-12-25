@@ -6,8 +6,8 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This module manages the lifecycle of a cave draft, an editable, non-finalized representation of a cave structure. It provides functions to create empty drafts, add nodes iteratively, and convert existing finalized caves into editable drafts. Key logic involves spatial transformations, path generation between nodes, and linking drafts to pre-existing cave structures for merging.",
-    "semantic_summary": "The component handles the conversion between editable draft structures and final TerrainCave objects, utilizing spatial context interfaces for coordinate mapping. It implements complex pathfinding logic via `cavePathBetween` to generate intermediate points that follow terrain contours, ensuring structural integrity during modification and application."
+    "semantic_summary": "This component defines the core logic and data structures for managing 'CaveDrafts,' which are intermediate, editable representations of caves before they are finalized as TerrainCave structures. It provides methods to initialize, add nodes, modify node properties, and link drafts to existing caves. Key functions include converting a draft to a final cave structure, generating intermediate path points between nodes by following terrain contours, and reconstructing a draft from an existing cave.",
+    "semantic_summary": "The component heavily relies on spatial context provided by the CaveDraftSpace interface for coordinate transformations between world and local terrain space. It manages complex relationships between nodes and edges, supporting both creation from scratch and modification/merging with pre-existing cave data."
   },
   "graph_edges": [
     {

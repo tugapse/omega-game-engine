@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "Box",
+    "source_path": "/core/spatial/box.ts",
+    "doc_path": "/core/spatial/box.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides utilities for handling axis-aligned bounding boxes (Box) and determining their spatial relationship with view frustums. It offers static methods to grow boxes to encompass others, calculate the shortest distance from a point to a box, and test for containment within a set of frustum planes. Furthermore, it includes functionality to transform world-space frustum planes into model space using a provided model matrix."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/spatial/box.ts",
+      "target": "/core/spatial/box.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

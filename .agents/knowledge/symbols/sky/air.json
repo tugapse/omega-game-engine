@@ -1,0 +1,560 @@
+{
+  "source_path": "/sky/air.ts",
+  "symbols": [
+    {
+      "id": "src/sky/air.ts#GROUND",
+      "label": "Constant",
+      "name": "GROUND",
+      "parent": "",
+      "signature": "const GROUND = 6360",
+      "description": "Defines the radius of the planet in kilometers, serving as the base altitude for atmospheric calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#TOP",
+      "label": "Constant",
+      "name": "TOP",
+      "parent": "",
+      "signature": "const TOP = 6460",
+      "description": "Defines the top boundary of the atmosphere in kilometers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#ALONG",
+      "label": "Constant",
+      "name": "ALONG",
+      "parent": "",
+      "signature": "const ALONG = Math.sqrt(TOP * TOP - GROUND * GROUND)",
+      "description": "Calculates the slant distance along the planet's surface boundary.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#AIR",
+      "label": "Constant",
+      "name": "AIR",
+      "parent": "",
+      "signature": "const AIR = [5.802e-3, 13.558e-3, 33.1e-3]",
+      "description": "Stores the scattering coefficients for red, green, and blue light by the air itself per kilometer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#HAZE",
+      "label": "Constant",
+      "name": "HAZE",
+      "parent": "",
+      "signature": "const HAZE = 3.996e-3",
+      "description": "Stores the scattering coefficient for haze per kilometer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#HAZE_LOSS",
+      "label": "Constant",
+      "name": "HAZE_LOSS",
+      "parent": "",
+      "signature": "const HAZE_LOSS = 4.44e-3",
+      "description": "Stores the loss coefficient associated with haze per kilometer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#OZONE",
+      "label": "Constant",
+      "name": "OZONE",
+      "parent": "",
+      "signature": "const OZONE = [0.65e-3, 1.881e-3, 0.085e-3]",
+      "description": "Stores the light attenuation coefficients for ozone in red, green, and blue channels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#HEIGHTS",
+      "label": "Constant",
+      "name": "HEIGHTS",
+      "parent": "",
+      "signature": "const HEIGHTS = 24",
+      "description": "Defines the number of height samples used for atmospheric calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#ANGLES",
+      "label": "Constant",
+      "name": "ANGLES",
+      "parent": "",
+      "signature": "const ANGLES = 96",
+      "description": "Defines the number of angular samples used for atmospheric calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#THROUGH_STEPS",
+      "label": "Constant",
+      "name": "THROUGH_STEPS",
+      "parent": "",
+      "signature": "const THROUGH_STEPS = 32",
+      "description": "Defines the number of steps used when calculating light transmission through the atmosphere.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#LEVELS",
+      "label": "Constant",
+      "name": "LEVELS",
+      "parent": "",
+      "signature": "const LEVELS = 8",
+      "description": "Defines the number of atmospheric levels used for multiple scattering calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#GATHERED",
+      "label": "Constant",
+      "name": "GATHERED",
+      "parent": "",
+      "signature": "const GATHERED = 24",
+      "description": "Defines the number of directions from which light is gathered during multiple scattering simulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#GATHER_STEPS",
+      "label": "Constant",
+      "name": "GATHER_STEPS",
+      "parent": "",
+      "signature": "const GATHER_STEPS = 10",
+      "description": "Defines the number of steps used when simulating light propagation during gathering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#VIEW_STEPS",
+      "label": "Constant",
+      "name": "VIEW_STEPS",
+      "parent": "",
+      "signature": "const VIEW_STEPS = 20",
+      "description": "Defines the number of steps used when calculating the light scattered towards the eye.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#SHADOW_EDGE",
+      "label": "Constant",
+      "name": "SHADOW_EDGE",
+      "parent": "",
+      "signature": "const SHADOW_EDGE = 0.02",
+      "description": "Controls the softness of the planet's shadow edge, represented as a sine value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#STEP_FLOATS",
+      "label": "Constant",
+      "name": "STEP_FLOATS",
+      "parent": "",
+      "signature": "const STEP_FLOATS = 8",
+      "description": "Defines the number of floating-point values associated with a single path step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Rgb",
+      "label": "Type",
+      "name": "Rgb",
+      "parent": "",
+      "signature": "export type Rgb = [number, number, number];",
+      "description": "A tuple representing light intensity in red, green, and blue channels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#AirOptions",
+      "label": "Interface",
+      "name": "AirOptions",
+      "parent": "",
+      "signature": "export interface AirOptions { turbidity: number; density: number; }",
+      "description": "Configuration options that define the physical characteristics of the atmosphere, such as haze and air density.",
+      "params": {
+        "turbidity": "How much haze is present (1 on clear, 10 on dull)",
+        "density": "How much air is present (1 on Earth)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Scattered",
+      "label": "Interface",
+      "name": "Scattered",
+      "parent": "",
+      "signature": "export interface Scattered { air: Rgb; haze: Rgb }",
+      "description": "A structure holding the resulting light scattered towards the eye, separated into contributions from the air and haze.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#AirPath",
+      "label": "Interface",
+      "name": "AirPath",
+      "parent": "",
+      "signature": "export interface AirPath { r: number; hit: boolean; left: Rgb; air: Float32Array; haze: Float32Array; steps: Float32Array; rows: Uint16Array; }",
+      "description": "Represents a path through the atmosphere, segmented into steps, containing data on light absorption and scattering at each point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air",
+      "label": "Class",
+      "name": "Air",
+      "parent": "",
+      "signature": "export class Air { private readonly table = new Float32Array(HEIGHTS * ANGLES * 3); private readonly again = new Float32Array(LEVELS * 3); private readonly light: Rgb = [0, 0, 0]; constructor(private readonly options: AirOptions) { this.fillTable(); }",
+      "description": "Service that models the physical parameters and mathematical behavior of planetary air, handling light transmission and scattering based on height and viewing angle.",
+      "params": {
+        "options": "The configuration defining the atmosphere's turbidity and density."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal tables by calling fillTable() upon construction.",
+      "calls": [
+        "Air.fillTable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.sunlight",
+      "label": "Method",
+      "name": "Air.sunlight",
+      "parent": "Air",
+      "signature": "sunlight(height: number, up: number, out: Rgb = [0, 0, 0]): Rgb",
+      "description": "Calculates the amount of sunlight reaching a specific height, accounting for the planet's shadow edge. It first determines the horizon and visibility factor, then calls through() to find transmission, and finally applies a soft shadowing multiplier.",
+      "params": {
+        "height": "The altitude over the sea in kilometers.",
+        "up": "The sine of the sun's height in the sky.",
+        "out": "An optional Rgb array to store the calculated light."
+      },
+      "returns": "The resulting Rgb value representing the transmitted sunlight.",
+      "raises": [],
+      "side_effects": "Mutates the 'out' parameter if provided.",
+      "calls": [
+        "Air.through"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.prepare",
+      "label": "Method",
+      "name": "Air.prepare",
+      "parent": "Air",
+      "signature": "prepare(sunUp: number, ground: Rgb): void",
+      "description": "Calculates the light scattered multiple times (again) for various atmospheric levels. It iterates through levels and directions, simulating light propagation using sunlight() and calculating how much light is scattered and retained at each step.",
+      "params": {
+        "sunUp": "The sine of the sun's height.",
+        "ground": "The Rgb value representing ground light."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'again' array to store multiple scattering coefficients.",
+      "calls": [
+        "Air.sunlight",
+        "Air.airAt",
+        "Air.hazeAt",
+        "Air.ozoneAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.path",
+      "label": "Method",
+      "name": "Air.path",
+      "parent": "Air",
+      "signature": "path(height: number, up: number): AirPath",
+      "description": "Generates an AirPath object by simulating a ray through the atmosphere. It segments the path into steps, calculates the light loss (air and haze) at each step using exponential decay, and records geometric data for later use.",
+      "params": {
+        "height": "The eye's altitude over the sea in kilometers.",
+        "up": "The sine of the direction's height."
+      },
+      "returns": "An AirPath object detailing the path's geometry and light attenuation.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Air.toGround",
+        "Air.toTop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.spread",
+      "label": "Method",
+      "name": "Air.spread",
+      "parent": "Air",
+      "signature": "spread(path: AirPath, sunUp: number, ground: Rgb, out: Rgb): Rgb",
+      "description": "Combines the single-scattered light from the path with the pre-calculated multiple-scattered light (again). It sums the contributions across all view steps and adds ground reflection if the path hits the ground.",
+      "params": {
+        "path": "The AirPath object generated by path().",
+        "sunUp": "The sine of the sun's height.",
+        "ground": "The Rgb value representing ground light.",
+        "out": "An Rgb array to accumulate the final scattered light."
+      },
+      "returns": "The final Rgb value representing the total scattered light.",
+      "raises": [],
+      "side_effects": "Mutates the 'out' parameter.",
+      "calls": [
+        "Air.sunlight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.look",
+      "label": "Method",
+      "name": "Air.look",
+      "parent": "Air",
+      "signature": "look(path: AirPath, sunUp: number, facing: number, out: Scattered): Scattered",
+      "description": "Calculates the direct light scattered towards the eye from the sun, considering both air and haze contributions. It iterates through the path steps, uses bilinear interpolation on the pre-calculated table, and applies phase functions.",
+      "params": {
+        "path": "The AirPath object representing the view ray.",
+        "sunUp": "The sine of the sun's height.",
+        "facing": "The cosine of the angle between the direction and the sun.",
+        "out": "The Scattered object to store the resulting air and haze light."
+      },
+      "returns": "The Scattered object containing the calculated air and haze light.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Air.through"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.hazePhase",
+      "label": "Method",
+      "name": "Air.hazePhase",
+      "parent": "Air",
+      "signature": "static hazePhase(facing: number): number",
+      "description": "Calculates the haze phase function, which determines how light is scattered based on the angle between the viewing direction and the sun.",
+      "params": {
+        "facing": "The cosine of the angle to the sun."
+      },
+      "returns": "A scalar value representing the haze phase.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.airAt",
+      "label": "Method",
+      "name": "Air.airAt",
+      "parent": "Air",
+      "signature": "airAt(h: number): number",
+      "description": "Calculates the density of the air at a given height 'h' using an exponential decay model based on the instance's density option.",
+      "params": {
+        "h": "The height in kilometers."
+      },
+      "returns": "The air density factor at height h.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.hazeAt",
+      "label": "Method",
+      "name": "Air.hazeAt",
+      "parent": "Air",
+      "signature": "hazeAt(h: number): number",
+      "description": "Calculates the turbidity of the haze at a given height 'h' using an exponential decay model based on the instance's turbidity option.",
+      "params": {
+        "h": "The height in kilometers."
+      },
+      "returns": "The haze turbidity factor at height h.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.ozoneAt",
+      "label": "Method",
+      "name": "Air.ozoneAt",
+      "parent": "Air",
+      "signature": "ozoneAt(h: number): number",
+      "description": "Calculates the ozone concentration factor at a given height 'h' using a profile that peaks around 25km.",
+      "params": {
+        "h": "The height in kilometers."
+      },
+      "returns": "The ozone concentration factor at height h.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.heightOf",
+      "label": "Method",
+      "name": "Air.heightOf",
+      "parent": "Air",
+      "signature": "static heightOf(level: number): number",
+      "description": "Calculates the height corresponding to a specific atmospheric level index, using a quadratic relationship.",
+      "params": {
+        "level": "The index of the atmospheric level."
+      },
+      "returns": "The height in kilometers corresponding to the given level.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.toGround",
+      "label": "Method",
+      "name": "Air.toGround",
+      "parent": "Air",
+      "signature": "static toGround(r: number, up: number): number",
+      "description": "Determines the distance to the ground intersection point for a given radial distance (r) and sun height (up). It returns the distance or -1 if no intersection occurs below the horizon.",
+      "params": {
+        "r": "The radial distance.",
+        "up": "The sine of the sun's height."
+      },
+      "returns": "The distance to the ground, or -1 if the path does not meet the ground.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.toTop",
+      "label": "Method",
+      "name": "Air.toTop",
+      "parent": "Air",
+      "signature": "static toTop(r: number, up: number): number",
+      "description": "Calculates the distance to the top boundary of the atmosphere for a given radial distance (r) and sun height (up).",
+      "params": {
+        "r": "The radial distance.",
+        "up": "The sine of the sun's height."
+      },
+      "returns": "The distance to the top boundary, or 0 if the path is already above the top boundary.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.through",
+      "label": "Method",
+      "name": "Air.through",
+      "parent": "Air",
+      "signature": "through(r: number, up: number, out: Rgb): void",
+      "description": "Calculates the light transmission for a path that does not intersect the ground. It uses bilinear interpolation on the pre-calculated internal table to determine the light attenuation based on radial distance and angular position.",
+      "params": {
+        "r": "The radial distance.",
+        "up": "The sine of the sun's height.",
+        "out": "The Rgb array where the transmission factor is stored."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' parameter.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/air.ts#Air.fillTable",
+      "label": "Method",
+      "name": "Air.fillTable",
+      "parent": "Air",
+      "signature": "fillTable(): void",
+      "description": "Pre-calculates and populates the internal light transmission table. It iterates over defined heights and angles, simulating light travel through multiple steps and accumulating air, haze, and ozone attenuation factors to store the resulting transmission probability.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Populates the internal 'table' array.",
+      "calls": [
+        "Air.airAt",
+        "Air.hazeAt",
+        "Air.ozoneAt"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

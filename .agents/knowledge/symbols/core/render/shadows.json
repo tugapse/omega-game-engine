@@ -2,12 +2,12 @@
   "source_path": "/core/render/shadows.ts",
   "symbols": [
     {
-      "id": "/core/render/shadows.ts#SHADOW_ATLAS_SIZE",
+      "id": "/src/core/render/shadows.ts#SHADOW_ATLAS_SIZE",
       "label": "Constant",
       "name": "SHADOW_ATLAS_SIZE",
       "parent": "",
       "signature": "export const SHADOW_ATLAS_SIZE = 4096;",
-      "description": "Defines the total size of the shadow atlas in pixels, such as 4096x4096.",
+      "description": "Defines the total size of the shadow atlas in pixels, typically 4096x4096.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#SHADOW_BUDGET",
+      "id": "/src/core/render/shadows.ts#SHADOW_BUDGET",
       "label": "Constant",
       "name": "SHADOW_BUDGET",
       "parent": "",
       "signature": "export const SHADOW_BUDGET = { directional: 1, spot: 4, point: 2 } as const;",
-      "description": "Specifies the default maximum number of shadowed lights allowed per frame for each light type (directional, spot, point).",
+      "description": "Specifies the default budget for the maximum number of shadowed lights allowed per frame, categorized by light type.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,7 +30,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#MAX_SHADOW_SLOTS",
+      "id": "/src/core/render/shadows.ts#MAX_SHADOW_SLOTS",
       "label": "Constant",
       "name": "MAX_SHADOW_SLOTS",
       "parent": "",
@@ -44,7 +44,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#MAX_SHADOW_VIEWS",
+      "id": "/src/core/render/shadows.ts#MAX_SHADOW_VIEWS",
       "label": "Constant",
       "name": "MAX_SHADOW_VIEWS",
       "parent": "",
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#POINT_FACE_FOV_DEGREES",
+      "id": "/src/core/render/shadows.ts#POINT_FACE_FOV_DEGREES",
       "label": "Constant",
       "name": "POINT_FACE_FOV_DEGREES",
       "parent": "",
       "signature": "export const POINT_FACE_FOV_DEGREES = 95;",
-      "description": "Sets the field of view for point light faces to 95 degrees, providing a margin for PCF filtering.",
+      "description": "Sets the field of view in degrees for point light faces, slightly wider than 90 degrees to allow for PCF margin.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#AtlasRect",
+      "id": "/src/core/render/shadows.ts#AtlasRect",
       "label": "Type",
       "name": "AtlasRect",
       "parent": "",
       "signature": "export interface AtlasRect { x: number; y: number; size: number; }",
-      "description": "Represents a rectangular area within the shadow atlas, where the origin (x, y) is at the bottom-left corner according to GL viewport conventions.",
+      "description": "Represents a rectangular region within the shadow atlas, defined by its coordinates and size in pixels, with the origin at the bottom-left.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#ATLAS_TILES",
+      "id": "/src/core/render/shadows.ts#ATLAS_TILES",
       "label": "Constant",
       "name": "ATLAS_TILES",
       "parent": "",
       "signature": "export const ATLAS_TILES = { directional: [{ x: 0, y: 0, size: 2048 }] as AtlasRect[], spot: [0, 1, 2, 3].map((i) => ({ x: 2048 + (i % 2) * 1024, y: Math.floor(i / 2) * 1024, size: 1024 })), point: Array.from({ length: 12 }, (_, i) => ({ x: (i % 4) * 512, y: 2048 + Math.floor(i / 4) * 512, size: 512 }))};",
-      "description": "Provides a fixed layout definition for shadow atlas tiles based on the default budget, specifying coordinates and sizes for directional, spot, and point light slots.",
+      "description": "Provides a fixed layout defining the pixel coordinates and size for directional, spot, and point light shadow map tiles based on the default budget.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,12 +100,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#ShadowView",
+      "id": "/src/core/render/shadows.ts#ShadowView",
       "label": "Type",
       "name": "ShadowView",
       "parent": "",
       "signature": "export interface ShadowView { light: Light; matrix: mat4; rect: AtlasRect; }",
-      "description": "Represents a single depth view within the shadow atlas, containing the associated light, its world-to-light clip space matrix, and its placement rectangle.",
+      "description": "Represents a single depth view generated for a light, containing the light entity, its transformation matrix, and its allocated rectangle in the atlas.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -114,12 +114,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#ShadowSlot",
+      "id": "/src/core/render/shadows.ts#ShadowSlot",
       "label": "Type",
       "name": "ShadowSlot",
       "parent": "",
       "signature": "export interface ShadowSlot { light: Light; firstView: number; viewCount: number; texelSize: number; perspective: boolean; }",
-      "description": "Describes a single shadowed light, tracking its associated views, the starting index of those views, and parameters like texel size and projection type.",
+      "description": "Defines a single shadowed light's slot in the atlas, specifying which views belong to it, its texel size, and whether it is a perspective projection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -128,12 +128,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#ShadowPlan",
+      "id": "/src/core/render/shadows.ts#ShadowPlan",
       "label": "Type",
       "name": "ShadowPlan",
       "parent": "",
       "signature": "export interface ShadowPlan { atlasSize: number; slots: ShadowSlot[]; views: ShadowView[]; slotOf: Map<Light, number>; }",
-      "description": "Holds the complete plan for shadow rendering for the current frame, including the atlas size, the list of light slots, and the list of individual shadow views.",
+      "description": "Encapsulates the complete plan for shadow rendering for one frame, detailing the atlas size, the slots assigned to lights, and all individual shadow views.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -142,12 +142,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#ShadowPlanOptions",
+      "id": "/src/core/render/shadows.ts#ShadowPlanOptions",
       "label": "Type",
       "name": "ShadowPlanOptions",
       "parent": "",
       "signature": "export interface ShadowPlanOptions { directionalDistance: number; atlasSize?: number; budget?: { spot?: number; point?: number }; }",
-      "description": "Configures the shadow planning process by providing parameters such as the directional light's orthographic box half-size and optional atlas size or budget overrides.",
+      "description": "Holds configuration parameters used to customize the shadow planning process, such as light distances and atlas size overrides.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -156,119 +156,85 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#scaledTile",
-      "label": "Function",
-      "name": "scaledTile",
+      "id": "/src/core/render/shadows.ts#ShadowPlanner",
+      "label": "Class",
+      "name": "ShadowPlanner",
       "parent": "",
-      "signature": "function scaledTile(rect: AtlasRect, atlasSize: number): AtlasRect",
-      "description": "Scales an original tile rectangle definition to match a target atlas size. It returns the new rectangle with scaled coordinates and dimensions.",
-      "params": {
-        "rect": "The original tile rectangle definition",
-        "atlasSize": "The target size of the atlas"
-      },
-      "returns": "The scaled AtlasRect",
+      "signature": "export class ShadowPlanner {",
+      "description": "Service responsible for determining which lights cast shadows, calculating their required view matrices, and mapping these views into the shadow atlas layout for the current frame.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#planShadows",
-      "label": "Function",
-      "name": "planShadows",
-      "parent": "",
-      "signature": "export function planShadows(lights: Light[], eye: vec3, options: ShadowPlanOptions): ShadowPlan",
-      "description": "Filters scene lights to determine which ones cast shadows, selects the nearest lights within budget for each type, and lays out their depth views into the atlas structure. It returns a complete ShadowPlan object.",
+      "id": "/src/core/render/shadows.ts#ShadowPlanner.plan",
+      "label": "Method",
+      "name": "ShadowPlanner.plan",
+      "parent": "ShadowPlanner",
+      "signature": "static plan(lights: Light[], eye: vec3, options: ShadowPlanOptions): ShadowPlan",
+      "description": "Selects active, budgeted lights and determines their placement in the atlas. It filters lights, selects the nearest ones per type, and calculates the necessary view matrices and atlas coordinates for each view.",
       "params": {
-        "lights": "Array of all lights in the scene",
-        "eye": "The camera position vector",
-        "options": "Configuration options for shadow planning"
+        "lights": "Array of all lights in the scene.",
+        "eye": "The camera position vector.",
+        "options": "Configuration options for shadow planning."
       },
-      "returns": "A ShadowPlan containing the layout data",
+      "returns": "A ShadowPlan containing the layout data.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Reads the scene light list and camera position to determine shadow casting.",
       "calls": [
-        "scaledTile",
-        "directionalMatrix",
-        "spotMatrix",
-        "pointMatrices"
+        "ShadowPlanner.scaledTile",
+        "ShadowMatrices.directional",
+        "ShadowMatrices.spot",
+        "ShadowMatrices.point"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#directionalMatrix",
-      "label": "Function",
-      "name": "directionalMatrix",
-      "parent": "",
-      "signature": "export function directionalMatrix(direction: vec3, eye: vec3, distance: number, tileSize: number): mat4",
-      "description": "Calculates an orthographic projection matrix for a directional light, centered on the camera and snapped to texel corners to prevent shadow shimmering. It combines the projection and view matrices.",
+      "id": "/src/core/render/shadows.ts#ShadowPlanner.pack",
+      "label": "Method",
+      "name": "ShadowPlanner.pack",
+      "parent": "ShadowPlanner",
+      "signature": "static pack(plan: ShadowPlan, enabled: boolean, out?: Float32Array, filter = ShadowFilter.Softer): Float32Array",
+      "description": "Converts the abstract ShadowPlan into the concrete, packed Float32Array structure required by the ShadowsBlock, populating matrix data, atlas coordinates, and light parameters.",
       "params": {
-        "direction": "The direction vector of the light",
-        "eye": "The camera position",
-        "distance": "The half-size of the orthographic box",
-        "tileSize": "The size of the atlas tile in pixels"
+        "plan": "The calculated ShadowPlan.",
+        "enabled": "Boolean indicating if shadow mapping is globally enabled.",
+        "out": "Optional Float32Array buffer to write data into.",
+        "filter": "The PCF filter to use (e.g., Soft, Softer)."
       },
-      "returns": "The calculated orthographic projection matrix",
+      "returns": "The populated Float32Array representing the ShadowsBlock data.",
+      "raises": [],
+      "side_effects": "Mutates the provided output buffer if present, or creates a new one.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/render/shadows.ts#ShadowPlanner.scaledTile",
+      "label": "Method",
+      "name": "ShadowPlanner.scaledTile",
+      "parent": "ShadowPlanner",
+      "signature": "private static scaledTile(rect: AtlasRect, atlasSize: number): AtlasRect",
+      "description": "Scales a predefined tile rectangle from the default atlas size to a specified target atlas size by applying a scaling factor.",
+      "params": {
+        "rect": "The original tile rectangle definition.",
+        "atlasSize": "The target size of the atlas."
+      },
+      "returns": "The scaled AtlasRect.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#directionalDepthRange",
-      "label": "Function",
-      "name": "directionalDepthRange",
-      "parent": "",
-      "signature": "export function directionalDepthRange(distance: number): number",
-      "description": "Determines the far clipping plane distance for a directional light's orthographic box, setting it to three times the half-size distance.",
-      "params": {
-        "distance": "The half-size of the orthographic box"
-      },
-      "returns": "The far clipping plane distance",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/shadows.ts#spotFov",
-      "label": "Function",
-      "name": "spotFov",
-      "parent": "",
-      "signature": "export function spotFov(light: SpotLight): number",
-      "description": "Calculates the effective field of view in radians for a spot light's shadow view. It takes the minimum of 170 degrees or twice the outer cone angle plus a 2-degree margin.",
-      "params": {
-        "light": "The spot light instance"
-      },
-      "returns": "The effective FOV in radians",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/shadows.ts#spotMatrix",
-      "label": "Function",
-      "name": "spotMatrix",
-      "parent": "",
-      "signature": "export function spotMatrix(light: SpotLight): mat4",
-      "description": "Generates the combined projection and view matrix for a spot light's shadow view. It uses the spot light's FOV and range to create a perspective projection matrix.",
-      "params": {
-        "light": "The spot light instance"
-      },
-      "returns": "The combined projection and view matrix",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/shadows.ts#CUBE_FACES",
+      "id": "/src/core/render/shadows.ts#CUBE_FACES",
       "label": "Constant",
       "name": "CUBE_FACES",
       "parent": "",
       "signature": "export const CUBE_FACES: { dir: vec3; up: vec3 }[] = [...]",
-      "description": "Defines the six faces of a cube, providing the direction and up vector for each face in the order expected by the shader.",
+      "description": "An array defining the six faces of a cube, specifying the direction vector and up vector for each face, used by the shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -277,44 +243,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#cubeFaceFor",
-      "label": "Function",
-      "name": "cubeFaceFor",
-      "parent": "",
-      "signature": "export function cubeFaceFor(v: vec3): number",
-      "description": "Determines which cube face index corresponds to a given normalized direction vector from the light source, based on the absolute values of its components.",
-      "params": {
-        "v": "The normalized direction vector from the light source"
-      },
-      "returns": "The index corresponding to the cube face",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/shadows.ts#pointMatrices",
-      "label": "Function",
-      "name": "pointMatrices",
-      "parent": "",
-      "signature": "export function pointMatrices(light: PointLight): mat4[]",
-      "description": "Generates an array of six perspective matrices, one for each face of the cube, for a given point light. It uses the predefined CUBE_FACES.",
-      "params": {
-        "light": "The point light instance"
-      },
-      "returns": "An array of six view matrices",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/shadows.ts#SHADOWS_LAYOUT",
+      "id": "/src/core/render/shadows.ts#SHADOWS_LAYOUT",
       "label": "Constant",
       "name": "SHADOWS_LAYOUT",
       "parent": "",
       "signature": "export const SHADOWS_LAYOUT = { matrices: 0, rects: 4 * MAX_SHADOW_VIEWS, params: 5 * MAX_SHADOW_VIEWS, extra: 5 * MAX_SHADOW_VIEWS + MAX_SHADOW_SLOTS, atlas: 5 * MAX_SHADOW_VIEWS + 2 * MAX_SHADOW_SLOTS, slots: 5 * MAX_SHADOW_VIEWS + 2 * MAX_SHADOW_SLOTS + 1 };",
-      "description": "Defines the memory layout structure (in vec4 slots) for the ShadowsBlock used by the shader, detailing the offsets for matrices, UV rectangles, parameters, and extra data.",
+      "description": "Defines the memory layout structure (in vec4 slots) for the ShadowsBlock data structure, specifying the starting offsets for matrices, UV rectangles, parameters, and extra slot data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -323,33 +257,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/shadows.ts#ShadowFilter",
+      "id": "/src/core/render/shadows.ts#ShadowFilter",
       "label": "Enum",
       "name": "ShadowFilter",
       "parent": "",
-      "signature": "export enum ShadowFilter { Hard = 1, Soft = 4, Softer = 16 }",
-      "description": "Enumerates the different filtering methods available for Percentage Closer Filtering (PCF) in the lit shader.",
+      "signature": "export enum ShadowFilter { Hard = 1, Soft = 4, Softer = 16, }",
+      "description": "Enumerates the different filtering techniques available for Percentage Closer Filtering (PCF) in the shadow map shader.",
       "params": {},
       "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/shadows.ts#packShadows",
-      "label": "Function",
-      "name": "packShadows",
-      "parent": "",
-      "signature": "export function packShadows(plan: ShadowPlan, enabled: boolean, out?: Float32Array, filter = ShadowFilter.Softer): Float32Array",
-      "description": "Converts a calculated ShadowPlan into the packed Float32Array format required by the GPU's ShadowsBlock. It populates matrices, UV coordinates, light parameters, and global atlas settings into the buffer.",
-      "params": {
-        "plan": "The calculated ShadowPlan",
-        "enabled": "Whether shadow mapping is enabled globally",
-        "out": "Optional Float32Array buffer to write data into",
-        "filter": "The PCF filter to use (e.g., Soft, Softer)"
-      },
-      "returns": "The populated Float32Array representing the ShadowsBlock data",
       "raises": [],
       "side_effects": "",
       "calls": [],

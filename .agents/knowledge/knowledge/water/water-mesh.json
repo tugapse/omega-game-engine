@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "WaterMesh",
+    "source_path": "/water/water-mesh.ts",
+    "doc_path": "/water/water-mesh.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the WaterMesh class, a specialized structure for representing a static, square water surface mesh. It initializes vertices, normals, and UV coordinates based on a specified division count, forming a grid structure. It provides static factory methods to retrieve or calculate the appropriate mesh resolution based on physical size and wave length, ensuring efficient resource sharing across multiple water instances."
+  },
+  "graph_edges": [
+    {
+      "source": "/water/water-mesh.ts",
+      "target": "/core/mesh.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -7,7 +7,7 @@
       "name": "Heightmap",
       "parent": "",
       "signature": "export interface Heightmap { width: number; height: number; data: Uint16Array; }",
-      "description": "Represents the terrain data as a grid of 16-bit height values. It stores the dimensions of the grid and the height values row by row.",
+      "description": "Represents the terrain data as a grid of 16-bit height values. It holds the dimensions (width and height) and the underlying data array.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,177 +16,193 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-heightmap.ts#gridBounds",
-      "label": "Function",
-      "name": "gridBounds",
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps",
+      "label": "Class",
+      "name": "Heightmaps",
       "parent": "",
-      "signature": "export function gridBounds(grid: TerrainGrid): { cx0: number; cz0: number; cx1: number; cz1: number } | null",
-      "description": "Calculates the bounding box by finding the minimum and maximum chunk coordinates (cx0, cz0) to (cx1, cz1) that encompasses all chunks within the provided terrain grid. Returns null if the grid contains no chunks.",
-      "params": {
-        "grid": "The terrain grid to analyze"
-      },
-      "returns": "An object containing the min/max chunk coordinates, or null if the grid is empty",
+      "signature": "export class Heightmaps { ... }",
+      "description": "Provides static utilities for representing, sampling, transforming, and serializing terrain height data between various formats, including 16-bit raw grids and 8-bit image representations.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-heightmap.ts#gridArea",
-      "label": "Function",
-      "name": "gridArea",
-      "parent": "",
-      "signature": "export function gridArea(grid: TerrainGrid): { x0: number; z0: number; x1: number; z1: number }",
-      "description": "Calculates the total spatial area, expressed in world coordinates, covered by all chunks in the terrain grid. It uses the grid's settings size and the bounds derived from gridBounds.",
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.boundsOf",
+      "label": "Method",
+      "name": "Heightmaps.boundsOf",
+      "parent": "Heightmaps",
+      "signature": "static boundsOf(grid: TerrainGrid): { cx0: number; cz0: number; cx1: number; cz1: number } | null",
+      "description": "Calculates the bounding box (lowest and highest chunk coordinates) that contains all chunks in the grid. It iterates over all chunks to find the minimum and maximum chunk coordinates, returning null if the grid is empty.",
       "params": {
-        "grid": "The terrain grid"
+        "grid": "The terrain grid to analyze."
       },
-      "returns": "An object defining the minimum and maximum world coordinates (x0, z0) to (x1, z1)",
+      "returns": "{ cx0: number; cz0: number; cx1: number; cz1: number } | null",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "gridBounds"
+        "grid.all",
+        "Math.min",
+        "Math.max"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-heightmap.ts#sampleField",
-      "label": "Function",
-      "name": "sampleField",
-      "parent": "",
-      "signature": "export function sampleField(height: (x: number, z: number) => number, area: { x0: number; z0: number; x1: number; z1: number }, size: number): { heights: Float32Array; size: number; min: number; max: number }",
-      "description": "Samples a continuous height function across a specified world area onto a discrete grid of a given size. It iterates over the area, calculates the height at each point using the provided function, and tracks the minimum and maximum height encountered.",
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.areaOf",
+      "label": "Method",
+      "name": "Heightmaps.areaOf",
+      "parent": "Heightmaps",
+      "signature": "static areaOf(grid: TerrainGrid): { x0: number; z0: number; x1: number; z1: number }",
+      "description": "Calculates the spatial area (in world coordinates) covered by all chunks in the terrain grid. It uses the bounds calculated by boundsOf and scales the chunk coordinates by the grid size.",
       "params": {
-        "height": "The function defining the height at any world coordinate (x, z)",
-        "area": "The world space box over which to sample",
-        "size": "The desired resolution (number of samples along one axis)"
+        "grid": "The terrain grid."
       },
-      "returns": "An object containing the sampled heights array, the grid size, and the minimum/maximum height found",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-heightmap.ts#smoothHeightmap",
-      "label": "Function",
-      "name": "smoothHeightmap",
-      "parent": "",
-      "signature": "export function smoothHeightmap(map: Heightmap, r = 2): Heightmap",
-      "description": "Applies a two-pass box blur filter to the input heightmap data to smooth out height variations. It first converts the Uint16Array data to Float32Array for processing, performs horizontal and vertical passes, and then converts the result back to a Uint16Array, rounding the float values.",
-      "params": {
-        "map": "The input heightmap to smooth",
-        "r": "The radius of the blur kernel (default 2)"
-      },
-      "returns": "A new Heightmap containing the smoothed data",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-heightmap.ts#exportHeightmap",
-      "label": "Function",
-      "name": "exportHeightmap",
-      "parent": "",
-      "signature": "export function exportHeightmap(grid: TerrainGrid): Heightmap | null",
-      "description": "Exports the entire terrain grid into a single Heightmap object by sampling the vertex heights across the grid's calculated bounds. It returns null if the grid has no chunks.",
-      "params": {
-        "grid": "The terrain grid to export"
-      },
-      "returns": "The resulting Heightmap, or null if the grid has no chunks",
+      "returns": "{ x0: number; z0: number; x1: number; z1: number }",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "gridBounds",
-        "encodeHeights"
+        "Heightmaps.boundsOf"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-heightmap.ts#importHeightmap",
-      "label": "Function",
-      "name": "importHeightmap",
-      "parent": "",
-      "signature": "export function importHeightmap(grid: TerrainGrid, map: Heightmap): void",
-      "description": "Imports height data from an external Heightmap into the terrain grid. It iterates over every chunk, calculates the corresponding world coordinates, and uses bilinear interpolation via the internal 'sample' helper function to set the chunk's height, incrementing the height version for each chunk processed.",
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.sample",
+      "label": "Method",
+      "name": "Heightmaps.sample",
+      "parent": "Heightmaps",
+      "signature": "static sample(height: (x: number, z: number) => number, area: { x0: number; z0: number; x1: number; z1: number }, size: number): { heights: Float32Array; size: number; min: number; max: number }",
+      "description": "Samples a given height function across a specified area onto a discrete grid. It calculates step sizes based on the area and size, then iterates through the grid points, calling the provided height function for each point.",
       "params": {
-        "grid": "The terrain grid to modify",
-        "map": "The source Heightmap containing the height data"
+        "height": "The function defining the height at any world coordinate (x, z).",
+        "area": "The world space box over which to sample.",
+        "size": "The desired resolution (number of samples along one axis)."
+      },
+      "returns": "{ heights: Float32Array; size: number; min: number; max: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.smooth",
+      "label": "Method",
+      "name": "Heightmaps.smooth",
+      "parent": "Heightmaps",
+      "signature": "static smooth(map: Heightmap, r = 2): Heightmap",
+      "description": "Applies a two-pass box blur filter to a heightmap, approximating Gaussian smoothing. It performs horizontal and vertical passes, storing intermediate results in a temporary array, and returns a new Heightmap with the smoothed data.",
+      "params": {
+        "map": "The input heightmap to smooth.",
+        "r": "The radius of the blur kernel (default 2)."
+      },
+      "returns": "A new Heightmap containing the smoothed data.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.fromTerrain",
+      "label": "Method",
+      "name": "Heightmaps.fromTerrain",
+      "parent": "Heightmaps",
+      "signature": "static fromTerrain(grid: TerrainGrid): Heightmap | null",
+      "description": "Exports the entire terrain grid into a single Heightmap object. It first determines the chunk boundaries, calculates the required dimensions based on the resolution, and then iterates over the grid vertices, calling grid.vertexHeight for each point.",
+      "params": {
+        "grid": "The terrain grid to export."
+      },
+      "returns": "The resulting Heightmap, or null if the grid has no chunks.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Heightmaps.boundsOf",
+        "grid.fitHeightRange",
+        "TerrainHeights.encode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.toTerrain",
+      "label": "Method",
+      "name": "Heightmaps.toTerrain",
+      "parent": "Heightmaps",
+      "signature": "static toTerrain(grid: TerrainGrid, map: Heightmap): void",
+      "description": "Imports height data from an external Heightmap into the terrain grid using bilinear interpolation. It determines the grid area, calculates a scaling factor, and iterates over every chunk, sampling the height from the map at corresponding world coordinates.",
+      "params": {
+        "grid": "The terrain grid to modify.",
+        "map": "The source Heightmap containing the height data."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the chunks within the grid by setting their heights and incrementing their heightVersion",
+      "side_effects": "Mutates the terrain grid by updating chunk heights and incrementing heightVersion.",
       "calls": [
-        "gridBounds"
+        "Heightmaps.boundsOf",
+        "grid.all"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-heightmap.ts#heightmapToRaw",
-      "label": "Function",
-      "name": "heightmapToRaw",
-      "parent": "",
-      "signature": "export function heightmapToRaw(map: Heightmap): Uint8Array",
-      "description": "Converts a 16-bit heightmap structure into a raw byte array. It serializes the 16-bit height values from the Heightmap data into a Uint8Array using little-endian format.",
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.toRaw",
+      "label": "Method",
+      "name": "Heightmaps.toRaw",
+      "parent": "Heightmaps",
+      "signature": "static toRaw(map: Heightmap): Uint8Array",
+      "description": "Converts a 16-bit heightmap structure into a raw byte array suitable for .r16 file formats. It iterates over the Uint16Array data and uses a DataView to write each 16-bit value as a little-endian Uint16 into the output Uint8Array.",
       "params": {
-        "map": "The input Heightmap"
+        "map": "The input Heightmap."
       },
-      "returns": "A byte array containing the raw 16-bit height data",
+      "returns": "A byte array containing the raw 16-bit height data.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-heightmap.ts#rawToHeightmap",
-      "label": "Function",
-      "name": "rawToHeightmap",
-      "parent": "",
-      "signature": "export function rawToHeightmap(bytes: Uint8Array): Heightmap",
-      "description": "Converts a raw byte array, expected to be 16-bit little-endian, back into a square Heightmap object. It calculates the side length based on the byte array size and reconstructs the Uint16Array data.",
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.fromRaw",
+      "label": "Method",
+      "name": "Heightmaps.fromRaw",
+      "parent": "Heightmaps",
+      "signature": "static fromRaw(bytes: Uint8Array): Heightmap",
+      "description": "Converts a raw byte array (expected to be 16-bit little-endian) back into a square Heightmap object. It calculates the side length from the byte length, and then reads every two bytes using a DataView to reconstruct the Uint16Array data.",
       "params": {
-        "bytes": "The raw byte data from an .r16 file"
+        "bytes": "The raw byte data from an .r16 file."
       },
-      "returns": "The reconstructed Heightmap",
+      "returns": "The reconstructed Heightmap.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-heightmap.ts#rgbaToHeightmap",
-      "label": "Function",
-      "name": "rgbaToHeightmap",
-      "parent": "",
-      "signature": "export function rgbaToHeightmap(rgba: Uint8ClampedArray | Uint8Array, width: number, height: number): Heightmap",
-      "description": "Converts an RGBA pixel array, typically sourced from a canvas, into a 16-bit Heightmap. It uses the red channel value from the input pixels and scales it by 257 to represent the height.",
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.fromRgba",
+      "label": "Method",
+      "name": "Heightmaps.fromRgba",
+      "parent": "Heightmaps",
+      "signature": "static fromRgba(rgba: Uint8ClampedArray | Uint8Array, width: number, height: number): Heightmap",
+      "description": "Converts an RGBA pixel array into a 16-bit Heightmap. It iterates over the input pixel data and sets the height value by multiplying the red channel intensity by 257.",
       "params": {
-        "rgba": "The input pixel data (R, G, B, A)",
-        "width": "The width of the image",
-        "height": "The height of the image"
+        "rgba": "The input pixel data (R, G, B, A).",
+        "width": "The width of the image.",
+        "height": "The height of the image."
       },
-      "returns": "The resulting Heightmap",
+      "returns": "The resulting Heightmap.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-heightmap.ts#heightmapToRgba",
-      "label": "Function",
-      "name": "heightmapToRgba",
-      "parent": "",
-      "signature": "export function heightmapToRgba(map: Heightmap): Uint8ClampedArray",
-      "description": "Converts a 16-bit Heightmap into an RGBA pixel array. It maps the 16-bit height value to the grayscale intensity, setting the Red, Green, and Blue channels to the same value derived from the height, and sets the Alpha channel to 255.",
+      "id": "src/terrain/terrain-heightmap.ts#Heightmaps.toRgba",
+      "label": "Method",
+      "name": "Heightmaps.toRgba",
+      "parent": "Heightmaps",
+      "signature": "static toRgba(map: Heightmap): Uint8ClampedArray",
+      "description": "Converts a 16-bit Heightmap into an RGBA pixel array. It iterates over the height data, extracts the upper 8 bits of the 16-bit value (the red channel proxy), and sets the green, blue, and red channels to this value, while setting alpha to 255.",
       "params": {
-        "map": "The input Heightmap"
+        "map": "The input Heightmap."
       },
-      "returns": "The resulting RGBA pixel data",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "returns": "The resulting RGBA pixel data."
     }
   ]
 }

@@ -1,0 +1,121 @@
+{
+  "source_path": "/core/inspector/inspector-metadata.ts",
+  "symbols": [
+    {
+      "id": "/core/inspector/inspector-metadata.ts#METADATA",
+      "label": "Constant",
+      "name": "METADATA",
+      "parent": "",
+      "signature": "export const METADATA: symbol = symbols.metadata;",
+      "description": "The metadata symbol used to store class decorator metadata, which is shared across the system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-metadata.ts#INSPECTOR_METADATA",
+      "label": "Constant",
+      "name": "INSPECTOR_METADATA",
+      "parent": "",
+      "signature": "export const INSPECTOR_METADATA: unique symbol = Symbol.for('omega.inspector');",
+      "description": "The specific symbol key used within a class's metadata bag to store the inspector's record.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-metadata.ts#own",
+      "label": "Function",
+      "name": "own",
+      "parent": "",
+      "signature": "const own = (target: object, key: PropertyKey): boolean => Object.prototype.hasOwnProperty.call(target, key);",
+      "description": "Checks if an object directly possesses a given property key, ignoring inherited properties.",
+      "params": {
+        "target": "The object to check",
+        "key": "The property key to look for"
+      },
+      "returns": "boolean indicating if the property exists directly on the target",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-metadata.ts#inspectorRecord",
+      "label": "Function",
+      "name": "inspectorRecord",
+      "parent": "",
+      "signature": "export function inspectorRecord(metadata: DecoratorMetadataObject | undefined): ResolvedInspectorSpec",
+      "description": "Retrieves the inspector's record from a provided metadata object. If the metadata object is missing, it throws an error requiring the engine to be imported first. It ensures the record exists by initializing it to an empty structure if the specific metadata key is absent.",
+      "params": {
+        "metadata": "The metadata object containing class attributes, or undefined"
+      },
+      "returns": "The resolved inspector specification from the metadata bag",
+      "raises": [
+        "Error when metadata is undefined, indicating the engine must be imported before class definition"
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-metadata.ts#writeField",
+      "label": "Function",
+      "name": "writeField",
+      "parent": "",
+      "signature": "export function writeField(metadata: DecoratorMetadataObject | undefined, name: string | symbol, part: FieldSpec): void",
+      "description": "Adds or merges field metadata into the class's inspector record. It first resolves the class's inspector record and then merges the provided field specification part into the existing entry for the given name.",
+      "params": {
+        "metadata": "The metadata object containing class attributes, or undefined",
+        "name": "The name of the field, which must be a string for processing",
+        "part": "The field specification data to merge"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inspectorRecord"
+      ],
+      "docstring_drift": "The documentation states it requires a string 'name', but the signature allows 'symbol' as well; the implementation explicitly checks for 'typeof name !== 'string'' and returns early for symbols."
+    },
+    {
+      "id": "/core/inspector/inspector-metadata.ts#ownInspectorRecord",
+      "label": "Function",
+      "name": "ownInspectorRecord",
+      "parent": "",
+      "signature": "export function ownInspectorRecord(ctor: Function): ResolvedInspectorSpec | undefined",
+      "description": "Checks if a constructor function has the global METADATA symbol attached and, if so, retrieves the inspector record specifically written by that class, ignoring inherited data. It returns undefined if the metadata or the inspector key is not present.",
+      "params": {
+        "ctor": "The constructor function of the class"
+      },
+      "returns": "The inspector record specific to the class, or undefined if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-metadata.ts#hasOwn",
+      "label": "Function",
+      "name": "hasOwn",
+      "parent": "",
+      "signature": "export { own as hasOwn };",
+      "description": "Exports the internal 'own' function as 'hasOwn', providing a utility to check for direct property existence on an object.",
+      "params": {
+        "target": "The object to check",
+        "key": "The property key to look for"
+      },
+      "returns": "boolean indicating if the property exists directly on the target",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

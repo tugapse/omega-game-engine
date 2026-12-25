@@ -1,63 +1,58 @@
-# Bounding Sphere Culling (`core/render/culling.ts`)
+# Culling (`src/core/render/culling.ts`)
 
-This file provides geometric utilities for calculating, transforming, and testing bounding spheres against the view frustum, which is essential for rendering optimization.
+This file provides geometric utilities for determining visibility, specifically calculating view frustum planes, bounding spheres for meshes, and transforming these spheres into world space.
 
 ## Look here to
-- how to calculate the bounding sphere for a mesh given its vertices in local space
-- what the `frustumPlanes` function expects for the view-projection matrix `m`
-- how to check if a sphere is entirely inside the view frustum defined by the planes
+- how to calculate the six planes defining the view frustum from a view-projection matrix
+- what the `localSphere` method does when calculating the bounding sphere for a mesh
 - how to transform a local bounding sphere into world space using a transformation matrix
+- what the `Culling.sphereInFrustum` check requires for a sphere to be considered visible
 
 ## Not here
-- Mesh data structure definition: `MeshData` is imported from `../mesh`.
-- Matrix/Vector math implementations: `mat4` and `vec3` are imported from `gl-matrix`.
+- mesh vertex data structure: defined in [../mesh.md](/src/core/render/mesh.md)
+- mesh data structure: defined in [../mesh.md](/src/core/render/mesh.md)
 
 ## How it works
-### Calculating Local Bounding Sphere
-1. Check if `meshData` has a pre-calculated `localSphere` (e.g., from packed meshes). If present and radius > 0, return it.
-2. If not packed, retrieve `vertices` from `meshData`. If no vertices exist, return `null`.
-3. Check the `localSpheres` WeakMap cache using the `vertices` array reference. If found, return the cached sphere.
-4. Initialize `min` and `max` vectors to extreme values.
-5. Iterate over all `vertices`, updating `min` and `max` using `vec3.min` and `vec3.max`.
-6. Calculate the `center` as the midpoint between `min` and `max` using `vec3.lerp`.
-7. Calculate the squared radius (`r2`) by finding the maximum squared distance from the `center` to any vertex.
-8. Create the sphere using the calculated `center` and $\sqrt{r2}$.
-9. Store the resulting sphere in `localSpheres` using the `vertices` array as the key.
-10. Return the new sphere.
+### Calculating Frustum Planes
+1. Call `Culling.frustumPlanes(m)` with the view-projection matrix `m`.
+2. The function iterates 6 times to derive the plane coefficients (a, b, c, d) for left, right, bottom, top, near, and far planes.
+3. It uses the matrix rows and applies a sign adjustment based on the plane index to ensure the normal points *inside* the frustum.
+4. The resulting 24 floats are returned in the `out` array.
+
+### Checking Sphere Visibility
+1. Call `Culling.sphereInFrustum(planes, center, radius)` providing the plane array, sphere center, and radius.
+2. The function iterates over the 6 planes (stepping by 4 in the plane array).
+3. For each plane, it checks the signed distance of the sphere center to the plane against the negative radius.
+4. If the distance is less than `-radius` for any plane, the sphere is wholly outside, and the function returns `false`.
+
+### Calculating Local Mesh Sphere
+1. Call `Culling.localSphere(meshData)` with the mesh data.
+2. The function first checks if the mesh data contains a pre-calculated `localSphere` (e.g., from packed meshes).
+3. If not, it checks the `localSpheres` cache using the vertex array reference.
+4. If no cache hit, it finds the minimum and maximum vertex coordinates to define an initial bounding box.
+5. It calculates the sphere center as the midpoint of the bounding box and determines the radius by finding the maximum squared distance from the center to any vertex.
+6. The resulting sphere is stored in `localSpheres` before being returned.
 
 ### Transforming Sphere to World Space
-1. Call `maxScale(m)` to determine the maximum scale factor of the transformation matrix `m`.
-2. Use `vec3.transformMat4` to transform the `local.center` into the `out.center` using matrix `m`.
-3. Set `out.radius` by multiplying `local.radius` by the result of `maxScale(m)`.
-4. Return the modified `out` sphere.
-
-### Checking Sphere Against Frustum
-1. Iterate through the 6 planes stored in the `planes` array, stepping by 4 floats per plane.
-2. For each plane, calculate the signed distance from the sphere's `center` to the plane: $a \cdot center_x + b \cdot center_y + c \cdot center_z + d$.
-3. If this distance is less than $-\text{radius}$, the sphere is entirely outside the frustum, and the function immediately returns `false`.
-4. If all 6 planes are checked and the condition is never met, the sphere is inside or intersecting, and the function returns `true`.
-
-### Generating Frustum Planes
-1. Iterate 6 times (for 6 planes).
-2. Determine the plane index $p$ and the corresponding axis $r$ (0-2) and sign ($\pm 1$).
-3. Extract the four components $(a, b, c, d)$ for the plane by accessing specific elements of the input matrix $m$ using the `row` helper function, applying the sign correction.
-4. Normalize the plane coefficients by dividing by the length ($\text{Math.hypot}(a, b, c)$).
-5. Store the normalized coefficients $(a, b, c, d)$ sequentially into the output array `out` at position $p \times 4$.
+1. Call `Culling.transformSphere(out, local, m)` providing the local sphere, the output sphere, and the transformation matrix `m`.
+2. The sphere center is transformed into world space using `vec3.transformMat4(out.center, local.center, m)`.
+3. The radius is scaled by the maximum scale factor of the transformation matrix, calculated via `Culling.maxScale(m)`.
 
 ## Changing it
-### Adjusting Sphere Caching Logic
-1. Modify the `localSpheres` WeakMap usage in `localBoundingSphere` if the caching key needs to change from `vertices` array reference to something else (e.g., a hash of the vertex data).
-2. Ensure any consuming code that relies on the cache invalidation behavior is updated.
+### Modifying Frustum Plane Calculation
+1. Change the logic inside `Culling.frustumPlanes` to alter how the plane coefficients (a, b, c, d) are derived from the matrix `m`.
+2. Ensure the `row` helper function correctly maps to the column-major layout of `gl-matrix` if the matrix structure changes.
 
-### Changing Frustum Plane Calculation
-1. Modify the logic inside `frustumPlanes` if the definition of "inside" (i.e., the sign convention for the plane normal) needs to change.
-2. Update the corresponding usage in `sphereInFrustum` if the plane normal convention changes, as `sphereInFrustum` relies on the normal pointing *inside* the volume.
+### Adjusting Sphere Caching in `localSphere`
+1. Modify the logic within `Culling.localSphere` to change the criteria for using the cache (e.g., changing the key used in `localSpheres.get()`).
+2. If the cache key must change, update the `localSpheres` definition or usage across related components.
 
 ## Contracts & pitfalls
-- The `frustumPlanes` function assumes the input matrix $m$ is a valid view-projection matrix.
-- The plane coefficients generated by `frustumPlanes` must have their normals pointing *inside* the frustum volume for `sphereInFrustum` to work correctly.
-- `localBoundingSphere` relies on the `vertices` array reference remaining stable for caching to function correctly.
-- `transformSphere` assumes that the transformation matrix $m$ is not a pure shear transformation, as `maxScale` is designed for scaling/rotation.
+- The `frustumPlanes` function assumes the input matrix `m` is a valid view-projection matrix.
+- The plane normals generated by `frustumPlanes` point *inside* the frustum volume.
+- `Culling.localSphere` relies on the `localSpheres` WeakMap to correctly cache results based on the vertex array reference.
+- `Culling.transformSphere` assumes the transformation matrix `m` is valid for scaling and transforming the sphere.
+- The `sphereInFrustum` check returns `true` if the sphere is *inside or intersecting* the frustum.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "PlaneValues",
+    "source_path": "/physics/rapier2d/plane-values.ts",
+    "doc_path": "/physics/rapier2d/plane-values.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides essential conversion functions between standard 3D vector/quaternion representations and the specialized 2D plane representation used by the physics engine. It handles extracting 2D coordinates from array-like inputs, calculating Z-axis rotation angles from quaternions, and constructing 3D points with specific depth values. Its primary role is bridging the gap between full 3D math structures and the constraints of the 2D simulation environment."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/rapier2d/plane-values.ts",
+      "target": "/physics/rapier2d/plane-values.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

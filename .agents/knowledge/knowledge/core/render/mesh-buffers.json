@@ -3,10 +3,11 @@
     "name": "mesh-buffers",
     "source_path": "/core/render/mesh-buffers.ts",
     "doc_path": "/core/render/mesh-buffers.json",
-    "type": "module"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for managing the lifecycle of GPU buffers for meshes within a WebGL context. It implements a caching mechanism using a WeakMap to ensure that mesh data is uploaded to the GPU only once per context, promoting resource efficiency. It provides functions to retrieve shared buffers, check for existing shares, and explicitly release buffers to prevent memory leaks. It also includes a specific path for uploading data from packed mesh structures directly to the GPU."
+    "semantic_summary": "This component manages and caches GPU buffers for meshes, ensuring that shared mesh data is uploaded to the WebGL context only once per mesh instance. It provides methods to retrieve, check existence, and explicitly release these shared buffers, preventing GPU memory leaks. It handles the direct upload of packed mesh data into vertex and index buffers, constructing interleaved layouts for rendering.",
+    "semantic_summary": "This component manages and caches GPU buffers for meshes, ensuring that shared mesh data is uploaded to the WebGL context only once per mesh instance. It provides methods to retrieve, check existence, and explicitly release these shared buffers, preventing GPU memory leaks. It handles the direct upload of packed mesh data into vertex and index buffers, constructing interleaved layouts for rendering."
   },
   "graph_edges": [
     {
@@ -18,7 +19,9 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "WebGL2RenderingContext"
+      "WebGL2RenderingContext",
+      "MeshData",
+      "PackedMeshData"
     ],
     "has_side_effects": true
   }

@@ -1,0 +1,146 @@
+{
+  "source_path": "/sky/hdr-image.ts",
+  "symbols": [
+    {
+      "id": "src/sky/hdr-image.ts#HdrPicture",
+      "label": "Type",
+      "name": "HdrPicture",
+      "parent": "",
+      "signature": "export interface HdrPicture { width: number; height: number; data: Float32Array; }",
+      "description": "Represents a picture stored in linear red, green, and blue format, where the first row is at the top.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/hdr-image.ts#MOST",
+      "label": "Constant",
+      "name": "MOST",
+      "parent": "",
+      "signature": "const MOST = 64000;",
+      "description": "Defines the maximum brightness value a color channel can attain within the GPU's packed floats.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/hdr-image.ts#HdrImage",
+      "label": "Class",
+      "name": "HdrImage",
+      "parent": "",
+      "signature": "export class HdrImage { ... }",
+      "description": "Provides static methods for reading and manipulating Radiance picture files (.hdr).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/hdr-image.ts#HdrImage.is",
+      "label": "Method",
+      "name": "HdrImage.is",
+      "parent": "HdrImage",
+      "signature": "static is(bytes: Uint8Array): boolean",
+      "description": "Checks if the provided byte array begins with the specific magic bytes (0x23 0x3f) that identify a Radiance picture.",
+      "params": {
+        "bytes": "The byte array to check"
+      },
+      "returns": "boolean indicating if the file starts with the correct magic bytes",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/hdr-image.ts#HdrImage.read",
+      "label": "Method",
+      "name": "HdrImage.read",
+      "parent": "HdrImage",
+      "signature": "static read(bytes: Uint8Array): HdrPicture",
+      "description": "Reads a complete .hdr file from a byte array, extracting header information and then iterating through rows to convert RGBE data into linear RGB float data. It returns a structured HdrPicture object.",
+      "params": {
+        "bytes": "The complete byte array of the .hdr file"
+      },
+      "returns": "The constructed HdrPicture object",
+      "raises": [
+        "Error if the file is not a Radiance picture.",
+        "Error if the file is cut short or the header is invalid."
+      ],
+      "side_effects": "Reads the entire byte array to construct the picture data",
+      "calls": [
+        "HdrImage.header",
+        "HdrImage.row"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/hdr-image.ts#HdrImage.half",
+      "label": "Method",
+      "name": "HdrImage.half",
+      "parent": "HdrImage",
+      "signature": "static half({ width, height, data }: HdrPicture): HdrPicture",
+      "description": "Creates a new HdrPicture object that is half the dimensions of the input picture. It calculates the average of four corresponding texels from the original data to form each new texel.",
+      "params": {
+        "width": "The width of the input HdrPicture",
+        "height": "The height of the input HdrPicture",
+        "data": "The Float32Array containing the pixel data of the input HdrPicture"
+      },
+      "returns": "A new HdrPicture object with half the width and height",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/hdr-image.ts#HdrImage.header",
+      "label": "Method",
+      "name": "HdrImage.header",
+      "parent": "HdrImage",
+      "signature": "private static header(bytes: Uint8Array): { width: number; height: number; at: number }",
+      "description": "Parses the initial bytes of the .hdr file to extract metadata. It first verifies the file type using HdrImage.is, then reads lines until it finds the size declaration, returning the width, height, and the starting byte position of the data.",
+      "params": {
+        "bytes": "The byte array of the .hdr file"
+      },
+      "returns": "{ width: number; height: number; at: number }",
+      "raises": [
+        "Error if the file is not a Radiance (.hdr) picture.",
+        "Error if an unsupported .hdr format is found.",
+        "Error if the file size or orientation is unsupported."
+      ],
+      "side_effects": "",
+      "calls": [
+        "HdrImage.is"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/hdr-image.ts#HdrImage.row",
+      "label": "Method",
+      "name": "HdrImage.row",
+      "parent": "HdrImage",
+      "signature": "private static row(bytes: Uint8Array, at: number, out: Uint8Array, width: number): number",
+      "description": "Reads a single row of data from the byte array into the output buffer. It checks if the row uses Run-Length Encoding (RLE) based on width and initial bytes; if not RLE, it copies 4 bytes per pixel; otherwise, it decodes the RLE sequence.",
+      "params": {
+        "bytes": "The source byte array",
+        "at": "The starting byte position for reading the current row",
+        "out": "The buffer to store the decoded row data",
+        "width": "The width of the image row"
+      },
+      "returns": "The starting byte position of the next row",
+      "raises": [
+        "Error if the file is cut short or damaged."
+      ],
+      "side_effects": "Mutates the `out` buffer by writing pixel data",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

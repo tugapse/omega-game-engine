@@ -6,17 +6,12 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the core data structures and logic for managing terrain prop entries, which dictate where and how props are scattered across terrain surfaces. It handles asset loading via PropLibrary, calculating prop suitability based on terrain features like height and slope, and determining the correct Level of Detail (LOD) for rendering. It provides utilities for validating, scaling, and instantiating prop draw commands."
+    "semantic_summary": "This module defines the data structures and management logic for terrain prop entries used in scattering behaviors. It provides the `PropLibrary` class, responsible for asynchronously loading, tracking, and versioning sets of prop assets. It manages dependencies on resource loading via `Resources` and interacts with prop definitions from `PropSet` to support terrain generation features like height and slope constraints."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-prop-entries.ts",
       "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-prop-entries.ts",
-      "target": "/core/mesh.json",
       "relation": "imports"
     },
     {
@@ -33,16 +28,11 @@
       "source": "/terrain/terrain-prop-entries.ts",
       "target": "/props/prop-set.json",
       "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-prop-entries.ts",
-      "target": "/shaders/lit-shader.json",
-      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": false
+    "has_side_effects": true
   }
 }

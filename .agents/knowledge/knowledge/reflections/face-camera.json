@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "FaceCamera",
+    "source_path": "/reflections/face-camera.ts",
+    "doc_path": "/reflections/face-camera.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The FaceCamera class is specialized for rendering a single face of a cubemap from a specific viewpoint and distance. It extends the base Camera class, overriding matrix getters to ensure the correct view and projection matrices are calculated for the designated cubemap face. Its primary function is to set up the camera's position, field of view, and clipping planes using helper functions from CubeViews. This component is crucial for cubemap face capture workflows."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/face-camera.ts",
+      "target": "/entities/camera.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/reflections/face-camera.ts",
+      "target": "/reflections/cube-views.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

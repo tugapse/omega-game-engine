@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "WaterVolumeBehaviour",
+    "source_path": "/water/water-volume-behaviour.ts",
+    "doc_path": "/water/water-volume-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component models the physical and visual properties of a water surface volume, managing wave dynamics and rendering effects. It calculates the precise world height of the surface at any given coordinate, which is crucial for determining underwater visibility and collision checks. It interfaces with shader graphs by publishing the water level as a global variable, ensuring real-time visual synchronization across the scene."
+  },
+  "graph_edges": [
+    {
+      "source": "/water/water-volume-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/water/water-volume-behaviour.ts",
+      "target": "/core/color.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/water/water-volume-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/water/water-volume-behaviour.ts",
+      "target": "/shader-graph/shader-globals.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

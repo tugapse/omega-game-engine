@@ -1,0 +1,123 @@
+{
+  "source_path": "/sprites/sprite-clip-player.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/sprite-clip-player.ts#SpriteClipPlayer",
+      "label": "Class",
+      "name": "SpriteClipPlayer",
+      "parent": "",
+      "signature": "export class SpriteClipPlayer {",
+      "description": "Manages the state and progression of a single SpriteClip, calculating the current frame based on elapsed time and frame rate. It tracks the clip, current time, and the last shown frame index.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-clip-player.ts#SpriteClipPlayer.start",
+      "label": "Method",
+      "name": "SpriteClipPlayer.start",
+      "parent": "SpriteClipPlayer",
+      "signature": "start(clip: SpriteClip): void",
+      "description": "Sets the internal clip to the provided SpriteClip, resets the internal time to 0, and resets the shown frame index to -1, initializing the player state.",
+      "params": {
+        "clip": "The SpriteClip object to be played"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-clip-player.ts#SpriteClipPlayer.stop",
+      "label": "Method",
+      "name": "SpriteClipPlayer.stop",
+      "parent": "SpriteClipPlayer",
+      "signature": "stop(): void",
+      "description": "Clears the internal clip reference, stopping the playback state of the player.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-clip-player.ts#SpriteClipPlayer.step",
+      "label": "Method",
+      "name": "SpriteClipPlayer.step",
+      "parent": "SpriteClipPlayer",
+      "signature": "get step(): number",
+      "description": "Calculates the current frame index based on the internal time and the clip's properties. It returns -1 if no clip or no frames are available. If looping, it uses modulo arithmetic; otherwise, it clamps the result to the maximum valid index.",
+      "params": {},
+      "returns": "The calculated frame index, or -1 if no clip is set or the clip has no frames.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-clip-player.ts#SpriteClipPlayer.frame",
+      "label": "Method",
+      "name": "SpriteClipPlayer.frame",
+      "parent": "SpriteClipPlayer",
+      "signature": "get frame(): number | null",
+      "description": "Retrieves the frame ID corresponding to the current state determined by the 'step' getter. It returns null if the current step is less than 0 (i.e., no clip is active).",
+      "params": {},
+      "returns": "The frame ID number, or null if no clip is active.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-clip-player.ts#SpriteClipPlayer.finished",
+      "label": "Method",
+      "name": "SpriteClipPlayer.finished",
+      "parent": "SpriteClipPlayer",
+      "signature": "get finished(): boolean",
+      "description": "Checks if the clip has completed its playback cycle. This is true only if a clip exists, it is not set to loop, and the calculated time multiplied by the FPS is greater than or equal to the index of the last frame minus one.",
+      "params": {},
+      "returns": "True if the clip has finished playing, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-clip-player.ts#SpriteClipPlayer.advance",
+      "label": "Method",
+      "name": "SpriteClipPlayer.advance",
+      "parent": "SpriteClipPlayer",
+      "signature": "advance(dt: number): boolean",
+      "description": "Increases the internal time by the provided delta time, ensuring the delta is non-negative. It then recalculates the frame step and returns true if the new step differs from the previously shown step, indicating a frame change occurred.",
+      "params": {
+        "dt": "The time elapsed since the last update"
+      },
+      "returns": "True if the frame shown has changed, false otherwise.",
+      "raises": [],
+      "side_effects": "Mutates the internal 'time' state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-clip-player.ts#SpriteClipPlayer.readClip",
+      "label": "Method",
+      "name": "SpriteClipPlayer.readClip",
+      "parent": "SpriteClipPlayer",
+      "signature": "static readClip(data: any): SpriteClip",
+      "description": "Parses raw input data to construct a SpriteClip object with sensible defaults. It defaults the name to 'Clip', sets FPS to 10 if missing, and defaults looping to true unless explicitly set to false in the data.",
+      "params": {
+        "data": "The raw data object containing clip information"
+      },
+      "returns": "A fully constructed SpriteClip object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

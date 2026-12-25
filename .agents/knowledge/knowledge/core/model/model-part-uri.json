@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ModelPartUri",
+    "source_path": "/core/model/model-part-uri.ts",
+    "doc_path": "/core/model/model-part-uri.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides static utility methods for handling Uniform Resource Identifiers (URIs) that specifically reference parts within a larger model asset. It contains logic to parse a full URI string, extracting the base URI, the part kind, and the part index from the URI fragment. Conversely, it offers a method to construct a complete, valid model URI fragment string from these constituent parts, ensuring adherence to a specific URI structure."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/model/model-part-uri.ts",
+      "target": "/core/model/model-data.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

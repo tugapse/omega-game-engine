@@ -2,12 +2,145 @@
   "source_path": "/terrain/terrain-shapes.ts",
   "symbols": [
     {
-      "id": "src/terrain/terrain-shapes.ts#around",
-      "label": "Function",
-      "name": "around",
+      "id": "src/terrain/terrain-shapes.ts#TerrainShaping",
+      "label": "Class",
+      "name": "TerrainShaping",
       "parent": "",
-      "signature": "function around(grid: TerrainGrid, x: number, z: number, r: number): VertexRect & { s: number }",
-      "description": "Calculates the bounding box in grid indices that encompasses a circular area of radius `r` around a point (x, z) in terrain space. It determines the scaling factor `s` based on the grid settings.",
+      "signature": "export class TerrainShaping {",
+      "description": "Provides static methods for applying complex, non-brush-based modifications to the terrain grid, such as terraces, stamps, and straight ramps. It calculates height changes based on specific geometric profiles and applies them to the terrain grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#TerrainShaping.terraceHeight",
+      "label": "Method",
+      "name": "TerrainShaping.terraceHeight",
+      "parent": "TerrainShaping",
+      "signature": "static terraceHeight(h: number, step: number): number",
+      "description": "Calculates the terraced height for a given current height. It determines the base step and applies a smooth transition factor to create a stepped profile.",
+      "params": {
+        "h": "The current height.",
+        "step": "The distance between flat steps."
+      },
+      "returns": "The calculated terraced height.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#TerrainShaping.terrace",
+      "label": "Method",
+      "name": "TerrainShaping.terrace",
+      "parent": "TerrainShaping",
+      "signature": "static terrace(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, dt: number, step: number): VertexRect | null",
+      "description": "Applies a terrace modification to the terrain centered at (x, z). It iterates over affected cells, calculates a pull factor based on strength and time delta, and updates the height towards the calculated terraced height.",
+      "params": {
+        "grid": "The terrain grid to modify.",
+        "x": "The center x coordinate in terrain space.",
+        "z": "The center z coordinate in terrain space.",
+        "brush": "Settings defining the brush characteristics (radius, hardness, strength).",
+        "dt": "The time delta for the simulation step.",
+        "step": "The spacing between the flat terrace steps."
+      },
+      "returns": "A VertexRect describing the affected area, or null if no changes were made.",
+      "raises": [],
+      "side_effects": "Mutates the terrain grid by setting vertex heights; calls TerrainBrush.touchAround.",
+      "calls": [
+        "TerrainShaping.around",
+        "TerrainBrush.falloff",
+        "TerrainShaping.terraceHeight",
+        "grid.vertexHeight",
+        "grid.setVertexHeight",
+        "TerrainBrush.touchAround"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#TerrainShaping.stampProfile",
+      "label": "Method",
+      "name": "TerrainShaping.stampProfile",
+      "parent": "TerrainShaping",
+      "signature": "static stampProfile(shape: StampShape, t: number): number",
+      "description": "Calculates the normalized height multiplier for a specific stamp shape at a given normalized distance t. It returns 0 if t is 1 or greater, and calculates specific profiles for 'hill', 'plateau', 'crater', and 'volcano'.",
+      "params": {
+        "shape": "The type of stamp ('hill', 'crater', 'plateau', 'volcano').",
+        "t": "The normalized distance from the center (0 at center, 1 at edge)."
+      },
+      "returns": "The height multiplier (0 to 1).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#TerrainShaping.stamp",
+      "label": "Method",
+      "name": "TerrainShaping.stamp",
+      "parent": "TerrainShaping",
+      "signature": "static stamp(grid: TerrainGrid, shape: StampShape, x: number, z: number, radius: number, height: number): VertexRect | null",
+      "description": "Applies a stamp modification to the terrain centered at (x, z). It iterates over affected cells, calculates the height change using the specified stamp profile, and updates the vertex height.",
+      "params": {
+        "grid": "The terrain grid to modify.",
+        "shape": "The shape profile to use ('hill', 'crater', etc.).",
+        "x": "The center x coordinate in terrain space.",
+        "z": "The center z coordinate in terrain space.",
+        "radius": "The radius of the stamp effect.",
+        "height": "The height change applied (positive for raising, negative for digging)."
+      },
+      "returns": "A VertexRect describing the affected area, or null if no changes were made.",
+      "raises": [],
+      "side_effects": "Mutates the terrain grid by setting vertex heights; calls TerrainBrush.touchAround.",
+      "calls": [
+        "TerrainShaping.around",
+        "TerrainShaping.stampProfile",
+        "grid.vertexHeight",
+        "grid.setVertexHeight",
+        "TerrainBrush.touchAround"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#TerrainShaping.ramp",
+      "label": "Method",
+      "name": "TerrainShaping.ramp",
+      "parent": "TerrainShaping",
+      "signature": "static ramp(grid: TerrainGrid, a: RampEnd, b: RampEnd, width: number, hardness: number): VertexRect | null",
+      "description": "Lays a straight ramp between two points (a and b) on the terrain grid. It iterates over a bounding box, calculates the normalized position along the line segment, and pulls vertex heights towards the interpolated height profile, modulated by falloff.",
+      "params": {
+        "grid": "The terrain grid to modify.",
+        "a": "The starting point of the ramp.",
+        "b": "The ending point of the ramp.",
+        "width": "The effective width of the ramp brush.",
+        "hardness": "Controls how sharply the effect falls off towards the edges."
+      },
+      "returns": "A VertexRect describing the affected area, or null if no changes were made.",
+      "raises": [],
+      "side_effects": "Mutates the terrain grid by setting vertex heights; calls TerrainBrush.touchAround.",
+      "calls": [
+        "TerrainShaping.around",
+        "grid.vertexHeight",
+        "grid.setVertexHeight",
+        "TerrainBrush.falloff",
+        "TerrainBrush.touchAround"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-shapes.ts#TerrainShaping.around",
+      "label": "Method",
+      "name": "TerrainShaping.around",
+      "parent": "TerrainShaping",
+      "signature": "private static around(grid: TerrainGrid, x: number, z: number, r: number): VertexRect & { s: number }",
+      "description": "Calculates the bounding box indices in grid space that encompass a circular area of radius r around world coordinates (x, z). It returns the bounding box along with the grid cell size 's'.",
       "params": {
         "grid": "The terrain grid context.",
         "x": "The center x coordinate in terrain space.",
@@ -21,126 +154,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-shapes.ts#smoothstep",
-      "label": "Constant",
-      "name": "smoothstep",
-      "parent": "",
-      "signature": "const smoothstep = (a: number, b: number, t: number) => { ... }",
-      "description": "Calculates a smooth step function value between 0 and 1. It clamps the input `t` between `a` and `b` and applies a cubic polynomial for smooth transition.",
-      "params": {
-        "a": "The start value.",
-        "b": "The end value.",
-        "t": "The input value."
-      },
-      "returns": "The smooth step value between 0 and 1.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-shapes.ts#terraceHeight",
-      "label": "Function",
-      "name": "terraceHeight",
-      "parent": "",
-      "signature": "export function terraceHeight(h: number, step: number): number",
-      "description": "Calculates the terraced height for a given current height `h`. This function creates flat steps separated by `step` meters, incorporating a smooth transition riser between steps.",
-      "params": {
-        "h": "The current height.",
-        "step": "The distance between flat steps."
-      },
-      "returns": "The calculated terraced height.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "smoothstep"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-shapes.ts#terrace",
-      "label": "Function",
-      "name": "terrace",
-      "parent": "",
-      "signature": "export function terrace(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, dt: number, step: number): VertexRect | null",
-      "description": "Applies a terrace modification to the terrain starting at (x, z). It iterates over the affected area, calculates a pull factor based on brush strength and time delta, and updates vertex heights towards the calculated terraced height.",
-      "params": {
-        "grid": "The terrain grid to modify.",
-        "x": "The center x coordinate in terrain space.",
-        "z": "The center z coordinate in terrain space.",
-        "brush": "Settings defining the brush characteristics (radius, hardness, strength).",
-        "dt": "The time delta for the simulation step.",
-        "step": "The spacing between the flat terrace steps."
-      },
-      "returns": "A VertexRect describing the affected area, or null if no changes were made.",
-      "raises": [],
-      "side_effects": "Mutates the terrain grid by setting vertex heights; calls touchAround to update the affected area.",
-      "calls": [
-        "around",
-        "brushFalloff",
-        "terraceHeight",
-        "grid.setVertexHeight",
-        "touchAround"
-      ],
-      "docstring_drift": ""
-    },
-    {
       "id": "src/terrain/terrain-shapes.ts#StampShape",
       "label": "Type",
       "name": "StampShape",
       "parent": "",
       "signature": "export type StampShape = 'hill' | 'crater' | 'plateau' | 'volcano'",
-      "description": "Defines the possible types of geometric shapes that can be used for terrain stamping.",
+      "description": "Defines the possible predefined shape profiles that can be used when applying a terrain stamp modification.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-shapes.ts#stampProfile",
-      "label": "Function",
-      "name": "stampProfile",
-      "parent": "",
-      "signature": "export function stampProfile(shape: StampShape, t: number): number",
-      "description": "Calculates the normalized height multiplier for a specific stamp shape at a given normalized distance `t`. It returns 0 if the distance is 1 or greater.",
-      "params": {
-        "shape": "The type of stamp ('hill', 'crater', etc.).",
-        "t": "The normalized distance from the center (0 at center, 1 at edge)."
-      },
-      "returns": "The height multiplier (0 to 1).",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "smoothstep"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-shapes.ts#stamp",
-      "label": "Function",
-      "name": "stamp",
-      "parent": "",
-      "signature": "export function stamp(grid: TerrainGrid, shape: StampShape, x: number, z: number, radius: number, height: number): VertexRect | null",
-      "description": "Applies a stamp modification to the terrain at (x, z) using a specified shape profile. It calculates the height delta based on the profile and applies it to vertices within the stamp's radius.",
-      "params": {
-        "grid": "The terrain grid to modify.",
-        "shape": "The shape profile to use ('hill', 'crater', etc.).",
-        "x": "The center x coordinate in terrain space.",
-        "z": "The center z coordinate in terrain space.",
-        "radius": "The radius of the stamp effect.",
-        "height": "The height change applied (positive for raising, negative for digging)."
-      },
-      "returns": "A VertexRect describing the affected area, or null if no changes were made.",
-      "raises": [],
-      "side_effects": "Mutates the terrain grid by setting vertex heights; calls touchAround to update the affected area.",
-      "calls": [
-        "around",
-        "stampProfile",
-        "grid.setVertexHeight",
-        "touchAround"
-      ],
       "docstring_drift": ""
     },
     {
@@ -149,37 +173,12 @@
       "name": "RampEnd",
       "parent": "",
       "signature": "export interface RampEnd { x: number; z: number; h: number }",
-      "description": "Represents a point in terrain space, defined by its x, z coordinates, and corresponding height `h`.",
+      "description": "Represents a point in terrain space, storing its world coordinates (x, z) and its corresponding height (h).",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-shapes.ts#ramp",
-      "label": "Function",
-      "name": "ramp",
-      "parent": "",
-      "signature": "export function ramp(grid: TerrainGrid, a: RampEnd, b: RampEnd, width: number, hardness: number): VertexRect | null",
-      "description": "Lays a straight ramp between two points, `a` and `b`, in terrain space. It pulls vertices near the line segment towards a height profile interpolated linearly between the endpoints, modulated by brush falloff.",
-      "params": {
-        "grid": "The terrain grid to modify.",
-        "a": "The starting point of the ramp.",
-        "b": "The ending point of the ramp.",
-        "width": "The effective width of the ramp brush.",
-        "hardness": "Controls how sharply the effect falls off towards the edges."
-      },
-      "returns": "A VertexRect describing the affected area, or null if no changes were made.",
-      "raises": [],
-      "side_effects": "Mutates the terrain grid by setting vertex heights; calls touchAround to update the affected area.",
-      "calls": [
-        "around",
-        "brushFalloff",
-        "grid.setVertexHeight",
-        "touchAround"
-      ],
       "docstring_drift": ""
     }
   ]

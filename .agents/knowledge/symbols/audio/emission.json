@@ -1,0 +1,75 @@
+{
+  "source_path": "/audio/emission.ts",
+  "symbols": [
+    {
+      "id": "src/audio/emission.ts#EmissionSettings",
+      "label": "Interface",
+      "name": "EmissionSettings",
+      "parent": "",
+      "signature": "export interface EmissionSettings extends SpatialSettings { volume: number; pitch: number; loop: boolean; bus: AudioBus; reverb: number; filters: AudioFilter[]; }",
+      "description": "Defines the configuration for how a sound is emitted, encompassing settings for spatialization, volume, pitch, and filtering. It extends SpatialSettings, meaning all spatial properties must be respected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/emission.ts#PlayOptions",
+      "label": "Interface",
+      "name": "PlayOptions",
+      "parent": "",
+      "signature": "export interface PlayOptions { volume?: number; pitch?: number; loop?: boolean; onEnded?: () => void; }",
+      "description": "Specifies optional overrides for a single sound playback instance, allowing customization on top of the emitter's base settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/emission.ts#LooseSoundOptions",
+      "label": "Interface",
+      "name": "LooseSoundOptions",
+      "parent": "",
+      "signature": "export interface LooseSoundOptions extends Partial<EmissionSettings>, Pick<PlayOptions, 'onEnded'> {}",
+      "description": "Provides options for playing a sound that does not have an associated emitter, combining partial emission settings with an optional end callback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/emission.ts#Emission",
+      "label": "Class",
+      "name": "Emission",
+      "parent": "",
+      "signature": "export class Emission { static defaults(): EmissionSettings { ... } }",
+      "description": "A class that holds static methods related to emitter settings. It provides a way to retrieve a complete set of default emission settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/emission.ts#Emission.defaults",
+      "label": "Method",
+      "name": "Emission.defaults",
+      "parent": "Emission",
+      "signature": "static defaults(): EmissionSettings",
+      "description": "Returns a complete set of predefined default values for EmissionSettings. This is used to establish baseline values for volume, pitch, loop state, and audio bus.",
+      "params": {},
+      "returns": "an EmissionSettings object containing default values",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

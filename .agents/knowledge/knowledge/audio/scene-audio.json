@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "SceneAudio",
+    "source_path": "/audio/scene-audio.ts",
+    "doc_path": "/audio/scene-audio.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "SceneAudio is the central audio management component for a game scene, responsible for orchestrating all sound playback, spatialization, and audio simulation steps. It registers and manages AudioEmitterBehaviour and AudioListenerBehaviour instances within the scene context. The component handles the lifecycle of audio, including initialization, stepping the simulation based on time deltas, and graceful shutdown via a fade-out mechanism. It interfaces with an underlying AudioEngine to process sound claims against a fixed voice limit."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/scene-audio.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/audio/scene-audio.ts",
+      "target": "/entities/camera.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/audio/scene-audio.ts",
+      "target": "/entities/scene.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/audio/scene-audio.ts",
+      "target": "/interfaces/scene-behaviour.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "AudioBus",
+      "AudioEngine",
+      "AudioChannel",
+      "ClipLibrary",
+      "LooseSoundOptions",
+      "PlayOptions",
+      "Emission",
+      "FilterChain",
+      "Sound",
+      "ListenerPose",
+      "AudioVoice",
+      "VoiceSource",
+      "VoiceClaim",
+      "VoicePool"
+    ],
+    "has_side_effects": true
+  }
+}

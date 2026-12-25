@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "inspector-spec",
+    "source_path": "/core/inspector/inspector-spec.ts",
+    "doc_path": "/core/inspector/inspector-spec.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the structural metadata for how a class's fields should be presented within an editor's inspector panel. It utilizes interfaces like InspectorSpec and FieldSpec to dictate visual properties such as labels, ranges, units, and visibility. The core function, defineInspector, registers this specification data, which is distinct from the class's actual serialization logic. It manages field presentation across inheritance hierarchies via ResolvedInspectorSpec."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/inspector/inspector-spec.ts",
+      "target": "/core/inspector/inspector-spec.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

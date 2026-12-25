@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "PrefabIdMatch",
+    "source_path": "/prefab/prefab-id-match.ts",
+    "doc_path": "/prefab/prefab-id-match.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility class provides static methods for determining object identity between prefab instances based on their spatial 'place' rather than their unique IDs. It calculates hierarchical paths for entities, transforms, and behaviors to create a place map, which is then used to match IDs between two prefab sets. It also handles remapping IDs during prefab replacement and recursively updates override sets to maintain instance integrity."
+  },
+  "graph_edges": [
+    {
+      "source": "/prefab/prefab-id-match.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab-id-match.ts",
+      "target": "/prefab/prefab-overrides.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/prefab/prefab-id-match.ts",
+      "target": "/prefab/prefab.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

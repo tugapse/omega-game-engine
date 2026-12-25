@@ -2,12 +2,12 @@
   "source_path": "/materials/color-material.ts",
   "symbols": [
     {
-      "id": "/materials/color-material.ts#ColorMaterial",
+      "id": "src/materials/color-material.ts#ColorMaterial",
       "label": "Class",
       "name": "ColorMaterial",
       "parent": "",
       "signature": "export class ColorMaterial extends JsonSerializable {",
-      "description": "Represents a material characterized solely by a single Color property. It implements serialization and deserialization logic to convert its state to and from a JSON object.",
+      "description": "Material class that holds a single color property and supports serialization via JSON. It manages its state, including color and an optional asset URI, allowing it to be reconstructed from serialized data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,54 +16,72 @@
       "docstring_drift": ""
     },
     {
-      "id": "/materials/color-material.ts#ColorMaterial.constructor",
+      "id": "src/materials/color-material.ts#ColorMaterial.inspector",
+      "label": "Property",
+      "name": "ColorMaterial.inspector",
+      "parent": "ColorMaterial",
+      "signature": "static readonly inspector = defineInspector<ColorMaterial>({",
+      "description": "A static property defining how the editor's generic material inspector should display this material. It specifies fields like 'color' and 'assetUri' for UI representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "defineInspector"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/materials/color-material.ts#ColorMaterial.constructor",
       "label": "Constructor",
       "name": "ColorMaterial.constructor",
       "parent": "ColorMaterial",
-      "signature": "constructor()",
-      "description": "Initializes a new instance of ColorMaterial by calling the super constructor with the string \"ColorMaterial\".",
+      "signature": "constructor(){",
+      "description": "Initializes a new instance of ColorMaterial by calling the super constructor with the string 'ColorMaterial'.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "JsonSerializable.constructor"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/materials/color-material.ts#ColorMaterial.type",
+      "id": "src/materials/color-material.ts#ColorMaterial.type",
       "label": "Property",
       "name": "ColorMaterial.type",
       "parent": "ColorMaterial",
       "signature": "public get type(): string { return this.constructor.name; }",
-      "description": "Retrieves the type name of the current instance, which is the class name itself.",
+      "description": "Returns the string representation of the class name, which serves as the material's type identifier.",
       "params": {},
-      "returns": "the class name as a string",
+      "returns": "The class name as a string",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/materials/color-material.ts#ColorMaterial.instanciate",
+      "id": "src/materials/color-material.ts#ColorMaterial.instanciate",
       "label": "Method",
       "name": "ColorMaterial.instanciate",
       "parent": "ColorMaterial",
-      "signature": "public static instanciate(): ColorMaterial",
-      "description": "Creates and returns a new instance of ColorMaterial by calling the constructor.",
+      "signature": "public static instanciate(): ColorMaterial { return new ColorMaterial(); }",
+      "description": "Creates and returns a new instance of ColorMaterial by calling its constructor.",
       "params": {},
-      "returns": "a new ColorMaterial instance",
+      "returns": "A new ColorMaterial instance",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/materials/color-material.ts#ColorMaterial.color",
+      "id": "src/materials/color-material.ts#ColorMaterial.color",
       "label": "Property",
       "name": "ColorMaterial.color",
       "parent": "ColorMaterial",
       "signature": "public color: Color = new Color();",
-      "description": "Holds the color associated with the material, initialized to a new Color instance upon object creation.",
+      "description": "Holds the material's color value, initialized to a default Color instance upon creation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,14 +90,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "/materials/color-material.ts#ColorMaterial.toJsonObject",
+      "id": "src/materials/color-material.ts#ColorMaterial.assetUri",
+      "label": "Property",
+      "name": "ColorMaterial.assetUri",
+      "parent": "ColorMaterial",
+      "signature": "public assetUri = '';",
+      "description": "Stores the URI of the material file, which is used when renderers share the material. It defaults to an empty string if the material is local.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/materials/color-material.ts#ColorMaterial.toJsonObject",
       "label": "Method",
       "name": "ColorMaterial.toJsonObject",
       "parent": "ColorMaterial",
-      "signature": "public override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the material's state into a JSON object. It includes base properties from its parent, the material's name, and the serialized representation of its color.",
+      "signature": "public override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the material's current state into a JSON object. It includes base properties, the material's name, the serialized color object, and conditionally includes the assetUri if it is not empty.",
       "params": {},
-      "returns": "a JsonSerializedData object",
+      "returns": "A JsonSerializedData object representing the material state",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -89,14 +121,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/materials/color-material.ts#ColorMaterial.fromJson",
+      "id": "src/materials/color-material.ts#ColorMaterial.fromJson",
       "label": "Method",
       "name": "ColorMaterial.fromJson",
       "parent": "ColorMaterial",
-      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Reconstructs the material's state from a provided JSON object. It first deserializes base properties, then sets the material's name and reconstructs the color using Color.createFromJsonData.",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void {",
+      "description": "Reconstructs the material's state from a provided JSON object. It first handles base properties, then sets the assetUri, name, and reconstructs the color object using Color.createFromJsonData.",
       "params": {
-        "jsonObject": "the JSON object containing the material's state"
+        "jsonObject": "The JSON object containing the material state to deserialize from"
       },
       "returns": "",
       "raises": [],

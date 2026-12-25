@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "UiInteraction",
+    "source_path": "/ui/ui-interaction.ts",
+    "doc_path": "/ui/ui-interaction.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the central input handling pipeline for the entire UI, managing keyboard, pointer, and wheel events across all active scenes. It routes input to specific UI elements, manages focus states, and handles complex interactions like scrolling and sliding based on pointer movement. It maintains state for active sessions, editing contexts, and the currently focused control element within the application's UI structure."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-interaction.ts",
+      "target": "/core/input.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-interaction.ts",
+      "target": "/core/pointer.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-interaction.ts",
+      "target": "/core/quads/affine.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-interaction.ts",
+      "target": "/entities/entity.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

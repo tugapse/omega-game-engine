@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "AudioChannel",
+    "source_path": "/audio/channel.ts",
+    "doc_path": "/audio/channel.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the complete audio pipeline for a single sound source location, responsible for spatialization, filtering, and routing. It calculates mixing levels (panned, direct, send) based on listener position via `SpatialAudio.mix` and constructs the internal audio graph upon opening. It handles resource lifecycle management, including freeing nodes when the sound source becomes silent."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/channel.ts",
+      "target": "/audio/audio-engine.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/audio/channel.ts",
+      "target": "/audio/spatial.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "BaseAudioContext",
+      "AudioNode",
+      "GainNode",
+      "PannerNode",
+      "FilterChain",
+      "SmoothParam"
+    ],
+    "has_side_effects": true
+  }
+}

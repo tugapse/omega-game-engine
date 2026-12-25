@@ -1,0 +1,154 @@
+{
+  "source_path": "/animation/tracks/track-binding.ts",
+  "symbols": [
+    {
+      "id": "/src/animation/tracks/track-binding.ts#PARTS",
+      "label": "Constant",
+      "name": "PARTS",
+      "parent": "",
+      "signature": "const PARTS: readonly (readonly string[])[] = [['r', 'g', 'b', 'a'], ['x', 'y', 'z', 'w'], ['x', 'y', 'z'], ['x', 'y']];",
+      "description": "A collection of predefined arrays, each listing the named parts (like 'r', 'g', 'b', 'a' or 'x', 'y', 'z') that a vector or color object might possess.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-binding.ts#TrackBinding",
+      "label": "Class",
+      "name": "TrackBinding",
+      "parent": "",
+      "signature": "export class TrackBinding {",
+      "description": "A class that establishes a concrete link between an animation track's target property and the actual data structure on a SceneEntity or its components. It manages reading and writing animated values to the target.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-binding.ts#TrackBinding.resolve",
+      "label": "Method",
+      "name": "TrackBinding.resolve",
+      "parent": "TrackBinding",
+      "signature": "static resolve(root: SceneEntity, track: Pick<AnimationTrack, 'path' | 'component' | 'property'>): TrackBinding | null",
+      "description": "Resolves a track definition to a concrete TrackBinding instance. It first attempts to locate the target entity using entityAt. If the component is TRANSFORM_COMPONENT, it creates a binding for transform properties. Otherwise, it traverses the property path on the entity or its behaviours to find the holder object before creating the binding.",
+      "params": {
+        "root": "The Animator's entity.",
+        "track": "A partial definition of the AnimationTrack containing path, component, and property."
+      },
+      "returns": "A TrackBinding instance if successful, or null if the entity, component, or property cannot be found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackBinding.entityAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-binding.ts#TrackBinding.entityAt",
+      "label": "Method",
+      "name": "TrackBinding.entityAt",
+      "parent": "TrackBinding",
+      "signature": "static entityAt(root: SceneEntity, path: readonly string[]): SceneEntity | null",
+      "description": "Locates a specific SceneEntity within the scene graph starting from a root entity by traversing a provided array of path names. It finds the first entity matching the sequence of names.",
+      "params": {
+        "root": "The starting SceneEntity.",
+        "path": "An array of strings representing the path of names to traverse."
+      },
+      "returns": "The SceneEntity found at the specified path, or null if the path cannot be fully traversed.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-binding.ts#TrackBinding.pathTo",
+      "label": "Method",
+      "name": "TrackBinding.pathTo",
+      "parent": "TrackBinding",
+      "signature": "static pathTo(root: SceneEntity, entity: SceneEntity): string[] | null",
+      "description": "Determines the sequence of names required to navigate from a root entity down to a target entity within the scene graph. It traverses up the parent chain until it reaches the root or finds no parent.",
+      "params": {
+        "root": "The root SceneEntity.",
+        "entity": "The target SceneEntity."
+      },
+      "returns": "An array of strings representing the path from root to entity, or null if the entity is not under the root.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-binding.ts#TrackBinding.read",
+      "label": "Method",
+      "name": "TrackBinding.read",
+      "parent": "TrackBinding",
+      "signature": "read(): TrackValue | undefined",
+      "description": "Retrieves the current animated value from the bound property. It delegates the conversion of the raw target value into a TrackValue using the valueOf static method.",
+      "params": {},
+      "returns": "The value as a TrackValue, or undefined if the target property cannot be animated.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackBinding.valueOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-binding.ts#TrackBinding.write",
+      "label": "Method",
+      "name": "TrackBinding.write",
+      "parent": "TrackBinding",
+      "signature": "write(value: TrackValue): void",
+      "description": "Applies a new animated value to the target property. If the binding targets a transform entity, it calls specific setter methods on the entity's transform. Otherwise, it attempts a direct assignment to the holder field, updating parts of an object if the value is an array.",
+      "params": {
+        "value": "The TrackValue to be written to the target property."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the holder object or calls setter methods on the entity's transform.",
+      "calls": [
+        "TrackBinding.partsOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-binding.ts#TrackBinding.valueOf",
+      "label": "Method",
+      "name": "TrackBinding.valueOf",
+      "parent": "TrackBinding",
+      "signature": "static valueOf(value: unknown): TrackValue | undefined",
+      "description": "Converts an unknown value from the target property into a standardized TrackValue. It returns the value directly if it is a primitive type. For objects, it checks if the value conforms to vector/color structures defined in PARTS, or attempts to map parts if it is an object.",
+      "params": {
+        "value": "The raw value read from the target property."
+      },
+      "returns": "The value cast as TrackValue, or undefined if it cannot be interpreted as an animatable value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackBinding.partsOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/tracks/track-binding.ts#TrackBinding.partsOf",
+      "label": "Method",
+      "name": "TrackBinding.partsOf",
+      "parent": "TrackBinding",
+      "signature": "static partsOf(value: object): readonly string[] | undefined",
+      "description": "Checks if an object possesses the named parts corresponding to predefined vector or color structures. It iterates through the PARTS constant to find a match where all specified parts exist and hold numeric values.",
+      "params": {
+        "value": "The object whose parts are being checked."
+      },
+      "returns": "An array of strings listing the matching parts, or undefined if no predefined structure matches.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

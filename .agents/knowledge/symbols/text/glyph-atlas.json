@@ -1,0 +1,239 @@
+{
+  "source_path": "/text/glyph-atlas.ts",
+  "symbols": [
+    {
+      "id": "text/glyph-atlas.ts#GlyphSlot",
+      "label": "Type",
+      "name": "GlyphSlot",
+      "parent": "",
+      "signature": "export interface GlyphSlot { page: number; x: number; y: number; width: number; height: number; }",
+      "description": "Represents the location of a character within the texture atlas in pixel coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#Shelf",
+      "label": "Type",
+      "name": "Shelf",
+      "parent": "",
+      "signature": "interface Shelf { page: number; y: number; height: number; x: number }",
+      "description": "Defines a horizontal shelf area within a page, tracking its position and dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#AtlasTexture",
+      "label": "Type",
+      "name": "AtlasTexture",
+      "parent": "",
+      "signature": "interface AtlasTexture { texture: WebGLTexture; pages: number; sent: number }",
+      "description": "Holds the texture resource and tracking metadata for the atlas across different contexts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#ATLAS_SIZE",
+      "label": "Constant",
+      "name": "ATLAS_SIZE",
+      "parent": "",
+      "signature": "export const ATLAS_SIZE = 1024;",
+      "description": "Defines the fixed width and height (1024) for each individual texture page in the atlas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#MAX_PAGES",
+      "label": "Constant",
+      "name": "MAX_PAGES",
+      "parent": "",
+      "signature": "const MAX_PAGES = 8;",
+      "description": "Sets the hard limit on the total number of texture pages the atlas can contain before rejecting new glyphs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas",
+      "label": "Class",
+      "name": "GlyphAtlas",
+      "parent": "",
+      "signature": "export class GlyphAtlas {",
+      "description": "Manages the packing of character pixel data into texture atlases, allowing multiple fonts to share a single texture resource across different WebGL contexts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas.shared",
+      "label": "Property",
+      "name": "GlyphAtlas.shared",
+      "parent": "GlyphAtlas",
+      "signature": "static readonly shared = new GlyphAtlas();",
+      "description": "Provides a globally accessible, shared instance of the GlyphAtlas for all fonts to use.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas.pageCount",
+      "label": "Property",
+      "name": "GlyphAtlas.pageCount",
+      "parent": "GlyphAtlas",
+      "signature": "get pageCount(): number { return this.pages.length; }",
+      "description": "Returns the current total number of pages allocated within the atlas.",
+      "params": {},
+      "returns": "the number of pages",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas.glyphCount",
+      "label": "Property",
+      "name": "GlyphAtlas.glyphCount",
+      "parent": "GlyphAtlas",
+      "signature": "get glyphCount(): number { return this.slots.length; }",
+      "description": "Returns the total number of characters (slots) that have been successfully added to the atlas.",
+      "params": {},
+      "returns": "the number of glyphs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas.add",
+      "label": "Method",
+      "name": "GlyphAtlas.add",
+      "parent": "GlyphAtlas",
+      "signature": "add(pixels: Uint8Array, width: number, height: number): GlyphSlot | null",
+      "description": "Adds a character's pixel data to the atlas by first finding a suitable shelf. If a shelf is found, it copies the pixel data into the corresponding page buffer and records the slot; otherwise, it returns null.",
+      "params": {
+        "pixels": "The pixel data for the character, provided row by row.",
+        "width": "The width of the character in pixels.",
+        "height": "The height of the character in pixels."
+      },
+      "returns": "the GlyphSlot if successfully added, or null if no space is available",
+      "raises": [],
+      "side_effects": "mutates this.slots and this.pages by adding new data",
+      "calls": [
+        "GlyphAtlas.shelfFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas.texture",
+      "label": "Method",
+      "name": "GlyphAtlas.texture",
+      "parent": "GlyphAtlas",
+      "signature": "texture(gl: WebGL2RenderingContext): WebGLTexture | null",
+      "description": "Retrieves or creates the texture array for the atlas associated with a specific WebGL context. It ensures the texture is correctly sized and uploads any new glyph data if the page count has increased or if slots need to be sent.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for drawing."
+      },
+      "returns": "the WebGLTexture object, or null if the atlas has no pages",
+      "raises": [],
+      "side_effects": "mutates this.textures by storing the AtlasTexture for the context; calls gl.createTexture()",
+      "calls": [
+        "GlyphAtlas.allocate",
+        "GlyphAtlas.send"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas.allocate",
+      "label": "Method",
+      "name": "GlyphAtlas.allocate",
+      "parent": "GlyphAtlas",
+      "signature": "private allocate(gl: WebGL2RenderingContext, t: AtlasTexture): void",
+      "description": "Allocates or resizes the underlying WebGLTexture array to match the current number of pages. It sets texture parameters and uploads all existing page data into the GPU texture.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "t": "The AtlasTexture instance being updated."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls gl.texImage3D and gl.texParameteri to create/resize the texture",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas.send",
+      "label": "Method",
+      "name": "GlyphAtlas.send",
+      "parent": "GlyphAtlas",
+      "signature": "private send(gl: WebGL2RenderingContext, s: GlyphSlot): void",
+      "description": "Uploads the pixel data for a specific glyph slot to the GPU texture array. It reconstructs the pixel data from the in-memory page buffer for the given slot.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "s": "The GlyphSlot containing the data to upload."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls gl.texSubImage3D to update the GPU texture",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas.shelfFor",
+      "label": "Method",
+      "name": "GlyphAtlas.shelfFor",
+      "parent": "GlyphAtlas",
+      "signature": "private shelfFor(width: number, height: number): Shelf | null",
+      "description": "Searches existing shelves to find one that can accommodate the requested dimensions. If a suitable shelf is found that meets a height ratio constraint (<= 1.5x requested height), it returns that shelf; otherwise, it attempts to create a new shelf.",
+      "params": {
+        "width": "The required width for the new glyph.",
+        "height": "The required height for the new glyph."
+      },
+      "returns": "the best fitting Shelf, or null if no shelf fits and creation fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GlyphAtlas.newShelf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "text/glyph-atlas.ts#GlyphAtlas.newShelf",
+      "label": "Method",
+      "name": "GlyphAtlas.newShelf",
+      "parent": "GlyphAtlas",
+      "signature": "private newShelf(wanted: number): Shelf | null",
+      "description": "Creates a new shelf, rounding the requested height up to the nearest multiple of 8, capped by ATLAS_SIZE. It checks if the atlas is full (MAX_PAGES reached); if so, it warns and returns null. If space is available, it either extends the current page or creates a new page buffer.",
+      "params": {
+        "wanted": "The desired height for the new shelf."
+      },
+      "returns": "the newly created Shelf, or null if the atlas is full",
+      "raises": [],
+      "side_effects": "mutates this.pages by potentially adding a new Uint8Array",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

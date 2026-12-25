@@ -1,0 +1,125 @@
+{
+  "source_path": "/audio/filters/distortion-filter.ts",
+  "symbols": [
+    {
+      "id": "src/audio/filters/distortion-filter.ts#CURVE",
+      "label": "Constant",
+      "name": "CURVE",
+      "parent": "",
+      "signature": "const CURVE = 1024;",
+      "description": "Defines the number of samples used to construct the distortion curve array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/distortion-filter.ts#KEPT_LEVEL",
+      "label": "Constant",
+      "name": "KEPT_LEVEL",
+      "parent": "",
+      "signature": "const KEPT_LEVEL = 0.2;",
+      "description": "Represents a specific amplitude level (0.2) used in calculating the distortion curve scale factor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/distortion-filter.ts#DistortionFilter",
+      "label": "Class",
+      "name": "DistortionFilter",
+      "parent": "",
+      "signature": "export class DistortionFilter extends AudioFilter {",
+      "description": "Service that implements an audio effect to shape a waveform, simulating distortion based on an 'amount' parameter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/distortion-filter.ts#DistortionFilter.instanciate",
+      "label": "Method",
+      "name": "DistortionFilter.instanciate",
+      "parent": "DistortionFilter",
+      "signature": "static instanciate = () => new DistortionFilter();",
+      "description": "Creates and returns a new instance of the DistortionFilter class.",
+      "params": {},
+      "returns": "a new DistortionFilter instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/distortion-filter.ts#DistortionFilter.amount",
+      "label": "Property",
+      "name": "DistortionFilter.amount",
+      "parent": "DistortionFilter",
+      "signature": "amount = 0.3;",
+      "description": "Stores the intensity of the distortion effect, where 0 represents clean audio and 1 represents maximum crushing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/distortion-filter.ts#DistortionFilter.build",
+      "label": "Method",
+      "name": "DistortionFilter.build",
+      "parent": "DistortionFilter",
+      "signature": "build(ctx: BaseAudioContext): AudioFilterNodes",
+      "description": "Constructs the necessary audio filter nodes for the filter instance. It initializes input and output gain nodes and sets up placeholders for the shaper and amount tracking.",
+      "params": {
+        "ctx": "The base audio context object"
+      },
+      "returns": "an AudioFilterNodes object containing the audio processing nodes",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/distortion-filter.ts#DistortionFilter.apply",
+      "label": "Method",
+      "name": "DistortionFilter.apply",
+      "parent": "DistortionFilter",
+      "signature": "apply(nodes: AudioFilterNodes): void",
+      "description": "Applies the distortion effect by checking if the stored distortion amount matches the current instance's amount. If they differ, it creates a new WaveShaperNode, calculates the appropriate curve using DistortionFilter.curveFor, and rewires the audio graph from the input to the shaper, and then to the output.",
+      "params": {
+        "nodes": "The collection of audio filter nodes"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the nodes object by replacing the shaper and amount tracking",
+      "calls": [
+        "DistortionFilter.curveFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/distortion-filter.ts#DistortionFilter.curveFor",
+      "label": "Method",
+      "name": "DistortionFilter.curveFor",
+      "parent": "DistortionFilter",
+      "signature": "static curveFor(amount: number): Float32Array<ArrayBuffer>",
+      "description": "Calculates the specific wave-bending curve required for a given distortion amount. It first determines a 'drive' factor by clamping the input amount between 0 and 1 and scaling it by 40. It then defines a 'bend' function using Math.tanh if drive is positive, otherwise it returns the input value unchanged. Finally, it calculates a scale factor and populates a Float32Array with normalized values transformed by the bend function and scaled.",
+      "params": {
+        "amount": "The desired distortion intensity, expected to be between 0 and 1"
+      },
+      "returns": "a Float32Array representing the wave-shaping curve",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

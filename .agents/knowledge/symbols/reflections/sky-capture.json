@@ -1,0 +1,80 @@
+{
+  "source_path": "/reflections/sky-capture.ts",
+  "symbols": [
+    {
+      "id": "/reflections/sky-capture.ts#SkyCapture",
+      "label": "Class",
+      "name": "SkyCapture",
+      "parent": "",
+      "signature": "export class SkyCapture {",
+      "description": "Service that renders the sky environment into a cubemap texture by drawing individual faces using a specific shader setup. It manages an internal CameraUBO for rendering operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/sky-capture.ts#SkyCapture.constructor",
+      "label": "Constructor",
+      "name": "SkyCapture.constructor",
+      "parent": "SkyCapture",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Constructs a new SkyCapture instance, requiring a WebGL2RenderingContext to manage rendering operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for all rendering calls."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/sky-capture.ts#SkyCapture.draw",
+      "label": "Method",
+      "name": "SkyCapture.draw",
+      "parent": "SkyCapture",
+      "signature": "draw(to: CubeTarget, face: number, sky: RendererBehaviour | null, background: ArrayLike<number>): void",
+      "description": "Draws a single face of the cubemap. It binds the target face, clears the canvas with the provided background color, and if a sky renderer is present, it initializes and updates the camera before executing the renderer's draw method. It ensures the sun disc exclusion flag is reset after drawing.",
+      "params": {
+        "to": "The CubeTarget object receiving the rendered face.",
+        "face": "The index of the cubemap face to draw.",
+        "sky": "The RendererBehaviour responsible for rendering the sky, or null to use the background color.",
+        "background": "An array-like structure containing the background color components."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the state of the internal camera if it is null; performs GL state changes (binding, clearing, buffer binding).",
+      "calls": [
+        "CubeTarget.bindFace",
+        "CameraUBO.new",
+        "CameraUBO.bind",
+        "CameraUBO.update",
+        "CubeViews.view",
+        "CubeViews.projection",
+        "RendererBehaviour.draw",
+        "gl.getIndexedParameter",
+        "gl.bindBufferBase"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/sky-capture.ts#SkyCapture.dispose",
+      "label": "Method",
+      "name": "SkyCapture.dispose",
+      "parent": "SkyCapture",
+      "signature": "dispose(): void",
+      "description": "Disposes of the internal camera resources if they have been initialized, setting the camera instance to null to prevent memory leaks.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Calls dispose on the internal camera instance.",
+      "calls": [
+        "CameraUBO.dispose"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

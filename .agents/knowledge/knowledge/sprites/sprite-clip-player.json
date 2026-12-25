@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SpriteClipPlayer",
+    "source_path": "/sprites/sprite-clip-player.ts",
+    "doc_path": "/sprites/sprite-clip-player.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the SpriteClipPlayer class, responsible for managing the temporal state and frame progression of a single SpriteClip instance. It calculates the current frame index based on elapsed time and the clip's frame rate (FPS). The player supports time advancement, frame change detection, and determining if a non-looping clip has reached its end state. It also provides a static method to deserialize a SpriteClip from raw data."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/sprite-clip-player.ts",
+      "target": "/sprites/sprite-clip-player.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "SpriteClip"
+    ],
+    "has_side_effects": false
+  }
+}

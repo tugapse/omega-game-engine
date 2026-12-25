@@ -1,0 +1,65 @@
+{
+  "source_path": "/props/impostor/gl-state-guard.ts",
+  "symbols": [
+    {
+      "id": "props/impostor/gl-state-guard.ts#GlStateGuard",
+      "label": "Class",
+      "name": "GlStateGuard",
+      "parent": "",
+      "signature": "export class GlStateGuard {",
+      "description": "Manages and restores the WebGL rendering state that might be altered during rendering operations, ensuring subsequent rendering contexts are unaffected. It captures the initial state of the GL context upon construction and provides a method to revert those changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "props/impostor/gl-state-guard.ts#GlStateGuard.constructor",
+      "label": "Constructor",
+      "name": "GlStateGuard.constructor",
+      "parent": "GlStateGuard",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext)",
+      "description": "Captures the current state of the GL context upon instantiation. It records the bound framebuffer, active program, viewport, clear color, depth function, and depth mask. It immediately disables blending, culling, scissor testing, and depth testing.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads the current state of the GL context from the provided gl object and disables specific GL capabilities.",
+      "calls": [
+        "gl.getParameter",
+        "gl.isEnabled",
+        "gl.disable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "props/impostor/gl-state-guard.ts#GlStateGuard.restore",
+      "label": "Method",
+      "name": "GlStateGuard.restore",
+      "parent": "GlStateGuard",
+      "signature": "restore(): void",
+      "description": "Reverts the GL context to the state captured during construction. It restores the bound framebuffer and active program, conditionally restores the viewport and clear color, and re-enables or disables tracked capabilities based on their initial state. Finally, it cleans up by unbinding the vertex array and textures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the global GL state by restoring previous bindings and enabling/disabling features.",
+      "calls": [
+        "gl.bindFramebuffer",
+        "gl.useProgram",
+        "gl.viewport",
+        "gl.clearColor",
+        "gl.depthFunc",
+        "gl.depthMask",
+        "gl.enable",
+        "gl.disable",
+        "gl.bindVertexArray",
+        "gl.activeTexture",
+        "gl.bindTexture"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

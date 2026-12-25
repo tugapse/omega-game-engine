@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "TrackPlayer",
+    "source_path": "/animation/tracks/track-player.ts",
+    "doc_path": "/animation/tracks/track-player.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The TrackPlayer class is responsible for managing and applying a collection of animation tracks to a specific root entity over time. It initializes by resolving bindings for each track against the root entity. It provides methods to retrieve the calculated values at a given time point and to apply these values to the entity, incorporating blending logic if a previous state is provided."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/tracks/track-player.ts",
+      "target": "/animation/tracks/track-player.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/animation/tracks/track-player.ts",
+      "target": "/animation/tracks/track-player.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

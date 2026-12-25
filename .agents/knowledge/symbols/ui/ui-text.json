@@ -1,0 +1,85 @@
+{
+  "source_path": "/ui/ui-text.ts",
+  "symbols": [
+    {
+      "id": "ui/ui-text.ts#UiText",
+      "label": "Class",
+      "name": "UiText",
+      "parent": "",
+      "signature": "export class UiText extends UiElement implements TextStyle {",
+      "description": "Class that implements the visual representation and layout logic for displaying text within a UI element. It manages text properties like font, size, color, and layout behavior.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-text.ts#UiText.instanciate",
+      "label": "Method",
+      "name": "UiText.instanciate",
+      "parent": "UiText",
+      "signature": "static override instanciate(): UiText",
+      "description": "Constructs and returns a new instance of UiText.",
+      "params": {},
+      "returns": "a new UiText instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-text.ts#UiText.savedFields",
+      "label": "Method",
+      "name": "UiText.savedFields",
+      "parent": "UiText",
+      "signature": "override get savedFields(): readonly string[]",
+      "description": "Returns an array of strings representing fields that should be saved, including style fields and layout properties.",
+      "params": {},
+      "returns": "a readonly array of strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-text.ts#UiText.fitSize",
+      "label": "Method",
+      "name": "UiText.fitSize",
+      "parent": "UiText",
+      "signature": "override fitSize(width: number | undefined): UiPoint | null",
+      "description": "Calculates the required size for the text element given a specific width. It uses the internal _measured TextBlock to perform the layout calculation.",
+      "params": {
+        "width": "the width constraint for layout calculation"
+      },
+      "returns": "the calculated position and size as UiPoint, or null if layout fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiText._measured.layout"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-text.ts#UiText.paint",
+      "label": "Method",
+      "name": "UiText.paint",
+      "parent": "UiText",
+      "signature": "override paint(painter: UiPainter, node: UiNode): void",
+      "description": "Renders the text onto the provided painter within the bounds of a UI node. It first calculates the layout using _block and then calls the painter's text method if a layout is found.",
+      "params": {
+        "painter": "the painter object used for rendering",
+        "node": "the UI node defining the rendering area"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiText._block.layout",
+        "UiPainter.text"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

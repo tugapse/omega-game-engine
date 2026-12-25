@@ -1,0 +1,96 @@
+{
+  "source_path": "/text/distance-field.ts",
+  "symbols": [
+    {
+      "id": "/src/text/distance-field.ts#FAR",
+      "label": "Constant",
+      "name": "FAR",
+      "parent": "",
+      "signature": "const FAR = 1e20;",
+      "description": "Represents a very large number used as an initial boundary condition for the lower envelope calculation in the distance transform.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/distance-field.ts#DistanceField",
+      "label": "Class",
+      "name": "DistanceField",
+      "parent": "",
+      "signature": "export class DistanceField {",
+      "description": "A class implementing the Distance Field algorithm to convert character coverage data into a texture of distances, suitable for rendering sharp outlines and soft shadows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/distance-field.ts#DistanceField.from",
+      "label": "Method",
+      "name": "DistanceField.from",
+      "parent": "DistanceField",
+      "signature": "static from(coverage: ArrayLike<number>, width: number, height: number, spread: number): Uint8Array",
+      "description": "Converts drawn character coverage data into a distance field texture. It first initializes outside and inside distance arrays based on coverage, then applies the distance transform to both, and finally calculates the final pixel value based on the difference between the square roots of the outside and inside transforms.",
+      "params": {
+        "coverage": "How much of each pixel the character covers (0 to 255), row by row.",
+        "width": "The image's width.",
+        "height": "The image's height.",
+        "spread": "The distance (px) at which the values reach 0 and 255."
+      },
+      "returns": "A Uint8Array representing the distance field.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DistanceField.transform"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/distance-field.ts#DistanceField.transform",
+      "label": "Method",
+      "name": "DistanceField.transform",
+      "parent": "DistanceField",
+      "signature": "private static transform(grid: Float64Array, width: number, height: number): void",
+      "description": "Replaces each value in the grid with the least of value + squared distance, across the entire grid. It processes the grid by iterating over all rows and then all columns, calling the line method for each traversal.",
+      "params": {
+        "grid": "The Float64Array containing the distances to be transformed.",
+        "width": "The width of the grid.",
+        "height": "The height of the grid."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DistanceField.line"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/distance-field.ts#DistanceField.line",
+      "label": "Method",
+      "name": "DistanceField.line",
+      "parent": "DistanceField",
+      "signature": "private static line(grid: Float64Array, offset: number, stride: number, length: number, f: Float64Array, v: Uint16Array, z: Float64Array): void",
+      "description": "Calculates the lower envelope of parabolas along a single row or column. It populates the temporary array f with values from the grid along the specified line, then uses specialized algorithms involving v and z arrays to update the original grid values.",
+      "params": {
+        "grid": "The grid array being updated.",
+        "offset": "The starting index for the line traversal.",
+        "stride": "The step size between elements along the line.",
+        "length": "The number of elements in the line.",
+        "f": "A temporary Float64Array to hold line values.",
+        "v": "An array tracking the indices of the lower envelope points.",
+        "z": "An array tracking the parabolic function values at the envelope points."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input grid array in place.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

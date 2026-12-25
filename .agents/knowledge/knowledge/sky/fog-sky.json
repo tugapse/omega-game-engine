@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "FogSkies",
+    "source_path": "/sky/fog-sky.ts",
+    "doc_path": "/sky/fog-sky.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, FogSkies, manages the association between a SceneFog instance and its corresponding FogSky configuration data. It provides static methods to retrieve or set this sky data, utilizing a WeakMap keyed by the SceneFog instance. Its primary role is to provide atmospheric color information (sun, tint, night) for rendering scenes that rely on external sky color sources."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/fog-sky.ts",
+      "target": "/core/scene-fog.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Rgb"
+    ],
+    "has_side_effects": true
+  }
+}

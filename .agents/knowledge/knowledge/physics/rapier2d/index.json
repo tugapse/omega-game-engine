@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/physics/rapier2d/index.ts",
+    "doc_path": "/physics/rapier2d/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as the primary public entry point for the Rapier2D physics library. Its sole responsibility is aggregating and re-exporting core functionalities from its sub-modules. It provides access points to the main backend implementation, plane value constants, and specific plane shape definitions for physics objects. It contains no runtime logic, serving purely as a collection point for the physics module's public API."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/rapier2d/index.ts",
+      "target": "/physics/rapier2d/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

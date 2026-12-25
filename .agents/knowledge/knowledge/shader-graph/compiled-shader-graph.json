@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "compiled-shader-graph",
+    "source_path": "/shader-graph/compiled-shader-graph.ts",
+    "doc_path": "/shader-graph/compiled-shader-graph.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the structure and parsing logic for assets representing compiled shader graphs, which are serialized into JSON format. It validates the structure, versioning, and internal consistency of these compiled assets, ensuring uniform names are unique across properties and globals. The primary function, parseCompiledShaderGraph, handles deserialization and rigorous structural checks against predefined types and constraints."
+  },
+  "graph_edges": [
+    {
+      "source": "/shader-graph/compiled-shader-graph.ts",
+      "target": "/shader-graph/compiled-shader-graph.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

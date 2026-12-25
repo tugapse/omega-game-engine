@@ -1,29 +1,29 @@
 # Omega Engine Entry Point (`src/index.ts`)
 
-This file acts as the central aggregation point, re-exporting all core modules, components, and utilities of the Omega Engine from a single location.
+This file acts as the central aggregation point, re-exporting all core modules, components, and utilities of the Omega Engine under a single namespace.
 
 ## Look here to
-- find the primary entry point for accessing any core engine component
-- see which sub-modules are exposed by the Omega Engine
-- determine the complete set of available engine features to import
+- find the main entry point for accessing any core engine subsystem (e.g., physics, rendering, audio).
+- determine which modules are available for export when consuming the Omega Engine API.
+- locate the specific module responsible for a feature like terrain or shaders.
 
 ## Not here
-- detailed implementation logic for any specific module (e.g., physics, audio)
-- configuration settings for the engine (see relevant module documentation)
+- detailed implementation logic for any specific subsystem (e.g., how `physics` works, is detailed in [physics](/src/physics.md)).
+- configuration settings for individual modules; these are managed within the respective module files.
 
 ## How it works
-### Aggregating Exports
+### Exporting Core Modules
 1. The file executes a series of `export * from './[module]'` statements.
-2. Each statement imports all public members from the specified sibling module (e.g., `./audio`, `./core`, `./engine`) and makes them available under the current scope.
+2. Each statement pulls all public symbols from the corresponding module file (e.g., `./core`, `./managers`) and makes them available directly from `src/index.ts`.
 
 ## Changing it
-### Adding a new core module
-1. Create the new module file (e.g., `src/new_module.ts`).
-2. Add `export * from './new_module'` to `src/index.ts`.
+### Adding a new engine subsystem
+1. Create the new module file (e.g., `src/new-feature.ts`).
+2. Add `export * from './new-feature'` to `src/index.ts` to expose it as a top-level API component.
 
 ## Contracts & pitfalls
-- This file relies entirely on the exported symbols of all imported modules being stable for consumers.
-- Changes to the internal structure of any module will require updating this export list if the symbol needs to be exposed.
+- This file is purely an aggregation layer; it imposes no runtime contracts or logic flow.
+- Changes here affect the entire public API surface of the Omega Engine.
 
 ## Configuration
 No configuration.

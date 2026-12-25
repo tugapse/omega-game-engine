@@ -2,12 +2,12 @@
   "source_path": "/core/model/model-data.ts",
   "symbols": [
     {
-      "id": "src/core/model/model-data.ts#SkinnedMeshData",
+      "id": "/core/model/model-data.ts#SkinnedMeshData",
       "label": "Class",
       "name": "SkinnedMeshData",
       "parent": "MeshData",
       "signature": "export class SkinnedMeshData extends MeshData {",
-      "description": "Represents mesh data that includes skinning information. It extends MeshData and adds specific arrays to store joint indices and corresponding skinning weights for each vertex.",
+      "description": "Extends MeshData to represent mesh data that includes skinning information. It stores arrays of joint indices and corresponding weights for each vertex.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/model/model-data.ts#ModelNode",
+      "id": "/core/model/model-data.ts#ModelNode",
       "label": "Interface",
       "name": "ModelNode",
       "parent": "",
       "signature": "export interface ModelNode {",
-      "description": "Defines the structure for a node within an imported 3D model's scene hierarchy. It holds transformation data (translation, rotation, scale) and references to associated mesh, skin, and material data.",
+      "description": "Defines a single entity within the scene hierarchy of an imported model. It holds transformation data and optional indices linking it to mesh, skin, or material data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/model/model-data.ts#ModelSkin",
+      "id": "/core/model/model-data.ts#ModelSkin",
       "label": "Interface",
       "name": "ModelSkin",
       "parent": "",
       "signature": "export interface ModelSkin {",
-      "description": "Defines the structure for skinning data associated with a mesh. It contains an array of joint indices and an array of inverse bind matrices necessary for skinning calculations.",
+      "description": "Describes the bones of a skinned mesh and their bind pose. It contains an array of node indices representing the bones and an array of inverse bind matrices.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/model/model-data.ts#ModelMaterial",
+      "id": "/core/model/model-data.ts#ModelMaterial",
       "label": "Interface",
       "name": "ModelMaterial",
       "parent": "",
       "signature": "export interface ModelMaterial {",
-      "description": "Defines the properties of a material used by a model part. It specifies the material's name, base color, and optional indices pointing to texture maps like albedo, normal, specular, and emissive.",
+      "description": "Defines the rendering properties for a model part. It specifies the material's name, base color, and optional indices pointing to various image maps within ModelData.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/model/model-data.ts#ModelImage",
+      "id": "/core/model/model-data.ts#ModelImage",
       "label": "Interface",
       "name": "ModelImage",
       "parent": "",
       "signature": "export interface ModelImage {",
-      "description": "Defines an image asset used by model materials. It can hold binary data if the image is embedded within the file, or it can reference an external file path.",
+      "description": "Describes an image asset used by the model's materials. It can either contain embedded binary data or reference an external file path.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/model/model-data.ts#ModelData",
+      "id": "/core/model/model-data.ts#ModelData",
       "label": "Interface",
       "name": "ModelData",
       "parent": "",
       "signature": "export interface ModelData {",
-      "description": "Serves as the comprehensive container for all data loaded from a single 3D model file. It aggregates arrays of nodes, meshes, skins, animation clips, materials, and images, along with a unit scale factor.",
+      "description": "Aggregates all components parsed from a model file, such as nodes, meshes, skins, clips, materials, and images. It also stores a unitScale factor for unit conversion.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,47 +86,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/model/model-data.ts#ModelPartKind",
+      "id": "/core/model/model-data.ts#ModelPartKind",
       "label": "Type",
       "name": "ModelPartKind",
       "parent": "",
       "signature": "export type ModelPartKind = 'mesh' | 'skin' | 'anim' | 'image';",
-      "description": "A union type enumerating the possible kinds of model parts that can be referenced via a URI fragment.",
+      "description": "Defines the possible kinds of model parts that can be referenced using URI fragments.",
       "params": {},
       "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/model/model-data.ts#parseModelPartUri",
-      "label": "Function",
-      "name": "parseModelPartUri",
-      "parent": "",
-      "signature": "export function parseModelPartUri(uri: string): { modelUri: string; kind: ModelPartKind; index: number } | null",
-      "description": "Parses a full model URI string that contains a fragment identifier. It checks for the '#' character and uses a regex to extract the base model URI, the part kind (mesh, skin, anim, image), and the zero-based index of the part.",
-      "params": {
-        "uri": "The full URI string containing the fragment."
-      },
-      "returns": "An object containing the parsed parts ({ modelUri, kind, index }), or null if the URI fragment format is invalid.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/model/model-data.ts#modelPartUri",
-      "label": "Function",
-      "name": "modelPartUri",
-      "parent": "",
-      "signature": "export function modelPartUri(modelUri: string, kind: ModelPartKind, index: number): string",
-      "description": "Constructs a complete model URI fragment string. It concatenates the provided base model URI with the specified part kind and index, formatted as a URI fragment.",
-      "params": {
-        "modelUri": "The base URI of the model asset.",
-        "kind": "The type of model part (mesh, skin, anim, image)."
-      },
-      "returns": "The complete URI fragment string.",
       "raises": [],
       "side_effects": "",
       "calls": [],

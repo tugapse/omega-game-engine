@@ -1,0 +1,19 @@
+{
+  "source_path": "/parsers/obj/index.ts",
+  "symbols": [
+    {
+      "id": "/parsers/obj/index.ts#*",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './obj-model-parser';",
+      "description": "Exports all publicly exported symbols from the './obj-model-parser' module, making them available through this index file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "makes symbols from './obj-model-parser' available in the current module's scope",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

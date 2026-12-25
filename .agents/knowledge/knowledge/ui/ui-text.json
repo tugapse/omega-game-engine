@@ -1,0 +1,58 @@
+{
+  "component": {
+    "name": "UiText",
+    "source_path": "/ui/ui-text.ts",
+    "doc_path": "/ui/ui-text.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "UiText is a class inheriting from UiElement responsible for managing the visual representation and layout of text within a UI context. It calculates required dimensions using an internal TextBlock instance and renders itself via a UiPainter. Its behavior is controlled by properties like wrapping, overflow, and minimum size, while relying on TextBlock for layout computations."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-text.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-text.ts",
+      "target": "/text/text-block.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-text.ts",
+      "target": "/text/text-layout.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-text.ts",
+      "target": "/text/text-style.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-text.ts",
+      "target": "/ui/ui-element.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-text.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-text.ts",
+      "target": "/ui/ui-painter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-text.ts",
+      "target": "/ui/ui-rect.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

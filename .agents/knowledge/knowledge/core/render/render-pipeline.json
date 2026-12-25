@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "render-pipeline",
+    "name": "RenderPipeline",
     "source_path": "/core/render/render-pipeline.ts",
     "doc_path": "/core/render/render-pipeline.json",
-    "type": "service"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the entire forward rendering pipeline, orchestrating the sequence of rendering operations from shadow map generation through scene rendering and final post-processing effects. It is responsible for initializing GPU resources, managing view targets, and dynamically adjusting rendering resolution based on frame time performance. It acts as the central coordinator for all rendering passes and settings application."
+    "semantic_summary": "This component orchestrates the entire forward rendering pipeline, managing the sequence from shadow map generation through scene geometry rendering and final post-processing effects. It handles dynamic resolution adjustments based on performance metrics and manages various rendering targets for different views, including texture cameras and reflection probes. The pipeline is responsible for applying quality presets and controlling the final tone-mapped output to the canvas."
   },
   "graph_edges": [
     {
@@ -21,6 +21,11 @@
     },
     {
       "source": "/core/render/render-pipeline.ts",
+      "target": "/behaviours/renderer/skybox-renderer.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
       "target": "/engine.json",
       "relation": "imports"
     },
@@ -31,17 +36,84 @@
     },
     {
       "source": "/core/render/render-pipeline.ts",
+      "target": "/index.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/reflections/active-probes.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/reflections/probe-renderer.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/reflections/reflection-probe.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/reflections/sky-reflection.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
       "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/shaders/shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/shaders/skybox-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/sky/cloud-shadow-map.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/sky/fog-sky.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/sky/sun-rays-effect.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/sprites/shadows-2d/shadows-2d-pass.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/text/font.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/ui/ui-pass.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/water/underwater-effect.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "WebGL2RenderingContext",
-      "Navigator",
-      "matchMedia",
-      "performance"
+      "gl-matrix"
     ],
     "has_side_effects": true
   }

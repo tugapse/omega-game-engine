@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "animation-track",
+    "source_path": "/animation/tracks/animation-track.ts",
+    "doc_path": "/animation/tracks/animation-track.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the core data structures for representing animation data within the system. It specifies `AnimationTrack`, which encapsulates property keyframes for an entity or its components, including the entity's hierarchy path and component type. It uses `AnimationKey` to store time-stamped values and transition easing information, while `TrackValue` defines the supported data types for these values. It provides constants for identifying specific components like 'Transform' and 'Entity'."
+  },
+  "graph_edges": [
+    {
+      "source": "/animation/tracks/animation-track.ts",
+      "target": "/animation/tracks/animation-track.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

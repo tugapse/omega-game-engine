@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "GlyphAtlas",
+    "source_path": "/text/glyph-atlas.ts",
+    "doc_path": "/text/glyph-atlas.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, GlyphAtlas, is responsible for managing the efficient packing of character pixel data into texture atlases for rendering across multiple WebGL contexts. It aggregates glyph data from various fonts into shared texture pages, optimizing resource usage by allowing multiple contexts to reference the same underlying texture data. The class handles the complex logic of slot placement, page allocation, and texture synchronization when new glyphs are added or contexts request updates."
+  },
+  "graph_edges": [
+    {
+      "source": "/text/glyph-atlas.ts",
+      "target": "/text/glyph-atlas.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLTexture",
+      "Uint8Array"
+    ],
+    "has_side_effects": true
+  }
+}

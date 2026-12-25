@@ -1,0 +1,152 @@
+{
+  "source_path": "/terrain/pebble-tiles.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/pebble-tiles.ts#StoneSphere",
+      "label": "Type",
+      "name": "StoneSphere",
+      "parent": "",
+      "signature": "export interface StoneSphere { x: number; y: number; z: number; r: number }",
+      "description": "Represents a collision sphere for a stone instance within the terrain's space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/pebble-tiles.ts#PebbleOptions",
+      "label": "Interface",
+      "name": "PebbleOptions",
+      "parent": "",
+      "signature": "export interface PebbleOptions { seed: number; density: number; layers: number[]; size: [number, number]; maxSlope: number; clusters: number; water: number | null; variation: number; variants: number; fill: boolean; }",
+      "description": "Configuration options used to control the procedural generation of pebble instances on the terrain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/pebble-tiles.ts#STONES_CHANNEL",
+      "label": "Constant",
+      "name": "STONES_CHANNEL",
+      "parent": "",
+      "signature": "export const STONES_CHANNEL = PlantChannels.index('stones');",
+      "description": "The specific index within the terrain's plant channel used to designate stone placement suitability.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PlantChannels.index"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/pebble-tiles.ts#DEFAULT_PEBBLES",
+      "label": "Constant",
+      "name": "DEFAULT_PEBBLES",
+      "parent": "",
+      "signature": "export const DEFAULT_PEBBLES: PebbleOptions = { seed: 1, density: 1.2, layers: [], size: [0.06, 0.3], maxSlope: 40, clusters: 0.5, water: null, variation: 0.5, variants: 3, fill: true, };",
+      "description": "Provides the default configuration settings for pebble generation, which can be overridden by user options.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/pebble-tiles.ts#PebbleGround",
+      "label": "Interface",
+      "name": "PebbleGround",
+      "parent": "",
+      "signature": "export interface PebbleGround { grid: TerrainGrid; cover(x: number, z: number, out: Float32Array): Float32Array; }",
+      "description": "Holds the necessary terrain data context required to perform placement checks for pebbles within a specific tile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/pebble-tiles.ts#PebbleTiles",
+      "label": "Class",
+      "name": "PebbleTiles",
+      "parent": "",
+      "signature": "export class PebbleTiles {",
+      "description": "Manages the procedural generation of stone instances across terrain tiles, handling placement suitability and collision sphere derivation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/pebble-tiles.ts#PebbleTiles.create",
+      "label": "Method",
+      "name": "PebbleTiles.create",
+      "parent": "PebbleTiles",
+      "signature": "static create(ground: PebbleGround, tx: number, tz: number, size: number, options: Partial<PebbleOptions> = {}): { data: Float32Array; count: number }[]",
+      "description": "Generates the instanced data for pebbles within a specific tile area by iterating over candidate points and applying various suitability checks. It merges provided options with defaults and shuffles the final counts for distribution.",
+      "params": {
+        "ground": "The ground data context for the tile.",
+        "tx": "The tile X index.",
+        "tz": "The tile Z index.",
+        "size": "The side length of the tile in meters.",
+        "options": "Optional overrides for default pebble options."
+      },
+      "returns": "An array where each element contains the instance data and count for one rock variant.",
+      "raises": [],
+      "side_effects": "Mutates the internal data arrays of the returned objects by packing instances into them.",
+      "calls": [
+        "SeededRandom.create",
+        "Noise2D",
+        "ground.cover",
+        "Smooth.step",
+        "PlantChannels.fit",
+        "Instancing.pack"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/pebble-tiles.ts#PebbleTiles.spheres",
+      "label": "Method",
+      "name": "PebbleTiles.spheres",
+      "parent": "PebbleTiles",
+      "signature": "static spheres(set: PropSet, data: Float32Array, count: number): StoneSphere[]",
+      "description": "Derives the collision spheres for generated pebble instances by checking if the prop's collision kind is 'sphere' and if the radius is positive. It iterates through packed instances and calculates the sphere center and radius if the scaled footprint radius meets a minimum size.",
+      "params": {
+        "set": "The prop set containing collision and footprint information.",
+        "data": "The packed instance data array.",
+        "count": "The number of packed instances."
+      },
+      "returns": "An array of StoneSphere objects, or an empty array if the prop does not collide as a sphere.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/pebble-tiles.ts#PebbleTiles.stonyLayers",
+      "label": "Method",
+      "name": "PebbleTiles.stonyLayers",
+      "parent": "PebbleTiles",
+      "signature": "static stonyLayers(terrain: TerrainBehaviour): number[]",
+      "description": "Determines and returns an array of layer indices that are suitable for stone placement based on the ground type associated with each layer in the terrain behaviour instance.",
+      "params": {
+        "terrain": "The terrain behaviour instance."
+      },
+      "returns": "An array of layer indices suitable for stones.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "source_path": "/terrain/terrain-heights.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/terrain-heights.ts#TerrainHeights",
+      "label": "Class",
+      "name": "TerrainHeights",
+      "parent": "",
+      "signature": "export class TerrainHeights {",
+      "description": "Class that provides static methods for interpolating height values within a terrain cell and for encoding/decoding height data between Float32Array and Uint16Array formats.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-heights.ts#TerrainHeights.inCell",
+      "label": "Method",
+      "name": "TerrainHeights.inCell",
+      "parent": "TerrainHeights",
+      "signature": "static inCell(h00: number, h10: number, h01: number, h11: number, fx: number, fz: number): number",
+      "description": "Interpolates the height within a cell based on the heights of its four corners. It uses a diagonal split logic: if fz > fx, it calculates height using the formula h00 + fz * (h01 - h00) + fx * (h11 - h01); otherwise, it uses h00 + fx * (h10 - h00) + fz * (h11 - h10).",
+      "params": {
+        "h00": "Height at corner (0, 0)",
+        "h10": "Height at corner (1, 0)",
+        "h01": "Height at corner (0, 1)",
+        "h11": "Height at corner (1, 1)",
+        "fx": "Fractional X coordinate within the cell (0 to 1)",
+        "fz": "Fractional Z coordinate within the cell (0 to 1)"
+      },
+      "returns": "the interpolated height",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-heights.ts#TerrainHeights.encode",
+      "label": "Method",
+      "name": "TerrainHeights.encode",
+      "parent": "TerrainHeights",
+      "signature": "static encode(heights: Float32Array, range: [number, number]): Uint16Array",
+      "description": "Encodes an array of heights from Float32 to Uint16 by scaling them to fit within the specified range [min, max]. It calculates a scaling constant k = 65535 / (hi - lo) and transforms each height using Math.round(Math.min(Math.max((heights[i] - lo) * k, 0), 65535)).",
+      "params": {
+        "heights": "The input array of heights (Float32Array)",
+        "range": "The [min, max] height range for encoding"
+      },
+      "returns": "the encoded height data (Uint16Array)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-heights.ts#TerrainHeights.decode",
+      "label": "Method",
+      "name": "TerrainHeights.decode",
+      "parent": "TerrainHeights",
+      "signature": "static decode(data: Uint16Array, range: [number, number], out: Float32Array = new Float32Array(data.length)): Float32Array",
+      "description": "Decodes an array of heights from Uint16 back to Float32 using the specified range [min, max]. It calculates a scaling constant k = (hi - lo) / 65535 and transforms each data point using lo + data[i] * k, storing the result in the provided or newly created output array.",
+      "params": {
+        "data": "The encoded height data (Uint16Array)",
+        "range": "The [min, max] height range used for encoding",
+        "out": "Optional output array to store results; defaults to a new Float32Array"
+      },
+      "returns": "the decoded height data (Float32Array)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

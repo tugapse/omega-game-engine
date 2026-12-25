@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "UiSlider",
+    "source_path": "/ui/ui-slider.ts",
+    "doc_path": "/ui/ui-slider.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The UiSlider component implements a draggable numerical control allowing users to select a value within a defined min/max range. It handles value clamping, optional stepping for discrete adjustments, and emits an onChange event upon modification. The component manages its visual representation by calculating the normalized position ('part') to draw the track and knob using provided color configurations."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-slider.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-slider.ts",
+      "target": "/ui/ui-control.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-slider.ts",
+      "target": "/ui/ui-event.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-slider.ts",
+      "target": "/ui/ui-node.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-slider.ts",
+      "target": "/ui/ui-painter.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

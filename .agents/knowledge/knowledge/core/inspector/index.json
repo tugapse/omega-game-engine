@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/core/inspector/index.ts",
+    "doc_path": "/core/inspector/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as the public aggregation point for the inspector functionality within the core system. It re-exports key specifications, attributes, and metadata objects from related internal files. Its primary role is to provide a unified API surface for consumers to access inspector-related definitions and retrieval functions without needing to know the internal file structure. It contains no runtime logic, serving purely as a collection point for exports."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/inspector/index.ts",
+      "target": "/core/inspector/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

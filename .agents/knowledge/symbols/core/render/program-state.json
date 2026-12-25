@@ -1,0 +1,134 @@
+{
+  "source_path": "/core/render/program-state.ts",
+  "symbols": [
+    {
+      "id": "src/core/render/program-state.ts#UniformValue",
+      "label": "Type",
+      "name": "UniformValue",
+      "parent": "",
+      "signature": "type UniformValue = number | ArrayLike<number>;",
+      "description": "Defines the possible types for a uniform value, which can be a single number or an array-like structure of numbers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#states",
+      "label": "Variable",
+      "name": "states",
+      "parent": "",
+      "signature": "const states = new WeakMap<WebGLProgram, ProgramState>();",
+      "description": "A WeakMap used to store and retrieve ProgramState instances, keyed by the associated WebGLProgram object, ensuring only one state exists per program.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "maintains a global map of program states",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#ProgramState",
+      "label": "Class",
+      "name": "ProgramState",
+      "parent": "",
+      "signature": "export class ProgramState {",
+      "description": "Manages and caches the locations of uniforms and attributes for a linked WebGL program, tracking the last set values to prevent redundant state changes during rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#ProgramState.constructor",
+      "label": "Constructor",
+      "name": "ProgramState.constructor",
+      "parent": "ProgramState",
+      "signature": "private constructor(private readonly gl: WebGL2RenderingContext, private readonly program: WebGLProgram) {}",
+      "description": "Initializes a new ProgramState instance, requiring the rendering context and the specific WebGL program it tracks.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for querying locations.",
+        "program": "The linked WebGLProgram whose state is being tracked."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#ProgramState.of",
+      "label": "Method",
+      "name": "ProgramState.of",
+      "parent": "ProgramState",
+      "signature": "static of(gl: WebGL2RenderingContext, program: WebGLProgram): ProgramState",
+      "description": "Retrieves an existing ProgramState object associated with a given WebGLProgram or creates a new one if none exists. It uses the static 'states' WeakMap for lookup and storage.",
+      "params": {
+        "gl": "The rendering context.",
+        "program": "The linked program for which the state is requested."
+      },
+      "returns": "the existing or newly created ProgramState instance",
+      "raises": [],
+      "side_effects": "modifies the global 'states' WeakMap",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#ProgramState.uniform",
+      "label": "Method",
+      "name": "ProgramState.uniform",
+      "parent": "ProgramState",
+      "signature": "uniform(name: string): WebGLUniformLocation | null",
+      "description": "Retrieves the location ID for a specified uniform name on the linked program. If the location has not been queried before, it queries the WebGL context and stores the result for future calls.",
+      "params": {
+        "name": "The name of the uniform."
+      },
+      "returns": "the WebGLUniformLocation object, or null if the uniform is not used by the program",
+      "raises": [],
+      "side_effects": "mutates the internal 'uniforms' Map by calling gl.getUniformLocation",
+      "calls": [
+        "gl.getUniformLocation"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#ProgramState.attribute",
+      "label": "Method",
+      "name": "ProgramState.attribute",
+      "parent": "ProgramState",
+      "signature": "attribute(name: string): number",
+      "description": "Retrieves the location ID for a specified attribute name on the linked program. If the location has not been queried before, it queries the WebGL context and stores the result for future calls.",
+      "params": {
+        "name": "The name of the attribute."
+      },
+      "returns": "the attribute location ID, or -1 if the attribute is not used by the program",
+      "raises": [],
+      "side_effects": "mutates the internal 'attributes' Map by calling gl.getAttribLocation",
+      "calls": [
+        "gl.getAttribLocation"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#ProgramState.changes",
+      "label": "Method",
+      "name": "ProgramState.changes",
+      "parent": "ProgramState",
+      "signature": "changes(name: string, value: UniformValue): boolean",
+      "description": "Checks if a uniform value needs to be updated on the GPU by comparing the provided value against the last remembered value. If the value has changed, it updates the internal state and returns true; otherwise, it returns false.",
+      "params": {
+        "name": "The uniform's name.",
+        "value": "The value about to be sent to the uniform."
+      },
+      "returns": "true if the value has changed and needs updating, false otherwise",
+      "raises": [],
+      "side_effects": "mutates the internal 'values' Map, potentially modifying a stored Float32Array in place",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

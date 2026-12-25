@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "/src/terrain/terrain-erosion.ts#EROSION",
-      "label": "Variable",
+      "label": "Constant",
       "name": "EROSION",
       "parent": "",
-      "signature": "",
-      "description": "A configuration object defining the physical parameters for the hydraulic erosion simulation. It controls aspects like water inertia, sediment capacity, erosion/deposition rates, and the simulation area radius.",
+      "signature": "export const EROSION = { ... }",
+      "description": "Defines the physical parameters governing the hydraulic erosion simulation. These constants control aspects like water droplet inertia, sediment capacity, erosion/deposition rates, and the simulation step count.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -17,11 +17,11 @@
     },
     {
       "id": "/src/terrain/terrain-erosion.ts#KERNEL",
-      "label": "Variable",
+      "label": "Constant",
       "name": "KERNEL",
       "parent": "",
-      "signature": "",
-      "description": "A pre-calculated array of weight triplets defining the erosion kernel. This kernel dictates how sediment is removed from surrounding vertices when erosion occurs, based on the EROSION radius.",
+      "signature": "const KERNEL = (() => { ... })();",
+      "description": "A pre-calculated array of weight triplets defining the erosion kernel. This kernel determines how material is distributed or removed from surrounding vertices based on the erosion radius.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-erosion.ts#erode",
-      "label": "Function",
-      "name": "erode",
+      "id": "/src/terrain/terrain-erosion.ts#HydraulicErosion",
+      "label": "Class",
+      "name": "HydraulicErosion",
       "parent": "",
-      "signature": "export function erode(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, drops: number, random: () => number = Math.random): VertexRect | null",
-      "description": "Simulates hydraulic erosion by running a specified number of water droplets across the terrain. It calculates sediment transport, modifies local height data, and writes the changes back to the TerrainGrid, returning the bounding box of affected vertices.",
+      "signature": "export class HydraulicErosion { ... }",
+      "description": "Service that performs hydraulic erosion simulation across a terrain grid. It simulates water droplets moving across the terrain, causing material to be eroded where speed increases and deposited where it slows down.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-erosion.ts#HydraulicErosion.erode",
+      "label": "Method",
+      "name": "HydraulicErosion.erode",
+      "parent": "HydraulicErosion",
+      "signature": "static erode(grid: TerrainGrid, x: number, z: number, brush: BrushSettings, drops: number, random: () => number = Math.random): VertexRect | null",
+      "description": "Simulates hydraulic erosion by processing a specified number of water drops over a terrain area defined by a brush. It calculates height changes by simulating droplet movement, deposition, and erosion, and applies the net changes back to the grid.",
       "params": {
         "grid": "The terrain data structure to modify.",
         "x": "The X coordinate of the brush center.",
@@ -46,22 +60,38 @@
       },
       "returns": "The bounding box of changed vertices (VertexRect), or null if no changes occurred.",
       "raises": [],
-      "side_effects": "Mutates the TerrainGrid by calling grid.setVertexHeight for all affected vertices.",
+      "side_effects": "Mutates the TerrainGrid by setting vertex heights and calls TerrainBrush.touchAround on the grid.",
       "calls": [
         "TerrainGrid.vertexHeight",
-        "brushFalloff",
-        "grid.setVertexHeight",
-        "touchAround"
+        "TerrainBrush.falloff",
+        "TerrainBrush.touchAround"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-erosion.ts#get",
-      "label": "Function",
-      "name": "get",
-      "parent": "erode",
+      "id": "/src/terrain/terrain-erosion.ts#HydraulicErosion.at",
+      "label": "Method",
+      "name": "HydraulicErosion.at",
+      "parent": "HydraulicErosion",
+      "signature": "const at = (px: number, pz: number) => { ... }",
+      "description": "Calculates the height and gradient at a specific continuous point (px, pz) using bilinear interpolation across the height map copy. It returns interpolated height, and the partial derivatives (gradients) in X and Z directions.",
+      "params": {
+        "px": "The continuous X coordinate.",
+        "pz": "The continuous Z coordinate."
+      },
+      "returns": "An object containing interpolated data (ix, iz, fx, fz, h, gx, gz), or undefined if required neighbors are missing.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/terrain-erosion.ts#HydraulicErosion.get",
+      "label": "Method",
+      "name": "HydraulicErosion.get",
+      "parent": "HydraulicErosion",
       "signature": "const get = (i: number, j: number) => { ... }",
-      "description": "Retrieves the height from the local, padded simulation height array (hs) at specified local indices (i, j). It returns undefined if the coordinates are out of bounds or if the vertex was not initialized.",
+      "description": "Retrieves the height from the local height array (hs) corresponding to a local vertex coordinate (i, j). It checks bounds and the initialized status (has) before returning the height.",
       "params": {
         "i": "The column index (local).",
         "j": "The row index (local)."
@@ -73,29 +103,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-erosion.ts#at",
-      "label": "Function",
-      "name": "at",
-      "parent": "erode",
-      "signature": "const at = (px: number, pz: number) => { ... }",
-      "description": "Calculates the height and gradient at a specific continuous point (px, pz) using bilinear interpolation across the local height data. It returns interpolated data including vertex indices and fractional offsets, or undefined if any required neighbor height is missing.",
-      "params": {
-        "px": "The continuous X coordinate.",
-        "pz": "The continuous Z coordinate."
-      },
-      "returns": "Interpolated data including ix, iz, fx, fz, h, gx, gz, or undefined if neighbors are missing.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-erosion.ts#add",
-      "label": "Function",
-      "name": "add",
-      "parent": "erode",
+      "id": "/src/terrain/terrain-erosion.ts#HydraulicErosion.add",
+      "label": "Method",
+      "name": "HydraulicErosion.add",
+      "parent": "HydraulicErosion",
       "signature": "const add = (i: number, j: number, amount: number) => { ... }",
-      "description": "Adds a specified height amount to a local vertex coordinate (i, j) within the padded simulation area and marks that vertex as dirty.",
+      "description": "Adds a specified height amount to a local vertex coordinate (i, j) within the simulation area, provided the coordinate is within bounds and initialized. It also marks the vertex as dirty.",
       "params": {
         "i": "The column index (local).",
         "j": "The row index (local).",
@@ -103,17 +116,17 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the local height array (hs) and sets the dirty flag in the dirty array.",
+      "side_effects": "Mutates the local height array (hs) and the dirty array.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-erosion.ts#deposit",
-      "label": "Function",
-      "name": "deposit",
-      "parent": "erode",
+      "id": "/src/terrain/terrain-erosion.ts#HydraulicErosion.deposit",
+      "label": "Method",
+      "name": "HydraulicErosion.deposit",
+      "parent": "HydraulicErosion",
       "signature": "const deposit = (ix: number, iz: number, fx: number, fz: number, amount: number) => { ... }",
-      "description": "Deposits a specified amount of sediment onto the four vertices surrounding a continuous point (ix, iz, fx, fz), distributing the amount based on bilinear interpolation weights.",
+      "description": "Deposits a specified amount of sediment onto the four vertices surrounding a continuous point (ix, iz) using bilinear interpolation weighting. This function calls the internal 'add' method for each affected vertex.",
       "params": {
         "ix": "The base X vertex index.",
         "iz": "The base Z vertex index.",
@@ -123,19 +136,19 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the local height array (hs) by calling add() four times.",
+      "side_effects": "Mutates the local height array (hs) and the dirty array.",
       "calls": [
-        "add"
+        "HydraulicErosion.add"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-erosion.ts#take",
-      "label": "Function",
-      "name": "take",
-      "parent": "erode",
+      "id": "/src/terrain/terrain-erosion.ts#HydraulicErosion.take",
+      "label": "Method",
+      "name": "HydraulicErosion.take",
+      "parent": "HydraulicErosion",
       "signature": "const take = (ix: number, iz: number, amount: number) => { ... }",
-      "description": "Removes a specified amount of sediment from the vertices surrounding a point by applying weights defined in the KERNEL. It calls add() with a negative amount for each weighted kernel point.",
+      "description": "Removes a specified amount of sediment from the vertices surrounding a point by iterating over the pre-calculated KERNEL weights. This function calls the internal 'add' method with a negative amount.",
       "params": {
         "ix": "The base X vertex index.",
         "iz": "The base Z vertex index.",
@@ -143,9 +156,9 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the local height array (hs) by calling add() for each kernel point.",
+      "side_effects": "Mutates the local height array (hs) and the dirty array.",
       "calls": [
-        "add"
+        "HydraulicErosion.add"
       ],
       "docstring_drift": ""
     }

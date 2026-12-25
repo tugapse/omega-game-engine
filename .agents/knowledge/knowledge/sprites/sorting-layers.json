@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "SortingLayers",
+    "source_path": "/sprites/sorting-layers.ts",
+    "doc_path": "/sprites/sorting-layers.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the static class SortingLayers, which is responsible for managing the ordered sequence of named 2D rendering layers in a system. It controls the drawing order by maintaining an ordered list of layer names and calculating a composite drawing index based on the layer's position and its internal order within that layer. It ensures a default layer is always present and handles order clamping based on a defined span."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/sorting-layers.ts",
+      "target": "/sprites/sorting-layers.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

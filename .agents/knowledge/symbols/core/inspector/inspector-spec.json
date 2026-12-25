@@ -1,0 +1,115 @@
+{
+  "source_path": "/core/inspector/inspector-spec.ts",
+  "symbols": [
+    {
+      "id": "/core/inspector/inspector-spec.ts#InspectorUnit",
+      "label": "Type",
+      "name": "InspectorUnit",
+      "parent": "",
+      "signature": "export type InspectorUnit = '' | 'm' | 'km' | 's' | 'ms' | 'h' | '°' | '%' | '×' | 'px' | 'kg' | 'm/s' | (string & {});",
+      "description": "Represents a unit that an editor may display next to a number, allowing for custom text units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-spec.ts#InspectorRange",
+      "label": "Interface",
+      "name": "InspectorRange",
+      "parent": "",
+      "signature": "export interface InspectorRange { min: number; max: number; step?: number; }",
+      "description": "Defines the minimum, maximum, and optional step size for a numerical slider control in the inspector.",
+      "params": {
+        "min": "The minimum value for the slider.",
+        "max": "The maximum value for the slider.",
+        "step": "The step size of the slider, optional."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-spec.ts#InspectorReference",
+      "label": "Interface",
+      "name": "InspectorReference",
+      "parent": "",
+      "signature": "export interface InspectorReference { kind: 'entity' | 'prefab'; behaviour?: string; }",
+      "description": "Specifies what an inspector field references, which must be either an entity in the scene or a prefab asset.",
+      "params": {
+        "kind": "The type of reference, either 'entity' or 'prefab'.",
+        "behaviour": "The class name of a behaviour the entity must possess, optional."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-spec.ts#FieldSpec",
+      "label": "Interface",
+      "name": "FieldSpec",
+      "parent": "",
+      "signature": "export interface FieldSpec { header?: string; space?: number | true; label?: string; tooltip?: string; description?: string; hidden?: boolean; readOnly?: boolean; range?: InspectorRange; min?: number; max?: number; unit?: InspectorUnit; enum?: Record<string, string | number>; order?: number; reference?: InspectorReference; }",
+      "description": "Dictates how a single field is presented within the inspector panel, allowing for customization of display properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-spec.ts#InspectorSpec",
+      "label": "Interface",
+      "name": "InspectorSpec",
+      "parent": "",
+      "signature": "export interface InspectorSpec<T = any, Extra extends string = never> { namespace?: string; description?: string; fields: { [K in keyof T | Extra]?: FieldSpec }; }",
+      "description": "Defines the complete structure for how a class is displayed in the inspector, mapping field names to their specific presentation rules.",
+      "params": {
+        "T": "The type of the class being inspected.",
+        "Extra": "A set of strings representing private fields that should be included in the specification."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-spec.ts#ResolvedInspectorSpec",
+      "label": "Interface",
+      "name": "ResolvedInspectorSpec",
+      "parent": "",
+      "signature": "export interface ResolvedInspectorSpec { namespace?: string; description?: string; fields: Record<string, FieldSpec>; }",
+      "description": "Represents the final, merged specification for a class, ensuring all fields, including those from parent classes, are present in the fields record.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/inspector/inspector-spec.ts#defineInspector",
+      "label": "Function",
+      "name": "defineInspector",
+      "parent": "",
+      "signature": "export function defineInspector<T, Extra extends string = never>(spec: InspectorSpec<T, Extra>): InspectorSpec<T, Extra>",
+      "description": "Declares how a class should appear in the inspector panel by accepting an InspectorSpec object and returning it, effectively registering the field metadata.",
+      "params": {
+        "spec": "The InspectorSpec object containing the field metadata for the class."
+      },
+      "returns": "the input InspectorSpec object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

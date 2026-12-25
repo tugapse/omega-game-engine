@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the core structure for skeletal animation data, encapsulating animation clips via the AnimationClip class. It manages animation channels, which specify how properties like translation, rotation, and scale change over time for specific bones. The component provides utility functions to calculate clip duration and sample interpolated values based on predefined interpolation types (LINEAR, CUBICSPLINE, STEP), handling both vector and quaternion math."
+    "semantic_summary": "This component defines the AnimationClip class, which serves as the primary container for keyframe data used in skeletal animation. It encapsulates an array of AnimationChannel objects, defining how specific properties of target entities change over time. The class automatically calculates its total duration if not explicitly provided, based on the maximum time found in the channels' time arrays. It manages core animation metadata including looping behavior and associated animation tracks."
   },
   "graph_edges": [
     {
@@ -17,9 +17,7 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "gl-matrix"
-    ],
+    "external_dependencies": [],
     "has_side_effects": false
   }
 }

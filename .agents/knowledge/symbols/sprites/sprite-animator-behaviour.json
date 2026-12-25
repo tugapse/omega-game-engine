@@ -1,0 +1,222 @@
+{
+  "source_path": "/sprites/sprite-animator-behaviour.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteClip",
+      "label": "Type",
+      "name": "SpriteClip",
+      "parent": "",
+      "signature": "export interface SpriteClip { name: string; frames: number[]; fps: number; loop: boolean; }",
+      "description": "Defines a named sequence of sprite frames for animation. It holds the frame numbers, the frames per second rate, and whether the animation should loop after reaching the final frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour",
+      "label": "Class",
+      "name": "SpriteAnimatorBehaviour",
+      "parent": "EntityBehaviour",
+      "signature": "export class SpriteAnimatorBehaviour extends EntityBehaviour { ... }",
+      "description": "Manages the playback of named sprite clips on an entity by controlling the frame displayed by the associated SpriteRendererBehaviour. It initializes playback based on a default clip or the first available clip.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.instanciate",
+      "label": "Method",
+      "name": "SpriteAnimatorBehaviour.instanciate",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "static instanciate(): SpriteAnimatorBehaviour",
+      "description": "Creates and returns a new instance of SpriteAnimatorBehaviour.",
+      "params": {},
+      "returns": "a new SpriteAnimatorBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.clips",
+      "label": "Property",
+      "name": "SpriteAnimatorBehaviour.clips",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "public clips: SpriteClip[] = [];",
+      "description": "Holds an array of all available SpriteClip definitions that this behaviour can play.",
+      "params": {},
+      "returns": "an array of SpriteClip objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.defaultClip",
+      "label": "Property",
+      "name": "SpriteAnimatorBehaviour.defaultClip",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "public defaultClip = '';",
+      "description": "Specifies the name of the clip that should be played when the entity first initializes. If empty, the first clip in the clips array is used.",
+      "params": {},
+      "returns": "the name of the default clip (string)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.speed",
+      "label": "Property",
+      "name": "SpriteAnimatorBehaviour.speed",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "public speed = 1;",
+      "description": "Controls the playback speed multiplier for all animations. A value of 1 represents the standard speed.",
+      "params": {},
+      "returns": "the speed multiplier (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.current",
+      "label": "Property",
+      "name": "SpriteAnimatorBehaviour.current",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "get current(): SpriteClip | null",
+      "description": "Returns the currently active SpriteClip being played by the animator.",
+      "params": {},
+      "returns": "the active SpriteClip, or null if none is playing",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.finished",
+      "label": "Property",
+      "name": "SpriteAnimatorBehaviour.finished",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "get finished(): boolean",
+      "description": "Checks if the currently playing clip has completed its sequence, specifically for clips that are not set to loop.",
+      "params": {},
+      "returns": "true if the clip has finished, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.play",
+      "label": "Method",
+      "name": "SpriteAnimatorBehaviour.play",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "play(name: string, restart = false): boolean",
+      "description": "Attempts to start playing a specific named clip. It finds the clip by name; if not found, it returns false. If restart is false and the target clip is already playing, it returns true immediately without changing state. Otherwise, it starts the clip and applies the change to the renderer.",
+      "params": {
+        "name": "the name of the clip to play",
+        "restart": "if true, forces the clip to restart from the beginning"
+      },
+      "returns": "true if the clip was successfully started or was already playing, false if the clip name was not found",
+      "raises": [],
+      "side_effects": "mutates the internal SpriteClipPlayer state and calls apply() to update the renderer",
+      "calls": [
+        "SpriteClipPlayer.start",
+        "SpriteAnimatorBehaviour.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.stop",
+      "label": "Method",
+      "name": "SpriteAnimatorBehaviour.stop",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "stop(): void",
+      "description": "Stops the currently playing sprite animation sequence managed by the internal player.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal SpriteClipPlayer state",
+      "calls": [
+        "SpriteClipPlayer.stop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.update",
+      "label": "Method",
+      "name": "SpriteAnimatorBehaviour.update",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "override update(elapsed: number): void",
+      "description": "Updates the animation state based on elapsed time. If the entity has not started, it initializes playback using the default or first clip. It then advances the current clip based on elapsed time scaled by the behaviour's speed, and applies the resulting frame if a state change occurred.",
+      "params": {
+        "elapsed": "the time elapsed since the last update call"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal SpriteClipPlayer state and calls apply() to update the renderer",
+      "calls": [
+        "SpriteAnimatorBehaviour.play",
+        "SpriteClipPlayer.advance",
+        "SpriteAnimatorBehaviour.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.apply",
+      "label": "Method",
+      "name": "SpriteAnimatorBehaviour.apply",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "private apply(): void",
+      "description": "Applies the current animation state to the entity's renderer. It retrieves the SpriteRendererBehaviour from the entity's parent and sets its frame property to the current frame from the player if a frame is available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the SpriteRendererBehaviour's frame property",
+      "calls": [
+        "SpriteAnimatorBehaviour.player.frame",
+        "SpriteAnimatorBehaviour.parent.getBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "SpriteAnimatorBehaviour.toJsonObject",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the behaviour's state into a JsonSerializedData object. It includes the clips, default clip name, and speed, ensuring that the frames array within each clip is deeply copied.",
+      "params": {},
+      "returns": "a JsonSerializedData object containing the current state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-animator-behaviour.ts#SpriteAnimatorBehaviour.fromJson",
+      "label": "Method",
+      "name": "SpriteAnimatorBehaviour.fromJson",
+      "parent": "SpriteAnimatorBehaviour",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Deserializes the behaviour's state from a JsonSerializedData object. It restores the clips by mapping the serialized data using SpriteClipPlayer.readClip, and sets the default clip and speed.",
+      "params": {
+        "jsonObject": "the serialized data object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the instance properties (clips, defaultClip, speed)",
+      "calls": [
+        "SpriteClipPlayer.readClip"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -6,19 +6,9 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SceneEntity serves as the foundational base class for all game engine entities, encapsulating core components like Transform and managing a collection of attached EntityBehaviours. It handles the entity's lifecycle, including initialization, updating, and rendering, while also providing robust serialization and deserialization capabilities via JsonSerializable. This class manages state flags (active, show, transient) and prefab linking metadata necessary for scene persistence."
+    "semantic_summary": "SceneEntity serves as the foundational base class for all entities within the engine, encapsulating core properties like name, transform, and state management. It dictates the entity lifecycle, including initialization, updating (both game and editor modes), drawing, and destruction. The class handles complex serialization/deserialization, supporting prefab linking via IDs and overrides, and manages the attachment and lifecycle of various EntityBehaviour components."
   },
   "graph_edges": [
-    {
-      "source": "/entities/entity.ts",
-      "target": "/entities/entity.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/entities/entity.ts",
-      "target": "/behaviours/entity-behaviour.json",
-      "relation": "imports"
-    },
     {
       "source": "/entities/entity.ts",
       "target": "/core/json-serializable.json",
@@ -37,6 +27,11 @@
     {
       "source": "/entities/entity.ts",
       "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/entities/entity.ts",
+      "target": "/behaviours/entity-behaviour.json",
       "relation": "imports"
     },
     {

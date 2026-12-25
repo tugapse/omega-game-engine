@@ -1,0 +1,182 @@
+{
+  "source_path": "/sprites/tile-grid.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/tile-grid.ts#TileRect",
+      "label": "Type",
+      "name": "TileRect",
+      "parent": "",
+      "signature": "export interface TileRect { x: number; y: number; width: number; height: number; }",
+      "description": "Represents a rectangular area composed of tiles, defined by the bottom-left corner (x, y) and its dimensions (width, height).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/tile-grid.ts#TileGrid",
+      "label": "Class",
+      "name": "TileGrid",
+      "parent": "",
+      "signature": "export class TileGrid { constructor(public width = 16, public height = 16, public tiles: number[] = new Array(width * height).fill(-1)) { ... } }",
+      "description": "Represents the logical structure of a tilemap using integer IDs for tiles. It manages tile data for a grid of specified dimensions, independent of rendering details.",
+      "params": {
+        "width": "The width of the grid (default 16)",
+        "height": "The height of the grid (default 16)",
+        "tiles": "An optional array containing tile IDs for the grid (default: array of -1s)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/tile-grid.ts#TileGrid.constructor",
+      "label": "Constructor",
+      "name": "TileGrid.constructor",
+      "parent": "TileGrid",
+      "signature": "constructor(public width = 16, public height = 16, public tiles: number[] = new Array(width * height).fill(-1))",
+      "description": "Initializes a new TileGrid instance. If the provided tiles array length does not match the calculated size (width * height), it calls TileGrid.fit to adjust the data.",
+      "params": {
+        "width": "The width of the grid (default 16)",
+        "height": "The height of the grid (default 16)",
+        "tiles": "An optional array containing tile IDs for the grid (default: array of -1s)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TileGrid.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/tile-grid.ts#TileGrid.inside",
+      "label": "Method",
+      "name": "TileGrid.inside",
+      "parent": "TileGrid",
+      "signature": "inside(x: number, y: number): boolean",
+      "description": "Checks if the provided coordinates (x, y) fall within the defined boundaries of the tile grid.",
+      "params": {
+        "x": "The x-coordinate to check",
+        "y": "The y-coordinate to check"
+      },
+      "returns": "true if coordinates are within bounds, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/tile-grid.ts#TileGrid.get",
+      "label": "Method",
+      "name": "TileGrid.get",
+      "parent": "TileGrid",
+      "signature": "get(x: number, y: number): number",
+      "description": "Retrieves the tile ID located at the specified (x, y) coordinate. It returns -1 if the coordinates are outside the grid boundaries.",
+      "params": {
+        "x": "The x-coordinate",
+        "y": "The y-coordinate"
+      },
+      "returns": "the tile ID at the location, or -1 if out of bounds",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/tile-grid.ts#TileGrid.set",
+      "label": "Method",
+      "name": "TileGrid.set",
+      "parent": "TileGrid",
+      "signature": "set(x: number, y: number, tile: number): boolean",
+      "description": "Sets a specific tile ID at the given coordinates (x, y). It returns false if the coordinates are outside the grid or if the new tile ID is identical to the existing one.",
+      "params": {
+        "x": "The x-coordinate",
+        "y": "The y-coordinate",
+        "tile": "The tile ID to set (negative values are treated as -1)"
+      },
+      "returns": "true if the tile was successfully set, false otherwise",
+      "raises": [],
+      "side_effects": "mutates the internal tiles array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/tile-grid.ts#TileGrid.resize",
+      "label": "Method",
+      "name": "TileGrid.resize",
+      "parent": "TileGrid",
+      "signature": "resize(width: number, height: number): void",
+      "description": "Changes the dimensions of the grid to the new width and height. It uses TileGrid.fit to map existing tile data to the new dimensions, preserving data from the bottom-left corner.",
+      "params": {
+        "width": "The new width for the grid",
+        "height": "The new height for the grid"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal tiles array and updates width/height properties",
+      "calls": [
+        "TileGrid.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/tile-grid.ts#TileGrid.fit",
+      "label": "Method",
+      "name": "TileGrid.fit",
+      "parent": "TileGrid",
+      "signature": "private static fit(tiles: readonly number[], fromW: number, fromH: number, w: number, h: number): number[]",
+      "description": "Adjusts an existing array of tile data to fit new dimensions (w x h). It copies tile IDs from the original data to the new structure, respecting the minimum of the old and new dimensions.",
+      "params": {
+        "tiles": "The original array of tile IDs",
+        "fromW": "The original width of the tile data",
+        "fromH": "The original height of the tile data",
+        "w": "The target width",
+        "h": "The target height"
+      },
+      "returns": "a new array of tile IDs matching the target dimensions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/tile-grid.ts#TileGrid.mesh",
+      "label": "Method",
+      "name": "TileGrid.mesh",
+      "parent": "TileGrid",
+      "signature": "mesh(tileSize: number, columns: number, rows: number): MeshData",
+      "description": "Generates the geometric mesh data for the entire grid. It iterates over all tiles, retrieves UV coordinates from SpriteSheet.frameUv, and constructs vertices, normals, and indices for each tile quad.",
+      "params": {
+        "tileSize": "The world unit size of a single tile",
+        "columns": "The number of columns in the tile set",
+        "rows": "The number of rows in the tile set"
+      },
+      "returns": "a MeshData object containing all accumulated geometry",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteSheet.frameUv"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/tile-grid.ts#TileGrid.solidRects",
+      "label": "Method",
+      "name": "TileGrid.solidRects",
+      "parent": "TileGrid",
+      "signature": "solidRects(): TileRect[]",
+      "description": "Calculates the bounding boxes for collision detection by identifying contiguous runs of non-negative tile IDs. It uses a complex tracking mechanism across rows to merge adjacent runs vertically.",
+      "params": {},
+      "returns": "an array of TileRect objects, sorted first by Y then by X",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

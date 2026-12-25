@@ -1,0 +1,295 @@
+{
+  "source_path": "/ui/ui-painter.ts",
+  "symbols": [
+    {
+      "id": "/ui/ui-painter.ts#UiShade",
+      "label": "Type",
+      "name": "UiShade",
+      "parent": "",
+      "signature": "export type UiShade = QuadColor | null;",
+      "description": "Represents the light or shade applied over drawn elements, consisting of a color and its opacity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiBoxStyle",
+      "label": "Type",
+      "name": "UiBoxStyle",
+      "parent": "",
+      "signature": "export type UiBoxStyle = Partial<Pick<Quad, 'color2' | 'gradient' | 'border' | 'borderColor' | 'radius' | 'fillStart' | 'fillAmount' | 'uv'>> & Pick<Quad, 'x' | 'y' | 'width' | 'height' | 'color'>;",
+      "description": "Defines the style properties for a box element, including position, dimensions, and color attributes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter",
+      "label": "Class",
+      "name": "UiPainter",
+      "parent": "",
+      "signature": "export class UiPainter {",
+      "description": "Service that collects and prepares drawing commands (boxes, images, text) into a batch for rendering using a WebGL2 context. It manages the current transformation, opacity, and clipping state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.batch",
+      "label": "Property",
+      "name": "UiPainter.batch",
+      "parent": "UiPainter",
+      "signature": "readonly batch = new QuadBatch();",
+      "description": "The QuadBatch instance used to accumulate all drawing primitives for a single rendering pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.pixels",
+      "label": "Property",
+      "name": "UiPainter.pixels",
+      "parent": "UiPainter",
+      "signature": "pixels = 1;",
+      "description": "Stores the screen pixel scaling factor used during the current drawing pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.complete",
+      "label": "Property",
+      "name": "UiPainter.complete",
+      "parent": "UiPainter",
+      "signature": "complete = true;",
+      "description": "Indicates whether the current drawing frame is complete; set to false if any drawing operation fails to render its contents.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.shade",
+      "label": "Property",
+      "name": "UiPainter.shade",
+      "parent": "UiPainter",
+      "signature": "shade: UiShade = null;",
+      "description": "Holds the current shade applied to all subsequent drawing elements within the current rendering pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.matrix",
+      "label": "Property",
+      "name": "UiPainter.matrix",
+      "parent": "UiPainter",
+      "signature": "private matrix: AffineMatrix = Affine.identity();",
+      "description": "Stores the current transformation matrix applied to all drawn elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.opacity",
+      "label": "Property",
+      "name": "UiPainter.opacity",
+      "parent": "UiPainter",
+      "signature": "private opacity = 1;",
+      "description": "Stores the current global opacity level for all drawing elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.clip",
+      "label": "Property",
+      "name": "UiPainter.clip",
+      "parent": "UiPainter",
+      "signature": "private clip: QuadClip = NO_CLIP;",
+      "description": "Stores the current clipping region that restricts where elements can be drawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.constructor",
+      "label": "Constructor",
+      "name": "UiPainter.constructor",
+      "parent": "UiPainter",
+      "signature": "constructor(readonly gl: WebGL2RenderingContext) {}",
+      "description": "Constructs a new UiPainter instance, requiring a WebGL2 rendering context to perform drawing operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.begin",
+      "label": "Method",
+      "name": "UiPainter.begin",
+      "parent": "UiPainter",
+      "signature": "begin(pixels: number): void",
+      "description": "Clears the internal QuadBatch, resets the pixel scaling factor to the provided value, and resets the frame completion status and shade to null, preparing for a new drawing pass.",
+      "params": {
+        "pixels": "The screen pixels per unit factor for the new pass."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "resets internal state (batch, pixels, complete, shade)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.use",
+      "label": "Method",
+      "name": "UiPainter.use",
+      "parent": "UiPainter",
+      "signature": "use(node: UiNode, shade: UiShade = null): void",
+      "description": "Sets the current rendering context parameters for subsequent drawing operations, including the transformation matrix, opacity, clipping region, and the element's shade, based on the provided UiNode and optional shade.",
+      "params": {
+        "node": "The UiNode whose transformation and clipping properties are used.",
+        "shade": "Optional shade to apply to elements drawn within this context."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (matrix, opacity, clip, shade)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.within",
+      "label": "Method",
+      "name": "UiPainter.within",
+      "parent": "UiPainter",
+      "signature": "within(node: UiNode, margin: number): QuadClip",
+      "description": "Calculates a new clipping region by transforming the node's matrix using an affine translation by the margin, and then intersecting the resulting bounds with the node's original clip.",
+      "params": {
+        "node": "The UiNode defining the area.",
+        "margin": "The margin to subtract from the node's bounds."
+      },
+      "returns": "A QuadClip representing the intersection of the transformed bounds and the node's original clip.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Affine.multiply",
+        "Affine.bounds"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.box",
+      "label": "Method",
+      "name": "UiPainter.box",
+      "parent": "UiPainter",
+      "signature": "box(style: UiBoxStyle, turn = 0): void",
+      "description": "Draws a box element by calculating its final quad properties, applying shading if applicable, and adding the resulting quad to the batch. If 'turn' is non-zero, it calculates a rotated matrix before adding the quad, placing it at (0, 0) in the rotated context.",
+      "params": {
+        "style": "The style defining the box's position, size, and appearance.",
+        "turn": "The degrees by which the box is turned about its center, counterclockwise (default 0)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal batch by adding a quad.",
+      "calls": [
+        "UiPainter.shaded",
+        "QuadBatch.add",
+        "Affine.multiply",
+        "Affine.about"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.image",
+      "label": "Method",
+      "name": "UiPainter.image",
+      "parent": "UiPainter",
+      "signature": "image(texture: WebGLTexture, style: UiBoxStyle): void",
+      "description": "Draws an image onto the batch by calculating a color adjustment based on the current shade. It then adds the image quad to the batch, specifying the provided texture.",
+      "params": {
+        "texture": "The WebGLTexture to be drawn.",
+        "style": "The style defining the image's appearance and position."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal batch by adding a quad.",
+      "calls": [
+        "UiPainter.shaded",
+        "QuadBatch.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.text",
+      "label": "Method",
+      "name": "UiPainter.text",
+      "parent": "UiPainter",
+      "signature": "text(block: TextBlock, style: TextStyle, layout: TextLayout, x = 0, y = 0): void",
+      "description": "Draws a text element by first calculating a potentially offset matrix. It then calls the block's paint method, passing the batch and current rendering context parameters. If the block fails to paint, the painter's complete status is set to false.",
+      "params": {
+        "block": "The TextBlock containing the text content.",
+        "style": "The TextStyle for the text.",
+        "layout": "The TextLayout defining how the text should be arranged.",
+        "x": "The x-offset for the text (default 0).",
+        "y": "The y-offset for the text (default 0)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal batch if painting succeeds; sets UiPainter.complete to false if painting fails.",
+      "calls": [
+        "TextBlock.paint",
+        "Affine.multiply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-painter.ts#UiPainter.shaded",
+      "label": "Method",
+      "name": "UiPainter.shaded",
+      "parent": "UiPainter",
+      "signature": "private shaded(color: QuadColor): QuadColor",
+      "description": "Applies the current shade color to the input color if a shade is set and has an alpha component. It mixes the colors using a formula that incorporates the shade's alpha.",
+      "params": {
+        "color": "The base QuadColor to be shaded."
+      },
+      "returns": "The resulting QuadColor after applying the shade.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

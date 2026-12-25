@@ -1,19 +1,14 @@
 {
   "component": {
-    "name": "terrain-erosion-rules",
+    "name": "TerrainErosionBehaviour",
     "source_path": "/terrain/terrain-erosion-rules.ts",
     "doc_path": "/terrain/terrain-erosion-rules.json",
-    "type": "module"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the core parameters and logic for simulating terrain erosion, encompassing both hydraulic (water drop) and thermal (earth slide) effects. It provides functions like `ruleWeight` to calculate erosion influence based on slope and height bands, and `thermalErosion` to simulate slope instability. The primary class, `TerrainErosionBehaviour`, encapsulates these rules, allowing erosion to be applied either immediately after terrain generation or iteratively during chunk growth."
+    "semantic_summary": "This component implements the TerrainErosionBehaviour, managing and applying erosion simulation rules to a Terrain entity. It handles the lifecycle of erosion, including triggering it after generation or on chunk growth. It manages state serialization/deserialization, merging custom rules over defaults, and ensuring boundary conditions are respected during the simulation via neighbor tracking."
   },
   "graph_edges": [
-    {
-      "source": "/terrain/terrain-erosion-rules.ts",
-      "target": "/terrain/terrain-erosion-rules.json",
-      "relation": "imports"
-    },
     {
       "source": "/terrain/terrain-erosion-rules.ts",
       "target": "/behaviours/entity-behaviour.json",
@@ -23,12 +18,27 @@
       "source": "/terrain/terrain-erosion-rules.ts",
       "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/terrain-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-erosion-rules.ts",
+      "target": "/terrain/ruled-erosion.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "gl-matrix"
+      "WebGL2RenderingContext"
     ],
     "has_side_effects": true
   }

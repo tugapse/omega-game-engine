@@ -1,0 +1,47 @@
+{
+  "source_path": "/physics/rapier2d/index.ts",
+  "symbols": [
+    {
+      "id": "/physics/rapier2d/index.ts#*",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './rapier2d-backend';",
+      "description": "Re-exports all symbols from the './rapier2d-backend' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/physics/rapier2d/index.ts#*",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './plane-values';",
+      "description": "Re-exports all symbols from the './plane-values' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/physics/rapier2d/index.ts#*",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './plane-shapes';",
+      "description": "Re-exports all symbols from the './plane-shapes' module, making them available at the top level of this module.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

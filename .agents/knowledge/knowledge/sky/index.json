@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/sky/index.ts",
+    "doc_path": "/sky/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component functions as a barrel export, aggregating all sub-modules related to sky rendering features into a unified public interface. It serves as the primary entry point for accessing various sky-related functionalities, such as cloud colors, sun paths, and atmospheric effects. Its role is purely organizational, bundling exports from numerous sibling modules without containing implementation logic itself."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/index.ts",
+      "target": "/sky/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

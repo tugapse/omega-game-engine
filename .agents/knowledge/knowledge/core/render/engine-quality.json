@@ -3,15 +3,20 @@
     "name": "engine-quality",
     "source_path": "/core/render/engine-quality.ts",
     "doc_path": "/core/render/engine-quality.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component centralizes the management of rendering quality presets, defining structures for pipeline and terrain settings. It implements logic to calculate effective settings by applying host-level overrides (e.g., from an editor preview) on top of predefined scene quality presets. Key functions allow for scaling numerical values and picking choice values based on these overrides, ensuring dynamic quality adjustments across rendering features."
+    "semantic_summary": "This module centralizes the management of rendering quality settings, acting as a bridge between static presets and dynamic host overrides. It defines structures for pipeline and terrain quality, allowing scene-specific values to be modified by transient host configurations. Key logic involves hierarchical resolution for properties like reflections and terrain detail distance, prioritizing host settings over current scene values, which themselves fall back to predefined defaults. It provides utilities to scale numerical values and pick specific choices based on these layered settings."
   },
   "graph_edges": [
     {
       "source": "/core/render/engine-quality.ts",
       "target": "/core/render/engine-quality.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/engine-quality.ts",
+      "target": "/core/render/shadows.md",
       "relation": "imports"
     }
   ],

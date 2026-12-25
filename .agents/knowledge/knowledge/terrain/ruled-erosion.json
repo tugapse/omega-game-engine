@@ -1,0 +1,50 @@
+{
+  "component": {
+    "name": "RuledErosion",
+    "source_path": "/terrain/ruled-erosion.ts",
+    "doc_path": "/terrain/ruled-erosion.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the simulation of terrain erosion by defining and applying rules for both hydraulic (water drop) and thermal (earth sliding) processes. It calculates an erosion weight based on slope and height, incorporating optional layer and biome influences. The primary functions, `erode` and `thermal`, orchestrate the simulation, blending eroded heights back into the terrain grid based on calculated weights."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/ruled-erosion.ts",
+      "target": "/terrain/ruled-erosion.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/ruled-erosion.ts",
+      "target": "/terrain/ruled-erosion.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/ruled-erosion.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/ruled-erosion.ts",
+      "target": "/core/seeded-random.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/ruled-erosion.ts",
+      "target": "/terrain-erosion.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/ruled-erosion.ts",
+      "target": "/terrain-brush.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

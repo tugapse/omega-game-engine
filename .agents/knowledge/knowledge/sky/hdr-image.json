@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "HdrImage",
+    "source_path": "/sky/hdr-image.ts",
+    "doc_path": "/sky/hdr-image.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides utilities for reading and manipulating Radiance picture files (.hdr). It features static methods to check file validity, read the entire file into a linear RGB float representation, and downsample existing HDR data. The core logic involves parsing file headers, handling both raw and RLE-encoded row data, and performing mean aggregation during downsampling."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/hdr-image.ts",
+      "target": "/sky/hdr-image.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

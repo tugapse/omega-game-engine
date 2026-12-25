@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "UiScroll",
+    "source_path": "/ui/ui-scroll.ts",
+    "doc_path": "/ui/ui-scroll.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "UiScroll is a container class designed to manage scrollable content, allowing users to view content via dragging, mouse wheel, or scroll bars. It handles both automatic and manual scrolling mechanics, including damping speed over time using a defined friction rate. The component manages offsets, content dimensions, and viewable area limits, providing methods to programmatically reveal specific content boxes within its bounds."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-scroll.ts",
+      "target": "/ui/ui-scroll.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-scroll.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

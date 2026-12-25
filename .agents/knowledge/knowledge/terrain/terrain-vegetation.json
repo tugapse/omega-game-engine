@@ -1,83 +1,98 @@
 {
   "component": {
-    "name": "TerrainVegetationBehaviour",
+    "name": "terrain-vegetation.ts",
     "source_path": "/terrain/terrain-vegetation.ts",
     "doc_path": "/terrain/terrain-vegetation.json",
-    "type": "class"
+    "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the dynamic scattering, rendering, and lifecycle of vegetation (trees and props) across terrain chunks. It calculates plant placement based on terrain data, density settings, and species definitions, rebuilding chunks when terrain state changes. It handles visual representation via instanced meshes and manages collision avoidance for player movement within the vegetation."
+    "semantic_summary": "This component manages the scattering, rendering, and lifecycle of vegetation across terrain chunks, integrating with terrain data and rendering systems. It handles the calculation of plant instances based on density, cell size, and terrain state, managing both scattered species and baked props. Key functions include refreshing chunk data, collision checking against plant trunks, and dynamically generating rendering 'looks' based on configuration changes."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/behaviours/entity-behaviour.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/core/color.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/core/mesh.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/core/render/engine-quality.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/core/render/instancing.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/entities/camera.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/entities/entity.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/interfaces/json-serialized-data.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/materials/lit-material.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/primitives/lathe-primitive.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/primitives/sphere-primitive.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/props/prop-set.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/shaders/lit-shader.json",
-      "relation": "depends_on"
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-scatter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/props/prop-set.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-prop-entries.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/builtin-trees.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/prop-draws.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/plants.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/prop-entries.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-vegetation.ts",
+      "target": "/terrain/terrain-biomes.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {

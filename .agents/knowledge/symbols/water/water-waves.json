@@ -1,0 +1,194 @@
+{
+  "source_path": "/water/water-waves.ts",
+  "symbols": [
+    {
+      "id": "/src/water/water-waves.ts#WAVE_COUNT",
+      "label": "Constant",
+      "name": "WAVE_COUNT",
+      "parent": "",
+      "signature": "export const WAVE_COUNT = 4;",
+      "description": "Defines the total number of individual waves that are summed together to calculate the water surface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#GRAVITY",
+      "label": "Constant",
+      "name": "GRAVITY",
+      "parent": "",
+      "signature": "const GRAVITY = 9.81;",
+      "description": "Stores the constant value for gravitational acceleration used in wave calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#PARTS",
+      "label": "Constant",
+      "name": "PARTS",
+      "parent": "",
+      "signature": "const PARTS: readonly { length: number; height: number; turn: number }[] = [...]",
+      "description": "An array containing the inherent characteristics for each wave component, including its length, height contribution, and turn offset from the wind.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#WaveSettings",
+      "label": "Interface",
+      "name": "WaveSettings",
+      "parent": "",
+      "signature": "export interface WaveSettings { waveHeight: number; waveLength: number; waveDirection: number; waveSpeed: number; choppiness: number; }",
+      "description": "Defines the structure for parameters describing the overall characteristics of the water waves.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#WaterWaves",
+      "label": "Class",
+      "name": "WaterWaves",
+      "parent": "",
+      "signature": "export class WaterWaves { ... }",
+      "description": "Manages the calculation and storage of parameters for CPU-based water waves, allowing setting of wave characteristics and querying surface height.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#WaterWaves.packed",
+      "label": "Property",
+      "name": "WaterWaves.packed",
+      "parent": "WaterWaves",
+      "signature": "readonly packed = new Float32Array(WAVE_COUNT * 4);",
+      "description": "A Float32Array storing packed wave parameters for each wave, including direction components (x, z), height, and turn, as expected by the shader.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#WaterWaves.crest",
+      "label": "Property",
+      "name": "WaterWaves.crest",
+      "parent": "WaterWaves",
+      "signature": "crest = 1;",
+      "description": "Stores the power factor that narrows the wave crests, calculated based on the choppiness setting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#WaterWaves.SPREAD",
+      "label": "Constant",
+      "name": "WaterWaves.SPREAD",
+      "parent": "WaterWaves",
+      "signature": "static readonly SPREAD = 0.9;",
+      "description": "A static constant defining the maximum angular spread used when calculating the turn offset between waves.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#WaterWaves.shortest",
+      "label": "Method",
+      "name": "WaterWaves.shortest",
+      "parent": "WaterWaves",
+      "signature": "static shortest(waveLength: number): number",
+      "description": "Calculates the length of the shortest wave based on the provided longest wave length, ensuring a minimum length of 0.1.",
+      "params": {
+        "waveLength": "The length of the longest wave (m)"
+      },
+      "returns": "the calculated shortest wave length (m)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#WaterWaves.set",
+      "label": "Method",
+      "name": "WaterWaves.set",
+      "parent": "WaterWaves",
+      "signature": "set(settings: WaveSettings, time: number): void",
+      "description": "Sets the wave parameters for a specific moment in time by iterating over predefined wave parts and calculating wave numbers, angles, and turns.",
+      "params": {
+        "settings": "The WaveSettings object defining wave characteristics",
+        "time": "The time elapsed in seconds"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.packed and this.crest",
+      "calls": [
+        "Math.min",
+        "Math.max",
+        "Math.cos",
+        "Math.sin",
+        "Math.sqrt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#WaterWaves.heightAt",
+      "label": "Method",
+      "name": "WaterWaves.heightAt",
+      "parent": "WaterWaves",
+      "signature": "heightAt(x: number, z: number, cell = 0): number",
+      "description": "Calculates the surface height of the water at a specific world coordinate (x, z) by summing the contributions of all packed waves.",
+      "params": {
+        "x": "World x coordinate",
+        "z": "World z coordinate",
+        "cell": "Distance between mesh vertices (default 0)"
+      },
+      "returns": "the resulting surface height",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WaterWaves.smoothstep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/water/water-waves.ts#WaterWaves.smoothstep",
+      "label": "Method",
+      "name": "WaterWaves.smoothstep",
+      "parent": "WaterWaves",
+      "signature": "private static smoothstep(from: number, to: number, value: number): number",
+      "description": "Computes a smooth interpolation factor between 0 and 1 based on an input value relative to a defined range (from to).",
+      "params": {
+        "from": "The lower bound of the interpolation range",
+        "to": "The upper bound of the interpolation range",
+        "value": "The value to evaluate"
+      },
+      "returns": "the smoothed interpolation factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

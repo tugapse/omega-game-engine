@@ -1,46 +1,48 @@
 # UnlitMaterial (`src/materials/unlit-material.ts`)
 
-This file defines the `UnlitMaterial` class, which extends `ColorMaterial` to represent a material using a base color and a primary texture, managing texture loading and serialization.
+This file defines the `UnlitMaterial` class, which extends `ColorMaterial` to represent a simple material using a color and a main texture, supporting alpha cutoff and texture UV manipulation.
 
 ## Look here to
-- How to modify the UV scaling or offset applied to the main texture in `UnlitMaterial`?
-- Where is the logic to load the `mainTex` from a serialized JSON object?
-- How should the `UnlitMaterial` be destroyed to release its resources?
+- How to configure the `alphaCutoff` for texture masking in the inspector?
+- Where is the logic to load `mainTex` from a JSON object during deserialization?
 - What are the default values for `uvScale` and `uvOffset`?
+- How should the material be properly cleaned up when it is no longer needed?
 
 ## Not here
-- The base color properties are inherited from `ColorMaterial` ([./color-material.md]).
-- The mechanism for resource retrieval is handled by `Resources` ([core/resources/resources.md]).
-- The structure for saving/loading state is defined in `JsonSerializedData` ([interfaces/json-serialized-data.md]).
+- The definition of the base `ColorMaterial` class ([./color-material.md]).
+- The structure of the serialized data object ([../interfaces/json-serialized-data.md]).
+- The implementation details of texture loading ([../textures/texture.md]).
 
 ## How it works
 ### Instantiating UnlitMaterial
 1. Call `UnlitMaterial.instanciate()` to create a new instance.
 
-### Serializing UnlitMaterial state
+### Serializing UnlitMaterial State
 1. Call `toJsonObject()` on the instance.
-2. The method calls `super.toJsonObject()` to get base material data.
-3. It then explicitly adds `mainTex` (via `mainTex?.toJsonObject()`), `uvScale`, and `uvOffset` to the resulting JSON object.
+2. This calls `super.toJsonObject()` to get base material data.
+3. It then explicitly serializes `mainTex`, `uvScale`, `uvOffset`, and `alphaCutoff` into the resulting `JsonSerializedData`.
 
-### Deserializing UnlitMaterial state
+### Deserializing UnlitMaterial State
 1. Call `fromJson(jsonObject)` on the instance.
-2. It calls `super.fromJson(jsonObject)` first.
-3. It checks if `jsonObject["mainTex"]?.url` exists; if so, it asynchronously fetches the texture using `Resources.for().getTexture(jsonObject["mainTex"].url)` and assigns it to `this.mainTex`.
-4. It conditionally sets `uvScale` and `uvOffset` using `set()` methods if the corresponding keys exist in `jsonObject`.
+2. It first calls `super.fromJson(jsonObject)`.
+3. It sets `this.alphaCutoff` from `jsonObject['alphaCutoff']` or retains the current value.
+4. If `jsonObject["mainTex"]` contains a `url`, it calls `Resources.for().getTexture(url)` to asynchronously load the texture into `this.mainTex`.
+5. It updates `this.uvScale` and `this.uvOffset` if they exist in the JSON object.
 
 ## Changing it
-### Modifying Texture Loading Logic
-1. Modify the conditional check within `fromJson` to handle different texture loading scenarios (e.g., local path vs. URL).
-2. Ensure any new loading mechanism is compatible with the `Resources.for().getTexture` contract.
+### Modifying Inspector Fields
+1. Update the `fields` object within the static `UnlitMaterial.inspector` property.
+2. Ensure the new field definition conforms to the structure expected by `defineInspector` ([../core/inspector/inspector-spec.md]).
 
-### Changing Default UV Behavior
-1. Update the initialization values for `uvScale` or `uvOffset` in the class declaration.
-2. If the change affects serialization, ensure the `toJsonObject` method correctly captures the new default state.
+### Changing Texture Loading Logic
+1. Modify the `fromJson` method.
+2. Adjust the condition checking for `jsonObject["mainTex"]?.url` or change the resource retrieval call to `Resources.for().getTexture(...)` ([../core/resources/resources.md]).
 
 ## Contracts & pitfalls
-- The `mainTex` property must be assigned a valid `Texture` object if `fromJson` is called and the JSON contains a texture URL.
-- The `destroy()` method must be called explicitly to release the `mainTex` resource; failure to do so results in a resource leak.
-- The `uvScale` and `uvOffset` properties rely on `Vector2` methods (`set`) during deserialization, so the input JSON must conform to the expected array structure for these setters.
+- The `mainTex` property must be explicitly destroyed via `destroy()` if it is loaded to prevent resource leaks.
+- Deserialization relies on `Resources.for().getTexture()` successfully resolving the URL provided in `jsonObject["mainTex"]`.
+- `uvScale` and `uvOffset` are expected to be arrays of two numbers when deserializing from JSON.
+- The `alphaCutoff` range is strictly defined between 0 and 1 in the inspector definition.
 
 ## Configuration
 No configuration.

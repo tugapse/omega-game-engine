@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SpriteMesh",
+    "source_path": "/sprites/sprite-mesh.ts",
+    "doc_path": "/sprites/sprite-mesh.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the SpriteMesh class, which inherits from MeshData to represent a standard quad geometry optimized for 2D sprite rendering in the XY plane. It calculates vertex positions based on provided width, height, and a pivot point, ensuring the mesh faces the +Z axis. The constructor initializes specific UV coordinates and a fixed index buffer for rendering the quad."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/sprite-mesh.ts",
+      "target": "/core/mesh.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

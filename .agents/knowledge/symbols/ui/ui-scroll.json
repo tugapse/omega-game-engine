@@ -1,0 +1,151 @@
+{
+  "source_path": "/ui/ui-scroll.ts",
+  "symbols": [
+    {
+      "id": "ui/ui-scroll.ts#FRICTION",
+      "label": "Constant",
+      "name": "FRICTION",
+      "parent": "",
+      "signature": "const FRICTION = 4;",
+      "description": "Defines the rate at which the speed of an automatically scrolling element decays per second.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-scroll.ts#UiScroll",
+      "label": "Class",
+      "name": "UiScroll",
+      "parent": "",
+      "signature": "export class UiScroll extends UiElement {",
+      "description": "Service that implements a scrollable container element, allowing content to be viewed via dragging, mouse wheel, or side bars. It manages the internal offset and speed for scrolling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-scroll.ts#UiScroll.instanciate",
+      "label": "Method",
+      "name": "UiScroll.instanciate",
+      "parent": "UiScroll",
+      "signature": "static override instanciate(): UiScroll",
+      "description": "Constructs and returns a new instance of the UiScroll class.",
+      "params": {},
+      "returns": "a new UiScroll instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-scroll.ts#UiScroll.limit",
+      "label": "Property",
+      "name": "UiScroll.limit",
+      "parent": "UiScroll",
+      "signature": "get limit(): UiPoint",
+      "description": "Calculates the maximum distance the scrollable content can be offset, based on the content size and the viewable area.",
+      "params": {},
+      "returns": "a UiPoint object representing the maximum scrollable limits (lx, ly)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-scroll.ts#UiScroll.scrollBy",
+      "label": "Method",
+      "name": "UiScroll.scrollBy",
+      "parent": "UiScroll",
+      "signature": "scrollBy(x: number, y: number): boolean",
+      "description": "Moves the scroll offset by the provided x and y amounts, ensuring the new offset remains within the defined limits. It returns true if any movement occurred.",
+      "params": {
+        "x": "the amount to scroll horizontally",
+        "y": "the amount to scroll vertically"
+      },
+      "returns": "true if the offset changed, false otherwise",
+      "raises": [],
+      "side_effects": "mutates the internal offset state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-scroll.ts#UiScroll.reveal",
+      "label": "Method",
+      "name": "UiScroll.reveal",
+      "parent": "UiScroll",
+      "signature": "reveal(box: { x: number; y: number; width: number; height: number }): void",
+      "description": "Calculates and applies the necessary scroll offset to bring a specified content box into the visible viewport. It uses an internal helper function to determine the required scroll amount.",
+      "params": {
+        "box": "an object defining the coordinates and dimensions of the content box to reveal"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal offset state",
+      "calls": [
+        "UiScroll.scrollBy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-scroll.ts#UiScroll.throw",
+      "label": "Method",
+      "name": "UiScroll.throw",
+      "parent": "UiScroll",
+      "signature": "throw(x: number, y: number): void",
+      "description": "Initiates or sets the speed of the scroll view to a specified velocity (units per second). This is used to start automatic scrolling.",
+      "params": {
+        "x": "the initial horizontal speed",
+        "y": "the initial vertical speed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal speed state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-scroll.ts#UiScroll.update",
+      "label": "Method",
+      "name": "UiScroll.update",
+      "parent": "UiScroll",
+      "signature": "override update(elapsed: number): void",
+      "description": "Updates the scroll position based on the current speed and the time elapsed since the last frame. If the scroll hits a boundary, it stops movement by resetting speed to zero.",
+      "params": {
+        "elapsed": "the time elapsed since the last frame"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal offset and speed states",
+      "calls": [
+        "UiScroll.scrollBy",
+        "UiScroll.throw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/ui-scroll.ts#UiScroll.paintBars",
+      "label": "Method",
+      "name": "UiScroll.paintBars",
+      "parent": "UiScroll",
+      "signature": "paintBars(painter: UiPainter, node: UiNode): void",
+      "description": "Draws the visual scroll bars onto the canvas if the bar size is greater than zero. It calculates the length and position of the bars based on the content limits and current offset.",
+      "params": {
+        "painter": "the painter object used for drawing",
+        "node": "the node context for painting"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls UiPainter.box to draw graphical elements",
+      "calls": [
+        "UiPainter.box"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

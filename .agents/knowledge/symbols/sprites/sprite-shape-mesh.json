@@ -1,0 +1,165 @@
+{
+  "source_path": "/sprites/sprite-shape-mesh.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/sprite-shape-mesh.ts#SpriteShapeLook",
+      "label": "Type",
+      "name": "SpriteShapeLook",
+      "parent": "",
+      "signature": "export interface SpriteShapeLook { closed: boolean; fill: boolean; fillScale: number; edgeWidth: number; edgeLength: number; }",
+      "description": "Defines the configuration parameters for generating a sprite shape mesh, controlling whether the shape is closed, filled, and how edge strips are rendered.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-mesh.ts#FILL_NORMAL",
+      "label": "Constant",
+      "name": "FILL_NORMAL",
+      "parent": "",
+      "signature": "const FILL_NORMAL: vec3 = [0, 0, 1];",
+      "description": "A constant vector representing the normal direction used for filled sprite geometry, pointing along the positive Z-axis.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-mesh.ts#EDGE_NORMAL",
+      "label": "Constant",
+      "name": "EDGE_NORMAL",
+      "parent": "",
+      "signature": "const EDGE_NORMAL: vec3 = [0, 0, -1];",
+      "description": "A constant vector representing the normal direction used for edge strip geometry, pointing along the negative Z-axis.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-mesh.ts#SpriteShapeMesh",
+      "label": "Class",
+      "name": "SpriteShapeMesh",
+      "parent": "",
+      "signature": "export class SpriteShapeMesh {",
+      "description": "Service that generates the mesh data for a sprite shape, supporting both filled interiors and drawn outlines/edges based on a provided outline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-mesh.ts#SpriteShapeMesh.build",
+      "label": "Method",
+      "name": "SpriteShapeMesh.build",
+      "parent": "SpriteShapeMesh",
+      "signature": "static build(outline: readonly Point2[], look: SpriteShapeLook): MeshData",
+      "description": "Builds a MeshData structure representing the sprite shape. It first processes the outline to ensure correct winding order, then optionally generates interior geometry using triangulation if the shape is closed and filled, and finally generates edge geometry if an edge width is specified.",
+      "params": {
+        "outline": "The array of 2D points defining the shape outline",
+        "look": "The SpriteShapeLook configuration defining filling and edge properties"
+      },
+      "returns": "A MeshData instance containing the vertices, normals, UVs, and indices of the sprite shape.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteShapeMesh.oriented",
+        "ShapeFill.triangulate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-mesh.ts#SpriteShapeMesh.collider",
+      "label": "Method",
+      "name": "SpriteShapeMesh.collider",
+      "parent": "SpriteShapeMesh",
+      "signature": "static collider(outline: readonly Point2[], closed: boolean, width: number): { vertices: number[]; indices: number[] }",
+      "description": "Generates geometry suitable for collision detection from a sprite outline. It generates interior triangles if the shape is closed and large enough, otherwise, it generates a strip geometry along the outline.",
+      "params": {
+        "outline": "The array of 2D points defining the shape outline",
+        "closed": "A boolean indicating if the shape outline is closed",
+        "width": "The width to use for strip geometry if the shape is open or too small"
+      },
+      "returns": "An object containing flattened vertices (numbers) and indices for the collider geometry.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteShapeMesh.oriented",
+        "SpriteShapeMesh.strip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-mesh.ts#SpriteShapeMesh.oriented",
+      "label": "Method",
+      "name": "SpriteShapeMesh.oriented",
+      "parent": "SpriteShapeMesh",
+      "signature": "private static oriented(outline: readonly Point2[], closed: boolean): Point2[]",
+      "description": "Processes the input outline to produce a path that is distinct and correctly ordered. If the shape is closed and its area is negative, the path is reversed to enforce anticlockwise winding.",
+      "params": {
+        "outline": "The input array of 2D points",
+        "closed": "A boolean indicating if the shape is closed"
+      },
+      "returns": "The processed array of 2D points forming the oriented path.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapePath.distinct",
+        "ShapePath.area"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-mesh.ts#SpriteShapeMesh.strip",
+      "label": "Method",
+      "name": "SpriteShapeMesh.strip",
+      "parent": "SpriteShapeMesh",
+      "signature": "private static strip(path: Point2[], closed: boolean, width: number, length: number, vertices: vec3[], normals: vec3[], uvs: vec2[], indices: number[]): void",
+      "description": "Generates the vertices, normals, and UVs required for an edge strip along the provided path. It iterates over the path, calculating offsets based on the outward normal direction and determines UV coordinates based on cumulative distance.",
+      "params": {
+        "path": "The array of 2D points forming the shape path",
+        "closed": "A boolean indicating if the path is closed",
+        "width": "The width of the strip",
+        "length": "The length used for UV repetition, defaulting to width if zero",
+        "vertices": "The array to accumulate vertex positions",
+        "normals": "The array to accumulate vertex normals",
+        "uvs": "The array to accumulate vertex UV coordinates",
+        "indices": "The array to accumulate triangle indices"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the provided vertices, normals, uvs, and indices arrays by appending data.",
+      "calls": [
+        "SpriteShapeMesh.miter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-mesh.ts#SpriteShapeMesh.miter",
+      "label": "Method",
+      "name": "SpriteShapeMesh.miter",
+      "parent": "SpriteShapeMesh",
+      "signature": "private static miter(path: Point2[], i: number, closed: boolean): Point2",
+      "description": "Calculates the mitered normal direction at a specific point along the path. It computes the left normal for the preceding and succeeding segments and combines them, applying a scaling factor 'k' capped at 2 to control corner sharpness.",
+      "params": {
+        "path": "The array of 2D points defining the path",
+        "i": "The index of the point where the miter is calculated",
+        "closed": "A boolean indicating if the path is closed"
+      },
+      "returns": "A 2D vector representing the mitered normal direction.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

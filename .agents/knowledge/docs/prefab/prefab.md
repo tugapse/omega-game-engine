@@ -1,72 +1,65 @@
-# Prefab Management (`src/prefab/prefab.ts`)
+# Prefabs (`src/prefab/prefab.ts`)
 
-This file defines the data structures and core logic for creating, instantiating, modifying, and refreshing reusable prefab assets within the scene graph.
+This file defines the data structures and core logic for creating, managing, and instantiating reusable prefab assets from entities or models within the application.
 
 ## Look here to
-- How do I convert an existing `SceneEntity` into a reusable `PrefabData` asset?
-- What is the process for placing a prefab copy into a scene, including applying custom overrides?
-- How can I detect if a linked prefab instance needs to be rebuilt because the source prefab changed?
-- Where is the logic to map internal IDs when duplicating a prefab to ensure unique instances?
-- How do I calculate the differences (overrides) between an instance and its original prefab definition?
+- How do I convert a live entity structure into a reusable `PrefabData` asset?
+- What is the process for loading a prefab asset from a URI and placing it into a scene?
+- How can I modify an existing prefab instance after it has been placed in a scene?
+- Where is the logic for merging instance overrides back into the original prefab data?
+- How is the ID mapping handled when creating copies of prefabs to ensure uniqueness?
 
 ## Not here
-- The definition of `SceneEntity` or its methods: ([entities/entity.ts](/entities/entity.md)).
-- The details of scene loading and entity management: ([managers/scene-manager.ts](/managers/scene-manager.md)).
-- The definition of the underlying model instantiation process: ([model/model-instantiator.ts](/model/model-instantiator.md)).
-- The structure of the raw serialized data: ([interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.ts)).
+- The specific implementation details of rendering behaviours are in [behaviours/renderer/renderer-behaviour.md](/behaviours/renderer/renderer-behaviour.md).
+- The underlying resource loading mechanism is handled by [core/resources/resources.ts](/core/resources/resources.md).
+- The core entity structure and its serialization are defined in [entities/entity.ts](/entities/entity.md).
+- Scene management, including texture loading during instantiation, is delegated to [managers/scene-manager.ts](/managers/scene-manager.ts).
 
 ## How it works
 ### Creating a Prefab from an Entity
-1. Call `entitySubtree(root)` to traverse the entity and collect all non-transient descendants in depth-first order.
-2. Map these entities to `JsonSerializedData` using `e.toJsonObject()`.
-3. Modify the root object's transform to remove parent references and set `prefabUri`/`prefabHash` to empty strings.
-4. Collect texture maps using `textureMapsOf(renderers)` and construct the `PrefabData` object, optionally including `PrefabSource`.
+1. Call `Prefabs.subtree(root)` to traverse the entity and collect all non-transient descendants in depth-first order.
+2. `Prefabs.fromEntity` maps these entities to `JsonSerializedData` objects.
+3. The root entity's transform is modified to remove parent references, and `prefabUri`/`prefabHash` are cleared.
+4. The resulting `PrefabData` is constructed, including texture maps derived from `Scene.textureMapsOf(renderers)`.
 
-### Instantiating a Prefab
-1. Check if the input `data` conforms to `PrefabData` using `isPrefabData`.
-2. Determine ID mapping: If `options.keepIds` is true, IDs are kept; otherwise, `remapPrefabIds` generates fresh UUIDs, potentially reusing IDs from `options.ids`.
-3. Apply overrides using `applyOverrides` based on `options.overrides`.
-4. Load necessary textures via `SceneManager.instaciateAndLoadSceneTextures`.
-5. Instantiate scene objects using `SceneManager.instaciateSceneObjects`.
-6. Set instance metadata (like `prefabUri`, `prefabIds`, `prefabOverrides`) on the root entity if `options.prefabUri` is provided.
-7. Add the resulting entities to the scene in order.
+### Importing a Model as a Prefab
+1. `Prefabs.fromModel` calls `ModelInstantiator.instantiate` using the provided WebGL context and model URI.
+2. The resulting root entity is passed to `Prefabs.fromEntity` to generate the `PrefabData`.
+3. Import settings (scale, collider, textureMap) are packaged into the `PrefabSource` metadata.
 
-### Refreshing a Linked Prefab Instance
-1. Determine the base overrides: Use `options.previous` to calculate overrides if available, otherwise use `root.prefabOverrides`.
-2. If `options.keep === 'rootTransform'`, filter overrides to only retain transform changes at the root level.
-3. Call `instantiatePrefab` using the original prefab's ID map (`root.prefabIds`) and the calculated overrides.
-4. Remove the old entities from the scene using `scene.removeEntity(entity)`.
-5. Re-insert the new root entity into the scene at the original index to maintain scene order.
-6. Filter the new root's `prefabIds` map to only include IDs that still exist in the newly instantiated entities.
+### Instantiating a Prefab into a Scene
+1. `Prefabs.instantiate` first checks if the input `data` conforms to `PrefabData` using `Prefabs.isData`.
+2. ID remapping occurs: either IDs are kept if `options.keepIds` is true, or `Prefabs.remapIds` generates new UUIDs for all internal IDs.
+3. `PrefabOverrides.apply` merges any provided `options.overrides` onto the remapped objects.
+4. `SceneManager.instaciateAndLoadSceneTextures` loads necessary textures for the scene.
+5. `SceneManager.instaciateSceneObjects` builds the `SceneEntity` objects in the scene.
+6. The root entity is finalized: `prefabUri`, `prefabIds`, and `prefabOverrides` are set if `options.prefabUri` is present.
+7. The entities are added to the scene via `scene.addEntity` in order.
 
-### Converting Instance back to Prefab
-1. Call `prefabFromEntity(root, ...)` to capture the instance's current state as a new prefab structure.
-2. Create a reverse ID map (`back`) from instance IDs to prefab IDs.
-3. Remap the objects using `remapPrefabIds` based on this reverse map.
-4. Update the root's transform in the resulting prefab data to reflect the instance's current position/rotation/scale.
+### Spawning a Prefab in a Scene (Runtime)
+1. `Prefabs.spawn` checks the `Prefabs.spawned` WeakMap to see if the prefab has been preloaded for this scene.
+2. If not loaded, `Prefabs.preload` fetches the `PrefabData` by loading the text URI via `Resources.for().getLoader().loadText(uri)`.
+3. `Prefabs.instantiate` is called with the loaded data to create the scene entities.
+4. The root entity is positioned according to `options.position` and added to the scene.
 
 ## Changing it
-### Modifying Prefab Instantiation Behavior
-1. Adjust the logic within `instantiatePrefab` to change how IDs are generated or mapped when `options.keepIds` is false.
-2. If changing ID generation, ensure `remapPrefabIds` is updated or that the default `uuidv4` function is replaced.
-3. Update documentation/tests for `InstantiatePrefabOptions` to reflect new ID handling.
+### Modifying Prefab Structure Version
+1. Update the `PREFAB_VERSION` constant in `src/prefab/prefab.ts`.
+2. Update the corresponding version check logic in any consuming code (if applicable, though this file does not show consumers).
 
-### Implementing Custom Prefab Refresh Logic
-1. Modify `refreshPrefabInstance` to use a different mechanism than `instanceOverrides` when calculating the base overrides.
-2. If changing the comparison logic, ensure `instanceOverrides` is updated to handle the new comparison criteria.
-3. Update the logic in `refreshPrefabInstance` to correctly handle the removal and re-insertion of entities in `scene.objects`.
+### Changing how Model Instantiation Resolves Textures
+1. Modify the `resolveImage` function passed to `ModelInstantiator.instantiate` within `Prefabs.fromModel`.
+2. Ensure that the logic correctly prioritizes `textureMap` provided in `options` over the default `options.resolveImage`.
 
-### Changing how Prefab Source is Tracked
-1. Modify `prefabFromEntity` to accept a new optional parameter in the options object.
-2. Update the construction of the `PrefabSource` object within `prefabFromEntity` to include this new data point.
-3. Update `modelToPrefab` to pass this new information when creating the source for the resulting prefab.
+### Altering ID Remapping Behavior
+1. Modify `Prefabs.remapIds` to change the default ID generation function, or adjust how `newId` is used when calling `Prefabs.fromInstance`.
 
 ## Contracts & pitfalls
-- `entitySubtree` relies on `entity.transform.children` and `child.parentEntity` being correctly populated for traversal; failure here breaks prefab creation.
-- `remapPrefabIds` assumes that all IDs encountered in `ownIds` are strings; non-string IDs will cause unexpected behavior.
-- `instantiatePrefab` requires `SceneManager.instaciateAndLoadSceneTextures` to complete successfully before entity creation proceeds.
-- `refreshPrefabInstance` relies on `scene.objects` maintaining a predictable index order for correct entity placement after refresh.
-- `prefabFromInstance` assumes the root entity's UUID (`root.uuid`) can be reliably mapped back to the original prefab root ID using `root.prefabIds`.
+- `PrefabData.objects` must contain `JsonSerializedData` objects that are fully serializable/deserializable.
+- When calling `Prefabs.fromEntity`, the root entity's `prefabUri` and `prefabHash` are explicitly cleared, meaning the resulting data is not an instance link.
+- `Prefabs.instantiate` relies on `SceneManager.instaciateSceneObjects` to correctly build entities; if that fails, an error is thrown.
+- `Prefabs.spawn` requires a valid `scene.glContext` or falls back to `Resources.for().gl`, which must be available.
+- `Prefabs.spawned` uses a `WeakMap` keyed by `Scene`; this ensures memory cleanup when the scene is destroyed, but relies on the `Scene` object being garbage collected.
 
 ## Configuration
 No configuration.

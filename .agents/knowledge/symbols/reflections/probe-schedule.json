@@ -1,0 +1,237 @@
+{
+  "source_path": "/reflections/probe-schedule.ts",
+  "symbols": [
+    {
+      "id": "/src/reflections/probe-schedule.ts#QUIET",
+      "label": "Constant",
+      "name": "QUIET",
+      "parent": "",
+      "signature": "const QUIET = 3000",
+      "description": "Defines the time threshold in milliseconds after which the scene is considered quiet for scheduling purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#LATEST",
+      "label": "Constant",
+      "name": "LATEST",
+      "parent": "",
+      "signature": "const LATEST = 30000",
+      "description": "Defines the maximum time window in milliseconds used for scene loading state evaluation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#LOOK",
+      "label": "Constant",
+      "name": "LOOK",
+      "parent": "",
+      "signature": "const LOOK = 500",
+      "description": "Specifies the time interval in milliseconds used to check for scene loading updates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#size",
+      "label": "Variable",
+      "name": "size",
+      "parent": "",
+      "signature": "const size = vec3.create();",
+      "description": "A reusable vector created using gl-matrix for geometric calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#Taken",
+      "label": "Type",
+      "name": "Taken",
+      "parent": "",
+      "signature": "interface Taken { shape: string; at: number; frame: number; loaded: number; }",
+      "description": "Stores the state of a reflection probe at the time its last photograph was planned, including its shape, time, frame count, and loaded entity count.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#ProbeSchedule",
+      "label": "Class",
+      "name": "ProbeSchedule",
+      "parent": "",
+      "signature": "export class ProbeSchedule {",
+      "description": "Manages the scheduling and timing logic for reflection probes within a scene, determining which probe should be photographed next based on scene stability and probe configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#ProbeSchedule.frame",
+      "label": "Method",
+      "name": "ProbeSchedule.frame",
+      "parent": "ProbeSchedule",
+      "signature": "frame(): void",
+      "description": "Increments the internal frame counter of the scheduler.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (frames)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#ProbeSchedule.next",
+      "label": "Method",
+      "name": "ProbeSchedule.next",
+      "parent": "ProbeSchedule",
+      "signature": "next(probes: readonly ReflectionProbe[], entities: readonly SceneEntity[], now: number, planes: Float32Array): ReflectionProbe | null",
+      "description": "Determines the next ReflectionProbe that should be photographed from a list of probes and entities. It first checks scene loading status, then iterates through probes to find the due probe that has waited the longest.",
+      "params": {
+        "probes": "The array of ReflectionProbe instances to consider",
+        "entities": "The array of SceneEntity instances in the scene",
+        "now": "The current time in milliseconds",
+        "planes": "The view's frustum planes"
+      },
+      "returns": "The selected ReflectionProbe, or null if no probes are provided or none are due.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProbeSchedule.look",
+        "ProbeSchedule.due"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#ProbeSchedule.begin",
+      "label": "Method",
+      "name": "ProbeSchedule.begin",
+      "parent": "ProbeSchedule",
+      "signature": "begin(probe: ReflectionProbe, now: number): void",
+      "description": "Records the current state of a probe into the internal tracking map before its photography process starts. This state includes its shape, time, frame count, and the current loaded entity count.",
+      "params": {
+        "probe": "The ReflectionProbe instance starting photography",
+        "now": "The current time in milliseconds"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (taken map)",
+      "calls": [
+        "ProbeSchedule.shapeOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#ProbeSchedule.due",
+      "label": "Method",
+      "name": "ProbeSchedule.due",
+      "parent": "ProbeSchedule",
+      "signature": "due(probe: ReflectionProbe, now: number, planes: Float32Array): boolean",
+      "description": "Checks if a specific probe is due for an update. It returns true if the probe is requested, if its update mode is Script, if its shape has changed since the last record, or if the scene has changed significantly and enough time has passed. Otherwise, it checks frame-based updates.",
+      "params": {
+        "probe": "The ReflectionProbe instance to check",
+        "now": "The current time in milliseconds",
+        "planes": "The view's frustum planes"
+      },
+      "returns": "True if the probe is due for an update, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProbeSchedule.shapeOf",
+        "ProbeSchedule.inSight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#ProbeSchedule.inSight",
+      "label": "Method",
+      "name": "ProbeSchedule.inSight",
+      "parent": "ProbeSchedule",
+      "signature": "private static inSight(probe: ReflectionProbe, planes: Float32Array): boolean",
+      "description": "Determines if a reflection probe is visible within the current view frustum by checking if a sphere defined by the probe's size and blend radius intersects the frustum.",
+      "params": {
+        "probe": "The ReflectionProbe instance",
+        "planes": "The view's frustum planes"
+      },
+      "returns": "True if the probe is within the frustum, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Culling.sphereInFrustum"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#ProbeSchedule.look",
+      "label": "Method",
+      "name": "ProbeSchedule.look",
+      "parent": "ProbeSchedule",
+      "signature": "private look(entities: readonly SceneEntity[], now: number): void",
+      "description": "Updates the scene loading status by checking time elapsed against configured thresholds (LOOK, QUIET, LATEST). If the scene state has changed (i.e., the count of visible entities has changed), it updates the internal loaded count and the last changed time.",
+      "params": {
+        "entities": "The array of SceneEntity instances",
+        "now": "The current time in milliseconds"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (looked, loaded, changed, started)",
+      "calls": [
+        "ProbeSchedule.isIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#ProbeSchedule.isIn",
+      "label": "Method",
+      "name": "ProbeSchedule.isIn",
+      "parent": "ProbeSchedule",
+      "signature": "private static isIn(entity: SceneEntity): boolean",
+      "description": "Checks if a given entity is considered loaded and ready for reflection capture. It verifies that the entity has a renderer with a shader program and mesh data, and that the material's main texture has an 'isImageLoaded' flag set to true.",
+      "params": {
+        "entity": "The SceneEntity instance to check"
+      },
+      "returns": "True if the entity is considered loaded, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "entity.getBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/reflections/probe-schedule.ts#ProbeSchedule.shapeOf",
+      "label": "Method",
+      "name": "ProbeSchedule.shapeOf",
+      "parent": "ProbeSchedule",
+      "signature": "private static shapeOf(probe: ReflectionProbe): string",
+      "description": "Generates a unique string representation of a probe's configuration based on its world position, resolution, and range. This string is used to track configuration changes over time.",
+      "params": {
+        "probe": "The ReflectionProbe instance"
+      },
+      "returns": "A string representing the probe's configuration.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

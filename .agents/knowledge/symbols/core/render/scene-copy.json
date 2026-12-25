@@ -1,0 +1,118 @@
+{
+  "source_path": "/core/render/scene-copy.ts",
+  "symbols": [
+    {
+      "id": "src/core/render/scene-copy.ts#SCENE_COPY_UNITS",
+      "label": "Constant",
+      "name": "SCENE_COPY_UNITS",
+      "parent": "",
+      "signature": "export const SCENE_COPY_UNITS = { color: 12, depth: 13, smallDepth: 11 } as const;",
+      "description": "Defines the texture units that the scene copy's color, depth, and small depth textures are bound to when transparent meshes are drawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/scene-copy.ts#SMALLER",
+      "label": "Constant",
+      "name": "SMALLER",
+      "parent": "",
+      "signature": "const SMALLER = 4;",
+      "description": "Specifies the downsampling ratio for the small depth buffer, determining how many times smaller it is in each dimension.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/scene-copy.ts#SceneCopy",
+      "label": "Class",
+      "name": "SceneCopy",
+      "parent": "",
+      "signature": "export class SceneCopy {",
+      "description": "Manages a snapshot of a view's rendered output, providing copies of color and depth buffers for transparent surfaces to read while the original view continues drawing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/scene-copy.ts#SceneCopy.constructor",
+      "label": "Constructor",
+      "name": "SceneCopy.constructor",
+      "parent": "SceneCopy",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes a SceneCopy instance, requiring a WebGL2RenderingContext to perform rendering operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for all graphics operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/scene-copy.ts#SceneCopy.capture",
+      "label": "Method",
+      "name": "SceneCopy.capture",
+      "parent": "SceneCopy",
+      "signature": "capture(source: RenderTarget): void",
+      "description": "Copies the color and depth from a source RenderTarget to the internal primary copy, and then copies the depth from the primary copy to a smaller depth buffer. It ensures the original source target remains bound for subsequent drawing.",
+      "params": {
+        "source": "The view's target, which must have a depth texture available."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (this.target, this.small) and performs multiple OpenGL framebuffer blits and texture bindings.",
+      "calls": [
+        "SceneCopy.targetLike",
+        "RenderTarget.resize",
+        "RenderTarget.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/scene-copy.ts#SceneCopy.dispose",
+      "label": "Method",
+      "name": "SceneCopy.dispose",
+      "parent": "SceneCopy",
+      "signature": "dispose(): void",
+      "description": "Releases all texture resources held by both the primary color/depth copy and the smaller depth buffer to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls dispose on internal RenderTarget instances, setting internal pointers to null.",
+      "calls": [
+        "RenderTarget.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/scene-copy.ts#SceneCopy.targetLike",
+      "label": "Method",
+      "name": "SceneCopy.targetLike",
+      "parent": "SceneCopy",
+      "signature": "private targetLike(source: RenderTarget): RenderTarget",
+      "description": "Ensures that a primary color/depth copy exists and is correctly sized based on the provided source RenderTarget. If the color reference changes, it first disposes of the existing target before creating a new one.",
+      "params": {
+        "source": "The source RenderTarget used to determine the required dimensions and color reference for the copy."
+      },
+      "returns": "The primary RenderTarget instance used for the scene copy.",
+      "raises": [],
+      "side_effects": "May dispose of the existing internal target if the source color changes, and creates a new RenderTarget if necessary.",
+      "calls": [
+        "SceneCopy.dispose",
+        "RenderTarget.resize"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

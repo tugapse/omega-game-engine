@@ -1,0 +1,27 @@
+{
+  "source_path": "/water/water-sheet.ts",
+  "symbols": [
+    {
+      "id": "src/water/water-sheet.ts#sheetHeightAt",
+      "label": "Function",
+      "name": "sheetHeightAt",
+      "parent": "",
+      "signature": "export function sheetHeightAt(matrix: mat4, waves: WaterWaves, cell: number, x: number, z: number): number | undefined",
+      "description": "Calculates the world height of the water surface at a specific world coordinate by transforming world coordinates into local sheet space. It first checks if the transformation matrix is degenerate (determinant is zero) or if the resulting local coordinates fall outside the 1x1m sheet bounds [-0.5, 0.5]. If valid, it returns the sheet's base height plus the height provided by the waves.",
+      "params": {
+        "matrix": "The sheet's model matrix (mat4) representing its transformation.",
+        "waves": "The WaterWaves object containing wave data.",
+        "cell": "The distance between mesh vertices (m), used for wave calculation.",
+        "x": "The world x coordinate.",
+        "z": "The world z coordinate."
+      },
+      "returns": "The calculated world height (number), or undefined if the point is outside the sheet or the transformation is singular.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WaterWaves.heightAt"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

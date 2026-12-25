@@ -1,0 +1,140 @@
+{
+  "source_path": "/core/quads/affine.ts",
+  "symbols": [
+    {
+      "id": "src/core/quads/affine.ts#AffineMatrix",
+      "label": "Type",
+      "name": "AffineMatrix",
+      "parent": "",
+      "signature": "export type AffineMatrix = [number, number, number, number, number, number];",
+      "description": "Represents a 2D affine transformation matrix, structured as an array of six numbers [a, b, c, d, e, f]. This structure is used to define transformations like translation, rotation, and scaling on a plane.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/quads/affine.ts#Affine",
+      "label": "Class",
+      "name": "Affine",
+      "parent": "",
+      "signature": "export class Affine {",
+      "description": "Provides static methods for performing 2D geometric transformations on a plane. It allows for creating, combining, applying, inverting, and bounding transformed shapes using affine matrices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/quads/affine.ts#Affine.identity",
+      "label": "Method",
+      "name": "Affine.identity",
+      "parent": "Affine",
+      "signature": "static identity(): AffineMatrix",
+      "description": "Returns the identity matrix, which represents no transformation on the plane. This matrix is used as a starting point for transformations.",
+      "params": {},
+      "returns": "The identity AffineMatrix: [1, 0, 0, 1, 0, 0]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/quads/affine.ts#Affine.multiply",
+      "label": "Method",
+      "name": "Affine.multiply",
+      "parent": "Affine",
+      "signature": "static multiply(outer: AffineMatrix, inner: AffineMatrix): AffineMatrix",
+      "description": "Combines two affine transformations, applying the 'outer' transformation after the 'inner' transformation. The order of multiplication is non-commutative, meaning the order of arguments is critical to the final result.",
+      "params": {
+        "outer": "The transformation applied second",
+        "inner": "The transformation applied first"
+      },
+      "returns": "A new AffineMatrix representing the combined transformation",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/quads/affine.ts#Affine.about",
+      "label": "Method",
+      "name": "Affine.about",
+      "parent": "Affine",
+      "signature": "static about(x: number, y: number, angle: number, scaleX: number, scaleY: number, pivotX: number, pivotY: number): AffineMatrix",
+      "description": "Generates an affine matrix that performs a rotation and scaling around a specified pivot point, followed by a translation to the target point (x, y). It calculates the necessary trigonometric values based on the angle provided.",
+      "params": {
+        "x": "The final x-coordinate of the transformation",
+        "y": "The final y-coordinate of the transformation",
+        "angle": "The rotation angle in degrees, counterclockwise on a screen (y down)",
+        "scaleX": "The scaling factor along the x-axis",
+        "scaleY": "The scaling factor along the y-axis",
+        "pivotX": "The x-coordinate of the pivot point",
+        "pivotY": "The y-coordinate of the pivot point"
+      },
+      "returns": "An AffineMatrix representing the combined transformation",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/quads/affine.ts#Affine.apply",
+      "label": "Method",
+      "name": "Affine.apply",
+      "parent": "Affine",
+      "signature": "static apply(m: AffineMatrix, x: number, y: number): [number, number]",
+      "description": "Transforms a given 2D point (x, y) using the provided affine matrix (m). It calculates the resulting coordinates by applying the matrix multiplication formula.",
+      "params": {
+        "m": "The AffineMatrix to apply",
+        "x": "The x-coordinate of the point to transform",
+        "y": "The y-coordinate of the point to transform"
+      },
+      "returns": "A tuple [number, number] representing the transformed coordinates [x', y']",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/quads/affine.ts#Affine.invert",
+      "label": "Method",
+      "name": "Affine.invert",
+      "parent": "Affine",
+      "signature": "static invert(m: AffineMatrix): AffineMatrix | null",
+      "description": "Calculates the inverse of an affine matrix. It returns null if the determinant of the matrix is too close to zero (less than 1e-12), indicating the transformation is singular and cannot be inverted.",
+      "params": {
+        "m": "The AffineMatrix to invert"
+      },
+      "returns": "The inverse AffineMatrix, or null if the matrix is singular",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/quads/affine.ts#Affine.bounds",
+      "label": "Method",
+      "name": "Affine.bounds",
+      "parent": "Affine",
+      "signature": "static bounds(m: AffineMatrix, width: number, height: number): [number, number, number, number]",
+      "description": "Determines the axis-aligned bounding box of a shape after it has been transformed by the given matrix. It achieves this by applying the matrix to the four corners of the original rectangle defined by width and height.",
+      "params": {
+        "m": "The AffineMatrix defining the transformation",
+        "width": "The original width of the shape",
+        "height": "The original height of the shape"
+      },
+      "returns": "A tuple [number, number, number, number] representing [left, top, right, bottom] of the bounding box",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Affine.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

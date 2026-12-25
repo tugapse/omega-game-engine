@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "UiElement",
+    "source_path": "/ui/ui-element.ts",
+    "doc_path": "/ui/ui-element.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This abstract class serves as the foundational interface for all visible components within the UI system. It mandates that concrete subclasses implement specific methods for rendering (`paint`) and determining their intrinsic dimensions (`fitSize`). It inherits behavior from `UiBehaviour` and manages pointer interception via the `blocksPointer` property, defining the core contract for UI element visualization and layout."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-element.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-element.ts",
+      "target": "/ui/ui-painter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-element.ts",
+      "target": "/ui/ui-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-element.ts",
+      "target": "/ui/ui-rect.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

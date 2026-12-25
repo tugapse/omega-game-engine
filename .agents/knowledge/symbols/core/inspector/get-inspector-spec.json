@@ -1,0 +1,75 @@
+{
+  "source_path": "/core/inspector/get-inspector-spec.ts",
+  "symbols": [
+    {
+      "id": "/src/core/inspector/get-inspector-spec.ts#lineage",
+      "label": "Function",
+      "name": "lineage",
+      "parent": "",
+      "signature": "function lineage(ctor: Function): Function[]",
+      "description": "Determines the inheritance chain of a given constructor function, starting from the oldest parent up to the target class. It iterates up the prototype chain until it reaches Function.prototype, collecting all encountered functions.",
+      "params": {
+        "ctor": "The constructor function whose lineage is being traced"
+      },
+      "returns": "An array of functions representing the lineage, ordered from oldest parent to the target class.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/inspector/get-inspector-spec.ts#merge",
+      "label": "Function",
+      "name": "merge",
+      "parent": "",
+      "signature": "function merge(into: ResolvedInspectorSpec, from: { namespace?: string; description?: string; fields?: Record<string, FieldSpec | undefined> }): void",
+      "description": "Merges metadata from a source object into a target specification. It updates the namespace and description if provided, and for fields, it merges properties from the source field into the existing target field rather than replacing it entirely.",
+      "params": {
+        "into": "The target ResolvedInspectorSpec to be modified",
+        "from": "The source metadata containing namespace, description, and fields"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/inspector/get-inspector-spec.ts#getInspectorSpec",
+      "label": "Function",
+      "name": "getInspectorSpec",
+      "parent": "",
+      "signature": "export function getInspectorSpec(target: Function | object | null | undefined): ResolvedInspectorSpec",
+      "description": "Calculates the complete ResolvedInspectorSpec for a given target, merging metadata from its entire inheritance chain. It first checks if the target is null/undefined; otherwise, it determines the constructor and traverses the lineage, merging direct class records and static 'inspector' properties into a base specification.",
+      "params": {
+        "target": "The class or object whose inspector specification is to be resolved"
+      },
+      "returns": "The final ResolvedInspectorSpec containing merged metadata.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ownInspectorRecord",
+        "merge"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/inspector/get-inspector-spec.ts#hasInspectorSpec",
+      "label": "Function",
+      "name": "hasInspectorSpec",
+      "parent": "",
+      "signature": "export function hasInspectorSpec(target: Function | object | null | undefined): boolean",
+      "description": "Checks whether a class or object possesses any inspector metadata. It achieves this by first obtaining the full inspector specification using getInspectorSpec and then returning true if the resulting specification has a defined description or contains any fields.",
+      "params": {
+        "target": "The class or object to check for inspector metadata"
+      },
+      "returns": "A boolean indicating the presence of inspector metadata.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "getInspectorSpec"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

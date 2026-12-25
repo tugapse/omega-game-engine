@@ -1,0 +1,99 @@
+{
+  "source_path": "/core/signal.ts",
+  "symbols": [
+    {
+      "id": "/core/signal.ts#Signal",
+      "label": "Class",
+      "name": "Signal",
+      "parent": "",
+      "signature": "export class Signal<T = void> {",
+      "description": "Represents an event mechanism that allows components to broadcast typed events. It maintains a set of subscribers that can react to emitted values. It is designed to manage event subscriptions and emissions in a type-safe manner.",
+      "params": {
+        "T": "The type of value the signal carries, defaults to void"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/signal.ts#Signal.on",
+      "label": "Method",
+      "name": "Signal.on",
+      "parent": "Signal",
+      "signature": "on(listener: (value: T) => void): () => void",
+      "description": "Registers a callback function to be executed every time the signal is emitted. It adds the listener to the internal set and returns a cleanup function that, when called, removes the listener from the set.",
+      "params": {
+        "listener": "The callback function to execute upon emission"
+      },
+      "returns": "A function that, when called, unsubscribes the listener",
+      "raises": [],
+      "side_effects": "mutates the internal _listeners set",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/signal.ts#Signal.once",
+      "label": "Method",
+      "name": "Signal.once",
+      "parent": "Signal",
+      "signature": "once(listener: (value: T) => void): () => void",
+      "description": "Registers a listener that will only execute for the next signal emission. It internally registers the listener using `on` and returns a cleanup function that ensures the listener is removed immediately after it fires.",
+      "params": {
+        "listener": "The callback function to execute upon the next emission"
+      },
+      "returns": "A function that unsubscribes the listener",
+      "raises": [],
+      "side_effects": "mutates the internal _listeners set",
+      "calls": [
+        "Signal.on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/signal.ts#Signal.emit",
+      "label": "Method",
+      "name": "Signal.emit",
+      "parent": "Signal",
+      "signature": "emit(value: T): void",
+      "description": "Broadcasts the provided value to all currently registered listeners. It iterates over a copy of the internal listener set to ensure that listeners added or removed during the emission cycle do not affect the current broadcast.",
+      "params": {
+        "value": "The value to be broadcast to all listeners"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/signal.ts#Signal.listeners",
+      "label": "Property",
+      "name": "Signal.listeners",
+      "parent": "Signal",
+      "signature": "get listeners(): number",
+      "description": "Returns the current count of active listeners subscribed to the signal.",
+      "params": {},
+      "returns": "The number of active listeners",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/signal.ts#Signal.clear",
+      "label": "Method",
+      "name": "Signal.clear",
+      "parent": "Signal",
+      "signature": "clear(): void",
+      "description": "Removes all registered listeners from the signal, effectively stopping all future notifications.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal _listeners set",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

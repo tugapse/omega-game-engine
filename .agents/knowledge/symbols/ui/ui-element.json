@@ -1,0 +1,66 @@
+{
+  "source_path": "/ui/ui-element.ts",
+  "symbols": [
+    {
+      "id": "/ui/ui-element.ts#UiElement",
+      "label": "Class",
+      "name": "UiElement",
+      "parent": "",
+      "signature": "export abstract class UiElement extends UiBehaviour {",
+      "description": "Abstract class defining the fundamental interface for any visible component within the UI system. It requires subclasses to implement drawing logic and size calculation, inheriting behavior from UiBehaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-element.ts#UiElement.blocksPointer",
+      "label": "Property",
+      "name": "UiElement.blocksPointer",
+      "parent": "UiElement",
+      "signature": "blocksPointer = false;",
+      "description": "A boolean property that dictates whether the element intercepts pointer events, preventing them from reaching elements beneath it or the game layer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-element.ts#UiElement.paint",
+      "label": "Method",
+      "name": "UiElement.paint",
+      "parent": "UiElement",
+      "signature": "abstract paint(painter: UiPainter, node: UiNode): void;",
+      "description": "Abstract method that must be implemented by concrete subclasses to define how the element draws itself using the provided painter and node context.",
+      "params": {
+        "painter": "The rendering context provided by UiPainter",
+        "node": "The UI node context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-element.ts#UiElement.fitSize",
+      "label": "Method",
+      "name": "UiElement.fitSize",
+      "parent": "UiElement",
+      "signature": "fitSize(_width: number | undefined): UiPoint | null",
+      "description": "Calculates the element's intrinsic size. It returns the desired UiPoint if the element has a specific size requirement, or null if it has none.",
+      "params": {
+        "_width": "The width the element must fit into, if its rectangle does not fit its width"
+      },
+      "returns": "The UiPoint representing the element's preferred size, or null if it has no intrinsic size requirement",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

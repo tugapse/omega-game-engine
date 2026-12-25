@@ -1,0 +1,94 @@
+{
+  "source_path": "/ui/safe-area.ts",
+  "symbols": [
+    {
+      "id": "src/ui/safe-area.ts#NONE",
+      "label": "Variable",
+      "name": "NONE",
+      "parent": "",
+      "signature": "const NONE: UiSides = { left: 0, top: 0, right: 0, bottom: 0 };",
+      "description": "Represents zero insets for all sides (top, bottom, left, right), used as a fallback when safe area measurement cannot be performed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/safe-area.ts#SafeArea",
+      "label": "Class",
+      "name": "SafeArea",
+      "parent": "",
+      "signature": "export class SafeArea {",
+      "description": "Static class responsible for programmatically determining the safe area insets (top, bottom, left, right) of the viewport by probing the DOM.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and appends a hidden probe element to document.body to measure insets.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/safe-area.ts#SafeArea.probe",
+      "label": "Property",
+      "name": "SafeArea.probe",
+      "parent": "SafeArea",
+      "signature": "private static probe: HTMLElement | null = null;",
+      "description": "Stores the hidden DOM element used by the class to measure the viewport's safe area insets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/safe-area.ts#SafeArea.kept",
+      "label": "Property",
+      "name": "SafeArea.kept",
+      "parent": "SafeArea",
+      "signature": "private static kept: UiSides = NONE;",
+      "description": "Stores the most recently calculated safe area insets, used for throttling subsequent calls.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/safe-area.ts#SafeArea.at",
+      "label": "Property",
+      "name": "SafeArea.at",
+      "parent": "SafeArea",
+      "signature": "private static at = -Infinity;",
+      "description": "Tracks the timestamp of the last successful safe area measurement to enforce throttling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/safe-area.ts#SafeArea.insets",
+      "label": "Method",
+      "name": "SafeArea.insets",
+      "parent": "SafeArea",
+      "signature": "static get insets(): UiSides",
+      "description": "Returns the current safe area insets by checking for DOM existence, enforcing a 500ms throttling window, and creating a hidden probe element if necessary to measure padding.",
+      "params": {},
+      "returns": "the calculated UiSides object containing top, bottom, left, and right pixel values, or NONE if the document or body is unavailable.",
+      "raises": [],
+      "side_effects": "Creates and appends a hidden div to document.body if it doesn't exist; updates SafeArea.at and SafeArea.kept.",
+      "calls": [
+        "document.createElement",
+        "document.body.appendChild",
+        "getComputedStyle",
+        "parseFloat"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

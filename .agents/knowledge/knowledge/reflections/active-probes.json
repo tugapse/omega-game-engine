@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "ActiveProbes",
+    "source_path": "/reflections/active-probes.ts",
+    "doc_path": "/reflections/active-probes.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages a globally accessible, sorted collection of active ReflectionProbe instances, prioritizing smaller, more specific probes when spatial overlap occurs. It provides static methods to initialize this list using `use()`, query the most appropriate probe for a given world point via `at()` or `find()`, and bind the necessary probe data (box, eye, blend) to a shader during rendering via `bind()`. The internal list is strictly sorted by probe volume ascendingly to enforce precedence rules."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/active-probes.ts",
+      "target": "/reflections/active-probes.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/active-probes.ts",
+      "target": "/reflections/reflection-probe.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/active-probes.ts",
+      "target": "/reflections/reflection-units.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/active-probes.ts",
+      "target": "/shaders/shader.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

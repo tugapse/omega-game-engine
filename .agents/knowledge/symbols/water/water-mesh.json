@@ -1,0 +1,124 @@
+{
+  "source_path": "/water/water-mesh.ts",
+  "symbols": [
+    {
+      "id": "src/water/water-mesh.ts#DIVISIONS",
+      "label": "Constant",
+      "name": "DIVISIONS",
+      "parent": "",
+      "signature": "const DIVISIONS = [16, 32, 64, 128, 254];",
+      "description": "An array defining the supported mesh division levels for water surfaces. These values dictate the available resolutions for water meshes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/water/water-mesh.ts#PER_WAVE",
+      "label": "Constant",
+      "name": "PER_WAVE",
+      "parent": "",
+      "signature": "const PER_WAVE = 6;",
+      "description": "A constant specifying the number of vertices required per wave cycle along the length of the water mesh.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/water/water-mesh.ts#meshes",
+      "label": "Variable",
+      "name": "meshes",
+      "parent": "",
+      "signature": "const meshes = new Map<number, WaterMesh>();",
+      "description": "A shared Map used to store and retrieve instantiated WaterMesh objects, keyed by their division count, ensuring mesh reuse.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/water/water-mesh.ts#WaterMesh",
+      "label": "Class",
+      "name": "WaterMesh",
+      "parent": "",
+      "signature": "export class WaterMesh extends MeshData {",
+      "description": "A specialized mesh structure representing a square sheet of water. It pre-calculates vertices, normals, and indices based on a specified division level, inheriting from MeshData.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/water/water-mesh.ts#WaterMesh#constructor",
+      "label": "Constructor",
+      "name": "WaterMesh.constructor",
+      "parent": "WaterMesh",
+      "signature": "private constructor(readonly divisions: number) {",
+      "description": "Constructs a new WaterMesh instance by setting up the geometry for a square grid. It populates vertices, normals, and UVs based on the divisions count, and then calculates the triangular indices.",
+      "params": {
+        "divisions": "The number of divisions used to create the mesh grid."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the instance's vertices, normals, uvs, and indices arrays.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/water/water-mesh.ts#WaterMesh.calculateTangentsAndBitangents",
+      "label": "Method",
+      "name": "WaterMesh.calculateTangentsAndBitangents",
+      "parent": "WaterMesh",
+      "signature": "override calculateTangentsAndBitangents(): void {}",
+      "description": "Overrides the base method to explicitly do nothing, indicating that no special tangent calculation is required for this water mesh type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/water/water-mesh.ts#WaterMesh.of",
+      "label": "Method",
+      "name": "WaterMesh.of",
+      "parent": "WaterMesh",
+      "signature": "static of(divisions: number): WaterMesh {",
+      "description": "Retrieves or creates a shared WaterMesh instance for a given division count. It checks the global 'meshes' Map; if an instance exists, it returns it, otherwise, it creates and stores a new one.",
+      "params": {
+        "divisions": "The desired division count for the mesh."
+      },
+      "returns": "the shared WaterMesh instance",
+      "raises": [],
+      "side_effects": "Mutates the global 'meshes' Map.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/water/water-mesh.ts#WaterMesh.divisionsFor",
+      "label": "Method",
+      "name": "WaterMesh.divisionsFor",
+      "parent": "WaterMesh",
+      "signature": "static divisionsFor(size: number, shortest: number): number {",
+      "description": "Calculates the appropriate mesh division level required to represent the water surface based on its size and the shortest wave length. It finds the smallest division in DIVISIONS that meets or exceeds the calculated need, falling back to the maximum division if no suitable division is found.",
+      "params": {
+        "size": "The longest side of the water sheet in meters.",
+        "shortest": "The shortest wave length in meters."
+      },
+      "returns": "the determined division level (a number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "SkyboxRenderer is a specialized behaviour responsible for rendering a skybox environment by drawing a large cube textured with a cubemap. It extends MeshRendererBehaviour and manages the rendering pipeline specifics, including setting GL states like front-face culling and LEQUAL depth testing. Its core logic involves initializing the cube geometry, loading the white cubemap resource, and calculating specialized MVP matrices to ensure the skybox remains centered relative to the camera."
+    "semantic_summary": "SkyboxRenderer is a specialized behaviour responsible for rendering a skybox environment by drawing a large cube textured with a cubemap. It manages the initialization, rendering pipeline integration, and shader variable updates necessary for simulating a sky. It handles specific rendering configurations like culling front faces and setting depth to LEQUAL for correct sky rendering."
   },
   "graph_edges": [
     {
@@ -16,7 +16,32 @@
     },
     {
       "source": "/behaviours/renderer/skybox-renderer.ts",
+      "target": "/core/range.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/skybox-renderer.ts",
       "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/skybox-renderer.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/skybox-renderer.ts",
+      "target": "/sky/cloud-shadow-map.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/skybox-renderer.ts",
+      "target": "/sky/fog-sky.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/skybox-renderer.ts",
+      "target": "/sky/sky-settings.json",
       "relation": "imports"
     }
   ],

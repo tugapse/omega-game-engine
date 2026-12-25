@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "instancing",
+    "name": "Instancing",
     "source_path": "/core/render/instancing.ts",
     "doc_path": "/core/render/instancing.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for managing the data required for hardware instancing in rendering pipelines. It provides functions to pack per-instance data (position, scale, tint, etc.) into a buffer, calculate the encompassing bounding sphere for a set of instances, and manage the binding/unbinding of these instance attributes to a WebGL program. Its core role is enabling efficient rendering of multiple copies of a mesh via a single draw call."
+    "semantic_summary": "This component manages the complex logic for rendering multiple instances of a single mesh efficiently using WebGL instancing techniques. It handles packing instance-specific data (position, scale, tint, phase) into a buffer, calculating the combined bounding sphere for all instances, and configuring the WebGL program to correctly read these instance attributes. It provides methods to bind and unbind these attributes to ensure proper rendering state management."
   },
   "graph_edges": [
     {

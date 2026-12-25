@@ -1,0 +1,65 @@
+{
+  "source_path": "/ui/ui-event.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-event.ts#UiEvent",
+      "label": "Class",
+      "name": "UiEvent",
+      "parent": "",
+      "signature": "export class UiEvent<T = void>",
+      "description": "Provides a publish-subscribe mechanism for broadcasting UI events to registered listeners. It maintains an internal set of listeners and allows external code to subscribe to events and trigger them with a specific value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-event.ts#UiEvent.subscribe",
+      "label": "Method",
+      "name": "UiEvent.subscribe",
+      "parent": "UiEvent",
+      "signature": "subscribe(listener: (value: T) => void): () => void",
+      "description": "Adds a callback function to the internal set of listeners for this event instance. It returns a function that, when called, removes the provided listener from the set.",
+      "params": {
+        "listener": "The function to be called when the event is emitted"
+      },
+      "returns": "A function that unsubscribes the listener",
+      "raises": [],
+      "side_effects": "mutates the internal listeners set",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-event.ts#UiEvent.emit",
+      "label": "Method",
+      "name": "UiEvent.emit",
+      "parent": "UiEvent",
+      "signature": "emit(value: T): void",
+      "description": "Triggers the event, iterating over a copy of the registered listeners and executing each callback with the provided value. If any listener throws an error, it is caught, logged via console.error, but execution continues to notify other listeners.",
+      "params": {
+        "value": "The data payload associated with the event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls console.error if a listener fails",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-event.ts#UiEvent.clear",
+      "label": "Method",
+      "name": "UiEvent.clear",
+      "parent": "UiEvent",
+      "signature": "clear(): void",
+      "description": "Removes all registered listeners from the internal set, effectively resetting the event subscription state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal listeners set",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

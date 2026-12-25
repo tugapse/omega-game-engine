@@ -6,24 +6,23 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "GeometryPass is a core rendering component responsible for executing the scene's drawing sequence according to a predefined order: opaque, skybox, and transparent. It manages the rendering context, updating the CameraUBO with view and projection matrices before iterating over entity lists provided in the RenderContext. It enforces strict rendering pipeline stages and handles context updates via the setGl method."
+    "semantic_summary": "This component implements the IRenderPass responsible for orchestrating the rendering of all scene entities. It manages the drawing sequence—opaque, skybox, and transparent—ensuring correct rendering order. It updates the CameraUBO with view and projection matrices before iterating through entity lists to execute their draw methods. It also handles a conditional scene copy capture during the transparent pass if required by entity behaviors."
   },
   "graph_edges": [
     {
       "source": "/core/render/pass/geometry.ts",
       "target": "/core/render/pass/geometry.json",
       "relation": "imports"
+    },
+    {
+      "source": "/core/render/pass/geometry.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "JsonSerializable",
-      "CameraUBO",
-      "Scene",
-      "JsonSerializedData",
-      "IRenderPass",
-      "RenderContext",
       "WebGL2RenderingContext"
     ],
     "has_side_effects": true

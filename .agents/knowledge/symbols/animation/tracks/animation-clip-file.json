@@ -1,0 +1,186 @@
+{
+  "source_path": "/animation/tracks/animation-clip-file.ts",
+  "symbols": [
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipData",
+      "label": "Type",
+      "name": "AnimationClipData",
+      "parent": "",
+      "signature": "export interface AnimationClipData { name: string; duration: number; fps: number; loop: boolean; tracks: AnimationTrack[]; }",
+      "description": "Defines the expected structure for animation data loaded from a .anim file, containing metadata like name, duration, and a collection of animation tracks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile",
+      "label": "Class",
+      "name": "AnimationClipFile",
+      "parent": "",
+      "signature": "export class AnimationClipFile {",
+      "description": "Service responsible for handling the serialization and deserialization of animation data from .anim files, converting raw data into an in-memory AnimationClip object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile.FORMAT",
+      "label": "Constant",
+      "name": "FORMAT",
+      "parent": "AnimationClipFile",
+      "signature": "static readonly FORMAT = 'omega.anim';",
+      "description": "A constant string representing the required file format identifier for an animation file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile.VERSION",
+      "label": "Constant",
+      "name": "VERSION",
+      "parent": "AnimationClipFile",
+      "signature": "static readonly VERSION = 1;",
+      "description": "A constant integer representing the supported version of the animation file format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile.empty",
+      "label": "Method",
+      "name": "AnimationClipFile.empty",
+      "parent": "AnimationClipFile",
+      "signature": "static empty(name: string): AnimationClipData",
+      "description": "Generates a default, empty AnimationClipData structure, providing baseline values for duration, FPS, and loop state.",
+      "params": {
+        "name": "The name to assign to the empty clip"
+      },
+      "returns": "An AnimationClipData object with default values",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile.read",
+      "label": "Method",
+      "name": "AnimationClipFile.read",
+      "parent": "AnimationClipFile",
+      "signature": "static read(text: string): AnimationClipData",
+      "description": "Parses a raw string containing animation file content, validates its format and version against engine constants, and normalizes the data structure.",
+      "params": {
+        "text": "The string content of the animation file"
+      },
+      "returns": "The validated and normalized AnimationClipData object",
+      "raises": [
+        "Error when the file format does not match AnimationClipFile.FORMAT",
+        "Error when the file version exceeds AnimationClipFile.VERSION"
+      ],
+      "side_effects": "parses the input string",
+      "calls": [
+        "AnimationClipFile.normalize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile.write",
+      "label": "Method",
+      "name": "AnimationClipFile.write",
+      "parent": "AnimationClipFile",
+      "signature": "static write(data: AnimationClipData): string",
+      "description": "Serializes an AnimationClipData object into a JSON string formatted for writing as an .anim file, including required format and version metadata.",
+      "params": {
+        "data": "The AnimationClipData object to serialize"
+      },
+      "returns": "A JSON string representation of the animation file",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile.toClip",
+      "label": "Method",
+      "name": "AnimationClipFile.toClip",
+      "parent": "AnimationClipFile",
+      "signature": "static toClip(data: AnimationClipData): AnimationClip",
+      "description": "Converts a validated AnimationClipData structure into an active AnimationClip instance, initializing it with the provided name, duration, tracks, and loop status.",
+      "params": {
+        "data": "The validated AnimationClipData object"
+      },
+      "returns": "A new AnimationClip instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationClip.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile.normalize",
+      "label": "Method",
+      "name": "AnimationClipFile.normalize",
+      "parent": "AnimationClipFile",
+      "signature": "static normalize(data: any): AnimationClipData",
+      "description": "Processes raw animation data to ensure all fields conform to expected types and defaults. It creates a base structure, calculates finite duration and FPS, and filters tracks.",
+      "params": {
+        "data": "The raw, potentially incomplete data object from the file"
+      },
+      "returns": "A fully normalized AnimationClipData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationClipFile.empty",
+        "AnimationClipFile.track"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile.track",
+      "label": "Method",
+      "name": "AnimationClipFile.track",
+      "parent": "AnimationClipFile",
+      "signature": "private static track(track: any): AnimationTrack | null",
+      "description": "Validates a single track object, ensuring it has component and property strings. It then filters keys to include only finite, non-negative time values, sorts them, and constructs an AnimationTrack.",
+      "params": {
+        "track": "The raw track object from the input data"
+      },
+      "returns": "The constructed AnimationTrack, or null if validation fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationClipFile.isValue",
+        "TrackSampler.eases.includes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "animation/tracks/animation-clip-file.ts#AnimationClipFile.isValue",
+      "label": "Method",
+      "name": "AnimationClipFile.isValue",
+      "parent": "AnimationClipFile",
+      "signature": "private static isValue(value: unknown): value is TrackValue",
+      "description": "Checks if a given value is valid for use as a TrackValue, which means it is either a finite number, a boolean, or a string.",
+      "params": {
+        "value": "The value to check"
+      },
+      "returns": "A boolean indicating if the value is a valid TrackValue",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

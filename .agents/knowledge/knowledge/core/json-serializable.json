@@ -6,12 +6,17 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This class serves as a foundational abstract base for objects requiring JSON serialization and deserialization capabilities. It automatically manages class identity, instance UUIDs, and provides core logic for recursively traversing properties during serialization. It handles the boilerplate of merging base metadata (like className and uuid) with instance data, while subclasses implement custom logic via fromJson and toJsonObject methods."
+    "semantic_summary": "This class serves as an abstract base implementation for objects requiring JSON serialization and deserialization capabilities. It manages core metadata like class name and UUID, while providing recursive logic to traverse object properties. It handles entity references by interacting with EntityRefs, ensuring proper state management during data persistence cycles."
   },
   "graph_edges": [
     {
       "source": "/core/json-serializable.ts",
-      "target": "/interfaces/json-serialized-data.json",
+      "target": "/core/entity-refs.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/json-serializable.ts",
+      "target": "/interfaces/json-serialized-data.ts",
       "relation": "imports"
     }
   ],

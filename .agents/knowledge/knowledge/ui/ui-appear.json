@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "UiAppear",
+    "source_path": "/ui/ui-appear.ts",
+    "doc_path": "/ui/ui-appear.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, UiAppear, manages the visual transition effects for an element entering the screen, handling fade, slide, and scaling animations. It calculates the element's state (opacity, position, scale) at any given time based on configured duration, delay, and easing functions. The logic includes mechanisms to detect when the animation should restart if the element is hidden and shown again, ensuring consistent visual behavior across multiple appearances."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-appear.ts",
+      "target": "/ui/ui-behaviour.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-appear.ts",
+      "target": "/ui/ui-rect.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-appear.ts",
+      "target": "/ui/ui-tween.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

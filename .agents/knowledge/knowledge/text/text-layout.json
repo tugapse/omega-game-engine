@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "TextLayout",
+    "source_path": "/text/text-layout.ts",
+    "doc_path": "/text/text-layout.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, TextLayout, is responsible for the precise geometric layout of strings of text based on provided font metrics and layout options. It handles complex tasks such as text wrapping, calculating line breaks, and truncating text via ellipsis when constraints are exceeded. The core logic involves iterative size determination using binary search to fit text within defined width and height boundaries."
+  },
+  "graph_edges": [
+    {
+      "source": "/text/text-layout.ts",
+      "target": "/text/text-layout.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Intl"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "SpriteShapeBehaviour",
+    "source_path": "/sprites/sprite-shape-behaviour.ts",
+    "doc_path": "/sprites/sprite-shape-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the behavior for a sprite shape, managing its geometry, rendering properties, and collision capabilities based on a set of 2D points. It synchronizes its state by rebuilding the underlying mesh when shape parameters or textures change, ensuring accurate visualization and physics interaction. It handles texture loading for fills and edges, and serializes its configuration for persistence."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/sprite-shape-behaviour.ts",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
+      "relation": "extends"
+    },
+    {
+      "source": "/sprites/sprite-shape-behaviour.ts",
+      "target": "/core/mesh.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/sprite-shape-behaviour.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/sprite-shape-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/sprite-shape-behaviour.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/sprite-shape-behaviour.ts",
+      "target": "/physics/collider-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/sprite-shape-behaviour.ts",
+      "target": "/physics/physics-world.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/sprite-shape-behaviour.ts",
+      "target": "/shaders/sprite-shader.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/sprites/sprite-shape-behaviour.ts",
+      "target": "/textures/texture.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

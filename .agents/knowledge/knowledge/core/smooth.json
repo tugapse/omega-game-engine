@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "Smooth",
+    "source_path": "/core/smooth.ts",
+    "doc_path": "/core/smooth.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides a collection of static mathematical functions for controlling numerical transitions, clamping, and movement interpolation. It implements core smoothing algorithms like 'smooth step' and 'hard edge' transitions, alongside functions for exponential decay following and constrained movement towards a target. Its primary role is to provide precise, predictable control over value changes between two points in a system."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/smooth.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Math"
+    ],
+    "has_side_effects": false
+  }
+}

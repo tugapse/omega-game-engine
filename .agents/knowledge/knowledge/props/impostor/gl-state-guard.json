@@ -1,0 +1,29 @@
+{
+  "component": {
+    "name": "GlStateGuard",
+    "source_path": "/props/impostor/gl-state-guard.ts",
+    "doc_path": "/props/impostor/gl-state-guard.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "GlStateGuard is a utility class designed to manage and restore the WebGL rendering state after rendering operations. It captures critical context parameters such as the bound framebuffer, active program, viewport, and various depth/blending settings upon instantiation. Its primary responsibility is to ensure that the GL context is returned to its original state via the restore method, preventing side effects in subsequent rendering passes."
+  },
+  "graph_edges": [
+    {
+      "source": "/props/impostor/gl-state-guard.ts",
+      "target": "/props/impostor/gl-state-guard.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLFramebuffer",
+      "WebGLProgram",
+      "Int32Array",
+      "Float32Array"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ShadowMatrices",
+    "source_path": "/core/render/shadow-matrices.ts",
+    "doc_path": "/core/render/shadow-matrices.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module, ShadowMatrices, is responsible for calculating the necessary projection and view matrices required for rendering shadows from various light types: directional, spot, and point lights. It implements specific mathematical routines for orthographic projection with texel snapping for directional lights and generates multiple perspective matrices for point lights. Its core role is providing the transformation matrices needed by the rendering pipeline to accurately project shadow maps."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/shadow-matrices.ts",
+      "target": "/entities/lights/point-light.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/core/render/shadow-matrices.ts",
+      "target": "/entities/lights/spot-light.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/core/render/shadow-matrices.ts",
+      "target": "/core/render/shadow-matrices.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

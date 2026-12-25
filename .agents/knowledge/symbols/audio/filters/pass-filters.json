@@ -1,0 +1,262 @@
+{
+  "source_path": "/audio/filters/pass-filters.ts",
+  "symbols": [
+    {
+      "id": "src/audio/filters/pass-filters.ts#PassFilter",
+      "label": "Class",
+      "name": "PassFilter",
+      "parent": "",
+      "signature": "abstract class PassFilter extends AudioFilter",
+      "description": "Abstract class that serves as the base for frequency-based audio filters. It defines the structure for creating and configuring audio nodes for filtering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#PassFilter.frequency",
+      "label": "Property",
+      "name": "PassFilter.frequency",
+      "parent": "PassFilter",
+      "signature": "frequency = 1000",
+      "description": "Stores the center frequency of the filter in Hertz, defaulting to 1000 Hz.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#PassFilter.build",
+      "label": "Method",
+      "name": "PassFilter.build",
+      "parent": "PassFilter",
+      "signature": "build(ctx: BaseAudioContext): AudioFilterNodes",
+      "description": "Builds the necessary audio nodes for the filter using the provided audio context. It sets the node type based on the filter's passType.",
+      "params": {
+        "ctx": "The base audio context used to create audio nodes"
+      },
+      "returns": "An object containing the input and output audio nodes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#PassFilter.applyPass",
+      "label": "Method",
+      "name": "PassFilter.applyPass",
+      "parent": "PassFilter",
+      "signature": "protected applyPass(nodes: AudioFilterNodes, q: number): void",
+      "description": "Configures the filter's parameters (frequency and Q factor) on the provided audio nodes. It clamps the frequency using PassFilter.audible().",
+      "params": {
+        "nodes": "The audio filter nodes",
+        "q": "The Q factor for the filter"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#PassFilter.audible",
+      "label": "Method",
+      "name": "PassFilter.audible",
+      "parent": "PassFilter",
+      "signature": "static audible(hz: number): number",
+      "description": "Clamps an input frequency value to ensure it remains within the audible range of 10Hz to 20000Hz.",
+      "params": {
+        "hz": "The frequency value to clamp"
+      },
+      "returns": "The frequency clamped between 10 and 20000.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#LowPassFilter",
+      "label": "Class",
+      "name": "LowPassFilter",
+      "parent": "PassFilter",
+      "signature": "export class LowPassFilter extends PassFilter",
+      "description": "A concrete implementation of PassFilter that allows low frequencies to pass through while attenuating higher frequencies.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#LowPassFilter.instanciate",
+      "label": "Method",
+      "name": "LowPassFilter.instanciate",
+      "parent": "LowPassFilter",
+      "signature": "static instanciate = () => new LowPassFilter()",
+      "description": "Creates and returns a new instance of the LowPassFilter.",
+      "params": {},
+      "returns": "A new LowPassFilter instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#LowPassFilter.resonance",
+      "label": "Property",
+      "name": "LowPassFilter.resonance",
+      "parent": "LowPassFilter",
+      "signature": "resonance = 0",
+      "description": "Stores the resonance (Q factor emphasis) for the filter, defaulting to 0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#LowPassFilter.apply",
+      "label": "Method",
+      "name": "LowPassFilter.apply",
+      "parent": "LowPassFilter",
+      "signature": "apply(nodes: AudioFilterNodes): void",
+      "description": "Applies the filter's configuration to the audio nodes by calling applyPass with the filter's resonance value.",
+      "params": {
+        "nodes": "The audio filter nodes"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PassFilter.applyPass"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#HighPassFilter",
+      "label": "Class",
+      "name": "HighPassFilter",
+      "parent": "PassFilter",
+      "signature": "export class HighPassFilter extends PassFilter",
+      "description": "A concrete implementation of PassFilter that allows high frequencies to pass through while attenuating lower frequencies.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#HighPassFilter.instanciate",
+      "label": "Method",
+      "name": "HighPassFilter.instanciate",
+      "parent": "HighPassFilter",
+      "signature": "static instanciate = () => new HighPassFilter()",
+      "description": "Creates and returns a new instance of the HighPassFilter.",
+      "params": {},
+      "returns": "A new HighPassFilter instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#HighPassFilter.resonance",
+      "label": "Property",
+      "name": "HighPassFilter.resonance",
+      "parent": "HighPassFilter",
+      "signature": "resonance = 0",
+      "description": "Stores the resonance (Q factor emphasis) for the filter, defaulting to 0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#HighPassFilter.apply",
+      "label": "Method",
+      "name": "HighPassFilter.apply",
+      "parent": "HighPassFilter",
+      "signature": "apply(nodes: AudioFilterNodes): void",
+      "description": "Applies the filter's configuration to the audio nodes by calling applyPass with the filter's resonance value.",
+      "params": {
+        "nodes": "The audio filter nodes"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PassFilter.applyPass"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#BandPassFilter",
+      "label": "Class",
+      "name": "BandPassFilter",
+      "parent": "PassFilter",
+      "signature": "export class BandPassFilter extends PassFilter",
+      "description": "A concrete implementation of PassFilter that allows only frequencies within a specific band to pass through.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#BandPassFilter.instanciate",
+      "label": "Method",
+      "name": "BandPassFilter.instanciate",
+      "parent": "BandPassFilter",
+      "signature": "static instanciate = () => new BandPassFilter()",
+      "description": "Creates and returns a new instance of the BandPassFilter.",
+      "params": {},
+      "returns": "A new BandPassFilter instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#BandPassFilter.width",
+      "label": "Property",
+      "name": "BandPassFilter.width",
+      "parent": "BandPassFilter",
+      "signature": "width = 2",
+      "description": "Defines how wide the frequency range is that the filter allows to pass, measured in octaves, defaulting to 2.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/pass-filters.ts#BandPassFilter.apply",
+      "label": "Method",
+      "name": "BandPassFilter.apply",
+      "parent": "BandPassFilter",
+      "signature": "apply(nodes: AudioFilterNodes): void",
+      "description": "Applies the filter's configuration to the audio nodes. It calculates the Q factor based on the width property using a non-linear relationship before calling applyPass.",
+      "params": {
+        "nodes": "The audio filter nodes"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PassFilter.applyPass"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

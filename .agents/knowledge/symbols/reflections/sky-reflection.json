@@ -1,0 +1,227 @@
+{
+  "source_path": "/reflections/sky-reflection.ts",
+  "symbols": [
+    {
+      "id": "src/reflections/sky-reflection.ts#SIZE",
+      "label": "Constant",
+      "name": "SIZE",
+      "parent": "",
+      "signature": "const SIZE = 128",
+      "description": "Defines the resolution (in texels) for the cubemap faces.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#LEVELS",
+      "label": "Constant",
+      "name": "LEVELS",
+      "parent": "",
+      "signature": "const LEVELS = 6",
+      "description": "Defines the number of mipmap levels for the cubemap, ranging from sharpest to roughest.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#INTERVAL",
+      "label": "Constant",
+      "name": "INTERVAL",
+      "parent": "",
+      "signature": "const INTERVAL = 250",
+      "description": "Sets the minimum time interval in milliseconds between successive sky captures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection",
+      "label": "Class",
+      "name": "SkyReflection",
+      "parent": "",
+      "signature": "export class SkyReflection {",
+      "description": "Manages the capture, filtering, and updating of a scene's sky cubemap texture, providing both the texture and associated sky light data for rendering surfaces.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection.texture",
+      "label": "Property",
+      "name": "SkyReflection.texture",
+      "parent": "SkyReflection",
+      "signature": "get texture(): WebGLTexture | null",
+      "description": "Returns the currently active cubemap texture that surfaces should read from.",
+      "params": {},
+      "returns": "the WebGLTexture, or null if no cubemap is currently shown",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection.light",
+      "label": "Property",
+      "name": "SkyReflection.light",
+      "parent": "SkyReflection",
+      "signature": "get light(): Float32Array | null",
+      "description": "Provides the sky light data, specifically the AmbientHarmonics, which is used for lighting surfaces.",
+      "params": {},
+      "returns": "the Float32Array containing light data, or null if no sky light is available",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection.setGl",
+      "label": "Method",
+      "name": "SkyReflection.setGl",
+      "parent": "SkyReflection",
+      "signature": "setGl(gl: WebGL2RenderingContext): void",
+      "description": "Sets the WebGL2RenderingContext for the instance, which triggers a disposal of existing resources before assignment.",
+      "params": {
+        "gl": "The WebGL2RenderingContext to be used by the reflection system"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "reinitializes the instance by calling dispose()",
+      "calls": [
+        "SkyReflection.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection.update",
+      "label": "Method",
+      "name": "SkyReflection.update",
+      "parent": "SkyReflection",
+      "signature": "update(sky: RendererBehaviour | undefined, background: ArrayLike<number>, now: number): number",
+      "description": "Brings the cubemap up to date, or advances the capture process one step, and binds the resulting texture for rendering. It initiates a capture if no steps are queued and the scene state has changed.",
+      "params": {
+        "sky": "The renderer of the scene's sky, if one exists",
+        "background": "The color seen where no sky is present",
+        "now": "The current time in milliseconds"
+      },
+      "returns": "the number of drawing steps executed during this update cycle",
+      "raises": [],
+      "side_effects": "mutates internal state (steps, skyLight, etc.), binds the cubemap to the rendering pipeline",
+      "calls": [
+        "SkyReflection.begin",
+        "SkyReflection.withPlainState",
+        "SkyLight.update",
+        "SkyReflection.bind"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection.dispose",
+      "label": "Method",
+      "name": "SkyReflection.dispose",
+      "parent": "SkyReflection",
+      "signature": "dispose(): void",
+      "description": "Releases all associated GPU and internal resources held by the SkyReflection instance, setting all internal pointers to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "disposes of SkyCapture, CubeFilter, SkyLight, CubeTarget instances",
+      "calls": [
+        "SkyCapture.dispose",
+        "CubeFilter.dispose",
+        "SkyLight.dispose",
+        "CubeTarget.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection.begin",
+      "label": "Method",
+      "name": "SkyReflection.begin",
+      "parent": "SkyReflection",
+      "signature": "private begin(sky: RendererBehaviour | null, background: ArrayLike<number>, now: number): void",
+      "description": "Plans a new cubemap capture sequence if the current scene state differs from the last recorded state, or if the capture interval has passed. It populates the internal steps queue with necessary drawing and processing tasks.",
+      "params": {
+        "sky": "The scene's sky renderer, or null",
+        "background": "The background color array",
+        "now": "The current time in milliseconds"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates internal state (this.state, this.started) and populates this.steps",
+      "calls": [
+        "SkyState.of",
+        "SkyState.same",
+        "SkyCapture.draw",
+        "CubeTarget.average",
+        "CubeFilter.draw",
+        "SkyLight.capture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection.parts",
+      "label": "Method",
+      "name": "SkyReflection.parts",
+      "parent": "SkyReflection",
+      "signature": "private parts(gl: WebGL2RenderingContext): { capture: SkyCapture; filter: CubeFilter; sharp: CubeTarget; next: CubeTarget }",
+      "description": "Ensures that all necessary internal rendering components (SkyCapture, CubeFilter, CubeTarget instances) are initialized for the given WebGL context, creating them if they do not already exist.",
+      "params": {
+        "gl": "The WebGL2RenderingContext"
+      },
+      "returns": "an object containing initialized instances of capture, filter, sharp, and next targets",
+      "raises": [],
+      "side_effects": "mutates internal state by initializing private members",
+      "calls": [
+        "SkyCapture",
+        "CubeFilter",
+        "CubeTarget"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection.bind",
+      "label": "Method",
+      "name": "SkyReflection.bind",
+      "parent": "SkyReflection",
+      "signature": "private bind(gl: WebGL2RenderingContext): void",
+      "description": "Binds the current cubemap texture to the specific texture unit designated for sky reflections in the rendering pipeline.",
+      "params": {
+        "gl": "The WebGL2RenderingContext"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "changes the active texture unit and binds the cubemap texture",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/reflections/sky-reflection.ts#SkyReflection.withPlainState",
+      "label": "Method",
+      "name": "SkyReflection.withPlainState",
+      "parent": "SkyReflection",
+      "signature": "private withPlainState(gl: WebGL2RenderingContext, draw: () => void): void",
+      "description": "Temporarily modifies the WebGL state by disabling blending, culling, and depth testing before executing a drawing function, and then restores the original state afterwards.",
+      "params": {
+        "gl": "The WebGL2RenderingContext",
+        "draw": "A function containing the drawing logic to execute under plain state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WebGL rendering state (enabling/disabling blend, cull, depth test)",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

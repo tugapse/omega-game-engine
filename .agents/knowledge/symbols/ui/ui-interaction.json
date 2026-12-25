@@ -1,0 +1,590 @@
+{
+  "source_path": "/ui/ui-interaction.ts",
+  "symbols": [
+    {
+      "id": "/ui/ui-interaction.ts#SLIDE_AFTER",
+      "label": "Constant",
+      "name": "SLIDE_AFTER",
+      "parent": "",
+      "signature": "const SLIDE_AFTER = 8;",
+      "description": "Defines the threshold distance in CSS pixels required for a list to slide and release the button underneath it during pointer movement.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#Hit",
+      "label": "Interface",
+      "name": "Hit",
+      "parent": "",
+      "signature": "interface Hit { canvas: UiCanvas; node: UiNode | null }",
+      "description": "Represents a successful hit detection result, containing the canvas and the specific node hit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#Session",
+      "label": "Interface",
+      "name": "Session",
+      "parent": "",
+      "signature": "interface Session { canvas: UiCanvas; control: UiControl | null; scroll: UiScroll | null; sliding: boolean; last: UiPoint; time: number; speed: UiPoint; }",
+      "description": "Stores the state information for an active pointer interaction session, tracking canvas, control, scrolling state, and movement metrics.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#KEYS",
+      "label": "Constant",
+      "name": "KEYS",
+      "parent": "",
+      "signature": "const KEYS: Record<string, UiDirectionKey> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };",
+      "description": "Maps string representations of keyboard keys to their corresponding directional keys used in UI navigation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction",
+      "label": "Class",
+      "name": "UiInteraction",
+      "parent": "",
+      "signature": "export class UiInteraction {",
+      "description": "Manages the entire input handling pipeline for the UI, routing keyboard, pointer, and wheel events to the correct UI elements across all active scenes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.canvases",
+      "label": "Property",
+      "name": "UiInteraction.canvases",
+      "parent": "UiInteraction",
+      "signature": "static readonly canvases: UiCanvas[] = [];",
+      "description": "A static array holding references to every canvas currently managed by the interaction system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.editing",
+      "label": "Property",
+      "name": "UiInteraction.editing",
+      "parent": "UiInteraction",
+      "signature": "static editing: { parent: SceneEntity; end(): void } | null = null;",
+      "description": "Holds the state of the currently active text editing session, including a reference to the parent entity and a method to end the session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.sessions",
+      "label": "Property",
+      "name": "UiInteraction.sessions",
+      "parent": "UiInteraction",
+      "signature": "private static readonly sessions = new Map<number, Session>();",
+      "description": "A private map storing active pointer interaction sessions, keyed by the pointer's ID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.mouse",
+      "label": "Property",
+      "name": "UiInteraction.mouse",
+      "parent": "UiInteraction",
+      "signature": "private static mouse: UiPoint | null = null;",
+      "description": "Stores the current mouse position if the pointer type is 'mouse'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.hovered",
+      "label": "Property",
+      "name": "UiInteraction.hovered",
+      "parent": "UiInteraction",
+      "signature": "private static hovered: UiControl | null = null;",
+      "description": "Tracks the currently hovered UI control element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction._focused",
+      "label": "Property",
+      "name": "UiInteraction._focused",
+      "parent": "UiInteraction",
+      "signature": "private static _focused: UiControl | null = null;",
+      "description": "Stores the currently focused UI control element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.add",
+      "label": "Method",
+      "name": "UiInteraction.add",
+      "parent": "UiInteraction",
+      "signature": "static add(canvas: UiCanvas): void",
+      "description": "Registers a new UiCanvas with the interaction system, adding it to the list of canvases that can receive input events and setting the global routers for pointer and keyboard input.",
+      "params": {
+        "canvas": "The UiCanvas instance to register"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies UiInteraction.canvases, sets global routers for Pointer and Keybord",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.remove",
+      "label": "Method",
+      "name": "UiInteraction.remove",
+      "parent": "UiInteraction",
+      "signature": "static remove(canvas: UiCanvas): void",
+      "description": "Removes a UiCanvas from the interaction system, cleaning up associated state such as focusing, hovering, and all active pointer sessions related to that canvas.",
+      "params": {
+        "canvas": "The UiCanvas instance to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies UiInteraction.canvases, resets global routers, deletes sessions",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.focused",
+      "label": "Method",
+      "name": "UiInteraction.focused",
+      "parent": "UiInteraction",
+      "signature": "static get focused(): UiControl | null",
+      "description": "Returns the currently focused UiControl element, or null if no element has focus.",
+      "params": {},
+      "returns": "the currently focused UiControl, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.focus",
+      "label": "Method",
+      "name": "UiInteraction.focus",
+      "parent": "UiInteraction",
+      "signature": "static focus(control: UiControl | null): void",
+      "description": "Sets the focus state to a specified control, first deactivating the previously focused control. If a control is provided, it is marked as focused and revealed on screen.",
+      "params": {
+        "control": "The UiControl to receive focus, or null to clear focus"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the focused control's state, calls UiInteraction.reveal",
+      "calls": ["UiInteraction.reveal"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.update",
+      "label": "Method",
+      "name": "UiInteraction.update",
+      "parent": "UiInteraction",
+      "signature": "static update(canvas: UiCanvas, elapsed: number): void",
+      "description": "Executes per-frame updates for a given canvas, checking if it is the active answering canvas. It checks the focused control's interactability and updates hover state if no pointer session is active. It also updates navigation state.",
+      "params": {
+        "canvas": "The canvas to update",
+        "elapsed": "The time elapsed since the last frame"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls UiNavigation.update, potentially calls UiInteraction.hover",
+      "calls": ["UiInteraction.answering", "UiInteraction.hover", "UiNavigation.update"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.modal",
+      "label": "Method",
+      "name": "UiInteraction.modal",
+      "parent": "UiInteraction",
+      "signature": "static get modal(): UiCanvas | null",
+      "description": "Retrieves the modal canvas, which is the topmost canvas among those currently answering input and marked as modal.",
+      "params": {},
+      "returns": "the modal UiCanvas, or null if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["UiInteraction.answering"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.router",
+      "label": "Property",
+      "name": "UiInteraction.router",
+      "parent": "UiInteraction",
+      "signature": "private static readonly router: PointerRouter = {",
+      "description": "Defines the router object that the Pointer system uses to dispatch pointer events to the UiInteraction methods.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.down",
+      "label": "Method",
+      "name": "UiInteraction.down",
+      "parent": "UiInteraction",
+      "signature": "private static down(pointer: PointerState): boolean",
+      "description": "Handles a pointer down event by determining the hit target, checking for editing session conflicts, and initializing a new interaction session for the pointer ID. If a usable control is found, it is marked as pressed and notified of the pointer down event.",
+      "params": {
+        "pointer": "The state object of the pointer event"
+      },
+      "returns": "true if a hit target was found and a session was started, false otherwise",
+      "raises": [],
+      "side_effects": "sets UiInteraction.mouse, modifies UiInteraction.editing state, creates/updates UiInteraction.sessions",
+      "calls": ["UiInteraction.hit", "UiInteraction.controlOf", "UiInteraction.scrollOf", "UiInteraction.send"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.move",
+      "label": "Method",
+      "name": "UiInteraction.move",
+      "parent": "UiInteraction",
+      "signature": "private static move(pointer: PointerState): void",
+      "description": "Processes a pointer move event by checking the active session. If the session is in a sliding state, it calculates scroll deltas using affine transformations and updates the scroll position and speed. Otherwise, it notifies the associated control of the pointer move event.",
+      "params": {
+        "pointer": "The state object of the pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates session state (last, speed, sliding), calls UiInteraction.release if sliding threshold is crossed",
+      "calls": ["UiInteraction.sessions.get", "Affine.invert", "Affine.apply", "UiInteraction.send", "UiInteraction.release"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.up",
+      "label": "Method",
+      "name": "UiInteraction.up",
+      "parent": "UiInteraction",
+      "signature": "private static up(pointer: PointerState, cancelled: boolean): void",
+      "description": "Handles a pointer up event by deleting the active session. If the session was sliding, it checks velocity to determine if a scroll should be thrown. Otherwise, it checks if the pointer is still over the original control and calls release.",
+      "params": {
+        "pointer": "The state object of the pointer event",
+        "cancelled": "Boolean indicating if the event was cancelled"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "deletes session from UiInteraction.sessions, potentially calls s.scroll?.throw or UiInteraction.release",
+      "calls": ["UiInteraction.sessions.get", "Pointer.velocity", "UiInteraction.controlOf", "UiInteraction.release"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.release",
+      "label": "Method",
+      "name": "UiInteraction.release",
+      "parent": "UiInteraction",
+      "signature": "private static release(s: Session, inside: boolean): void",
+      "description": "Finalizes a pointer interaction session by setting the associated control's pressed state to false and notifying it of the pointer up event within its local coordinates.",
+      "params": {
+        "s": "The session object to release",
+        "inside": "Boolean indicating if the pointer was released over the original control"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates control's state, calls control.pointerUp",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.hover",
+      "label": "Method",
+      "name": "UiInteraction.hover",
+      "parent": "UiInteraction",
+      "signature": "private static hover(position: UiPoint | null): void",
+      "description": "Updates the internal mouse position and determines the currently hovered control based on the provided position. It then updates the global hovered state, which may change the cursor style.",
+      "params": {
+        "position": "The current point coordinates, or null if no position is provided"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates UiInteraction.mouse, calls UiInteraction.setHovered",
+      "calls": ["UiInteraction.hit", "UiInteraction.controlOf", "UiInteraction.setHovered"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.setHovered",
+      "label": "Method",
+      "name": "UiInteraction.setHovered",
+      "parent": "UiInteraction",
+      "signature": "private static setHovered(control: UiControl | null): void",
+      "description": "Manages the global hovered control state. It deactivates the previously hovered control, activates the new one if provided, updates the internal state, and adjusts the canvas cursor style accordingly.",
+      "params": {
+        "control": "The UiControl to set as hovered, or null to clear hover"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates UiInteraction.hovered, modifies HTMLCanvasElement style",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.wheel",
+      "label": "Method",
+      "name": "UiInteraction.wheel",
+      "parent": "UiInteraction",
+      "signature": "private static wheel(x: number, y: number, dx: number, dy: number): boolean",
+      "description": "Processes a wheel event by iterating through all nodes at the given coordinates. For any node containing a UiScroll behaviour, it attempts to apply the scroll delta. It returns true if any scroll action was performed.",
+      "params": {
+        "x": "The x coordinate of the wheel event",
+        "y": "The y coordinate of the wheel event",
+        "dx": "The horizontal scroll delta",
+        "dy": "The vertical scroll delta"
+      },
+      "returns": "true if a scroll action was performed on any node, false otherwise",
+      "raises": [],
+      "side_effects": "calls scroll.throw and scroll.scrollBy on relevant UiScroll behaviours",
+      "calls": ["UiInteraction.hit", "UiScroll.throw", "UiScroll.scrollBy"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.key",
+      "label": "Method",
+      "name": "UiInteraction.key",
+      "parent": "UiInteraction",
+      "signature": "private static key(event: KeyboardEvent): boolean",
+      "description": "Routes keyboard events by checking for active modals or focused controls. It delegates directional keys to UiInteraction.arrow, 'Tab' to UiInteraction.tab, and 'Enter' or ' ' to UiInteraction.submit, unless ignored by modal state.",
+      "params": {
+        "event": "The KeyboardEvent object"
+      },
+      "returns": "true if the event was handled by the UI, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["UiInteraction.modal", "UiInteraction.arrow", "UiInteraction.tab", "UiInteraction.submit"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.submit",
+      "label": "Method",
+      "name": "UiInteraction.submit",
+      "parent": "UiInteraction",
+      "signature": "private static submit(): void",
+      "description": "Triggers the submit action on the currently focused control, provided that the control is both enabled and interactable.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls control.submit",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.arrow",
+      "label": "Method",
+      "name": "UiInteraction.arrow",
+      "parent": "UiInteraction",
+      "signature": "private static arrow(key: UiDirectionKey): boolean",
+      "description": "Attempts to move focus to the next or previous control based on the provided directional key. If the currently focused control handles the key, it is used; otherwise, it queries all available controls and uses UiNavigation.next to find the subsequent target, then calls UiInteraction.focus on it.",
+      "params": {
+        "key": "The direction key pressed (e.g., 'left', 'right')"
+      },
+      "returns": "true if focus was successfully moved or if the focused control handled the key, false otherwise",
+      "raises": [],
+      "side_effects": "calls UiInteraction.focus, potentially calls UiNavigation.next",
+      "calls": ["UiInteraction.controls", "UiNavigation.next", "UiInteraction.focus"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.tab",
+      "label": "Method",
+      "name": "UiInteraction.tab",
+      "parent": "UiInteraction",
+      "signature": "private static tab(back: boolean): boolean",
+      "description": "Navigates focus cyclically through all available controls. It calculates the next or previous index based on the 'back' flag and then calls UiInteraction.focus on the resulting control.",
+      "params": {
+        "back": "Boolean indicating whether to move backward (true) or forward (false)"
+      },
+      "returns": "true if controls were found and focus was moved, false otherwise",
+      "raises": [],
+      "side_effects": "calls UiInteraction.focus",
+      "calls": ["UiInteraction.controls", "UiInteraction.focus"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.controls",
+      "label": "Method",
+      "name": "UiInteraction.controls",
+      "parent": "UiInteraction",
+      "signature": "private static controls(): { control: UiControl; node: UiNode }[]",
+      "description": "Gathers all active and interactable UI controls within the currently active canvas (modal or the canvas of the focused control). It filters nodes based on opacity and checks for the UiControl behaviour.",
+      "params": {},
+      "returns": "An array of objects, each containing a UiControl instance and its corresponding UiNode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.reveal",
+      "label": "Method",
+      "name": "UiInteraction.reveal",
+      "parent": "UiInteraction",
+      "signature": "private static reveal(control: UiControl): void",
+      "description": "Ensures a given control is visible on screen by traversing up its node hierarchy. For each ancestor node that possesses a UiScroll behaviour, it calls the reveal method on that scroll component, adjusting coordinates relative to the node's position.",
+      "params": {
+        "control": "The UiControl whose visibility needs to be ensured"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls UiScroll.reveal on ancestor scroll behaviours",
+      "calls": ["UiInteraction.canvasOf", "UiScroll.reveal"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.answering",
+      "label": "Method",
+      "name": "UiInteraction.answering",
+      "parent": "UiInteraction",
+      "signature": "private static answering(): UiCanvas[]",
+      "description": "Determines the list of canvases that are actively running scenes and capable of receiving input. It ranks them based on their mode ('screen' vs. 'world') and order, ensuring the topmost canvas is returned first.",
+      "params": {},
+      "returns": "An array of UiCanvas instances in order of input priority",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.hit",
+      "label": "Method",
+      "name": "UiInteraction.hit",
+      "parent": "UiInteraction",
+      "signature": "private static hit(x: number, y: number): Hit | null",
+      "description": "Performs hit detection for a given coordinate (x, y). It first checks screen-mode canvases for direct hits. If no screen hit is found, it checks world-mode canvases to find the nearest node hit based on distance.",
+      "params": {
+        "x": "The x coordinate of the input point",
+        "y": "The y coordinate of the input point"
+      },
+      "returns": "A Hit object if a target is found, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["UiInteraction.answering", "UiInteraction.nodeAt", "UiInteraction.nodeAt"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.nodeAt",
+      "label": "Method",
+      "name": "UiInteraction.nodeAt",
+      "parent": "UiInteraction",
+      "signature": "static nodeAt(canvas: UiCanvas, at: UiPoint): UiNode | null",
+      "description": "Finds the topmost node within a specific canvas that contains the given point (at). It iterates backwards through the canvas nodes, checking for opacity, pointer blocking behavior, and performing an inverse affine transformation to verify the point is within the node's local bounds.",
+      "params": {
+        "canvas": "The canvas to check against",
+        "at": "The point coordinates within the canvas"
+      },
+      "returns": "The UiNode at the specified point, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["Affine.invert", "Affine.apply"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.controlOf",
+      "label": "Method",
+      "name": "UiInteraction.controlOf",
+      "parent": "UiInteraction",
+      "signature": "private static controlOf(node: UiNode | null | undefined): UiControl | null",
+      "description": "Traverses up the node hierarchy from a given node to find the first ancestor entity that possesses an active UiControl behaviour, returning that control.",
+      "params": {
+        "node": "The starting UiNode from which to search upwards"
+      },
+      "returns": "The active UiControl found, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.scrollOf",
+      "label": "Method",
+      "name": "UiInteraction.scrollOf",
+      "parent": "UiInteraction",
+      "signature": "private static scrollOf(node: UiNode | null): UiScroll | null",
+      "description": "Traverses up the node hierarchy from a given node to find the first ancestor entity that possesses an active UiScroll behaviour, returning that scroll component.",
+      "params": {
+        "node": "The starting UiNode from which to search upwards"
+      },
+      "returns": "The active UiScroll component found, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.canvasOf",
+      "label": "Method",
+      "name": "UiInteraction.canvasOf",
+      "parent": "UiInteraction",
+      "signature": "private static canvasOf(control: UiControl | null): UiCanvas | null",
+      "description": "Finds the canvas associated with a given control by searching through all registered canvases to see if the control's parent node is present in that canvas.",
+      "params": {
+        "control": "The UiControl whose associated canvas is sought"
+      },
+      "returns": "The UiCanvas containing the control's parent, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-interaction.ts#UiInteraction.send",
+      "label": "Method",
+      "name": "UiInteraction.send",
+      "parent": "UiInteraction",
+      "signature": "private static send(canvas: UiCanvas, control: UiControl, at: UiPoint, call: (node: UiNode, x: number, y: number) => void): void",
+      "description": "Dispatches an input event (like pointer down/move) to a specific control. It first transforms the local point coordinates (at) into the control's local space using the inverse of the node's matrix before executing the provided callback.",
+      "params": {
+        "canvas": "The canvas receiving the event",
+        "control": "The control receiving the event",
+        "at": "The point coordinates in canvas space",
+        "call": "A callback function to execute the event logic in local coordinates"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls the provided callback function after coordinate transformation",
+      "calls": ["Affine.invert", "Affine.apply"],
+      "docstring_drift": ""
+    }
+  ]
+}

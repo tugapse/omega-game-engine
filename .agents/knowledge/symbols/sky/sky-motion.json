@@ -1,0 +1,273 @@
+{
+  "source_path": "/sky/sky-motion.ts",
+  "symbols": [
+    {
+      "id": "src/sky/sky-motion.ts#STAR_AXIS",
+      "label": "Constant",
+      "name": "STAR_AXIS",
+      "parent": "",
+      "signature": "const STAR_AXIS = vec3.normalize(vec3.create(), [0.1961, 0.8825, 0.0981]);",
+      "description": "Defines the axis around which the stars rotate, simulating the celestial pole's tilt.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#MAX_OCTAVES",
+      "label": "Constant",
+      "name": "MAX_OCTAVES",
+      "parent": "",
+      "signature": "const MAX_OCTAVES = 8;",
+      "description": "Sets the maximum number of noise layers used when generating cloud structures, limiting detail.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#PLAIN_SEED",
+      "label": "Constant",
+      "name": "PLAIN_SEED",
+      "parent": "",
+      "signature": "const PLAIN_SEED = 10",
+      "description": "Provides a base seed value used to define the initial, sparse pattern of clouds in the noise space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#PLACE",
+      "label": "Constant",
+      "name": "PLACE",
+      "parent": "",
+      "signature": "const PLACE = [26.249, 1.206, 21.662];",
+      "description": "Represents the base coordinates in the noise space where the sky's clouds are initially located.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#MAP_SPAN",
+      "label": "Constant",
+      "name": "MAP_SPAN",
+      "parent": "",
+      "signature": "const MAP_SPAN = 14;",
+      "description": "Determines the physical coverage scale of the clouds in kilometers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#TILING",
+      "label": "Constant",
+      "name": "TILING",
+      "parent": "",
+      "signature": "const TILING = 0.05;",
+      "description": "Sets the default tiling factor used for the skybox shader, influencing base cloud density.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion",
+      "label": "Class",
+      "name": "SkyMotion",
+      "parent": "",
+      "signature": "export class SkyMotion {",
+      "description": "A utility class containing static methods to calculate various physical and visual parameters required for rendering the sky, such as star rotation, cloud positioning, and atmospheric lighting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion.starRotation",
+      "label": "Method",
+      "name": "SkyMotion.starRotation",
+      "parent": "SkyMotion",
+      "signature": "static starRotation(time: number, speed: number): mat3",
+      "description": "Calculates the rotation matrix necessary for simulating star movement. It generates a quaternion using the constant STAR_AXIS and the provided time and speed inputs.",
+      "params": {
+        "time": "Time parameter",
+        "speed": "Rotation speed factor"
+      },
+      "returns": "the 3x3 rotation matrix (mat3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "quat.setAxisAngle",
+        "mat3.fromQuat"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion.starFade",
+      "label": "Method",
+      "name": "SkyMotion.starFade",
+      "parent": "SkyMotion",
+      "signature": "static starFade(sunHeight: number): number",
+      "description": "Determines the visibility of stars based on the sun's height. It applies a smoothing step function using Smooth.step to transition visibility as the sun approaches and passes the horizon.",
+      "params": {
+        "sunHeight": "The height of the sun"
+      },
+      "returns": "a visibility factor (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion.sunGlow",
+      "label": "Method",
+      "name": "SkyMotion.sunGlow",
+      "parent": "SkyMotion",
+      "signature": "static sunGlow(sunHeight: number): number",
+      "description": "Calculates the intensity of the sun's glow. It uses Smooth.step to determine the glow factor based on the sun's height, providing a gradual effect as the sun sets.",
+      "params": {
+        "sunHeight": "The height of the sun"
+      },
+      "returns": "a glow intensity factor (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion.cloudOffset",
+      "label": "Method",
+      "name": "SkyMotion.cloudOffset",
+      "parent": "SkyMotion",
+      "signature": "static cloudOffset(time: number, speed: number, heading: number, seed: number): vec3",
+      "description": "Calculates the positional offsets for clouds within the noise field. It derives an angle and movement factors from the heading and time/speed, returning a vec3 representing the position offset based on the base PLACE and seed variations.",
+      "params": {
+        "time": "Time parameter",
+        "speed": "Wind speed factor",
+        "heading": "Wind heading in degrees (0 to 360)",
+        "seed": "Seed value for cloud pattern"
+      },
+      "returns": "a vec3 representing the position offsets",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion.cloudShape",
+      "label": "Method",
+      "name": "SkyMotion.cloudShape",
+      "parent": "SkyMotion",
+      "signature": "static cloudShape(tiling: number, weather: number, sparsity: number, thickness: number, repetition: number): [number, number, number, number]",
+      "description": "Calculates the various shape parameters for clouds. It determines the 'cover' factor based on weather and sparsity, and returns a tuple containing tiling, cover, thickness, and repetition factors.",
+      "params": {
+        "tiling": "Base tiling factor",
+        "weather": "Cloud coverage state (0 for few, 1 for all)",
+        "sparsity": "Cloud sparsity factor",
+        "thickness": "Cloud thickness",
+        "repetition": "Cloud repetition factor"
+      },
+      "returns": "a tuple containing tiling, cover, thickness, and repetition factors",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion.cloudSize",
+      "label": "Method",
+      "name": "SkyMotion.cloudSize",
+      "parent": "SkyMotion",
+      "signature": "static cloudSize(tiling: number): number",
+      "description": "Calculates the effective size of the clouds. It clamps the ratio of the global TILING constant to the input tiling (or 1e-3) within the range of 0.15 to 1.5.",
+      "params": {
+        "tiling": "Input tiling factor"
+      },
+      "returns": "the calculated cloud size factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion.cloudDrift",
+      "label": "Method",
+      "name": "SkyMotion.cloudDrift",
+      "parent": "SkyMotion",
+      "signature": "static cloudDrift(time: number, speed: number, heading: number, seed: number): [number, number, number, number]",
+      "description": "Calculates the positional and shape drift for clouds. It computes an angle and movement factor from inputs and returns a tuple of four values representing positional and shape changes based on the seed and time/speed.",
+      "params": {
+        "time": "Time parameter",
+        "speed": "Wind speed factor",
+        "heading": "Wind heading in degrees",
+        "seed": "Seed value"
+      },
+      "returns": "a tuple of four values representing positional and shape drift",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion.cloudOctaves",
+      "label": "Method",
+      "name": "SkyMotion.cloudOctaves",
+      "parent": "SkyMotion",
+      "signature": "static cloudOctaves(repetition: number): number",
+      "description": "Determines the number of noise octaves to use for cloud rendering. It calculates this by rounding the repetition factor and ensuring the result does not exceed MAX_OCTAVES.",
+      "params": {
+        "repetition": "Cloud repetition factor"
+      },
+      "returns": "the determined number of noise octaves",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sky-motion.ts#SkyMotion.moonLight",
+      "label": "Method",
+      "name": "SkyMotion.moonLight",
+      "parent": "SkyMotion",
+      "signature": "static moonLight(direction: vec3, phase: number): vec3",
+      "description": "Calculates the direction vector for the moon's light. It computes an angle based on the phase, determines a perpendicular 'right' vector using cross products, and returns the final normalized light vector incorporating directional modification via sine.",
+      "params": {
+        "direction": "The direction vector",
+        "phase": "The moon's phase"
+      },
+      "returns": "the final normalized light vector (vec3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.cross",
+        "vec3.normalize",
+        "vec3.scale",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

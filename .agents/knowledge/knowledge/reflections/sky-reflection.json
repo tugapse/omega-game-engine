@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "SkyReflection",
+    "source_path": "/reflections/sky-reflection.ts",
+    "doc_path": "/reflections/sky-reflection.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the lifecycle of a scene's sky cubemap texture and associated sky light data. It orchestrates the capture, filtering (mip-level generation), and updating of the cubemap based on scene changes. The `update` method drives the process, triggering a new capture via `begin` if the sky state has changed since the last frame. It relies on internal state management to ensure resources are correctly updated and bound for rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/sky-reflection.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-reflection.ts",
+      "target": "/core/render/render-target.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-reflection.ts",
+      "target": "/reflections/sky-capture.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-reflection.ts",
+      "target": "/reflections/cube-filter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-reflection.ts",
+      "target": "/reflections/cube-target.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-reflection.ts",
+      "target": "/reflections/cube-views.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-reflection.ts",
+      "target": "/reflections/reflection-units.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-reflection.ts",
+      "target": "/reflections/sky-light.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/sky-reflection.ts",
+      "target": "/reflections/sky-state.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

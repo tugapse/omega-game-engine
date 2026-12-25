@@ -6,23 +6,32 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component extends RendererBehaviour to manage the rendering of mesh objects, supporting advanced features like normal maps, lighting, and shadow mapping. It handles mesh loading either from a specified model URI or by serializing data directly into the scene object. The class manages shader setup, texture binding, and view/fog matrix transformations required for accurate rendering.",
-    "vector_memory": "This component extends RendererBehaviour to manage the rendering of mesh objects, supporting advanced features like normal maps, lighting, and shadow mapping. It handles mesh loading either from a specified model URI or by serializing data directly into the scene object. The class manages shader setup, texture binding, and view/fog matrix transformations required for accurate rendering."
+    "semantic_summary": "This component implements the rendering logic for mesh objects, extending a base renderer behaviour to handle advanced features like shadow mapping and normal maps. It manages mesh geometry loading, either by serializing data directly or asynchronously loading it from a specified model URI. The class is responsible for setting various shader uniforms related to fog, lighting, and reflections during the draw cycle."
   },
   "graph_edges": [
     {
       "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
-      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
-      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
+      "target": "/behaviours/renderer/renderer-behaviour.ts",
       "relation": "depends_on"
     },
     {
       "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
-      "target": "/core/model/model-data.json",
+      "target": "/core/inspector/inspector-spec.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/core/model/model-part-uri.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/core/render/culling.json",
       "relation": "imports"
     },
     {
@@ -39,13 +48,26 @@
       "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
       "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/reflections/active-probes.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/sky/cloud-shadow-map.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "target": "/sky/fog-sky.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext"
-    ],
-    "has_side_effects": true
+    "external_dependencies": [],
+    "has_side_effects": false
   }
 }

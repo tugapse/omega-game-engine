@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "UnderwaterSource",
+    "source_path": "/water/underwater-source.ts",
+    "doc_path": "/water/underwater-source.json",
+    "type": "interface"
+  },
+  "vector_memory": {
+    "semantic_summary": "This interface defines the contract for any object representing a water source, providing necessary parameters for rendering underwater visual effects. It specifies properties like sheetMatrix, levelHeight, and color parameters (shallowColor, deepColor) to control water appearance. It mandates methods like isUnder() to determine if a world point is submerged, linking to wave dynamics and visual tuning controls."
+  },
+  "graph_edges": [
+    {
+      "source": "/water/underwater-source.ts",
+      "target": "/water/underwater-source.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/water/underwater-source.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/water/underwater-source.ts",
+      "target": "/water/water-waves.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -7,7 +7,7 @@
       "name": "TerrainLayer",
       "parent": "",
       "signature": "export interface TerrainLayer { name: string; ground: GroundKind; albedoUri?: string; normalUri?: string; tiling: number; normalStrength: number; roughness: number; tint: [number, number, number]; auto: boolean; height: [number, number]; heightBlend: number; slope: [number, number]; slopeBlend: number; noise: number; }",
-      "description": "Defines the properties and rules for a single layer of terrain, specifying its visual appearance, placement criteria, and blending behavior.",
+      "description": "Defines the properties and rules for a single layer of terrain. It holds parameters like texture references, tiling factors, and height/slope ranges that determine where the layer is applied.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-rules.ts#makeLayer",
-      "label": "Function",
-      "name": "makeLayer",
+      "id": "src/terrain/terrain-rules.ts#TerrainLayers",
+      "label": "Class",
+      "name": "TerrainLayers",
       "parent": "",
-      "signature": "export function makeLayer(name: string, ground: GroundKind, rules: Partial<TerrainLayer> = {}): TerrainLayer",
-      "description": "Creates a new TerrainLayer instance, applying a set of default values for all properties and allowing specific rules to override these defaults.",
+      "signature": "export class TerrainLayers { ... }",
+      "description": "Manages the definition and calculation of terrain layers. It provides static methods to create default sets of layers, calculate placement weights based on world coordinates, and prepare layer data for shader uniforms.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-rules.ts#TerrainLayers.make",
+      "label": "Method",
+      "name": "TerrainLayers.make",
+      "parent": "TerrainLayers",
+      "signature": "static make(name: string, ground: GroundKind, rules: Partial<TerrainLayer> = {}): TerrainLayer",
+      "description": "Creates a new TerrainLayer instance, applying default values for all properties unless overridden by the provided rules object. This method serves as a factory for configuring individual terrain layers.",
       "params": {
         "name": "The name of the terrain layer.",
         "ground": "The ground texture kind for this layer.",
@@ -34,100 +48,68 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-rules.ts#defaultLayers",
-      "label": "Function",
-      "name": "defaultLayers",
-      "parent": "",
-      "signature": "export function defaultLayers(): TerrainLayer[]",
-      "description": "Defines and returns the standard, ordered set of terrain layers used for landscape generation, starting from the base layer to the top.",
+      "id": "src/terrain/terrain-rules.ts#TerrainLayers.defaults",
+      "label": "Method",
+      "name": "TerrainLayers.defaults",
+      "parent": "TerrainLayers",
+      "signature": "static defaults(): TerrainLayer[]",
+      "description": "Defines and returns the standard, predefined set of terrain layers used for landscape generation. The layers are constructed using TerrainLayers.make and are ordered from the base layer to the topmost layer.",
       "params": {},
       "returns": "An array of configured TerrainLayer objects.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "makeLayer"
+        "TerrainLayers.make"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-rules.ts#fract",
-      "label": "Function",
-      "name": "fract",
-      "parent": "",
-      "signature": "const fract = (x: number) => x - Math.floor(x);",
-      "description": "Calculates the fractional part of a given input number by subtracting its floor value.",
+      "id": "src/terrain/terrain-rules.ts#TerrainLayers.autoWeights",
+      "label": "Method",
+      "name": "TerrainLayers.autoWeights",
+      "parent": "TerrainLayers",
+      "signature": "static autoWeights(layers: TerrainLayer[], height: number, slope: number, n: number, out: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS), biomes?: ArrayLike<number>, biomeLayers?: ArrayLike<number>): Float32Array",
+      "description": "Calculates the weight for every terrain layer at a specific world point by sequentially evaluating height, slope, and noise conditions. It modifies the provided output array, where the weight of a layer directly influences the remaining weight available for preceding layers.",
       "params": {
-        "x": "The input number."
+        "layers": "An array of TerrainLayer definitions.",
+        "height": "The current height above the terrain origin (m).",
+        "slope": "The current slope angle (degrees).",
+        "n": "The shared noise value from RuleNoise.at.",
+        "out": "An array to store the resulting layer weights (must be pre-allocated to MAX_TERRAIN_LAYERS).",
+        "biomes": "Optional array representing biome presence (used for biome-specific placement).",
+        "biomeLayers": "Optional array containing biome-specific layer weights."
       },
-      "returns": "The fractional part of x.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-rules.ts#hash3D",
-      "label": "Function",
-      "name": "hash3D",
-      "parent": "",
-      "signature": "function hash3D(x: number, y: number, z: number): number",
-      "description": "Generates a pseudo-random hash value based on three integer coordinates by using fractional parts and specific mathematical combinations.",
-      "params": {
-        "x": "The x coordinate.",
-        "y": "The y coordinate.",
-        "z": "The z coordinate."
-      },
-      "returns": "A pseudo-random number between 0 and 1.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-rules.ts#noise3D",
-      "label": "Function",
-      "name": "noise3D",
-      "parent": "",
-      "signature": "export function noise3D(x: number, y: number, z: number): number",
-      "description": "Computes a 3D Perlin-like noise value at a specified world point by interpolating hash values across the grid.",
-      "params": {
-        "x": "The world x coordinate.",
-        "y": "The world y coordinate.",
-        "z": "The world z coordinate."
-      },
-      "returns": "A noise value between -1 and 1 (approximately).",
+      "returns": "The Float32Array containing the calculated weights for each layer.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "hash3D"
+        "TerrainLayers.band"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-rules.ts#smoothstep",
-      "label": "Function",
-      "name": "smoothstep",
-      "parent": "",
-      "signature": "const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };",
-      "description": "Smoothly interpolates a value between 0 and 1 by clamping the input to the [a, b] range and applying a cubic curve.",
+      "id": "src/terrain/terrain-rules.ts#TerrainLayers.packUniforms",
+      "label": "Method",
+      "name": "TerrainLayers.packUniforms",
+      "parent": "TerrainLayers",
+      "signature": "static packUniforms(layers: TerrainLayer[]): { tiling: Float32Array; height: Float32Array; slope: Float32Array; tint: Float32Array }",
+      "description": "Prepares terrain layer data by packing properties into four distinct Float32Array buffers (tiling, height, slope, tint). These arrays are structured to be efficiently passed as uniform variables to a shader program.",
       "params": {
-        "a": "The lower bound of the range.",
-        "b": "The upper bound of the range.",
-        "x": "The input value to evaluate."
+        "layers": "An array of TerrainLayer objects."
       },
-      "returns": "The smoothed interpolation factor (0 to 1).",
+      "returns": "An object containing four Float32Arrays: tiling, height, slope, and tint, ready for shader uniforms.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/terrain/terrain-rules.ts#band",
-      "label": "Function",
-      "name": "band",
-      "parent": "",
-      "signature": "function band(x: number, lo: number, hi: number, blend: number): number",
-      "description": "Calculates a blending factor between 0 and 1 by combining two smoothstep functions: one for the lower threshold and one for the upper threshold.",
+      "id": "src/terrain/terrain-rules.ts#TerrainLayers.band",
+      "label": "Method",
+      "name": "TerrainLayers.band",
+      "parent": "TerrainLayers",
+      "signature": "private static band(x: number, lo: number, hi: number, blend: number): number",
+      "description": "Calculates a blending factor based on a smoothstep function, creating a transition zone between two thresholds. It ensures the blend width is at least 0.0001.",
       "params": {
         "x": "The input value.",
         "lo": "The lower threshold of the transition.",
@@ -138,66 +120,8 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "smoothstep"
+        "Smooth.step"
       ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-rules.ts#ruleNoise",
-      "label": "Function",
-      "name": "ruleNoise",
-      "parent": "",
-      "signature": "export function ruleNoise(x: number, y: number, z: number): number",
-      "description": "Computes a shared noise value for terrain placement rules by linearly combining two different frequency noise samples derived from noise3D.",
-      "params": {
-        "x": "The world x coordinate.",
-        "y": "The world y coordinate.",
-        "z": "The world z coordinate."
-      },
-      "returns": "A combined noise value used for rule evaluation.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "noise3D"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-rules.ts#terrainAutoWeights",
-      "label": "Function",
-      "name": "terrainAutoWeights",
-      "parent": "",
-      "signature": "export function terrainAutoWeights(layers: TerrainLayer[], height: number, slope: number, n: number, out: Float32Array = new Float32Array(MAX_TERRAIN_LAYERS), biomes?: ArrayLike<number>, biomeLayers?: ArrayLike<number>): Float32Array",
-      "description": "Calculates the placement weight for every terrain layer at a specific point by evaluating height and slope against layer thresholds, modulated by noise and optional biome data.",
-      "params": {
-        "layers": "An array of TerrainLayer definitions.",
-        "height": "The current height above the terrain origin (m).",
-        "slope": "The current slope angle (degrees).",
-        "n": "The shared noise value from ruleNoise.",
-        "out": "An array to store the resulting layer weights (must be pre-allocated to MAX_TERRAIN_LAYERS).",
-        "biomes": "Optional array representing biome presence (used for biome-specific placement).",
-        "biomeLayers": "Optional array containing biome-specific layer weights."
-      },
-      "returns": "The Float32Array containing the calculated weights for each layer.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/terrain/terrain-rules.ts#packLayerUniforms",
-      "label": "Function",
-      "name": "packLayerUniforms",
-      "parent": "",
-      "signature": "export function packLayerUniforms(layers: TerrainLayer[]): { tiling: Float32Array; height: Float32Array; slope: Float32Array; tint: Float32Array }",
-      "description": "Packs the properties from an array of TerrainLayer objects into four separate Float32Array buffers, structuring them for efficient consumption by a shader.",
-      "params": {
-        "layers": "An array of TerrainLayer objects."
-      },
-      "returns": "An object containing four Float32Arrays: tiling, height, slope, and tint, ready for shader uniforms.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
       "docstring_drift": ""
     }
   ]

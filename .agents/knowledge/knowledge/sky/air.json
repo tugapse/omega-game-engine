@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "Air",
+    "source_path": "/sky/air.ts",
+    "doc_path": "/sky/air.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component models the physical parameters and optical properties of a planetary atmosphere, handling light scattering and attenuation. It pre-calculates light transmission tables based on height and viewing angle using `fillTable()`. Core functionality includes calculating light transmitted through the atmosphere (`through`), light scattered once (`look`), and light scattered multiple times (`prepare` and `spread`). It relies on configurable density and turbidity options to simulate atmospheric effects."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/air.ts",
+      "target": "/sky/atmosphere.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

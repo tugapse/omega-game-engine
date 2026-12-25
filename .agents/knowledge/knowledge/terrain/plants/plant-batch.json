@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "PlantBatch",
+    "source_path": "/terrain/plants/plant-batch.ts",
+    "doc_path": "/terrain/plants/plant-batch.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The PlantBatch class is a renderer behaviour responsible for managing and drawing instances of plants across the terrain for specific rendering passes, such as view or shadow. It handles the aggregation of plant data from various cells into a single packed buffer, calculating the overall bounding box for efficient rendering. It delegates view and shadow preparation tasks to a provided BatchOwner and determines visible instances based on view planes. The batching process involves initializing, adding cell data, and finally setting the instance data for drawing."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/plants/plant-batch.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "relation": "extends"
+    },
+    {
+      "source": "/terrain/plants/plant-batch.ts",
+      "target": "/terrain/plants/plant-group.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/plant-batch.ts",
+      "target": "/core/mesh.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/plant-batch.ts",
+      "target": "/core/render/instancing.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -6,12 +6,22 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central manager for the entire scene lifecycle within the application. Its primary responsibilities include loading complex scene structures from serialized JSON data, instantiating all constituent entities, meshes, and associated behaviors. It orchestrates the loading of necessary resources like textures and cubemaps, establishes parent-child relationships between entities, and provides functionality to generate serializable snapshots of the current scene state."
+    "semantic_summary": "SceneManager is a static utility class responsible for orchestrating the entire lifecycle of a 3D scene within the application. It handles complex operations such as loading scene data from JSON, instantiating all constituent entities, meshes, and textures. Its primary role involves coordinating resource acquisition, resolving entity relationships, and generating serializable snapshots of the current scene state."
   },
   "graph_edges": [
     {
       "source": "/managers/scene-manager.ts",
       "target": "/managers/scene-manager.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/core/entity-refs.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/scene-manager.ts",
+      "target": "/core/mesh.json",
       "relation": "imports"
     },
     {
@@ -27,11 +37,6 @@
     {
       "source": "/managers/scene-manager.ts",
       "target": "/core/resources/resources.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/managers/scene-manager.ts",
-      "target": "/core/mesh.json",
       "relation": "imports"
     },
     {
@@ -57,7 +62,9 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
     "has_side_effects": true
   }
 }

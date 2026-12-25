@@ -1,0 +1,647 @@
+{
+  "source_path": "/sprites/tilemap-behaviour.ts",
+  "symbols": [
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TILEMAP_FIELDS",
+      "label": "Variable",
+      "name": "TILEMAP_FIELDS",
+      "parent": "",
+      "signature": "const TILEMAP_FIELDS = ['tilesetUri', 'columns', 'rows', 'tileSize', 'pixelArt', 'lit', 'castShadows2D', 'solid', 'sortingLayer', 'orderInLayer'] as const;",
+      "description": "A constant array listing all fields within the TilemapBehaviour that are intended to be serialized or configured.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour",
+      "label": "Class",
+      "name": "TilemapBehaviour",
+      "parent": "",
+      "signature": "export class TilemapBehaviour extends MeshRendererBehaviour {",
+      "description": "Service that renders a grid of tiles from a tileset image as a single mesh, optionally enabling collision detection for solid tiles. It manages texture loading, mesh rebuilding based on tile changes, and collider generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state including mesh data, texture references, and collider arrays.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.instanciate",
+      "label": "Method",
+      "name": "TilemapBehaviour.instanciate",
+      "parent": "TilemapBehaviour",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): TilemapBehaviour",
+      "description": "Factory method that creates and returns a new instance of TilemapBehaviour, requiring a WebGL2RenderingContext for initialization.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering setup."
+      },
+      "returns": "A new TilemapBehaviour instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.material",
+      "label": "Property",
+      "name": "TilemapBehaviour.material",
+      "parent": "TilemapBehaviour",
+      "signature": "get material(): UnlitMaterial {",
+      "description": "Returns the UnlitMaterial associated with the sprite shader used by the behaviour.",
+      "params": {},
+      "returns": "The UnlitMaterial instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.texture",
+      "label": "Property",
+      "name": "TilemapBehaviour.texture",
+      "parent": "TilemapBehaviour",
+      "signature": "get texture(): Texture | null {",
+      "description": "Retrieves the main texture assigned to the material, which represents the tileset image.",
+      "params": {},
+      "returns": "The Texture object, or null if not loaded.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.drawOrder",
+      "label": "Property",
+      "name": "TilemapBehaviour.drawOrder",
+      "parent": "TilemapBehaviour",
+      "signature": "override get drawOrder(): number {",
+      "description": "Calculates the rendering order based on the behaviour's sorting layer and order within that layer.",
+      "params": {},
+      "returns": "A numerical value determining the draw order.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.serializesMesh",
+      "label": "Property",
+      "name": "TilemapBehaviour.serializesMesh",
+      "parent": "TilemapBehaviour",
+      "signature": "override get serializesMesh(): boolean {",
+      "description": "Indicates whether the mesh data of this behaviour should be serialized when saving the entity state.",
+      "params": {},
+      "returns": "A boolean indicating serialization status.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.tilesetUri",
+      "label": "Property",
+      "name": "TilemapBehaviour.tilesetUri",
+      "parent": "TilemapBehaviour",
+      "signature": "public tilesetUri = '';",
+      "description": "Stores the asset URL pointing to the tileset image resource.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.columns",
+      "label": "Property",
+      "name": "TilemapBehaviour.columns",
+      "parent": "TilemapBehaviour",
+      "signature": "public columns = 8;",
+      "description": "Defines the number of columns in the tilemap grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.rows",
+      "label": "Property",
+      "name": "TilemapBehaviour.rows",
+      "parent": "TilemapBehaviour",
+      "signature": "public rows = 8;",
+      "description": "Defines the number of rows in the tilemap grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.tileSize",
+      "label": "Property",
+      "name": "TilemapBehaviour.tileSize",
+      "parent": "TilemapBehaviour",
+      "signature": "public tileSize = 1;",
+      "description": "Specifies the size of a single tile in world units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.pixelArt",
+      "label": "Property",
+      "name": "TilemapBehaviour.pixelArt",
+      "parent": "TilemapBehaviour",
+      "signature": "public pixelArt = true;",
+      "description": "Determines if the texture filtering should use nearest neighbor sampling (for pixel art) or linear filtering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.lit",
+      "label": "Property",
+      "name": "TilemapBehaviour.lit",
+      "parent": "TilemapBehaviour",
+      "signature": "public lit = false;",
+      "description": "Controls whether the tilemap is affected by the scene's lights in the XY plane; if false, colors are displayed as they are.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.castShadows2D",
+      "label": "Property",
+      "name": "TilemapBehaviour.castShadows2D",
+      "parent": "TilemapBehaviour",
+      "signature": "public castShadows2D = false;",
+      "description": "A flag indicating if the tilemap's opaque pixels should block 2D lights that cast shadows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.solid",
+      "label": "Property",
+      "name": "TilemapBehaviour.solid",
+      "parent": "TilemapBehaviour",
+      "signature": "public solid = true;",
+      "description": "Determines if the tiles in the grid should generate collision boxes while the game is running.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.sortingLayer",
+      "label": "Property",
+      "name": "TilemapBehaviour.sortingLayer",
+      "parent": "TilemapBehaviour",
+      "signature": "public sortingLayer: string = SortingLayers.DEFAULT;",
+      "description": "Sets the layer used for rendering order determination.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.orderInLayer",
+      "label": "Property",
+      "name": "TilemapBehaviour.orderInLayer",
+      "parent": "TilemapBehaviour",
+      "signature": "public orderInLayer = 0;",
+      "description": "Sets the specific order within a given sorting layer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.grid",
+      "label": "Property",
+      "name": "TilemapBehaviour.grid",
+      "parent": "TilemapBehaviour",
+      "signature": "public grid = new TileGrid();",
+      "description": "The internal TileGrid object managing the tile data (cells). Changes to this object require calling refresh() to update the mesh.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.loadedUri",
+      "label": "Variable",
+      "name": "TilemapBehaviour.loadedUri",
+      "parent": "TilemapBehaviour",
+      "signature": "private loadedUri: string | null = null;",
+      "description": "Stores the URI of the texture currently loaded for the tilemap.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.builtKey",
+      "label": "Variable",
+      "name": "TilemapBehaviour.builtKey",
+      "parent": "TilemapBehaviour",
+      "signature": "private builtKey = '';",
+      "description": "A unique key derived from the tilemap's configuration and version, used to check if a mesh rebuild is necessary.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.version",
+      "label": "Variable",
+      "name": "TilemapBehaviour.version",
+      "parent": "TilemapBehaviour",
+      "signature": "private version = 0;",
+      "description": "A counter that increments whenever the tilemap content or configuration is modified, triggering mesh synchronization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.colliders",
+      "label": "Variable",
+      "name": "TilemapBehaviour.colliders",
+      "parent": "TilemapBehaviour",
+      "signature": "private colliders: ColliderBehaviour[] = [];",
+      "description": "An array holding the ColliderBehaviour instances generated for solid tiles during the current game session. These are transient and not saved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.constructor",
+      "label": "Constructor",
+      "name": "TilemapBehaviour",
+      "parent": "TilemapBehaviour",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Initializes the TilemapBehaviour by setting up rendering properties, creating the Mesh, and initializing the SpriteShader with an UnlitMaterial.",
+      "params": {
+        "gl": "The WebGL2RenderingContext required for rendering setup."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal mesh and shader components; sets renderLayer to TRANSPARENT.",
+      "calls": [
+        "Mesh.new",
+        "SpriteShader.new",
+        "UnlitMaterial.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.setTile",
+      "label": "Method",
+      "name": "TilemapBehaviour.setTile",
+      "parent": "TilemapBehaviour",
+      "signature": "setTile(x: number, y: number, tile: number): boolean",
+      "description": "Places a specific tile frame (identified by its index) into a given cell (x, y) of the grid. It increments the internal version if a change occurs, signaling a potential mesh update.",
+      "params": {
+        "x": "The column index of the cell.",
+        "y": "The row index of the cell.",
+        "tile": "The tile frame index to place."
+      },
+      "returns": "True if the tile was changed, false otherwise.",
+      "raises": [],
+      "side_effects": "Mutates the internal TileGrid state and increments the version counter if a change occurs.",
+      "calls": [
+        "TileGrid.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.getTile",
+      "label": "Method",
+      "name": "TilemapBehaviour.getTile",
+      "parent": "TilemapBehaviour",
+      "signature": "getTile(x: number, y: number): number",
+      "description": "Retrieves the tile index currently stored in the specified cell (x, y) of the tilemap grid.",
+      "params": {
+        "x": "The column index of the cell.",
+        "y": "The row index of the cell."
+      },
+      "returns": "The tile index stored in the cell.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TileGrid.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.refresh",
+      "label": "Method",
+      "name": "TilemapBehaviour.refresh",
+      "parent": "TilemapBehaviour",
+      "signature": "refresh(): void",
+      "description": "Increments the internal version counter, forcing a subsequent mesh rebuild via the sync method if the grid was modified outside of the standard setTile method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Increments the version counter.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.cellAt",
+      "label": "Method",
+      "name": "TilemapBehaviour.cellAt",
+      "parent": "TilemapBehaviour",
+      "signature": "cellAt(localX: number, localY: number): [number, number] | null",
+      "description": "Calculates which grid cell corresponds to a given point in the entity's local space. It returns the [x, y] coordinates if the point falls within the grid boundaries, or null otherwise.",
+      "params": {
+        "localX": "The X coordinate in local space.",
+        "localY": "The Y coordinate in local space."
+      },
+      "returns": "An array [x, y] representing the cell coordinates, or null if outside the grid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TileGrid.inside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.prepareView",
+      "label": "Method",
+      "name": "TilemapBehaviour.prepareView",
+      "parent": "TilemapBehaviour",
+      "signature": "override prepareView(planes: Float32Array, eye: vec3): void",
+      "description": "Prepares the view for rendering by calling the base implementation and then ensuring the mesh and texture are up to date via sync().",
+      "params": {
+        "planes": "Array of planes for view setup.",
+        "eye": "The camera eye position (vec3)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TilemapBehaviour.sync"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.beforeRender",
+      "label": "Method",
+      "name": "TilemapBehaviour.beforeRender",
+      "parent": "TilemapBehaviour",
+      "signature": "override beforeRender(): void",
+      "description": "Executes before the rendering phase begins, ensuring the mesh and texture are synchronized before drawing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TilemapBehaviour.sync"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.draw",
+      "label": "Method",
+      "name": "TilemapBehaviour.draw",
+      "parent": "TilemapBehaviour",
+      "signature": "override draw(): void",
+      "description": "Draws the tilemap mesh after ensuring it is synchronized with the current state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TilemapBehaviour.sync",
+        "MeshRendererBehaviour.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.update",
+      "label": "Method",
+      "name": "TilemapBehaviour.update",
+      "parent": "TilemapBehaviour",
+      "signature": "override update(elapsed: number): void",
+      "description": "Updates the behaviour state, checking if the tilemap is solid and if colliders need to be built. It calls buildColliders if necessary, provided the physics world is ready and tiles exist.",
+      "params": {
+        "elapsed": "The time elapsed since the last frame."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshRendererBehaviour.update",
+        "TilemapBehaviour.buildColliders",
+        "PhysicsWorld.main"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.destroy",
+      "label": "Method",
+      "name": "TilemapBehaviour.destroy",
+      "parent": "TilemapBehaviour",
+      "signature": "override destroy(): void",
+      "description": "Cleans up all dynamically created colliders associated with this tilemap instance before calling the base destroy method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls dropColliders to destroy all associated colliders.",
+      "calls": [
+        "TilemapBehaviour.dropColliders",
+        "MeshRendererBehaviour.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.sync",
+      "label": "Method",
+      "name": "TilemapBehaviour.sync",
+      "parent": "TilemapBehaviour",
+      "signature": "sync(): void",
+      "description": "Ensures the tilemap's visual and structural data is current. It checks if the texture URI matches the loaded URI, loads the texture if necessary, applies the correct texture filter based on pixelArt, and rebuilds the mesh if any configuration or version key has changed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "May trigger texture loading or mesh rebuilding.",
+      "calls": [
+        "TilemapBehaviour.loadTexture",
+        "TilemapBehaviour.applyFilter",
+        "TilemapBehaviour.rebuildMesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.loadTexture",
+      "label": "Method",
+      "name": "TilemapBehaviour.loadTexture",
+      "parent": "TilemapBehaviour",
+      "signature": "private loadTexture(): void",
+      "description": "Initiates the asynchronous loading of the tileset texture from the configured URI using the Resources manager. It updates the loadedUri upon starting the request.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets loadedUri; triggers network/asset loading via Resources.for(this._gl).getTexture(uri).",
+      "calls": [
+        "Resources.for"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.applyFilter",
+      "label": "Method",
+      "name": "TilemapBehaviour.applyFilter",
+      "parent": "TilemapBehaviour",
+      "signature": "private applyFilter(tex: Texture): void",
+      "description": "Configures the texture filtering modes (magnification and minification) on the provided texture based on the behaviour's pixelArt setting. It updates the texture parameters if the modes need changing.",
+      "params": {
+        "tex": "The Texture object to modify."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the texture's filter settings and calls setTextureParameters().",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.rebuildMesh",
+      "label": "Method",
+      "name": "TilemapBehaviour.rebuildMesh",
+      "parent": "TilemapBehaviour",
+      "signature": "private rebuildMesh(key: string): void",
+      "description": "Reconstructs the mesh data and updates the shader buffers when the configuration key changes. It deletes old buffers and initializes new ones using the updated grid data.",
+      "params": {
+        "key": "The unique key indicating the current configuration state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes and recreates GPU buffers associated with the shader.",
+      "calls": [
+        "TileGrid.mesh",
+        "SpriteShader.initBuffers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.isEmpty",
+      "label": "Property",
+      "name": "TilemapBehaviour.isEmpty",
+      "parent": "TilemapBehaviour",
+      "signature": "override get isEmpty(): boolean",
+      "description": "Checks if the tilemap mesh contains any indices, indicating that no tiles are currently rendered.",
+      "params": {},
+      "returns": "True if the mesh has no indices, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.buildColliders",
+      "label": "Method",
+      "name": "TilemapBehaviour.buildColliders",
+      "parent": "TilemapBehaviour",
+      "signature": "private buildColliders(): void",
+      "description": "Iterates over all solid rectangular areas defined in the grid and creates a ColliderBehaviour for each one. These new colliders are added to the internal colliders array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and initializes new ColliderBehaviour instances, adding them to this.colliders.",
+      "calls": [
+        "TileGrid.solidRects",
+        "ColliderBehaviour.new",
+        "ColliderBehaviour.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.dropColliders",
+      "label": "Method",
+      "name": "TilemapBehaviour.dropColliders",
+      "parent": "TilemapBehaviour",
+      "signature": "private dropColliders(): void",
+      "description": "Destroys all ColliderBehaviour instances currently held in the colliders array and clears the array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls destroy() on every collider in the colliders array.",
+      "calls": [
+        "ColliderBehaviour.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "TilemapBehaviour.toJsonObject",
+      "parent": "TilemapBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the tilemap state into a JsonSerializedData object. It includes all configured fields and serializes the grid's dimensions and tile array.",
+      "params": {},
+      "returns": "A JsonSerializedData object containing the current state.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/sprites/tilemap-behaviour.ts#TilemapBehaviour.fromJson",
+      "label": "Method",
+      "name": "TilemapBehaviour.fromJson",
+      "parent": "TilemapBehaviour",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
+      "description": "Restores the tilemap state from a JsonSerializedData object. It reconstructs the grid, sets configuration properties, and resets the builtKey and loadedUri.",
+      "params": {
+        "jsonObject": "The serialized data object to load from."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the instance properties based on the input object.",
+      "calls": [
+        "TileGrid.new",
+        "Mesh.new",
+        "TileGrid.mesh"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

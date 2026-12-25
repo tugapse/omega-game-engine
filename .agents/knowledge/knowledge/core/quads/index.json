@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/core/quads/index.ts",
+    "doc_path": "/core/quads/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as a barrel export, aggregating public interfaces from various quad-related implementations. It consolidates access points for affine transformations, batch processing logic, and quad rendering functionalities. Its primary role is to provide a unified entry point for consumers within the quad subsystem. It contains no runtime logic itself, only exports definitions from submodules."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/quads/index.ts",
+      "target": "/core/quads/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

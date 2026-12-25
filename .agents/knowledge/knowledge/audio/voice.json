@@ -1,0 +1,29 @@
+{
+  "component": {
+    "name": "AudioVoice",
+    "source_path": "/audio/voice.ts",
+    "doc_path": "/audio/voice.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The AudioVoice class manages a single, independent playback instance of sound, handling complex audio lifecycle events like initialization, advancement, and stopping. It supports both pre-buffered clips and dynamically generated audio nodes, managing volume and pitch modulation via internal parameters. The component dictates the playback flow, including looping, fading, and state transitions from loading to active playback."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/voice.ts",
+      "target": "/audio/voice.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "AudioBuffer",
+      "AudioNode",
+      "GainNode",
+      "AudioBufferSourceNode",
+      "BaseAudioContext"
+    ],
+    "has_side_effects": true
+  }
+}

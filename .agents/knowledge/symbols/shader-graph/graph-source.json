@@ -1,0 +1,103 @@
+{
+  "source_path": "/shader-graph/graph-source.ts",
+  "symbols": [
+    {
+      "id": "src/shader-graph/graph-source.ts#GRAPH_TEXTURE_UNITS",
+      "label": "Constant",
+      "name": "GRAPH_TEXTURE_UNITS",
+      "parent": "",
+      "signature": "export const GRAPH_TEXTURE_UNITS: readonly number[] = [0, 1, 3, 4, 5, 6, 8, 9];",
+      "description": "Defines the fixed set of texture units available for a shader graph to bind. These units are reserved for graph textures, leaving other units for standard mesh rendering components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/graph-source.ts#fillGraphTemplate",
+      "label": "Function",
+      "name": "fillGraphTemplate",
+      "parent": "",
+      "signature": "export function fillGraphTemplate(template: string, graph: CompiledShaderGraph): string",
+      "description": "Replaces specific markers in a base shader template with the declarations and body from a compiled shader graph. It substitutes the string '@GRAPH_DECLARATIONS' with graph.declarations and '@GRAPH_BODY' with graph.body.",
+      "params": {
+        "template": "The graph shader's source template, which must contain the markers.",
+        "graph": "The compiled shader graph object."
+      },
+      "returns": "The resulting shader source string with graph content injected.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/graph-source.ts#graphVertexSource",
+      "label": "Function",
+      "name": "graphVertexSource",
+      "parent": "",
+      "signature": "export function graphVertexSource(graph: CompiledShaderGraph): string",
+      "description": "Generates the GLSL code for the shader graph's vertex stage. It constructs a string containing a GraphInput struct definition, boilerplate code, and inserts the vertex declarations and body from the provided graph if they exist.",
+      "params": {
+        "graph": "The compiled shader graph object, which must contain vertex stage information."
+      },
+      "returns": "A string containing the GLSL code for the vertex offset stage.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/graph-source.ts#fillGraphVertex",
+      "label": "Function",
+      "name": "fillGraphVertex",
+      "parent": "",
+      "signature": "export function fillGraphVertex(source: string, graph: CompiledShaderGraph): string",
+      "description": "Modifies an existing vertex shader source to incorporate the graph's vertex stage. If the graph has no vertex stage, it returns the original source unchanged. Otherwise, it prepends '#define GRAPH_VERTEX' and appends the output of graphVertexSource(graph) to the source.",
+      "params": {
+        "source": "The original vertex shader source code.",
+        "graph": "The compiled shader graph object."
+      },
+      "returns": "The modified vertex shader source string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphVertexSource"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/graph-source.ts#graphTextureUnits",
+      "label": "Function",
+      "name": "graphTextureUnits",
+      "parent": "",
+      "signature": "export function graphTextureUnits(properties: readonly GraphProperty[]): Map<string, number>",
+      "description": "Maps texture properties from a graph to specific texture units. It filters the input properties to select only those of type 'texture' and assigns them units from GRAPH_TEXTURE_UNITS in order. It throws an error if the number of textures exceeds the available units.",
+      "params": {
+        "properties": "A read-only array of the graph's properties."
+      },
+      "returns": "A Map associating each texture's uniform name with its assigned texture unit number.",
+      "raises": [
+        "Error when the graph has more textures than GRAPH_TEXTURE_UNITS allows"
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/graph-source.ts#graphInputSource",
+      "label": "Function",
+      "name": "graphInputSource",
+      "parent": "",
+      "signature": "export function graphInputSource(): string",
+      "description": "Retrieves the base GLSL source code required for all graphs, which defines structures like GraphInput and GraphOutput, and includes the necessary markers. This source is typically used for external tools like editors.",
+      "params": {},
+      "returns": "The GLSL source string from EMBEDDED_SHADERS.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

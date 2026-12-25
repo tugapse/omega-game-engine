@@ -6,25 +6,34 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the central registry and access point for all engine resources, managing context-specific resource managers tied to WebGL contexts. It provides static methods to retrieve, configure, and clean up resources across multiple active contexts. Key functionalities include URI resolution, custom loader injection, and global resource lifecycle management via methods like trim and clear."
+    "semantic_summary": "This component serves as the central registry and management facade for all engine resources, specifically textures, scoped per WebGL rendering context. It provides static methods to acquire context-specific resource managers, globally configure URI resolution, and manage the lifecycle (loading, trimming, clearing) of resources across all active contexts. It acts as the primary interface for resource access and global resource policy enforcement within the application.",
+    "semantic_summary": "This component serves as the central registry and management facade for all engine resources, specifically textures, scoped per WebGL rendering context. It provides static methods to acquire context-specific resource managers, globally configure URI resolution, and manage the lifecycle (loading, trimming, clearing) of resources across all active contexts. It acts as the primary interface for resource access and global resource policy enforcement within the application."
   },
   "graph_edges": [
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resources.json",
+      "target": "/core/resources/resource-manager.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resources.json",
-      "relation": "depends_on"
+      "target": "/core/resources/resource-loader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resources.ts",
+      "target": "/textures/texture.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resources.ts",
+      "target": "/core/resources/builtin-textures.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

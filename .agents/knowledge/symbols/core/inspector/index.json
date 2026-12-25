@@ -1,0 +1,19 @@
+{
+  "source_path": "/core/inspector/index.ts",
+  "symbols": [
+    {
+      "id": "/core/inspector/index.ts#INSPECTOR_METADATA",
+      "label": "Variable",
+      "name": "INSPECTOR_METADATA",
+      "parent": "",
+      "signature": "export { INSPECTOR_METADATA } from './inspector-metadata';",
+      "description": "Exports the primary inspector metadata object from the inspector-metadata module. This object is used throughout the system to hold inspector-specific metadata.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

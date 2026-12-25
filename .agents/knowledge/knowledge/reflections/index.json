@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/reflections/index.ts",
+    "doc_path": "/reflections/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as a barrel export, aggregating and exposing all reflection-related submodules located within the reflections directory. Its primary architectural role is to provide a unified namespace for accessing core reflection components such as cube views, targets, filters, and various probe types. It consolidates exports from sibling modules like 'reflection-probe' and 'probe-schedule' without containing specific implementation logic itself."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/index.ts",
+      "target": "/reflections/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

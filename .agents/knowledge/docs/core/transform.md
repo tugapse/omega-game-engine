@@ -1,63 +1,58 @@
 # Transform (`src/core/transform.ts`)
 
-This file defines the `Transform` class, which manages the position, rotation, and scale of an entity within a scene graph, handling both local and world-space transformations.
+This file defines the `Transform` class, which manages the position, rotation, and scale of an entity within the scene graph, handling both local and world space transformations.
 
 ## Look here to
-- How do I calculate the world position of an entity given its parent's transform?
-- Where is the logic to convert a world rotation quaternion into Euler angles in degrees?
-- How do I ensure the model matrix is correctly updated when local position or scale changes?
-- What is the process for serializing/deserializing a `Transform` state to/from JSON?
-- How can I apply a rotation to a transform using a quaternion relative to its current orientation?
+- How to calculate the world position or rotation from a local transform state.
+- How to change the parent-child relationship of a `Transform` instance.
+- Where to find the model matrix for rendering or spatial queries.
+- How to serialize or deserialize the transform state to/from JSON.
+- How to implement a `lookAt` operation to orient the transform towards a target.
 
 ## Not here
-- The definition of `SceneEntity` itself: found in [../entities](/src/core/entities.md).
-- The structure of the serialized data object: defined in [interfaces/json-serialized-data.ts](/src/interfaces/json-serialized-data.md).
-- The root entry point for scene graph operations: likely in [index.ts](/src/index.md).
+- The definition of `SceneEntity` itself, which holds the `Transform` ([../entities.md](/src/core/entities.md)).
+- The structure of the serialized data, which is defined in `JsonSerializedData` ([../interfaces/json-serialized-data.md](/src/interfaces/json-serialized-data.md)).
+- The main entry point for scene graph operations ([../index.md](/src/index.md)).
 
 ## How it works
 ### Calculating Model Matrix
-1. Accessing `transform.modelMatrix` triggers the `current` getter.
-2. If `_dirty` is true, `updateMatrices()` is called.
-3. `updateMatrices()` calculates `_localMatrix` using `mat4.fromRotationTranslationScale` based on `_rotation`, `_position`, and `_scale`.
-4. If a `_parent` exists, `_modelMatrix` is calculated as `_parent.current * _localMatrix`.
-5. If no parent, `_modelMatrix` is copied from `_localMatrix`.
-6. `_dirty` is set to false, and children are notified to update their dirty state.
+1. Accessing `modelMatrix` triggers the check: if `_dirty` is true, `updateMatrices()` is called.
+2. `updateMatrices()` calculates the `_localMatrix` from `_rotation`, `_position`, and `_scale`.
+3. If a `_parent` exists, `_modelMatrix` is calculated as `_parent.current * _localMatrix`. Otherwise, `_modelMatrix` equals `_localMatrix`.
+4. `_version` is incremented, and `_dirty` is set to false.
+5. `updateMatrices()` recursively calls `updateMatrices()` on all children, passing the updated dirty state.
 
 ### Setting World Position
-1. When `transform.worldPosition` is set, it checks for a `_parent`.
-2. If a parent exists, the parent's model matrix is inverted (`mat4.invert`).
-3. The new world position is transformed into local space using the inverse parent matrix (`vec3.transformMat4`).
-4. If no parent, the local position (`_position`) is directly set to the new world position.
-5. `_dirty` is set to true.
+1. If `_parent` exists, the inverse of the parent's world matrix (`invParentWorld`) is calculated.
+2. The new world position is transformed into the local space using `vec3.transformMat4(this._position, newWorldPosition, invParentWorld)`.
+3. If no parent, `_position` is directly copied from `newWorldPosition`.
+4. `_dirty` is set to true.
 
 ### Setting World Rotation
-1. When `transform.worldRotationQuat` is set, it checks for a `_parent`.
-2. If a parent exists, the parent's world rotation is inverted (`quat.invert`).
-3. The new local rotation (`_rotation`) is calculated by multiplying the inverse parent rotation by the new world rotation (`quat.multiply`).
-4. If no parent, `_rotation` is directly set.
-5. The rotation is normalized, `updateEulerFromQuat()` is called, and `_dirty` is set to true.
-
-### Serialization/Deserialization
-1. `toJsonObject()` gathers `uuid`, `parent` UUID, and local `position`, `rotation` (degrees), and `scale` into a `JsonSerializedData` object.
-2. `fromJson()` uses `setLocalPosition`, `setLocalRotation`, and `setLocalScale` to apply the values from the `JsonSerializedData` object, setting `_dirty` to true.
+1. If `_parent` exists, the inverse of the parent's world rotation (`invParentWorldRot`) is calculated.
+2. The new local rotation (`this._rotation`) is calculated by multiplying `invParentWorldRot` by `newWorldRotation`.
+3. If no parent, `_rotation` is directly copied from `newWorldRotation`.
+4. `_rotation` is normalized, `updateEulerFromQuat()` is called, and `_dirty` is set to true.
 
 ## Changing it
-### Modifying World Position Calculation
-1. Change the logic inside `worldPosition` setter in `Transform`.
-2. If the parent's inverse matrix calculation needs adjustment, ensure `mat4.invert` is used correctly on `this._parent.modelMatrix`.
-3. If the fallback for no parent needs modification, adjust the `else` block in the setter.
+### Changing Parent/Child Hierarchy
+1. Call `setParent(newParent)` on the target `Transform`.
+2. If the old parent exists, locate and remove the target from its `_children` array.
+3. Set the target's `_parent` to `newParent` and add the target to `newParent._children` (if `newParent` is not null).
+4. Ensure `_dirty` is set to true on the target.
 
-### Changing Rotation Conversion Logic
-1. Modify the `toEuler` helper function (if it were external, but here it's internal logic) or the `updateEulerFromQuat` method.
-2. If the conversion needs to handle gimbal lock differently, update `toEuler` or the subsequent scaling in `updateEulerFromQuat`.
-3. Ensure `setLocalRotation` correctly calls `quat.fromEuler` with the desired input units (degrees).
+### Modifying Local Transform Values
+1. To change position, call `setLocalPosition(x, y, z)` or `translate(x, y, z)`.
+2. To change rotation, call `setLocalRotation(x, y, z)` or `rotate(x, y, z)`.
+3. To change scale, call `setLocalScale(x, y, z)` or `scale(x, y, z)`.
+4. In all cases, ensure `_dirty` is set to true.
 
 ## Contracts & pitfalls
-- The `modelMatrix` getter relies on `_dirty` being correctly managed; if state changes but `_dirty` is not set, the matrix will be stale.
-- World setters (`worldPosition`, `worldRotationQuat`, `worldScale`) automatically calculate local state based on the parent's current state; altering parent state after setting world state requires re-evaluation.
-- `worldRotationQuat` setter relies on `this._parent.worldRotationQuat` being up-to-date; if the parent's matrix hasn't been updated, the resulting local rotation will be incorrect.
-- The `matrixRotation` function assumes the input matrix might be non-uniform scaled and handles potential mirroring via determinant check.
-- The `lookAt` method relies on `vec3.normalize` and `vec3.cross` producing stable results; zero-length vectors in inputs can cause issues.
+- World space setters (`worldPosition`, `worldRotationQuat`, `worldScale`) automatically calculate the corresponding local state and set `_dirty = true`.
+- Accessing `modelMatrix` (via `current`) forces a recalculation if `_dirty` is true, which cascades updates down the hierarchy.
+- `worldRotationQuat` calculation uses `Transform.rotationOf`, which is specifically designed to handle non-uniform scaling by normalizing the resulting quaternion.
+- Setting `worldScale` relies on division by the parent's `worldScale`; if the parent scale component is zero, this will result in division by zero errors.
+- `lookAt` relies on `worldPosition` being accurate; if the transform is dirty, the resulting orientation may be based on stale data until `updateMatrices` runs.
 
 ## Configuration
 No configuration.

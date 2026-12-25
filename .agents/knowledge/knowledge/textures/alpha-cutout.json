@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "AlphaCutout",
+    "source_path": "/textures/alpha-cutout.ts",
+    "doc_path": "/textures/alpha-cutout.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, AlphaCutout, is responsible for determining if a color texture possesses characteristics suitable for alpha cutout, such as having holes (e.g., leaves or hair). It analyzes texture pixel data by sampling it onto a canvas and checks pixel distribution against predefined thresholds (CLEAR, SOLID). The primary function, cutoffFor, returns a default alpha cutoff value if holes are detected, otherwise returning zero, handling loading errors gracefully."
+  },
+  "graph_edges": [
+    {
+      "source": "/textures/alpha-cutout.ts",
+      "target": "/textures/alpha-cutout.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Texture"
+    ],
+    "has_side_effects": true
+  }
+}

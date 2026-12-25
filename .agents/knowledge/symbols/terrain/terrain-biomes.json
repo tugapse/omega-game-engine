@@ -2,12 +2,12 @@
   "source_path": "/terrain/terrain-biomes.ts",
   "symbols": [
     {
-      "id": "/terrain/terrain-biomes.ts#MAX_BIOMES",
+      "id": "src/terrain/terrain-biomes.ts#MAX_BIOMES",
       "label": "Constant",
       "name": "MAX_BIOMES",
       "parent": "",
       "signature": "export const MAX_BIOMES = 4;",
-      "description": "Defines the maximum number of biomes a terrain can possess, which corresponds to the number of RGBA texels used for biome weights.",
+      "description": "A constant defining the maximum number of biomes a terrain can possess.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#BIOME_MAP_SIZE",
+      "id": "src/terrain/terrain-biomes.ts#BIOME_MAP_SIZE",
       "label": "Constant",
       "name": "BIOME_MAP_SIZE",
       "parent": "",
       "signature": "export const BIOME_MAP_SIZE = 17;",
-      "description": "Specifies the size (in texels) of one side of a chunk's biome map, defining the extent of its corners.",
+      "description": "A constant specifying the size of one side of a chunk's biome map.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#TerrainBiome",
+      "id": "src/terrain/terrain-biomes.ts#TerrainBiome",
       "label": "Interface",
       "name": "TerrainBiome",
       "parent": "",
       "signature": "export interface TerrainBiome { name: string; upTo: number; layers?: number[]; trees: number; grass: number; color?: [number, number, number]; }",
-      "description": "Defines the properties for a specific biome type, including its height threshold, associated layers, and plant growth rates.",
+      "description": "Defines the properties of a specific biome type, including its height threshold and associated growth/layer rules.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#BiomeOptions",
+      "id": "src/terrain/terrain-biomes.ts#BiomeOptions",
       "label": "Interface",
       "name": "BiomeOptions",
       "parent": "",
       "signature": "export interface BiomeOptions { scale: number; height: number; offset: number; blend: number; spread: number; biomes: TerrainBiome[]; }",
-      "description": "Holds the configuration options necessary for generating terrain biomes, such as noise scale, height adjustments, and blending parameters.",
+      "description": "Configuration options used for generating terrain biomes, defining noise parameters and the set of biomes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#makeBiome",
-      "label": "Function",
-      "name": "makeBiome",
-      "parent": "",
-      "signature": "export function makeBiome(name: string, upTo: number, rules: Partial<TerrainBiome> = {}): TerrainBiome",
-      "description": "Constructs a new TerrainBiome instance, initializing default values for trees and grass while allowing specific properties to be overridden by provided rules.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.make",
+      "label": "Method",
+      "name": "Biomes.make",
+      "parent": "Biomes",
+      "signature": "static make(name: string, upTo: number, rules: Partial<TerrainBiome> = {}): TerrainBiome",
+      "description": "Creates a new TerrainBiome instance, setting default values for trees and grass, and applying any provided rules.",
       "params": {
         "name": "The name of the biome.",
         "upTo": "The height threshold where this biome ends (0 to 1).",
@@ -76,70 +76,48 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#defaultBiomes",
-      "label": "Function",
-      "name": "defaultBiomes",
-      "parent": "",
-      "signature": "export function defaultBiomes(): BiomeOptions",
-      "description": "Provides a standard, predefined set of biomes ranging from lowlands to peaks based on typical height noise distributions.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.defaults",
+      "label": "Method",
+      "name": "Biomes.defaults",
+      "parent": "Biomes",
+      "signature": "static defaults(): BiomeOptions",
+      "description": "Provides a standard, predefined set of biomes ranging from lowlands to peaks based on height noise, returning the configuration.",
       "params": {},
       "returns": "The default biome configuration object.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "makeBiome"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-biomes.ts#smoothstep",
-      "label": "Function",
-      "name": "smoothstep",
-      "parent": "",
-      "signature": "const smoothstep = (a: number, b: number, x: number) => { ... }",
-      "description": "Calculates a smooth interpolation factor between 0 and 1 based on an input value relative to a specified range [a, b].",
-      "params": {
-        "a": "The start of the range.",
-        "b": "The end of the range.",
-        "x": "The input value."
-      },
-      "returns": "The smoothed value between 0 and 1.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#softNoise",
-      "label": "Function",
-      "name": "softNoise",
-      "parent": "",
-      "signature": "export function softNoise(noise: Noise2D, x: number, z: number, size: number, shift = 0): number",
-      "description": "Generates a smooth fractal noise value by summing three octaves of noise from the provided generator. The resulting value is normalized and is never clamped.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.softNoise",
+      "label": "Method",
+      "name": "Biomes.softNoise",
+      "parent": "Biomes",
+      "signature": "static softNoise(noise: Noise2D, x: number, z: number, size: number, shift = 0): number",
+      "description": "Generates a smooth fractal noise value by combining three octaves of noise. The resulting value is normalized but never clamped.",
       "params": {
-        "noise": "The underlying 2D noise generator instance.",
+        "noise": "The underlying 2D noise generator.",
         "x": "The X coordinate input.",
         "z": "The Z coordinate input.",
         "size": "The scale parameter for the noise.",
-        "shift": "An optional shift value for the noise."
+        "shift": "An optional shift value for the noise (default 0)."
       },
       "returns": "The calculated smooth noise value.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "Noise2D.get"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#baseValue",
-      "label": "Function",
-      "name": "baseValue",
-      "parent": "",
-      "signature": "export function baseValue(noise: Noise2D, x: number, z: number, scale: number): number",
-      "description": "Calculates the normalized height value, clamped between 0 and 1, at a specific point using the soft noise function.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.baseValue",
+      "label": "Method",
+      "name": "Biomes.baseValue",
+      "parent": "Biomes",
+      "signature": "static baseValue(noise: Noise2D, x: number, z: number, scale: number): number",
+      "description": "Calculates the normalized height value, clamping the result of softNoise between 0 and 1, which is used to determine the biome.",
       "params": {
-        "noise": "The underlying 2D noise generator instance.",
+        "noise": "The underlying 2D noise generator.",
         "x": "The X coordinate input.",
         "z": "The Z coordinate input.",
         "scale": "The scale parameter for the noise."
@@ -147,52 +125,36 @@
       "returns": "The height value clamped between 0 and 1.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "softNoise"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#biomeWeightsFromBase",
-      "label": "Function",
-      "name": "biomeWeightsFromBase",
-      "parent": "",
-      "signature": "export function biomeWeightsFromBase(o: BiomeOptions, base: number, out: Float32Array = new Float32Array(MAX_BIOMES)): Float32Array",
-      "description": "Calculates the weight for every biome based on the provided base height value, using smoothstep to determine how the base height falls within each biome's defined blending range.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.weightsFromBase",
+      "label": "Method",
+      "name": "Biomes.weightsFromBase",
+      "parent": "Biomes",
+      "signature": "static weightsFromBase(o: BiomeOptions, base: number, out: Float32Array = new Float32Array(MAX_BIOMES)): Float32Array",
+      "description": "Calculates the weight for each biome based on the base height value by iterating through defined biomes and using Smooth.edge to calculate influence against biome boundaries.",
       "params": {
         "o": "The biome configuration options.",
         "base": "The normalized height value (0 to 1).",
-        "out": "The array to store the resulting biome weights."
+        "out": "The array to store the resulting biome weights (default is a new Float32Array of size MAX_BIOMES)."
       },
       "returns": "The array containing the biome weights.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "smoothstep"
+        "Smooth.edge"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#BiomeOverride",
-      "label": "Interface",
-      "name": "BiomeOverride",
-      "parent": "",
-      "signature": "export interface BiomeOverride { x0: number; z0: number; x1: number; z1: number; biome: number }",
-      "description": "Defines a specific rectangular area within a chunk that dictates an override for the noise-based biome.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-biomes.ts#applyBiomeOverrides",
-      "label": "Function",
-      "name": "applyBiomeOverrides",
-      "parent": "",
-      "signature": "export function applyBiomeOverrides(weights: Float32Array, x: number, z: number, overrides: BiomeOverride[], spread: number): Float32Array",
-      "description": "Modifies the initial noise-derived biome weights by blending in the influence of local biome overrides. It calculates the reach factor for each override and blends the weights based on the strongest influence.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.applyOverrides",
+      "label": "Method",
+      "name": "Biomes.applyOverrides",
+      "parent": "Biomes",
+      "signature": "static applyOverrides(weights: Float32Array, x: number, z: number, overrides: BiomeOverride[], spread: number): Float32Array",
+      "description": "Modifies the noise-derived biome weights by blending in the influence of local biome overrides. It calculates the influence radius for each override and blends the weights based on the strongest influence.",
       "params": {
         "weights": "The initial weights derived from noise.",
         "x": "The X coordinate of the point being evaluated.",
@@ -204,54 +166,40 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "smoothstep"
+        "Smooth.edge"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#BiomeField",
-      "label": "Interface",
-      "name": "BiomeField",
-      "parent": "",
-      "signature": "export interface BiomeField { add(px: number, pz: number): number; weights(px: number, pz: number, x: number, z: number, out: Float32Array): Float32Array; }",
-      "description": "Defines the contract for any terrain field capable of calculating height offsets and biome weights at a given point.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-biomes.ts#biomeField",
-      "label": "Function",
-      "name": "biomeField",
-      "parent": "",
-      "signature": "export function biomeField(o: BiomeOptions, seed: number, overrides: BiomeOverride[] = []): BiomeField",
-      "description": "Creates and returns a BiomeField instance that encapsulates the noise generation and biome calculation logic for a specific seed and set of overrides.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.field",
+      "label": "Method",
+      "name": "Biomes.field",
+      "parent": "Biomes",
+      "signature": "static field(o: BiomeOptions, seed: number, overrides: BiomeOverride[] = []): BiomeField",
+      "description": "Creates a BiomeField instance, encapsulating the noise generation and biome calculation logic for a given seed and overrides. The returned instance provides methods to calculate height and weights.",
       "params": {
         "o": "The biome configuration options.",
         "seed": "The seed used for noise generation.",
-        "overrides": "Optional biome overrides for the terrain."
+        "overrides": "Optional biome overrides for the terrain (default is an empty array)."
       },
       "returns": "An object implementing the BiomeField interface.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "softNoise",
-        "baseValue",
-        "biomeWeightsFromBase",
-        "applyBiomeOverrides"
+        "Biomes.softNoise",
+        "Biomes.baseValue",
+        "Biomes.weightsFromBase",
+        "Biomes.applyOverrides"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#readBiomeOptions",
-      "label": "Function",
-      "name": "readBiomeOptions",
-      "parent": "",
-      "signature": "export function readBiomeOptions(j: unknown): BiomeOptions | null",
-      "description": "Parses raw, unknown data into a structured BiomeOptions object, applying default values for any missing or invalid fields found in the input data.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.read",
+      "label": "Method",
+      "name": "Biomes.read",
+      "parent": "Biomes",
+      "signature": "static read(j: unknown): BiomeOptions | null",
+      "description": "Parses raw data, such as from a save file, into a structured BiomeOptions object. It defaults to Biomes.defaults() if the input data is missing or invalid.",
       "params": {
         "j": "The raw data object to parse."
       },
@@ -259,34 +207,34 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "defaultBiomes",
-        "makeBiome"
+        "Biomes.defaults",
+        "Biomes.make"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#cloneBiomeOptions",
-      "label": "Function",
-      "name": "cloneBiomeOptions",
-      "parent": "",
-      "signature": "export function cloneBiomeOptions(o: BiomeOptions): BiomeOptions",
-      "description": "Creates a deep copy of the BiomeOptions structure, ensuring that mutable nested structures like biome layers and colors are also duplicated.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.clone",
+      "label": "Method",
+      "name": "Biomes.clone",
+      "parent": "Biomes",
+      "signature": "static clone(o: BiomeOptions): BiomeOptions",
+      "description": "Creates a deep copy of the BiomeOptions structure, ensuring that mutable nested arrays like layers and colors are duplicated to prevent unintended mutation.",
       "params": {
         "o": "The biome options to clone."
       },
       "returns": "A deep copy of the input options."
     },
     {
-      "id": "/terrain/terrain-biomes.ts#packBiomeLayers",
-      "label": "Function",
-      "name": "packBiomeLayers",
-      "parent": "",
-      "signature": "export function packBiomeLayers(o: BiomeOptions | null | undefined, layerCount: number, out: Float32Array = new Float32Array(8 * 4)): Float32Array",
-      "description": "Converts the biome layer inclusion rules from the BiomeOptions into a packed array format suitable for consumption by shaders, limiting the output to 8 layers.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.packLayers",
+      "label": "Method",
+      "name": "Biomes.packLayers",
+      "parent": "Biomes",
+      "signature": "static packLayers(o: BiomeOptions | null | undefined, layerCount: number, out: Float32Array = new Float32Array(8 * 4)): Float32Array",
+      "description": "Converts biome layer inclusion rules into a packed array format suitable for shader consumption. It sets entries to 1 if the biome either has no layers or if the specified layer index is included in its rules.",
       "params": {
         "o": "The biome options to pack.",
         "layerCount": "The total number of layers available in the terrain.",
-        "out": "The output array to store the packed weights."
+        "out": "The output array to store the packed weights (default size is 32)."
       },
       "returns": "The packed biome layer mask array.",
       "raises": [],
@@ -295,26 +243,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-biomes.ts#BiomeCoverSource",
-      "label": "Interface",
-      "name": "BiomeCoverSource",
-      "parent": "",
-      "signature": "export interface BiomeCoverSource { layerWeightsAt(x: number, z: number, out: Float32Array): Float32Array; plantDensityAt(x: number, z: number, channel: 'trees' | 'grass'): number; }",
-      "description": "Defines the interface for any terrain object that can supply biome-related data, specifically layer weights and plant density, at a given coordinate.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-biomes.ts#biomeCover",
-      "label": "Function",
-      "name": "biomeCover",
-      "parent": "",
-      "signature": "export function biomeCover(terrain: BiomeCoverSource, x: number, z: number, out: Float32Array, channel: 'trees' | 'grass'): Float32Array",
-      "description": "Calculates the final plant growth factors by taking the layer weights from the terrain source and multiplying them by the density factor corresponding to the specified plant type.",
+      "id": "src/terrain/terrain-biomes.ts#Biomes.cover",
+      "label": "Method",
+      "name": "Biomes.cover",
+      "parent": "Biomes",
+      "signature": "static cover(terrain: BiomeCoverSource, x: number, z: number, out: Float32Array, channel: 'trees' | 'grass'): Float32Array",
+      "description": "Calculates the final plant growth factors by multiplying the layer weights retrieved from the terrain source by the density factor corresponding to the specified plant type.",
       "params": {
         "terrain": "The terrain source providing biome data.",
         "x": "The X coordinate.",
@@ -329,6 +263,48 @@
         "BiomeCoverSource.layerWeightsAt",
         "BiomeCoverSource.plantDensityAt"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-biomes.ts#BiomeOverride",
+      "label": "Interface",
+      "name": "BiomeOverride",
+      "parent": "",
+      "signature": "export interface BiomeOverride { x0: number; z0: number; x1: number; z1: number; biome: number }",
+      "description": "Defines a specific area within a chunk that overrides the noise-based biome, specifying corner coordinates and the target biome index.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-biomes.ts#BiomeField",
+      "label": "Interface",
+      "name": "BiomeField",
+      "parent": "",
+      "signature": "export interface BiomeField { add(px: number, pz: number): number; weights(px: number, pz: number, x: number, z: number, out: Float32Array): Float32Array; }",
+      "description": "Defines the interface for a terrain field capable of calculating both height offset and biome weights at any given point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-biomes.ts#BiomeCoverSource",
+      "label": "Interface",
+      "name": "BiomeCoverSource",
+      "parent": "",
+      "signature": "export interface BiomeCoverSource { layerWeightsAt(x: number, z: number, out: Float32Array): Float32Array; plantDensityAt(x: number, z: number, channel: 'trees' | 'grass'): number; }",
+      "description": "Defines the interface for any terrain object that can provide biome-related data, specifically layer weights and plant density, at a given coordinate.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

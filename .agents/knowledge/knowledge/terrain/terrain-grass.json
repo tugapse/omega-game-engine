@@ -6,93 +6,63 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the dynamic generation, rendering, and lifecycle of grass tufts across terrain tiles. It calculates visibility based on camera proximity and terrain height, dynamically creating or dropping tiles as the camera moves. It supports two modes of generation: using predefined grass kinds or utilizing custom assets defined in a PropLibrary. The behavior is highly stateful, tracking tile versions and configurations to ensure correct regeneration upon terrain or parameter changes."
+    "semantic_summary": "This component manages the dynamic rendering, placement, and lifecycle of grass tufts across terrain tiles. It calculates the required tiles based on camera proximity and terrain height, dynamically creating, updating, or dropping tiles as the view changes. It supports rendering grass either through built-in kinds or via custom assets loaded from a library of props. The system is highly dependent on terrain state versions to maintain tile integrity."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/behaviours/entity-behaviour.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/core/color.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/core/mesh.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/core/render/engine-quality.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/core/render/instancing.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/entities/camera.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/entities/entity.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/interfaces/json-serialized-data.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/materials/lit-material.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-grass.ts",
       "target": "/shaders/lit-shader.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-grass.ts",
-      "target": "/terrain/terrain-behaviour.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-grass.ts",
-      "target": "/terrain/terrain-biomes.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-grass.ts",
-      "target": "/terrain/terrain-data.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-grass.ts",
-      "target": "/terrain/terrain-prop-entries.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-grass.ts",
-      "target": "/terrain/terrain-prop-tiles.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-grass.ts",
-      "target": "/terrain/terrain-noise.ts",
-      "relation": "imports"
+      "relation": "depends_on"
     }
   ],
   "metadata": {

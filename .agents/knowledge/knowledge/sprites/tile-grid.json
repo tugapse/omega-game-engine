@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "TileGrid",
+    "source_path": "/sprites/tile-grid.ts",
+    "doc_path": "/sprites/tile-grid.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The TileGrid class manages the logical structure of a tilemap using integer IDs, independent of rendering. It provides methods to check boundaries, retrieve tile IDs at specific coordinates, and calculate geometric data. Key functionalities include generating mesh data from tile IDs using sprite sheet UVs and calculating contiguous solid rectangles for collision detection."
+  },
+  "graph_edges": [
+    {
+      "source": "/sprites/tile-grid.ts",
+      "target": "/sprites/tile-grid.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sprites/tile-grid.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

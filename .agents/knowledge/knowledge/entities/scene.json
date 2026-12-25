@@ -6,12 +6,17 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Scene class serves as the central orchestrator for the 3D world state, managing all contained entities and controlling the rendering pipeline's lifecycle. It handles scene initialization, updates the state based on elapsed time, and executes the draw sequence. Key responsibilities include managing entity collections, handling scene-level behaviors, and providing serialization/deserialization hooks for state persistence."
+    "semantic_summary": "This component defines the Scene class, serving as the central container and manager for a 3D environment. It orchestrates the entire lifecycle, including initialization, the game loop (update flow), and the rendering pipeline execution. It handles entity management, state serialization/deserialization, and manages scene-specific configurations like fog and physics settings."
   },
   "graph_edges": [
     {
       "source": "/entities/scene.ts",
       "target": "/entities/scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/entities/scene.ts",
+      "target": "/behaviours/entity-behaviour.json",
       "relation": "imports"
     },
     {
@@ -22,6 +27,11 @@
     {
       "source": "/entities/scene.ts",
       "target": "/core/render/engine-quality.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/entities/scene.ts",
+      "target": "/core/render/scene-index.json",
       "relation": "imports"
     },
     {
@@ -43,11 +53,18 @@
       "source": "/entities/scene.ts",
       "target": "/interfaces/scene-behaviour.json",
       "relation": "imports"
+    },
+    {
+      "source": "/entities/scene.ts",
+      "target": "/physics/scene-physics-settings.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
     "has_side_effects": true
   }
 }
