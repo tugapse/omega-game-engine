@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "SceneIndex",
+    "source_path": "/core/render/scene-index.ts",
+    "doc_path": "/core/render/scene-index.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the SceneIndex, responsible for spatially indexing scene entities to enable efficient frustum culling and querying. It manages the state of entities by reconciling them against a provided list during the sync phase. The index can utilize different spatial structures, such as Octree or Quadtree, and handles entity placement, updates, and querying based on view frustums or light matrices."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/scene-index.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/scene-index.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/scene-index.ts",
+      "target": "/enums/render-layer.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/scene-index.ts",
+      "target": "/core/render/scene-index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

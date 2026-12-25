@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "CubeViews",
+    "source_path": "/reflections/cube-views.ts",
+    "doc_path": "/reflections/cube-views.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides mathematical utilities for generating the necessary matrices to construct a cubemap texture. It calculates the view matrix for each of the six cubemap faces using a specified eye position and retrieves face-specific directions from an external source. It also provides a method to convert a face's view matrix into its corresponding world-space orientation matrix and generates a fixed perspective projection matrix suitable for cubemap rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/cube-views.ts",
+      "target": "/core/render/shadows.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

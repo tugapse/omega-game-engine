@@ -1,0 +1,463 @@
+{
+  "source_path": "/ui/ui-canvas.ts",
+  "symbols": [
+    {
+      "id": "/ui/ui-canvas.ts#UiViewport",
+      "label": "Interface",
+      "name": "UiViewport",
+      "parent": "",
+      "signature": "interface UiViewport { width: number; height: number; density: number; x: number; y: number; zoom: number; }",
+      "description": "Defines the dimensions and transformation parameters of the screen buffer used for drawing UI elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas",
+      "label": "Class",
+      "name": "UiCanvas",
+      "parent": "RendererBehaviour",
+      "signature": "class UiCanvas extends RendererBehaviour { ... }",
+      "description": "Service that manages and draws user interface elements, either on the screen or within a specific 3D world plane. It handles scaling, positioning, and rendering orchestration for UI components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.instanciate",
+      "label": "Method",
+      "name": "UiCanvas.instanciate",
+      "parent": "UiCanvas",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): UiCanvas",
+      "description": "Factory method that constructs and returns a new instance of UiCanvas, requiring a WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext required for initialization."
+      },
+      "returns": "A new UiCanvas instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.of",
+      "label": "Method",
+      "name": "UiCanvas.of",
+      "parent": "UiCanvas",
+      "signature": "static of(entity: SceneEntity | null | undefined): UiCanvas | null",
+      "description": "Searches up the entity's transform chain to determine if an existing UiCanvas instance is associated with that entity or its ancestors.",
+      "params": {
+        "entity": "The starting SceneEntity from which to search for a canvas."
+      },
+      "returns": "The found UiCanvas instance, or null if none exists.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.shown",
+      "label": "Property",
+      "name": "UiCanvas.shown",
+      "parent": "UiCanvas",
+      "signature": "get shown(): boolean",
+      "description": "Determines if the canvas is currently visible, which requires the canvas itself to be active and its parent entity to also be active and showing.",
+      "params": {},
+      "returns": "A boolean indicating visibility.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.serializesMesh",
+      "label": "Property",
+      "name": "UiCanvas.serializesMesh",
+      "parent": "UiCanvas",
+      "signature": "override get serializesMesh(): boolean",
+      "description": "Returns false, indicating that this canvas does not serialize as a mesh.",
+      "params": {},
+      "returns": "false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.isEmpty",
+      "label": "Property",
+      "name": "UiCanvas.isEmpty",
+      "parent": "UiCanvas",
+      "signature": "override get isEmpty(): boolean",
+      "description": "Returns true if the canvas is not operating in 'world' mode, meaning it is not considered part of the scene geometry for rendering purposes.",
+      "params": {},
+      "returns": "A boolean indicating if the canvas is not in world mode.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.trianglesDrawn",
+      "label": "Property",
+      "name": "UiCanvas.trianglesDrawn",
+      "parent": "UiCanvas",
+      "signature": "override get trianglesDrawn(): number",
+      "description": "Calculates the total number of triangles drawn by the canvas by multiplying the batch count of the painter by two.",
+      "params": {},
+      "returns": "The total count of triangles drawn.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.initialize",
+      "label": "Method",
+      "name": "UiCanvas.initialize",
+      "parent": "UiCanvas",
+      "signature": "override initialize(): boolean",
+      "description": "Registers the canvas with the UiInteraction system upon initialization and calls the parent's initialize method.",
+      "params": {},
+      "returns": "A boolean indicating initialization success.",
+      "raises": [],
+      "side_effects": "Registers the canvas with UiInteraction.",
+      "calls": [
+        "UiInteraction.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.update",
+      "label": "Method",
+      "name": "UiCanvas.update",
+      "parent": "UiCanvas",
+      "signature": "override update(elapsed: number): void",
+      "description": "Updates the canvas state by first calling the parent's update, then updating internal tweens, and finally updating the UiInteraction system.",
+      "params": {
+        "elapsed": "The time elapsed since the last frame."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates internal tweens and interacts with UiInteraction.",
+      "calls": [
+        "UiTweens.update",
+        "UiInteraction.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.destroy",
+      "label": "Method",
+      "name": "UiCanvas.destroy",
+      "parent": "UiCanvas",
+      "signature": "override destroy(): void",
+      "description": "Removes the canvas from the UiInteraction system and disposes of its associated QuadRenderer before calling the parent's destroy method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes the canvas from UiInteraction and disposes of the QuadRenderer.",
+      "calls": [
+        "UiInteraction.remove",
+        "QuadRenderer.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.worldBounds",
+      "label": "Method",
+      "name": "UiCanvas.worldBounds",
+      "parent": "UiCanvas",
+      "signature": "override worldBounds(out: Sphere): boolean",
+      "description": "Calculates the bounding sphere of the canvas in world space, provided the canvas is in 'world' mode and has a parent. It uses the parent's model matrix and the canvas's world size.",
+      "params": {
+        "out": "The Sphere object to populate with the calculated bounds."
+      },
+      "returns": "True if the bounds were successfully calculated, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.draw",
+      "label": "Method",
+      "name": "UiCanvas.draw",
+      "parent": "UiCanvas",
+      "signature": "override draw(): void",
+      "description": "Renders the canvas when operating in 'world' mode. It sets the canvas dimensions, sets the scale to zero, paints the UI, calculates the combined world matrix, and draws the batched elements using the camera's projection and view matrices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Renders UI elements into the scene's transparent meshes.",
+      "calls": [
+        "Camera.mainCamera",
+        "UiCanvas.place",
+        "UiCanvas.paint",
+        "mat4.multiply",
+        "this.quads.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.drawScreen",
+      "label": "Method",
+      "name": "UiCanvas.drawScreen",
+      "parent": "UiCanvas",
+      "signature": "drawScreen(view: UiViewport, width: number, height: number): number",
+      "description": "Renders the canvas onto the screen buffer. It first adjusts internal scaling and origin based on the viewport, then paints the UI, constructs an affine transformation matrix, and finally draws the batched elements using that matrix.",
+      "params": {
+        "view": "The UiViewport defining the screen context.",
+        "width": "The width of the drawing buffer in pixels.",
+        "height": "The height of the drawing buffer in pixels."
+      },
+      "returns": "The number of draw calls made.",
+      "raises": [],
+      "side_effects": "Renders UI elements to the screen buffer.",
+      "calls": [
+        "UiCanvas.fit",
+        "UiCanvas.paint",
+        "this.quads.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.onScreen",
+      "label": "Property",
+      "name": "UiCanvas.onScreen",
+      "parent": "UiCanvas",
+      "signature": "get onScreen(): AffineMatrix",
+      "description": "Returns the AffineMatrix that transforms UI units to screen pixels, based on the canvas's last screen drawing parameters.",
+      "params": {},
+      "returns": "The AffineMatrix representing the screen transformation.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.fit",
+      "label": "Method",
+      "name": "UiCanvas.fit",
+      "parent": "UiCanvas",
+      "signature": "fit(view: UiViewport): void",
+      "description": "Adjusts the canvas's internal scaling and origin based on the provided viewport. It calculates the necessary unit scale, determines the bounding box, and applies safe area insets if applicable before calling place.",
+      "params": {
+        "view": "The UiViewport defining the screen context."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (_scale, _origin, _density) and calls place.",
+      "calls": [
+        "UiCanvas.scaleFor",
+        "this.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.scaleFor",
+      "label": "Method",
+      "name": "UiCanvas.scaleFor",
+      "parent": "UiCanvas",
+      "signature": "static scaleFor(canvas: Pick<UiCanvas, 'scaling' | 'reference' | 'match'>, width: number, height: number): number",
+      "description": "Calculates the scaling factor between UI units and screen pixels based on the canvas's scaling mode ('scale' or 'constant') and reference dimensions. It uses a logarithmic interpolation based on the 'match' factor if scaling is relative.",
+      "params": {
+        "canvas": "A partial UiCanvas instance containing scaling configuration.",
+        "width": "The target width of the screen buffer.",
+        "height": "The target height of the screen buffer."
+      },
+      "returns": "The calculated scaling factor.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.pointAt",
+      "label": "Method",
+      "name": "UiCanvas.pointAt",
+      "parent": "UiCanvas",
+      "signature": "pointAt(x: number, y: number): (UiPoint & { distance: number }) | null",
+      "description": "Converts screen coordinates (x, y) into world coordinates, or vice-versa, depending on the canvas mode. If in screen mode, it calculates the point in UI units; if in world mode, it performs a raycast using the main camera to find the intersection point within the canvas's world bounds.",
+      "params": {
+        "x": "The x coordinate in CSS pixels from the left of the game's picture.",
+        "y": "The y coordinate in CSS pixels from its top."
+      },
+      "returns": "An object containing the point in UI units and its distance, or null if no intersection is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Camera.mainCamera",
+        "mat4.invert",
+        "this.worldMatrix"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.nodeOf",
+      "label": "Method",
+      "name": "UiCanvas.nodeOf",
+      "parent": "UiCanvas",
+      "signature": "nodeOf(entity: SceneEntity | null | undefined): UiNode | null",
+      "description": "Searches the canvas's internal list of nodes to find the specific UiNode associated with a given entity.",
+      "params": {
+        "entity": "The SceneEntity whose associated node is being sought."
+      },
+      "returns": "The matching UiNode, or null if not found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.worldMatrix",
+      "label": "Method",
+      "name": "UiCanvas.worldMatrix",
+      "parent": "UiCanvas",
+      "signature": "private worldMatrix(out: mat4): mat4",
+      "description": "Transforms the canvas's world size into a world matrix relative to its parent entity. It translates the size to the center of the entity and then scales it based on units per metre.",
+      "params": {
+        "out": "The output mat4 object to store the resulting world matrix."
+      },
+      "returns": "The calculated world matrix.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.quads",
+      "label": "Property",
+      "name": "UiCanvas.quads",
+      "parent": "UiCanvas",
+      "signature": "private get quads(): QuadRenderer",
+      "description": "Provides access to the internal QuadRenderer instance, initializing it if it has not been created yet.",
+      "params": {},
+      "returns": "The QuadRenderer instance.",
+      "raises": [],
+      "side_effects": "Initializes the QuadRenderer if null.",
+      "calls": [
+        "QuadRenderer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.place",
+      "label": "Method",
+      "name": "UiCanvas.place",
+      "parent": "UiCanvas",
+      "signature": "private place(box: UiBox, width = box.width, height = box.height): void",
+      "description": "Sets the canvas's dimensions (width and height) and recalculates the internal node structure by running the UiSolver against the parent entity and the provided bounding box.",
+      "params": {
+        "box": "The bounding box for the canvas elements.",
+        "width": "The width to set for the canvas (defaults to box.width).",
+        "height": "The height to set for the canvas (defaults to box.height)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (width, height, nodes) and calls UiSolver.solve.",
+      "calls": [
+        "UiSolver.solve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.paint",
+      "label": "Method",
+      "name": "UiCanvas.paint",
+      "parent": "UiCanvas",
+      "signature": "private paint(): void",
+      "description": "Renders all associated UI nodes. It iterates through the nodes, manages scrollable containers by pushing and popping scroll objects, uses the UiPainter to draw elements, and checks for focus rings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws UI elements via UiPainter and manages scroll state.",
+      "calls": [
+        "UiPainter.begin",
+        "UiPainter.use",
+        "UiScroll.paintBars",
+        "this.focusRing"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.focusRing",
+      "label": "Method",
+      "name": "UiCanvas.focusRing",
+      "parent": "UiCanvas",
+      "signature": "private focusRing(painter: UiPainter, node: UiNode): void",
+      "description": "Draws a visual focus ring around a specific UI node using the painter, indicating that the node currently has focus.",
+      "params": {
+        "painter": "The UiPainter instance used for drawing.",
+        "node": "The UiNode around which the ring is drawn."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws a box shape onto the painter's context.",
+      "calls": [
+        "UiPainter.use",
+        "UiPainter.box"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.isIn",
+      "label": "Method",
+      "name": "UiCanvas.isIn",
+      "parent": "UiCanvas",
+      "signature": "private static isIn(node: UiNode | null, ancestor: UiNode): boolean",
+      "description": "Checks if a given node is located within the hierarchy of a specified ancestor node by traversing up the node's parent chain.",
+      "params": {
+        "node": "The node to check for ancestry.",
+        "ancestor": "The node that is potentially the ancestor."
+      },
+      "returns": "True if the node is found within the ancestor's hierarchy, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.toJsonObject",
+      "label": "Method",
+      "name": "UiCanvas.toJsonObject",
+      "parent": "UiCanvas",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the canvas instance into a JsonSerializedData structure by writing its saved fields using the SavedFields utility.",
+      "params": {},
+      "returns": "A JsonSerializedData object containing the canvas state.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SavedFields.write",
+        "EntityBehaviour.prototype.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/ui/ui-canvas.ts#UiCanvas.fromJson",
+      "label": "Method",
+      "name": "UiCanvas.fromJson",
+      "parent": "UiCanvas",
+      "signature": "override fromJson(json: JsonSerializedData): void",
+      "description": "Deserializes the canvas instance from a JsonSerializedData object by first calling the parent's fromJson method and then reading the saved fields into the instance.",
+      "params": {
+        "json": "The JsonSerializedData object containing the serialized state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas instance based on the provided JSON data.",
+      "calls": [
+        "EntityBehaviour.prototype.fromJson",
+        "SavedFields.read"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

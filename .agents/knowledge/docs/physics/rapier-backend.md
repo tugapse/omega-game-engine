@@ -1,63 +1,69 @@
 # RapierBackend (`src/physics/rapier-backend.ts`)
 
-This file implements the `PhysicsBackend` interface using the `@dimforge/rapier3d-compat` library, providing methods to create, simulate, and query a 3D physics world.
+This file implements the physics simulation backend using the Rapier 3D engine, handling world creation, rigid body manipulation, collision detection, and event draining.
 
 ## Look here to
-- How do I initialize the Rapier backend, including loading the WebAssembly module?
-- Where is the logic to convert a `ColliderShape` into a Rapier-compatible description?
-- How can I advance the physics simulation using `step(dt)`?
-- What are the handles used for rigid bodies and colliders in this system?
-- How do I perform a raycast query against the physics world?
-- How should I handle collision and contact force events after simulation steps?
+- How to initialize the physics engine by loading the Rapier module.
+- Where to find the `createBody` logic for setting dynamic, kinematic, or fixed rigid bodies.
+- How to translate a generic `ColliderShape` into a Rapier-specific collider description.
+- What parameters are needed to advance the simulation using `step(dt)`.
+- How to perform a raycast query against the physics world.
+- Where to hook into collision or contact force events after simulation steps.
 
 ## Not here
-- The core engine loop or overall system orchestration: handled in [engine.md](/engine.md).
-- The definition of physics body/collider descriptions: defined in `./physics-backend`.
-- The specific implementation details of `gl-matrix` types: imported from `gl-matrix`.
+- The core physics simulation logic itself; this file interfaces with the external Rapier module ([@dimforge/rapier3d-compat](/node_modules/@dimforge/rapier3d-compat)).
+- The definition of `BackendBodyDesc`, `BackendColliderDesc`, or `PhysicsBackend` which are imported from `./physics-backend`.
+- The specific data structures like `ColliderShape` which are used as input.
 
 ## How it works
 ### Initializing the Backend
-1. Call `RapierBackend.load(rapier)`: This asynchronously calls `rapier.init()` to load the WebAssembly module, then instantiates `RapierBackend` with the initialized module.
-2. Call `RapierBackend.createWorld(gravity)`: This uses the initialized backend instance to create a `RapierWorld`, which sets up the internal `RapierModule.World` and `RapierModule.EventQueue`.
+1. Call `RapierBackend.load(rapier)`: This asynchronously calls `rapier.init()` to load the WebAssembly module, and then instantiates `RapierBackend` with the initialized module.
 
-### Simulating the World
-1. Call `RapierWorld.step(dt)`: This sets the `world.timestep` to `dt` and then calls `world.step(this.events)` to advance the simulation.
+### Creating a Physics World
+1. Call `RapierBackend.createWorld(gravity)`: This instantiates `RapierWorld`, which internally creates a `RapierModule.World` using the provided Rapier module instance (`R`) and the initial gravity vector.
+
+### Advancing Simulation
+1. Call `RapierWorld.step(dt)`: This sets the world's timestep to `dt` and then calls `this.world.step(this.events)` to advance the physics simulation, processing events via the internal `EventQueue`.
 
 ### Creating a Rigid Body
-1. Call `RapierWorld.createBody(d)`: It checks `d.type` against `RigidBodyType` to select the correct Rapier descriptor (`dynamic`, `kinematicPositionBased`, or `fixed`).
-2. It configures the descriptor using properties from `d` (position, rotation, damping, etc.).
-3. It calls `this.world.createRigidBody(desc)` and returns the resulting handle.
+1. Call `RapierWorld.createBody(d)`: This determines the correct Rapier body description (`RigidBodyDesc.dynamic()`, `.kinematicPositionBased()`, or `.fixed()`) based on `d.type`.
+2. It then configures the description using properties from `d` (position, rotation, damping, etc.).
+3. Finally, `this.world.createRigidBody(desc)` is called, and the resulting handle is returned.
 
 ### Creating a Collider
-1. Call `RapierWorld.createCollider(d, body)`: It first calls `shapeDesc(d.shape)` to convert the shape description.
-2. It configures the collider descriptor using `d`'s properties (friction, restitution, mass/density).
-3. It sets active events based on `d.contactEvents` and checks for contact force thresholds.
+1. Call `RapierWorld.createCollider(d, body)`: This first calls `shapeDesc(d.shape)` to convert the generic shape into a Rapier `ColliderDesc`.
+2. It configures the collider description with position, rotation, friction, and restitution.
+3. It checks `d.contactEvents` and `d.contactForceThreshold` to set active events on the description.
 4. It calls `this.world.createCollider(desc, parent)` where `parent` is derived from `body` if provided.
 
-### Retrieving Body Pose
-1. Call `RapierWorld.getBodyPose(body, position, rotation)`: It retrieves the `RapierModule.RigidBody` using `this.world.getRigidBody(body)` and extracts its translation and rotation, populating the output `vec3` and `quat`.
-
 ### Raycasting
-1. Call `RapierWorld.raycast(origin, direction, maxDistance, solid)`: It normalizes the input `direction`, creates a `RapierModule.Ray`, and calls `this.world.castRayAndGetNormal`.
-2. If a hit occurs, it constructs and returns a `BackendRaycastHit` containing the collider handle, distance, calculated point, and normal.
+1. Call `RapierWorld.raycast(origin, direction, maxDistance, solid, ignore)`: The direction vector is normalized.
+2. `this.world.castRayAndGetNormal` is called with the ray parameters.
+3. If a hit occurs, a `BackendRaycastHit` object is constructed using the hit time, point, and normal.
+
+### Draining Events
+1. Call `RapierWorld.drainEvents(onContact, onContactForce)`: This calls `this.events.drainCollisionEvents` and `this.events.drainContactForceEvents`, passing the provided callbacks to process accumulated events.
 
 ## Changing it
-### Changing Rigid Body Creation Logic
-1. Modify `RapierWorld.createBody(d)`: Adjust the logic that selects between `RigidBodyDesc.dynamic()`, `RigidBodyDesc.kinematicPositionBased()`, or `RigidBodyDesc.fixed()` based on `d.type`.
-2. Ensure that any changes to the expected properties in `BackendBodyDesc` are reflected here.
+### Modifying Rigid Body Creation Parameters
+1. Update the logic within `RapierWorld.createBody` to support new body types or properties by modifying the conditional checks against `d.type` or adding new setters to the `RigidBodyDesc` configuration chain.
+2. Ensure any new properties map correctly to the underlying Rapier API calls.
 
-### Modifying Collider Shape Conversion
-1. Modify `RapierWorld.shapeDesc(shape)`: Update the `switch` statement to handle a new `shape.type` (e.g., 'mesh') by calling the appropriate Rapier descriptor constructor.
-2. If adding a new shape type, ensure the corresponding data structure in `ColliderShape` is updated elsewhere.
+### Changing Collider Shape Handling
+1. Modify the `switch` statement inside `RapierWorld.shapeDesc` to recognize a new `shape.type`.
+2. Implement the necessary Rapier constructor (e.g., `ColliderDesc.newShape(...)`) for the new type.
+3. If the new shape requires specific data transformation (like `heightfield`), implement the required data marshalling logic.
 
-### Altering Simulation Step Behavior
-1. Modify `RapierWorld.step(dt)`: Change how `dt` is passed to `this.world.timestep` or alter the call to `this.world.step(this.events)` if different event handling is required during the step.
+### Altering Physics Step Behavior
+1. Modify `RapierWorld.step(dt)` to change how `dt` is used or how the event queue is passed to `this.world.step()`.
+2. If simulation parameters need to be changed globally, update `RapierWorld.setGravity(gravity)` or modify the initial gravity passed to the constructor.
 
 ## Contracts & pitfalls
-- The `RapierBackend` constructor requires a fully initialized Rapier module object; failure to call `RapierBackend.load()` first will cause runtime errors.
-- `shapeDesc` throws an error if a `convexHull` is degenerate; inputs must guarantee valid points.
-- `createCollider` relies on `body` handle being valid if not null; accessing `this.world.getRigidBody(body)` for an invalid handle will result in `undefined` for `parent`.
-- `getBodyPose` and `setBodyPose` rely on the provided `body` handle existing in the world; if the handle is stale, the underlying Rapier call will fail or return incorrect data.
+- `RapierBackend.load` requires the input `rapier` object to have an `init(): Promise<void>` method.
+- `RapierWorld.createBody` relies on `d.type` matching one of the defined `RigidBodyType` values to correctly select the Rapier body description constructor.
+- `RapierWorld.shapeDesc` throws an error if a `convexHull` shape is degenerate (i.e., if `!desc` is true after construction).
+- `RapierWorld.createCollider` assumes that if `d.mass > 0`, mass is set; otherwise, density is set.
+- `RapierWorld.raycast` requires the `ignore` array to contain handles if filtering is needed, and the callback must correctly map handles to the `ignore` array check.
 
 ## Configuration
 No configuration.

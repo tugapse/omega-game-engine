@@ -1,0 +1,55 @@
+{
+  "component": {
+    "name": "OutcropRocks",
+    "source_path": "/terrain/outcrop-rocks.ts",
+    "doc_path": "/terrain/outcrop-rocks.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the entire lifecycle for generating rock outcrops within a terrain system. It handles candidate placement based on terrain suitability (slope, height, layers), generates necessary mesh data for various rock variants, and manages the instancing of these rocks into rendering buffers. It also provides logic to map rocks to specific prop entries based on terrain cover data."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/outcrop-rocks.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/outcrop-rocks.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/outcrop-rocks.ts",
+      "target": "/core/seeded-random.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/outcrop-rocks.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/outcrop-rocks.ts",
+      "target": "/terrain/terrain-data.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/outcrop-rocks.ts",
+      "target": "/terrain/prop-entries.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/outcrop-rocks.ts",
+      "target": "/props/prop-set.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

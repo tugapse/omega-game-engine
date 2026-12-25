@@ -1,0 +1,79 @@
+{
+  "source_path": "/animation/animation-sampler.ts",
+  "symbols": [
+    {
+      "id": "/src/animation/animation-sampler.ts#componentCount",
+      "label": "Method",
+      "name": "AnimationSampler.componentCount",
+      "parent": "AnimationSampler",
+      "signature": "static componentCount(property: AnimatedProperty): number",
+      "description": "Determines the size of a single value for a given animated property. It returns 4 if the property is 'rotation' (implying a quaternion), and 3 for all other properties.",
+      "params": {
+        "property": "The AnimatedProperty defining the channel"
+      },
+      "returns": "The component count (4 or 3)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-sampler.ts#findKey",
+      "label": "Method",
+      "name": "AnimationSampler.findKey",
+      "parent": "AnimationSampler",
+      "signature": "static findKey(times: Float32Array, t: number, hint = 0): number",
+      "description": "Locates the index of the keyframe that occurs at or immediately precedes the given time `t`. It handles edge cases where `t` is outside the keyframe range by returning 0 or the last index. It utilizes an optimized binary search, which can achieve O(1) performance if a valid `hint` is provided.",
+      "params": {
+        "times": "The array containing all keyframe times",
+        "t": "The current time to sample",
+        "hint": "The previously found key index, used for optimization (defaults to 0)"
+      },
+      "returns": "The index of the keyframe at or immediately preceding time `t`",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-sampler.ts#sample",
+      "label": "Method",
+      "name": "AnimationSampler.sample",
+      "parent": "AnimationSampler",
+      "signature": "static sample(channel: AnimationChannel, t: number, out: Float32Array | number[], hint = 0): number",
+      "description": "Retrieves the value of an animation channel at a specific time `t`, storing the result in the `out` array. It calculates the appropriate interpolation method (STEP, LINEAR, or CUBICSPLINE) based on the channel configuration. If cubic spline is used, it applies Hermite interpolation; if linear, it uses linear interpolation or quaternion SLERP for rotation. It returns the key index used for the next sample hint.",
+      "params": {
+        "channel": "The animation channel containing time and value data",
+        "t": "The time at which to sample the channel",
+        "out": "The array where the resulting interpolated value is written",
+        "hint": "The previously found key index for optimization (defaults to 0)"
+      },
+      "returns": "The index of the keyframe used for interpolation",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSampler.componentCount",
+        "AnimationSampler.findKey",
+        "AnimationSampler.normalize4",
+        "quat.slerp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animation-sampler.ts#normalize4",
+      "label": "Method",
+      "name": "AnimationSampler.normalize4",
+      "parent": "AnimationSampler",
+      "signature": "private static normalize4(v: Float32Array | number[]): void",
+      "description": "Normalizes a 4-component vector in place by dividing each component by the vector's Euclidean length (hypotenuse). This is specifically used after quaternion interpolation to ensure the resulting quaternion is a unit quaternion.",
+      "params": {
+        "v": "The vector to normalize in place"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input vector `v`",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

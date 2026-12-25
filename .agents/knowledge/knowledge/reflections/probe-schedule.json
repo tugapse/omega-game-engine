@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "ProbeSchedule",
+    "source_path": "/reflections/probe-schedule.ts",
+    "doc_path": "/reflections/probe-schedule.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the scheduling logic for reflection probes within a scene, determining the next probe to photograph based on scene stability and probe configuration. It tracks probe states using a WeakMap, checking if probes are due based on time, frame count, or configuration changes. The logic relies on scene loading checks to ensure entities are ready for capture before selecting the oldest eligible probe."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/probe-schedule.ts",
+      "target": "/reflections/probe-schedule.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/probe-schedule.ts",
+      "target": "/core/render/culling.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/probe-schedule.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/probe-schedule.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

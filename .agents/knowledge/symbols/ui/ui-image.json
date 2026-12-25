@@ -1,0 +1,159 @@
+{
+  "source_path": "/ui/ui-image.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-image.ts#UiImage",
+      "label": "Class",
+      "name": "UiImage",
+      "parent": "",
+      "signature": "class UiImage extends UiElement {",
+      "description": "Service that manages rendering an image texture onto a UI element, supporting various fitting modes, slicing, and partial filling effects. It handles asynchronous texture loading and resource cleanup.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads and modifies internal state (_uri, _loading, _handle). Calls external resource acquisition.",
+      "calls": [
+        "UiImage.load",
+        "UiImage.fitted",
+        "UiImage.nineSlices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-image.ts#UiImage.instanciate",
+      "label": "Method",
+      "name": "UiImage.instanciate",
+      "parent": "UiImage",
+      "signature": "static override instanciate(): UiImage",
+      "description": "Constructs and returns a new instance of the UiImage class.",
+      "params": {},
+      "returns": "a new UiImage instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-image.ts#UiImage.fitSize",
+      "label": "Method",
+      "name": "UiImage.fitSize",
+      "parent": "UiImage",
+      "signature": "override fitSize(): UiPoint | null",
+      "description": "Returns the dimensions (width and height) of the texture handle if available, otherwise returns null.",
+      "params": {},
+      "returns": "the texture dimensions as UiPoint, or null if the handle is unavailable",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-image.ts#UiImage.paint",
+      "label": "Method",
+      "name": "UiImage.paint",
+      "parent": "UiImage",
+      "signature": "override paint(painter: UiPainter, node: UiNode): void",
+      "description": "Renders the image onto the provided UI node. It first ensures the texture is loaded, then either draws a fallback box, calls nineSlices for segmented rendering, or uses fitted to calculate UVs for standard rendering.",
+      "params": {
+        "painter": "the painter object used for drawing",
+        "node": "the UI node receiving the paint call"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls load() to potentially acquire a texture resource.",
+      "calls": [
+        "UiImage.load",
+        "UiImage.filled",
+        "UiImage.nineSlices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-image.ts#UiImage.destroy",
+      "label": "Method",
+      "name": "UiImage.destroy",
+      "parent": "UiImage",
+      "signature": "override destroy(): void",
+      "description": "Releases the held texture resource handle and resets the internal URI state to ensure proper cleanup.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Releases the resource handle via _handle?.release() and resets internal state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-image.ts#UiImage.fitted",
+      "label": "Method",
+      "name": "UiImage.fitted",
+      "parent": "UiImage",
+      "signature": "static fitted(fit: UiImageFit, box: UiBox, width: number, height: number): { box: UiBox; uv: Uv }",
+      "description": "Calculates the necessary bounding box placement and UV coordinates based on the specified fitting mode ('contain' or 'cover'). It returns the calculated box and UV array, or a default if the fit mode is not 'contain' or 'cover' or dimensions are invalid.",
+      "params": {
+        "fit": "the fitting mode ('contain' or 'cover')",
+        "box": "the target UI box",
+        "width": "the source texture width",
+        "height": "the source texture height"
+      },
+      "returns": "{ box: UiBox; uv: Uv }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-image.ts#UiImage.filled",
+      "label": "Method",
+      "name": "UiImage.filled",
+      "parent": "UiImage",
+      "signature": "private filled(box: UiBox, uv: Uv): UiBox & { uv: Uv; fillAmount?: number; fillStart?: number }",
+      "description": "Modifies the input box and UV coordinates based on the current fill mode (e.g., 'left', 'right', 'top', 'bottom'). It clamps the fill amount between 0 and 1.",
+      "params": {
+        "box": "the original UI box",
+        "uv": "the original UV coordinates"
+      },
+      "returns": "a modified box object including UVs and optional fill metadata",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-image.ts#UiImage.nineSlices",
+      "label": "Method",
+      "name": "UiImage.nineSlices",
+      "parent": "UiImage",
+      "signature": "private nineSlices(box: UiBox, width: number, height: number, draw: (b: UiBox, uv: Uv) => void): void",
+      "description": "Renders the image by drawing nine segmented parts based on the defined slice dimensions. It calculates scaling factors to ensure slices fit within the box dimensions, preventing division by zero.",
+      "params": {
+        "box": "the target UI box",
+        "width": "the source texture width",
+        "height": "the source texture height",
+        "draw": "a callback function to draw a single segment"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-image.ts#UiImage.load",
+      "label": "Method",
+      "name": "UiImage.load",
+      "parent": "UiImage",
+      "signature": "private load(gl: WebGL2RenderingContext): void",
+      "description": "Asynchronously loads the texture resource specified by this.texture if it hasn't been loaded or if the URI has changed. It manages the loading state and updates the internal handle upon success or logs an error on failure.",
+      "params": {
+        "gl": "the WebGL2RenderingContext"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls Resources.for(gl).textures.acquire(uri) which performs network/resource acquisition. Mutates _loading, _handle, and _uri.",
+      "calls": [
+        "Resources.for(gl).textures.acquire"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

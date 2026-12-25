@@ -6,7 +6,7 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements core terrain manipulation logic, providing functions for sculpting height maps, painting splat layers, and managing plant distribution across a TerrainGrid. It handles various sculpting tools like raise, lower, smooth, and noise, while also providing robust history tracking via TerrainHistory for undo/redo operations. It manages state changes across terrain chunks, ensuring data integrity during complex modifications."
+    "semantic_summary": "This component provides a comprehensive set of static methods for manipulating terrain data, including height sculpting, layer painting, plant mask modification, and hole cutting on a TerrainGrid. It manages complex state changes by utilizing TerrainHistory to track and allow for undo/redo operations across various modification types. Core functionality involves calculating brush falloff, applying iterative changes based on tool type, and ensuring data integrity during state saving and restoration."
   },
   "graph_edges": [
     {

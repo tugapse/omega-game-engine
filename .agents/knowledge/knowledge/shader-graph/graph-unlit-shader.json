@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "GraphUnlitShader",
+    "source_path": "/shader-graph/graph-unlit-shader.ts",
+    "doc_path": "/shader-graph/graph-unlit-shader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This class implements a specialized shader designed to render surfaces without incorporating lighting or fog effects, focusing solely on color, emission, and alpha. It manages the integration of a material graph by loading it during initialization to dynamically modify shader sources. The component supports rebuilding its program when the underlying material graph is edited and handles data loading by setting uniforms like camera position."
+  },
+  "graph_edges": [
+    {
+      "source": "/shader-graph/graph-unlit-shader.ts",
+      "target": "/shader-graph/graph-unlit-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-unlit-shader.ts",
+      "target": "/shaders/shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-unlit-shader.ts",
+      "target": "/enums/shader-uniforms.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-unlit-shader.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-unlit-shader.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-unlit-shader.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-unlit-shader.ts",
+      "target": "/shader-graph/graph-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-unlit-shader.ts",
+      "target": "/shader-graph/graph-binding.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-unlit-shader.ts",
+      "target": "/shader-graph/graph-source.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

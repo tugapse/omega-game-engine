@@ -1,85 +1,83 @@
 {
   "component": {
-    "name": "terrain-pebbles.ts",
+    "name": "TerrainPebblesBehaviour",
     "source_path": "/terrain/terrain-pebbles.ts",
     "doc_path": "/terrain/terrain-pebbles.json",
-    "type": "script"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, TerrainPebblesBehaviour, manages the procedural generation, rendering, and dynamic updating of small, non-colliding stone pebbles across a terrain surface near the camera. It calculates pebble placement based on terrain suitability (layers, slope, water level) and camera distance, using instanced rendering for performance. The system supports both built-in pebble generation and custom prop placement via a configurable library, dynamically synchronizing collision spheres for placed props when required."
+    "semantic_summary": "This component manages the procedural generation, rendering, and dynamic updating of small stone pebbles distributed across the terrain surface near the camera. It calculates tile visibility based on camera distance and terrain features, dynamically creating or dropping pebble tiles in a refresh cycle. It supports generation from built-in stone variants or custom entries defined in a prop library, handling rendering, LOD, and physics synchronization for the generated instances."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/behaviours/entity-behaviour.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/core/color.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/core/mesh.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/core/render/engine-quality.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/core/render/instancing.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/entities/camera.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/entities/entity.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/interfaces/json-serialized-data.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/materials/lit-material.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/physics/collider-behaviour.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
       "target": "/physics/physics-world.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-pebbles.ts",
-      "target": "/props/prop-set.json",
-      "relation": "imports"
+      "target": "/shaders/lit-shader.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "gl-matrix"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

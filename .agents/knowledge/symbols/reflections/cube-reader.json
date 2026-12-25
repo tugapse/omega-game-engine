@@ -1,0 +1,139 @@
+{
+  "source_path": "/reflections/cube-reader.ts",
+  "symbols": [
+    {
+      "id": "/reflections/cube-reader.ts#CubeReader",
+      "label": "Class",
+      "name": "CubeReader",
+      "parent": "",
+      "signature": "export class CubeReader {",
+      "description": "Service that manages asynchronous reading of cubemap faces from the GPU using WebGL2, allowing the application to request data without blocking the rendering pipeline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-reader.ts#CubeReader.constructor",
+      "label": "Constructor",
+      "name": "CubeReader.constructor",
+      "parent": "CubeReader",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the reader by accepting the WebGL2 rendering context required for all GPU operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for all GPU interactions"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-reader.ts#CubeReader.now",
+      "label": "Method",
+      "name": "CubeReader.now",
+      "parent": "CubeReader",
+      "signature": "now(from: CubeTarget, level: number): Float32Array[]",
+      "description": "Reads the texels of every face of a cubemap synchronously, blocking until the GPU has drawn them. It iterates through all faces, binds each, reads the pixels into a temporary array, and converts the data to a linear float format.",
+      "params": {
+        "from": "The CubeTarget defining the cubemap source",
+        "level": "The mipmap level to read from"
+      },
+      "returns": "An array of Float32Array, where each element contains the texels for one cubemap face.",
+      "raises": [],
+      "side_effects": "Performs synchronous GPU reads via gl.readPixels.",
+      "calls": [
+        "CubeReader.texels",
+        "CubeReader.linear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-reader.ts#CubeReader.ask",
+      "label": "Method",
+      "name": "CubeReader.ask",
+      "parent": "CubeReader",
+      "signature": "ask(from: CubeTarget, level: number): void",
+      "description": "Initiates an asynchronous read request for the cubemap faces. It sets internal state, allocates a pixel pack buffer, binds it, executes gl.readPixels for all faces into this buffer, and creates a synchronization fence to signal completion later.",
+      "params": {
+        "from": "The CubeTarget defining the cubemap source",
+        "level": "The mipmap level to read from"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Allocates and binds a WebGLBuffer, creates a WebGLSync fence, and performs GPU reads.",
+      "calls": [
+        "CubeReader.texels"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-reader.ts#CubeReader.take",
+      "label": "Method",
+      "name": "CubeReader.take",
+      "parent": "CubeReader",
+      "signature": "take(): Float32Array[] | null",
+      "description": "Retrieves the texels that were requested via ask(). It first checks the synchronization fence; if signaled, it reads the data from the bound pixel pack buffer into memory and returns the faces as an array of Float32Array; otherwise, it returns null.",
+      "params": {},
+      "returns": "An array of Float32Array containing the texels for each face, or null if the GPU fence has not signaled.",
+      "raises": [],
+      "side_effects": "Performs GPU reads via gl.getBufferSubData and deletes the synchronization fence.",
+      "calls": [
+        "CubeReader.texels",
+        "CubeReader.linear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-reader.ts#CubeReader.dispose",
+      "label": "Method",
+      "name": "CubeReader.dispose",
+      "parent": "CubeReader",
+      "signature": "dispose(): void",
+      "description": "Releases all GPU resources held by the reader instance, specifically deleting the associated WebGLSync fence and WebGLBuffer to prevent resource leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes the WebGLSync fence and WebGLBuffer from the GPU context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-reader.ts#CubeReader.texels",
+      "label": "Method",
+      "name": "CubeReader.texels",
+      "parent": "CubeReader",
+      "signature": "private static texels(hdr: boolean, side: number, faces = 1): Float32Array | Uint8Array",
+      "description": "Calculates and returns a typed array (Float32Array or Uint8Array) of the required length to hold the pixel data for the specified number of faces and side length, based on whether the data is HDR or not.",
+      "params": {
+        "hdr": "Boolean indicating if the data is High Dynamic Range (HDR)",
+        "side": "The side length of the cubemap face",
+        "faces": "The number of faces to allocate space for (default 1)"
+      },
+      "returns": "A typed array (Float32Array or Uint8Array) of the calculated size.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/cube-reader.ts#CubeReader.linear",
+      "label": "Method",
+      "name": "CubeReader.linear",
+      "parent": "CubeReader",
+      "signature": "private static linear(texels: Float32Array | Uint8Array): Float32Array",
+      "description": "Converts raw pixel data into a linear float array. If the input is already a Float32Array, it is returned as is; otherwise, it converts a Uint8Array by dividing each component by 255.",
+      "params": {
+        "texels": "The raw pixel data array (Float32Array or Uint8Array)"
+      },
+      "returns": "A Float32Array representing the linear representation of the texels.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

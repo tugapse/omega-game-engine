@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "/terrain/terrain-cave.ts#CaveNode",
-      "label": "Interface",
+      "label": "Type",
       "name": "CaveNode",
       "parent": "",
       "signature": "export interface CaveNode { x: number; y: number; z: number; r: number; kind?: CaveNodeKind | 'path'; }",
-      "description": "Represents a point within a cave structure, storing its spatial coordinates and radius. It can optionally be tagged with a kind indicating its role in the cave structure, such as an entrance or chamber.",
+      "description": "Represents a point within a cave structure, defined by its spatial coordinates and radius. It can optionally carry a 'kind' indicating its role in the cave structure, such as an entrance or chamber.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "CaveNodeKind",
       "parent": "",
       "signature": "export type CaveNodeKind = 'entrance' | 'tunnel' | 'chamber';",
-      "description": "Defines the possible categorical types a cave node can possess, such as an entrance, a segment of a tunnel, or a chamber center.",
+      "description": "Defines the possible categorical roles a cave node can have within the cave structure.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "TerrainCave",
       "parent": "",
       "signature": "export interface TerrainCave { nodes: CaveNode[]; edges: [number, number][]; rough?: number; seed?: number; }",
-      "description": "Models a cave structure by defining its constituent nodes (points) and edges (tunnels connecting nodes). It optionally stores roughness and a seed for procedural generation.",
+      "description": "Represents a complete cave structure, consisting of a collection of nodes and the edges (tunnels) connecting those nodes. It optionally stores roughness and a seed for procedural variation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "CAVE_BLEND",
       "parent": "",
       "signature": "export const CAVE_BLEND = 0.35;",
-      "description": "A constant factor determining how smoothly the shapes of intersecting cave volumes blend together.",
+      "description": "A constant factor determining how shapes blend into each other, expressed as a share of the smaller radius.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -77,7 +77,7 @@
       "name": "CAVE_FLOOR",
       "parent": "",
       "signature": "export const CAVE_FLOOR = 0.6;",
-      "description": "A constant factor used to determine the height of a tunnel's floor relative to its radius, ensuring a walkable bottom.",
+      "description": "A constant used to determine the floor level of a tunnel, representing a share of the radius below the axis where the floor is flat.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -91,7 +91,21 @@
       "name": "CAVE_SQUASH",
       "parent": "",
       "signature": "export const CAVE_SQUASH = 1.35;",
-      "description": "A constant factor that alters the aspect ratio of the tunnel's cross-section, making it wider than it is tall.",
+      "description": "A constant that controls the ratio of tunnel height to width, effectively squashing the Y component during distance calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#ROUGH_FADE",
+      "label": "Constant",
+      "name": "ROUGH_FADE",
+      "parent": "",
+      "signature": "const ROUGH_FADE: [number, number] = [0.5, 3];",
+      "description": "A constant tuple defining the depth range [start, end] over which wall roughness is applied, starting at 0.5 meters.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -105,7 +119,7 @@
       "name": "CAVE_SURFACE_SINK",
       "parent": "",
       "signature": "export const CAVE_SURFACE_SINK = 0.04;",
-      "description": "A constant defining how far the cave's mesh sinks below the ground level, allowing the ground surface to hide the cave mesh where they overlap.",
+      "description": "A constant defining how far the cave's mesh sinks below the ground surface, ensuring the ground drawn over it hides the cave mesh.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -114,12 +128,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-cave.ts#pitCave",
-      "label": "Function",
-      "name": "pitCave",
+      "id": "/terrain/terrain-cave.ts#CaveShape",
+      "label": "Class",
+      "name": "CaveShape",
       "parent": "",
-      "signature": "export function pitCave(x: number, z: number, radius: number, depth: number, ground: number, top = ground): TerrainCave",
-      "description": "Generates a specific type of cave structure, known as a pit, centered at (x, z). It calculates two primary nodes: one at the top surface and one at the floor, connecting them with an edge.",
+      "signature": "export class CaveShape { ... }",
+      "description": "A utility class containing static mathematical methods for generating, bounding, and calculating the signed distance field for cave structures. It handles pit generation, distance calculations, and data packing for shaders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CaveShape.pit",
+      "label": "Method",
+      "name": "CaveShape.pit",
+      "parent": "CaveShape",
+      "signature": "static pit(x: number, z: number, radius: number, depth: number, ground: number, top = ground): TerrainCave",
+      "description": "Generates a simple pit cave structure by constructing two nodes (top surface and floor) and connecting them with a single edge. It determines the floor height based on the provided depth and ground level.",
       "params": {
         "x": "The X coordinate of the pit center.",
         "z": "The Z coordinate of the pit center.",
@@ -128,38 +156,35 @@
         "ground": "The ground height at (x, z).",
         "top": "The highest ground surrounding the pit (defaults to ground)."
       },
-      "returns": "The generated TerrainCave structure.",
+      "returns": "The generated pit cave structure (TerrainCave).",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-cave.ts#caveBounds",
-      "label": "Function",
-      "name": "caveBounds",
-      "parent": "",
-      "signature": "export function caveBounds(cave: TerrainCave): CaveBox",
-      "description": "Calculates the smallest axis-aligned bounding box that completely encloses all nodes of a given cave structure. It incorporates padding based on the cave's roughness and mouth roughness.",
+      "id": "/terrain/terrain-cave.ts#CaveShape.bounds",
+      "label": "Method",
+      "name": "CaveShape.bounds",
+      "parent": "CaveShape",
+      "signature": "static bounds(cave: TerrainCave): CaveBox",
+      "description": "Calculates the smallest axis-aligned bounding box that encloses all nodes of a given cave. The bounding box is expanded by the cave's roughness and mouth roughness.",
       "params": {
         "cave": "The cave structure to bound."
       },
-      "returns": "The axis-aligned bounding box [minX, minY, minZ, maxX, maxY, maxZ].",
+      "returns": "The axis-aligned bounding box (CaveBox).",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "roughness",
-        "mouthRoughness"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-cave.ts#boxesMeetXZ",
-      "label": "Function",
-      "name": "boxesMeetXZ",
-      "parent": "",
-      "signature": "export function boxesMeetXZ(a: CaveBox, b: CaveBox): boolean",
-      "description": "Checks if two provided axis-aligned bounding boxes overlap when only considering their X and Z dimensions, effectively ignoring vertical (Y) separation.",
+      "id": "/terrain/terrain-cave.ts#CaveShape.boxesMeet",
+      "label": "Method",
+      "name": "CaveShape.boxesMeet",
+      "parent": "CaveShape",
+      "signature": "static boxesMeet(a: CaveBox, b: CaveBox): boolean",
+      "description": "Checks if two provided axis-aligned bounding boxes overlap in the X and Z dimensions, ignoring vertical (Y) extent.",
       "params": {
         "a": "The first cave box.",
         "b": "The second cave box."
@@ -171,12 +196,77 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-cave.ts#capsule",
-      "label": "Function",
-      "name": "capsule",
-      "parent": "",
-      "signature": "function capsule(a: CaveNode, b: CaveNode, x: number, y: number, z: number): number",
-      "description": "Calculates the distance from a given point (x, y, z) to a capsule segment defined by two cave nodes (a and b). This distance is modified by the CAVE_SQUASH and CAVE_FLOOR constants.",
+      "id": "/terrain/terrain-cave.ts#CaveShape.distance",
+      "label": "Method",
+      "name": "CaveShape.distance",
+      "parent": "CaveShape",
+      "signature": "static distance(cave: TerrainCave, x: number, y: number, z: number, depth = 0): number",
+      "description": "Computes the signed distance from a point (x, y, z) to the cave's air volume. It first calculates the minimum distance to all tunnel segments and nodes, then modifies this distance based on mouth roughness and depth-based roughness fading.",
+      "params": {
+        "cave": "The cave structure.",
+        "x": "The X coordinate.",
+        "y": "The Y coordinate.",
+        "z": "The Z coordinate.",
+        "depth": "The depth below the ground (default is 0)."
+      },
+      "returns": "The signed distance to the cave's air.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CaveShape.smoothMin",
+        "CaveShape.capsule",
+        "CaveShape.mouthRoughness",
+        "CaveShape.mouthNoise",
+        "CaveShape.roughness",
+        "CaveShape.noise"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CaveShape.mouthRoughness",
+      "label": "Method",
+      "name": "CaveShape.mouthRoughness",
+      "parent": "CaveShape",
+      "signature": "static mouthRoughness(cave: TerrainCave): number",
+      "description": "Calculates the maximum displacement caused by mouth bumps for a cave. It determines the narrowest radius among all nodes and scales this value based on the cave's roughness.",
+      "params": {
+        "cave": "The cave structure."
+      },
+      "returns": "The maximum displacement distance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CaveShape.pack",
+      "label": "Method",
+      "name": "CaveShape.pack",
+      "parent": "CaveShape",
+      "signature": "static pack(caves: TerrainCave[], box: CaveBox, max = MAX_CAVE_SHAPES): { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number }",
+      "description": "Prepares data from an array of caves for consumption by the ground shader. It filters caves based on the provided bounding box and populates arrays containing node positions, edge data, group IDs, and noise parameters.",
+      "params": {
+        "caves": "An array of cave structures.",
+        "box": "The bounding box of the area of interest.",
+        "max": "The maximum number of shapes to return (defaults to MAX_CAVE_SHAPES)."
+      },
+      "returns": "An object containing arrays of node data (a, b), group IDs, noise parameters, and the total count of packed shapes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CaveShape.boxesMeet",
+        "CaveShape.bounds",
+        "CaveShape.mouthRoughness"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CaveShape.capsule",
+      "label": "Method",
+      "name": "CaveShape.capsule",
+      "parent": "CaveShape",
+      "signature": "private static capsule(a: CaveNode, b: CaveNode, x: number, y: number, z: number): number",
+      "description": "Calculates the distance from a point (x, y, z) to a capsule segment defined by two nodes (a and b). This calculation incorporates squashing based on CAVE_SQUASH and floor adjustments based on CAVE_FLOOR.",
       "params": {
         "a": "The starting node of the capsule.",
         "b": "The ending node of the capsule.",
@@ -184,38 +274,38 @@
         "y": "The Y coordinate of the point.",
         "z": "The Z coordinate of the point."
       },
-      "returns": "The modified distance from the point to the capsule.",
+      "returns": "The modified distance from the point to the capsule segment.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-cave.ts#noise3",
-      "label": "Function",
-      "name": "noise3",
-      "parent": "",
-      "signature": "function noise3(x: number, y: number, z: number, seed: number): number",
-      "description": "Generates a pseudo-random noise value in 3D space, returning a value between -1 and 1. It uses a deterministic hashing function seeded by the provided seed.",
+      "id": "/terrain/terrain-cave.ts#CaveShape.noise",
+      "label": "Method",
+      "name": "CaveShape.noise",
+      "parent": "CaveShape",
+      "signature": "private static noise(x: number, y: number, z: number, seed: number): number",
+      "description": "Generates a smooth, pseudo-random noise value in 3D space, returning a value between -1 and 1. The noise calculation is seeded using the provided seed and uses specific hashing functions.",
       "params": {
         "x": "The X coordinate for noise sampling.",
         "y": "The Y coordinate for noise sampling.",
         "z": "The Z coordinate for noise sampling.",
         "seed": "The seed used for pseudo-random number generation."
       },
-      "returns": "The noise value between -1 and 1.",
+      "returns": "The noise value (-1 to 1).",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-cave.ts#smoothMin",
-      "label": "Function",
-      "name": "smoothMin",
-      "parent": "",
-      "signature": "function smoothMin(a: number, b: number, k: number): number",
-      "description": "Computes a smoothed minimum between two distance values (a and b), blending them based on a factor k. If k is zero or less, it returns the standard minimum.",
+      "id": "/terrain/terrain-cave.ts#CaveShape.smoothMin",
+      "label": "Method",
+      "name": "CaveShape.smoothMin",
+      "parent": "CaveShape",
+      "signature": "private static smoothMin(a: number, b: number, k: number): number",
+      "description": "Computes a smoothed minimum of two distance values (a and b), blending them based on a factor k. If k is zero or less, it defaults to the standard minimum.",
       "params": {
         "a": "The first distance.",
         "b": "The second distance.",
@@ -228,29 +318,40 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-cave.ts#caveDistance",
-      "label": "Function",
-      "name": "caveDistance",
-      "parent": "",
-      "signature": "export function caveDistance(cave: TerrainCave, x: number, y: number, z: number, depth = 0): number",
-      "description": "Calculates the signed distance from a point (x, y, z) to the cave's air volume. It iterates over all edges and unlinked nodes, using smoothMin to find the closest distance. The result is then modified by mouth roughness if near the mouth, and by wall roughness if the point is deep enough below ground.",
+      "id": "/terrain/terrain-cave.ts#CaveShape.mouthNoise",
+      "label": "Method",
+      "name": "CaveShape.mouthNoise",
+      "parent": "CaveShape",
+      "signature": "private static mouthNoise(x: number, y: number, z: number, seed: number): number",
+      "description": "Generates the specific noise pattern used for cave mouth bumps. It combines two scaled noise samples derived from the primary noise function, using different scaling factors and seeds.",
       "params": {
-        "cave": "The cave structure.",
         "x": "The X coordinate.",
         "y": "The Y coordinate.",
         "z": "The Z coordinate.",
-        "depth": "The depth below the ground (default is 0)."
+        "seed": "The seed for noise generation."
       },
-      "returns": "The signed distance to the cave's air; negative values indicate the point is inside the air.",
+      "returns": "The noise value (-1 to 1).",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "capsule",
-        "smoothMin",
-        "mouthRoughness",
-        "mouthNoise",
-        "noise3"
+        "CaveShape.noise"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-cave.ts#CaveShape.roughness",
+      "label": "Method",
+      "name": "CaveShape.roughness",
+      "parent": "CaveShape",
+      "signature": "private static roughness(cave: TerrainCave): number",
+      "description": "Calculates the maximum displacement caused by rough walls below the ground for a cave. It takes the minimum radius of all nodes and scales it by the cave's roughness factor.",
+      "params": {
+        "cave": "The cave structure."
+      },
+      "returns": "The maximum displacement distance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -259,7 +360,7 @@
       "name": "MOUTH_SCALE",
       "parent": "",
       "signature": "export const MOUTH_SCALE = 3.6;",
-      "description": "A constant defining the scaling factor used when generating the noise pattern for the cave's mouth bumps.",
+      "description": "A scaling factor (3.6) used when generating the noise pattern for the cave's mouth bumps.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -273,62 +374,9 @@
       "name": "MOUTH_SHARE",
       "parent": "",
       "signature": "const MOUTH_SHARE: [number, number] = [0.3, 0.65];",
-      "description": "A constant array defining the minimum (0.3) and maximum (0.65) share of the narrowest radius that mouth bumps can displace the cave shape.",
+      "description": "A tuple defining the minimum (0.3) and maximum (0.65) share of the narrowest radius that the cave's mouth bumps can displace.",
       "params": {},
       "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-cave.ts#mouthNoise",
-      "label": "Function",
-      "name": "mouthNoise",
-      "parent": "",
-      "signature": "function mouthNoise(x: number, y: number, z: number, seed: number): number",
-      "description": "Generates a noise pattern specifically for the cave's mouth bumps. It combines two scaled noise functions to create a complex, localized perturbation.",
-      "params": {
-        "x": "The X coordinate.",
-        "y": "The Y coordinate.",
-        "z": "The Z coordinate.",
-        "seed": "The seed for noise generation."
-      },
-      "returns": "The noise value (-1 to 1).",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "noise3"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-cave.ts#mouthRoughness",
-      "label": "Function",
-      "name": "mouthRoughness",
-      "parent": "",
-      "signature": "export function mouthRoughness(cave: TerrainCave): number",
-      "description": "Calculates the maximum displacement caused by the cave's mouth bumps. This value is dependent on the cave's roughness setting and the narrowest radius among its nodes.",
-      "params": {
-        "cave": "The cave structure."
-      },
-      "returns": "The maximum displacement distance.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-cave.ts#roughness",
-      "label": "Function",
-      "name": "roughness",
-      "parent": "",
-      "signature": "function roughness(cave: TerrainCave): number",
-      "description": "Calculates the maximum displacement caused by rough walls below the ground for a cave. This displacement is proportional to the cave's roughness setting and its narrowest radius.",
-      "params": {
-        "cave": "The cave structure."
-      },
-      "returns": "The maximum displacement distance.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -340,58 +388,12 @@
       "name": "CaveMesh",
       "parent": "",
       "signature": "export interface CaveMesh { positions: Float32Array; normals: Float32Array; uvs: Float32Array; indices: Uint32Array; }",
-      "description": "Defines the structure for the generated mesh representing the rock surface surrounding a cave. It contains arrays for vertex positions, surface normals, texture coordinates (UVs), and triangle indices.",
+      "description": "Defines the structure for the cave's mesh data, containing arrays for vertex positions, normals, UV coordinates, and triangle indices.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-cave.ts#caveMesh",
-      "label": "Function",
-      "name": "caveMesh",
-      "parent": "",
-      "signature": "export function caveMesh(grid: TerrainGrid, cave: TerrainCave, spacing = 0.5): CaveMesh",
-      "description": "Generates the mesh data representing the rock surface surrounding a cave. It samples the terrain and the cave's signed distance field to find where the rock surface intersects the ground, creating vertices and indices.",
-      "params": {
-        "grid": "The terrain grid data.",
-        "cave": "The cave structure.",
-        "spacing": "The spacing between grid points for surface netting (default 0.5m)."
-      },
-      "returns": "The generated CaveMesh data structure.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "caveBounds",
-        "caveDistance",
-        "groundSide",
-        "nearHole"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-cave.ts#caveHoles",
-      "label": "Function",
-      "name": "caveHoles",
-      "parent": "",
-      "signature": "export function caveHoles(grid: TerrainGrid, cx: number, cz: number, caves: TerrainCave[]): Uint8Array | null",
-      "description": "Determines which parts of a specific terrain chunk are carved out by a set of caves. It checks the air status at grid vertices and cell centers within the chunk's bounds, returning a mask indicating fully or partially air.",
-      "params": {
-        "grid": "The terrain grid.",
-        "cx": "The chunk X index.",
-        "cz": "The chunk Z index.",
-        "caves": "An array of caves to check against."
-      },
-      "returns": "A Uint8Array mask indicating hole types (1=fully in air, 2=partially in air), or null if no caves overlap the chunk.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "caveBounds",
-        "boxesMeetXZ",
-        "caveDistance"
-      ],
       "docstring_drift": ""
     },
     {
@@ -400,53 +402,12 @@
       "name": "MAX_CAVE_SHAPES",
       "parent": "",
       "signature": "export const MAX_CAVE_SHAPES = 16;",
-      "description": "A constant defining the maximum number of cave shapes that can be passed to the ground shader for cutting out air from hole edges.",
+      "description": "A constant specifying the maximum number of cave shapes that can be packed and processed by the ground shader in a single chunk.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-cave.ts#caveShapes",
-      "label": "Function",
-      "name": "caveShapes",
-      "parent": "",
-      "signature": "export function caveShapes(caves: TerrainCave[], box: CaveBox, max = MAX_CAVE_SHAPES): { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number }",
-      "description": "Gathers necessary data for the ground shader to cut out cave air. It iterates through caves overlapping the specified bounding box and collects node data (positions and radii) and group/noise parameters for each node.",
-      "params": {
-        "caves": "An array of caves.",
-        "box": "The bounding box of the area of interest.",
-        "max": "The maximum number of shapes to return (default MAX_CAVE_SHAPES)."
-      },
-      "returns": "An object containing arrays of node data (a, b), group IDs, and noise parameters, along with the total count of collected shapes.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "caveBounds",
-        "boxesMeetXZ",
-        "mouthRoughness"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-cave.ts#groundChecksum",
-      "label": "Function",
-      "name": "groundChecksum",
-      "parent": "",
-      "signature": "export function groundChecksum(grid: TerrainGrid, box: CaveBox): number",
-      "description": "Generates a checksum based on the terrain height values sampled within a given bounding box. This value is used to detect if the underlying terrain has changed, signaling a need to recalculate the cave mesh.",
-      "params": {
-        "grid": "The terrain grid.",
-        "box": "The bounding box to check."
-      },
-      "returns": "The calculated checksum value.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "grid.heightAt"
-      ],
       "docstring_drift": ""
     }
   ]

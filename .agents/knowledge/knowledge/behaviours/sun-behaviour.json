@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the simulation of the sun's movement, color, and the overall day/night cycle within a scene. It controls dynamic lighting by calculating the sun's 3D position based on time-of-day settings and interpolating light and skybox colors across various phases (sunrise, noon, sunset). It also manages an optional moon simulation, ensuring the main light and skybox shaders are updated correctly every frame to reflect the current celestial state."
+    "semantic_summary": "This component manages the dynamic simulation of the sun and moon within a 3D scene, controlling the entire day/night cycle. It calculates the sun's position using SunPath based on a time-of-day variable, which drives color interpolation for lighting and skybox rendering. It handles transitions between day, sunset, night, and sunrise by adjusting light colors, shadow strengths, and atmospheric shader variables."
   },
   "graph_edges": [
     {
@@ -16,12 +16,12 @@
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/entities/entity.json",
-      "relation": "imports"
+      "target": "/behaviours/sun-behaviour.json",
+      "relation": "depends_on"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/shaders/skybox-shader.json",
+      "target": "/core/color.json",
       "relation": "imports"
     },
     {
@@ -31,7 +31,17 @@
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/core/color.json",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/sun-behaviour.ts",
+      "target": "/core/vector.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/sun-behaviour.ts",
+      "target": "/entities/entity.json",
       "relation": "imports"
     },
     {
@@ -51,12 +61,17 @@
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/core/vector.json",
+      "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
     },
     {
       "source": "/behaviours/sun-behaviour.ts",
-      "target": "/interfaces/json-serialized-data.json",
+      "target": "/shaders/skybox-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/sun-behaviour.ts",
+      "target": "/sky/sun-path.json",
       "relation": "imports"
     }
   ],

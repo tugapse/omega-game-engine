@@ -7,7 +7,7 @@
       "name": "AnimationInterpolation",
       "parent": "",
       "signature": "export type AnimationInterpolation = 'STEP' | 'LINEAR' | 'CUBICSPLINE';",
-      "description": "Defines the possible methods for interpolating between animation keyframes, allowing for stepped, linear, or cubic spline transitions.",
+      "description": "Defines the possible methods used for interpolating between animation keyframes, such as 'STEP', 'LINEAR', or 'CUBICSPLINE'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "AnimatedProperty",
       "parent": "",
       "signature": "export type AnimatedProperty = 'translation' | 'rotation' | 'scale';",
-      "description": "Defines the properties that can be animated on a bone, such as translation, rotation, or scale.",
+      "description": "Defines the properties that can be animated on a bone, including 'translation', 'rotation', and 'scale'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "AnimationChannel",
       "parent": "",
       "signature": "export interface AnimationChannel { target: string; property: AnimatedProperty; times: Float32Array; values: Float32Array; interpolation: AnimationInterpolation; }",
-      "description": "Represents the keyframes for a single animated property on a bone, containing target name, property type, time points, value data, and interpolation method.",
+      "description": "Represents the keyframes for a single property of a bone, containing target entity name, animated property type, time array, value array, and interpolation method.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -48,8 +48,8 @@
       "label": "Class",
       "name": "AnimationClip",
       "parent": "",
-      "signature": "export class AnimationClip { constructor(public name: string, public channels: AnimationChannel[], public duration = AnimationClip.durationOf(channels)) { } }",
-      "description": "Represents a skeletal animation clip, holding a name, an array of animation channels, and a calculated total duration.",
+      "signature": "export class AnimationClip { ... }",
+      "description": "Service that encapsulates the keyframe data for animating properties across bones or entities, holding name, channels, and optional tracks and loop status.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,91 +58,40 @@
       "docstring_drift": ""
     },
     {
+      "id": "src/animation/animation-clip.ts#AnimationClip.constructor",
+      "label": "Constructor",
+      "name": "AnimationClip.constructor",
+      "parent": "AnimationClip",
+      "signature": "constructor(public name: string, public channels: AnimationChannel[], public duration = AnimationClip.durationOf(channels), public tracks: AnimationTrack[] = [], public loop?: boolean)",
+      "description": "Creates an AnimationClip instance, requiring a name and an array of channels; duration defaults to the maximum time found in the channels if not explicitly provided.",
+      "params": {
+        "name": "The name of the animation clip.",
+        "channels": "An array of animation channels defining the bone movements.",
+        "duration": "The total duration of the clip (defaults to AnimationClip.durationOf(channels)).",
+        "tracks": "Keys of any property, as a .anim file has them.",
+        "loop": "Whether the clip loops (undefined leaves it to the Animator)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationClip.durationOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
       "id": "src/animation/animation-clip.ts#AnimationClip.durationOf",
       "label": "Method",
       "name": "AnimationClip.durationOf",
       "parent": "AnimationClip",
       "signature": "static durationOf(channels: AnimationChannel[]): number",
-      "description": "Calculates the maximum time across all channels provided in the array. It iterates through all channels and finds the maximum value of the last element in each channel's times array.",
+      "description": "Calculates the maximum time across all channels provided in the array. It iterates through the channels and finds the maximum value of the last element in each channel's 'times' array.",
       "params": {
         "channels": "The array of animation channels."
       },
       "returns": "The maximum time found among all channels.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/animation/animation-clip.ts#componentCount",
-      "label": "Function",
-      "name": "componentCount",
-      "parent": "",
-      "signature": "export function componentCount(property: AnimatedProperty): number",
-      "description": "Determines the size of a property's value in components. It returns 4 for 'rotation' (quaternions) and 3 for 'translation' or 'scale'.",
-      "params": {
-        "property": "The animated property."
-      },
-      "returns": "The number of components (3 or 4).",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/animation/animation-clip.ts#findKey",
-      "label": "Function",
-      "name": "findKey",
-      "parent": "",
-      "signature": "export function findKey(times: Float32Array, t: number, hint = 0): number",
-      "description": "Finds the index of the keyframe that is at or immediately preceding the given time 't'. It uses a binary search approach, optimized by a 'hint' parameter for O(1) lookups on subsequent frames.",
-      "params": {
-        "times": "The array of keyframe times.",
-        "t": "The current time to sample.",
-        "hint": "The previously found key index for optimization (default 0)."
-      },
-      "returns": "The index of the keyframe at or immediately preceding time 't'.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/animation/animation-clip.ts#sampleChannel",
-      "label": "Function",
-      "name": "sampleChannel",
-      "parent": "",
-      "signature": "export function sampleChannel(channel: AnimationChannel, t: number, out: Float32Array | number[], hint = 0): number",
-      "description": "Samples the value of an animation channel at a specific time 't' and writes the result to the 'out' array. It handles 'STEP', 'LINEAR', and 'CUBICSPLINE' interpolation, returning the key index used for the next frame's hint.",
-      "params": {
-        "channel": "The animation channel to sample.",
-        "t": "The time at which to sample the channel.",
-        "out": "The array to store the resulting interpolated value.",
-        "hint": "The previously found key index."
-      },
-      "returns": "The index of the keyframe used for interpolation.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "componentCount",
-        "findKey",
-        "normalize4"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/animation/animation-clip.ts#normalize4",
-      "label": "Function",
-      "name": "normalize4",
-      "parent": "",
-      "signature": "function normalize4(v: Float32Array | number[]): void",
-      "description": "Normalizes a 4-component vector in place by dividing each component by the vector's magnitude (hypotenuse). This is specifically used for quaternion normalization.",
-      "params": {
-        "v": "The vector to normalize in place."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Mutates the input vector 'v'.",
       "calls": [],
       "docstring_drift": ""
     }

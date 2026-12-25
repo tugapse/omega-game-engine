@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "UiToggle",
+    "source_path": "/ui/ui-toggle.ts",
+    "doc_path": "/ui/ui-toggle.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the UiToggle class, providing a reusable UI control that functions as either a simple on/off switch or a selectable option within a mutually exclusive group. It manages state changes, handles user interaction via pointer events, and renders differently based on its 'check' or 'switch' visual look. The core logic enforces group exclusivity when toggling a selection to true."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-toggle.ts",
+      "target": "/ui/ui-control.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-toggle.ts",
+      "target": "/ui/ui-event.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-toggle.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-toggle.ts",
+      "target": "/ui/ui-painter.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-toggle.ts",
+      "target": "/core/color.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

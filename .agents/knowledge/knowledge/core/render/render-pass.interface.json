@@ -6,12 +6,27 @@
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the core contracts for rendering passes within the engine, establishing the `IRenderPass` interface and the `RenderContext` structure. It dictates the lifecycle methods—initialization, execution, cleanup, and resizing—that any concrete rendering pass must implement. It serves as the architectural blueprint for decoupling rendering logic from the engine's core execution loop by providing standardized access to the WebGL context, scene data, and frame targets."
+    "semantic_summary": "This component defines the core contracts for rendering operations within the pipeline, establishing the `IRenderPass` interface and the `RenderContext` structure. It dictates the lifecycle hooks—initialization, execution, cleanup, and resizing—that all concrete rendering passes must implement. It serves as the architectural blueprint for how rendering logic interacts with the underlying WebGL context and frame data."
   },
   "graph_edges": [
     {
       "source": "/core/render/render-pass.interface.ts",
-      "target": "/core/render/render-pass.interface.json",
+      "target": "/core/entities.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pass.interface.ts",
+      "target": "/core/render/frame-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pass.interface.ts",
+      "target": "/core/render/render-target.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pass.interface.ts",
+      "target": "/core/render/scene-copy.ts",
       "relation": "imports"
     }
   ],

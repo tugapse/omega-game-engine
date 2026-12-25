@@ -1,0 +1,122 @@
+{
+  "source_path": "/terrain/plant-channels.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/plant-channels.ts#PLANT_CHANNELS",
+      "label": "Constant",
+      "name": "PLANT_CHANNELS",
+      "parent": "",
+      "signature": "export const PLANT_CHANNELS = 4;",
+      "description": "Defines the current number of bitmask channels used to represent plant types within a terrain chunk.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plant-channels.ts#OLD_PLANT_CHANNELS",
+      "label": "Constant",
+      "name": "OLD_PLANT_CHANNELS",
+      "parent": "",
+      "signature": "export const OLD_PLANT_CHANNELS = 2;",
+      "description": "Stores the number of plant mask channels used in older save formats (6.8 and older).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plant-channels.ts#PLANTS_NEUTRAL",
+      "label": "Constant",
+      "name": "PLANTS_NEUTRAL",
+      "parent": "",
+      "signature": "export const PLANTS_NEUTRAL = 128;",
+      "description": "Represents a neutral plant mask byte value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plant-channels.ts#PlantChannel",
+      "label": "Type",
+      "name": "PlantChannel",
+      "parent": "",
+      "signature": "export type PlantChannel = 'trees' | 'grass' | 'stones' | 'rocks';",
+      "description": "A union type representing the specific plant types that can be referenced in the plant mask.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plant-channels.ts#PLANT_CHANNEL_NAMES",
+      "label": "Constant",
+      "name": "PLANT_CHANNEL_NAMES",
+      "parent": "",
+      "signature": "export const PLANT_CHANNEL_NAMES: readonly PlantChannel[] = ['trees', 'grass', 'stones', 'rocks'];",
+      "description": "An immutable array listing all recognized plant channel names in order: trees, grass, stones, and rocks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plant-channels.ts#PlantChannels",
+      "label": "Class",
+      "name": "PlantChannels",
+      "parent": "",
+      "signature": "export class PlantChannels {",
+      "description": "A utility class that provides static methods for managing and calculating values related to plant mask channels in terrain chunks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plant-channels.ts#PlantChannels.index",
+      "label": "Method",
+      "name": "PlantChannels.index",
+      "parent": "PlantChannels",
+      "signature": "static index(c: PlantChannel): number",
+      "description": "Retrieves the zero-based index corresponding to a given plant channel identifier. It returns 0 if the provided channel is not found in the defined list.",
+      "params": {
+        "c": "The plant channel to find the index for"
+      },
+      "returns": "the index of the plant channel, or 0 if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plant-channels.ts#PlantChannels.fit",
+      "label": "Method",
+      "name": "PlantChannels.fit",
+      "parent": "PlantChannels",
+      "signature": "static fit(fit: number, paint: number): number",
+      "description": "Calculates the resulting plant growth factor by combining the automatic layer fit and a hand-painted value. If the paint value is negative, it applies a multiplicative factor; otherwise, it applies an additive factor.",
+      "params": {
+        "fit": "The automatic layer fit, expected to be between 0 and 1",
+        "paint": "The hand-painted value, expected to be between -1 and 1"
+      },
+      "returns": "the combined growth factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

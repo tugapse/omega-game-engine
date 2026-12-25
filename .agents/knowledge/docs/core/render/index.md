@@ -1,18 +1,20 @@
-# Core/render/index.ts
+# Core/render/index.ts (core/render/index.ts)
 
-This file acts as the main export barrel for the core rendering system, aggregating and re-exporting modules for render pipelines, passes, targets, and related rendering structures.
+This file acts as the primary export barrel for the Omega Engine's core rendering system, aggregating and exposing all related rendering components.
 
 ## Look here to
-- Access the unified API entry point for rendering components like render pipelines or post-effects.
-- Find the definitions for `render-pipeline` or `render-target`.
-- Determine which specific rendering modules are available for use in the engine.
+- find the unified entry point for rendering pipelines and passes
+- access definitions for render targets and fullscreen programs
+- locate structures related to lighting, shadows, and instancing
+- see which modules are available under the core rendering API
 
 ## Not here
-- The implementation details of a specific render pass, which is found in [core/render/pass.md](/core/render/pass.md).
-- The definition of the rendering engine itself, which is in [engine.md](/engine.md).
+- The specific implementation details of a render pipeline: see [core/render/render-pipeline.md](/core/render/render-pipeline.md)
+- The definition of a specific render pass interface: see [core/render/render-pass.interface.md](/core/render/render-pass.interface.md)
+- The logic for engine initialization: see [engine.md](/engine.md)
 
 ## How it works
-Definitions only: no runtime flow. This file aggregates exports from several submodules, making them available under the same namespace.
+Definitions only: no runtime flow. This file aggregates exports from numerous submodules like `render-pipeline`, `render-pass.interface`, `render-target`, and `post-effect` to create a single API surface.
 
 ## Changing it
 No extension points: change the code directly.

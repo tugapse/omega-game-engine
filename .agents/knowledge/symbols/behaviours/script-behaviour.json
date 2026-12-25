@@ -1,0 +1,199 @@
+{
+  "source_path": "/behaviours/script-behaviour.ts",
+  "symbols": [
+    {
+      "id": "behaviours/script-behaviour.ts#BehaviourType",
+      "label": "Type",
+      "name": "BehaviourType",
+      "parent": "",
+      "signature": "export type BehaviourType<T extends EntityBehaviour> = abstract new (...args: any[]) => T;",
+      "description": "A type definition representing a class of behaviour, which can be either the class itself or a base class of several.",
+      "params": {
+        "T": "The base class of the behaviour type"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour",
+      "label": "Class",
+      "name": "ScriptBehaviour",
+      "parent": "",
+      "signature": "export abstract class ScriptBehaviour extends EntityBehaviour {",
+      "description": "Abstract base class for game scripts, extending EntityBehaviour. It provides automatic serialization, scene interaction methods, and lifecycle management specific to in-game execution.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour._found",
+      "label": "Property",
+      "name": "ScriptBehaviour._found",
+      "parent": "ScriptBehaviour",
+      "signature": "private readonly _found = new Map<unknown, EntityBehaviour>();",
+      "description": "Stores behaviours that have been found in the scene during runtime so they can be accessed efficiently every frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour",
+      "label": "Constructor",
+      "name": "ScriptBehaviour",
+      "parent": "ScriptBehaviour",
+      "signature": "constructor() {",
+      "description": "Initializes the ScriptBehaviour instance. It sets the internal class name based on the metadata provided by the class or falls back to the class name itself.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour.updatesOutsideGame",
+      "label": "Property",
+      "name": "ScriptBehaviour.updatesOutsideGame",
+      "parent": "ScriptBehaviour",
+      "signature": "override get updatesOutsideGame(): boolean {",
+      "description": "Determines if the script's update logic should run outside of the game environment. It is overridden to always return false, ensuring updates only occur during gameplay.",
+      "params": {},
+      "returns": "false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour.scene",
+      "label": "Property",
+      "name": "ScriptBehaviour.scene",
+      "parent": "ScriptBehaviour",
+      "signature": "get scene(): Scene {",
+      "description": "Provides access to the scene object associated with the entity this behaviour is attached to.",
+      "params": {},
+      "returns": "the Scene object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour.find",
+      "label": "Method",
+      "name": "ScriptBehaviour.find",
+      "parent": "ScriptBehaviour",
+      "signature": "protected find<T extends EntityBehaviour>(type: BehaviourType<T>): T | undefined {",
+      "description": "Locates the first instance of a specified behaviour type within the current scene by delegating the call to the scene's findBehaviour method.",
+      "params": {
+        "type": "The behaviour's class type"
+      },
+      "returns": "the matching behaviour instance, or undefined if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Scene.findBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour.findAll",
+      "label": "Method",
+      "name": "ScriptBehaviour.findAll",
+      "parent": "ScriptBehaviour",
+      "signature": "protected findAll<T extends EntityBehaviour>(type: BehaviourType<T>): T[] {",
+      "description": "Retrieves all instances of a specified behaviour type present in the current scene by delegating the call to the scene's findBehaviours method, defaulting to an empty array if none are found.",
+      "params": {
+        "type": "The behaviour's class type"
+      },
+      "returns": "an array of matching behaviour instances",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Scene.findBehaviours"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour.need",
+      "label": "Method",
+      "name": "ScriptBehaviour.need",
+      "parent": "ScriptBehaviour",
+      "signature": "protected need<T extends EntityBehaviour>(type: BehaviourType<T>): T {",
+      "description": "Retrieves a required behaviour instance from the scene. It first checks an internal map for a previously found instance; if not present or invalid, it calls find(). If find() returns null, it throws an error indicating the required behaviour is missing.",
+      "params": {
+        "type": "The behaviour's class type"
+      },
+      "returns": "the required behaviour instance",
+      "raises": [
+        "Error when the required behaviour is missing in the scene"
+      ],
+      "side_effects": "",
+      "calls": [
+        "ScriptBehaviour.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "ScriptBehaviour.toJsonObject",
+      "parent": "ScriptBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the behaviour's state into a JSON structure. It iterates over object keys, selectively including public fields and arrays containing plain data, and merges results from superclass serialization and automatic serialization.",
+      "params": {},
+      "returns": "a JsonSerializedData object containing the serialized state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.toJsonObject",
+        "this.serializeAutomatically"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour.isPlain",
+      "label": "Method",
+      "name": "ScriptBehaviour.isPlain",
+      "parent": "ScriptBehaviour",
+      "signature": "private static isPlain(value: unknown): boolean {",
+      "description": "Checks if a given value is considered 'plain data' for serialization purposes. It returns true for null, primitives (string, number, boolean), arrays where all elements are plain, or plain objects whose values are all plain.",
+      "params": {
+        "value": "The value to check"
+      },
+      "returns": "true if the value is plain data, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/script-behaviour.ts#ScriptBehaviour.fromJson",
+      "label": "Method",
+      "name": "ScriptBehaviour.fromJson",
+      "parent": "ScriptBehaviour",
+      "signature": "override fromJson(json: JsonSerializedData): void {",
+      "description": "Restores the behaviour's state from a provided JSON object. It first calls the superclass's fromJson method and then invokes the automatic deserialization process.",
+      "params": {
+        "json": "The JSON data structure to restore state from"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.fromJson",
+        "this.deserializeAutomatically"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

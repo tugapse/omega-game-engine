@@ -1,23 +1,23 @@
 {
   "component": {
-    "name": "terrain-rock-mesh",
+    "name": "RockMesh",
     "source_path": "/terrain/terrain-rock-mesh.ts",
     "doc_path": "/terrain/terrain-rock-mesh.json",
-    "type": "module"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for the procedural generation of 3D rock mesh data. It starts by generating a base icosphere and then applies displacement using 3D noise functions (lumps and chips) to create organic, rock-like shapes. It handles mesh construction, including methods for generating single instances or batches of unique rock variants, while managing vertex normals based on whether a faceted or smooth rendering style is requested."
+    "semantic_summary": "This component is a procedural mesh generator responsible for creating 3D rock shapes. It starts by generating an icosphere base geometry, which is then heavily modified by displacing its vertices using noise functions (lumps and chips). The resulting geometry is constrained to sit on a flat base and is scaled to fit a unit bounding box, allowing for both faceted and smooth mesh outputs."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-rock-mesh.ts",
-      "target": "/core/mesh.json",
+      "target": "/core/mesh.ts",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-rock-mesh.ts",
       "target": "/terrain/terrain-rock-mesh.json",
-      "relation": "imports"
+      "relation": "depends_on"
     }
   ],
   "metadata": {

@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "ReverbImpulse",
+    "source_path": "/audio/impulse.ts",
+    "doc_path": "/audio/impulse.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides a utility class, ReverbImpulse, responsible for generating and caching synthetic impulse responses suitable for audio convolvers to simulate reverb. It uses a global Map to cache generated AudioBuffers based on context sample rate, duration, and decay parameters. The generation process involves creating a stereo buffer and populating it with decaying random noise, while enforcing a maximum cache size of 16 entries via an eviction strategy."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/impulse.ts",
+      "target": "/audio/impulse.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "BaseAudioContext",
+      "AudioBuffer"
+    ],
+    "has_side_effects": true
+  }
+}

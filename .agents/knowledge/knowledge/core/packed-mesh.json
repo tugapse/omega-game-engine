@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "packed-mesh",
+    "name": "PackedMeshData",
     "source_path": "/core/packed-mesh.ts",
     "doc_path": "/core/packed-mesh.json",
-    "type": "module"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines PackedMeshData, a specialized structure for storing mesh data using interleaved Float32Arrays, optimized for direct GPU buffer upload across multiple renderers. It implements logic to calculate a bounding sphere for the mesh from its interleaved vertex data. The component relies on external definitions for MeshData and Sphere, focusing purely on data packing and geometric bounding."
+    "semantic_summary": "This component defines PackedMeshData, a specialized class inheriting from MeshData designed to hold mesh data in GPU-ready, interleaved Float32Array format. It optimizes rendering by ensuring buffers are shared across multiple renderers and calculates a bounding sphere upon instantiation. The class relies on a defined VertexLayout to correctly interpret interleaved vertex attributes for GPU upload."
   },
   "graph_edges": [
     {

@@ -1,0 +1,51 @@
+{
+  "source_path": "/physics/rapier-values.ts",
+  "symbols": [
+    {
+      "id": "physics/rapier-values.ts#RapierValues",
+      "label": "Class",
+      "name": "RapierValues",
+      "parent": "",
+      "signature": "export class RapierValues {",
+      "description": "Class that provides static helper methods for converting array-like structures into 3D vector and quaternion objects suitable for Rapier integration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/rapier-values.ts#RapierValues.vector",
+      "label": "Method",
+      "name": "RapierValues.vector",
+      "parent": "RapierValues",
+      "signature": "static vector(a: ArrayLike<number>): { x: number, y: number, z: number }",
+      "description": "Converts an array-like structure into a 3D vector object by extracting the first three elements (x, y, z). This is used to prepare data for Rapier integration.",
+      "params": {
+        "a": "The array-like structure containing [x, y, z]"
+      },
+      "returns": "An object representing a 3D vector {x, y, z}",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/rapier-values.ts#RapierValues.rotation",
+      "label": "Method",
+      "name": "RapierValues.rotation",
+      "parent": "RapierValues",
+      "signature": "static rotation(a: ArrayLike<number>): { x: number, y: number, z: number, w: number }",
+      "description": "Converts an array-like structure into a quaternion object by extracting the first four elements (x, y, z, w). This is used to prepare data for Rapier integration.",
+      "params": {
+        "a": "The array-like structure containing [x, y, z, w]"
+      },
+      "returns": "An object representing a quaternion {x, y, z, w}",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

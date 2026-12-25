@@ -2,12 +2,26 @@
   "source_path": "/terrain/terrain-grow.ts",
   "symbols": [
     {
-      "id": "src/terrain/terrain-grow.ts#fillChunk",
-      "label": "Function",
-      "name": "fillChunk",
+      "id": "src/terrain/terrain-grow.ts#TerrainGrowth",
+      "label": "Class",
+      "name": "TerrainGrowth",
       "parent": "",
-      "signature": "export function fillChunk(grid: TerrainGrid, cx: number, cz: number, relief: (x: number, z: number) => number, blend = 32): TerrainChunkData",
-      "description": "Fills a terrain chunk by blending a provided relief function with existing border heights. It calculates the base height using the relief function and then adjusts it by a weighted average of height offsets from neighboring chunks if those neighbors are within the specified blending distance. The function updates the chunk's heights and increments its height version.",
+      "signature": "export class TerrainGrowth {",
+      "description": "Service that provides methods for calculating and filling terrain chunk height data by blending a relief function with existing neighbor heights.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-grow.ts#TerrainGrowth.fillChunk",
+      "label": "Method",
+      "name": "TerrainGrowth.fillChunk",
+      "parent": "TerrainGrowth",
+      "signature": "static fillChunk(grid: TerrainGrid, cx: number, cz: number, relief: (x: number, z: number) => number, blend = 32): TerrainChunkData",
+      "description": "Fills a terrain chunk specified by coordinates (cx, cz) by applying a relief function and blending its result with existing border heights from neighbors. It identifies border vertices (anchors) and calculates a weighted average offset for interior points, applying a distance-based fade factor to ensure seamless transitions. Finally, it updates the chunk's heights and increments its height version.",
       "params": {
         "grid": "The TerrainGrid instance containing the chunk and its neighbors.",
         "cx": "The X coordinate index of the chunk to fill.",
@@ -19,9 +33,10 @@
       "raises": [
         "Error if no chunk exists at the given coordinates (cx, cz)"
       ],
-      "side_effects": "Mutates the TerrainChunkData object passed in by updating its heights and incrementing heightVersion.",
+      "side_effects": "Mutates the heights array of the target TerrainChunkData and increments its heightVersion.",
       "calls": [
-        "TerrainGrid.get"
+        "TerrainGrid.get",
+        "grid.holders"
       ],
       "docstring_drift": ""
     }

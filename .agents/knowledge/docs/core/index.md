@@ -1,33 +1,29 @@
-# Core module exports (`core/index.ts`)
+# Core module exports (`src/core/index.ts`)
 
-This file aggregates and re-exports essential components from the Omega Engine's core directories, providing a single entry point for accessing fundamental engine features.
+This file serves as the primary aggregation point, re-exporting essential classes, functions, and types from various core sub-modules of the Omega Engine.
 
 ## Look here to
-- Access the primary entry points for engine features like rendering or scene management.
-- Find the exported types and classes related to `Transform` or `Vector`.
-- Locate the centralized resource handling mechanisms (`ResourceCache`, `ResourceManager`).
-- Determine the available core primitives like `BoundingBox` or `Color`.
+- Access a specific core component like `Vector` or `Transform` without knowing its exact subdirectory.
+- Find the main entry points for resource management, such as `ResourceCache` or `ResourceManager`.
+- Determine which core utilities are available globally for use across the engine.
+- Locate the primary interfaces for rendering, like `Render` or `CanvasViewport`.
 
 ## Not here
-- The specific implementation details of resource loading are in `core/resources/resource-loader.md`.
-- The overall engine orchestration logic is in `engine.md`.
-- Specific UI or application-level logic resides outside the core exports.
+- The implementation details of any specific component (e.g., how `BoundingBox` calculates intersections).
+- The top-level orchestration of the entire engine lifecycle (see [engine.md](/engine.md)).
+- Specific configuration settings for any of the exported modules.
 
 ## How it works
-### Exporting Core Components
-1. The file performs a series of `export * from './...'` statements.
-2. Each statement pulls all public symbols (classes, functions, types) from the specified submodule into the current module's export namespace.
-3. This results in a flat export structure where consumers can import directly from `core/index.ts` to access components from subdirectories like `./resources/`.
+Definitions only: no runtime flow. This file acts purely as a barrel file, re-exporting all symbols from the listed sub-modules (`./bounding-box`, `./camera-ubo`, etc.) so they are accessible directly under the `core` namespace.
 
 ## Changing it
-### Adding a new core engine feature
-1. Create the new feature module (e.g., `core/new-feature.ts`).
-2. Add `export * from './new-feature';` to `core/index.ts`.
-3. Update any consuming modules that rely on the new feature to import from `core/index.ts`.
+### Adding a new core utility
+1. Create the new utility file (e.g., `src/core/new-utility.ts`).
+2. Add `export * from './new-utility';` to `src/core/index.ts`.
 
 ## Contracts & pitfalls
-- This file acts purely as a re-export mechanism; it introduces no new runtime logic or contracts itself.
-- Changes to the internal structure of any exported submodule (e.g., renaming a class in `./transform`) will break consumers relying on the exported name unless the re-export is updated.
+- This file relies entirely on the exported symbols from its sub-modules remaining stable.
+- Changing the export structure here without updating consumers will break downstream code.
 
 ## Configuration
 No configuration.

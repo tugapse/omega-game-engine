@@ -1,0 +1,179 @@
+{
+  "source_path": "/props/impostor/impostor-planes.ts",
+  "symbols": [
+    {
+      "id": "/props/impostor/impostor-planes.ts#IMPOSTOR_SIDES",
+      "label": "Constant",
+      "name": "IMPOSTOR_SIDES",
+      "parent": "",
+      "signature": "export const IMPOSTOR_SIDES = 3;",
+      "description": "Defines the number of upright side views used in an impostor representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#IMPOSTOR_VIEWS",
+      "label": "Constant",
+      "name": "IMPOSTOR_VIEWS",
+      "parent": "",
+      "signature": "export const IMPOSTOR_VIEWS = IMPOSTOR_SIDES + 1;",
+      "description": "Calculates the total number of views (sides plus top view) used in an impostor representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#MARGIN",
+      "label": "Constant",
+      "name": "MARGIN",
+      "parent": "",
+      "signature": "const MARGIN = 0.04;",
+      "description": "A constant defining the empty border area on each side of a photograph to prevent neighboring images from bleeding into it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#ImpostorFrame",
+      "label": "Interface",
+      "name": "ImpostorFrame",
+      "parent": "",
+      "signature": "export interface ImpostorFrame { radius: number; bottom: number; top: number; middle: number; }",
+      "description": "Holds the derived geometric dimensions of a prop's impostor frame based on its mesh data, including its maximum radius, vertical bounds, and weighted average height.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#Side",
+      "label": "Interface",
+      "name": "Side",
+      "parent": "",
+      "signature": "interface Side { right: vec3; up: vec3; facing: vec3; }",
+      "description": "Defines the camera axes (right, up, facing) used to determine the orientation from which a photograph is taken.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#ImpostorPlanes",
+      "label": "Class",
+      "name": "ImpostorPlanes",
+      "parent": "",
+      "signature": "export class ImpostorPlanes {",
+      "description": "A utility class responsible for calculating the geometric parameters, camera orientations, projection matrices, and final mesh data required to construct impostor planes for a prop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#ImpostorPlanes.frame",
+      "label": "Method",
+      "name": "ImpostorPlanes.frame",
+      "parent": "ImpostorPlanes",
+      "signature": "static frame(mesh: PackedMeshData): ImpostorFrame",
+      "description": "Calculates the bounding box dimensions (radius, bottom, top, and weighted average height) of a prop by iterating over all its vertices. It determines the maximum radius, minimum Y (bottom), maximum Y (top), and the weighted average height based on vertex positions.",
+      "params": {
+        "mesh": "The mesh data structure, assumed to have its foot at the origin."
+      },
+      "returns": "An ImpostorFrame containing the derived dimensions.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#ImpostorPlanes.side",
+      "label": "Method",
+      "name": "ImpostorPlanes.side",
+      "parent": "ImpostorPlanes",
+      "signature": "static side(view: number): Side",
+      "description": "Determines the specific camera axes (right, up, facing) for a given view index. If the view index equals IMPOSTOR_SIDES, it returns fixed axes for the top view; otherwise, it calculates axes based on the view angle derived from the index.",
+      "params": {
+        "view": "The view index, ranging from 0 up to IMPOSTOR_VIEWS - 1."
+      },
+      "returns": "A Side object containing the calculated camera axes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#ImpostorPlanes.matrix",
+      "label": "Method",
+      "name": "ImpostorPlanes.matrix",
+      "parent": "ImpostorPlanes",
+      "signature": "static matrix(f: ImpostorFrame, view: number): mat4",
+      "description": "Constructs the 4x4 transformation matrix required to project a photograph from prop units into clip space for a specified view. It first calculates scaled dimensions using ImpostorPlanes.extent and then scales the camera axes by the inverse of these dimensions.",
+      "params": {
+        "f": "The ImpostorFrame containing the prop's dimensions.",
+        "view": "The specific view index for which the matrix is being generated."
+      },
+      "returns": "A mat4 transformation matrix.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ImpostorPlanes.side",
+        "ImpostorPlanes.extent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#ImpostorPlanes.mesh",
+      "label": "Method",
+      "name": "ImpostorPlanes.mesh",
+      "parent": "ImpostorPlanes",
+      "signature": "static mesh(f: ImpostorFrame, row: number, rows: number): PackedMeshData",
+      "description": "Generates the complete PackedMeshData structure representing all the impostor planes for a given variant row. It iterates through all defined views, calculates the 3D position of 4 vertices per view using the view's axes and scaled dimensions, and populates the vertices and indices arrays before returning the final structure.",
+      "params": {
+        "f": "The ImpostorFrame containing the prop's dimensions.",
+        "row": "The variant's row index in the atlas.",
+        "rows": "The total number of rows in the atlas."
+      },
+      "returns": "A PackedMeshData object containing the interleaved vertex and index data.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ImpostorPlanes.side",
+        "ImpostorPlanes.extent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/props/impostor/impostor-planes.ts#ImpostorPlanes.extent",
+      "label": "Method",
+      "name": "ImpostorPlanes.extent",
+      "parent": "ImpostorPlanes",
+      "signature": "private static extent(f: ImpostorFrame, view: number): { cy: number; w: number; h: number }",
+      "description": "Calculates the scaled dimensions (width, height, and center Y) of a photograph based on the ImpostorFrame and view. It applies a scaling factor derived from MARGIN, ensuring minimum dimensions are maintained to prevent division by zero in subsequent matrix calculations.",
+      "params": {
+        "f": "The ImpostorFrame containing the prop's dimensions.",
+        "view": "The specific view index."
+      },
+      "returns": "{ cy: number; w: number; h: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

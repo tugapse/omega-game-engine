@@ -3,10 +3,10 @@
     "name": "RapierBackend",
     "source_path": "/physics/rapier-backend.ts",
     "doc_path": "/physics/rapier-backend.json",
-    "type": "service"
+    "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the PhysicsBackend interface, acting as a bridge between the application logic and the external @dimforge/rapier3d-compat physics engine. It manages the lifecycle of a physics world, including initialization, world creation, and simulation stepping. It provides core functionalities such as creating rigid bodies and colliders, retrieving body poses, and performing raycasts against the simulated environment."
+    "semantic_summary": "This component serves as the primary interface layer for integrating the Rapier 3D physics engine into the application. It manages the lifecycle of the physics simulation, including initialization, world creation, and simulation stepping. It abstracts complex Rapier API calls into higher-level methods for creating rigid bodies, colliders, and performing raycasts, ensuring clean separation of concerns from the core physics logic."
   },
   "graph_edges": [
     {

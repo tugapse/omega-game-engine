@@ -1,0 +1,378 @@
+{
+  "source_path": "/terrain/plants/plant-field.ts",
+  "symbols": [
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantFieldOptions",
+      "label": "Type",
+      "name": "PlantFieldOptions",
+      "parent": "",
+      "signature": "export interface PlantFieldOptions { castShadows: boolean; shadowCoarser: number; drawDistance: number; }",
+      "description": "Defines configuration parameters for the PlantField, controlling rendering behavior like shadow casting and distance-based thinning.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#Looks",
+      "label": "Type",
+      "name": "Looks",
+      "parent": "",
+      "signature": "interface Looks { group: PlantGroup; entities: SceneEntity[]; view: PlantBatch[]; shadows: PlantBatch[]; }",
+      "description": "Holds the rendering state for a specific plant group across different views (camera and light).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#Pick",
+      "label": "Type",
+      "name": "Pick",
+      "parent": "",
+      "signature": "interface Pick { cell: PlantCell; data: Float32Array; count: number; batch: PlantBatch; }",
+      "description": "Represents the data gathered for a single plant cell that is visible within a specific rendering pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#SORT_STEP",
+      "label": "Constant",
+      "name": "SORT_STEP",
+      "parent": "",
+      "signature": "const SORT_STEP = 32;",
+      "description": "A constant defining the distance step used for sorting plant cells based on their distance from the viewer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#THIN_STEPS",
+      "label": "Constant",
+      "name": "THIN_STEPS",
+      "parent": "",
+      "signature": "const THIN_STEPS = 12;",
+      "description": "A constant determining the number of steps used in the distance-based thinning calculation for plant rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField",
+      "label": "Class",
+      "name": "PlantField",
+      "parent": "",
+      "signature": "export class PlantField implements BatchOwner {",
+      "description": "Manages the spatial organization and rendering preparation for plants across a terrain, handling view-dependent batching and level-of-detail for shadows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.constructor",
+      "label": "Constructor",
+      "name": "PlantField.constructor",
+      "parent": "PlantField",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext, private readonly terrain: SceneEntity, private readonly statsGroup = 'plants') {}",
+      "description": "Initializes the PlantField, requiring a WebGL2RenderingContext and a SceneEntity representing the terrain, and optionally sets a statistics group name.",
+      "params": {
+        "gl": "The WebGL context used for rendering.",
+        "terrain": "The terrain's entity, whose transform is used for calculations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stores the provided gl context and terrain entity.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.drawn",
+      "label": "Property",
+      "name": "PlantField.drawn",
+      "parent": "PlantField",
+      "signature": "get drawn(): number {}",
+      "description": "Returns the total count of plants that were drawn during the last view preparation.",
+      "params": {},
+      "returns": "the total number of drawn plants",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.batches",
+      "label": "Property",
+      "name": "PlantField.batches",
+      "parent": "PlantField",
+      "signature": "get batches(): PlantBatch[] {}",
+      "description": "Returns an array containing all active PlantBatch instances associated with the current looks, including both view and shadow batches.",
+      "params": {},
+      "returns": "an array of PlantBatch objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.set",
+      "label": "Method",
+      "name": "PlantField.set",
+      "parent": "PlantField",
+      "signature": "set(chunk: string, cells: PlantCell[]): void",
+      "description": "Updates the plant data for a specific terrain chunk. If cells are provided, it adds/replaces the data and triggers look updates for all plant parts; otherwise, it removes the chunk's data.",
+      "params": {
+        "chunk": "The key identifying the terrain chunk.",
+        "cells": "An array of PlantCell objects associated with the chunk."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal cells map and invalidates the QuadTree by setting this.tree = null.",
+      "calls": ["this.look"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.has",
+      "label": "Method",
+      "name": "PlantField.has",
+      "parent": "PlantField",
+      "signature": "has(chunk: string): boolean",
+      "description": "Checks if the PlantField currently holds plant data for the specified terrain chunk.",
+      "params": {
+        "chunk": "The key identifying the terrain chunk."
+      },
+      "returns": "true if the chunk has plant data, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.settle",
+      "label": "Method",
+      "name": "PlantField.settle",
+      "parent": "PlantField",
+      "signature": "settle(): void",
+      "description": "Rebuilds the internal QuadTree based on all current plant cells and cleans up any Looks that no longer reference any plant groups present in the current cell data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal tree and looks maps.",
+      "calls": ["this.plant", "this.dropLook"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.prepareView",
+      "label": "Method",
+      "name": "PlantField.prepareView",
+      "parent": "PlantField",
+      "signature": "prepareView(planes: Float32Array, eye: vec3): void",
+      "description": "Prepares the necessary batches for a camera view by calling the internal prepare method with 'view' context, using the provided view planes and eye position.",
+      "params": {
+        "planes": "The view planes array.",
+        "eye": "The camera eye position vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["this.prepare"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.prepareShadows",
+      "label": "Method",
+      "name": "PlantField.prepareShadows",
+      "parent": "PlantField",
+      "signature": "prepareShadows(views: readonly Float32Array[], eye: vec3): void",
+      "description": "Prepares the necessary batches for light shadow views by calling the internal prepare method, conditionally executing only if shadow casting is enabled in options.",
+      "params": {
+        "views": "An array of light view matrices.",
+        "eye": "The eye position vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["this.prepare"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.destroy",
+      "label": "Method",
+      "name": "PlantField.destroy",
+      "parent": "PlantField",
+      "signature": "destroy(): void",
+      "description": "Clears all stored plant data, resets the QuadTree, and removes all associated transient batches from the scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears internal maps and removes entities from the terrain scene.",
+      "calls": ["this.dropLook"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.prepare",
+      "label": "Method",
+      "name": "PlantField.prepare",
+      "parent": "PlantField",
+      "signature": "private prepare(use: BatchUse, views: readonly Float32Array[], eye: vec3): void",
+      "description": "Handles the core logic for preparing batches for a given use (view or shadow). It first ensures the QuadTree exists, checks if the input parameters have changed since the last preparation, and if so, queries the tree to generate picks, aggregates counts, and instructs batches to begin and end.",
+      "params": {
+        "use": "The type of rendering pass ('view' or 'shadows').",
+        "views": "An array of view matrices.",
+        "eye": "The eye position vector."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.asked and this.last to track state; calls PlantBatch.begin/end and PlantBatch.add.",
+      "calls": ["this.plant", "PlantField.same", "this.pick"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.pick",
+      "label": "Method",
+      "name": "PlantField.pick",
+      "parent": "PlantField",
+      "signature": "private pick(use: BatchUse, views: Float32Array[], eye: vec3): Pick[]",
+      "description": "Queries the QuadTree to find visible plant cells based on the provided views and eye position. It filters cells using distance checks and then determines the necessary Level of Detail (LOD) for each plant group, returning an array of Pick objects.",
+      "params": {
+        "use": "The rendering pass type ('view' or 'shadows').",
+        "views": "The view matrices.",
+        "eye": "The eye position vector."
+      },
+      "returns": "an array of Pick objects representing visible and relevant plant data",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["Boxes.distance", "Boxes.reach", "this.share", "PlantGroups.shadowLevel", "PlantGroups.levels"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.share",
+      "label": "Method",
+      "name": "PlantField.share",
+      "parent": "PlantField",
+      "signature": "private share(distance: number): number",
+      "description": "Calculates the sharing factor (0 to 1) for a plant based on its distance from the viewer, applying thinning logic if the draw distance is set.",
+      "params": {
+        "distance": "The distance of the plant cell from the viewer."
+      },
+      "returns": "a scaling factor between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.toLocal",
+      "label": "Method",
+      "name": "PlantField.toLocal",
+      "parent": "PlantField",
+      "signature": "private toLocal(eye: vec3): vec3",
+      "description": "Transforms the camera eye position from world space into the local space of the terrain entity by inverting the terrain's model matrix.",
+      "params": {
+        "eye": "The eye position vector in world space."
+      },
+      "returns": "the eye position vector transformed into local terrain space",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["mat4.invert", "vec3.transformMat4", "vec3.clone"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.plant",
+      "label": "Method",
+      "name": "PlantField.plant",
+      "parent": "PlantField",
+      "signature": "private plant(): void",
+      "description": "Rebuilds the internal QuadTree by flattening all plant cells from the cells map and resets the tracking arrays for view and shadow parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates a new QuadTree instance and resets this.asked.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.look",
+      "label": "Method",
+      "name": "PlantField.look",
+      "parent": "PlantField",
+      "signature": "private look(group: PlantGroup): void",
+      "description": "Ensures a rendering look exists for a given plant group. If it doesn't exist, it creates a new Looks object, populating it with view and shadow batches for all defined levels of detail.",
+      "params": {
+        "group": "The PlantGroup whose rendering state needs to be tracked."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal looks map by adding a new entry if the group key is new.",
+      "calls": ["this.batch"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.batch",
+      "label": "Method",
+      "name": "PlantField.batch",
+      "parent": "PlantField",
+      "signature": "private batch(l: Looks, use: BatchUse, level: number): PlantBatch",
+      "description": "Creates a new SceneEntity to host a PlantBatch for a specific look, use case, and LOD level. It sets up the entity's parent and adds the batch behavior to it, then registers the entity with the terrain scene.",
+      "params": {
+        "l": "The Looks object defining the context for the batch.",
+        "use": "The rendering pass type ('view' or 'shadows').",
+        "level": "The level of detail for the batch."
+      },
+      "returns": "a newly created PlantBatch instance",
+      "raises": [],
+      "side_effects": "creates and registers a new SceneEntity and PlantBatch.",
+      "calls": ["new SceneEntity", "e.addBehaviour", "this.terrain.scene?.addEntity"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.dropLook",
+      "label": "Method",
+      "name": "PlantField.dropLook",
+      "parent": "PlantField",
+      "signature": "private dropLook(key: string): void",
+      "description": "Removes all associated SceneEntities and batches for a specific plant group key from the terrain scene and deletes the corresponding entry from the looks map.",
+      "params": {
+        "key": "The key of the plant group to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "removes entities from the terrain scene and deletes an entry from this.looks.",
+      "calls": ["this.terrain.scene?.removeEntity"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/plant-field.ts#PlantField.same",
+      "label": "Method",
+      "name": "PlantField.same",
+      "parent": "PlantField",
+      "signature": "private static same(a: readonly number[], b: readonly number[]): boolean",
+      "description": "Compares two arrays of numbers element by element to determine if they are identical.",
+      "params": {
+        "a": "The first array of numbers.",
+        "b": "The second array of numbers."
+      },
+      "returns": "true if both arrays are identical, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

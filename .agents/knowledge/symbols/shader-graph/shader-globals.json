@@ -1,0 +1,98 @@
+{
+  "source_path": "/shader-graph/shader-globals.ts",
+  "symbols": [
+    {
+      "id": "src/shader-graph/shader-globals.ts#ShaderGlobals",
+      "label": "Class",
+      "name": "ShaderGlobals",
+      "parent": "",
+      "signature": "export class ShaderGlobals {",
+      "description": "Service that manages and provides access to global numerical values used by shader graphs during rendering, such as player position or world wetness. It stores these values internally in a Map keyed by the global name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/shader-globals.ts#ShaderGlobals.values",
+      "label": "Variable",
+      "name": "ShaderGlobals.values",
+      "parent": "ShaderGlobals",
+      "signature": "private static readonly values = new Map<string, number[]>();",
+      "description": "Internal storage mechanism that holds the registered global values, mapping a string name to an array of numbers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/shader-globals.ts#ShaderGlobals.set",
+      "label": "Method",
+      "name": "ShaderGlobals.set",
+      "parent": "ShaderGlobals",
+      "signature": "public static set(name: string, value: number | readonly number[]): void",
+      "description": "Registers a global value for subsequent shader graph draws. It coerces the input value into an array of numbers (1 to 4 elements) and stores it in the internal map.",
+      "params": {
+        "name": "The name the graph's node gives.",
+        "value": "A number, or 2 to 4 numbers (a vector or a colour)."
+      },
+      "returns": "",
+      "raises": [
+        "Error if the value array has zero elements, more than four elements, or contains non-finite numbers."
+      ],
+      "side_effects": "Mutates the internal ShaderGlobals.values Map.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/shader-globals.ts#ShaderGlobals.get",
+      "label": "Method",
+      "name": "ShaderGlobals.get",
+      "parent": "ShaderGlobals",
+      "signature": "public static get(name: string): readonly number[] | undefined",
+      "description": "Retrieves the stored value associated with a given global name. It returns the stored array if the name exists, or undefined if no game has set that global.",
+      "params": {
+        "name": "The name of the global value to retrieve."
+      },
+      "returns": "the stored readonly number array, or undefined if the name is not set.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/shader-globals.ts#ShaderGlobals.delete",
+      "label": "Method",
+      "name": "ShaderGlobals.delete",
+      "parent": "ShaderGlobals",
+      "signature": "public static delete(name: string): void",
+      "description": "Removes a specific global value from the registry, causing any shader graphs reading it to revert to their internal default values.",
+      "params": {
+        "name": "The name of the global value to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal ShaderGlobals.values Map by deleting an entry.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/shader-globals.ts#ShaderGlobals.clear",
+      "label": "Method",
+      "name": "ShaderGlobals.clear",
+      "parent": "ShaderGlobals",
+      "signature": "public static clear(): void",
+      "description": "Empties the entire collection of registered global values, typically used when resetting the state for a new scene or game session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal ShaderGlobals.values Map by clearing all entries.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

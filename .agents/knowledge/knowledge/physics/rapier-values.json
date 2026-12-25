@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "RapierValues",
+    "source_path": "/physics/rapier-values.ts",
+    "doc_path": "/physics/rapier-values.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, RapierValues, serves as a utility class dedicated to data structure conversion for physics simulation. It provides static methods to transform raw array-like inputs into structured 3D vector ({x, y, z}) and quaternion ({x, y, z, w}) objects. Its sole responsibility is data preparation, abstracting the conversion logic away from core physics simulation or direct engine interaction. It ensures input arrays conform to specific length requirements for correct object instantiation."
+  },
+  "graph_edges": [
+    {
+      "source": "/physics/rapier-values.ts",
+      "target": "/physics/rapier-values.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

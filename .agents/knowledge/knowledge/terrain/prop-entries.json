@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "PropEntries",
+    "source_path": "/terrain/prop-entries.ts",
+    "doc_path": "/terrain/prop-entries.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module, PropEntries, is responsible for managing the lifecycle of terrain prop entries, including reading raw data from scenes, calculating how well a prop fits a specific location based on terrain properties, and selecting a final prop entry. It provides static methods for scaling, creating, and determining the suitability score (fit) of entries using height and slope data. The selection process uses a weighted random pick based on the calculated fit and inherent prop weights."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/prop-entries.ts",
+      "target": "/props/prop-set.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/prop-entries.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

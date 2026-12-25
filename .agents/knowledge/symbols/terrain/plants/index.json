@@ -1,0 +1,61 @@
+{
+  "source_path": "/terrain/plants/index.ts",
+  "symbols": [
+    {
+      "id": "/terrain/plants/index.ts#",
+      "label": "Variable",
+      "name": "export * from './plant-group';",
+      "parent": "",
+      "signature": "export * from './plant-group';",
+      "description": "Re-exports all symbols from the './plant-group' module, making them available in the current scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/index.ts#",
+      "label": "Variable",
+      "name": "export * from './plant-cells';",
+      "parent": "",
+      "signature": "export * from './plant-cells';",
+      "description": "Re-exports all symbols from the './plant-cells' module, making them available in the current scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/index.ts#",
+      "label": "Variable",
+      "name": "export * from './plant-batch';",
+      "parent": "",
+      "signature": "export * from './plant-batch';",
+      "description": "Re-exports all symbols from the './plant-batch' module, making them available in the current scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/plants/index.ts#",
+      "label": "Variable",
+      "name": "export * from './plant-field';",
+      "parent": "",
+      "signature": "export * from './plant-field';",
+      "description": "Re-exports all symbols from the './plant-field' module, making them available in the current scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

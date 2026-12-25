@@ -1,0 +1,718 @@
+{
+  "source_path": "/sprites/sprite-shape-behaviour.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SHAPE_FIELDS",
+      "label": "Constant",
+      "name": "SHAPE_FIELDS",
+      "parent": "",
+      "signature": "const SHAPE_FIELDS = ['fillUri', 'edgeUri', 'closed', 'fill', 'smooth', 'smoothSteps', 'fillScale', 'edgeWidth',\n  'pixelArt', 'lit', 'castShadows2D', 'solid', 'sortingLayer', 'orderInLayer'] as const;",
+      "description": "A tuple listing all fields that a sprite shape saves when serialized to JSON.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour",
+      "label": "Class",
+      "name": "SpriteShapeBehaviour",
+      "parent": "",
+      "signature": "export class SpriteShapeBehaviour extends MeshRendererBehaviour {",
+      "description": "Manages the rendering, collision, and data serialization for a shape defined by a set of 2D points. It handles filled areas, outlined edges, and optional physics collision.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.instanciate",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.instanciate",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): SpriteShapeBehaviour {",
+      "description": "Creates a new instance of SpriteShapeBehaviour, ensuring it is instantiated correctly within the rendering context.",
+      "params": {
+        "gl": "The WebGL2RenderingContext provided for initialization."
+      },
+      "returns": "A new SpriteShapeBehaviour instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.points",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.points",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public points: Point2[] = [[-2, -1], [2, -1], [2, 1], [-2, 1]];",
+      "description": "Stores the 2D points defining the shape in the entity's space. Modifying these points in place requires calling refresh() to trigger a mesh rebuild.",
+      "params": {},
+      "returns": "The array of 2D points.",
+      "raises": [],
+      "side_effects": "mutates the instance state when assigned",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.closed",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.closed",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public closed = true;",
+      "description": "Determines if the shape is closed, meaning the last point connects back to the first point.",
+      "params": {},
+      "returns": "Boolean indicating if the shape is closed.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.fill",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.fill",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public fill = true;",
+      "description": "Controls whether the inside area of the shape is filled with an image or color.",
+      "params": {},
+      "returns": "Boolean indicating if the shape should be filled.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.smooth",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.smooth",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public smooth = false;",
+      "description": "Enables the use of a curve connecting the points instead of drawing straight lines between them.",
+      "params": {},
+      "returns": "Boolean indicating if smoothing is enabled.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.smoothSteps",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.smoothSteps",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public smoothSteps = 8;",
+      "description": "Defines the number of segments used when calculating a curve between two points if smoothing is active.",
+      "params": {},
+      "returns": "The number of curve segments.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.fillUri",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.fillUri",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public fillUri = '';",
+      "description": "Specifies the asset URL for the texture used to fill the inside of the shape. If empty, the shape fills with color.",
+      "params": {},
+      "returns": "The URI string for the fill texture.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.fillScale",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.fillScale",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public fillScale = 2;",
+      "description": "Defines the world units covered by one repeat of the fill image texture.",
+      "params": {},
+      "returns": "The scaling factor for the fill texture.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.edgeUri",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.edgeUri",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public edgeUri = '';",
+      "description": "Specifies the asset URL for the texture used along the outline (edge) of the shape. If empty, no edge is drawn.",
+      "params": {},
+      "returns": "The URI string for the edge texture.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.edgeWidth",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.edgeWidth",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public edgeWidth = 0.5;",
+      "description": "Defines the width of the edge strip in world units.",
+      "params": {},
+      "returns": "The width of the edge strip.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.pixelArt",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.pixelArt",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public pixelArt = false;",
+      "description": "A boolean flag that determines texture filtering behavior, enabling nearest-neighbor sampling for pixel art rendering.",
+      "params": {},
+      "returns": "Boolean indicating if pixel art filtering is active.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.lit",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.lit",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public lit = false;",
+      "description": "Indicates whether the shape should be lit by the scene's 2D lights in the XY plane.",
+      "params": {},
+      "returns": "Boolean indicating if the shape is lit.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.castShadows2D",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.castShadows2D",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public castShadows2D = false;",
+      "description": "Determines if the shape should block the light of 2D lights that cast shadows.",
+      "params": {},
+      "returns": "Boolean indicating if the shape casts 2D shadows.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.solid",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.solid",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public solid = true;",
+      "description": "If true, the shape participates in physics collision detection during runtime.",
+      "params": {},
+      "returns": "Boolean indicating if the shape is solid for collision.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.sortingLayer",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.sortingLayer",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public sortingLayer: string = SortingLayers.DEFAULT;",
+      "description": "Sets the layer used for determining the drawing order of the sprite.",
+      "params": {},
+      "returns": "The sorting layer string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#SpriteShapeBehaviour.orderInLayer",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.orderInLayer",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "public orderInLayer = 0;",
+      "description": "Sets the specific order within a sorting layer for drawing.",
+      "params": {},
+      "returns": "The order index within the layer.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#loadedFill",
+      "label": "Variable",
+      "name": "loadedFill",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private loadedFill: string | null = null;",
+      "description": "Internal state tracking the URI of the texture currently loaded for the fill.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#loadedEdge",
+      "label": "Variable",
+      "name": "loadedEdge",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private loadedEdge: string | null = null;",
+      "description": "Internal state tracking the URI of the texture currently loaded for the edge.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#builtKey",
+      "label": "Variable",
+      "name": "builtKey",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private builtKey = '';",
+      "description": "A string key generated from shape properties used to track if the mesh needs to be rebuilt.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#version",
+      "label": "Variable",
+      "name": "version",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private version = 0;",
+      "description": "An internal counter that increments whenever the shape's defining properties are changed via refresh(), triggering a mesh update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#colliders",
+      "label": "Variable",
+      "name": "colliders",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private colliders: ColliderBehaviour[] = [];",
+      "description": "An array holding instances of ColliderBehaviour associated with this shape when it is solid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#constructor",
+      "label": "Constructor",
+      "name": "SpriteShapeBehaviour",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "constructor(gl: WebGL2RenderingContext) {",
+      "description": "Initializes the shape behaviour by setting rendering properties, creating a Mesh, and building the initial mesh data.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering setup."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal state, creates Mesh and SpriteShader, and pushes keys to _serializationIgnoreKeys.",
+      "calls": [
+        "Mesh.new",
+        "SpriteShader.new",
+        "UnlitMaterial.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#material",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.material",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "get material(): UnlitMaterial {",
+      "description": "Returns the UnlitMaterial associated with the sprite shader.",
+      "params": {},
+      "returns": "The UnlitMaterial instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#spriteShader",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.spriteShader",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "get spriteShader(): SpriteShader {",
+      "description": "Returns the SpriteShader instance used by this behaviour.",
+      "params": {},
+      "returns": "The SpriteShader instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#outline",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.outline",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "get outline(): Point2[] {",
+      "description": "Calculates and returns the path of the shape's outline, which is either the defined points or a curve through them.",
+      "params": {},
+      "returns": "An array of Point2 objects representing the outline.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapePath.outline"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#drawOrder",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.drawOrder",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override get drawOrder(): number {",
+      "description": "Determines the final drawing order by combining the sorting layer and the order within that layer.",
+      "params": {},
+      "returns": "A numerical value representing the draw order.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SortingLayers.drawOrder"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#serializesMesh",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.serializesMesh",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override get serializesMesh(): boolean {",
+      "description": "Returns false, indicating that the mesh data itself is not serialized by this behaviour.",
+      "params": {},
+      "returns": "False.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#isEmpty",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.isEmpty",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override get isEmpty(): boolean {",
+      "description": "Checks if the shape has no indices in its mesh data, indicating it is empty.",
+      "params": {},
+      "returns": "True if the mesh has no indices, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#refresh",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.refresh",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "refresh(): void {",
+      "description": "Increments the internal version counter. This signals to the next call to sync() that the shape's defining points have been modified and a mesh rebuild is necessary.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Increments this.version.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#prepareView",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.prepareView",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override prepareView(planes: Float32Array, eye: vec3): void {",
+      "description": "Calls the base class prepareView method and then calls sync() to ensure textures and mesh data are up-to-date before rendering begins.",
+      "params": {
+        "planes": "Array of floats defining view planes.",
+        "eye": "The camera's eye position (vec3)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteShapeBehaviour.sync"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#beforeRender",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.beforeRender",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override beforeRender(): void {",
+      "description": "Calls the base class beforeRender method and then calls sync() to ensure necessary resources are loaded before drawing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteShapeBehaviour.sync"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#draw",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.draw",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override draw(): void {",
+      "description": "Calls sync() to update resources and mesh state, followed by calling the base class draw method to render the shape.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteShapeBehaviour.sync"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#update",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.update",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override update(elapsed: number): void {",
+      "description": "Updates the behaviour state. If the shape is solid, has no existing colliders, and the PhysicsWorld is available, it attempts to build the necessary colliders.",
+      "params": {
+        "elapsed": "The time elapsed since the last frame."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "May create new ColliderBehaviour instances if conditions are met.",
+      "calls": [
+        "SpriteShapeBehaviour.buildColliders"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#destroy",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.destroy",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override destroy(): void {",
+      "description": "Cleans up resources by dropping all associated colliders before calling the base class destroy method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls dropColliders() to destroy associated colliders.",
+      "calls": [
+        "SpriteShapeBehaviour.dropColliders"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#sync",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.sync",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "sync(): void {",
+      "description": "Synchronizes the shape's state with its rendering and texture resources. It updates shader properties, loads textures if URIs have changed, applies texture filters, and rebuilds the mesh if the calculated key differs from the built key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "May trigger texture loading via Resources.for().getTexture(), and may call rebuildMesh() to update mesh buffers.",
+      "calls": [
+        "SpriteShapeBehaviour.loadFill",
+        "SpriteShapeBehaviour.loadEdge",
+        "SpriteShapeBehaviour.applyFilter",
+        "SpriteShapeBehaviour.rebuildMesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#edgeLength",
+      "label": "Property",
+      "name": "SpriteShapeBehaviour.edgeLength",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private get edgeLength(): number {",
+      "description": "Calculates the effective length of the edge texture repeat in world units, maintaining the image's aspect ratio based on the current edge width.",
+      "params": {},
+      "returns": "The calculated edge length.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#buildMesh",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.buildMesh",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private buildMesh() {",
+      "description": "Generates the mesh data by calling SpriteShapeMesh.build() using the shape's outline and current rendering parameters.",
+      "params": {},
+      "returns": "The mesh data structure.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteShapeMesh.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#loadFill",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.loadFill",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private loadFill(): void {",
+      "description": "Loads the fill texture specified by fillUri. If a URI is provided, it asynchronously fetches the texture via Resources and updates the material's mainTex upon successful loading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.loadedFill and potentially the material's mainTex.",
+      "calls": [
+        "Resources.for"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#loadEdge",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.loadEdge",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private loadEdge(): void {",
+      "description": "Loads the edge texture specified by edgeUri. If a URI is provided, it asynchronously fetches the texture and assigns it to the sprite shader's edgeTex upon success.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.loadedEdge and potentially the spriteShader's edgeTex.",
+      "calls": [
+        "Resources.for"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#applyFilter",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.applyFilter",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private applyFilter(tex: Texture): void {",
+      "description": "Applies texture filtering modes (Nearest or Linear/Mipmap) to a given texture based on the pixelArt flag.",
+      "params": {
+        "tex": "The Texture object to modify."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the texture's minFilter and magFilter properties and calls its setTextureParameters method.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#rebuildMesh",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.rebuildMesh",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private rebuildMesh(key: string): void {",
+      "description": "Rebuilds the mesh by updating the builtKey, generating new mesh data via buildMesh(), and then deleting old buffers before initializing new buffers with the updated data.",
+      "params": {
+        "key": "The unique key derived from current shape properties."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes and re-initializes WebGL buffers on the shader.",
+      "calls": [
+        "SpriteShapeBehaviour.buildMesh",
+        "SpriteShader.initBuffers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#buildColliders",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.buildColliders",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private buildColliders(): void {",
+      "description": "Constructs physics colliders if the shape is solid. It uses SpriteShapeMesh.collider() on the outline to get vertices and indices, then creates, parents, initializes, and stores a new ColliderBehaviour instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Creates and stores new ColliderBehaviour instances in this.colliders.",
+      "calls": [
+        "SpriteShapeMesh.collider",
+        "ColliderBehaviour.new",
+        "ColliderBehaviour.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#dropColliders",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.dropColliders",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "private dropColliders(): void {",
+      "description": "Iterates over all stored colliders and calls destroy() on each one, then resets the colliders array to empty.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Destroys associated ColliderBehaviour instances.",
+      "calls": [
+        "ColliderBehaviour.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#toJsonObject",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.toJsonObject",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the behaviour's state into a JsonSerializedData object. It explicitly maps the internal points array into a serializable array format.",
+      "params": {},
+      "returns": "A JsonSerializedData object containing the shape's state.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-shape-behaviour.ts#fromJson",
+      "label": "Method",
+      "name": "SpriteShapeBehaviour.fromJson",
+      "parent": "SpriteShapeBehaviour",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void {",
+      "description": "Restores the behaviour's state from a JsonSerializedData object. It re-initializes the SpriteShader if necessary, applies fields from the JSON, and rebuilds the mesh based on the loaded points.",
+      "params": {
+        "jsonObject": "The JsonSerializedData object containing saved state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates instance properties based on input JSON.",
+      "calls": [
+        "SpriteShapeBehaviour.buildMesh"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

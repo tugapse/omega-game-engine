@@ -1,0 +1,98 @@
+{
+  "source_path": "/audio/filters/filter-presets.ts",
+  "symbols": [
+    {
+      "id": "src/audio/filters/filter-presets.ts#AudioFilterPreset",
+      "label": "Type",
+      "name": "AudioFilterPreset",
+      "parent": "",
+      "signature": "export type AudioFilterPreset = 'telephone' | 'radio' | 'underwater' | 'behindWall' | 'cave';",
+      "description": "A union type that strictly defines the names of all available predefined audio filter presets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-presets.ts#make",
+      "label": "Function",
+      "name": "make",
+      "parent": "",
+      "signature": "const make = <T extends AudioFilter>(filter: T, fields: Partial<T>): T => Object.assign(filter, fields);",
+      "description": "Creates a new instance of an AudioFilter by merging provided fields onto an existing filter instance. This allows for parameter overrides on a base filter configuration.",
+      "params": {
+        "filter": "The base AudioFilter instance to modify",
+        "fields": "A partial object containing fields to merge into the filter"
+      },
+      "returns": "The modified AudioFilter instance",
+      "raises": [],
+      "side_effects": "mutates the input filter instance via Object.assign",
+      "calls": [
+        "Object.assign"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-presets.ts#PRESETS",
+      "label": "Variable",
+      "name": "PRESETS",
+      "parent": "",
+      "signature": "const PRESETS: Record<AudioFilterPreset, () => AudioFilter[]> = { ... };",
+      "description": "A record mapping each defined AudioFilterPreset name to a function. Each function, when called, constructs and returns an array of configured AudioFilter instances for that specific preset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-presets.ts#AUDIO_FILTER_PRESETS",
+      "label": "Constant",
+      "name": "AUDIO_FILTER_PRESETS",
+      "parent": "",
+      "signature": "export const AUDIO_FILTER_PRESETS = Object.keys(PRESETS) as AudioFilterPreset[];",
+      "description": "An exported array containing all the string literal names of the predefined audio filter presets available in the system.",
+      "params": {},
+      "returns": "An array of AudioFilterPreset strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-presets.ts#AudioFilterPresets",
+      "label": "Class",
+      "name": "AudioFilterPresets",
+      "parent": "",
+      "signature": "export class AudioFilterPresets {",
+      "description": "A utility class providing static access to predefined collections of AudioFilter instances, categorized by specific acoustic environments.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/filters/filter-presets.ts#AudioFilterPresets.create",
+      "label": "Method",
+      "name": "AudioFilterPresets.create",
+      "parent": "AudioFilterPresets",
+      "signature": "static create(name: AudioFilterPreset): AudioFilter[]",
+      "description": "Retrieves the configured array of AudioFilter instances corresponding to a given preset name. It looks up the preset function in the PRESETS record and executes it to generate the filter chain.",
+      "params": {
+        "name": "The name of the preset to retrieve (e.g., 'cave')"
+      },
+      "returns": "An array of configured AudioFilter instances",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PRESETS[name]()"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

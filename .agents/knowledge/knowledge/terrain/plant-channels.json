@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "plant-channels",
+    "source_path": "/terrain/plant-channels.ts",
+    "doc_path": "/terrain/plant-channels.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the structural constants and logic for managing plant type bitmasks within a terrain chunk. It establishes the current and legacy channel counts for representing different plant types like trees, grass, stones, and rocks. The core functionality resides in the PlantChannels class, which provides methods to calculate a plant growth factor based on layer fit and manual paint values."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/plant-channels.ts",
+      "target": "/terrain/plant-channels.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

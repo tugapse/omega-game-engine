@@ -1,0 +1,179 @@
+{
+  "source_path": "/shader-graph/graph-binding.ts",
+  "symbols": [
+    {
+      "id": "/src/shader-graph/graph-binding.ts#graphTime",
+      "label": "Function",
+      "name": "graphTime",
+      "parent": "",
+      "signature": "export function graphTime(): number",
+      "description": "Calculates the current time in seconds, wrapping the value every hour to maintain floating-point precision for shader use.",
+      "params": {},
+      "returns": "the current time in seconds (number)",
+      "raises": [],
+      "side_effects": "reads the high-resolution time from performance.now()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#globalValue",
+      "label": "Function",
+      "name": "globalValue",
+      "parent": "",
+      "signature": "export function globalValue(global: GraphGlobal): number[]",
+      "description": "Determines the numerical value for a global variable, prioritizing a value retrieved from ShaderGlobals if available; otherwise, it uses the global's default value, substituting 1 for the fourth element if the default is not provided.",
+      "params": {
+        "global": "The global variable definition containing name and default values"
+      },
+      "returns": "an array of numbers representing the global's value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGlobals.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding",
+      "label": "Class",
+      "name": "GraphBinding",
+      "parent": "",
+      "signature": "export class GraphBinding {",
+      "description": "Manages the process of binding properties, including numerical uniforms and textures, from a compiled shader graph to a specific shader instance during rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.constructor",
+      "label": "Constructor",
+      "name": "GraphBinding.constructor",
+      "parent": "GraphBinding",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext, public readonly graph: CompiledShaderGraph)",
+      "description": "Initializes the binding mechanism by storing the WebGL context and the compiled shader graph, and pre-calculates the mapping of property uniforms to texture units.",
+      "params": {
+        "gl": "The WebGL2 rendering context",
+        "graph": "The compiled shader graph instance"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initializes the internal units map based on graph properties",
+      "calls": [
+        "graphTextureUnits"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.apply",
+      "label": "Method",
+      "name": "GraphBinding.apply",
+      "parent": "GraphBinding",
+      "signature": "public apply(shader: Shader, material: GraphMaterial): void",
+      "description": "Applies all properties from the graph to the provided shader and material for a single draw call. It first sets time and scene uniforms if scene reading is enabled, then iterates through properties to send numerical data or bind textures, and finally processes global variables.",
+      "params": {
+        "shader": "The shader program instance to configure",
+        "material": "The material instance containing texture and numerical data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the provided Shader object by setting uniforms; calls gl.activeTexture",
+      "calls": [
+        "graphTime",
+        "this.bindTexture",
+        "this.sendNumbers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.sendNumbers",
+      "label": "Method",
+      "name": "GraphBinding.sendNumbers",
+      "parent": "GraphBinding",
+      "signature": "private sendNumbers(shader: Shader, property: Pick<GraphProperty, 'uniform' | 'type'>, n: number[]): void",
+      "description": "Transmits numerical data from a graph property to the corresponding shader uniform based on the property's type. It selects the correct setter method (setFloat, setVec2, setVec3, setVec4) on the shader object.",
+      "params": {
+        "property": "The graph property containing uniform name and type",
+        "n": "An array of numbers representing the uniform value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the provided Shader object",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.bindTexture",
+      "label": "Method",
+      "name": "GraphBinding.bindTexture",
+      "parent": "GraphBinding",
+      "signature": "private bindTexture(shader: Shader, material: GraphMaterial, property: GraphProperty): void",
+      "description": "Handles the binding of a texture property to a specific texture unit. It attempts to retrieve the texture from the material, falls back to a cached default if necessary, and uses a fallback texture if no texture is available.",
+      "params": {
+        "shader": "The shader program instance",
+        "material": "The material instance"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the WebGL context by binding textures; sets the uniform to the texture unit index",
+      "calls": [
+        "this.ready",
+        "this.defaultOf",
+        "FallbackTextures.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.ready",
+      "label": "Method",
+      "name": "GraphBinding.ready",
+      "parent": "GraphBinding",
+      "signature": "private ready(texture: Texture | null | undefined): Texture | null",
+      "description": "Checks the load status of a texture. If the texture is not loaded, it initiates an asynchronous loading process and returns null immediately, allowing the rendering pipeline to handle the fallback.",
+      "params": {
+        "texture": "The texture object, which may be null or undefined"
+      },
+      "returns": "the texture if it is loaded, or null if it is not",
+      "raises": [],
+      "side_effects": "initiates an asynchronous load on the texture object",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.defaultOf",
+      "label": "Method",
+      "name": "GraphBinding.defaultOf",
+      "parent": "GraphBinding",
+      "signature": "private defaultOf(property: GraphProperty): Texture | null",
+      "description": "Retrieves the default texture associated with a property uniform. If the texture is not cached, it initiates an asynchronous load using Resources.for(this.gl).getTexture(uri) and caches the result for future use.",
+      "params": {
+        "property": "The graph property defining the default texture URI"
+      },
+      "returns": "the cached or newly loaded default texture, or null",
+      "raises": [],
+      "side_effects": "mutates the internal defaults map by scheduling an asynchronous texture load",
+      "calls": [
+        "Resources.for"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#fallbackOf",
+      "label": "Function",
+      "name": "fallbackOf",
+      "parent": "",
+      "signature": "function fallbackOf(property: GraphProperty): FallbackTexture",
+      "description": "Determines which fallback texture to use based on the property's default value. It returns 'normal' if the default is BuiltinTextures.normal, 'black' if it is BuiltinTextures.black, and defaults to 'white' otherwise.",
+      "params": {
+        "property": "The graph property whose default value dictates the fallback"
+      },
+      "returns": "the name string of the appropriate fallback texture",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

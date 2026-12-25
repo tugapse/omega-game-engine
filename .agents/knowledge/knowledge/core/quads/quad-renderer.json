@@ -1,0 +1,50 @@
+{
+  "component": {
+    "name": "QuadRenderer",
+    "source_path": "/core/quads/quad-renderer.ts",
+    "doc_path": "/core/quads/quad-renderer.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The QuadRenderer class manages the entire rendering pipeline for batches of quads, abstracting GPU buffer management (VAO/VBO) and shader selection. It supports two distinct rendering modes: screen space and world space, handling state changes like depth testing and blending accordingly. It dynamically compiles and caches shader programs based on the rendering context and world flag, ensuring efficient reuse of GPU resources."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/quads/quad-renderer.ts",
+      "target": "/core/quads/quad-renderer.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/quads/quad-renderer.ts",
+      "target": "/text/glyph-atlas.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/quads/quad-renderer.ts",
+      "target": "/shaders/embedded-shaders.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/quads/quad-renderer.ts",
+      "target": "/shaders/shader-includes.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/quads/quad-renderer.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/quads/quad-renderer.ts",
+      "target": "/sky/fog-sky.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

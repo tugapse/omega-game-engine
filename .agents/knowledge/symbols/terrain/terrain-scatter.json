@@ -2,12 +2,12 @@
   "source_path": "/terrain/terrain-scatter.ts",
   "symbols": [
     {
-      "id": "/src/terrain/terrain-scatter.ts#ScatterSpecies",
+      "id": "src/terrain/terrain-scatter.ts#ScatterSpecies",
       "label": "Interface",
       "name": "ScatterSpecies",
       "parent": "",
       "signature": "export interface ScatterSpecies { layers: number[]; weight?: number; heights?: [number, number]; fade?: number; maxSlope?: number; scale?: [number, number]; variants?: number; }",
-      "description": "Defines the criteria and properties for a specific plant species. It dictates which terrain layers the species requires, its relative commonality, and the physical constraints like height and slope it can tolerate.",
+      "description": "Defines the criteria and properties for a specific plant species. It dictates which terrain layers the species grows on, its relative commonality, preferred height ranges, maximum acceptable slope, size variations, and variant count.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-scatter.ts#ScatterOptions",
+      "id": "src/terrain/terrain-scatter.ts#ScatterOptions",
       "label": "Interface",
       "name": "ScatterOptions",
       "parent": "",
       "signature": "export interface ScatterOptions { seed: number; density: number; cell: number; water: number | null; shore: number; woods: number; open: number; fill: boolean; }",
-      "description": "Configuration options for the scattering process. It controls parameters such as the random seed, placement density, cell size, and environmental constraints like water level and woods influence.",
+      "description": "Configuration options for the scattering process. It controls parameters such as the random seed, placement density, grid cell size, water level constraints, and how noise influences placement.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-scatter.ts#DEFAULT_SCATTER",
+      "id": "src/terrain/terrain-scatter.ts#DEFAULT_SCATTER",
       "label": "Constant",
       "name": "DEFAULT_SCATTER",
       "parent": "",
       "signature": "export const DEFAULT_SCATTER: ScatterOptions = { seed: 1, density: 0.5, cell: 6, water: null, shore: 0.6, woods: 110, open: 0.12, fill: true };",
-      "description": "Provides the default configuration settings used for the plant scattering process when no specific options are provided.",
+      "description": "Provides the default configuration settings for plant scattering, including default density, cell size, and noise parameters.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-scatter.ts#ScatterItem",
+      "id": "src/terrain/terrain-scatter.ts#ScatterItem",
       "label": "Interface",
       "name": "ScatterItem",
       "parent": "",
       "signature": "export interface ScatterItem { x: number; y: number; z: number; species: number; scale: number; turn: number; variant: number; }",
-      "description": "Represents a single instance of a plant placed on the terrain. It stores the precise location, the species index, and its scale and orientation.",
+      "description": "Represents a single instance of a plant placed on the terrain. It stores the spatial coordinates, the index of the species, its calculated scale, orientation, and variant.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,47 +58,43 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-scatter.ts#LayerCover",
+      "id": "src/terrain/terrain-scatter.ts#LayerCover",
       "label": "Type",
       "name": "LayerCover",
       "parent": "",
       "signature": "export type LayerCover = (x: number, z: number, out: Float32Array) => Float32Array;",
-      "description": "A function type that calculates the coverage of terrain layers at a specific point. It takes coordinates and an output array, returning the calculated layer cover values.",
+      "description": "A function type used to calculate the coverage of terrain layers at a specific point. It accepts coordinates and an output array, returning the calculated layer cover values.",
       "params": {
         "x": "The X coordinate.",
         "z": "The Z coordinate."
       },
-      "returns": "The calculated layer cover values (Float32Array)",
+      "returns": "The calculated layer cover values as a Float32Array.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-scatter.ts#smoothstep",
-      "label": "Function",
-      "name": "smoothstep",
+      "id": "src/terrain/terrain-scatter.ts#TerrainScatter",
+      "label": "Class",
+      "name": "TerrainScatter",
       "parent": "",
-      "signature": "const smoothstep = (a: number, b: number, x: number) => { ... }",
-      "description": "Calculates a smooth interpolation factor between 0 and 1 based on input values. It clamps the input value between the start (a) and end (b) values before applying the cubic interpolation formula.",
-      "params": {
-        "a": "The start value.",
-        "b": "The end value.",
-        "x": "The input value."
-      },
-      "returns": "The smoothed value between 0 and 1.",
+      "signature": "export class TerrainScatter {",
+      "description": "Service that handles the procedural scattering of plant species across a terrain chunk. It calculates suitability scores and places plant instances based on terrain features and species criteria.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-scatter.ts#speciesFit",
-      "label": "Function",
-      "name": "speciesFit",
-      "parent": "",
-      "signature": "export function speciesFit(s: ScatterSpecies, cover: Float32Array, h: number, slope: number): number",
-      "description": "Calculates how well a given species fits the terrain conditions at a point. It sums the coverage of required layers, then modulates this score based on height constraints (using smoothstep) and slope tolerance.",
+      "id": "src/terrain/terrain-scatter.ts#TerrainScatter.fit",
+      "label": "Method",
+      "name": "TerrainScatter.fit",
+      "parent": "TerrainScatter",
+      "signature": "static fit(s: ScatterSpecies, cover: Float32Array, h: number, slope: number): number",
+      "description": "Calculates how well a given species fits the terrain conditions at a point. It aggregates layer coverage, modifies the score based on height within defined fade ranges, and penalizes based on the terrain slope.",
       "params": {
         "s": "The species definition.",
         "cover": "The terrain layer coverage data.",
@@ -109,17 +105,17 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "smoothstep"
+        "Smooth.step"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-scatter.ts#scatter",
-      "label": "Function",
-      "name": "scatter",
-      "parent": "",
-      "signature": "export function scatter(grid: TerrainGrid, c: TerrainChunkData, species: ScatterSpecies[], cover: LayerCover, options: Partial<ScatterOptions> = {}): ScatterItem[]",
-      "description": "Generates an array of plant instances scattered across a terrain chunk based on defined species and options. It iterates over a jittered grid, checks environmental constraints, calculates species fit scores, and probabilistically places plants.",
+      "id": "src/terrain/terrain-scatter.ts#TerrainScatter.place",
+      "label": "Method",
+      "name": "TerrainScatter.place",
+      "parent": "TerrainScatter",
+      "signature": "static place(grid: TerrainGrid, c: TerrainChunkData, species: ScatterSpecies[], cover: LayerCover, options: Partial<ScatterOptions> = {}): ScatterItem[]",
+      "description": "Generates an array of plant instances scattered across a terrain chunk. It iterates over a jittered grid, calculates suitability scores for all species, and probabilistically selects and places plants based on density and noise factors.",
       "params": {
         "grid": "The global terrain grid structure.",
         "c": "The data specific to the current terrain chunk.",
@@ -129,17 +125,16 @@
       },
       "returns": "An array of placed plant items.",
       "raises": [],
-      "side_effects": "Reads terrain properties (height, normal) and potentially modifies global state via calls to TerrainGrid.normalAt.",
+      "side_effects": "Reads terrain data (height, normal, hole status) from TerrainChunkData and TerrainGrid; mutates the returned array of ScatterItem.",
       "calls": [
-        "seededRandom",
+        "SeededRandom.create",
         "Noise2D",
-        "c.holeAtLocal",
-        "c.heightAtLocal",
-        "grid.normalAt",
+        "TerrainChunkData.holeAtLocal",
+        "TerrainChunkData.heightAtLocal",
+        "TerrainGrid.normalAt",
         "cover",
-        "c.plantsAtLocal",
-        "speciesFit",
-        "paintedFit"
+        "TerrainScatter.fit",
+        "PlantChannels.fit"
       ],
       "docstring_drift": ""
     }

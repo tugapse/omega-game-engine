@@ -1,0 +1,50 @@
+{
+  "component": {
+    "name": "PebbleTiles",
+    "source_path": "/terrain/pebble-tiles.ts",
+    "doc_path": "/terrain/pebble-tiles.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for the procedural generation and collision derivation of stone instances across terrain tiles. It calculates placement suitability by evaluating ground layer weights, slope tolerance, and noise-based clustering for candidate points within a tile grid. It utilizes seeded randomness and noise functions to distribute stones, and provides a method to extract collision spheres from the packed instance data."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/pebble-tiles.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/pebble-tiles.ts",
+      "target": "/core/seeded-random.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/pebble-tiles.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/pebble-tiles.ts",
+      "target": "/props/prop-set.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/pebble-tiles.ts",
+      "target": "/terrain/terrain-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/pebble-tiles.ts",
+      "target": "/terrain/pebble-tiles.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

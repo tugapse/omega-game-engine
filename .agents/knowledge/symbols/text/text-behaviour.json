@@ -1,0 +1,294 @@
+{
+  "source_path": "/text/text-behaviour.ts",
+  "symbols": [
+    {
+      "id": "src/text/text-behaviour.ts#FLIP",
+      "label": "Constant",
+      "name": "FLIP",
+      "parent": "",
+      "signature": "const FLIP: mat4 = mat4.fromScaling(mat4.create(), [1, -1, 1]);",
+      "description": "A transformation matrix used to flip the Y-axis, as the text's Y coordinate system is inverted relative to the world's up direction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#matrix",
+      "label": "Constant",
+      "name": "matrix",
+      "parent": "",
+      "signature": "const matrix = mat4.create(), model = mat4.create();",
+      "description": "A reusable matrix object initialized for use in transformation calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#model",
+      "label": "Constant",
+      "name": "model",
+      "parent": "",
+      "signature": "const matrix = mat4.create(), model = mat4.create();",
+      "description": "A reusable matrix object initialized for use in transformation calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour",
+      "label": "Class",
+      "name": "TextBehaviour",
+      "parent": "",
+      "signature": "export class TextBehaviour extends RendererBehaviour implements TextStyle {",
+      "description": "Service that manages the rendering of text entities in the scene. It calculates text layout, generates quad geometry, and handles rendering via a specialized shader and quad batch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.instanciate",
+      "label": "Method",
+      "name": "TextBehaviour.instanciate",
+      "parent": "TextBehaviour",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): TextBehaviour {",
+      "description": "Factory method that creates and returns a new instance of TextBehaviour, requiring a WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext required for initialization."
+      },
+      "returns": "A new TextBehaviour instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.constructor",
+      "label": "Constructor",
+      "name": "TextBehaviour.constructor",
+      "parent": "TextBehaviour",
+      "signature": "constructor(gl: WebGL2RenderingContext) {",
+      "description": "Initializes the TextBehaviour instance, setting up rendering properties, initializing the mesh data with a placeholder rectangle, and setting up the shader.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for shader and mesh initialization."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the mesh data with a placeholder rectangle; sets up the shader.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.serializesMesh",
+      "label": "Method",
+      "name": "TextBehaviour.serializesMesh",
+      "parent": "TextBehaviour",
+      "signature": "override get serializesMesh(): boolean {",
+      "description": "Determines whether the entity's mesh data should be serialized during saving.",
+      "params": {},
+      "returns": "false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.trianglesDrawn",
+      "label": "Method",
+      "name": "TextBehaviour.trianglesDrawn",
+      "parent": "TextBehaviour",
+      "signature": "override get trianglesDrawn(): number {",
+      "description": "Calculates the total number of triangles that the entity is currently set to draw.",
+      "params": {},
+      "returns": "The count of triangles drawn.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.initializeShader",
+      "label": "Method",
+      "name": "TextBehaviour.initializeShader",
+      "parent": "TextBehaviour",
+      "signature": "protected override initializeShader(): void {",
+      "description": "Initializes the shader buffers using the entity's mesh data after the base class initialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the shader buffers.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.beforeRender",
+      "label": "Method",
+      "name": "TextBehaviour.beforeRender",
+      "parent": "TextBehaviour",
+      "signature": "override beforeRender(): void {",
+      "description": "Triggers the refresh process before rendering begins, ensuring the text layout and geometry are up-to-date for the current frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextBehaviour.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.worldBounds",
+      "label": "Method",
+      "name": "TextBehaviour.worldBounds",
+      "parent": "TextBehaviour",
+      "signature": "override worldBounds(out: Sphere): boolean {",
+      "description": "Calculates the bounding sphere for the text entity in world space. It first refreshes the internal bounding box, then determines the scale factor from the parent's model matrix, and sets the sphere's center and radius.",
+      "params": {
+        "out": "An object to hold the resulting Sphere data."
+      },
+      "returns": "True if the parent exists and bounds could be calculated, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextBehaviour.refresh",
+        "this.parent.transform.modelMatrix"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.draw",
+      "label": "Method",
+      "name": "TextBehaviour.draw",
+      "parent": "TextBehaviour",
+      "signature": "override draw(): void {",
+      "description": "Renders the text entity by first ensuring data is refreshed, then initializing the QuadRenderer if necessary. It calculates the final rendering matrix by combining the camera's projection/view matrices with the entity's model matrix (potentially transformed by `placed` if `faceCamera` is true), and finally draws the geometry from the batch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Renders geometry using the QuadRenderer.",
+      "calls": [
+        "TextBehaviour.refresh",
+        "Camera.mainCamera",
+        "this.placed",
+        "mat4.multiply",
+        "this._quads.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.destroy",
+      "label": "Method",
+      "name": "TextBehaviour.destroy",
+      "parent": "TextBehaviour",
+      "signature": "override destroy(): void {",
+      "description": "Cleans up resources associated with the text rendering, specifically disposing of the QuadRenderer instance if it exists, before calling the base class destroy method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disposes of the QuadRenderer.",
+      "calls": [
+        "this._quads.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.placed",
+      "label": "Method",
+      "name": "TextBehaviour.placed",
+      "parent": "TextBehaviour",
+      "signature": "private placed(camera: Camera): mat4 {",
+      "description": "Calculates the entity's model matrix, adjusting it to orient the text towards the camera if the `faceCamera` flag is true. If `faceCamera` is false, it returns the parent's standard model matrix.",
+      "params": {
+        "camera": "The Camera object used to determine the view matrix."
+      },
+      "returns": "The calculated model matrix (mat4).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.refresh",
+      "label": "Method",
+      "name": "TextBehaviour.refresh",
+      "parent": "TextBehaviour",
+      "signature": "private refresh(): void {",
+      "description": "Recalculates the text layout and geometry if any relevant properties have changed. It calls `_block.layout` to get dimensions; if successful, it serializes the current state into a 'look' string. If 'look' differs from the previously painted state, it calculates the position (x, y) based on alignment, clears the quad batch, calls `_block.paint` to generate geometry, updates the painted state, and sets the entity's mesh bounding box.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal batch, updates `_painted` state, and updates the entity's mesh data.",
+      "calls": [
+        "this._block.layout",
+        "this._block.paint"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.corners",
+      "label": "Method",
+      "name": "TextBehaviour.corners",
+      "parent": "TextBehaviour",
+      "signature": "private static corners([left, bottom, right, top]: [number, number, number, number]): vec3[] {",
+      "description": "Generates an array of four 3D vector points defining the corners of a rectangle based on provided left, bottom, right, and top coordinates.",
+      "params": {
+        "left": "The left coordinate.",
+        "bottom": "The bottom coordinate.",
+        "right": "The right coordinate.",
+        "top": "The top coordinate."
+      },
+      "returns": "An array of four vec3 vectors representing the corners.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.toJsonObject",
+      "label": "Method",
+      "name": "TextBehaviour.toJsonObject",
+      "parent": "TextBehaviour",
+      "signature": "override toJsonObject(): JsonSerializedData {",
+      "description": "Serializes the current state of the TextBehaviour instance into a JSON structure, including all fields listed in SAVED.",
+      "params": {},
+      "returns": "A JsonSerializedData object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SavedFields.write",
+        "EntityBehaviour.prototype.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-behaviour.ts#TextBehaviour.fromJson",
+      "label": "Method",
+      "name": "TextBehaviour.fromJson",
+      "parent": "TextBehaviour",
+      "signature": "override fromJson(json: JsonSerializedData): void {",
+      "description": "Deserializes the TextBehaviour instance from a provided JSON structure, first calling the base class deserializer and then reading the saved fields.",
+      "params": {
+        "json": "The JsonSerializedData object containing the saved state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the instance state based on the input JSON.",
+      "calls": [
+        "EntityBehaviour.prototype.fromJson",
+        "SavedFields.read"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

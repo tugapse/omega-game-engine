@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "UiNavigation",
+    "source_path": "/ui/ui-navigation.ts",
+    "doc_path": "/ui/ui-navigation.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the core navigation logic for a UI system, primarily interpreting gamepad inputs to move focus between UI elements. It handles input state tracking, including initial presses and subsequent rapid repetitions based on timing constants. The `next` method implements a scoring algorithm to select the nearest, most aligned UI node in a specified direction from a starting point."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-navigation.ts",
+      "target": "/core/quads/affine.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-navigation.ts",
+      "target": "/ui/ui-control.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-navigation.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "navigator"
+    ],
+    "has_side_effects": true
+  }
+}

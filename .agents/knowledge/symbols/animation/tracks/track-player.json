@@ -1,0 +1,93 @@
+{
+  "source_path": "/animation/tracks/track-player.ts",
+  "symbols": [
+    {
+      "id": "/animation/tracks/track-player.ts#TrackPlayer",
+      "label": "Class",
+      "name": "TrackPlayer",
+      "parent": "",
+      "signature": "export class TrackPlayer {",
+      "description": "Manages and applies a set of animation tracks to a specific root entity, determining how track values affect entity properties over time. It stores bound tracks and provides methods to retrieve values at a specific time or apply blended values to the entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/track-player.ts#TrackPlayer.constructor",
+      "label": "Constructor",
+      "name": "TrackPlayer.constructor",
+      "parent": "TrackPlayer",
+      "signature": "constructor(root: SceneEntity, tracks: readonly AnimationTrack[])",
+      "description": "Constructs a TrackPlayer instance by taking a root entity and an array of animation tracks. It iterates over the provided tracks, resolves bindings for the root entity using TrackBinding.resolve, and stores the track, binding, and a generated key if a binding is found.",
+      "params": {
+        "root": "The Animator's entity.",
+        "tracks": "The array of animation tracks to be managed."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'bound' array by adding track, binding, and key tuples.",
+      "calls": [
+        "TrackBinding.resolve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/track-player.ts#TrackPlayer.keyOf",
+      "label": "Method",
+      "name": "TrackPlayer.keyOf",
+      "parent": "TrackPlayer",
+      "signature": "static keyOf(track: Pick<AnimationTrack, 'path' | 'component' | 'property'>): string",
+      "description": "Generates a unique string identifier for a given animation track. It serializes the track's path, component, and property into a JSON string.",
+      "params": {
+        "track": "A partial AnimationTrack object containing path, component, and property."
+      },
+      "returns": "A unique string key.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/track-player.ts#TrackPlayer.valuesAt",
+      "label": "Method",
+      "name": "TrackPlayer.valuesAt",
+      "parent": "TrackPlayer",
+      "signature": "valuesAt(time: number): Map<string, TrackValue>",
+      "description": "Retrieves the animation values for all bound tracks at a specified point in time. It iterates over the bound tracks, samples the value for each track using TrackSampler.sample, and returns these key-value pairs in a Map.",
+      "params": {
+        "time": "The time point at which to sample the animation."
+      },
+      "returns": "A Map where keys are track identifiers and values are the corresponding TrackValue.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackSampler.sample"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/tracks/track-player.ts#TrackPlayer.apply",
+      "label": "Method",
+      "name": "TrackPlayer.apply",
+      "parent": "TrackPlayer",
+      "signature": "apply(time: number, from?: ReadonlyMap<string, TrackValue>, weight = 1): void",
+      "description": "Applies the current animation track values to the entity via their respective bindings. For each bound track, it samples the current value. If the weight is less than 1, it checks the 'from' map for a previous value; if found, it blends the current and previous values using TrackSampler.blend before writing the result to the entity.",
+      "params": {
+        "time": "The time point for sampling the current track value.",
+        "from": "An optional map containing previous track values, keyed by track identifier.",
+        "weight": "The influence weight of the current track values (defaults to 1)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the root entity by calling binding.write() for each bound track.",
+      "calls": [
+        "TrackSampler.sample",
+        "TrackSampler.blend"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

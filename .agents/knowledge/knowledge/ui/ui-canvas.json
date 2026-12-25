@@ -1,0 +1,70 @@
+{
+  "component": {
+    "name": "UiCanvas",
+    "source_path": "/ui/ui-canvas.ts",
+    "doc_path": "/ui/ui-canvas.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "UiCanvas is a RendererBehaviour responsible for managing and rendering UI elements, either in screen space or within a 3D world plane. It handles scaling, viewport fitting, and rendering pipeline integration for UI components. It manages the lifecycle of UI elements, including initialization, updating interactions, and destruction, while providing methods to calculate world bounds for 3D rendering contexts."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/core/quads/affine.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/core/quads/quad-renderer.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/core/render/culling.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/core/saved-fields.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/entities/camera.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/entities/entity.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/enums/render-layer.enum.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-canvas.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "source_path": "/core/render/shadow-matrices.ts",
+  "symbols": [
+    {
+      "id": "/core/render/shadow-matrices.ts#SHADOW_STEPS",
+      "label": "Constant",
+      "name": "SHADOW_STEPS",
+      "parent": "",
+      "signature": "const SHADOW_STEPS = 32;",
+      "description": "Defines the number of steps used in the sun's shadow map calculation, which dictates the resolution for texel snapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/shadow-matrices.ts#ShadowMatrices",
+      "label": "Class",
+      "name": "ShadowMatrices",
+      "parent": "",
+      "signature": "export class ShadowMatrices {",
+      "description": "Service that calculates the necessary projection and view matrices for rendering shadows from directional, spot, and point lights.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/shadow-matrices.ts#ShadowMatrices.directional",
+      "label": "Method",
+      "name": "ShadowMatrices.directional",
+      "parent": "ShadowMatrices",
+      "signature": "static directional(direction: vec3, eye: vec3, distance: number, tileSize: number): mat4",
+      "description": "Calculates the orthographic light matrix centered on the camera, snapped to whole texels to prevent shadow shimmering. It normalizes the direction, determines an appropriate up vector, calculates the initial view and projection matrices, and then adjusts the translation components based on the camera's position and tile size.",
+      "params": {
+        "direction": "The direction vector of the light.",
+        "eye": "The camera position.",
+        "distance": "The half-size of the orthographic box.",
+        "tileSize": "The size of the atlas tile in pixels."
+      },
+      "returns": "The calculated orthographic projection matrix (mat4).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.normalize",
+        "vec3.fromValues",
+        "mat4.lookAt",
+        "mat4.ortho",
+        "mat4.multiply",
+        "ShadowMatrices.directionalDepthRange"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/shadow-matrices.ts#ShadowMatrices.directionalDepthRange",
+      "label": "Method",
+      "name": "ShadowMatrices.directionalDepthRange",
+      "parent": "ShadowMatrices",
+      "signature": "static directionalDepthRange(distance: number): number",
+      "description": "Returns the far clipping plane distance for the directional light's orthographic box, which is three times the provided half-size distance.",
+      "params": {
+        "distance": "The half-size of the orthographic box."
+      },
+      "returns": "The far clipping plane distance (number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/shadow-matrices.ts#ShadowMatrices.spotFov",
+      "label": "Method",
+      "name": "ShadowMatrices.spotFov",
+      "parent": "ShadowMatrices",
+      "signature": "static spotFov(light: SpotLight): number",
+      "description": "Calculates the effective Field of View (FOV) for a spot light's shadow matrix. It takes the light's outer cone angle, doubles it, adds a margin of 2 degrees, and converts the result to radians, capped at 170 degrees.",
+      "params": {
+        "light": "The spot light instance."
+      },
+      "returns": "The effective FOV in radians (number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/shadow-matrices.ts#ShadowMatrices.spot",
+      "label": "Method",
+      "name": "ShadowMatrices.spot",
+      "parent": "ShadowMatrices",
+      "signature": "static spot(light: SpotLight): mat4",
+      "description": "Generates the combined projection and view matrix for a spot light's shadow map. It determines the target point by extending the light's position along its normalized direction, calculates the effective FOV, creates the perspective projection matrix, and then combines it with the view matrix derived from the light's position and target.",
+      "params": {
+        "light": "The spot light instance."
+      },
+      "returns": "The combined projection and view matrix (mat4).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.normalize",
+        "vec3.add",
+        "ShadowMatrices.spotFov",
+        "mat4.perspective",
+        "mat4.lookAt",
+        "mat4.multiply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/shadow-matrices.ts#ShadowMatrices.cubeFaceFor",
+      "label": "Method",
+      "name": "ShadowMatrices.cubeFaceFor",
+      "parent": "ShadowMatrices",
+      "signature": "static cubeFaceFor(v: vec3): number",
+      "description": "Determines which of the six cube faces a given direction vector corresponds to. It compares the absolute values of the vector's components ($|v_x|, |v_y|, |v_z|$) to find the largest component, and then uses the sign of that component to return an index (0 through 5).",
+      "params": {
+        "v": "The normalized direction vector from the light source."
+      },
+      "returns": "The index corresponding to the cube face (number).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/shadow-matrices.ts#ShadowMatrices.point",
+      "label": "Method",
+      "name": "ShadowMatrices.point",
+      "parent": "ShadowMatrices",
+      "signature": "static point(light: PointLight): mat4[]",
+      "description": "Generates an array containing six perspective matrices, one for each cube face of a point light. It calculates a single perspective projection matrix based on the light's FOV and range, and then iterates over the predefined cube face configurations, creating a view matrix for each face by looking from the light's position to a calculated target point.",
+      "params": {
+        "light": "The point light instance."
+      },
+      "returns": "An array of six view matrices (mat4[]).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.add",
+        "mat4.perspective",
+        "mat4.lookAt",
+        "mat4.multiply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

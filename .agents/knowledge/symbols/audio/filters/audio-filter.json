@@ -1,0 +1,320 @@
+{
+  "source_path": "/audio/filters/audio-filter.ts",
+  "symbols": [
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilterNodes",
+      "label": "Type",
+      "name": "AudioFilterNodes",
+      "parent": "",
+      "signature": "export interface AudioFilterNodes { input: AudioNode; output: AudioNode; [key: string]: any; }",
+      "description": "Defines the structure containing the audio nodes created by a filter, specifically an input and an output node, along with any other necessary data for the filter's application.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilter",
+      "label": "Class",
+      "name": "AudioFilter",
+      "parent": "",
+      "signature": "export abstract class AudioFilter extends JsonSerializable {",
+      "description": "Abstract base class for any audio processing step. Subclasses implement logic to build and apply audio nodes, allowing them to modify sound signals.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilter.enabled",
+      "label": "Property",
+      "name": "AudioFilter.enabled",
+      "parent": "AudioFilter",
+      "signature": "enabled = true;",
+      "description": "A boolean flag indicating whether the filter is active. If false, the sound passes through unchanged.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilter.constructor",
+      "label": "Constructor",
+      "name": "AudioFilter.constructor",
+      "parent": "AudioFilter",
+      "signature": "constructor() { super('AudioFilter'); }",
+      "description": "Initializes a new instance of the AudioFilter, calling the parent constructor with the class name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilter.build",
+      "label": "Method",
+      "name": "AudioFilter.build",
+      "parent": "AudioFilter",
+      "signature": "abstract build(ctx: BaseAudioContext): AudioFilterNodes;",
+      "description": "Abstract method that constructs the necessary audio nodes (input and output) for this filter using the provided audio context.",
+      "params": {
+        "ctx": "The audio context used to create nodes"
+      },
+      "returns": "An AudioFilterNodes object containing the input and output nodes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilter.apply",
+      "label": "Method",
+      "name": "AudioFilter.apply",
+      "parent": "AudioFilter",
+      "signature": "abstract apply(nodes: AudioFilterNodes): void;",
+      "description": "Abstract method that applies the filter's logic by manipulating the provided audio nodes. This method is called after the nodes have been built.",
+      "params": {
+        "nodes": "The AudioFilterNodes object containing the input and output nodes"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilter.tail",
+      "label": "Property",
+      "name": "AudioFilter.tail",
+      "parent": "AudioFilter",
+      "signature": "get tail(): number { return 0; }",
+      "description": "Returns the duration in seconds that the filter should continue sounding after its input has stopped, effectively creating an echo effect.",
+      "params": {},
+      "returns": "The tail duration in seconds (default 0)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilter.glide",
+      "label": "Method",
+      "name": "AudioFilter.glide",
+      "parent": "AudioFilter",
+      "signature": "protected glide(nodes: AudioFilterNodes, param: AudioParam, value: number): void",
+      "description": "Smoothly transitions a specific audio parameter to a target value without causing an audible click. It checks the global 'applied' set to determine if the nodes are new.",
+      "params": {
+        "nodes": "The AudioFilterNodes object containing the input and output nodes",
+        "param": "The AudioParam to be modified",
+        "value": "The target value for the parameter"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SmoothParam.glide"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilter.toJsonObject",
+      "label": "Method",
+      "name": "AudioFilter.toJsonObject",
+      "parent": "AudioFilter",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the current state of the AudioFilter instance into a JsonSerializedData object, utilizing the automatic serialization mechanism.",
+      "params": {},
+      "returns": "A JsonSerializedData object representing the filter's state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.serializeAutomatically"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilter.fromJson",
+      "label": "Method",
+      "name": "AudioFilter.fromJson",
+      "parent": "AudioFilter",
+      "signature": "override fromJson(json: JsonSerializedData): void",
+      "description": "Deserializes the instance state from a JsonSerializedData object. It first ensures the 'name' field is present before calling the automatic deserialization.",
+      "params": {
+        "json": "The JsonSerializedData object containing the serialized state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.fromJson",
+        "this.deserializeAutomatically"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#applied",
+      "label": "Variable",
+      "name": "applied",
+      "parent": "",
+      "signature": "const applied = new WeakSet<AudioFilterNodes>();",
+      "description": "A global WeakSet that tracks all AudioFilterNodes that have had the apply method executed. This set is used to determine if parameter gliding should occur on subsequent changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global 'applied' WeakSet",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilters",
+      "label": "Class",
+      "name": "AudioFilters",
+      "parent": "",
+      "signature": "export class AudioFilters {",
+      "description": "Utility class responsible for managing the application and deserialization of AudioFilter instances, handling both runtime application and loading from saved data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilters.apply",
+      "label": "Method",
+      "name": "AudioFilters.apply",
+      "parent": "AudioFilters",
+      "signature": "static apply(filter: AudioFilter, nodes: AudioFilterNodes): void",
+      "description": "Applies a given filter to its associated nodes. After applying the filter's logic, it registers the nodes in the global 'applied' set.",
+      "params": {
+        "filter": "The AudioFilter instance to be applied",
+        "nodes": "The AudioFilterNodes object associated with the filter"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global 'applied' WeakSet",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilters.fromJson",
+      "label": "Method",
+      "name": "AudioFilters.fromJson",
+      "parent": "AudioFilters",
+      "signature": "static fromJson(json: JsonSerializedData): AudioFilter",
+      "description": "Creates an AudioFilter instance from its saved JSON data. It first checks if the class name is known via ObjectInstanciator; if not, it defaults to creating an UnknownAudioFilter.",
+      "params": {
+        "json": "The JsonSerializedData object containing the filter's data"
+      },
+      "returns": "An instance of AudioFilter, or UnknownAudioFilter if the class is not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ObjectInstanciator.getDependency",
+        "ObjectInstanciator.instanciateObjectFromJsonData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#AudioFilters.listFromJson",
+      "label": "Method",
+      "name": "AudioFilters.listFromJson",
+      "parent": "AudioFilters",
+      "signature": "static listFromJson(json: unknown): AudioFilter[]",
+      "description": "Processes a JSON structure expected to be an array of filters. It filters out non-object entries and maps each valid entry to an AudioFilter instance using AudioFilters.fromJson.",
+      "params": {
+        "json": "The unknown data structure expected to contain an array of filters"
+      },
+      "returns": "An array of AudioFilter instances, or an empty array if the input is not an array",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AudioFilters.fromJson"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#UnknownAudioFilter",
+      "label": "Class",
+      "name": "UnknownAudioFilter",
+      "parent": "AudioFilter",
+      "signature": "export class UnknownAudioFilter extends AudioFilter {",
+      "description": "A fallback filter used when the class name specified in the JSON data is not recognized by the system. It defaults to a gain node and ignores apply logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#UnknownAudioFilter.constructor",
+      "label": "Constructor",
+      "name": "UnknownAudioFilter.constructor",
+      "parent": "UnknownAudioFilter",
+      "signature": "constructor(private readonly data: JsonSerializedData) {",
+      "description": "Initializes the UnknownAudioFilter, storing the original JSON data and setting the class name and enabled state from that data.",
+      "params": {
+        "data": "The JsonSerializedData containing the original, unknown filter data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#UnknownAudioFilter.build",
+      "label": "Method",
+      "name": "UnknownAudioFilter.build",
+      "parent": "UnknownAudioFilter",
+      "signature": "build(ctx: BaseAudioContext): AudioFilterNodes",
+      "description": "Builds the filter nodes by creating a gain node for both input and output, effectively allowing sound to pass through unchanged.",
+      "params": {
+        "ctx": "The audio context used to create nodes"
+      },
+      "returns": "An AudioFilterNodes object where input and output are gain nodes",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.createGain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#UnknownAudioFilter.apply",
+      "label": "Method",
+      "name": "UnknownAudioFilter.apply",
+      "parent": "UnknownAudioFilter",
+      "signature": "apply(): void {}",
+      "description": "Implements the apply method by doing nothing, as this filter is a placeholder that passes sound through without modification.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/audio-filter.ts#UnknownAudioFilter.toJsonObject",
+      "label": "Method",
+      "name": "UnknownAudioFilter.toJsonObject",
+      "parent": "UnknownAudioFilter",
+      "signature": "override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the unknown filter by including its stored data and its current enabled state.",
+      "params": {},
+      "returns": "A JsonSerializedData object containing the stored data and enabled status",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -2,12 +2,12 @@
   "source_path": "/behaviours/renderer/mesh-renderer-behaviour.ts",
   "symbols": [
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour",
       "label": "Class",
       "name": "MeshRendererBehaviour",
       "parent": "",
       "signature": "export class MeshRendererBehaviour extends RendererBehaviour {",
-      "description": "Service that handles the rendering of mesh-based objects, supporting advanced features like normal maps, lighting, and shadow mapping. It extends RendererBehaviour to provide specialized rendering capabilities for meshes.",
+      "description": "Service that renders mesh objects, supporting advanced features like normal maps, lighting, and shadow mapping. It handles loading mesh geometry from external model files if a meshUri is provided.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,7 +16,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.instanciate",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.instanciate",
       "label": "Method",
       "name": "MeshRendererBehaviour.instanciate",
       "parent": "MeshRendererBehaviour",
@@ -32,124 +32,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._normalMapUniformLocation",
-      "label": "Property",
-      "name": "MeshRendererBehaviour._normalMapUniformLocation",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected _normalMapUniformLocation: WebGLUniformLocation | null = null;",
-      "description": "Stores the uniform location ID for the normal map within the shader program.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._specularMapUniformLocation",
-      "label": "Property",
-      "name": "MeshRendererBehaviour._specularMapUniformLocation",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected _specularMapUniformLocation: WebGLUniformLocation | null = null;",
-      "description": "Stores the uniform location ID for the specular map within the shader program.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._roughnessMapUniformLocation",
-      "label": "Property",
-      "name": "MeshRendererBehaviour._roughnessMapUniformLocation",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected _roughnessMapUniformLocation: WebGLUniformLocation | null = null;",
-      "description": "Stores the uniform location ID for the roughness map within the shader program.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._aoMapUniformLocation",
-      "label": "Property",
-      "name": "MeshRendererBehaviour._aoMapUniformLocation",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected _aoMapUniformLocation: WebGLUniformLocation | null = null;",
-      "description": "Stores the uniform location ID for the ambient occlusion map within the shader program.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._emissiveMapUniformLocation",
-      "label": "Property",
-      "name": "MeshRendererBehaviour._emissiveMapUniformLocation",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected _emissiveMapUniformLocation: WebGLUniformLocation | null = null;",
-      "description": "Stores the uniform location ID for the emissive map within the shader program.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._tangentAttributeLocation",
-      "label": "Property",
-      "name": "MeshRendererBehaviour._tangentAttributeLocation",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected _tangentAttributeLocation: GLint = -1;",
-      "description": "Stores the attribute location ID for the tangent vector in the shader.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._bitangentAttributeLocation",
-      "label": "Property",
-      "name": "MeshRendererBehaviour._bitangentAttributeLocation",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected _bitangentAttributeLocation: GLint = -1;",
-      "description": "Stores the attribute location ID for the bitangent vector in the shader.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._defaultTextures",
-      "label": "Property",
-      "name": "MeshRendererBehaviour._defaultTextures",
-      "parent": "MeshRendererBehaviour",
-      "signature": "private _defaultTextures: { [key: string]: WebGLTexture } = {};",
-      "description": "A cache used to store and reuse generated 1x1 fallback textures for missing texture maps.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.receiveShadows",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.receiveShadows",
       "label": "Property",
       "name": "MeshRendererBehaviour.receiveShadows",
       "parent": "MeshRendererBehaviour",
       "signature": "public receiveShadows = true;",
-      "description": "A boolean flag indicating whether this object should be rendered to receive shadows from the scene.",
+      "description": "Determines whether this object should receive shadows from the scene. Defaults to true.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -158,12 +46,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.meshUri",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.meshUri",
       "label": "Property",
       "name": "MeshRendererBehaviour.meshUri",
       "parent": "MeshRendererBehaviour",
       "signature": "public meshUri = '';",
-      "description": "A string URI specifying where the mesh data originates from a model part. If set, the mesh is loaded from the model file and not saved with the scene; if empty, the mesh is saved with the object.",
+      "description": "Stores the URI from which the mesh geometry is loaded. If set, the mesh is loaded from a model file and not saved with the scene; if empty, the mesh is saved with the scene.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -172,12 +60,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._meshLoading",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour._meshLoading",
       "label": "Property",
       "name": "MeshRendererBehaviour._meshLoading",
       "parent": "MeshRendererBehaviour",
       "signature": "private _meshLoading: Promise<void> | null = null;",
-      "description": "A promise that tracks the asynchronous loading state of a mesh when it is loaded from a model file.",
+      "description": "Tracks the promise state of the mesh loading process when the mesh is loaded from a model file.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -186,42 +74,42 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.fog",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.fog",
       "label": "Property",
       "name": "MeshRendererBehaviour.fog",
       "parent": "MeshRendererBehaviour",
       "signature": "public get fog() { return this.parent.scene['sceneFog'] as SceneFog; }",
-      "description": "Retrieves the scene fog configuration object from the parent scene.",
+      "description": "Retrieves the scene fog configuration object from the parent scene's state.",
       "params": {},
-      "returns": "The scene fog object (SceneFog).",
+      "returns": "The scene fog object.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour",
       "label": "Constructor",
       "name": "MeshRendererBehaviour",
       "parent": "MeshRendererBehaviour",
       "signature": "constructor(public override _gl: WebGL2RenderingContext) {",
-      "description": "Creates a new instance of MeshRendererBehaviour, initializing it with the provided WebGL2RenderingContext. It sets the default primitive type to TRIANGLES and ensures '_meshLoading' is ignored during serialization.",
+      "description": "Initializes the renderer behaviour, setting the draw primitive type to TRIANGLES and ensuring the _meshLoading promise is ignored during serialization.",
       "params": {
         "_gl": "The WebGL2RenderingContext."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal state by setting drawPrimitiveType and adding '_meshLoading' to serialization ignore keys.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.serializesMesh",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.serializesMesh",
       "label": "Method",
       "name": "MeshRendererBehaviour.serializesMesh",
       "parent": "MeshRendererBehaviour",
       "signature": "override get serializesMesh(): boolean { return !this.meshUri; }",
-      "description": "Determines whether the mesh data should be serialized into the scene object. It returns true if the meshUri is empty, indicating the mesh is saved in the scene.",
+      "description": "Determines if the mesh data should be serialized into the scene object. It returns true if meshUri is empty.",
       "params": {},
       "returns": "True if the mesh is saved in the scene, false otherwise.",
       "raises": [],
@@ -230,12 +118,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.whenMeshLoaded",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.whenMeshLoaded",
       "label": "Method",
       "name": "MeshRendererBehaviour.whenMeshLoaded",
       "parent": "MeshRendererBehaviour",
       "signature": "whenMeshLoaded(): Promise<void>",
-      "description": "Resolves a promise that indicates when a mesh loaded from a model file has finished loading or has failed to load. It returns an immediately resolved promise if no loading process is active.",
+      "description": "Resolves a promise indicating when the mesh loaded from a model file has finished loading or if no loading is in progress.",
       "params": {},
       "returns": "A promise that resolves when the mesh is loaded.",
       "raises": [],
@@ -244,205 +132,151 @@
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.draw",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.draw",
       "label": "Method",
       "name": "MeshRendererBehaviour.draw",
       "parent": "MeshRendererBehaviour",
-      "signature": "override draw(): void",
-      "description": "Executes the mesh drawing logic. It first checks if mesh data and shader are available. If the shader is a LitShader, it sets shadow uniforms and calls setShaderVariables. Otherwise, it calls getWorldMatrixLocations to prevent the mesh from collapsing to a point. It then sets the view matrix and conditionally sets fog parameters before calling super.setShaderVariables() and super.draw().",
+      "signature": "override draw(): void {",
+      "description": "Executes the drawing logic for the mesh. It first checks for mesh and shader availability. If the shader is LitShader, it sets uniforms for shadow reception and cloud shadows, and binds active probes. It then sets view and fog uniforms before calling the parent's draw method.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Performs rendering operations via WebGL context calls.",
+      "side_effects": "",
       "calls": [
-        "this.setShaderVariables",
-        "this.getWorldMatrixLocations",
+        "CloudShadows.of",
+        "ActiveProbes.bind",
         "Camera.mainCamera.viewMatrix",
-        "this.shader.use",
-        "this.shader.setInt",
-        "this.shader.setMat4",
-        "this.shader.setVec3",
-        "this.shader.setFloat",
-        "this.shader.setInt",
-        "super.setShaderVariables",
+        "this.setShaderVariables",
         "super.draw"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.initializeShader",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.reflectionPoint",
       "label": "Method",
-      "name": "MeshRendererBehaviour.initializeShader",
+      "name": "MeshRendererBehaviour.reflectionPoint",
       "parent": "MeshRendererBehaviour",
-      "signature": "protected override initializeShader(): void",
-      "description": "Initializes the shader and sets up necessary buffers for the mesh. If the mesh data is not shared, it creates buffers for normal, tangent, and bitangent. If meshData is present, it initializes buffers using meshData; otherwise, it initiates the asynchronous loadMesh() process if meshUri is set.",
+      "signature": "protected reflectionPoint(): vec3 { return this.worldBounds(middle) ? middle.center : this.transform.worldPosition; }",
+      "description": "Calculates the point used for reflection probes. It returns the center of the mesh's world bounds if the worldBounds check passes, otherwise it uses the object's world position.",
       "params": {},
-      "returns": "",
+      "returns": "A vec3 representing the reflection point.",
       "raises": [],
-      "side_effects": "Creates WebGL buffers if necessary; initiates asynchronous loading if meshUri is present.",
+      "side_effects": "",
       "calls": [
-        "this.loadMesh",
-        "this.shader.initBuffers"
+        "this.worldBounds"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.loadMesh",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.reflectsSky",
+      "label": "Method",
+      "name": "MeshRendererBehaviour.reflectsSky",
+      "parent": "MeshRendererBehaviour",
+      "signature": "override get reflectsSky(): boolean { return this.shader instanceof LitShader && this.shader.material?.reflection > 0; }",
+      "description": "Determines if the mesh reflects the sky. This is true only if the shader is an instance of LitShader and its associated material has a reflection value greater than zero.",
+      "params": {},
+      "returns": "True if the mesh reflects the sky, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.initializeShader",
+      "label": "Method",
+      "name": "MeshRendererBehaviour.initializeShader",
+      "parent": "MeshRendererBehaviour",
+      "signature": "protected override initializeShader(): void {",
+      "description": "Initializes the shader and sets up necessary buffers for the mesh. If meshData is available, it initializes buffers with it; otherwise, if meshUri is set, it initiates the asynchronous loading process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.loadMesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.useMeshUri",
+      "label": "Method",
+      "name": "MeshRendererBehaviour.useMeshUri",
+      "parent": "MeshRendererBehaviour",
+      "signature": "async useMeshUri(uri: string): Promise<void> {",
+      "description": "Sets the meshUri to the provided URI and initiates the asynchronous loading of the mesh. It awaits the loading process before resolving.",
+      "params": {
+        "uri": "The mesh URI string."
+      },
+      "returns": "A promise that resolves when the mesh is loaded and buffers are filled.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.loadMesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.loadMesh",
       "label": "Method",
       "name": "MeshRendererBehaviour.loadMesh",
       "parent": "MeshRendererBehaviour",
-      "signature": "private async loadMesh(): Promise<void>",
-      "description": "Asynchronously reads the mesh data specified by meshUri from its corresponding model file. It parses the URI, fetches the model using Resources.for(this._gl).getModel(), retrieves the mesh data, sets it to this.mesh.meshData, and initializes the shader buffers with the retrieved data.",
+      "signature": "private async loadMesh(): Promise<void> {",
+      "description": "Asynchronously reads the mesh data specified by meshUri from its corresponding model file. It parses the URI, fetches the model via Resources, retrieves the specific mesh data, assigns it to the mesh, and initializes the shader buffers if the shader is already initialized.",
       "params": {},
       "returns": "A promise that resolves when the mesh data is loaded and buffers are initialized.",
       "raises": [
-        "Error if the meshUri format is incorrect or the model/mesh cannot be found."
+        "Error when the meshUri format is incorrect or the model/mesh cannot be found"
       ],
-      "side_effects": "Fetches model data from resources; sets this.mesh.meshData.",
+      "side_effects": "",
       "calls": [
-        "parseModelPartUri",
+        "ModelPartUri.parse",
         "Resources.for",
         "this.shader.initBuffers"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.toJsonObject",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.toJsonObject",
       "label": "Method",
       "name": "MeshRendererBehaviour.toJsonObject",
       "parent": "MeshRendererBehaviour",
-      "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Converts the object into a JSON representation. If meshUri is set, it includes the meshUri in the serialized data; otherwise, it returns the standard serialized object.",
+      "signature": "override toJsonObject(): JsonSerializedData {",
+      "description": "Converts the object into a JSON representation. If meshUri is set, it includes the meshUri in the serialized data; otherwise, it uses the base serialization.",
       "params": {},
-      "returns": "The serialized data structure (JsonSerializedData).",
+      "returns": "The serialized data structure conforming to JsonSerializedData.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.fromJson",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.fromJson",
       "label": "Method",
       "name": "MeshRendererBehaviour.fromJson",
       "parent": "MeshRendererBehaviour",
-      "signature": "override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Populates the object state from a provided JSON data structure. It specifically checks the jsonObject for 'meshUri' and sets it if present.",
+      "signature": "override fromJson(jsonObject: JsonSerializedData): void {",
+      "description": "Populates the object's state from a provided JSON data structure. It specifically checks for and sets the meshUri if present in the input object.",
       "params": {
-        "jsonObject": "The data structure to load from (JsonSerializedData)."
+        "jsonObject": "The data structure to load from."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the object's state by setting meshUri.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.setShaderVariables",
+      "id": "behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.getWorldMatrixLocations",
       "label": "Method",
-      "name": "MeshRendererBehaviour.setShaderVariables",
+      "name": "MeshRendererBehaviour.getWorldMatrixLocations",
       "parent": "MeshRendererBehaviour",
-      "signature": "protected override setShaderVariables(): void",
-      "description": "Sets up the necessary shader variables for rendering. This method delegates the primary setup to setNormalMapsInformation().",
+      "signature": "protected getWorldMatrixLocations(): void {",
+      "description": "Retrieves and caches the uniform locations for the world matrix and its inverse transpose from the shader's program state, typically for non-Lit shaders.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "this.setNormalMapsInformation"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.getWorldMatrixLocations",
-      "label": "Method",
-      "name": "MeshRendererBehaviour.getWorldMatrixLocations",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected getWorldMatrixLocations(): void",
-      "description": "Retrieves and caches the uniform locations for the world matrix and its inverse transpose from the shader program. This is necessary for non-Lit shaders to prevent mesh collapse.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "Reads uniform locations from the shader program.",
-      "calls": [
-        "this._gl.getUniformLocation"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.getNormalMapLocations",
-      "label": "Method",
-      "name": "MeshRendererBehaviour.getNormalMapLocations",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected getNormalMapLocations(): void",
-      "description": "Retrieves and caches the uniform locations for all texture maps (normal, specular, roughness, AO, emissive) and vertex attributes (tangent, bitangent) from the shader program. It also calls getWorldMatrixLocations.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "Reads uniform and attribute locations from the shader program.",
-      "calls": [
-        "this._gl.getUniformLocation",
-        "this._gl.getAttribLocation",
-        "this.getWorldMatrixLocations"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.getDefaultTexture",
-      "label": "Method",
-      "name": "MeshRendererBehaviour.getDefaultTexture",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected getDefaultTexture(type: 'white' | 'black' | 'normal'): WebGLTexture",
-      "description": "Generates and caches a 1x1 fallback texture based on the specified type ('white', 'black', or 'normal'). It creates a new WebGLTexture, uploads the appropriate pixel data, and configures filtering to NEAREST.",
-      "params": {
-        "type": "The type of fallback texture ('white', 'black', or 'normal')."
-      },
-      "returns": "The cached or newly created 1x1 fallback texture (WebGLTexture).",
-      "raises": [],
-      "side_effects": "Creates and binds WebGL textures to the context.",
-      "calls": [
-        "this._gl.createTexture",
-        "this._gl.bindTexture",
-        "this._gl.texImage2D",
-        "this._gl.texParameteri"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.bindMap",
-      "label": "Method",
-      "name": "MeshRendererBehaviour.bindMap",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected bindMap(mapData: any, location: WebGLUniformLocation | null, unit: number, fallbackType: 'white' | 'black' | 'normal'): void",
-      "description": "Binds a texture map to a specific texture unit. If mapData contains a glTexture, it uses that; otherwise, it calls getDefaultTexture() to generate and use a fallback texture. It activates the correct texture unit and sets the uniform sampler index.",
-      "params": {
-        "mapData": "The material map data (which may contain glTexture).",
-        "location": "The uniform location to set the texture unit index.",
-        "unit": "The texture unit index to bind to.",
-        "fallbackType": "The type of fallback texture to use if mapData is null/missing ('white', 'black', or 'normal')."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Activates and binds textures to the WebGL context.",
-      "calls": [
-        "this.getDefaultTexture"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/mesh-renderer-behaviour.ts#MeshRendererBehaviour.setNormalMapsInformation",
-      "label": "Method",
-      "name": "MeshRendererBehaviour.setNormalMapsInformation",
-      "parent": "MeshRendererBehaviour",
-      "signature": "protected setNormalMapsInformation(): void",
-      "description": "Sets up the texture map uniforms for the shader. It first retrieves all necessary uniform and attribute locations, then iterates over the material's texture maps (normal, specular, roughness, AO, emissive), binding the actual texture or a generated fallback texture for each.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "Binds textures to texture units and sets shader uniforms.",
-      "calls": [
-        "this.getNormalMapLocations",
-        "this.bindMap"
-      ],
+      "calls": [],
       "docstring_drift": ""
     }
   ]

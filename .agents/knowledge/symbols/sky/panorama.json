@@ -1,0 +1,202 @@
+{
+  "source_path": "/sky/panorama.ts",
+  "symbols": [
+    {
+      "id": "src/sky/panorama.ts#PANORAMA_UNIT",
+      "label": "Constant",
+      "name": "PANORAMA_UNIT",
+      "parent": "",
+      "signature": "export const PANORAMA_UNIT = 4;",
+      "description": "Defines the specific texture unit index (4) that the panorama texture is bound to when it is being drawn.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#WIDEST",
+      "label": "Constant",
+      "name": "WIDEST",
+      "parent": "",
+      "signature": "const WIDEST = 4096;",
+      "description": "Sets the maximum allowed width for a panorama texture. Textures wider than this limit are iteratively downscaled to conserve memory.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama",
+      "label": "Class",
+      "name": "Panorama",
+      "parent": "",
+      "signature": "export class Panorama {",
+      "description": "Manages the lifecycle of a panoramic sky texture, handling loading from URIs, processing (fitting/decoding), and binding it to the WebGL rendering pipeline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (texture, width, version) and interacts with the WebGL context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama.ready",
+      "label": "Property",
+      "name": "Panorama.ready",
+      "parent": "Panorama",
+      "signature": "get ready(): boolean",
+      "description": "Checks if the panorama object currently holds a valid texture resource, indicating it is ready for rendering.",
+      "params": {},
+      "returns": "true if a texture is present, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama.use",
+      "label": "Method",
+      "name": "Panorama.use",
+      "parent": "Panorama",
+      "signature": "use(uri: string): void",
+      "description": "Initiates the loading process for a new panorama texture specified by a URI. It only proceeds if the provided URI differs from the currently loaded URI, and it handles errors by logging them to the console.",
+      "params": {
+        "uri": "The URI string pointing to the panorama texture data."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Updates the internal URI state and initiates asynchronous loading via Panorama.load.",
+      "calls": [
+        "Panorama.load"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama.bind",
+      "label": "Method",
+      "name": "Panorama.bind",
+      "parent": "Panorama",
+      "signature": "bind(): void",
+      "description": "Makes the current panorama texture available for rendering by setting the active texture unit to PANORAMA_UNIT (4) and binding the stored texture to it, before resetting the active unit to TEXTURE0.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Modifies the state of the WebGL rendering context by setting active texture units and binding textures.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama.dispose",
+      "label": "Method",
+      "name": "Panorama.dispose",
+      "parent": "Panorama",
+      "signature": "dispose(): void",
+      "description": "Cleans up the panorama resource by resetting the internal URI and calling show with null texture and zero width, effectively removing the current texture from the rendering pipeline.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Deletes the current WebGL texture resource and resets internal state.",
+      "calls": [
+        "Panorama.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama.load",
+      "label": "Method",
+      "name": "Panorama.load",
+      "parent": "Panorama",
+      "signature": "private async load(uri: string): Promise<void>",
+      "description": "Asynchronously fetches binary data for the given URI. It checks if the data is an HdrImage; if so, it uses Panorama.fit; otherwise, it uses Panorama.decode. It then checks if the URI still matches the current state before calling show.",
+      "params": {
+        "uri": "The URI to load."
+      },
+      "returns": "A promise that resolves when loading and processing are complete.",
+      "raises": [],
+      "side_effects": "Reads binary data from the resource system and potentially modifies the internal state via show.",
+      "calls": [
+        "Resources.for",
+        "Panorama.fit",
+        "Panorama.decode",
+        "Panorama.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama.show",
+      "label": "Method",
+      "name": "Panorama.show",
+      "parent": "Panorama",
+      "signature": "private show(texture: WebGLTexture | null, width: number): void",
+      "description": "Replaces the existing panorama texture with a new one, if provided. It deletes the old texture, updates the internal width, and increments the version counter.",
+      "params": {
+        "texture": "The new WebGLTexture to display, or null if disposing.",
+        "width": "The width of the displayed texture."
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal texture, width, and version state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama.fit",
+      "label": "Method",
+      "name": "Panorama.fit",
+      "parent": "Panorama",
+      "signature": "private static fit(picture: HdrPicture): HdrPicture",
+      "description": "Destructively resizes an HdrPicture by iteratively halving its width until the width is less than or equal to the globally defined WIDEST constant.",
+      "params": {
+        "picture": "The HdrPicture object to be resized."
+      },
+      "returns": "The resized HdrPicture.",
+      "raises": [],
+      "side_effects": "Modifies the input picture object by repeatedly calling HdrImage.half.",
+      "calls": [
+        "HdrImage.half"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama.decode",
+      "label": "Method",
+      "name": "Panorama.decode",
+      "parent": "Panorama",
+      "signature": "private static async decode(bytes: Uint8Array): Promise<ImageBitmap>",
+      "description": "Converts raw byte data into an ImageBitmap. If the resulting image exceeds WIDEST, it is resized down to WIDEST width while maintaining aspect ratio, and the original image is closed.",
+      "params": {
+        "bytes": "The raw byte array containing image data."
+      },
+      "returns": "An ImageBitmap object.",
+      "raises": [],
+      "side_effects": "Creates and closes ImageBitmap resources.",
+      "calls": [
+        "createImageBitmap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/panorama.ts#Panorama.send",
+      "label": "Method",
+      "name": "Panorama.send",
+      "parent": "Panorama",
+      "signature": "private send(picture: HdrPicture | ImageBitmap): WebGLTexture",
+      "description": "Converts a processed picture (either HdrPicture or ImageBitmap) into a WebGLTexture. It conditionally uses HDR format (R11F_G11F_B10F) if the picture is HDR and the necessary WebGL extension is available; otherwise, it uses standard SRGB8_ALPHA8 format.",
+      "params": {
+        "picture": "The processed picture data."
+      },
+      "returns": "A WebGLTexture object.",
+      "raises": [],
+      "side_effects": "Creates a new WebGLTexture and configures its parameters (filtering, wrapping) within the WebGL context.",
+      "calls": [
+        "gl.createTexture",
+        "gl.getExtension"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

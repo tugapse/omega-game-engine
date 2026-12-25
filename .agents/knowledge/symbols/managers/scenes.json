@@ -1,0 +1,179 @@
+{
+  "source_path": "/managers/scenes.ts",
+  "symbols": [
+    {
+      "id": "/src/managers/scenes.ts#SceneHost",
+      "label": "Interface",
+      "name": "SceneHost",
+      "parent": "",
+      "signature": "export interface SceneHost { readonly names: readonly string[]; prepare(name: string): Promise<Scene>; activate(name: string, scene: Scene): void; failed?(name: string, error: unknown): void; }",
+      "description": "Interface that defines the contract for systems capable of loading and managing game scenes. It provides methods to list available scenes, prepare a scene asynchronously, and activate it once prepared.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes",
+      "label": "Class",
+      "name": "Scenes",
+      "parent": "",
+      "signature": "export class Scenes {",
+      "description": "Static class that manages the lifecycle of scenes within the running application. It provides a centralized interface to load, prepare, and activate different game scenes via a registered SceneHost.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes.host",
+      "label": "Property",
+      "name": "Scenes.host",
+      "parent": "Scenes",
+      "signature": "private static host: SceneHost | null = null;",
+      "description": "Stores the currently registered SceneHost instance, which is responsible for the actual scene loading logic. It is null if no host has been set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes.currentName",
+      "label": "Property",
+      "name": "Scenes.currentName",
+      "parent": "Scenes",
+      "signature": "private static currentName: string | null = null;",
+      "description": "Keeps track of the name of the scene that is currently active and running in the application.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes.request",
+      "label": "Property",
+      "name": "Scenes.request",
+      "parent": "Scenes",
+      "signature": "private static request = 0;",
+      "description": "A monotonically increasing counter used to track the latest scene loading request. This helps determine if a pending operation is still relevant.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes.queue",
+      "label": "Property",
+      "name": "Scenes.queue",
+      "parent": "Scenes",
+      "signature": "private static queue: Promise<unknown> = Promise.resolve();",
+      "description": "A promise chain that ensures scene loading operations are executed sequentially. Each new load request chains onto the previous one.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes.setHost",
+      "label": "Method",
+      "name": "Scenes.setHost",
+      "parent": "Scenes",
+      "signature": "static setHost(host: SceneHost | null, current: string | null = null): void",
+      "description": "Registers the system responsible for scene loading. Setting the host to null effectively stops all pending scene loading requests for the previous host. It also increments the internal request counter.",
+      "params": {
+        "host": "The host instance implementing SceneHost, or null to clear the host.",
+        "current": "The name of the scene already running, if provided."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates Scenes.host and Scenes.currentName, and increments Scenes.request",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes.names",
+      "label": "Property",
+      "name": "Scenes.names",
+      "parent": "Scenes",
+      "signature": "static get names(): readonly string[]",
+      "description": "Returns an array containing the names of all scenes that the currently set SceneHost knows about. Returns an empty array if no host is set.",
+      "params": {},
+      "returns": "an array of scene names",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes.current",
+      "label": "Property",
+      "name": "Scenes.current",
+      "parent": "Scenes",
+      "signature": "static get current(): string | null",
+      "description": "Returns the name of the scene that is currently active in the application, or null if none is running.",
+      "params": {},
+      "returns": "the current scene name, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes.load",
+      "label": "Method",
+      "name": "Scenes.load",
+      "parent": "Scenes",
+      "signature": "static async load(name: string): Promise<boolean>",
+      "description": "Initiates the process to load and transition to a specified scene. It first verifies that a SceneHost is set and that the requested scene name is available. It queues the request to ensure sequential loading, returning a promise that resolves to true if the scene successfully activates, or false if a newer request superseded it.",
+      "params": {
+        "name": "The name of the scene to load."
+      },
+      "returns": "a promise that resolves to true if the scene is successfully activated, or false if it was superseded by a later request",
+      "raises": [
+        "Error when no SceneHost is set",
+        "Error when the specified scene name is not found in the host's list of names"
+      ],
+      "side_effects": "increments Scenes.request and chains the operation onto Scenes.queue",
+      "calls": [
+        "Scenes.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/managers/scenes.ts#Scenes.change",
+      "label": "Method",
+      "name": "Scenes.change",
+      "parent": "Scenes",
+      "signature": "private static async change(host: SceneHost, name: string, request: number): Promise<boolean>",
+      "description": "Executes the core logic for preparing and activating a scene, but only if the current request number matches the provided request number. It calls host.prepare(), handles potential failures by invoking the host's failed callback, and if successful, calls host.activate() and updates the current scene name.",
+      "params": {
+        "host": "The SceneHost responsible for scene loading.",
+        "name": "The name of the scene to change to.",
+        "request": "The unique request ID for this loading operation."
+      },
+      "returns": "a promise resolving to true if the scene was successfully activated, or false if the request was superseded or failed validation",
+      "raises": [
+        "Error thrown by host.prepare() if preparation fails and the request is still current"
+      ],
+      "side_effects": "mutates Scenes.currentName upon successful activation; calls host.failed if preparation fails",
+      "calls": [
+        "host.prepare",
+        "host.failed?",
+        "host.activate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

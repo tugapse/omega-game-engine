@@ -1,0 +1,225 @@
+{
+  "source_path": "/sprites/shadows-2d/shadows-2d-pass.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#MASK_SIZE",
+      "label": "Constant",
+      "name": "MASK_SIZE",
+      "parent": "",
+      "signature": "const MASK_SIZE = 1024;",
+      "description": "Defines the resolution size for the longer side of the shadow mask pixels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#Caster2D",
+      "label": "Type",
+      "name": "Caster2D",
+      "parent": "",
+      "signature": "type Caster2D = SpriteRendererBehaviour | TilemapBehaviour | SpriteShapeBehaviour;",
+      "description": "A union type representing any renderer behaviour capable of casting 2D shadows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#OccluderProgram",
+      "label": "Interface",
+      "name": "OccluderProgram",
+      "parent": "",
+      "signature": "interface OccluderProgram { program: WebGLProgram; position: number; uv: number; area: WebGLUniformLocation | null; world: WebGLUniformLocation | null; mainTex: WebGLUniformLocation | null; uvScale: WebGLUniformLocation | null; uvOffset: WebGLUniformLocation | null; textured: WebGLUniformLocation | null; }",
+      "description": "Defines the structure holding necessary WebGL program and uniform locations for the shadow occlusion rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#Shadows2DPass",
+      "label": "Class",
+      "name": "Shadows2DPass",
+      "parent": "",
+      "signature": "export class Shadows2DPass {",
+      "description": "Manages the entire 2D shadow rendering pipeline by first rendering an occlusion mask based on shadow-casting entities, and then setting up the state for subsequent lighting passes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#Shadows2DPass.constructor",
+      "label": "Constructor",
+      "name": "Shadows2DPass.constructor",
+      "parent": "Shadows2DPass",
+      "signature": "constructor(private readonly _gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the 2D shadow pass, requiring a valid WebGL2RenderingContext to perform rendering operations.",
+      "params": {
+        "_gl": "The WebGL2RenderingContext used for all rendering operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#Shadows2DPass.render",
+      "label": "Method",
+      "name": "Shadows2DPass.render",
+      "parent": "Shadows2DPass",
+      "signature": "render(objects: readonly SceneEntity[], lights: readonly Light[], camera: Camera): void",
+      "description": "Renders the occlusion mask for the current frame. It first resets the shadow state, calculates shadow strengths, filters for casting entities, determines the necessary shadow area based on camera and light strengths, and then draws each caster into a target framebuffer.",
+      "params": {
+        "objects": "Array of all active scene entities.",
+        "lights": "Array of all light sources.",
+        "camera": "The camera defining the view for the shadow projection."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates global state via Shadows2DState by setting the resulting texture, area, and light strengths. Binds and unbinds framebuffers and modifies the viewport.",
+      "calls": [
+        "Shadows2DState.off",
+        "Shadows2DLights.strengths",
+        "Shadows2DPass.casters",
+        "Shadows2DArea.around",
+        "Shadows2DArea.pixels",
+        "this.target",
+        "this.program",
+        "gl.bindFramebuffer",
+        "gl.viewport",
+        "gl.clearColor",
+        "gl.clear",
+        "gl.disable",
+        "gl.enable",
+        "gl.blendEquation",
+        "gl.useProgram",
+        "mat4.ortho",
+        "gl.uniformMatrix4fv",
+        "this.draw",
+        "gl.blendEquation",
+        "gl.disable",
+        "gl.enable",
+        "gl.bindFramebuffer",
+        "gl.viewport",
+        "Shadows2DState.texture",
+        "Shadows2DState.area",
+        "Shadows2DState.point",
+        "Shadows2DState.spot",
+        "Shadows2DState.on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#Shadows2DPass.destroy",
+      "label": "Method",
+      "name": "Shadows2DPass.destroy",
+      "parent": "Shadows2DPass",
+      "signature": "destroy(): void",
+      "description": "Cleans up resources associated with the shadow pass, specifically disposing of the render target and deleting the compiled shader program.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disposes of the internal RenderTarget and deletes the internal WebGLProgram.",
+      "calls": [
+        "this._target.dispose",
+        "this._gl.deleteProgram",
+        "Shadows2DState.off"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#Shadows2DPass.casters",
+      "label": "Method",
+      "name": "Shadows2DPass.casters",
+      "parent": "Shadows2DPass",
+      "signature": "static casters(objects: readonly SceneEntity[]): { entity: SceneEntity; renderer: Caster2D }[]",
+      "description": "Filters the provided list of scene entities to return only those that are active, visible, and possess a renderer capable of casting 2D shadows.",
+      "params": {
+        "objects": "The array of scene entities to check for shadow casting capability."
+      },
+      "returns": "An array of objects containing the entity and its renderer, provided the renderer implements the necessary casting logic.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#Shadows2DPass.draw",
+      "label": "Method",
+      "name": "Shadows2DPass.draw",
+      "parent": "Shadows2DPass",
+      "signature": "private draw(program: OccluderProgram, entity: SceneEntity, renderer: Caster2D): void",
+      "description": "Executes the low-level drawing of a single caster entity into the shadow mask. It binds necessary buffers (position, UVs), sets the entity's world matrix, and performs the draw call using the provided shader program.",
+      "params": {
+        "program": "The compiled OccluderProgram containing uniform and attribute locations.",
+        "entity": "The SceneEntity whose renderer is being drawn.",
+        "renderer": "The specific Caster2D renderer instance."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Binds and unbinds vertex buffers and enables/disables vertex attributes on the WebGL context.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#Shadows2DPass.target",
+      "label": "Method",
+      "name": "Shadows2DPass.target",
+      "parent": "Shadows2DPass",
+      "signature": "private target(width: number, height: number): RenderTarget",
+      "description": "Manages the internal RenderTarget used for the occlusion mask. It initializes a new RenderTarget if one does not exist, or resizes the existing one if the requested dimensions differ from the current target size.",
+      "params": {
+        "width": "The desired width of the render target.",
+        "height": "The desired height of the render target."
+      },
+      "returns": "The RenderTarget instance, potentially newly created or resized.",
+      "raises": [],
+      "side_effects": "May create or resize the internal RenderTarget.",
+      "calls": [
+        "new RenderTarget"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/shadows-2d/shadows-2d-pass.ts#Shadows2DPass.program",
+      "label": "Method",
+      "name": "Shadows2DPass.program",
+      "parent": "Shadows2DPass",
+      "signature": "private program(): OccluderProgram",
+      "description": "Initializes or retrieves the compiled WebGL program used for rendering the shadow mask. It compiles vertex and fragment shaders from embedded sources, links the program, and queries all necessary uniform and attribute locations.",
+      "params": {},
+      "returns": "The OccluderProgram structure containing all required WebGL handles.",
+      "raises": [
+        "Error if shader compilation fails",
+        "Error if program linking fails"
+      ],
+      "side_effects": "Creates and compiles WebGL shaders and programs, storing the result in the internal state.",
+      "calls": [
+        "gl.createShader",
+        "gl.shaderSource",
+        "gl.compileShader",
+        "gl.getShaderParameter",
+        "gl.getShaderInfoLog",
+        "gl.createProgram",
+        "gl.attachShader",
+        "gl.linkProgram",
+        "gl.getProgramParameter",
+        "gl.getProgramInfoLog",
+        "gl.getUniformLocation",
+        "gl.getAttribLocation"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

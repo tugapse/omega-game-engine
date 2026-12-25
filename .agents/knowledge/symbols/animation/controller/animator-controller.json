@@ -1,0 +1,248 @@
+{
+  "source_path": "/animation/controller/animator-controller.ts",
+  "symbols": [
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorParameterType",
+      "label": "Type",
+      "name": "AnimatorParameterType",
+      "parent": "",
+      "signature": "export type AnimatorParameterType = 'float' | 'bool' | 'trigger';",
+      "description": "Defines the possible types a parameter can hold within an animation controller.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorParameter",
+      "label": "Interface",
+      "name": "AnimatorParameter",
+      "parent": "",
+      "signature": "export interface AnimatorParameter { name: string; type: AnimatorParameterType; default: number | boolean; }",
+      "description": "Represents a parameter that a script sets and transitions read, holding a name, type, and default value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorState",
+      "label": "Interface",
+      "name": "AnimatorState",
+      "parent": "",
+      "signature": "export interface AnimatorState { name: string; clip: string; speed: number; loop: boolean; position: { x: number; y: number }; }",
+      "description": "Describes a single state within the controller, linking it to a specific animation clip, speed, and loop behavior.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorConditionMode",
+      "label": "Type",
+      "name": "AnimatorConditionMode",
+      "parent": "",
+      "signature": "export type AnimatorConditionMode = 'greater' | 'less' | 'true' | 'false' | 'trigger';",
+      "description": "Specifies the type of check performed on a parameter within a condition.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorCondition",
+      "label": "Interface",
+      "name": "AnimatorCondition",
+      "parent": "",
+      "signature": "export interface AnimatorCondition { parameter: string; mode: AnimatorConditionMode; value: number; }",
+      "description": "Defines a single test against a parameter, specifying the parameter name, the comparison mode, and the threshold value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#ANY_STATE",
+      "label": "Constant",
+      "name": "ANY_STATE",
+      "parent": "",
+      "signature": "export const ANY_STATE = '*';",
+      "description": "A reserved string used in transition definitions to signify that the transition can be taken from any current state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorTransition",
+      "label": "Interface",
+      "name": "AnimatorTransition",
+      "parent": "",
+      "signature": "export interface AnimatorTransition { from: string; to: string; duration: number; exitTime: number | null; conditions: AnimatorCondition[]; }",
+      "description": "Represents a directed path from one state to another, which is triggered when all its specified conditions are met.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorControllerData",
+      "label": "Interface",
+      "name": "AnimatorControllerData",
+      "parent": "",
+      "signature": "export interface AnimatorControllerData { parameters: AnimatorParameter[]; states: AnimatorState[]; defaultState: string; transitions: AnimatorTransition[]; }",
+      "description": "Aggregates all components of an animation controller, including parameters, states, transitions, and the initial default state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorControllers",
+      "label": "Class",
+      "name": "AnimatorControllers",
+      "parent": "",
+      "signature": "export class AnimatorControllers { ... }",
+      "description": "Provides static utility methods for creating, normalizing, and manipulating animation controller data structures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorControllers.empty",
+      "label": "Method",
+      "name": "AnimatorControllers.empty",
+      "parent": "AnimatorControllers",
+      "signature": "static empty(): AnimatorControllerData",
+      "description": "Returns a default, empty AnimatorControllerData object containing empty arrays for parameters, states, and transitions.",
+      "params": {},
+      "returns": "An AnimatorControllerData object with empty arrays.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorControllers.fromClips",
+      "label": "Method",
+      "name": "AnimatorControllers.fromClips",
+      "parent": "AnimatorControllers",
+      "signature": "static fromClips(clipNames: readonly string[]): AnimatorControllerData",
+      "description": "Constructs an AnimatorControllerData object where each provided clip name generates a corresponding AnimatorState, arranging them in a grid layout. It determines the default state by checking for an 'idle' state (case-insensitive), falling back to the first created state if none is found.",
+      "params": {
+        "clipNames": "A read-only array of clip names to generate states from"
+      },
+      "returns": "The assembled AnimatorControllerData.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.state"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorControllers.state",
+      "label": "Method",
+      "name": "AnimatorControllers.state",
+      "parent": "AnimatorControllers",
+      "signature": "static state(name: string, clip: string, position = { x: 0, y: 0 }): AnimatorState",
+      "description": "Creates a new AnimatorState object, setting the clip name, default speed to 1, and loop to true, while accepting an optional position for layout.",
+      "params": {
+        "name": "The unique name of the state",
+        "clip": "The name of the animation clip this state plays",
+        "position": "Optional coordinates {x, y} for editor placement"
+      },
+      "returns": "A new AnimatorState object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorControllers.transition",
+      "label": "Method",
+      "name": "AnimatorControllers.transition",
+      "parent": "AnimatorControllers",
+      "signature": "static transition(from: string, to: string): AnimatorTransition",
+      "description": "Generates a basic AnimatorTransition object between two specified states, defaulting the blending duration to 0.25 seconds and having no initial conditions.",
+      "params": {
+        "from": "The name of the starting state",
+        "to": "The name of the target state"
+      },
+      "returns": "A new AnimatorTransition object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorControllers.modesFor",
+      "label": "Method",
+      "name": "AnimatorControllers.modesFor",
+      "parent": "AnimatorControllers",
+      "signature": "static modesFor(type: AnimatorParameterType): AnimatorConditionMode[]",
+      "description": "Returns an array of valid AnimatorConditionMode values based on the provided AnimatorParameterType, allowing validation of condition modes.",
+      "params": {
+        "type": "The type of the parameter"
+      },
+      "returns": "An array of valid AnimatorConditionMode values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorControllers.normalize",
+      "label": "Method",
+      "name": "AnimatorControllers.normalize",
+      "parent": "AnimatorControllers",
+      "signature": "static normalize(json: unknown): AnimatorControllerData | null",
+      "description": "Processes raw, potentially incomplete JSON data into a fully structured AnimatorControllerData object. It applies defaults for missing parameters and states, filters out invalid transitions (e.g., referencing non-existent states), and validates condition modes using AnimatorControllers.modesFor.",
+      "params": {
+        "json": "The raw, unknown JSON object representing the controller data"
+      },
+      "returns": "The fully constructed AnimatorControllerData, or null if the input is not a valid object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.modesFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/animation/controller/animator-controller.ts#AnimatorControllers.clone",
+      "label": "Method",
+      "name": "AnimatorControllers.clone",
+      "parent": "AnimatorControllers",
+      "signature": "static clone(data: AnimatorControllerData): AnimatorControllerData",
+      "description": "Creates a deep copy of an existing AnimatorControllerData object, ensuring that modifications to the copy do not affect the original data structure.",
+      "params": {
+        "data": "The AnimatorControllerData instance to copy"
+      },
+      "returns": "A deep copy of the input AnimatorControllerData.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

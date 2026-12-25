@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "SeededRandom",
+    "source_path": "/core/seeded-random.ts",
+    "doc_path": "/core/seeded-random.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides a utility class, SeededRandom, designed to generate deterministic, repeatable pseudo-random numbers. It utilizes the mulberry32 algorithm to maintain an internal state based on an initial seed. The primary function, create, returns a closure that produces a normalized float between 0 and 1 upon each invocation, ensuring sequence reproducibility."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/seeded-random.ts",
+      "target": "/core/seeded-random.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

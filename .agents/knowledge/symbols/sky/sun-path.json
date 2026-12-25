@@ -1,0 +1,97 @@
+{
+  "source_path": "/sky/sun-path.ts",
+  "symbols": [
+    {
+      "id": "src/sky/sun-path.ts#SunPath",
+      "label": "Class",
+      "name": "SunPath",
+      "parent": "",
+      "signature": "export class SunPath {",
+      "description": "A utility class that calculates the directional vectors for the sun and moon based on the time of day and lunar phase. It provides necessary inputs for rendering shaders by determining light directions and illumination factors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-path.ts#SunPath.sun",
+      "label": "Method",
+      "name": "SunPath.sun",
+      "parent": "SunPath",
+      "signature": "static sun(hour: number, noonHeight: number): vec3",
+      "description": "Calculates the sun's directional vector based on the provided hour and the sine of its height at noon. It derives an angle, calculates an 'up' and 'tilt' value, and returns a 3D vector representing the sun's direction.",
+      "params": {
+        "hour": "Time of day, ranging from 0 to 24",
+        "noonHeight": "The sine of the sun's height at noon"
+      },
+      "returns": "A vec3 representing the sun direction vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-path.ts#SunPath.moon",
+      "label": "Method",
+      "name": "SunPath.moon",
+      "parent": "SunPath",
+      "signature": "static moon(hour: number, noonHeight: number, phase: number): vec3",
+      "description": "Determines the moon's directional vector by calculating an adjusted hour based on the input phase and then calling SunPath.sun with these adjusted parameters. This models the moon's position relative to the sun based on its lunar phase.",
+      "params": {
+        "hour": "Time of day",
+        "noonHeight": "The sine of the moon's height at noon",
+        "phase": "Lunar phase, where 0 is full and 1 is full again"
+      },
+      "returns": "A vec3 representing the moon direction vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SunPath.sun"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-path.ts#SunPath.moonLight",
+      "label": "Method",
+      "name": "SunPath.moonLight",
+      "parent": "SunPath",
+      "signature": "static moonLight(moon: vec3, sun: vec3): vec3",
+      "description": "Calculates the light direction vector for the moon's disc, which is mirrored relative to the moon's position as expected by the shader. It uses the sun and moon vectors to compute this direction.",
+      "params": {
+        "moon": "The moon's direction vector",
+        "sun": "The sun's direction vector"
+      },
+      "returns": "A vec3 representing the moon light direction",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.dot",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/sun-path.ts#SunPath.moonLit",
+      "label": "Method",
+      "name": "SunPath.moonLit",
+      "parent": "SunPath",
+      "signature": "static moonLit(moon: vec3, sun: vec3): number",
+      "description": "Calculates the illumination factor for the moon's disc, which ranges from 0 to 1. This factor is determined by the dot product between the moon and sun vectors, scaled by a factor of 0.5.",
+      "params": {
+        "moon": "The moon's direction vector",
+        "sun": "The sun's direction vector"
+      },
+      "returns": "A number representing the illumination factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.dot"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

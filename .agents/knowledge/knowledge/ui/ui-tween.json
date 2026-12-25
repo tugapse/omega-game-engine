@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "UiTweens",
+    "source_path": "/ui/ui-tween.ts",
+    "doc_path": "/ui/ui-tween.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, UiTweens, is a service responsible for managing and executing time-based animations (tweens) for properties within objects. It allows values to smoothly transition from a starting state to a target state over a defined duration using various easing curves. The core logic involves tracking multiple animated fields, updating their values based on elapsed time, and handling animation completion or interruption via drop mechanisms."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-tween.ts",
+      "target": "/ui/ui-tween.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

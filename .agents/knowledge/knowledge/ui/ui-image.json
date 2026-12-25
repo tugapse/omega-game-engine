@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "UiImage",
+    "source_path": "/ui/ui-image.ts",
+    "doc_path": "/ui/ui-image.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The UiImage class is responsible for rendering image textures onto UI elements, managing complex visual behaviors like stretching, containment, and covering. It handles asynchronous texture loading via a resource cache and provides specialized rendering paths for nine-slice scaling and partial filling effects. Its core logic involves calculating appropriate bounding boxes and UV coordinates based on the selected fit mode before delegating the final drawing operation."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-image.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-image.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-image.ts",
+      "target": "/textures/render-texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-image.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-image.ts",
+      "target": "/ui/ui-element.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-image.ts",
+      "target": "/ui/ui-node.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-image.ts",
+      "target": "/ui/ui-painter.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-image.ts",
+      "target": "/ui/ui-rect.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-image.ts",
+      "target": "/ui/ui-layout.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "EntityRefs",
+    "source_path": "/core/entity-refs.ts",
+    "doc_path": "/core/entity-refs.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides a system for managing entity references within a data structure, ensuring that fields store entity UUIDs instead of object copies. It implements static methods to save references, register fields to wait for an entity ID during loading, and resolve these IDs into actual entity objects once all entities are available. The resolution process relies on an external 'find' function to locate entities by their stored IDs."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/entity-refs.ts",
+      "target": "/core/entity-refs.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

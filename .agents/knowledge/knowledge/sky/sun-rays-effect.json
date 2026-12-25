@@ -1,0 +1,50 @@
+{
+  "component": {
+    "name": "SunRaysEffect",
+    "source_path": "/sky/sun-rays-effect.ts",
+    "doc_path": "/sky/sun-rays-effect.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the SunRaysEffect, a post-processing filter designed to simulate visible sun rays emanating from a light source in the sky. It operates by rendering the scene into small render targets, using a fullscreen program to gather and smear the bright light around the sun's projected screen coordinates. The effect's visibility is determined by checking the sun's strength and its projected position relative to the camera view, allowing for dynamic activation during rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/sun-rays-effect.ts",
+      "target": "/core/render/fullscreen-program.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/sun-rays-effect.ts",
+      "target": "/core/render/post-effect.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/sun-rays-effect.ts",
+      "target": "/core/render/render-pass.interface.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/sun-rays-effect.ts",
+      "target": "/core/render/render-target.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/sun-rays-effect.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/sun-rays-effect.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "SkySettings",
+    "source_path": "/sky/sky-settings.ts",
+    "doc_path": "/sky/sky-settings.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the serialization and deserialization of various sky configuration parts, including sun, moon, clouds, and stars. It provides static methods to convert complex types like Color and Vector3 into plain, serializable array formats for JSON storage. The read method reconstructs these complex types from the saved array data, ensuring type safety during restoration."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/sky-settings.ts",
+      "target": "/core/color.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/sky-settings.ts",
+      "target": "/core/vector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/sky-settings.ts",
+      "target": "/interfaces/json-serialized-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

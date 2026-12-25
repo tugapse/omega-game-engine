@@ -6,9 +6,14 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component functions as the primary aggregation and export hub for the entire Omega Engine. It consolidates numerous internal modules—such as audio, core, physics, and entities—into a single, unified entry point for consumers. Its role is purely to re-export all public members from its sibling modules, abstracting the engine's internal structure. It does not contain implementation logic or configuration settings itself."
+    "semantic_summary": "This module functions as the primary aggregation and export hub for the entire Omega Engine. Its sole responsibility is to re-export all core subsystems, components, and utilities from various internal modules under a unified API namespace. It acts purely as an API surface layer, providing a single entry point for consumers to access features like physics, rendering, and audio without needing to know the internal structure. It imposes no runtime logic or contracts itself."
   },
   "graph_edges": [
+    {
+      "source": "/index.ts",
+      "target": "/index.json",
+      "relation": "imports"
+    },
     {
       "source": "/index.ts",
       "target": "/audio.json",
@@ -66,6 +71,16 @@
     },
     {
       "source": "/index.ts",
+      "target": "/shader-graph.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/index.ts",
+      "target": "/sky.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/index.ts",
       "target": "/textures.json",
       "relation": "imports"
     },
@@ -85,9 +100,9 @@
       "relation": "imports"
     },
     {
-    "source": "/index.ts",
-    "target": "/prefab.json",
-    "relation": "imports"
+      "source": "/index.ts",
+      "target": "/prefab.json",
+      "relation": "imports"
     },
     {
       "source": "/index.ts",
@@ -101,7 +116,32 @@
     },
     {
       "source": "/index.ts",
+      "target": "/reflections.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/index.ts",
       "target": "/terrain.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/index.ts",
+      "target": "/text.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/index.ts",
+      "target": "/ui.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/index.ts",
+      "target": "/water.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/index.ts",
+      "target": "/sprites.json",
       "relation": "imports"
     }
   ],

@@ -6,28 +6,35 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements a rendering behavior responsible for drawing a single mesh multiple times using GPU instancing. It manages instance data, controls the draw count, and handles per-instance variations such as position, scale, tint, and wind effects. It interfaces with core rendering utilities for culling and instancing buffer management to efficiently render large sets of identical objects."
+    "semantic_summary": "This component implements GPU instancing to render a single mesh geometry multiple times, allowing for per-instance customization like transformation, scaling, and tinting. It manages instance data loading via `setInstances` and synchronizes this data to the GPU buffer using a versioning system. The rendering flow utilizes instanced draw calls, while properties like `wind` and `tipShade` control specialized visual effects during the draw phase."
   },
   "graph_edges": [
     {
       "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
-      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/core/render/instancing.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
-      "target": "/core/render/instancing.json",
+      "target": "/core/render/culling.ts",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
-      "target": "/core/render/culling.json",
+      "target": "/core/inspector/inspector-spec.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
     "has_side_effects": true
   }
 }

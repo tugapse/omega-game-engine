@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SceneCopy",
+    "source_path": "/core/render/scene-copy.ts",
+    "doc_path": "/core/render/scene-copy.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages a snapshot of a view's rendered output, specifically providing copies of color and depth buffers for transparent surfaces to read while the original view is still drawing. It utilizes WebGL2 context methods like blitFramebuffer to copy rendering data from a source RenderTarget to internal copy targets. The class handles resource management via a dispose method and maintains two internal RenderTarget instances: a primary color/depth copy and a smaller, downsampled depth buffer."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/scene-copy.ts",
+      "target": "/core/render/render-target.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": true
+  }
+}

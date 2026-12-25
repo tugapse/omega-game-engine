@@ -1,0 +1,133 @@
+{
+  "source_path": "/terrain/ruled-erosion.ts",
+  "symbols": [
+    {
+      "id": "/src/terrain/ruled-erosion.ts#ErosionRules",
+      "label": "Interface",
+      "name": "ErosionRules",
+      "parent": "",
+      "signature": "export interface ErosionRules { seed: number; drops: number; strength: number; thermal: number; talus: number; slope: [number, number]; heights: [number, number]; layers: number[]; biomes: number[]; fade: number; }",
+      "description": "Defines the parameters and constraints for terrain erosion simulation, controlling factors like water drop influence, earth sliding rounds, and slope/height thresholds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/ruled-erosion.ts#DEFAULT_EROSION_RULES",
+      "label": "Constant",
+      "name": "DEFAULT_EROSION_RULES",
+      "parent": "",
+      "signature": "export const DEFAULT_EROSION_RULES: ErosionRules = { seed: 1, drops: 0.6, strength: 1, thermal: 6, talus: 40, slope: [0, 90], heights: [-10000, 10000], layers: [], biomes: [], fade: 4, };",
+      "description": "Provides a default set of parameters for terrain erosion rules, used as a baseline when running simulations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/ruled-erosion.ts#ErosionGround",
+      "label": "Interface",
+      "name": "ErosionGround",
+      "parent": "",
+      "signature": "export interface ErosionGround { grid: TerrainGrid; layerWeightsAt?(x: number, z: number, out: Float32Array): Float32Array; biomeWeightsAt?(x: number, z: number, out?: Float32Array): Float32Array | null; }",
+      "description": "Provides the necessary terrain data context for calculating erosion weights at a specific point, including access to the terrain grid and optional weight retrieval functions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/ruled-erosion.ts#RuledErosion",
+      "label": "Class",
+      "name": "RuledErosion",
+      "parent": "",
+      "signature": "export class RuledErosion {",
+      "description": "Manages the logic for simulating terrain erosion, encompassing both hydraulic (water drop) and thermal (earth sliding) processes based on defined rules.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/ruled-erosion.ts#RuledErosion.weight",
+      "label": "Method",
+      "name": "RuledErosion.weight",
+      "parent": "RuledErosion",
+      "signature": "static weight(ground: ErosionGround, rules: ErosionRules, x: number, z: number, scratch = { normal: vec3.create(), layers: new Float32Array(MAX_TERRAIN_LAYERS), biomes: new Float32Array(4) }): number",
+      "description": "Calculates the erosion weight for a specific terrain point by combining factors derived from slope, height, terrain layers, and biomes, returning a value between 0 and 1.",
+      "params": {
+        "ground": "The terrain context containing grid and weight accessors.",
+        "rules": "The erosion rules to apply.",
+        "x": "The X coordinate in terrain space.",
+        "z": "The Z coordinate in terrain space.",
+        "scratch": "A scratch object to hold temporary data like normal vectors and weights."
+      },
+      "returns": "The calculated erosion weight (0 to 1).",
+      "raises": [],
+      "side_effects": "reads terrain height and normal from ground.grid; reads layer/biome weights if available.",
+      "calls": [
+        "Smooth.band",
+        "ground.grid.heightAt",
+        "ground.grid.normalAt",
+        "ground.layerWeightsAt",
+        "ground.biomeWeightsAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/ruled-erosion.ts#RuledErosion.thermal",
+      "label": "Method",
+      "name": "RuledErosion.thermal",
+      "parent": "RuledErosion",
+      "signature": "static thermal(grid: TerrainGrid, chunks: TerrainChunkData[], rounds: number, talus: number): void",
+      "description": "Performs the earth sliding simulation by iterating over specified rounds. In each round, vertices steeper than the talus angle transfer half of the excess height to their lowest neighbor, modifying the terrain grid.",
+      "params": {
+        "grid": "The terrain grid to modify.",
+        "chunks": "The chunks involved in the erosion calculation.",
+        "rounds": "The number of simulation rounds to run.",
+        "talus": "The maximum slope angle (in degrees) for earth to remain stable."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the terrain grid by updating vertex heights for dirty vertices.",
+      "calls": [
+        "grid.setVertexHeight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/ruled-erosion.ts#RuledErosion.erode",
+      "label": "Method",
+      "name": "RuledErosion.erode",
+      "parent": "RuledErosion",
+      "signature": "static erode(ground: ErosionGround, rules: Partial<ErosionRules> = {}, only?: TerrainChunkData[]): boolean",
+      "description": "Executes the full erosion simulation by first calculating erosion weights across the target area, then applying hydraulic erosion if drops are specified, followed by thermal erosion. Finally, it blends the eroded heights back into the original terrain data.",
+      "params": {
+        "ground": "The terrain context providing grid and weight access.",
+        "rules": "Optional partial set of erosion rules to override defaults.",
+        "only": "Optional array of chunks to apply erosion to; if null/undefined, all chunks are used."
+      },
+      "returns": "True if any height change occurred, false otherwise.",
+      "raises": [],
+      "side_effects": "mutates terrain chunk heights and increments the height version across all terrain chunks; calls TerrainBrush.touchAround to update surrounding areas.",
+      "calls": [
+        "RuledErosion.weight",
+        "Smooth.edge",
+        "SeededRandom.create",
+        "HydraulicErosion.erode",
+        "RuledErosion.thermal",
+        "TerrainBrush.touchAround"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

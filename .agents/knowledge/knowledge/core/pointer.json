@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component, Pointer, serves as the central state manager for all input interactions (mouse, touch, pen) within the application. It tracks the state of multiple concurrent pointers, maintaining a history of positions to enable gesture detection and velocity calculation. It exposes methods for registering event listeners for down, move, and up events, acting as the primary interface for input stream consumption by other parts of the system."
+    "semantic_summary": "This component manages the lifecycle, state tracking, and event dispatching for all input pointers (mouse, touch, pen) within the application canvas. It maintains a history of pointer positions to calculate movement velocity and direction, while routing events through an optional PointerRouter to check for UI interception. It provides static methods for registering listeners for down, move, and up events."
   },
   "graph_edges": [
     {

@@ -1,39 +1,38 @@
 {
   "component": {
-    "name": "lights-ubo",
+    "name": "LightsUBO",
     "source_path": "/core/render/lights-ubo.ts",
     "doc_path": "/core/render/lights-ubo.json",
-    "type": "utility"
+    "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the serialization and GPU transfer of all scene light data (directional, point, spot) into a standardized Uniform Buffer Object (UBO). It calculates the necessary data layout based on predefined constants and packs light properties like position, color, and attenuation into a Float32Array. The primary class, LightsUBO, handles the WebGL buffer creation, data updating via gl.bufferSubData, and binding the buffer to a specific slot for rendering.",
-    "semantic_summary": "This component manages the serialization and GPU transfer of all scene light data (directional, point, spot) into a standardized Uniform Buffer Object (UBO). It calculates the necessary data layout based on predefined constants and packs light properties like position, color, and attenuation into a Float32Array. The primary class, LightsUBO, handles the WebGL buffer creation, data updating via gl.bufferSubData, and binding the buffer to a specific slot for rendering."
+    "semantic_summary": "This component manages the Uniform Buffer Object (UBO) responsible for storing all scene light data for GPU rendering. It handles the creation and lifecycle management of the WebGLBuffer, ensuring light data is correctly serialized into the std140 layout defined by LIGHTS_LAYOUT. The core functionality involves packing various light types (directional, point, spot) into the buffer using the static pack method, which is then uploaded to the GPU via gl.bufferSubData."
   },
   "graph_edges": [
     {
       "source": "/core/render/lights-ubo.ts",
       "target": "/entities/lights/directional-light.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/core/render/lights-ubo.ts",
       "target": "/entities/lights/light.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/core/render/lights-ubo.ts",
       "target": "/entities/lights/point-light.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/core/render/lights-ubo.ts",
       "target": "/entities/lights/spot-light.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/core/render/lights-ubo.ts",
       "target": "/enums/entity-type.enum.json",
-      "relation": "imports"
+      "relation": "depends_on"
     }
   ],
   "metadata": {

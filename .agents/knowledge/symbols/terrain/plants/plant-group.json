@@ -1,0 +1,127 @@
+{
+  "source_path": "/terrain/plants/plant-group.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/plants/plant-group.ts#PlantGroup",
+      "label": "Interface",
+      "name": "PlantGroup",
+      "parent": "",
+      "signature": "export interface PlantGroup { readonly key: string; readonly levels: readonly MeshData[]; readonly distances: readonly number[]; readonly shadows: boolean; readonly impostor?: { start: number; end: number } | null; dress(renderer: InstancedMeshRendererBehaviour, level: number): void; }",
+      "description": "Defines the structure for a single plant look, containing multiple levels of detail (LOD) meshes. It holds metadata such as the key, the sequence of meshes, the distance thresholds for LOD transitions, and shadow casting capability. The `dress` method applies rendering properties to a specific LOD level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-group.ts#PlantGroup.dress",
+      "label": "Method",
+      "name": "PlantGroup.dress",
+      "parent": "PlantGroup",
+      "signature": "dress(renderer: InstancedMeshRendererBehaviour, level: number): void",
+      "description": "Applies rendering properties to the plant look for a specified level of detail. This method is responsible for setting material, wind, and cut-out properties on the renderer.",
+      "params": {
+        "renderer": "The renderer instance to dress",
+        "level": "The level of detail index to dress"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-group.ts#PlantGroups",
+      "label": "Class",
+      "name": "PlantGroups",
+      "parent": "",
+      "signature": "export class PlantGroups {",
+      "description": "A utility class providing static methods to calculate various properties of a plant look, such as the appropriate level of detail at a given distance, the maximum rendering reach, and the required LOD levels for a distance range.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-group.ts#PlantGroups.levels",
+      "label": "Method",
+      "name": "PlantGroups.levels",
+      "parent": "PlantGroups",
+      "signature": "static levels(g: PlantGroup, near: number, far: number, out: number[]): number[]",
+      "description": "Generates a list of required LOD levels for a specified distance range between a near and far point. It checks for the presence of an impostor to determine if the near or far LOD levels should be included in the output array.",
+      "params": {
+        "g": "The plant look containing LOD data",
+        "near": "The nearest distance (m)",
+        "far": "The farthest distance (m)",
+        "out": "The array where the resulting LOD levels will be written"
+      },
+      "returns": "The populated array of LOD levels",
+      "raises": [],
+      "side_effects": "mutates the input array `out`",
+      "calls": [
+        "PlantGroups.levelAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-group.ts#PlantGroups.shadowLevel",
+      "label": "Method",
+      "name": "PlantGroups.shadowLevel",
+      "parent": "PlantGroups",
+      "signature": "static shadowLevel(g: PlantGroup, distance: number, coarser: number): number",
+      "description": "Determines the appropriate LOD level for shadow rendering based on distance. If the plant look has an impostor and the distance meets the impostor's start threshold, it returns the last level index; otherwise, it delegates to `levelAt`.",
+      "params": {
+        "g": "The plant look containing LOD data",
+        "distance": "Distance from the camera (m)",
+        "coarser": "Levels to add for coarser shadow calculation"
+      },
+      "returns": "The calculated LOD level index",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PlantGroups.levelAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-group.ts#PlantGroups.levelAt",
+      "label": "Method",
+      "name": "PlantGroups.levelAt",
+      "parent": "PlantGroups",
+      "signature": "static levelAt(g: PlantGroup, distance: number, coarser = 0): number",
+      "description": "Calculates the specific level of detail for a plant look at a given distance. It iterates through the distance thresholds to find the first level where the distance is greater than or equal to the threshold, clamping the result based on the impostor presence and the coarser adjustment.",
+      "params": {
+        "g": "The plant look containing LOD data",
+        "distance": "Distance from the camera (m)",
+        "coarser": "Levels to add (default is 0)"
+      },
+      "returns": "The determined LOD level index",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/plants/plant-group.ts#PlantGroups.reach",
+      "label": "Method",
+      "name": "PlantGroups.reach",
+      "parent": "PlantGroups",
+      "signature": "static reach(g: PlantGroup): number",
+      "description": "Calculates the maximum rendering reach of a plant look. It iterates over every mesh in the plant group's levels, calculates the local sphere for each, and returns the maximum distance from the sphere's center plus its radius.",
+      "params": {
+        "g": "The plant look containing LOD data"
+      },
+      "returns": "The maximum reach distance (m)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Culling.localSphere"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

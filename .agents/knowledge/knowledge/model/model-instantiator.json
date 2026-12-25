@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "model-instantiator.ts",
+    "name": "ModelInstantiator",
     "source_path": "/model/model-instantiator.ts",
     "doc_path": "/model/model-instantiator.json",
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component is the primary orchestration layer for transforming raw model data (from a URI) into a functional, hierarchical scene graph. It handles the instantiation of SceneEntity objects, setting up node transforms, and attaching necessary rendering and physics behaviors. It manages the complex process of loading materials, generating meshes, and calculating world matrices for the entire model structure."
+    "semantic_summary": "This component is the primary service responsible for transforming raw model data, typically loaded from a URI, into a complete, runnable scene hierarchy composed of SceneEntity objects. It manages the complex process of instantiating nodes, configuring renderers (mesh/skinned), and setting up associated behaviors like animation and collision detection. It handles material creation by asynchronously loading textures and calculates necessary geometric data like bounding boxes or convex hulls for physics integration."
   },
   "graph_edges": [
     {
@@ -61,17 +61,22 @@
     },
     {
       "source": "/model/model-instantiator.ts",
+      "target": "/textures/alpha-cutout.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/model/model-instantiator.ts",
       "target": "/materials/lit-material.json",
       "relation": "imports"
     },
     {
       "source": "/model/model-instantiator.ts",
-      "target": "/physics/collider-behaviour.json",
+      "target": "/shaders/lit-shader.json",
       "relation": "imports"
     },
     {
       "source": "/model/model-instantiator.ts",
-      "target": "/shaders/lit-shader.json",
+      "target": "/core/model/model-part-uri.json",
       "relation": "imports"
     }
   ],

@@ -1,0 +1,52 @@
+{
+  "component": {
+    "name": "CloudShadowMap",
+    "source_path": "/sky/cloud-shadow-map.ts",
+    "doc_path": "/sky/cloud-shadow-map.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the rendering and retrieval of atmospheric cloud shadows onto a ground plane using a dedicated framebuffer texture. It calculates shadow darkness based on sun height and determines if a redraw is necessary by comparing current state against required state. It handles framebuffer attachment, ensuring support for floating-point textures, and provides methods to calculate shadow strength and slope vectors for rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/cloud-shadow-map.ts",
+      "target": "/core/render/fullscreen-program.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-shadow-map.ts",
+      "target": "/core/scene-fog.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-shadow-map.ts",
+      "target": "/props/impostor/gl-state-guard.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-shadow-map.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-shadow-map.ts",
+      "target": "/core/smooth.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-shadow-map.ts",
+      "target": "/sky/cloud-shadow-map.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "WebGLTexture",
+      "WebGLFramebuffer"
+    ],
+    "has_side_effects": true
+  }
+}

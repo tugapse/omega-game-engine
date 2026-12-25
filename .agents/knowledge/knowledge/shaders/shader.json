@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the complete lifecycle of WebGL shader programs, encompassing loading, preprocessing, compilation, and binding of vertex and fragment shaders. It handles advanced features like program sharing across multiple instances and supports complex mesh data structures, including packed and skinned geometry. The class orchestrates the rendering pipeline by managing buffer setup and uniform application for efficient GPU utilization."
+    "semantic_summary": "This component is a core class responsible for managing the entire lifecycle of WebGL shader programs. It handles the loading, preprocessing (including function includes and preprocessor defines), compilation, linking, and binding of vertex and fragment shaders. It also manages the creation and population of GPU buffers for mesh data, supporting both standard and skinned mesh formats. The class facilitates program sharing across multiple instances for performance optimization."
   },
   "graph_edges": [
     {
@@ -42,6 +42,26 @@
     {
       "source": "/shaders/shader.ts",
       "target": "/textures/texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/core/render/program-state.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/shaders/shader-includes.ts",
       "relation": "imports"
     },
     {

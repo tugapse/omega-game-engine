@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "CloudNoise",
+    "source_path": "/sky/cloud-noise.ts",
+    "doc_path": "/sky/cloud-noise.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the lifecycle of a 3D texture used to represent repeating cloud noise for volume rendering in a WebGL2 context. It ensures that only one texture instance exists per rendering context using a WeakMap, creating and binding the texture upon first access. The texture is populated by rendering multiple slices using a fullscreen program and a noise generation shader, which is crucial for the rendering pipeline's volumetric effects."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/cloud-noise.ts",
+      "target": "/core/render/fullscreen-program.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-noise.ts",
+      "target": "/props/impostor/gl-state-guard.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-noise.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cloud-noise.ts",
+      "target": "/sky/cloud-noise.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

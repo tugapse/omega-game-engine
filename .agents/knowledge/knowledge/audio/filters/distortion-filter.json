@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "DistortionFilter",
+    "source_path": "/audio/filters/distortion-filter.ts",
+    "doc_path": "/audio/filters/distortion-filter.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The DistortionFilter class implements an audio effect that shapes an input waveform to simulate distortion, controlled by an 'amount' parameter ranging from 0 (clean) to 1 (crushed). It dynamically manages an internal WaveShaperNode, creating a new one only when the distortion intensity changes. The core logic resides in the static curveFor method, which generates the specific waveform shape using tanh functions based on the input amount."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/filters/distortion-filter.ts",
+      "target": "/audio/filters/distortion-filter.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "AudioFilter",
+      "AudioFilterNodes",
+      "BaseAudioContext",
+      "WaveShaperNode"
+    ],
+    "has_side_effects": true
+  }
+}

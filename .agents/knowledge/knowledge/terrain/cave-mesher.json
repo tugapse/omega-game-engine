@@ -1,0 +1,29 @@
+{
+  "component": {
+    "name": "CaveMesher",
+    "source_path": "/terrain/cave-mesher.ts",
+    "doc_path": "/terrain/cave-mesher.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides static methods for generating complex 3D mesh representations of rock surfaces surrounding caves, effectively calculating terrain features like walls and floors. It handles mesh generation by sampling terrain height and determining surface crossings within a defined volume. Additionally, it calculates terrain holes within specific chunks and generates a checksum based on underlying terrain height data to manage mesh invalidation."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/cave-mesher.ts",
+      "target": "/terrain/cave-mesher.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "TerrainGrid",
+      "TerrainCave",
+      "CaveBox",
+      "CaveMesh",
+      "CaveShape"
+    ],
+    "has_side_effects": false
+  }
+}

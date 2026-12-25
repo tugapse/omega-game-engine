@@ -1,0 +1,41 @@
+{
+  "source_path": "/sprites/sprite-mesh.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/sprite-mesh.ts#SpriteMesh",
+      "label": "Class",
+      "name": "SpriteMesh",
+      "parent": "",
+      "signature": "export class SpriteMesh extends MeshData {",
+      "description": "Service that represents a quad geometry in the XY plane facing +Z, sized by width and height, and positioned relative to a pivot point. It constructs four vertices, sets a uniform normal vector, and defines specific UV coordinates for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sprite-mesh.ts#SpriteMesh.constructor",
+      "label": "Constructor",
+      "name": "SpriteMesh.constructor",
+      "parent": "SpriteMesh",
+      "signature": "constructor(width = 1, height = 1, pivot: readonly [number, number] = [0.5, 0.5])",
+      "description": "Constructs a new SpriteMesh by calculating four vertices based on the provided width, height, and pivot coordinates. It sets the vertices in the XY plane, assigns a constant normal vector [0, 0, 1], and establishes UV coordinates that map top-left to [0, 1] and bottom-right to [1, 0].",
+      "params": {
+        "width": "The width of the sprite mesh (default 1)",
+        "height": "The height of the sprite mesh (default 1)",
+        "pivot": "The pivot point coordinates (default [0.5, 0.5])"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MeshData.super"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

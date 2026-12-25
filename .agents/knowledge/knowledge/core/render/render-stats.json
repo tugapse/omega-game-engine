@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "RenderStats",
+    "source_path": "/core/render/render-stats.ts",
+    "doc_path": "/core/render/render-stats.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, RenderStats, is responsible for aggregating and tracking rendering statistics for a single frame, specifically monitoring draw calls and triangle counts. It maintains internal counts categorized by specific render groups or shadow map types. The class provides methods to reset the frame statistics, accumulate counts from entities, and calculate total metrics across all tracked groups."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/render/render-stats.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-stats.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

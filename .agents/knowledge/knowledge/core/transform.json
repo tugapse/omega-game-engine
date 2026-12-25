@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the Transform class, which is responsible for managing the spatial properties (position, rotation, scale) of an entity within a scene graph. It handles complex matrix calculations, including deriving world transformations from local state and vice-versa, especially when dealing with parent-child relationships. It implements serialization methods to persist its state using local position, rotation in degrees, and scale. The class ensures matrix integrity by tracking a 'dirty' state, forcing recalculations only when necessary."
+    "semantic_summary": "This component defines the Transform class, which is responsible for managing the spatial properties (position, rotation, scale) of entities within a scene graph. It calculates the entity's world matrix by combining local transformations with its parent's world matrix, ensuring updates cascade down the hierarchy when state changes. It provides both local and world space accessors for transformations and includes serialization methods for persistence."
   },
   "graph_edges": [
     {
@@ -17,21 +17,21 @@
     {
       "source": "/core/transform.ts",
       "target": "/core/entities.md",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/core/transform.ts",
       "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/core/transform.ts",
+      "target": "/core/json-serializable.ts",
       "relation": "imports"
     },
     {
       "source": "/core/transform.ts",
-      "target": "/core/json-serializable.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/transform.ts",
-      "target": "/core/vector.json",
+      "target": "/core/vector.ts",
       "relation": "imports"
     }
   ],
@@ -41,6 +41,6 @@
       "gl-matrix",
       "uuid"
     ],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

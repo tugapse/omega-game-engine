@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The SceneFog class manages all atmospheric density and visual fog properties for a scene, encapsulating parameters like density, distance, and falloff type. It extends JsonSerializable, providing built-in methods to serialize its state to a JSON structure and deserialize it back. This component is central to controlling the visual appearance and atmospheric effects within the rendering environment."
+    "semantic_summary": "This component defines the SceneFog class, which manages all parameters governing atmospheric fog effects within a 3D scene. It encapsulates properties such as density, distance, and falloff type, allowing for precise control over visual atmospheric rendering. The class implements JsonSerializable, enabling robust serialization and deserialization of its state, which includes color and height-based fog settings."
   },
   "graph_edges": [
     {
@@ -17,7 +17,12 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "../interfaces",
+      "./color",
+      "./colors",
+      "./json-serializable"
+    ],
     "has_side_effects": false
   }
 }

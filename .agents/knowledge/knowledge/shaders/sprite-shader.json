@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "SpriteShader",
+    "source_path": "/shaders/sprite-shader.ts",
+    "doc_path": "/shaders/sprite-shader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the SpriteShader, an extension of UnlitShader responsible for rendering sprites and tilemaps. It manages rendering states including whether the sprite is lit and whether an edge texture is present. The shader loads specific fragment shader data, sets uniforms for lighting and edge textures, and conditionally configures 2D shadow uniforms based on the active shadow state."
+  },
+  "graph_edges": [
+    {
+      "source": "/shaders/sprite-shader.ts",
+      "target": "/materials/unlit-material.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/sprite-shader.ts",
+      "target": "/core/render/fallback-textures.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/sprite-shader.ts",
+      "target": "/sprites/shadows-2d/shadows-2d-state.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/sprite-shader.ts",
+      "target": "/textures/texture.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

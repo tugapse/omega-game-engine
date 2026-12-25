@@ -1,0 +1,55 @@
+{
+  "component": {
+    "name": "BuiltinTrees",
+    "source_path": "/terrain/builtin-trees.ts",
+    "doc_path": "/terrain/builtin-trees.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, BuiltinTrees, serves as a utility module for defining and generating predefined tree meshes (pine and broadleaf) used within the terrain system. It handles the complex process of merging multiple mesh parts, transforming vertices and normals based on placement data, and configuring species distributions. Its primary role is to abstract the geometry generation and placement logic for vegetation assets."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/builtin-trees.ts",
+      "target": "/terrain/builtin-trees.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/builtin-trees.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/builtin-trees.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/builtin-trees.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/builtin-trees.ts",
+      "target": "/primitives/lathe-primitive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/builtin-trees.ts",
+      "target": "/primitives/sphere-primitive.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/builtin-trees.ts",
+      "target": "/terrain/builtin-trees.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

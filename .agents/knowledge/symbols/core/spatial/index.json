@@ -1,0 +1,47 @@
+{
+  "source_path": "/core/spatial/index.ts",
+  "symbols": [
+    {
+      "id": "/core/spatial/index.ts#",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './box';",
+      "description": "Re-exports all symbols from the './box' module, making them available under the current namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exports to include symbols from './box'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/index.ts#",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './quad-tree';",
+      "description": "Re-exports all symbols from the './quad-tree' module, making them available under the current namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exports to include symbols from './quad-tree'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/spatial/index.ts#",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './loose-tree';",
+      "description": "Re-exports all symbols from the './loose-tree' module, making them available under the current namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the module's exports to include symbols from './loose-tree'",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

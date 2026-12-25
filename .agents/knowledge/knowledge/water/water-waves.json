@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "WaterWaves",
+    "source_path": "/water/water-waves.ts",
+    "doc_path": "/water/water-waves.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages CPU-based calculations for simulating water waves, aggregating parameters from a predefined set of wave parts. It provides methods to configure wave characteristics using `WaveSettings` and to query the resulting surface height at specific world coordinates (x, z). The simulation relies on trigonometric functions and gravity constants to model wave propagation and cresting effects."
+  },
+  "graph_edges": [
+    {
+      "source": "/water/water-waves.ts",
+      "target": "/water/water-waves.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

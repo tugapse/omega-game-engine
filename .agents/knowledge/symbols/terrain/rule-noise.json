@@ -1,0 +1,96 @@
+{
+  "source_path": "/terrain/rule-noise.ts",
+  "symbols": [
+    {
+      "id": "src/terrain/rule-noise.ts#RuleNoise",
+      "label": "Class",
+      "name": "RuleNoise",
+      "parent": "",
+      "signature": "export class RuleNoise {",
+      "description": "Class that provides static methods for generating 3D Perlin-like noise values and a combined noise function used by terrain placement rules.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/rule-noise.ts#RuleNoise.value",
+      "label": "Method",
+      "name": "RuleNoise.value",
+      "parent": "RuleNoise",
+      "signature": "static value(x: number, y: number, z: number): number",
+      "description": "Computes a 3D Perlin-like noise value at a given world point by determining integer and fractional coordinates, and then using tri-linear interpolation across the 8 surrounding integer corners.",
+      "params": {
+        "x": "The world x coordinate",
+        "y": "The world y coordinate",
+        "z": "The world z coordinate"
+      },
+      "returns": "A noise value between -1 and 1 (approximately)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RuleNoise.hash",
+        "RuleNoise.fract"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/rule-noise.ts#RuleNoise.at",
+      "label": "Method",
+      "name": "RuleNoise.at",
+      "parent": "RuleNoise",
+      "signature": "static at(x: number, y: number, z: number): number",
+      "description": "Calculates the shared noise value used by terrain placement rules by combining two different frequency noise samples using a weighted average: (Noise1 * 0.65) + (Noise2 * 0.35) - 0.5.",
+      "params": {
+        "x": "The world x coordinate",
+        "y": "The world y coordinate",
+        "z": "The world z coordinate"
+      },
+      "returns": "A combined noise value used for rule evaluation",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RuleNoise.value"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/rule-noise.ts#RuleNoise.hash",
+      "label": "Method",
+      "name": "RuleNoise.hash",
+      "parent": "RuleNoise",
+      "signature": "private static hash(x: number, y: number, z: number): number",
+      "description": "Generates a deterministic pseudo-random hash value based on 3D integer coordinates by calculating fractional parts of scaled inputs and combining them using a specific formula involving constants.",
+      "params": {
+        "x": "The x coordinate",
+        "y": "The y coordinate",
+        "z": "The z coordinate"
+      },
+      "returns": "A pseudo-random number between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RuleNoise.fract"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/rule-noise.ts#RuleNoise.fract",
+      "label": "Method",
+      "name": "RuleNoise.fract",
+      "parent": "RuleNoise",
+      "signature": "private static fract(x: number): number",
+      "description": "Calculates the fractional part of a given number by subtracting the floor of the number from itself.",
+      "params": {
+        "x": "The input number"
+      },
+      "returns": "The fractional part of x",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

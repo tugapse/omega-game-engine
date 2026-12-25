@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the ColliderBehaviour class, responsible for attaching a physical collision shape to an entity within a simulation. It manages properties like friction, restitution, and collision detection modes (sensor/force). It integrates with the PhysicsWorld upon initialization, handles serialization/deserialization via JsonSerializedData, and extends base EntityBehaviour logic."
+    "semantic_summary": "This component defines the ColliderBehaviour class, responsible for managing the physical collision shape and properties of an entity within a physics simulation. It handles initialization by registering the collider with a PhysicsWorld and manages its lifecycle via destroy(). Serialization is managed through toJsonObject and fromJson, ensuring the shape is correctly flattened for data interchange. It acts as a key interface between entity behavior and the physics engine state."
   },
   "graph_edges": [
     {

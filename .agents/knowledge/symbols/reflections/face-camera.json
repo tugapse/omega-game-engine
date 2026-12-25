@@ -1,0 +1,70 @@
+{
+  "source_path": "/reflections/face-camera.ts",
+  "symbols": [
+    {
+      "id": "/reflections/face-camera.ts#FaceCamera",
+      "label": "Class",
+      "name": "FaceCamera",
+      "parent": "",
+      "signature": "export class FaceCamera extends Camera {",
+      "description": "Class that extends Camera and is specifically designed to render one face of a cubemap from a given viewpoint and range. It manages the specific view and projection matrices required for a single cubemap face.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/face-camera.ts#FaceCamera.aim",
+      "label": "Method",
+      "name": "FaceCamera.aim",
+      "parent": "FaceCamera",
+      "signature": "aim(face: number, eye: vec3, range: number): void",
+      "description": "Sets the camera's position to the specified eye coordinates and configures its view and projection matrices for a specific cubemap face. It sets the field of view to 90, near plane to 0.05, and far plane to the provided range.",
+      "params": {
+        "face": "The index of the cubemap face to render",
+        "eye": "The 3D vector representing the camera's position",
+        "range": "The maximum distance (in meters) for the camera to see"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state of the camera instance, including its transform and view/projection matrices.",
+      "calls": [
+        "this.transform.setLocalPosition",
+        "this.transform.updateMatrices",
+        "CubeViews.view",
+        "CubeViews.projection"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/face-camera.ts#FaceCamera.viewMatrix",
+      "label": "Property",
+      "name": "FaceCamera.viewMatrix",
+      "parent": "FaceCamera",
+      "signature": "override get viewMatrix(): mat4",
+      "description": "Returns the calculated view matrix for the camera. It prioritizes the internally calculated view matrix; otherwise, it falls back to the view matrix provided by the parent Camera class.",
+      "params": {},
+      "returns": "the mat4 view matrix",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/reflections/face-camera.ts#FaceCamera.projectionMatrix",
+      "label": "Property",
+      "name": "FaceCamera.projectionMatrix",
+      "parent": "FaceCamera",
+      "signature": "override get projectionMatrix(): mat4",
+      "description": "Returns the calculated projection matrix for the camera. It prioritizes the internally calculated projection matrix; otherwise, it falls back to the projection matrix provided by the parent Camera class.",
+      "params": {},
+      "returns": "the mat4 projection matrix",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

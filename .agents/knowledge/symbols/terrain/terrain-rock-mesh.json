@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "/terrain/terrain-rock-mesh.ts#RockShape",
-      "label": "Type",
+      "label": "Interface",
       "name": "RockShape",
       "parent": "",
       "signature": "export interface RockShape { seed: number; detail: number; lumps: number; chips: number; flatBottom: number; faceted: boolean; }",
-      "description": "Defines the parameters used to generate a specific rock shape, controlling noise, detail, and truncation.",
+      "description": "Defines the parameters used to generate a specific rock shape, controlling noise influence, subdivision level, and geometric constraints.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "DEFAULT_ROCK",
       "parent": "",
       "signature": "export const DEFAULT_ROCK: RockShape = { seed: 1, detail: 1, lumps: 0.28, chips: 0.1, flatBottom: 0.45, faceted: false };",
-      "description": "Provides the default configuration values for generating a rock mesh, used when no specific shape parameters are provided.",
+      "description": "Provides the default configuration values for generating a rock mesh, including seed, subdivision detail, and noise influence.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,74 +30,70 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-rock-mesh.ts#icosphere",
-      "label": "Function",
-      "name": "icosphere",
+      "id": "/terrain/terrain-rock-mesh.ts#RockMesh",
+      "label": "Class",
+      "name": "RockMesh",
       "parent": "",
-      "signature": "export function icosphere(detail: number): { points: vec3[]; faces: [number, number, number][] }",
-      "description": "Generates the initial vertices and triangular faces for an icosphere, iteratively subdividing the base sphere up to a maximum of 4 levels.",
-      "params": {
-        "detail": "The level of subdivision for the icosphere."
-      },
-      "returns": "An object containing the sphere's points (vec3[]) and triangular faces ([number, number, number][]).",
+      "signature": "export class RockMesh { ... }",
+      "description": "A class responsible for procedurally generating 3D mesh data representing rock shapes by modifying an icosphere using noise functions and applying geometric constraints.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-rock-mesh.ts#rockMesh",
-      "label": "Function",
-      "name": "rockMesh",
-      "parent": "",
-      "signature": "export function rockMesh(shape: Partial<RockShape> = {}): MeshData",
-      "description": "Generates the final MeshData object representing a rock by displacing an icosphere using 3D noise functions, clamping the bottom, and scaling it to fit a unit volume.",
+      "id": "/terrain/terrain-rock-mesh.ts#RockMesh.icosphere",
+      "label": "Method",
+      "name": "RockMesh.icosphere",
+      "parent": "RockMesh",
+      "signature": "static icosphere(detail: number): { points: vec3[]; faces: [number, number, number][] }",
+      "description": "Generates the vertices and faces for an icosphere of a specified detail level by starting from 12 base points and iteratively subdividing the faces. The subdivision level is capped at 4.",
+      "params": {
+        "detail": "The level of subdivision for the icosphere."
+      },
+      "returns": "An object containing the sphere's points (vec3[]) and triangular faces ([number, number, number][])",
+      "raises": [],
+      "side_effects": "modifies the internal points array by adding new vertices during subdivision",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-rock-mesh.ts#RockMesh.create",
+      "label": "Method",
+      "name": "RockMesh.create",
+      "parent": "RockMesh",
+      "signature": "static create(shape: Partial<RockShape> = {}): MeshData",
+      "description": "Generates the final MeshData object for a rock by first creating an icosphere, displacing its points using noise functions based on shape parameters, clipping the bottom, and then scaling and normalizing the geometry to fit a unit bounding box.",
       "params": {
         "shape": "Optional parameters to override the default rock shape."
       },
-      "returns": "The resulting MeshData structure.",
+      "returns": "The resulting MeshData structure",
       "raises": [],
-      "side_effects": "Reads noise functions from terrain-rules.ts and modifies vertex positions based on noise.",
+      "side_effects": "Reads from RuleNoise for displacement; mutates the input points array by calculating 'moved' points; creates and returns a MeshData object.",
       "calls": [
-        "icosphere",
-        "noise3D"
+        "RockMesh.icosphere",
+        "RuleNoise.value"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-rock-mesh.ts#faceNormal",
-      "label": "Function",
-      "name": "faceNormal",
-      "parent": "",
-      "signature": "const faceNormal = (a: vec3, b: vec3, c: vec3) => { ... }",
-      "description": "Calculates the normalized normal vector for a triangle defined by three input vertices using the cross product of two edge vectors.",
-      "params": {
-        "a": "First vertex.",
-        "b": "Second vertex.",
-        "c": "Third vertex."
-      },
-      "returns": "The normalized face normal (vec3).",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/terrain/terrain-rock-mesh.ts#rockVariants",
-      "label": "Function",
-      "name": "rockVariants",
-      "parent": "",
-      "signature": "export function rockVariants(count: number, shape: Partial<RockShape> = {}): MeshData[]",
-      "description": "Generates an array of rock meshes, producing a specified count of unique variants by incrementing the seed for each generation.",
+      "id": "/terrain/terrain-rock-mesh.ts#RockMesh.variants",
+      "label": "Method",
+      "name": "RockMesh.variants",
+      "parent": "RockMesh",
+      "signature": "static variants(count: number, shape: Partial<RockShape> = {}): MeshData[]",
+      "description": "Generates an array of rock meshes, where each mesh is a variant of the base shape, differing only by an incremented seed value.",
       "params": {
         "count": "The number of rock variants to generate.",
         "shape": "Optional base parameters for the rock shapes."
       },
-      "returns": "An array of generated MeshData objects.",
+      "returns": "An array of generated MeshData objects",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "rockMesh"
+        "RockMesh.create"
       ],
       "docstring_drift": ""
     }

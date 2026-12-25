@@ -1,0 +1,19 @@
+{
+  "source_path": "/ui/ui-node.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-node.ts#UiNode",
+      "label": "Interface",
+      "name": "UiNode",
+      "parent": "",
+      "signature": "export interface UiNode { entity: SceneEntity; rect: UiRect; parent: UiNode | null; width: number; height: number; x: number; y: number; matrix: AffineMatrix; space: AffineMatrix; room: UiPoint; inLayout: boolean; clip: QuadClip; opacity: number; }",
+      "description": "Interface that describes a visual element placed on a canvas, detailing its geometric properties, hierarchical relationships, and rendering constraints. It defines the structure for an element on the canvas, including its position, size, parent reference, transformation matrices, and clipping area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

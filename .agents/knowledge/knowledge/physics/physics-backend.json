@@ -6,7 +6,7 @@
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the abstract contract for a physics backend, decoupling core simulation logic from specific engine implementations like Rapier. It establishes interfaces for creating simulation worlds, managing rigid bodies and colliders, and performing spatial queries such as raycasting. Its primary role is to provide a stable, engine-agnostic API for physics interactions within the application architecture."
+    "semantic_summary": "This component defines the abstract contract, PhysicsBackend, which decouples the core simulation logic from any specific physics engine implementation. It dictates the necessary methods for creating, stepping, and querying a physics simulation world. It provides standardized interfaces like BackendBodyDesc and BackendColliderDesc for defining simulation entities and interactions, ensuring engine agnosticism within the system architecture."
   },
   "graph_edges": [
     {

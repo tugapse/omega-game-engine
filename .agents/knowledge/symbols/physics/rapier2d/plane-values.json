@@ -1,0 +1,91 @@
+{
+  "source_path": "/physics/rapier2d/plane-values.ts",
+  "symbols": [
+    {
+      "id": "physics/rapier2d/plane-values.ts#PlaneValues",
+      "label": "Class",
+      "name": "PlaneValues",
+      "parent": "",
+      "signature": "export class PlaneValues {",
+      "description": "Utility class that provides static methods for converting between standard 3D vector/quaternion representations and the 2D plane representation used by the physics engine. It handles Z-depth and Z-axis rotation conversions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/rapier2d/plane-values.ts#PlaneValues.vector",
+      "label": "Method",
+      "name": "PlaneValues.vector",
+      "parent": "PlaneValues",
+      "signature": "static vector(a: ArrayLike<number>): { x: number; y: number }",
+      "description": "Extracts the first two elements (X and Y) from an array-like input vector, providing the 2D coordinates required by the physics engine.",
+      "params": {
+        "a": "Array-like input vector"
+      },
+      "returns": "{ x: number; y: number } containing the extracted X and Y coordinates",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/rapier2d/plane-values.ts#PlaneValues.angle",
+      "label": "Method",
+      "name": "PlaneValues.angle",
+      "parent": "PlaneValues",
+      "signature": "static angle(q: ArrayLike<number>): number",
+      "description": "Calculates the Z-axis rotation angle in radians from a quaternion input. It specifically uses the components q[2] and q[3] for this calculation, effectively dropping rotations around X or Y.",
+      "params": {
+        "q": "Array-like quaternion"
+      },
+      "returns": "The rotation angle in radians",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/rapier2d/plane-values.ts#PlaneValues.rotation",
+      "label": "Method",
+      "name": "PlaneValues.rotation",
+      "parent": "PlaneValues",
+      "signature": "static rotation(angle: number, out: quat = quat.create()): quat",
+      "description": "Constructs a quaternion that represents a rotation of a specified angle around the Z-axis. It sets the X and Y components of the resulting quaternion to zero.",
+      "params": {
+        "angle": "The rotation angle in radians",
+        "out": "The quaternion object to store the result (defaults to a newly created one)"
+      },
+      "returns": "A quaternion object representing the Z-axis rotation",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "quat.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "physics/rapier2d/plane-values.ts#PlaneValues.point",
+      "label": "Method",
+      "name": "PlaneValues.point",
+      "parent": "PlaneValues",
+      "signature": "static point(x: number, y: number, z: number, out: vec3): vec3",
+      "description": "Sets the components of a 3D vector structure to specified X, Y, and Z depth coordinates. This is used to represent a 3D point in the context of the 2D physics world.",
+      "params": {
+        "x": "The X coordinate",
+        "y": "The Y coordinate",
+        "z": "The depth coordinate",
+        "out": "The vector object to be populated with the coordinates"
+      },
+      "returns": "The populated vec3 object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

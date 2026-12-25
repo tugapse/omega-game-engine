@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "UiRect",
+    "source_path": "/ui/ui-rect.ts",
+    "doc_path": "/ui/ui-rect.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The UiRect class models a UI element whose geometry is defined relative to two anchor points within a parent container. It manages position and size using normalized coordinates (0 to 1) for anchors, pivot, and position offsets. Key methods allow calculating the element's absolute bounds within a parent (`boxIn`) or setting its bounds based on external constraints (`setBox`). It supports anchoring to specific sides or corners via `anchorTo`."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-rect.ts",
+      "target": "/ui/ui-rect.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "UiBehaviour"
+    ],
+    "has_side_effects": false
+  }
+}

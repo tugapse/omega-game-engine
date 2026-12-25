@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "ObjModelParser",
+    "source_path": "/parsers/obj/obj-model-parser.ts",
+    "doc_path": "/parsers/obj/obj-model-parser.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ObjModelParser, is responsible for parsing the text content of Wavefront OBJ files into a structured ModelData representation. It handles the complex logic of reading vertex positions, texture coordinates, and normals from raw text lines. A key function is fanning arbitrary-sized faces into triangles, while also resolving relative indices into absolute data references for mesh construction."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/obj/obj-model-parser.ts",
+      "target": "/core/mesh.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/parsers/obj/obj-model-parser.ts",
+      "target": "/core/model/model-data.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

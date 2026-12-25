@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "affine",
+    "source_path": "/core/quads/affine.ts",
+    "doc_path": "/core/quads/affine.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the AffineMatrix type and the Affine class, which encapsulates 2D geometric transformations. It provides static methods for creating identity matrices, composing transformations via multiplication, applying matrices to points, and calculating bounding boxes. Key functionalities include rotation, scaling, translation, and matrix inversion, which returns null if the transformation is singular."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/quads/affine.ts",
+      "target": "/core/quads/affine.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

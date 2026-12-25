@@ -2,58 +2,12 @@
   "source_path": "/terrain/terrain-grass.ts",
   "symbols": [
     {
-      "id": "/src/terrain/terrain-grass.ts#GrassTuftOptions",
-      "label": "Type",
-      "name": "GrassTuftOptions",
-      "parent": "",
-      "signature": "export interface GrassTuftOptions { blades?: number; segments?: number; seed?: number; spread?: number; lean?: number; droop?: number; bladeWidth?: number; heightVariation?: number; }",
-      "description": "Defines the shape parameters for a single grass tuft. It controls aspects like the number of blades, how they are segmented, and their physical characteristics such as spread, lean, and droop.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#DEFAULT_TUFT",
-      "label": "Constant",
-      "name": "DEFAULT_TUFT",
-      "parent": "",
-      "signature": "export const DEFAULT_TUFT: Required<GrassTuftOptions> = { blades: 5, segments: 3, seed: 3, spread: 0.7, lean: 0.7, droop: 0, bladeWidth: 0.14, heightVariation: 0.35, };",
-      "description": "Provides the default configuration values for grass tuft generation, ensuring a consistent base shape when specific options are not provided.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#grassTuft",
-      "label": "Function",
-      "name": "grassTuft",
-      "parent": "",
-      "signature": "export function grassTuft(options: GrassTuftOptions | number = {}, segmentsArg?: number, seedArg?: number): MeshData",
-      "description": "Generates the mesh data representing a single grass tuft based on provided options. It calculates the vertices, normals, and UV coordinates for the blades, applying geometric transformations based on the input parameters.",
-      "params": {
-        "options": "Configuration options for the tuft shape, or a single number representing blade count.",
-        "segmentsArg": "Optional segment count, which overrides options.segments.",
-        "seedArg": "Optional seed, which overrides options.seed."
-      },
-      "returns": "The MeshData object representing the grass tuft mesh.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#GrassKind",
-      "label": "Type",
+      "id": "/terrain/terrain-grass.ts#GrassKind",
+      "label": "Interface",
       "name": "GrassKind",
       "parent": "",
       "signature": "export interface GrassKind { name: string; tuft: GrassTuftOptions; height: number; width: number; color: [number, number, number]; tipShade: number; tipColor: [number, number, number]; tipAmount: number; weight: number; }",
-      "description": "Represents a specific type or preset of grass. It encapsulates the tuft's shape options, its physical dimensions (height/width), color properties, and its relative weight in mixed grass patches.",
+      "description": "Defines a specific type of grass tuft, including its geometric properties, color characteristics, and how it mixes with other kinds.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -62,136 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#GRASS_PRESETS",
-      "label": "Constant",
-      "name": "GRASS_PRESETS",
-      "parent": "",
-      "signature": "export const GRASS_PRESETS: GrassKind[] = [ ... ]",
-      "description": "An array containing predefined, ready-to-use configurations for various types of grass (e.g., Meadow, Dry, Moss). These presets can be used directly in grass generation.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#GrassOptions",
-      "label": "Type",
-      "name": "GrassOptions",
-      "parent": "",
-      "signature": "export interface GrassOptions { seed: number; density: number; layers: number[]; height: number; width: number; water: number | null; fill: boolean; }",
-      "description": "Defines the overall parameters required for generating grass on a terrain tile. It includes seeding information, density settings, which terrain layers to cover, and water level constraints.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#DEFAULT_GRASS",
-      "label": "Constant",
-      "name": "DEFAULT_GRASS",
-      "parent": "",
-      "signature": "export const DEFAULT_GRASS: GrassOptions = { seed: 1, density: 2.5, layers: [0], height: 0.45, width: 0.3, water: null, fill: true };",
-      "description": "Provides the default configuration values for grass tile generation, setting baseline values for seed, density, layers, and dimensions.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#GrassCover",
-      "label": "Type",
-      "name": "GrassCover",
-      "parent": "",
-      "signature": "export type GrassCover = (x: number, z: number, out: Float32Array) => Float32Array;",
-      "description": "A function type used to sample the coverage of grass layers at a specific world point (x, z). It takes coordinates and an output array, returning the coverage data.",
-      "params": {
-        "x": "The X coordinate in terrain space.",
-        "z": "The Z coordinate in terrain space.",
-        "out": "The output Float32Array to store coverage weights."
-      },
-      "returns": "A Float32Array containing the coverage weights.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#grassTile",
-      "label": "Function",
-      "name": "grassTile",
-      "parent": "",
-      "signature": "export function grassTile(grid: TerrainGrid, tx: number, tz: number, size: number, cover: GrassCover, options: Partial<GrassOptions> = {}): { data: Float32Array; count: number }",
-      "description": "Calculates the packed instance data and total count for grass tufts within a specific terrain tile. It samples grass layer coverage across the tile area and determines placement based on density and terrain fit.",
-      "params": {
-        "grid": "The terrain grid context providing height and plant data.",
-        "tx": "The tile X coordinate.",
-        "tz": "The tile Z coordinate.",
-        "size": "The side length of the tile in meters.",
-        "cover": "Function to sample grass layer coverage at a point.",
-        "options": "Optional overrides for grass generation parameters."
-      },
-      "returns": "An object containing the packed instance data (Float32Array) and the total count of tufts.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "biomeCover",
-        "paintedFit"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#grassFalloff",
-      "label": "Function",
-      "name": "grassFalloff",
-      "parent": "",
-      "signature": "export function grassFalloff(distance: number, radius: number, far = 0.15): number",
-      "description": "Calculates the falloff multiplier for grass rendering based on distance from the center of the tile. It returns 0 if the distance exceeds the radius, smoothly transitioning from 1 to 0 at the edge.",
-      "params": {
-        "distance": "The distance from the camera/center.",
-        "radius": "The maximum radius where grass is visible.",
-        "far": "The falloff factor at the edge, defaulting to 0.15."
-      },
-      "returns": "The falloff multiplier, a number between 0 and 1.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#splitGrass",
-      "label": "Function",
-      "name": "splitGrass",
-      "parent": "",
-      "signature": "export function splitGrass(data: Float32Array, count: number, kinds: { weight: number; height: number; width: number }[], seed = 1, patches = 0.7): { data: Float32Array; count: number }[]",
-      "description": "Distributes the tufts from a single tile's data across multiple grass kinds based on their defined weights and patchiness. It uses noise functions to determine if a tuft belongs to a specific kind.",
-      "params": {
-        "data": "The packed instance data from grassTile.",
-        "count": "The total number of tufts in the data.",
-        "kinds": "Array of GrassKind definitions containing weight, height, and width.",
-        "seed": "The seed for noise generation, defaulting to 1.",
-        "patches": "Controls patchiness (0 for even mix, 1 for clear patches), defaulting to 0.7."
-      },
-      "returns": "An array, where each element contains the data and count for one grass kind.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "Noise2D"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#DrawnKind",
+      "id": "/terrain/terrain-grass.ts#DrawnKind",
       "label": "Interface",
       "name": "DrawnKind",
       "parent": "",
-      "signature": "interface DrawnKind { mesh: MeshData; material: LitMaterial; height: number; width: number; tipShade: number; tipColor: [number, number, number, number]; weight: number }",
-      "description": "Represents a grass kind that is ready for drawing. It bundles the necessary mesh data, material, and scaling parameters required by the renderer.",
+      "signature": "interface DrawnKind { mesh: MeshData; material: LitMaterial; height: number; width: number; tipShade: number; tipColor: [number, number, number, number]; weight: number; }",
+      "description": "Represents a grass kind that is ready for drawing, bundling its mesh data, material, and rendering parameters.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -200,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#GrassTile",
+      "id": "/terrain/terrain-grass.ts#GrassTile",
       "label": "Interface",
       "name": "GrassTile",
       "parent": "",
-      "signature": "interface GrassTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number; draw?: PropDraw }[] }",
-      "description": "A structure holding the unique key and the constituent parts (entities and renderers) of a single grass tile. This allows for efficient tracking and updating of tiles.",
+      "signature": "interface GrassTile { key: string; parts: { entity: SceneEntity; renderer: InstancedMeshRendererBehaviour; count: number; draw?: PropDraw }[]; }",
+      "description": "A structure holding the unique key and the collection of parts (entities and renderers) that constitute a single grass tile.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -214,111 +44,102 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#GRASS_CHANNEL",
-      "label": "Constant",
-      "name": "GRASS_CHANNEL",
-      "parent": "",
-      "signature": "export const GRASS_CHANNEL = plantChannelIndex('grass');",
-      "description": "A constant representing the specific plant channel index used for grass data within the terrain system.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour",
       "label": "Class",
       "name": "TerrainGrassBehaviour",
       "parent": "EntityBehaviour",
       "signature": "export class TerrainGrassBehaviour extends EntityBehaviour { ... }",
-      "description": "Manages the dynamic generation, rendering, and lifecycle of grass tufts across terrain tiles. It automatically generates tiles near the camera, updates them based on terrain changes, and cleans up tiles outside the view radius.",
+      "description": "Manages the dynamic rendering, placement, and lifecycle of grass tufts across terrain tiles. It dynamically generates, updates, and removes grass tiles based on camera proximity and terrain changes.",
       "params": {},
       "returns": "",
-      "raises": [],
-      "side_effects": "Manages the state of grass tiles in the scene, performing rendering updates and entity creation/destruction.",
-      "calls": [
-        "TerrainBehaviour.toLocal",
-        "Camera.mainCamera.transform.worldPosition",
-        "this.parent.scene.addEntity",
-        "this.parent.scene.removeEntity"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.constructor",
-      "label": "Constructor",
-      "name": "TerrainGrassBehaviour.constructor",
-      "parent": "TerrainGrassBehaviour",
-      "signature": "constructor(public gl: WebGL2RenderingContext)",
-      "description": "Initializes the behaviour by setting up the LitMaterial and generating the default grass tuft mesh. It also initializes the PropLibrary for handling external assets.",
-      "params": {
-        "gl": "The WebGL2RenderingContext used for rendering operations."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Initializes internal rendering resources (LitMaterial, MeshData) and the PropLibrary.",
-      "calls": [
-        "grassTuft"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.terrain",
-      "label": "Property",
-      "name": "TerrainGrassBehaviour.terrain",
-      "parent": "TerrainGrassBehaviour",
-      "signature": "get terrain(): TerrainBehaviour | undefined { return this.parent?.getBehaviour(TerrainBehaviour) ?? undefined; }",
-      "description": "Retrieves the parent TerrainBehaviour instance, which is necessary for accessing terrain grid data and context.",
-      "params": {},
-      "returns": "The TerrainBehaviour instance, or undefined if not found.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.toJsonObject",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.instanciate",
+      "label": "Method",
+      "name": "TerrainGrassBehaviour.instanciate",
+      "parent": "TerrainGrassBehaviour",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): TerrainGrassBehaviour",
+      "description": "Factory method used to create a new instance of TerrainGrassBehaviour, initializing it with the provided WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext."
+      },
+      "returns": "A new instance of TerrainGrassBehaviour.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.constructor",
+      "label": "Constructor",
+      "name": "TerrainGrassBehaviour.constructor",
+      "parent": "TerrainGrassBehaviour",
+      "signature": "constructor(public gl: WebGL2RenderingContext)",
+      "description": "Constructs the TerrainGrassBehaviour, initializing its material, mesh, and property library using the provided WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes LitMaterial and PropLibrary; populates _serializationIgnoreKeys.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.terrain",
+      "label": "Property",
+      "name": "TerrainGrassBehaviour.terrain",
+      "parent": "TerrainGrassBehaviour",
+      "signature": "get terrain(): TerrainBehaviour | undefined",
+      "description": "Retrieves the parent TerrainBehaviour instance if it is available within the entity's parent structure.",
+      "params": {},
+      "returns": "The terrain behaviour or undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.toJsonObject",
       "label": "Method",
       "name": "TerrainGrassBehaviour.toJsonObject",
       "parent": "TerrainGrassBehaviour",
       "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the current state of the grass behaviour into a JSON structure. It includes custom state like kinds, wind vectors, and entry configurations.",
+      "description": "Serializes the entity's state into a JSON structure, ensuring custom properties like kinds, wind, and entries are included.",
       "params": {},
       "returns": "The serialized data structure (JsonSerializedData).",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "this.serializeAutomatically"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.fromJson",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.fromJson",
       "label": "Method",
       "name": "TerrainGrassBehaviour.fromJson",
       "parent": "TerrainGrassBehaviour",
       "signature": "override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the entity state from a JSON object, restoring custom properties such as grass kinds, wind settings, and terrain prop entries.",
+      "description": "Deserializes the entity's state from a JSON object, restoring custom properties such as kinds, layers, and wind vectors.",
       "params": {
         "jsonObject": "The JSON data to load from."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the instance state based on the loaded JSON data.",
-      "calls": [
-        "this.deserializeAutomatically"
-      ],
+      "side_effects": "Restores state from jsonObject.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.drawn",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.drawn",
       "label": "Property",
       "name": "TerrainGrassBehaviour.drawn",
       "parent": "TerrainGrassBehaviour",
-      "signature": "get drawn(): number { let n = 0; for (const t of this.tiles.values()) for (const p of t.parts) n += p.renderer.instancesDrawn; return n; }",
-      "description": "Calculates and returns the total number of grass tuft instances currently being rendered across all active grass tiles.",
+      "signature": "get drawn(): number",
+      "description": "Calculates and returns the total count of grass tufts currently being drawn across all active grass tiles.",
       "params": {},
       "returns": "The total count of drawn instances.",
       "raises": [],
@@ -327,12 +148,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.applyTerrainQuality",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.applyTerrainQuality",
       "label": "Method",
       "name": "TerrainGrassBehaviour.applyTerrainQuality",
       "parent": "TerrainGrassBehaviour",
       "signature": "applyTerrainQuality(q: TerrainQuality): void",
-      "description": "Adjusts the grass rendering parameters, specifically the visibility radius and density, based on the provided terrain quality settings.",
+      "description": "Adjusts the grass rendering parameters, specifically radius and density, based on the provided TerrainQuality settings.",
       "params": {
         "q": "The TerrainQuality object containing quality settings."
       },
@@ -343,98 +164,97 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.rebuild",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.rebuild",
       "label": "Method",
       "name": "TerrainGrassBehaviour.rebuild",
       "parent": "TerrainGrassBehaviour",
       "signature": "rebuild(): void",
-      "description": "Forces a complete regeneration of all grass tiles. This is necessary when core parameters like mesh or wind change, as it clears existing tiles and increments the internal version counter.",
+      "description": "Forces a complete recalculation of all grass tiles by dropping all existing tiles and clearing the tile map, incrementing the internal version counter.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Drops all existing tiles and clears the internal tile map, forcing a rebuild on next refresh.",
-      "calls": [
-        "this.drop"
-      ],
+      "side_effects": "Drops all current tiles and clears the internal tile map.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.update",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.update",
       "label": "Method",
       "name": "TerrainGrassBehaviour.update",
       "parent": "TerrainGrassBehaviour",
       "signature": "override update(elapsed: number): void",
-      "description": "Updates the behaviour each frame by calling the refresh method. This method is the primary entry point for dynamic grass management.",
+      "description": "Updates the behaviour on every frame by calling the refresh method to manage grass tile rendering based on the current state.",
       "params": {
         "elapsed": "The time elapsed since the last frame."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls refresh() to manage tile visibility and rendering.",
+      "side_effects": "",
       "calls": [
-        "this.refresh"
+        "TerrainGrassBehaviour.refresh"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.refresh",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.refresh",
       "label": "Method",
       "name": "TerrainGrassBehaviour.refresh",
       "parent": "TerrainGrassBehaviour",
       "signature": "refresh(): void",
-      "description": "Manages the lifecycle of grass tiles by determining which tiles should be visible based on camera proximity. It creates new tiles if they are needed and drops tiles that fall outside the calculated reach.",
+      "description": "Manages the grass tile lifecycle by determining required tiles based on camera reach, creating missing tiles, updating draw counts for existing tiles based on falloff, and dropping tiles outside the view.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.tiles by adding or removing tiles, and updates the draw counts and LODs of the tile parts.",
+      "side_effects": "Mutates this.tiles by adding, updating, or removing entries; updates draw counts on renderer instances.",
       "calls": [
-        "this.resolveKinds",
-        "this.drop",
-        "this.make",
-        "grassFalloff",
-        "setPropLod"
+        "TerrainGrassBehaviour.resolveKinds",
+        "TerrainBehaviour.toLocal",
+        "GrassTiles.falloff",
+        "TerrainGrassBehaviour.make",
+        "TerrainGrassBehaviour.makeFromEntries",
+        "TerrainGrassBehaviour.drop"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.destroy",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.destroy",
       "label": "Method",
       "name": "TerrainGrassBehaviour.destroy",
       "parent": "TerrainGrassBehaviour",
       "signature": "override destroy(): void",
-      "description": "Cleans up all grass tiles and associated entities when the behaviour is destroyed. It ensures that no dangling entities remain in the scene.",
+      "description": "Cleans up all associated grass tiles and entities by calling drop on every tile in the map before calling the parent's destroy method.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Removes all managed entities from the scene and clears the internal tile map.",
+      "side_effects": "Removes all associated entities from the scene.",
       "calls": [
-        "this.drop"
+        "TerrainGrassBehaviour.drop"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.resolveKinds",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.resolveKinds",
       "label": "Method",
       "name": "TerrainGrassBehaviour.resolveKinds",
       "parent": "TerrainGrassBehaviour",
       "signature": "private resolveKinds(): void",
-      "description": "Recalculates the set of drawable grass kinds based on the current configuration of kinds and patch settings. It generates a unique key to prevent unnecessary recalculations.",
+      "description": "Calculates the set of drawable grass kinds based on the current configuration (kinds, patches, etc.). It generates a key from configuration parameters; if the key matches the cached key and drawnKinds exist, it returns early.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Updates this.drawnKinds and this.kindsKey based on the current configuration.",
+      "side_effects": "Updates this.kindsKey and this.drawnKinds.",
       "calls": [
-        "grassTuft"
+        "GrassTiles.tuft"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.make",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.make",
       "label": "Method",
       "name": "TerrainGrassBehaviour.make",
       "parent": "TerrainGrassBehaviour",
       "signature": "private make(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density = this.density): GrassTile",
-      "description": "Generates a single grass tile. It first checks if library entries are enabled; if so, it calls makeFromEntries. Otherwise, it generates tufts using grassTile and potentially splits them using splitGrass.",
+      "description": "Generates a single grass tile. If custom entries are enabled, it delegates to makeFromEntries; otherwise, it uses GrassTiles.create to generate coverage data, potentially splitting it if multiple kinds are present.",
       "params": {
         "terrain": "The terrain behaviour providing grid access.",
         "tx": "The tile X coordinate.",
@@ -442,23 +262,24 @@
         "key": "A unique key derived from terrain chunk data and grass parameters.",
         "density": "The density factor for grass placement."
       },
-      "returns": "The generated GrassTile structure.",
+      "returns": "The generated tile structure (GrassTile).",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.makeFromEntries",
-        "grassTile",
-        "splitGrass"
+        "TerrainGrassBehaviour.makeFromEntries",
+        "GrassTiles.create",
+        "GrassTiles.split",
+        "TerrainGrassBehaviour.kindPart"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.makeFromEntries",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.makeFromEntries",
       "label": "Method",
       "name": "TerrainGrassBehaviour.makeFromEntries",
       "parent": "TerrainGrassBehaviour",
       "signature": "private makeFromEntries(terrain: TerrainBehaviour, tx: number, tz: number, key: string, density: number, enabled: TerrainPropEntry[]): GrassTile",
-      "description": "Generates a grass tile using assets defined in the enabled TerrainPropEntry list. It processes entries, scales them, and uses entryTile to determine placement, creating either built-in kind parts or library prop parts.",
+      "description": "Generates a grass tile using custom library entries. It processes enabled entries, retrieves assets from the library, generates coverage data using PropTiles.create, and then either converts built-in props to kind parts or creates PropDraws for library variants.",
       "params": {
         "terrain": "The terrain behaviour providing grid access.",
         "tx": "The tile X coordinate.",
@@ -467,66 +288,68 @@
         "density": "The density factor for grass placement.",
         "enabled": "The array of enabled TerrainPropEntry objects."
       },
-      "returns": "The generated GrassTile structure.",
+      "returns": "The generated tile structure (GrassTile).",
       "raises": [],
-      "side_effects": "Adds entities to the scene when library props are used.",
+      "side_effects": "Adds entities to the scene via parent.scene.addEntity.",
       "calls": [
-        "entryTile",
-        "scaledEntry",
-        "splitVariants",
-        "makePropDraw"
+        "PropEntries.scaled",
+        "PropTiles.create",
+        "PropTiles.splitVariants",
+        "PropDraws.create"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.kindPart",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.kindPart",
       "label": "Method",
       "name": "TerrainGrassBehaviour.kindPart",
       "parent": "TerrainGrassBehaviour",
       "signature": "private kindPart(kind: DrawnKind, tx: number, tz: number, data: Float32Array, count: number): GrassTile['parts'][number]",
-      "description": "Creates a renderer for a single kind of grass tuft on a tile. It instantiates a SceneEntity, attaches an InstancedMeshRendererBehaviour, and configures the mesh and shader using the provided kind data.",
+      "description": "Creates a renderer for a single grass kind on a tile. It instantiates a SceneEntity, attaches an InstancedMeshRendererBehaviour, sets up the mesh and shader using the provided kind data, and adds the entity to the scene.",
       "params": {
-        "kind": "The DrawnKind configuration for the grass type.",
+        "kind": "The drawn kind data.",
         "tx": "The tile X coordinate.",
         "tz": "The tile Z coordinate.",
-        "data": "The packed instance data for the tufts.",
-        "count": "The total number of tufts for this kind."
+        "data": "The instance data buffer.",
+        "count": "The number of instances to draw."
       },
-      "returns": "An object representing the tile part (entity, renderer, count, draw).",
+      "returns": "An object conforming to GrassTile['parts'][number].",
       "raises": [],
-      "side_effects": "Adds a new SceneEntity to the scene.",
+      "side_effects": "Adds a new SceneEntity to the parent's scene.",
       "calls": [
-        "InstancedMeshRendererBehaviour.setInstances"
+        "InstancedMeshRendererBehaviour.new",
+        "Mesh.new",
+        "LitShader.new"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.libraryKey",
-      "label": "Property",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.libraryKey",
+      "label": "Method",
       "name": "TerrainGrassBehaviour.libraryKey",
       "parent": "TerrainGrassBehaviour",
-      "signature": "private get libraryKey(): string { return this.entries.some((e) => e.enabled) ? `${JSON.stringify(this.entries)}:${this.library.version}` : ''; }",
-      "description": "Generates a unique key based on the currently enabled terrain prop entries and the version of the PropLibrary. This key is used to determine if the tile set needs to be rebuilt.",
+      "signature": "private get libraryKey(): string",
+      "description": "Generates a unique key based on the enabled entries and the version of the property library, used to determine if the tile set needs rebuilding.",
       "params": {},
-      "returns": "A string representing the library state.",
+      "returns": "A string representing the library key.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-grass.ts#TerrainGrassBehaviour.drop",
+      "id": "/terrain/terrain-grass.ts#TerrainGrassBehaviour.drop",
       "label": "Method",
       "name": "TerrainGrassBehaviour.drop",
       "parent": "TerrainGrassBehaviour",
       "signature": "private drop(t: GrassTile): void",
-      "description": "Removes a grass tile and all its associated entities from the scene. It detaches the entity from its parent and removes it from the scene graph.",
+      "description": "Removes a grass tile and all its associated entities from the scene by removing the entity from the scene and detaching its transform.",
       "params": {
-        "t": "The GrassTile structure to be dropped."
+        "t": "The grass tile to be dropped."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Removes entities from the scene and detaches them from the parent transform.",
+      "side_effects": "Removes entities from the scene and detaches transforms.",
       "calls": [],
       "docstring_drift": ""
     }

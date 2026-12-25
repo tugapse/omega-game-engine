@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "ScriptBehaviour",
+    "source_path": "/behaviours/script-behaviour.ts",
+    "doc_path": "/behaviours/script-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "ScriptBehaviour serves as the abstract base class for game scripts, inheriting from EntityBehaviour to manage lifecycle and serialization. Its primary roles include enforcing game-only updates, providing scene-aware methods to locate other behaviours (find, findAll, need), and handling automatic JSON serialization/deserialization of public fields and plain data structures. It abstracts the complexity of scene interaction and state persistence for derived scripts."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/script-behaviour.ts",
+      "target": "/behaviours/script-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/script-behaviour.ts",
+      "target": "/entities/scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/script-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

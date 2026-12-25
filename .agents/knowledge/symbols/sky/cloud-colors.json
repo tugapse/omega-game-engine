@@ -1,0 +1,157 @@
+{
+  "source_path": "/sky/cloud-colors.ts",
+  "symbols": [
+    {
+      "id": "src/sky/cloud-colors.ts#NIGHT",
+      "label": "Constant",
+      "name": "NIGHT",
+      "parent": "",
+      "signature": "const NIGHT = -0.1;",
+      "description": "Defines the sun's height (sine) at which the last of its light has left the clouds, serving as a threshold for light source determination.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/cloud-colors.ts#MOONLIGHT",
+      "label": "Constant",
+      "name": "MOONLIGHT",
+      "parent": "",
+      "signature": "const MOONLIGHT = 0.09;",
+      "description": "Represents the full moon's light intensity on the clouds, which is set higher than the sun's light intensity in the night.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/cloud-colors.ts#CloudColors",
+      "label": "Interface",
+      "name": "CloudColors",
+      "parent": "",
+      "signature": "export interface CloudColors { light: Rgb; shade: Rgb }",
+      "description": "Defines the structure for cloud colors, containing both the light and shade components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/cloud-colors.ts#mix",
+      "label": "Function",
+      "name": "mix",
+      "parent": "",
+      "signature": "const mix = (a: number, b: number, t: number) => a + (b - a) * t;",
+      "description": "Linearly interpolates between two scalar values (a and b) based on a factor (t).",
+      "params": {
+        "a": "The starting value for interpolation",
+        "b": "The ending value for interpolation",
+        "t": "The interpolation factor"
+      },
+      "returns": "the interpolated scalar value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/cloud-colors.ts#each",
+      "label": "Function",
+      "name": "each",
+      "parent": "",
+      "signature": "const each = (color: (c: number) => number): Rgb => [color(0), color(1), color(2)];",
+      "description": "Applies a color transformation function to the R, G, and B components of a color array, returning a new Rgb object.",
+      "params": {
+        "color": "A function that takes a component index (0, 1, or 2) and returns the transformed value"
+      },
+      "returns": "a new Rgb object with transformed color components",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/cloud-colors.ts#CloudColoring",
+      "label": "Class",
+      "name": "CloudColoring",
+      "parent": "",
+      "signature": "export class CloudColoring {",
+      "description": "Provides static methods for calculating the light and shade colors of clouds based on environmental inputs like the sun, horizon, and weather.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/cloud-colors.ts#CloudColoring.plain",
+      "label": "Method",
+      "name": "CloudColoring.plain",
+      "parent": "CloudColoring",
+      "signature": "static plain(horizon: ArrayLike<number>, sun: ArrayLike<number>, weather: number): CloudColors",
+      "description": "Calculates the cloud colors under a plain sky by mixing sun and horizon colors, modulated by the weather factor. It uses fixed arrays for light and shade calculations.",
+      "params": {
+        "horizon": "Array-like structure representing the horizon color (R, G, B)",
+        "sun": "Array-like structure representing the sun color (R, G, B)",
+        "weather": "A number indicating weather conditions (0 for clear, 1 for storm)"
+      },
+      "returns": "a CloudColors object containing the calculated light and shade",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "each"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/cloud-colors.ts#CloudColoring.source",
+      "label": "Method",
+      "name": "CloudColoring.source",
+      "parent": "CloudColoring",
+      "signature": "static source(sun: ArrayLike<number>, sunlight: Rgb, moon: ArrayLike<number> | null, moonColor: ArrayLike<number>): { towards: ArrayLike<number>; light: Rgb }",
+      "description": "Determines the light source for clouds, prioritizing the sun if its height exceeds the NIGHT threshold. If the sun is below the threshold, it calculates a strength factor based on moon and sun heights to return the moon's scaled color.",
+      "params": {
+        "sun": "Array-like structure representing the sun's color/height data",
+        "sunlight": "The sun's color multiplied by its strength",
+        "moon": "Array-like structure for moon data, or null if no moon is present",
+        "moonColor": "Array-like structure representing the moon's color"
+      },
+      "returns": "an object containing the direction towards the light source and the light color",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.step",
+        "each"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/cloud-colors.ts#CloudColoring.lit",
+      "label": "Method",
+      "name": "CloudColoring.lit",
+      "parent": "CloudColoring",
+      "signature": "static lit(horizon: ArrayLike<number>, sunlight: ArrayLike<number>, weather: number): CloudColors",
+      "description": "Calculates cloud colors when atmospheric lighting is present. It determines a 'dark' factor based on weather, which then attenuates both the sunlight and horizon color components.",
+      "params": {
+        "horizon": "Array-like structure representing the horizon color",
+        "sunlight": "Array-like structure representing the sun's color multiplied by its strength",
+        "weather": "A number indicating weather conditions"
+      },
+      "returns": "a CloudColors object containing the calculated light and shade",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "each"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

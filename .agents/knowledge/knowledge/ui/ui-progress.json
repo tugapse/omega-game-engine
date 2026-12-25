@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "UiProgress",
+    "source_path": "/ui/ui-progress.ts",
+    "doc_path": "/ui/ui-progress.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, UiProgress, is responsible for rendering a visual progress bar within the UI system. It manages the state of a quantifiable value, calculating a normalized 'part' between 0 and 1. It features an animation mechanism that smoothly interpolates the displayed progress over time, controlled by the 'smooth' property, and handles rendering based on a specified growth direction ('from')."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-progress.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-progress.ts",
+      "target": "/ui/ui-element.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/ui/ui-progress.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-progress.ts",
+      "target": "/ui/ui-painter.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

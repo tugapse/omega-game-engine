@@ -1,0 +1,147 @@
+{
+  "source_path": "/text/glyph-source.ts",
+  "symbols": [
+    {
+      "id": "src/text/glyph-source.ts#GLYPH_SIZE",
+      "label": "Constant",
+      "name": "GLYPH_SIZE",
+      "parent": "",
+      "signature": "export const GLYPH_SIZE = 48;",
+      "description": "Defines the size at which characters are drawn before being converted into pixel distances in pixels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/glyph-source.ts#GLYPH_SPREAD",
+      "label": "Constant",
+      "name": "GLYPH_SPREAD",
+      "parent": "",
+      "signature": "export const GLYPH_SPREAD = 8;",
+      "description": "Determines the spread distance from the edge used to ensure the widest outline is captured, matching the shader's count.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/glyph-source.ts#GlyphImage",
+      "label": "Interface",
+      "name": "GlyphImage",
+      "parent": "",
+      "signature": "export interface GlyphImage { left: number; top: number; width: number; height: number; coverage: Uint8Array; }",
+      "description": "Represents a drawn character, containing its bounding box in pixels at GLYPH_SIZE and its pixel coverage data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/glyph-source.ts#GlyphSource",
+      "label": "Interface",
+      "name": "GlyphSource",
+      "parent": "",
+      "signature": "export interface GlyphSource { metrics(font: string): { ascent: number; descent: number }; advance(font: string, text: string): number; draw(font: string, character: string): GlyphImage | null; }",
+      "description": "Defines the contract for any source capable of drawing and measuring characters, operating in pixel space at GLYPH_SIZE.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/glyph-source.ts#CanvasGlyphSource",
+      "label": "Class",
+      "name": "CanvasGlyphSource",
+      "parent": "",
+      "signature": "export class CanvasGlyphSource implements GlyphSource {",
+      "description": "Implements GlyphSource using the browser's 2D canvas context to draw and measure characters in pixel space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/glyph-source.ts#CanvasGlyphSource.metrics",
+      "label": "Method",
+      "name": "CanvasGlyphSource.metrics",
+      "parent": "CanvasGlyphSource",
+      "signature": "metrics(font: string): { ascent: number; descent: number }",
+      "description": "Calculates the font's ascent and descent by measuring the 'Mg' character using the current context.",
+      "params": {
+        "font": "The font string to use for measurement"
+      },
+      "returns": "An object containing the ascent and descent values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CanvasGlyphSource.use"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/glyph-source.ts#CanvasGlyphSource.advance",
+      "label": "Method",
+      "name": "CanvasGlyphSource.advance",
+      "parent": "CanvasGlyphSource",
+      "signature": "advance(font: string, text: string): number",
+      "description": "Returns the total width a given text string occupies by measuring it with the current font.",
+      "params": {
+        "font": "The font string to use for measurement",
+        "text": "The text string to measure"
+      },
+      "returns": "The total width of the text string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CanvasGlyphSource.use"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/glyph-source.ts#CanvasGlyphSource.draw",
+      "label": "Method",
+      "name": "CanvasGlyphSource.draw",
+      "parent": "CanvasGlyphSource",
+      "signature": "draw(font: string, character: string): GlyphImage | null",
+      "description": "Draws a single character onto a canvas, extracts its pixel coverage (alpha channel), and returns a GlyphImage structure. It handles canvas resizing if the required dimensions exceed the current size.",
+      "params": {
+        "font": "The font string to use for drawing",
+        "character": "The character to draw"
+      },
+      "returns": "A GlyphImage object containing pixel data, or null if the character has no area.",
+      "raises": [],
+      "side_effects": "Mutates the internal canvas dimensions and resets the font state if resizing is required.",
+      "calls": [
+        "CanvasGlyphSource.use"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/glyph-source.ts#CanvasGlyphSource.use",
+      "label": "Method",
+      "name": "CanvasGlyphSource.use",
+      "parent": "CanvasGlyphSource",
+      "signature": "private use(font: string): CanvasRenderingContext2D",
+      "description": "Ensures the internal 2D rendering context is initialized and configured for the requested font. It creates a new canvas if none exists, and updates the context's font properties if the requested font differs from the current one.",
+      "params": {
+        "font": "The font string to use"
+      },
+      "returns": "The configured CanvasRenderingContext2D instance.",
+      "raises": [],
+      "side_effects": "Creates a canvas element and sets its 2D context if it hasn't been initialized.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

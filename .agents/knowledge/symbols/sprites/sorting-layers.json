@@ -1,0 +1,126 @@
+{
+  "source_path": "/sprites/sorting-layers.ts",
+  "symbols": [
+    {
+      "id": "src/sprites/sorting-layers.ts#SortingLayers",
+      "label": "Class",
+      "name": "SortingLayers",
+      "parent": "",
+      "signature": "export class SortingLayers {",
+      "description": "Manages the ordered list of named 2D rendering layers, controlling the drawing sequence from back to front. It provides static methods to set the layer order and calculate the final drawing index for any given layer and internal order.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sorting-layers.ts#SortingLayers.DEFAULT",
+      "label": "Constant",
+      "name": "DEFAULT",
+      "parent": "",
+      "signature": "static readonly DEFAULT = 'Default';",
+      "description": "Defines the default layer name, which is always present in the internal layer list even if the input list omits it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sorting-layers.ts#SortingLayers.SPAN",
+      "label": "Constant",
+      "name": "SPAN",
+      "parent": "",
+      "signature": "static readonly SPAN = 65536;",
+      "description": "Sets the maximum capacity for orders within a layer, defining the range for internal layer orders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sorting-layers.ts#SortingLayers._names",
+      "label": "Variable",
+      "name": "_names",
+      "parent": "",
+      "signature": "private static _names: string[] = [SortingLayers.DEFAULT];",
+      "description": "Stores the ordered list of layer names, initialized with the default layer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sorting-layers.ts#SortingLayers.names",
+      "label": "Property",
+      "name": "names",
+      "parent": "SortingLayers",
+      "signature": "static get names(): readonly string[] {",
+      "description": "Returns the current, ordered list of layer names maintained by the class.",
+      "params": {},
+      "returns": "a read-only array of strings representing the layer order",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sorting-layers.ts#SortingLayers.set",
+      "label": "Method",
+      "name": "SortingLayers.set",
+      "parent": "SortingLayers",
+      "signature": "static set(names: readonly string[]): void {",
+      "description": "Updates the internal list of layer names based on the provided array. It trims and filters out empty names, ensures uniqueness, and guarantees that SortingLayers.DEFAULT is present and placed first if it was not in the input.",
+      "params": {
+        "names": "The array of layer names to set, which are processed for trimming and filtering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal _names array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sorting-layers.ts#SortingLayers.indexOf",
+      "label": "Method",
+      "name": "SortingLayers.indexOf",
+      "parent": "SortingLayers",
+      "signature": "static indexOf(layer: string): number {",
+      "description": "Determines the position of a specified layer within the ordered list. If the provided layer name is not found in the internal list, it returns the index corresponding to SortingLayers.DEFAULT.",
+      "params": {
+        "layer": "The name of the layer to find the index for."
+      },
+      "returns": "the zero-based index of the layer in the list, or the index of the default layer if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sprites/sorting-layers.ts#SortingLayers.drawOrder",
+      "label": "Method",
+      "name": "SortingLayers.drawOrder",
+      "parent": "SortingLayers",
+      "signature": "static drawOrder(layer: string, orderInLayer: number): number {",
+      "description": "Calculates the final drawing order by combining the layer's index and its internal order. It first clamps the provided orderInLayer to be within the valid range defined by SPAN before performing the calculation: (layer index) * SPAN + clamped order.",
+      "params": {
+        "layer": "The name of the layer to determine the order for.",
+        "orderInLayer": "The specific order within the layer, which is clamped to the range [-SPAN/2, SPAN/2 - 1]."
+      },
+      "returns": "a single integer representing the final drawing order",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SortingLayers.indexOf"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

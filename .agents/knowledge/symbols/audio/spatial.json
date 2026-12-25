@@ -1,0 +1,155 @@
+{
+  "source_path": "/audio/spatial.ts",
+  "symbols": [
+    {
+      "id": "/src/audio/spatial.ts#AudioRolloff",
+      "label": "Type",
+      "name": "AudioRolloff",
+      "parent": "",
+      "signature": "export type AudioRolloff = 'natural' | 'linear' | 'none';",
+      "description": "Defines the type of volume rolloff applied based on distance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/spatial.ts#ListenerPose",
+      "label": "Interface",
+      "name": "ListenerPose",
+      "parent": "",
+      "signature": "export interface ListenerPose { position: ArrayLike<number>; forward: ArrayLike<number>; up: ArrayLike<number>; }",
+      "description": "Represents the listener's location and orientation in 3D space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/spatial.ts#SpatialSettings",
+      "label": "Interface",
+      "name": "SpatialSettings",
+      "parent": "",
+      "signature": "export interface SpatialSettings { spatial: number; minDistance: number; maxDistance: number; rolloff: AudioRolloff; cone: boolean; coneInner: number; coneOuter: number; coneVolume: number; }",
+      "description": "Controls various parameters for 3D sound simulation, including spatialization level, distance limits, and cone effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/spatial.ts#SpatialMix",
+      "label": "Interface",
+      "name": "SpatialMix",
+      "parent": "",
+      "signature": "export interface SpatialMix { panned: number; direct: number; send: number; position: [number, number, number]; }",
+      "description": "Holds the calculated gains (panned, direct, send) and the resulting position of a sound source relative to the listener.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/spatial.ts#SpatialAudio",
+      "label": "Class",
+      "name": "SpatialAudio",
+      "parent": "",
+      "signature": "export class SpatialAudio {",
+      "description": "Provides pure mathematical functions for calculating how sound volume and direction are affected by distance and angular position in a 3D space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/spatial.ts#SpatialAudio.distanceGain",
+      "label": "Method",
+      "name": "SpatialAudio.distanceGain",
+      "parent": "SpatialAudio",
+      "signature": "static distanceGain(distance: number, minDistance: number, maxDistance: number, rolloff: AudioRolloff): number",
+      "description": "Calculates the volume attenuation based on the distance between two points and the specified rolloff type. It returns 1 if rolloff is 'none' or if the distance is within the minimum range, and 0 if it exceeds the maximum distance.",
+      "params": {
+        "distance": "The distance between the emitter and listener.",
+        "minDistance": "The minimum distance at which the sound is at full volume.",
+        "maxDistance": "The maximum distance at which the sound is completely attenuated.",
+        "rolloff": "The type of volume attenuation ('natural', 'linear', or 'none')."
+      },
+      "returns": "The gain factor (a number between 0 and 1).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/spatial.ts#SpatialAudio.coneGain",
+      "label": "Method",
+      "name": "SpatialAudio.coneGain",
+      "parent": "SpatialAudio",
+      "signature": "static coneGain(angle: number, inner: number, outer: number, outside: number): number",
+      "description": "Determines the volume gain based on the angle relative to the emitter's direction. It returns 1 if the angle is within the inner cone, 'outside' if it is outside the outer cone, and a linearly interpolated value in between.",
+      "params": {
+        "angle": "The angle in degrees from the emitter's forward direction.",
+        "inner": "The angle defining the inner cone boundary.",
+        "outer": "The angle defining the outer cone boundary.",
+        "outside": "The volume multiplier applied outside the outer cone."
+      },
+      "returns": "The gain factor (a number between 0 and 1).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/spatial.ts#SpatialAudio.toListenerSpace",
+      "label": "Method",
+      "name": "SpatialAudio.toListenerSpace",
+      "parent": "SpatialAudio",
+      "signature": "static toListenerSpace(offset: ArrayLike<number>, forward: ArrayLike<number>, up: ArrayLike<number>): [number, number, number]",
+      "description": "Transforms a world offset vector into coordinates relative to the listener's orientation (Web Audio axes: x right, y up, z back). It calculates the right vector using the cross product of the forward and up vectors.",
+      "params": {
+        "offset": "The offset vector from the listener to the sound source in world space.",
+        "forward": "The listener's forward direction unit vector.",
+        "up": "The listener's up direction unit vector."
+      },
+      "returns": "An array representing the offset in listener space [right, up, -forward].",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/audio/spatial.ts#SpatialAudio.mix",
+      "label": "Method",
+      "name": "SpatialAudio.mix",
+      "parent": "SpatialAudio",
+      "signature": "static mix(settings: SpatialSettings, position: ArrayLike<number>, direction: ArrayLike<number>, listener: ListenerPose): SpatialMix",
+      "description": "Calculates the final spatial mixing properties for a sound source. It determines the offset, calculates distance and cone gains, and then computes the panned, direct, and send values, returning the resulting SpatialMix object.",
+      "params": {
+        "settings": "The configuration parameters for spatialization.",
+        "position": "The emitter's position in world space.",
+        "direction": "The direction vector of the sound source.",
+        "listener": "The current pose of the listener."
+      },
+      "returns": "A SpatialMix object containing panned, direct, send values, and listener-space position.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Smooth.clamp01",
+        "SpatialAudio.distanceGain",
+        "SpatialAudio.coneGain",
+        "SpatialAudio.toListenerSpace"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

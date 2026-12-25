@@ -1,0 +1,132 @@
+{
+  "source_path": "/audio/filters/reverb-filter.ts",
+  "symbols": [
+    {
+      "id": "audio/filters/reverb-filter.ts#ReverbFilter",
+      "label": "Class",
+      "name": "ReverbFilter",
+      "parent": "",
+      "signature": "export class ReverbFilter extends AudioFilter {",
+      "description": "Service that applies reverberation effects to audio signals by using a convolution node driven by a generated impulse response. It manages the state of the room effect, including its duration, decay, and mix ratio.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "audio/filters/reverb-filter.ts#ReverbFilter.instanciate",
+      "label": "Method",
+      "name": "ReverbFilter.instanciate",
+      "parent": "ReverbFilter",
+      "signature": "static instanciate = () => new ReverbFilter();",
+      "description": "Creates and returns a new instance of the ReverbFilter class.",
+      "params": {},
+      "returns": "a new ReverbFilter instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "audio/filters/reverb-filter.ts#ReverbFilter.duration",
+      "label": "Property",
+      "name": "ReverbFilter.duration",
+      "parent": "ReverbFilter",
+      "signature": "duration = 2;",
+      "description": "Stores the duration of the room effect in seconds, which is capped at 10 seconds by the 'tail' getter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "audio/filters/reverb-filter.ts#ReverbFilter.decay",
+      "label": "Property",
+      "name": "ReverbFilter.decay",
+      "parent": "ReverbFilter",
+      "signature": "decay = 2;",
+      "description": "Stores how early the reverb fades; a higher value results in a sooner fade.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "audio/filters/reverb-filter.ts#ReverbFilter.mix",
+      "label": "Property",
+      "name": "ReverbFilter.mix",
+      "parent": "ReverbFilter",
+      "signature": "mix = 0.4;",
+      "description": "Stores the mix ratio, determining the balance between the original sound (dry) and the room sound (wet).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "audio/filters/reverb-filter.ts#ReverbFilter.tail",
+      "label": "Method",
+      "name": "ReverbFilter.tail",
+      "parent": "ReverbFilter",
+      "signature": "override get tail(): number {",
+      "description": "Returns the effective tail time of the room, ensuring it is clamped between 0 and 10 seconds.",
+      "params": {},
+      "returns": "the duration clamped to a maximum of 10 seconds",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "audio/filters/reverb-filter.ts#ReverbFilter.build",
+      "label": "Method",
+      "name": "ReverbFilter.build",
+      "parent": "ReverbFilter",
+      "signature": "build(ctx: BaseAudioContext): AudioFilterNodes",
+      "description": "Constructs the initial set of audio nodes required for the filter, initializing the mix nodes and setting the room node to null.",
+      "params": {
+        "ctx": "The base audio context object"
+      },
+      "returns": "an object conforming to AudioFilterNodes, including the room node slot",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FilterMix.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "audio/filters/reverb-filter.ts#ReverbFilter.apply",
+      "label": "Method",
+      "name": "ReverbFilter.apply",
+      "parent": "ReverbFilter",
+      "signature": "apply(nodes: AudioFilterNodes): void",
+      "description": "Applies the reverberation effect to the audio signal by calculating gains, generating an impulse response, and configuring the convolver node. It replaces or updates the existing room convolver node if the impulse changes.",
+      "params": {
+        "nodes": "The structure containing input, dry, wet, room, and context nodes"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the nodes structure by disconnecting and reconnecting audio nodes",
+      "calls": [
+        "FilterMix.gains",
+        "this.glide",
+        "ReverbImpulse.create",
+        "input.disconnect",
+        "room.disconnect",
+        "ctx.createConvolver",
+        "input.connect",
+        "next.connect"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

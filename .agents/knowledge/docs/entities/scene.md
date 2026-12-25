@@ -1,60 +1,64 @@
 # Scene (`src/entities/scene.ts`)
 
-This file defines the `Scene` class, which acts as the primary container for all entities, manages the rendering pipeline, and controls the lifecycle (update/draw) of the 3D world state.
+This file defines the `Scene` class, which acts as the primary container for all entities, managing the lifecycle, rendering pipeline, physics, and state serialization for a 3D environment.
 
 ## Look here to
-- How to apply a quality preset across the entire scene, affecting terrain settings?
-- Where is the main entry point for scene updates and drawing logic?
-- How do I serialize or deserialize the entire state of a scene, including its entities?
-- What methods are available to query entities by tag, UUID, or class name?
-- How should I manage resource handles to prevent memory leaks when destroying a scene?
+- How to implement custom scene-level logic that runs before or after entity updates?
+- Where to modify the scene's default rendering quality settings?
+- How to ensure a specific resource (like a texture) remains loaded while the scene exists?
+- What is the correct flow for deserializing a scene from a JSON object?
+- How to find all entities or behaviours of a specific type within the scene?
+- How to control the frame rate simulation by adjusting the maximum step time?
 
 ## Not here
-- The specific implementation details of rendering behaviors are in [behaviours/renderer/renderer-behaviour.md](/behaviours/renderer/renderer-behaviour.md).
-- The structure of quality presets is defined in [core/render/engine-quality.ts](/core/render/engine-quality.ts).
-- The definition of various entity types is in [enums/entity-type.enum.ts](/enums/entity-type.enum.ts).
-- The structure for JSON data serialization is defined in [interfaces/json-serialized-data.ts](/interfaces/json-serialized-data.ts).
+- The definition of individual entity behavior logic: see [behaviours/entity-behaviour.md].
+- The specific implementation of rendering logic: see [core/render/scene-index.ts](/core/render/scene-index.md) and [core/render.ts](/core/render.md).
+- The structure of entity data: see [entities/entity.md](/entities/entity.md).
+- The definition of physics settings: see [physics/scene-physics-settings.ts](/physics/scene-physics-settings.md).
 
 ## How it works
 ### Scene Initialization
-1. The `constructor` initializes `_objects` as an empty array, sets `behaviours` to empty, creates a `SceneFog`, and instantiates `RenderPipeline`.
-2. `_renderPipeline.initialize(this)` is called to set up the pipeline with the scene context.
+1. The `constructor` initializes internal arrays (`_objects`, `behaviours`), sets default `SceneFog`, creates a `RenderPipeline`, and calls `_renderPipeline.initialize(this)`.
+2. The `fromJson` method reconstructs the scene state: it instantiates `RenderPipeline` from JSON, initializes it, loads `SceneFog`, `SceneIndex`, and `ScenePhysicsSettings`, then iterates through `jsonObject['objects']` calling `addEntity` for each.
 
-### Scene Update Flow
-1. The `update(ellapsed: number)` method first checks if the scene is destroyed.
-2. If `Camera.mainCamera` exists, `Camera.mainCamera.update(ellapsed)` is called.
-3. All scene `behaviours` execute `beforeUpdate(ellapsed)`.
-4. If `isRunning` is false AND `inEditMode` is true AND `objects` has elements, entities marked with `updateInEditor` are updated, followed by all scene `behaviours` executing `update(ellapsed)`.
-5. If `isRunning` is false, the update loop exits early.
-6. If `isRunning` is true, `ellapsedTime` is incremented by `ellapsed`.
-7. All active entities (`e.active`) iterate and call `object.update(ellapsed)`.
-8. All scene `behaviours` execute `afterUpdate()`.
+### Scene Update Flow (Game Loop)
+1. If `isRunning` is true, `startBehaviours()` runs first to trigger `onStart` and `onReady` for new behaviours.
+2. `Camera.mainCamera` is updated.
+3. All scene behaviours execute `beforeUpdate(ellapsed)`.
+4. If `isRunning` is false AND `inEditMode` is true AND objects exist, entities run `updateInEditor` or `updateInEditMode`, and behaviours run `update(ellapsed)`.
+5. If `isRunning` is true, the elapsed time is capped by `Scene.MAX_STEP` to determine the `step`.
+6. The scene's `ellapsedTime` is incremented by `step`.
+7. All active objects run `object.update(step)`.
+8. All scene behaviours execute `afterUpdate()`.
 
-### Scene Draw Flow
-1. The `draw()` method checks if the scene is destroyed, if `gl` is set, and if `Camera.mainCamera` exists.
-2. If checks pass, `this._renderPipeline.draw()` is called to execute the rendering sequence.
+### Scene Drawing Flow
+1. The `draw()` method checks for scene destruction or missing GL context.
+2. It calls `this._renderPipeline.draw()`.
 
-### Scene Serialization/Deserialization
-1. `toJsonObject()` iterates through objects, filters out transient ones, and maps mesh data using `textureMapsOf` to collect texture data.
-2. It serializes `_renderPipeline` and `sceneFog` using their respective `toJsonObject()` methods.
-3. `fromJson(jsonObject)` reconstructs the scene by instantiating `RenderPipeline` (using `ObjectInstanciator` if available), deserializing `sceneFog`, and calling `addEntity` for every object in `jsonObject['objects']`.
+### Entity Management Flow
+1. `addEntity(entity)`: Checks for destruction, sets the entity's `scene` property, pushes to `_objects`, and calls `entity.initialize()`.
+2. `removeEntity(entity)`: Checks for destruction, finds the entity index, splices it from `_objects`, and calls `entity.destroy()`.
+3. `removeTree(entity)`: Iterates over descendants in reverse, calling `removeEntity` on each child, then detaches the entity's transform parent, and finally calls `removeEntity` on the root entity.
 
 ## Changing it
-### Adding a new entity type to the scene
-1. Define the new entity class inheriting from `SceneEntity`.
-2. Ensure the new entity implements necessary lifecycle methods (`initialize`, `update`, `destroy`).
-3. Update the logic in `toJsonObject()` if the new entity requires special serialization handling (e.g., mesh data).
+### Modifying Scene Update Timing
+1. Change the constant `Scene.MAX_STEP` to alter the maximum time step allowed per frame.
+2. If the change requires different logic for editor vs. running mode, modify the conditional block within `update(ellapsed)` that checks `!this.isRunning && this.inEditMode`.
 
-### Modifying scene update logic for editor mode
-1. Locate the conditional block in `update(ellapsed: number)` that checks `!this.isRunning && this.inEditMode && this.objects?.length`.
-2. Adjust the filtering logic (`this.objects.filter((ob) => ob.updateInEditor)`) or the execution order of `behaviours` within this block.
+### Customizing Scene Rendering Quality
+1. To change how quality presets affect the scene, modify the logic inside `applyQuality(quality: RenderQuality)`.
+2. Ensure that any entity behaviour that needs to react to terrain quality is correctly cast and updated via `applyTerrainQuality(terrain: TerrainQuality)`.
+
+### Implementing Scene-Specific Lifecycle Hooks
+1. To add a new scene-level action that runs before entity updates, implement a new method and call it within the `update(ellapsed)` flow, ideally before `this.behaviours.forEach((behaviour) => behaviour.beforeUpdate(ellapsed))`.
+2. To hook into the start sequence, modify `startBehaviours()` to include the new logic after the `fresh` behaviours are identified.
 
 ## Contracts & pitfalls
-- The `_renderPipeline` must be initialized via `_renderPipeline.initialize(this)` after construction, and its state must be managed via `fromJson` and `toJsonObject`.
-- `addEntity` requires calling `entity.initialize()` immediately upon addition.
-- `destroy()` must be called to release resources; this method iterates over `_objects` and releases resources held in `resourceHandles`.
-- `applyTerrainQuality` relies on entities having a `behaviours` array where some behaviours can be cast to `{ applyTerrainQuality?: (q: TerrainQuality) => void }`.
-- `textureMapsOf` relies on `RendererBehaviour` having a `shader` property containing a `material` object that holds `CubemapTexture` or `Texture` instances.
+- The `_objects` array must only contain `SceneEntity` instances; adding other types will break iteration logic.
+- The `renderPipeline` must be initialized via `_renderPipeline.initialize(this)` after construction or deserialization.
+- When deserializing, if `this.gl` is set, the old pipeline's `destroy()` must be called before setting the new pipeline's GL context.
+- `Scene.MAX_STEP` dictates the maximum time jump; if this is too high, physics/updates may become unstable.
+- `holdResource()` must be called for any resource that needs to persist beyond the scope of a single frame or immediate operation.
 
 ## Configuration
 No configuration.

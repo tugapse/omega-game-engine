@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, InputManager, is responsible for the comprehensive capture and management of all user input events, including keyboard, mouse, touch, and window focus changes. It initializes listeners on the canvas and document to translate raw browser events into structured state updates for global objects like Keybord and Mouse. Architecturally, it acts as the primary interface between the browser environment and the core engine state, ensuring input is processed correctly based on the engine's focused status."
+    "semantic_summary": "This component, InputManager, is responsible for the complete lifecycle management of user input events within the application, including keyboard, mouse, and window focus events. It initializes listeners on the canvas and document to capture raw interactions. Its primary role is to translate these low-level browser events into updates for global state objects like Keybord and Mouse, while coordinating state changes with the main Engine instance."
   },
   "graph_edges": [
     {

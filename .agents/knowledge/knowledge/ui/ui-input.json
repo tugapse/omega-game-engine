@@ -1,0 +1,58 @@
+{
+  "component": {
+    "name": "UiInput",
+    "source_path": "/ui/ui-input.ts",
+    "doc_path": "/ui/ui-input.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The UiInput class implements a customizable text input control, abstracting the native HTML input element to manage user interaction within a rendering environment. It handles state management for value, placeholder, and password masking, emitting events for changes and submissions. Its core logic involves creating and managing a hidden HTML input during editing and painting the visual representation using TextBlock and TextLayout for accurate rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-input.ts",
+      "target": "/ui/ui-input.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-input.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-input.ts",
+      "target": "/text/text-block.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-input.ts",
+      "target": "/text/text-layout.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-input.ts",
+      "target": "/text/text-style.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-input.ts",
+      "target": "/ui/ui-control.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-input.ts",
+      "target": "/ui/ui-event.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-input.ts",
+      "target": "/ui/ui-interaction.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

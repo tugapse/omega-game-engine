@@ -1,30 +1,25 @@
 # Prefab Index (`src/prefab/index.ts`)
 
-This file acts as an entry point, aggregating and re-exporting all core and override functionality related to prefabs within the engine.
+This file acts as a barrel export, aggregating and exposing functionality from several core prefab modules within the omega-engine.
 
 ## Look here to
-- Access the main prefab functionality exposed by the module.
-- Include prefab override logic in the public API.
-- Find the canonical location for all prefab-related exports.
+- Access the main prefab functionality exposed by `./prefab`.
+- Use the prefab override logic found in `./prefab-overrides`.
+- Interact with instantiated prefabs via `./prefab-instances`.
+- Implement or check prefab matching logic using `./prefab-id-match`.
 
 ## Not here
-- The specific implementation details of prefab creation or loading (see [prefab/prefab.md](/prefab/prefab.md)).
-- The core engine bootstrapping logic ([engine.md](/engine/engine.md)).
+- The specific implementation details of prefab creation or instance management are in `./prefab`.
+- The logic for matching prefab IDs is contained in `./prefab-id-match`.
 
 ## How it works
-### Re-exporting Prefab Core
-1. The module executes `export * from './prefab'`, making all public members of the `./prefab` module available at this index.
-2. The module executes `export * from './prefab-overrides'`, making all public members of the `./prefab-overrides` module available at this index.
+Definitions only: no runtime flow. This file simply re-exports all public symbols from `./prefab`, `./prefab-overrides`, `./prefab-instances`, and `./prefab-id-match`.
 
 ## Changing it
-### Adding a new prefab feature
-1. Implement the new feature in a new file (e.g., `./prefab/new-feature.ts`).
-2. Add `export * from './new-feature'` to `src/prefab/index.ts`.
-3. Update any necessary consumers or documentation.
+No extension points: change the code directly.
 
 ## Contracts & pitfalls
-- This file is purely a barrel export; it contains no runtime logic or state management.
-- Changes here affect the public API surface of the entire prefab subsystem.
+No special contracts.
 
 ## Configuration
 No configuration.

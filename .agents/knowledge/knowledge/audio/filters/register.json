@@ -1,0 +1,53 @@
+{
+  "component": {
+    "name": "AudioFilterRegistry",
+    "source_path": "/audio/filters/register.ts",
+    "doc_path": "/audio/filters/register.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the central registry for all available audio filter types within the engine. Its primary role is to expose concrete filter implementations, such as LowPassFilter and EchoFilter, to the scene system and editor via a standardized naming convention. It achieves this by calling ObjectInstanciator.addDependency for each filter, mapping them to the 'Audio/Filters' path and associating them with the AudioFilter class type. The static method registerAll() is the entry point for populating this registry."
+  },
+  "graph_edges": [
+    {
+      "source": "/audio/filters/register.ts",
+      "target": "/core/object-instanciator.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/audio/filters/register.ts",
+      "target": "/enums/class-type.enum.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/audio/filters/register.ts",
+      "target": "/audio/filters/audio-filter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/audio/filters/register.ts",
+      "target": "/audio/filters/distortion-filter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/audio/filters/register.ts",
+      "target": "/audio/filters/echo-filter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/audio/filters/register.ts",
+      "target": "/audio/filters/pass-filters.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/audio/filters/register.ts",
+      "target": "/audio/filters/reverb-filter.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

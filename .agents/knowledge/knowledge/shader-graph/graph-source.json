@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "graph-source.ts",
+    "source_path": "/shader-graph/graph-source.ts",
+    "doc_path": "/shader-graph/graph-source.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides core functions for integrating a compiled shader graph into GLSL shader templates. It handles the replacement of specific markers (@GRAPH_DECLARATIONS, @GRAPH_BODY) within base templates, generates the necessary vertex stage GLSL code, and manages the assignment of texture uniforms to predefined texture units. It acts as the bridge between the compiled graph data structure and the final shader source code."
+  },
+  "graph_edges": [
+    {
+      "source": "/shader-graph/graph-source.ts",
+      "target": "/shaders/embedded-shaders.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-source.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

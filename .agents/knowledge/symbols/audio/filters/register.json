@@ -1,0 +1,35 @@
+{
+  "source_path": "/audio/filters/register.ts",
+  "symbols": [
+    {
+      "id": "/audio/filters/register.ts#AudioFilterRegistry",
+      "label": "Class",
+      "name": "AudioFilterRegistry",
+      "parent": "",
+      "signature": "export class AudioFilterRegistry {",
+      "description": "Registry class responsible for making all available audio filter types known to the engine's object instanciator. It centralizes the registration process so scenes and the editor can access filters by name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/audio/filters/register.ts#AudioFilterRegistry.registerAll",
+      "label": "Method",
+      "name": "AudioFilterRegistry.registerAll",
+      "parent": "AudioFilterRegistry",
+      "signature": "static registerAll(): void",
+      "description": "Initiates the registration process by calling ObjectInstanciator.addDependency for every defined audio filter. This makes the filters available for use by scenes and the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ObjectInstanciator.addDependency"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

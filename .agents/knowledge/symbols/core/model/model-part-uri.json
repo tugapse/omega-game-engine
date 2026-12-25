@@ -1,0 +1,53 @@
+{
+  "source_path": "/core/model/model-part-uri.ts",
+  "symbols": [
+    {
+      "id": "core/model/model-part-uri.ts#ModelPartUri",
+      "label": "Class",
+      "name": "ModelPartUri",
+      "parent": "",
+      "signature": "export class ModelPartUri {",
+      "description": "Utility class that provides static methods for parsing and constructing URIs that point to specific parts within a larger model asset. It handles the structure `<model>#<kind>/<index>`.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/model/model-part-uri.ts#ModelPartUri.parse",
+      "label": "Method",
+      "name": "ModelPartUri.parse",
+      "parent": "ModelPartUri",
+      "signature": "static parse(uri: string): { modelUri: string; kind: ModelPartKind; index: number } | null",
+      "description": "Splits a model URI fragment, such as `asset://id#mesh/0`, into its constituent parts: the base model URI, the part kind, and the index. It checks for the '#' character and validates the fragment against a specific regex pattern.",
+      "params": {
+        "uri": "The full URI string containing the fragment."
+      },
+      "returns": "An object containing the parsed parts ({ modelUri: string; kind: ModelPartKind; index: number }), or null if the format is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/model/model-part-uri.ts#ModelPartUri.of",
+      "label": "Method",
+      "name": "ModelPartUri.of",
+      "parent": "ModelPartUri",
+      "signature": "static of(modelUri: string, kind: ModelPartKind, index: number): string",
+      "description": "Constructs a complete model URI fragment string by concatenating the base model URI, a '#' symbol, the specified part kind, and the part index.",
+      "params": {
+        "modelUri": "The base URI of the model asset.",
+        "kind": "The type of model part (mesh, skin, anim, image).",
+        "index": "The index of the specific part."
+      },
+      "returns": "The complete URI fragment string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

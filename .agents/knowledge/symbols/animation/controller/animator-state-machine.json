@@ -1,0 +1,211 @@
+{
+  "source_path": "/animation/controller/animator-state-machine.ts",
+  "symbols": [
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorParameterValues",
+      "label": "Type",
+      "name": "AnimatorParameterValues",
+      "parent": "",
+      "signature": "export type AnimatorParameterValues = Map<string, number | boolean>",
+      "description": "Represents the runtime values for a controller's parameters. A trigger parameter is true while it is set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine",
+      "label": "Class",
+      "name": "AnimatorStateMachine",
+      "parent": "",
+      "signature": "export class AnimatorStateMachine {",
+      "description": "Manages the state and parameter values for an animation controller, determining the next transition based on current state, time, and parameter conditions without playing clips itself.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.constructor",
+      "label": "Constructor",
+      "name": "AnimatorStateMachine.constructor",
+      "parent": "AnimatorStateMachine",
+      "signature": "constructor(private data: AnimatorControllerData)",
+      "description": "Initializes the state machine by accepting the controller's data and immediately resets all parameter values to their defaults.",
+      "params": {
+        "data": "The data structure defining the animation controller."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.controller",
+      "label": "Property",
+      "name": "AnimatorStateMachine.controller",
+      "parent": "AnimatorStateMachine",
+      "signature": "get controller(): AnimatorControllerData",
+      "description": "Returns the underlying AnimatorControllerData that this state machine is currently running.",
+      "params": {},
+      "returns": "The AnimatorControllerData object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.state",
+      "label": "Property",
+      "name": "AnimatorStateMachine.state",
+      "parent": "AnimatorStateMachine",
+      "signature": "get state(): AnimatorState | null",
+      "description": "Provides access to the current state of the state machine, or null if no state has been entered yet.",
+      "params": {},
+      "returns": "The current AnimatorState, or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.replace",
+      "label": "Method",
+      "name": "AnimatorStateMachine.replace",
+      "parent": "AnimatorStateMachine",
+      "signature": "replace(data: AnimatorControllerData): void",
+      "description": "Replaces the current controller data with new data. It attempts to retain parameter values from the old controller if the new controller defines parameters of matching types, and updates the current state if it still exists in the new data.",
+      "params": {
+        "data": "The new AnimatorControllerData to run."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (data, values, current).",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.resetValues",
+      "label": "Method",
+      "name": "AnimatorStateMachine.resetValues",
+      "parent": "AnimatorStateMachine",
+      "signature": "resetValues(): void",
+      "description": "Clears all current parameter values and resets every parameter to its defined default value within the controller data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal values map.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.enter",
+      "label": "Method",
+      "name": "AnimatorStateMachine.enter",
+      "parent": "AnimatorStateMachine",
+      "signature": "enter(name = this.data.defaultState): AnimatorState | null",
+      "description": "Sets the current state to the state matching the provided name. If no name is given, it defaults to the controller's default state.",
+      "params": {
+        "name": "The name of the state to enter (defaults to data.defaultState)."
+      },
+      "returns": "The entered AnimatorState, or null if the state name is not found in the data.",
+      "raises": [],
+      "side_effects": "Mutates the internal current state.",
+      "calls": [
+        "AnimatorStateMachine.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.find",
+      "label": "Method",
+      "name": "AnimatorStateMachine.find",
+      "parent": "AnimatorStateMachine",
+      "signature": "find(name: string): AnimatorState | undefined",
+      "description": "Locates and returns a specific AnimatorState object from the controller's data based on its name.",
+      "params": {
+        "name": "The name of the state to find."
+      },
+      "returns": "The found AnimatorState, or undefined if no state matches the name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.parameter",
+      "label": "Method",
+      "name": "AnimatorStateMachine.parameter",
+      "parent": "AnimatorStateMachine",
+      "signature": "parameter(name: string): AnimatorParameter | undefined",
+      "description": "Retrieves the definition of a specific AnimatorParameter from the controller's data using its name.",
+      "params": {
+        "name": "The name of the parameter to look up."
+      },
+      "returns": "The found AnimatorParameter, or undefined if no parameter matches the name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.set",
+      "label": "Method",
+      "name": "AnimatorStateMachine.set",
+      "parent": "AnimatorStateMachine",
+      "signature": "set(name: string, value: number | boolean): boolean",
+      "description": "Sets the value of a named parameter. It enforces type conversion: floats are coerced to Number, and booleans/triggers are coerced to Boolean. Returns false if the parameter does not exist.",
+      "params": {
+        "name": "The name of the parameter to set.",
+        "value": "The value to assign (number or boolean)."
+      },
+      "returns": "True if the parameter was found and set, false otherwise.",
+      "raises": [],
+      "side_effects": "Mutates the internal parameter values map.",
+      "calls": [
+        "AnimatorStateMachine.parameter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.next",
+      "label": "Method",
+      "name": "AnimatorStateMachine.next",
+      "parent": "AnimatorStateMachine",
+      "signature": "next(normalizedTime: number): AnimatorTransition | null",
+      "description": "Determines the next transition based on the normalized time of the current clip. It first checks 'ANY_STATE' transitions (excluding the current state), followed by transitions originating from the current state. It skips transitions whose exit time has not passed or whose conditions are not all met. If a transition is successful, it unsets any trigger parameters used by that transition and updates the current state.",
+      "params": {
+        "normalizedTime": "The progress of the current clip, normalized between 0 and 1."
+      },
+      "returns": "The winning AnimatorTransition, or null if no transition is found.",
+      "raises": [],
+      "side_effects": "Mutates the internal current state and parameter values if a transition is successful.",
+      "calls": [
+        "AnimatorStateMachine.holds",
+        "AnimatorStateMachine.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/animation/controller/animator-state-machine.ts#AnimatorStateMachine.holds",
+      "label": "Method",
+      "name": "AnimatorStateMachine.holds",
+      "parent": "AnimatorStateMachine",
+      "signature": "holds(c: AnimatorCondition): boolean",
+      "description": "Checks if a specific AnimatorCondition is currently met based on the state machine's stored parameter values. It evaluates numeric conditions ('greater', 'less') against stored numbers, or boolean/trigger conditions ('true', 'false') against stored booleans.",
+      "params": {
+        "c": "The AnimatorCondition to evaluate."
+      },
+      "returns": "True if the condition is met, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

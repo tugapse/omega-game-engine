@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "AmbientHarmonics",
+    "source_path": "/reflections/ambient-harmonics.ts",
+    "doc_path": "/reflections/ambient-harmonics.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the mathematical framework for calculating ambient light using spherical harmonics, specifically designed to integrate light sampled from cubemaps. It provides static methods to compute the nine color components of ambient light from cubemap faces and to determine the light received by a surface given its normal vector. The core logic involves iterating over cubemap texels, applying spherical harmonic terms, and normalizing the accumulated contributions by the total coverage factor."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/ambient-harmonics.ts",
+      "target": "/reflections/cube-views.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

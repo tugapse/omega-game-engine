@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "plant-group",
+    "source_path": "/terrain/plants/plant-group.ts",
+    "doc_path": "/terrain/plants/plant-group.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the PlantGroup interface and the PlantGroups utility class, which manages the Level of Detail (LOD) and rendering properties for plant looks. It calculates the appropriate LOD level based on distance, determines the maximum rendering reach by checking mesh bounding spheres, and generates lists of LOD levels for specified viewing ranges. It acts as a core geometry and rendering configuration manager for plant assets."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/plants/plant-group.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/plant-group.ts",
+      "target": "/core/render/culling.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/plants/plant-group.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

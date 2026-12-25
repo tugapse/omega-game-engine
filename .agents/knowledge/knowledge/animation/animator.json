@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "Animator",
+    "name": "animator.ts",
     "source_path": "/animation/animator.ts",
     "doc_path": "/animation/animator.json",
-    "type": "controller"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Animator component functions as the primary animation controller for an entity, managing the playback, blending, and application of animation clips to skeletal bones. It handles loading clips from model URIs or directly, supports smooth crossfading between states, and manages playback state persistence. Its core logic involves advancing animation time, sampling channels, and applying resulting transformations to target bones via the Transform system."
+    "semantic_summary": "The Animator class manages the lifecycle of animation playback on a model entity, handling clip loading from URIs or code, and orchestrating state transitions via an AnimatorStateMachine. It governs runtime updates by advancing clip times, blending between states (crossfading), and applying resulting bone transformations to the entity's hierarchy. It supports both controller-driven state changes and direct programmatic control over playback parameters like speed and looping."
   },
   "graph_edges": [
     {
@@ -26,12 +26,12 @@
     },
     {
       "source": "/animation/animator.ts",
-      "target": "/core/model/model-data.json",
+      "target": "/interfaces/json-serialized-data.json",
       "relation": "depends_on"
     },
     {
       "source": "/animation/animator.ts",
-      "target": "/interfaces/json-serialized-data.json",
+      "target": "/core/model/model-part-uri.json",
       "relation": "depends_on"
     }
   ],

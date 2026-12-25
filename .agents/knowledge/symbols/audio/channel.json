@@ -1,0 +1,275 @@
+{
+  "source_path": "/audio/channel.ts",
+  "symbols": [
+    {
+      "id": "src/audio/channel.ts#ChannelOutputs",
+      "label": "Interface",
+      "name": "ChannelOutputs",
+      "parent": "",
+      "signature": "export interface ChannelOutputs { bus(bus: AudioBus): AudioNode; reverb: AudioNode; }",
+      "description": "Defines the output destinations for a channel's audio signal, providing access to the main audio bus and the reverb effect node.",
+      "params": {},
+      "returns": "AudioNode (from bus method)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#PANNER_LOSS",
+      "label": "Constant",
+      "name": "PANNER_LOSS",
+      "parent": "",
+      "signature": "const PANNER_LOSS = Math.SQRT2;",
+      "description": "A constant used to adjust the gain levels when calculating spatial mixing, ensuring 3D and 2D sounds match in perceived loudness.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#ChannelNodes",
+      "label": "Interface",
+      "name": "ChannelNodes",
+      "parent": "",
+      "signature": "interface ChannelNodes { chain: FilterChain; volume: GainNode; panned: GainNode; panner: PannerNode; direct: GainNode; send: GainNode; params: { volume: SmoothParam; panned: SmoothParam; direct: SmoothParam; send: SmoothParam }; bus: AudioBus; }",
+      "description": "Defines the structure holding all the core audio nodes and their associated parameter controls for an AudioChannel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel",
+      "label": "Class",
+      "name": "AudioChannel",
+      "parent": "",
+      "signature": "export class AudioChannel {",
+      "description": "Manages the entire audio pipeline for a single sound source location, handling spatialization, filtering, and routing to output buses and reverb.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.constructor",
+      "label": "Constructor",
+      "name": "AudioChannel.constructor",
+      "parent": "AudioChannel",
+      "signature": "constructor(readonly settings: EmissionSettings) {}",
+      "description": "Initializes the AudioChannel instance by accepting the emission settings that define its source characteristics.",
+      "params": {
+        "settings": "The configuration settings for the sound source."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.locate",
+      "label": "Method",
+      "name": "AudioChannel.locate",
+      "parent": "AudioChannel",
+      "signature": "locate(listener: ListenerPose): void",
+      "description": "Calculates how the listener perceives the sound source by calling SpatialAudio.mix with the channel's settings and position against the listener's pose, updating the internal mix state.",
+      "params": {
+        "listener": "The current pose of the listener."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates this.mix",
+      "calls": [
+        "SpatialAudio.mix"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.loudness",
+      "label": "Property",
+      "name": "AudioChannel.loudness",
+      "parent": "AudioChannel",
+      "signature": "get loudness(): number",
+      "description": "Calculates the perceived loudness of the channel by combining the panned, direct, and send levels derived from the current spatial mix.",
+      "params": {},
+      "returns": "the calculated loudness value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.open",
+      "label": "Method",
+      "name": "AudioChannel.open",
+      "parent": "AudioChannel",
+      "signature": "open(ctx: BaseAudioContext, outputs: ChannelOutputs): AudioNode",
+      "description": "Constructs the full audio graph if it hasn't been built yet, and returns the volume node, which serves as the entry point for sound playback.",
+      "params": {
+        "ctx": "The base audio context.",
+        "outputs": "The channel's output destinations."
+      },
+      "returns": "the volume node (AudioNode)",
+      "raises": [],
+      "side_effects": "may call this.build",
+      "calls": [
+        "AudioChannel.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.apply",
+      "label": "Method",
+      "name": "AudioChannel.apply",
+      "parent": "AudioChannel",
+      "signature": "apply(ctx: BaseAudioContext, outputs: ChannelOutputs): void",
+      "description": "Periodically updates the channel's audio state by checking for activity, managing resource cleanup, updating bus connections, syncing filters, and setting gain/position parameters based on the current mix.",
+      "params": {
+        "ctx": "The base audio context.",
+        "outputs": "The channel's output destinations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (quietSince, nodes), potentially calls this.free",
+      "calls": [
+        "AudioChannel.toBus",
+        "AudioChannel.free"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.silent",
+      "label": "Property",
+      "name": "AudioChannel.silent",
+      "parent": "AudioChannel",
+      "signature": "get silent(): boolean",
+      "description": "Determines if the channel is considered silent by checking if it has no associated audio nodes and no active voices.",
+      "params": {},
+      "returns": "a boolean indicating silence",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.close",
+      "label": "Method",
+      "name": "AudioChannel.close",
+      "parent": "AudioChannel",
+      "signature": "close(): void",
+      "description": "Stops all active voices associated with the channel and then calls free() to release all underlying audio resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls voice._end() for all voices, calls this.free",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.free",
+      "label": "Method",
+      "name": "AudioChannel.free",
+      "parent": "AudioChannel",
+      "signature": "private free(): void",
+      "description": "Releases the channel's audio nodes by nullifying the nodes reference, resetting the quietSince timer, and disconnecting/disposing of all associated audio nodes and the filter chain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "disposes of audio nodes and filter chain",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.volume",
+      "label": "Property",
+      "name": "AudioChannel.volume",
+      "parent": "AudioChannel",
+      "signature": "private get volume(): number",
+      "description": "Calculates the effective volume factor for the channel, clamping the settings value between 0 and 2.",
+      "params": {},
+      "returns": "the clamped volume factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.reverb",
+      "label": "Property",
+      "name": "AudioChannel.reverb",
+      "parent": "AudioChannel",
+      "signature": "private get reverb(): number",
+      "description": "Calculates the effective reverb factor for the channel, clamping the settings value between 0 and 1.",
+      "params": {},
+      "returns": "the clamped reverb factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.build",
+      "label": "Method",
+      "name": "AudioChannel.build",
+      "parent": "AudioChannel",
+      "signature": "private build(ctx: BaseAudioContext, outputs: ChannelOutputs): ChannelNodes",
+      "description": "Constructs the complete audio node graph for the channel, including volume, filter chain, panner, direct, and send nodes, and initializes associated smooth parameters.",
+      "params": {
+        "ctx": "The base audio context.",
+        "outputs": "The channel's output destinations."
+      },
+      "returns": "the constructed ChannelNodes object",
+      "raises": [],
+      "side_effects": "creates multiple audio nodes",
+      "calls": [
+        "FilterChain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.toBus",
+      "label": "Method",
+      "name": "AudioChannel.toBus",
+      "parent": "AudioChannel",
+      "signature": "private toBus(nodes: ChannelNodes, outputs: ChannelOutputs): void",
+      "description": "Connects the channel's panner and direct gain nodes to the specified AudioBus obtained from the outputs, ensuring correct routing.",
+      "params": {
+        "nodes": "The channel's audio nodes structure.",
+        "outputs": "The channel's output destinations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the nodes structure by setting bus and connecting nodes",
+      "calls": [
+        "outputs.bus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/audio/channel.ts#AudioChannel.place",
+      "label": "Method",
+      "name": "AudioChannel.place",
+      "parent": "AudioChannel",
+      "signature": "private static place(panner: PannerNode, x: number, y: number, z: number): void",
+      "description": "Sets the physical position of the panner node, intelligently checking if the node supports direct property setting (positionX) or requires a dedicated setPosition method.",
+      "params": {
+        "panner": "The PannerNode instance.",
+        "x": "The X coordinate.",
+        "y": "The Y coordinate.",
+        "z": "The Z coordinate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the panner node's position",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

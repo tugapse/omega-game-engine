@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The LitMaterial class extends UnlitMaterial to implement lighting-aware material properties, such as specular strength and roughness. It manages complex state serialization and deserialization, specifically handling the asynchronous loading of normal textures via the Resources service. The component ensures proper resource cleanup by calling destroy() on associated textures upon instance destruction."
+    "semantic_summary": "This component defines the LitMaterial class, which extends UnlitMaterial to manage properties for materials that react to lighting, such as roughness, metallic, and normal mapping. It handles complex serialization and deserialization logic, explicitly incorporating scalar properties and extra texture maps into the JSON representation. The class manages texture loading asynchronously via the Resources service and ensures proper resource cleanup through a destroy method."
   },
   "graph_edges": [
     {
@@ -21,12 +21,22 @@
     },
     {
       "source": "/materials/lit-material.ts",
+      "target": "/core/resources/builtin-textures.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/lit-material.ts",
       "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
     },
     {
       "source": "/materials/lit-material.ts",
       "target": "/textures/texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/materials/lit-material.ts",
+      "target": "/core/inspector/inspector-spec.json",
       "relation": "imports"
     }
   ],

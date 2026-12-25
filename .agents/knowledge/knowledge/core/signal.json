@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "Signal",
+    "source_path": "/core/signal.ts",
+    "doc_path": "/core/signal.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The Signal class implements a generic, typed event broadcasting mechanism. It allows components to register listeners using the 'on' method, which returns an unsubscribe function for cleanup. Events are broadcast via 'emit', which iterates over a snapshot of registered listeners. It also supports single-shot event registration via 'once', ensuring the listener automatically removes itself after firing."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/signal.ts",
+      "target": "/core/signal.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -2,26 +2,12 @@
   "source_path": "/parsers/fbx/fbx-parser.ts",
   "symbols": [
     {
-      "id": "/parsers/fbx/fbx-parser.ts#TICKS_PER_SECOND",
-      "label": "Constant",
-      "name": "TICKS_PER_SECOND",
-      "parent": "",
-      "signature": "const TICKS_PER_SECOND = 46186158000;",
-      "description": "Defines the time unit for FBX, representing ticks per second.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
       "id": "/parsers/fbx/fbx-parser.ts#FbxObject",
       "label": "Interface",
       "name": "FbxObject",
       "parent": "",
       "signature": "interface FbxObject { id: number; name: string; kind: string; type: string; node: FbxNode; }",
-      "description": "Represents a generic object parsed from the FBX file structure, holding its metadata and underlying FBX node.",
+      "description": "Represents a generic object parsed from the FBX file structure, containing identifiers and its associated FBX node.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +35,7 @@
       "name": "FbxParseOptions",
       "parent": "",
       "signature": "export interface FbxParseOptions { fps?: number; }",
-      "description": "Defines the configuration options available during the FBX parsing process, allowing control over animation resampling.",
+      "description": "Defines optional parameters that can be passed during the FBX parsing process, such as the target frame rate.",
       "params": {
         "fps": "Frames per second animations are resampled at. Default 30."
       },
@@ -60,22 +46,53 @@
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#parseFbx",
-      "label": "Function",
-      "name": "parseFbx",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxParser",
+      "label": "Class",
+      "name": "FbxParser",
       "parent": "",
-      "signature": "export async function parseFbx(buffer: ArrayBuffer, options: FbxParseOptions = {}): Promise<ModelData>",
-      "description": "Reads an FBX file buffer, extracts node hierarchy, meshes, materials, and animations, and converts it into a structured ModelData object. It uses the provided options to determine the target frame rate for animation resampling.",
+      "signature": "export class FbxParser {",
+      "description": "Service that reads binary or ASCII FBX file buffers and converts the raw FBX structure into a structured ModelData object, supporting various FBX features like skinning and animation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/fbx-parser.ts#FbxParser.parse",
+      "label": "Method",
+      "name": "FbxParser.parse",
+      "parent": "FbxParser",
+      "signature": "static async parse(buffer: ArrayBuffer, options: FbxParseOptions = {}): Promise<ModelData>",
+      "description": "Reads an FBX 7.x file buffer, converting it into a ModelData structure containing nodes, meshes, materials, and animations. It supports triangulated polygons, normals, and UVs, resampling animations to LINEAR clips.",
       "params": {
         "buffer": "The ArrayBuffer containing the FBX file data.",
         "options": "Parsing options, including target FPS."
       },
       "returns": "A promise that resolves to the fully constructed ModelData object.",
       "raises": [],
-      "side_effects": "reads the FBX file buffer.",
+      "side_effects": "",
       "calls": [
-        "readFbx"
+        "FbxReader.read"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/fbx-parser.ts#FbxParser.eulerToQuat",
+      "label": "Method",
+      "name": "FbxParser.eulerToQuat",
+      "parent": "FbxParser",
+      "signature": "static eulerToQuat(degrees: vec3, order: number): quat",
+      "description": "Converts Euler angles provided in degrees to a quaternion based on a specified rotation order. It iterates through the specified rotation axes and multiplies the resulting quaternions.",
+      "params": {
+        "degrees": "A vec3 containing the Euler angles (X, Y, Z).",
+        "order": "An index corresponding to the desired Euler order (0-6)."
+      },
+      "returns": "The resulting quaternion.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -84,7 +101,7 @@
       "name": "FbxConverter",
       "parent": "",
       "signature": "class FbxConverter {",
-      "description": "Handles the conversion logic by taking raw FBX node data structures and transforming them into the structured ModelData format.",
+      "description": "Handles the conversion logic from raw FBX node data structures into the structured ModelData format by executing a multi-step pipeline.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -95,10 +112,10 @@
     {
       "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.constructor",
       "label": "Constructor",
-      "name": "FbxConverter.constructor",
+      "name": "FbxConverter",
       "parent": "FbxConverter",
       "signature": "constructor(private readonly root: FbxNode[], private readonly fps: number) {}",
-      "description": "Initializes the converter with the root nodes parsed from the FBX file and the target frames per second for animation resampling.",
+      "description": "Initializes the converter with the root nodes parsed from the FBX file and the target frame rate for animation resampling.",
       "params": {
         "root": "The root nodes parsed from the FBX file.",
         "fps": "The target frames per second for animation resampling."
@@ -115,16 +132,14 @@
       "name": "FbxConverter.convert",
       "parent": "FbxConverter",
       "signature": "convert(): ModelData",
-      "description": "Executes the complete conversion pipeline by sequentially reading settings, building the object hierarchy, processing meshes, and generating animations, finally returning the complete ModelData structure.",
+      "description": "Executes the full conversion pipeline, which involves reading global settings, populating object and connection maps, building the node hierarchy, reading meshes, and reading animations, finally returning the complete ModelData.",
       "params": {},
       "returns": "The resulting ModelData structure.",
       "raises": [],
       "side_effects": "",
       "calls": [
         "FbxConverter.readSettings",
-        "FbxConverter.readNodes",
-        "FbxConverter.readMeshes",
-        "FbxConverter.readAnimations"
+        "FbxConverter.cleanName"
       ],
       "docstring_drift": ""
     },
@@ -134,11 +149,11 @@
       "name": "FbxConverter.readSettings",
       "parent": "FbxConverter",
       "signature": "private readSettings(): void",
-      "description": "Reads global settings from the 'GlobalSettings' node to determine the model's unit scale factor and checks the configured up axis.",
+      "description": "Reads global settings from the 'GlobalSettings' node, primarily determining the model's unit scale factor based on the 'UnitScaleFactor' property.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.model.unitScale if UnitScaleFactor is found and positive; logs a warning if the UpAxis is not 1.",
+      "side_effects": "Mutates this.model.unitScale based on FBX data.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -148,11 +163,11 @@
       "name": "FbxConverter.readNodes",
       "parent": "FbxConverter",
       "signature": "private readNodes(): void",
-      "description": "Builds the node hierarchy by identifying all 'Model' objects and traversing the 'OO' connections to establish parent-child relationships, assigning a unique index to every model object.",
+      "description": "Builds the node hierarchy by traversing the root objects, establishing parent-child relationships based on 'OO' connections, and assigning a unique index to every model node.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.objects, this.connections, this.nodeIndexById, and this.model.nodes.",
+      "side_effects": "Mutates this.nodeIndexById and this.model.nodes.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -162,15 +177,15 @@
       "name": "FbxConverter.readMeshes",
       "parent": "FbxConverter",
       "signature": "private readMeshes(): void",
-      "description": "Iterates through all Model objects, finds associated Geometry and Skin deformers, and calls buildMesh to generate MeshData or SkinnedMeshData, populating the model's meshes and skins arrays.",
+      "description": "Iterates through all Model objects to build corresponding MeshData or SkinnedMeshData. For skinned meshes, it constructs the ModelSkin by calculating inverse bind matrices using the bind pose.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.model.meshes and this.model.skins.",
+      "side_effects": "Mutates this.model.meshes and this.model.skins.",
       "calls": [
-        "buildMesh",
-        "this.bindPose",
-        "this.globalMatrix"
+        "FbxConverter.buildMesh",
+        "FbxConverter.bindPose",
+        "FbxConverter.globalMatrix"
       ],
       "docstring_drift": ""
     },
@@ -180,15 +195,15 @@
       "name": "FbxConverter.readMaterial",
       "parent": "FbxConverter",
       "signature": "private readMaterial(material: FbxObject): number",
-      "description": "Reads material properties from an FbxObject, extracting color and texture assignments via 'OP' connections. It returns the index of the created ModelMaterial in the model's materials array.",
+      "description": "Reads material properties from an FbxObject, including color and texture assignments linked via 'OP' connections. It creates a ModelMaterial and stores it in the model's materials array.",
       "params": {
         "material": "The FbxObject representing the material."
       },
       "returns": "The index of the created ModelMaterial in the model's materials array.",
       "raises": [],
-      "side_effects": "mutates this.model.materials and this.materialIndexById.",
+      "side_effects": "Mutates this.model.materials and this.materialIndexById.",
       "calls": [
-        "this.readTextureImage"
+        "FbxConverter.readTextureImage"
       ],
       "docstring_drift": ""
     },
@@ -198,13 +213,13 @@
       "name": "FbxConverter.readTextureImage",
       "parent": "FbxConverter",
       "signature": "private readTextureImage(texture: FbxObject): number | undefined",
-      "description": "Reads embedded texture data from a Texture object by looking for a 'Video' child. If valid data is found, it creates and indexes a ModelImage, returning its index.",
+      "description": "Reads embedded texture data from a Texture object by looking for a 'Video' child. If found and non-empty, it creates a ModelImage and stores it in the model's images array.",
       "params": {
         "texture": "The FbxObject representing the texture."
       },
       "returns": "The index of the created ModelImage, or undefined if no embedded image is found.",
       "raises": [],
-      "side_effects": "mutates this.model.images and this.imageIndexById.",
+      "side_effects": "Mutates this.model.images and this.imageIndexById.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -214,13 +229,13 @@
       "name": "FbxConverter.readAnimations",
       "parent": "FbxConverter",
       "signature": "private readAnimations(): void",
-      "description": "Scans all objects to locate 'AnimationStack' nodes and initiates the process of reading each stack to generate corresponding AnimationClip objects.",
+      "description": "Scans all objects to find AnimationStack nodes and initiates the reading of animation clips by calling readStack for each found stack.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.model.clips.",
+      "side_effects": "Mutates this.model.clips.",
       "calls": [
-        "this.readStack"
+        "FbxConverter.readStack"
       ],
       "docstring_drift": ""
     },
@@ -230,7 +245,7 @@
       "name": "FbxConverter.readStack",
       "parent": "FbxConverter",
       "signature": "private readStack(stack: FbxObject): AnimationClip | null",
-      "description": "Reads a single AnimationStack by iterating over its layers and curve nodes. It extracts keyframe data for translation, rotation, and scaling, interpolates these values across the specified frame range, and constructs an AnimationClip.",
+      "description": "Reads a single AnimationStack to generate an AnimationClip. It iterates through animation layers and curve nodes, extracts time/value data, calculates frames based on target FPS, and samples curves to create channels.",
       "params": {
         "stack": "The FbxObject representing the animation stack."
       },
@@ -238,8 +253,8 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "evaluate",
-        "eulerToQuat"
+        "FbxConverter.evaluate",
+        "FbxParser.eulerToQuat"
       ],
       "docstring_drift": ""
     },
@@ -249,7 +264,7 @@
       "name": "FbxConverter.childrenOf",
       "parent": "FbxConverter",
       "signature": "private childrenOf(parentId: number): FbxObject[]",
-      "description": "Retrieves all FbxObjects that are connected to the specified parentId via 'OO' (Object-Object) or 'OP' (Object-Property) connections.",
+      "description": "Retrieves all FbxObjects connected to a given parent ID, filtering connections by type ('OO' or 'OP').",
       "params": {
         "parentId": "The ID of the parent object."
       },
@@ -265,11 +280,11 @@
       "name": "FbxConverter.bindPose",
       "parent": "FbxConverter",
       "signature": "private bindPose(): Map<number, mat4>",
-      "description": "Reads and caches the global transformation matrices for all nodes defined in the BindPose structure, returning them in a Map keyed by node ID.",
+      "description": "Reads and caches the global transformation matrices for all nodes defined in the BindPose by iterating through Pose objects and extracting 'Matrix' values.",
       "params": {},
       "returns": "A Map where keys are node IDs and values are their bind pose matrices.",
       "raises": [],
-      "side_effects": "mutates this.bindPoseMatrices.",
+      "side_effects": "Mutates this.bindPoseMatrices.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -295,7 +310,7 @@
       "name": "FbxConverter.fbxNodeOf",
       "parent": "FbxConverter",
       "signature": "private fbxNodeOf(nodeIndex: number): FbxNode | undefined",
-      "description": "Searches the node index map to find and return the original FbxNode object associated with a given node index.",
+      "description": "Finds and returns the original FbxNode object associated with a given node index stored in the ModelData.",
       "params": {
         "nodeIndex": "The index of the node."
       },
@@ -306,26 +321,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#LayerReader",
-      "label": "Interface",
-      "name": "LayerReader",
-      "parent": "",
-      "signature": "interface LayerReader { index(polygonVertex: number, controlPoint: number, polygon: number): number; data: Float64Array | Float32Array; }",
-      "description": "Provides indexed access to geometric data (Normals, UVs) based on how FBX maps them, abstracting the indexing logic.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/parsers/fbx/fbx-parser.ts#layer",
-      "label": "Function",
-      "name": "layer",
-      "parent": "",
-      "signature": "function layer(element: FbxNode | undefined, dataName: string, indexName: string): LayerReader | null",
-      "description": "Creates and returns a LayerReader instance by inspecting the FBX node properties. It determines the indexing method (ByPolygonVertex, ByPolygon, etc.) based on node metadata.",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.layer",
+      "label": "Method",
+      "name": "FbxConverter.layer",
+      "parent": "FbxConverter",
+      "signature": "private static layer(element: FbxNode | undefined, dataName: string, indexName: string): LayerReader | null",
+      "description": "Creates a LayerReader instance from FBX node properties, allowing indexed access to geometric data like Normals or UVs based on FBX mapping types.",
       "params": {
         "element": "The FBX node containing the layer data.",
         "dataName": "The name of the data array (e.g., 'Normals').",
@@ -338,62 +339,47 @@
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#buildMesh",
-      "label": "Function",
-      "name": "buildMesh",
-      "parent": "",
-      "signature": "function buildMesh(geometry: FbxNode, clusters: FbxNode[]): MeshData",
-      "description": "Constructs the mesh data structure from FBX Geometry node properties. It processes polygons by triangulating them using a fan method and ensures vertex uniqueness by keying on control point, normal index, and UV index. If skinning data is present, it populates joints and weights.",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.buildMesh",
+      "label": "Method",
+      "name": "FbxConverter.buildMesh",
+      "parent": "FbxConverter",
+      "signature": "private static buildMesh(geometry: FbxNode, clusters: FbxNode[]): MeshData",
+      "description": "Builds the mesh data structure from FBX Geometry node properties. It triangulates polygons and duplicates vertices if normals or UVs differ, creating either MeshData or SkinnedMeshData based on the presence of skin clusters.",
       "params": {
         "geometry": "The FbxNode containing geometry data.",
         "clusters": "An array of FbxNodes representing skin clusters (bones)."
       },
       "returns": "The resulting MeshData (either MeshData or SkinnedMeshData).",
       "raises": [],
-      "side_effects": "mutates the internal state of the returned MeshData object.",
-      "calls": [],
+      "side_effects": "",
+      "calls": [
+        "FbxConverter.layer"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#localTransform",
-      "label": "Function",
-      "name": "localTransform",
-      "parent": "",
-      "signature": "function localTransform(node: FbxNode): Pick<ModelNode, 'translation' | 'rotation' | 'scale'>",
-      "description": "Calculates a node's local transformation components (translation, rotation, scale) by processing pre-rotation, local rotation, and post-rotation, while explicitly ignoring any pivot or offset values found on the node.",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.localTransform",
+      "label": "Method",
+      "name": "FbxConverter.localTransform",
+      "parent": "FbxConverter",
+      "signature": "private static localTransform(node: FbxNode): Pick<ModelNode, 'translation' | 'rotation' | 'scale'>",
+      "description": "Calculates a node's local transformation by combining pre-rotation, local rotation, and post-rotation, while explicitly ignoring any rotation/scaling pivots or offsets.",
       "params": {
         "node": "The FbxNode representing the node."
       },
       "returns": "An object containing the local translation, rotation (quat), and scale (vec3).",
       "raises": [],
-      "side_effects": "logs a warning if any pivot or offset properties are present on the node.",
+      "side_effects": "Logs a warning if pivot/offset properties are present and ignored.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#eulerToQuat",
-      "label": "Function",
-      "name": "eulerToQuat",
-      "parent": "",
-      "signature": "export function eulerToQuat(degrees: vec3, order: number): quat",
-      "description": "Converts Euler angles, provided in degrees, into a quaternion. It iterates through the axes specified by the rotation order and multiplies the resulting quaternions sequentially.",
-      "params": {
-        "degrees": "A vec3 containing the Euler angles (X, Y, Z).",
-        "order": "An index corresponding to the desired Euler order (0-6)."
-      },
-      "returns": "The resulting quaternion.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/parsers/fbx/fbx-parser.ts#matrixOf",
-      "label": "Function",
-      "name": "matrixOf",
-      "parent": "",
-      "signature": "function matrixOf(values: Float64Array | undefined): mat4",
-      "description": "Converts an array of 16 floating-point values into a mat4 object. It returns an identity matrix if the input array is null or does not contain exactly 16 elements.",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.matrixOf",
+      "label": "Method",
+      "name": "FbxConverter.matrixOf",
+      "parent": "FbxConverter",
+      "signature": "private static matrixOf(values: Float64Array | undefined): mat4",
+      "description": "Converts an array of 16 float values into a mat4 object, returning an identity matrix if the input is invalid.",
       "params": {
         "values": "The array of 16 floats."
       },
@@ -404,12 +390,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#vec3Of",
-      "label": "Function",
-      "name": "vec3Of",
-      "parent": "",
-      "signature": "function vec3Of(values: FbxProp[] | undefined): vec3",
-      "description": "Converts an array of FbxProp objects into a vec3. It extracts the first three components from the properties, defaulting to [0, 0, 0] if the input is missing or invalid.",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.vec3Of",
+      "label": "Method",
+      "name": "FbxConverter.vec3Of",
+      "parent": "FbxConverter",
+      "signature": "private static vec3Of(values: FbxProp[] | undefined): vec3",
+      "description": "Converts an array of FbxProp objects into a vec3, defaulting to [0, 0, 0] if the input is missing or invalid.",
       "params": {
         "values": "The FbxProp array containing the three components."
       },
@@ -420,12 +406,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#evaluate",
-      "label": "Function",
-      "name": "evaluate",
-      "parent": "",
-      "signature": "function evaluate(curve: FbxCurve | number, time: number): number",
-      "description": "Evaluates a curve's value at a specific time point. If the input is a constant number, it returns that number; otherwise, it performs linear interpolation between the nearest keyframes in the curve.",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.evaluate",
+      "label": "Method",
+      "name": "FbxConverter.evaluate",
+      "parent": "FbxConverter",
+      "signature": "private static evaluate(curve: FbxCurve | number, time: number): number",
+      "description": "Evaluates a curve's value at a specific time point. If the input is a constant number, it returns that value; otherwise, it performs linear interpolation between the curve's keyframes.",
       "params": {
         "curve": "The FbxCurve object or a constant number.",
         "time": "The time point at which to evaluate the curve."
@@ -437,12 +423,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#props70",
-      "label": "Function",
-      "name": "props70",
-      "parent": "",
-      "signature": "function props70(node: FbxNode | undefined): Map<string, FbxProp[]>",
-      "description": "Retrieves the 'Properties70' map from an FBX node. It iterates over the children of 'Properties70' and maps the property name (from the first element of its props array) to an array of its remaining properties.",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.props70",
+      "label": "Method",
+      "name": "FbxConverter.props70",
+      "parent": "FbxConverter",
+      "signature": "private static props70(node: FbxNode | undefined): Map<string, FbxProp[]>",
+      "description": "Retrieves the 'Properties70' map from an FBX node, which contains property names mapped to arrays of FbxProp objects.",
       "params": {
         "node": "The FBX node to inspect."
       },
@@ -453,12 +439,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#cleanName",
-      "label": "Function",
-      "name": "cleanName",
-      "parent": "",
-      "signature": "function cleanName(name: string): string",
-      "description": "Cleans up raw FBX names by removing null terminators (\\u0000) or stripping namespace prefixes (::) if present in the string.",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.cleanName",
+      "label": "Method",
+      "name": "FbxConverter.cleanName",
+      "parent": "FbxConverter",
+      "signature": "private static cleanName(name: string): string",
+      "description": "Cleans up raw FBX names by stripping null terminators or removing namespace prefixes (e.g., '::').",
       "params": {
         "name": "The raw name string from the FBX file."
       },
@@ -469,17 +455,87 @@
       "docstring_drift": ""
     },
     {
-      "id": "/parsers/fbx/fbx-parser.ts#mimeOf",
-      "label": "Function",
-      "name": "mimeOf",
-      "parent": "",
-      "signature": "function mimeOf(data: Uint8Array, name: string): string",
-      "description": "Determines the MIME type of an image based on checking the first two bytes of the raw byte data or by checking the file extension provided in the name.",
+      "id": "/parsers/fbx/fbx-parser.ts#FbxConverter.mimeOf",
+      "label": "Method",
+      "name": "FbxConverter.mimeOf",
+      "parent": "FbxConverter",
+      "signature": "private static mimeOf(data: Uint8Array, name: string): string",
+      "description": "Determines the MIME type of an image based on its raw byte content (checking for PNG/JPEG headers) or by checking the filename extension.",
       "params": {
         "data": "The raw byte data of the image.",
         "name": "The filename associated with the data."
       },
       "returns": "The determined MIME type string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/fbx-parser.ts#TICKS_PER_SECOND",
+      "label": "Constant",
+      "name": "TICKS_PER_SECOND",
+      "parent": "",
+      "signature": "const TICKS_PER_SECOND = 46186158000;",
+      "description": "Represents the FBX time unit in ticks per second, used for converting time spans to frame counts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/fbx-parser.ts#EULER_ORDERS",
+      "label": "Constant",
+      "name": "EULER_ORDERS",
+      "parent": "",
+      "signature": "const EULER_ORDERS = ['XYZ', 'XZY', 'YZX', 'YXZ', 'ZXY', 'ZYX', 'XYZ'];",
+      "description": "An array defining various Euler rotation orders used during quaternion conversion.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/fbx-parser.ts#AXES",
+      "label": "Constant",
+      "name": "AXES",
+      "parent": "",
+      "signature": "const AXES: Record<string, vec3> = { X: [1, 0, 0], Y: [0, 1, 0], Z: [0, 0, 1] };",
+      "description": "A map defining the axis vectors corresponding to 'X', 'Y', and 'Z' directions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/fbx-parser.ts#FbxCurve",
+      "label": "Interface",
+      "name": "FbxCurve",
+      "parent": "",
+      "signature": "interface FbxCurve { times: Float64Array; values: Float32Array | Float64Array; }",
+      "description": "Defines a single keyframe curve structure containing arrays for time points and corresponding values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/fbx/fbx-parser.ts#LayerReader",
+      "label": "Interface",
+      "name": "LayerReader",
+      "parent": "",
+      "signature": "interface LayerReader { index(polygonVertex: number, controlPoint: number, polygon: number): number; data: Float64Array | Float32Array; }",
+      "description": "Provides indexed access to geometric data (Normals, UVs) based on how FBX maps them, allowing retrieval based on polygon vertex, control point, or polygon index.",
+      "params": {},
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],

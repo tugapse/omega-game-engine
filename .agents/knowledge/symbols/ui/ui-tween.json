@@ -1,0 +1,196 @@
+{
+  "source_path": "/ui/ui-tween.ts",
+  "symbols": [
+    {
+      "id": "src/ui/ui-tween.ts#UiEase",
+      "label": "Type",
+      "name": "UiEase",
+      "parent": "",
+      "signature": "export type UiEase = 'linear' | 'easeIn' | 'easeOut' | 'easeInOut' | 'back' | 'bounce';",
+      "description": "Defines the set of available easing functions that control the rate of change during an animation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#EASES",
+      "label": "Constant",
+      "name": "EASES",
+      "parent": "",
+      "signature": "const EASES: Record<UiEase, (t: number) => number> = { ... };",
+      "description": "Stores a mapping from each UiEase type to its corresponding mathematical easing function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#UiTarget",
+      "label": "Type",
+      "name": "UiTarget",
+      "parent": "",
+      "signature": "export type UiTarget = { [field: string]: number | UiTarget };",
+      "description": "Represents the structure of the target object whose properties are being animated. It allows for nested targets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#Track",
+      "label": "Interface",
+      "name": "Track",
+      "parent": "",
+      "signature": "interface Track { object: Record<string, any>; field: string; from: number; to: number }",
+      "description": "Represents a single animated property track, storing the object, the field name, and the start/end values for interpolation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#Running",
+      "label": "Interface",
+      "name": "Running",
+      "parent": "",
+      "signature": "interface Running { tracks: Track[]; time: number; delay: number; duration: number; ease: (t: number) => number; done: (finished: boolean) => void }",
+      "description": "Holds the state of an active animation tween, including its tracks, timing parameters, and a callback function to execute upon completion.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#UiTweens",
+      "label": "Class",
+      "name": "UiTweens",
+      "parent": "",
+      "signature": "export class UiTweens {",
+      "description": "Manages and executes time-based animations (tweens) for properties within objects, allowing values to transition smoothly from a starting state to a target state over a specified duration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#UiTweens.ease",
+      "label": "Method",
+      "name": "UiTweens.ease",
+      "parent": "UiTweens",
+      "signature": "static ease(ease: UiEase, t: number): number",
+      "description": "Calculates the eased value (between 0 and 1) for a given time progress 't' using the specified easing function.",
+      "params": {
+        "ease": "The easing function type to use",
+        "t": "The normalized time progress (0 to 1)"
+      },
+      "returns": "the eased value between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#UiTweens.to",
+      "label": "Method",
+      "name": "UiTweens.to",
+      "parent": "UiTweens",
+      "signature": "to(object: object, target: UiTarget, duration: number, ease: UiEase = 'easeOut', delay = 0): Promise<boolean>",
+      "description": "Initiates a new animation tween, causing properties of 'object' to transition towards the values defined in 'target' over a specified duration. It first checks for and drops any existing tracks affecting the same fields.",
+      "params": {
+        "object": "The object whose properties will be animated",
+        "target": "The target structure defining the final values",
+        "duration": "The total time in seconds for the animation",
+        "ease": "The easing curve to use (defaults to 'easeOut')",
+        "delay": "The time in seconds to wait before starting the animation"
+      },
+      "returns": "a Promise that resolves to true if the animation completes, or false if it was stopped",
+      "raises": [],
+      "side_effects": "mutates the internal running state of the tween manager, potentially overriding existing tweens",
+      "calls": [
+        "UiTweens.tracks",
+        "this.drop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#UiTweens.stop",
+      "label": "Method",
+      "name": "UiTweens.stop",
+      "parent": "UiTweens",
+      "signature": "stop(object: object): void",
+      "description": "Halts all ongoing animations that are tracking the provided object or any of its direct properties. It identifies the object and its immediate children to filter running tracks.",
+      "params": {
+        "object": "The object whose associated animations should be stopped"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal running state by removing relevant tracks",
+      "calls": [
+        "this.drop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#UiTweens.update",
+      "label": "Method",
+      "name": "UiTweens.update",
+      "parent": "UiTweens",
+      "signature": "update(elapsed: number): void",
+      "description": "Processes the animation state based on the elapsed time provided. It iterates over all running tweens, advances their time, calculates the interpolated value using the easing function, and updates the target object's properties. Finished tweens are removed and their done callback is executed.",
+      "params": {
+        "elapsed": "The time elapsed since the last update call"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the object properties tracked by active tweens, modifies the internal running state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#UiTweens._drop",
+      "label": "Method",
+      "name": "UiTweens._drop",
+      "parent": "UiTweens",
+      "signature": "private drop(which: (t: Track) => boolean): void",
+      "description": "Removes tracks from running tweens that satisfy the provided predicate function. If a tween loses all its tracks, it is marked as stopped, and its done callback is executed with false.",
+      "params": {
+        "which": "A predicate function that returns true if a track should be dropped"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal running state by filtering tracks and removing stopped tweens",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/ui/ui-tween.ts#UiTweens.tracks",
+      "label": "Method",
+      "name": "UiTweens.tracks",
+      "parent": "UiTweens",
+      "signature": "private static tracks(object: Record<string, any>, target: UiTarget): Track[]",
+      "description": "Recursively traverses the target structure to determine all necessary Track objects. For each field that is a number, it creates a Track entry using the current object's value as the starting point ('from') and the target's value as the end point ('to').",
+      "params": {
+        "object": "The current state object being tracked",
+        "target": "The target structure defining the final values"
+      },
+      "returns": "an array of Track objects representing all fields to be animated",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

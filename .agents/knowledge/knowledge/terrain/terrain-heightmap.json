@@ -6,12 +6,17 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module provides comprehensive utilities for managing terrain height data, acting as a bridge between discrete terrain chunks and continuous heightmap representations. It handles critical operations such as exporting a complete terrain grid into a 16-bit heightmap, importing external heightmaps via bilinear interpolation, and performing spatial analysis like calculating grid bounds and area. Furthermore, it includes functions for smoothing height data using a box blur filter and converting between raw byte formats and structured heightmap objects."
+    "semantic_summary": "This module provides comprehensive utilities for managing terrain height data, acting as a bridge between abstract terrain structures and concrete heightmap representations. It handles core operations such as calculating world space bounds from terrain grids, sampling continuous height functions onto discrete grids, and performing spatial transformations. Key functionalities include exporting terrain data into 16-bit raw heightmaps, importing heightmaps via bilinear interpolation, and converting between raw binary, 8-bit image, and 16-bit data formats."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-heightmap.ts",
       "target": "/terrain/terrain-data.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/terrain/terrain-heightmap.ts",
+      "target": "/terrain/terrain-heights.ts",
       "relation": "imports"
     }
   ],

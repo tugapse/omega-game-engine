@@ -1,0 +1,84 @@
+{
+  "source_path": "/terrain/cave-mesher.ts",
+  "symbols": [
+    {
+      "id": "/terrain/cave-mesher.ts#CaveMesher",
+      "label": "Class",
+      "name": "CaveMesher",
+      "parent": "",
+      "signature": "export class CaveMesher {",
+      "description": "Service that provides static methods for generating 3D mesh representations of rock surfaces surrounding a cave, detecting terrain holes caused by caves, and calculating a checksum for mesh invalidation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/cave-mesher.ts#CaveMesher.create",
+      "label": "Method",
+      "name": "CaveMesher.create",
+      "parent": "CaveMesher",
+      "signature": "static create(grid: TerrainGrid, cave: TerrainCave, spacing = 0.5): CaveMesh",
+      "description": "Generates the mesh representing the rock surface surrounding a cave, including walls, floor, and roof, clipped by the terrain. It calculates the bounding box, determines grid dimensions based on spacing, samples the ground height, populates a 3D field array based on height difference and cave distance, finds surface crossings within the grid volume, and generates quads for the resulting mesh.",
+      "params": {
+        "grid": "The terrain grid data.",
+        "cave": "The cave structure.",
+        "spacing": "The spacing between grid points for surface netting (default 0.5m)."
+      },
+      "returns": "The generated mesh data (CaveMesh).",
+      "raises": [],
+      "side_effects": "Reads terrain data via grid.heightAt and CaveShape.distance.",
+      "calls": [
+        "CaveShape.bounds",
+        "CaveShape.distance",
+        "grid.heightAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/cave-mesher.ts#CaveMesher.holes",
+      "label": "Method",
+      "name": "CaveMesher.holes",
+      "parent": "CaveMesher",
+      "signature": "static holes(grid: TerrainGrid, cx: number, cz: number, caves: TerrainCave[]): Uint8Array | null",
+      "description": "Determines the holes a set of caves makes in a specific terrain chunk. It filters caves whose bounding boxes meet the chunk's box, calculates the minimum and maximum grid indices covered by near caves, populates an array indicating if a vertex's ground is in the air, and then iterates over interior cells to generate a mask indicating fully or partially air.",
+      "params": {
+        "grid": "The terrain grid.",
+        "cx": "The chunk X index.",
+        "cz": "The chunk Z index.",
+        "caves": "An array of caves to check against."
+      },
+      "returns": "A mask indicating hole types (1=fully in air, 2=partially in air), or null if no caves overlap.",
+      "raises": [],
+      "side_effects": "Reads terrain data via grid.get, grid.heightAtLocal, and checks cave proximity via CaveShape.distance.",
+      "calls": [
+        "CaveShape.boxesMeet",
+        "CaveShape.distance",
+        "grid.get",
+        "grid.heightAtLocal"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/cave-mesher.ts#CaveMesher.groundChecksum",
+      "label": "Method",
+      "name": "CaveMesher.groundChecksum",
+      "parent": "CaveMesher",
+      "signature": "static groundChecksum(grid: TerrainGrid, box: CaveBox): number",
+      "description": "Generates a checksum based on the terrain height within a given bounding box. It iterates over grid points within the box bounds, retrieves the height from the grid, and sums the height multiplied by a factor that changes based on the iteration count.",
+      "params": {
+        "grid": "The terrain grid.",
+        "box": "The bounding box to check."
+      },
+      "returns": "The calculated checksum value.",
+      "raises": [],
+      "side_effects": "Reads terrain data via grid.heightAt.",
+      "calls": [
+        "grid.heightAt"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "TerrainBytes",
+    "source_path": "/terrain/terrain-bytes.ts",
+    "doc_path": "/terrain/terrain-bytes.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component provides static methods for the binary serialization and deserialization of terrain hole presence masks. It handles packing a 1D array of 0s and 1s into a compact Uint8Array bitmask and reconstructing the array from the mask. Furthermore, it offers encoding and decoding capabilities using Base64 for data transfer, alongside a method to compare two masks for equality."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/terrain-bytes.ts",
+      "target": "/terrain/terrain-bytes.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "btoa",
+      "atob"
+    ],
+    "has_side_effects": false
+  }
+}

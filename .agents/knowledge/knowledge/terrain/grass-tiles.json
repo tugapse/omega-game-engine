@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "GrassTiles",
+    "source_path": "/terrain/grass-tiles.ts",
+    "doc_path": "/terrain/grass-tiles.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the procedural generation, packing, and distribution of grass tufts across terrain tiles. It provides static methods to generate individual tuft mesh data, create packed tile data based on terrain coverage, and subsequently split the packed tufts into different grass kinds using weighted noise sampling. Its primary architectural role is to bridge terrain data sampling with efficient rendering instancing for vegetation."
+  },
+  "graph_edges": [
+    {
+      "source": "/terrain/grass-tiles.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/grass-tiles.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/grass-tiles.ts",
+      "target": "/core/seeded-random.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/grass-tiles.ts",
+      "target": "/terrain/grass-tiles.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -7,7 +7,7 @@
       "name": "Sphere",
       "parent": "",
       "signature": "export interface Sphere { center: vec3; radius: number; }",
-      "description": "Represents a bounding sphere in either world or local space, containing a center point and a radius.",
+      "description": "Represents a bounding sphere, which can be defined in either world or local space. It holds the center coordinates and the radius of the sphere.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,52 +16,124 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/culling.ts#createSphere",
-      "label": "Function",
-      "name": "createSphere",
+      "id": "/core/render/culling.ts#Culling",
+      "label": "Class",
+      "name": "Culling",
       "parent": "",
-      "signature": "export function createSphere(): Sphere",
-      "description": "Creates and returns a new Sphere object initialized with a zero radius and a default center.",
+      "signature": "export class Culling {",
+      "description": "A utility class providing geometric functions for visibility determination. It calculates view frustum planes, computes bounding spheres for meshes, and transforms these spheres into world space.",
       "params": {},
-      "returns": "A new Sphere object with a zero radius.",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/culling.ts#frustumPlanes",
-      "label": "Function",
-      "name": "frustumPlanes",
-      "parent": "",
-      "signature": "export function frustumPlanes(m: mat4, out = new Float32Array(24)): Float32Array",
-      "description": "Calculates the six planes defining the view frustum from a provided view-projection matrix. The resulting planes are normalized such that their normals point inside the frustum volume.",
-      "params": {
-        "m": "The view-projection matrix (mat4).",
-        "out": "The array to store the 6 planes (6 * 4 floats), defaults to a new Float32Array(24)."
-      },
-      "returns": "The array containing the plane coefficients (a, b, c, d) for all six planes.",
+      "id": "/core/render/culling.ts#Culling.sphere",
+      "label": "Method",
+      "name": "Culling.sphere",
+      "parent": "Culling",
+      "signature": "static sphere(): Sphere",
+      "description": "Creates and returns a new, uninitialized bounding sphere object. This sphere is initialized with a zero radius.",
+      "params": {},
+      "returns": "A new Sphere object with a zero radius",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/core/render/culling.ts#sphereInFrustum",
-      "label": "Function",
-      "name": "sphereInFrustum",
-      "parent": "",
-      "signature": "export function sphereInFrustum(planes: Float32Array, center: vec3, radius: number): boolean",
-      "description": "Checks if a sphere is entirely contained within the viewing frustum defined by the provided planes. It iterates over all six planes, returning false immediately if the sphere is found to be entirely outside any single plane.",
+      "id": "/core/render/culling.ts#Culling.frustumPlanes",
+      "label": "Method",
+      "name": "Culling.frustumPlanes",
+      "parent": "Culling",
+      "signature": "static frustumPlanes(m: mat4, out = new Float32Array(24)): Float32Array",
+      "description": "Calculates the six planes (left, right, bottom, top, near, far) that define the view frustum from a given view-projection matrix. The resulting plane normals are oriented to point inside the frustum volume.",
       "params": {
-        "planes": "The array of 6 frustum planes (24 floats).",
-        "center": "The center coordinates of the sphere (vec3).",
-        "radius": "The radius of the sphere (number)."
+        "m": "The view-projection matrix",
+        "out": "The array where the 6 planes (6 * 4 floats) are stored, defaults to a new Float32Array(24)"
       },
-      "returns": "True if the sphere is inside or intersecting the frustum, false if wholly outside.",
+      "returns": "The array containing the plane coefficients (a, b, c, d) for all six planes",
       "raises": [],
       "side_effects": "",
       "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/culling.ts#Culling.sphereInFrustum",
+      "label": "Method",
+      "name": "Culling.sphereInFrustum",
+      "parent": "Culling",
+      "signature": "static sphereInFrustum(planes: Float32Array, center: vec3, radius: number): boolean",
+      "description": "Checks if a sphere is entirely contained within or intersecting the viewing frustum defined by the provided planes. It iterates over all six planes, returning false immediately if the sphere is found to be wholly outside any single plane.",
+      "params": {
+        "planes": "The array of 6 frustum planes (24 floats)",
+        "center": "The center coordinates of the sphere",
+        "radius": "The radius of the sphere"
+      },
+      "returns": "True if the sphere is inside or intersecting the frustum, false if wholly outside",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/culling.ts#Culling.localSphere",
+      "label": "Method",
+      "name": "Culling.localSphere",
+      "parent": "Culling",
+      "signature": "static localSphere(meshData: MeshData | undefined): Sphere | null",
+      "description": "Computes the axis-aligned bounding sphere for a mesh based on its vertices in local space. It first checks for a pre-calculated sphere on the mesh data, then checks a cache based on the vertex array reference, and finally calculates the sphere by finding the bounding box and determining the maximum distance from the center to any vertex.",
+      "params": {
+        "meshData": "The data containing the mesh vertices"
+      },
+      "returns": "The calculated bounding sphere, or null if the mesh has no vertices",
+      "raises": [],
+      "side_effects": "Reads from and writes to the global localSpheres WeakMap cache",
+      "calls": [
+        "vec3.min",
+        "vec3.max",
+        "vec3.lerp",
+        "vec3.squaredDistance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/culling.ts#Culling.maxScale",
+      "label": "Method",
+      "name": "Culling.maxScale",
+      "parent": "Culling",
+      "signature": "static maxScale(m: mat4): number",
+      "description": "Calculates the maximum scale factor of a transformation matrix along its axes. This value is used to correctly scale a local radius when transforming a sphere into world space.",
+      "params": {
+        "m": "The transformation matrix"
+      },
+      "returns": "The maximum scale factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/culling.ts#Culling.transformSphere",
+      "label": "Method",
+      "name": "Culling.transformSphere",
+      "parent": "Culling",
+      "signature": "static transformSphere(out: Sphere, local: Sphere, m: mat4): Sphere",
+      "description": "Transforms a local bounding sphere into world space using a provided transformation matrix. It transforms the sphere's center using the matrix and scales the radius by the matrix's maximum scale factor.",
+      "params": {
+        "out": "The sphere object to store the resulting world-space sphere (modified in place)",
+        "local": "The sphere defined in local space",
+        "m": "The transformation matrix"
+      },
+      "returns": "The resulting sphere in world space",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vec3.transformMat4",
+        "Culling.maxScale"
+      ],
       "docstring_drift": ""
     },
     {
@@ -70,64 +142,12 @@
       "name": "localSpheres",
       "parent": "",
       "signature": "const localSpheres = new WeakMap<vec3[], Sphere>();",
-      "description": "A WeakMap used as a cache to store previously computed bounding spheres, keyed by the array reference of the mesh vertices.",
+      "description": "A WeakMap used to cache the calculated bounding spheres for meshes. It uses the vertex array reference as the key to prevent redundant sphere calculations.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal state of the WeakMap cache.",
+      "side_effects": "Maintains a shared, mutable cache of sphere calculations across calls",
       "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/culling.ts#localBoundingSphere",
-      "label": "Function",
-      "name": "localBoundingSphere",
-      "parent": "",
-      "signature": "export function localBoundingSphere(meshData: MeshData | undefined): Sphere | null",
-      "description": "Computes the axis-aligned bounding sphere for a mesh based on its vertices in local space. It first checks for a pre-calculated sphere on the mesh data; if not found, it calculates the sphere by finding the min/max extent of all vertices, and caches the result using the vertex array reference.",
-      "params": {
-        "meshData": "The data containing the mesh vertices (MeshData | undefined)."
-      },
-      "returns": "The calculated bounding sphere, or null if the mesh has no vertices.",
-      "raises": [],
-      "side_effects": "reads and potentially writes to the localSpheres cache.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/culling.ts#maxScale",
-      "label": "Function",
-      "name": "maxScale",
-      "parent": "",
-      "signature": "export function maxScale(m: mat4): number",
-      "description": "Calculates the maximum scale factor of a transformation matrix along its axes by examining the squared magnitudes of the matrix's column vectors.",
-      "params": {
-        "m": "The transformation matrix (mat4)."
-      },
-      "returns": "The maximum scale factor (number).",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/core/render/culling.ts#transformSphere",
-      "label": "Function",
-      "name": "transformSphere",
-      "parent": "",
-      "signature": "export function transformSphere(out: Sphere, local: Sphere, m: mat4): Sphere",
-      "description": "Transforms a sphere defined in local space into world space using a transformation matrix. It transforms the sphere's center using the matrix and scales the radius by the matrix's maximum scale factor.",
-      "params": {
-        "out": "The sphere object to store the resulting world-space sphere (will be modified).",
-        "local": "The sphere defined in local space.",
-        "m": "The transformation matrix (mat4)."
-      },
-      "returns": "The resulting sphere in world space.",
-      "raises": [],
-      "side_effects": "mutates the 'out' sphere object.",
-      "calls": [
-        "maxScale"
-      ],
       "docstring_drift": ""
     }
   ]

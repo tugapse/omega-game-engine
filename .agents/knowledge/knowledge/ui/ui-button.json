@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "UiButton",
+    "source_path": "/ui/ui-button.ts",
+    "doc_path": "/ui/ui-button.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The UiButton class extends UiControl to provide interactive button functionality within a UI system. It manages three distinct events: onPress (when the pointer goes down), onRelease (when the pointer goes up), and onClick (when the button is successfully submitted). Its core logic dictates that the onClick event is emitted and a 'onUiClick' message is sent only if the pointerUp event occurs while the pointer is inside the element."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-button.ts",
+      "target": "/ui/ui-control.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-button.ts",
+      "target": "/ui/ui-event.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-button.ts",
+      "target": "/ui/ui-node.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

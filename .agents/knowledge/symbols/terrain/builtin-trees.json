@@ -1,0 +1,91 @@
+{
+  "source_path": "/terrain/builtin-trees.ts",
+  "symbols": [
+    {
+      "id": "/terrain/builtin-trees.ts#BuiltinTrees",
+      "label": "Class",
+      "name": "BuiltinTrees",
+      "parent": "",
+      "signature": "export class BuiltinTrees {",
+      "description": "A utility class that provides static methods for generating and merging predefined tree meshes, specifically for pine and broadleaf types, used within the terrain system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/builtin-trees.ts#BuiltinTrees.merge",
+      "label": "Method",
+      "name": "BuiltinTrees.merge",
+      "parent": "BuiltinTrees",
+      "signature": "static merge(part: MeshData, places: MeshPlacement[]): MeshData",
+      "description": "Merges multiple instances of a base mesh part into a single MeshData object. It transforms the base mesh vertices and normals based on the placement's position, scale, and rotation, accumulating them into new vertex, normal, and UV arrays.",
+      "params": {
+        "part": "The base mesh data to be merged",
+        "places": "An array of MeshPlacement objects defining where the mesh should be placed"
+      },
+      "returns": "A new MeshData object containing all merged and transformed geometry, with providedNormals set to true.",
+      "raises": [],
+      "side_effects": "Mutates the internal arrays (v, n, uv, idx) by accumulating transformed geometry data.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/builtin-trees.ts#BuiltinTrees.parts",
+      "label": "Method",
+      "name": "BuiltinTrees.parts",
+      "parent": "BuiltinTrees",
+      "signature": "static parts(kind: 'pine' | 'broadleaf'): { trunk: MeshData; crown: MeshData }",
+      "description": "Generates the base mesh parts (trunk and crown) for a specified tree kind. It initializes a trunk using LathePrimitive and conditionally creates a crown using either LathePrimitive (for pine) or SpherePrimitive (for broadleaf), then merges these primitives into MeshData.",
+      "params": {
+        "kind": "The type of tree, either 'pine' or 'broadleaf'"
+      },
+      "returns": "An object containing two MeshData instances: one for the trunk and one for the crown.",
+      "raises": [],
+      "side_effects": "Calls BuiltinTrees.merge multiple times to finalize the mesh data for the trunk and crown.",
+      "calls": [
+        "BuiltinTrees.merge"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/builtin-trees.ts#BuiltinTrees.species",
+      "label": "Method",
+      "name": "BuiltinTrees.species",
+      "parent": "BuiltinTrees",
+      "signature": "static species(grass = 0): VegetationSpecies[]",
+      "description": "Configures and returns an array of VegetationSpecies for a specified terrain layer, typically 'grass'. It generates the necessary pine and broadleaf mesh data using BuiltinTrees.parts and configures the species with height ranges and associated materials.",
+      "params": {
+        "grass": "The layer index to apply these species to, defaulting to 0"
+      },
+      "returns": "An array of configured VegetationSpecies objects.",
+      "raises": [],
+      "side_effects": "Calls BuiltinTrees.parts and BuiltinTrees.material to obtain mesh data and material instances.",
+      "calls": [
+        "BuiltinTrees.parts",
+        "BuiltinTrees.material"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/builtin-trees.ts#BuiltinTrees.material",
+      "label": "Method",
+      "name": "BuiltinTrees.material",
+      "parent": "BuiltinTrees",
+      "signature": "private static material(r: number, g: number, b: number): LitMaterial",
+      "description": "Creates and configures a simple, uniform LitMaterial instance. It sets the color, specular strength, and roughness properties on the new material.",
+      "params": {
+        "r": "The red color component",
+        "g": "The green color component",
+        "b": "The blue color component"
+      },
+      "returns": "A configured LitMaterial instance.",
+      "raises": [],
+      "side_effects": "Creates and configures a new LitMaterial object.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

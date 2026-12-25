@@ -1,0 +1,165 @@
+{
+  "source_path": "/terrain/prop-draws.ts",
+  "symbols": [
+    {
+      "id": "/src/terrain/prop-draws.ts#PropLookOptions",
+      "label": "Interface",
+      "name": "PropLookOptions",
+      "parent": "",
+      "signature": "export interface PropLookOptions { wind: PropDrawOptions['wind']; impostors: boolean; roundLight: boolean; }",
+      "description": "Defines the rendering options for a prop, controlling aspects like wind application, impostor usage, and lighting style.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-draws.ts#PropDraws",
+      "label": "Class",
+      "name": "PropDraws",
+      "parent": "",
+      "signature": "export class PropDraws {",
+      "description": "Manages the creation, rendering setup, and Level of Detail (LOD) switching for props within the terrain system, handling both standard meshes and impostor representations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-draws.ts#PropDraws.create",
+      "label": "Method",
+      "name": "PropDraws.create",
+      "parent": "PropDraws",
+      "signature": "static create(gl: WebGL2RenderingContext, parent: SceneEntity, set: PropSet, variant: number, data: Float32Array, count: number, o: PropDrawOptions): PropDraw",
+      "description": "Initializes a transient SceneEntity that uses an InstancedMeshRendererBehaviour to draw a specific prop variant. It configures the renderer with mesh data, applies drawing properties, and sets instance data.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "parent": "The entity whose transform space the instances will reside in.",
+        "set": "The PropSet defining the prop.",
+        "variant": "The specific variant index of the prop.",
+        "data": "Packed instance data (Float32Array).",
+        "count": "The number of instances to draw.",
+        "o": "The PropDrawOptions controlling how the prop is drawn."
+      },
+      "returns": "The PropDraw structure containing the entity and renderer.",
+      "raises": [],
+      "side_effects": "Creates a new transient SceneEntity and configures an InstancedMeshRendererBehaviour.",
+      "calls": [
+        "PropSets.mesh",
+        "PropDraws.dress"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-draws.ts#PropDraws.dress",
+      "label": "Method",
+      "name": "PropDraws.dress",
+      "parent": "PropDraws",
+      "signature": "static dress(gl: WebGL2RenderingContext, r: InstancedMeshRendererBehaviour, set: PropSet, wind: PropDrawOptions['wind']): void",
+      "description": "Applies the prop's material and specific drawing characteristics to a renderer. It marks the renderer as a prop, sets alpha cutoff, applies wind if configured, and assigns a LitShader based on the prop's material.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "r": "The InstancedMeshRendererBehaviour instance to dress.",
+        "set": "The PropSet defining the prop.",
+        "wind": "The wind value for props baked with wind, or null."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the renderer by setting its properties (prop, alphaCutoff, wind, cullFace) and assigning a shader.",
+      "calls": [
+        "new LitShader"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-draws.ts#PropDraws.round",
+      "label": "Method",
+      "name": "PropDraws.round",
+      "parent": "PropDraws",
+      "signature": "private static round(mesh: MeshData | undefined): InstancedMeshRendererBehaviour['roundLight']",
+      "description": "Calculates the bounding sphere parameters for a mesh, specifically for use when the prop is lit as a ball. It requires the mesh to be an instance of PackedMeshData to perform the calculation using ImpostorPlanes.",
+      "params": {
+        "mesh": "The mesh data to analyze."
+      },
+      "returns": "An object defining the center, radius, and height for round lighting, or null if the mesh is not PackedMeshData.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ImpostorPlanes.frame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-draws.ts#PropDraws.dressImpostor",
+      "label": "Method",
+      "name": "PropDraws.dressImpostor",
+      "parent": "PropDraws",
+      "signature": "private static dressImpostor(gl: WebGL2RenderingContext, r: InstancedMeshRendererBehaviour, impostor: PropImpostor): void",
+      "description": "Configures a renderer to display an impostor representation of a prop. It sets the renderer to use impostor mode, sets the alpha cutoff to the IMPOSTOR_CUTOFF constant, disables face culling, and assigns a LitShader using the impostor's material.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "r": "The InstancedMeshRendererBehaviour instance to dress.",
+        "impostor": "The PropImpostor containing impostor-specific data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the renderer by setting its properties (impostor, alphaCutoff, cullFace) and assigning a shader.",
+      "calls": [
+        "new LitShader"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-draws.ts#PropDraws.group",
+      "label": "Method",
+      "name": "PropDraws.group",
+      "parent": "PropDraws",
+      "signature": "static group(gl: WebGL2RenderingContext, key: string, set: PropSet, variant: number, o: PropLookOptions): PlantGroup",
+      "description": "Generates a PlantGroup structure for a prop variant, which manages the LOD transitions between standard meshes and impostor planes. It iterates through LOD levels, collecting mesh data, and conditionally generates an ImpostorBaker if impostors are enabled.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "key": "A unique key for the look structure.",
+        "set": "The PropSet defining the prop.",
+        "variant": "The specific variant index of the prop.",
+        "o": "The PropLookOptions controlling rendering."
+      },
+      "returns": "A PlantGroup object defining the rendering sequence.",
+      "raises": [],
+      "side_effects": "Potentially generates an ImpostorBaker and populates the levels and distances arrays.",
+      "calls": [
+        "PropSets.mesh",
+        "ImpostorBaker.of",
+        "PropDraws.round",
+        "PropDraws.dress",
+        "PropDraws.dressImpostor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/terrain/prop-draws.ts#PropDraws.setLod",
+      "label": "Method",
+      "name": "PropDraws.setLod",
+      "parent": "PropDraws",
+      "signature": "static setLod(gl: WebGL2RenderingContext, draw: PropDraw, distance: number): boolean",
+      "description": "Updates the Level of Detail (LOD) for an existing PropDraw based on the camera distance. If the LOD changes, it retrieves the new mesh data, updates the draw's LOD state, and reinitializes GPU buffers on the renderer's shader if position buffers are present.",
+      "params": {
+        "gl": "The WebGL2 rendering context.",
+        "draw": "The PropDraw instance to update.",
+        "distance": "The distance from the camera to the nearest instance area."
+      },
+      "returns": "True if the LOD changed, false otherwise.",
+      "raises": [],
+      "side_effects": "Mutates the PropDraw instance by updating its LOD and the renderer's mesh data.",
+      "calls": [
+        "PropSets.lodAt",
+        "PropSets.mesh",
+        "draw.renderer.shader.initBuffers"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

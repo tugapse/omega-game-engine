@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "CubeFilter",
+    "source_path": "/reflections/cube-filter.ts",
+    "doc_path": "/reflections/cube-filter.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, CubeFilter, is responsible for iteratively blurring cubemaps across multiple roughness levels to simulate surface reflection falloff. It utilizes a fullscreen rendering program, initialized with specific shader sources, to draw the source cubemap onto the target cubemap face by face. The core logic involves calculating a roughness factor based on the target level and iterating through all faces, applying the necessary world matrix transformations for each pass."
+  },
+  "graph_edges": [
+    {
+      "source": "/reflections/cube-filter.ts",
+      "target": "/core/render/fullscreen-program.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/cube-filter.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/cube-filter.ts",
+      "target": "/reflections/cube-target.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/reflections/cube-filter.ts",
+      "target": "/reflections/cube-views.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

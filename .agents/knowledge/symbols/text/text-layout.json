@@ -1,0 +1,338 @@
+{
+  "source_path": "/text/text-layout.ts",
+  "symbols": [
+    {
+      "id": "/src/text/text-layout.ts#FontMeasures",
+      "label": "Interface",
+      "name": "FontMeasures",
+      "parent": "",
+      "signature": "export interface FontMeasures { ascent: number; descent: number; advance(character: string): number; kerning(a: string, b: string): number; }",
+      "description": "Defines the necessary metrics a font must provide for text layout calculations, such as vertical positioning and character spacing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextAlign",
+      "label": "Type",
+      "name": "TextAlign",
+      "parent": "",
+      "signature": "export type TextAlign = 'left' | 'center' | 'right';",
+      "description": "Specifies the horizontal alignment strategy for text within a layout box.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextVerticalAlign",
+      "label": "Type",
+      "name": "TextVerticalAlign",
+      "parent": "",
+      "signature": "export type TextVerticalAlign = 'top' | 'middle' | 'bottom';",
+      "description": "Specifies the vertical alignment strategy for text within a layout box.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextOverflow",
+      "label": "Type",
+      "name": "TextOverflow",
+      "parent": "",
+      "signature": "export type TextOverflow = 'visible' | 'ellipsis';",
+      "description": "Determines how text exceeding the bounds of its allocated box should be handled, either by clipping or by appending ellipsis dots.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayoutOptions",
+      "label": "Interface",
+      "name": "TextLayoutOptions",
+      "parent": "",
+      "signature": "export interface TextLayoutOptions { size: number; align?: TextAlign; verticalAlign?: TextVerticalAlign; width?: number; height?: number; wrap?: boolean; overflow?: TextOverflow; letterSpacing?: number; lineSpacing?: number; minSize?: number; }",
+      "description": "Encapsulates all configuration parameters required to calculate the geometric layout of a string of text.",
+      "params": {
+        "size": "The size of the characters, measured in ems.",
+        "align": "The horizontal alignment strategy (default: left).",
+        "verticalAlign": "The vertical alignment strategy (default: top).",
+        "width": "The maximum width of the layout box; if omitted, the text width is used.",
+        "height": "The maximum height of the layout box; if omitted, the text height is used.",
+        "wrap": "A boolean indicating whether text should wrap to the next line at the box edge.",
+        "overflow": "How text exceeding the box should be handled ('visible' or 'ellipsis').",
+        "letterSpacing": "Extra space added between characters, contributing to the overall size.",
+        "lineSpacing": "The multiplier applied to the font's natural line spacing.",
+        "minSize": "The minimum size the text should shrink to fit within the constraints (0 means no shrinking)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#PlacedGlyph",
+      "label": "Interface",
+      "name": "PlacedGlyph",
+      "parent": "",
+      "signature": "export interface PlacedGlyph { character: string; x: number; y: number; index: number; }",
+      "description": "Represents a single character after it has been positioned within the layout, storing its character, coordinates, and original index.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#Line",
+      "label": "Interface",
+      "name": "Line",
+      "parent": "",
+      "signature": "interface Line { characters: string[]; start: number; width: number }",
+      "description": "Represents a single line of text after layout, containing the array of characters, its starting index in the original text, and its calculated width.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#SegmenterClass",
+      "label": "Variable",
+      "name": "SegmenterClass",
+      "parent": "",
+      "signature": "const SegmenterClass = (Intl as unknown as { Segmenter?: Segmenter }).Segmenter;",
+      "description": "A reference to the Segmenter class obtained from the global Intl object, used for correctly segmenting complex, non-ASCII characters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#segmenter",
+      "label": "Variable",
+      "name": "segmenter",
+      "parent": "",
+      "signature": "const segmenter = SegmenterClass ? new SegmenterClass(undefined, { granularity: 'grapheme' }) : null;",
+      "description": "An initialized instance of the grapheme segmenter, used to break down complex Unicode characters into individual graphemes for accurate character processing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#UNSPACED",
+      "label": "Constant",
+      "name": "UNSPACED",
+      "parent": "",
+      "signature": "const UNSPACED = /[぀-ヿ㐀-鿿豈-﫿]/;",
+      "description": "A regular expression used to identify characters that do not contain spaces, which affects line breaking logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout",
+      "label": "Class",
+      "name": "TextLayout",
+      "parent": "",
+      "signature": "export class TextLayout { ... }",
+      "description": "Service that calculates the precise geometric placement and overall dimensions of a string of text based on provided font metrics and layout constraints.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout.characters",
+      "label": "Method",
+      "name": "TextLayout.characters",
+      "parent": "TextLayout",
+      "signature": "static characters(text: string): string[]",
+      "description": "Converts the input string into an array of characters, utilizing the grapheme segmenter if the text contains non-ASCII characters to ensure correct character representation.",
+      "params": {
+        "text": "The input string to be segmented."
+      },
+      "returns": "an array of characters (strings)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout.of",
+      "label": "Method",
+      "name": "TextLayout.of",
+      "parent": "TextLayout",
+      "signature": "static of(text: string, font: FontMeasures, o: TextLayoutOptions): TextLayout",
+      "description": "Initiates the text layout process by creating and returning a new TextLayout instance. It first checks if the requested size fits the constraints; if not, it performs an 8-iteration binary search to find the optimal size that fits within the specified width and height.",
+      "params": {
+        "text": "The text content to be laid out.",
+        "font": "The FontMeasures object describing the font.",
+        "o": "The TextLayoutOptions defining layout constraints."
+      },
+      "returns": "a new TextLayout instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout.constructor",
+      "label": "Constructor",
+      "name": "TextLayout",
+      "parent": "TextLayout",
+      "signature": "private constructor(characters: string[], private readonly font: FontMeasures, private readonly o: TextLayoutOptions, size: number)",
+      "description": "Constructs the TextLayout instance, calculating derived properties like line height, total width, and vertical positioning based on the provided characters, font, options, and final size.",
+      "params": {
+        "characters": "The array of characters derived from the input text.",
+        "font": "The FontMeasures object.",
+        "o": "The TextLayoutOptions.",
+        "size": "The final calculated size for the text."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextLayout.lines",
+        "TextLayout.cut",
+        "TextLayout.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout.caret",
+      "label": "Method",
+      "name": "TextLayout.caret",
+      "parent": "TextLayout",
+      "signature": "caret(index: number): { x: number; y: number }",
+      "description": "Calculates the precise geometric position (x, y) of the caret corresponding to a given character index. It searches for the first glyph at or after the index; if none exist, it calculates the position based on the box alignment.",
+      "params": {
+        "index": "The zero-based index of the character whose position is requested."
+      },
+      "returns": "{ x: number; y: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextLayout.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout.step",
+      "label": "Method",
+      "name": "TextLayout.step",
+      "parent": "TextLayout",
+      "signature": "private step(character: string, next: string | undefined): number",
+      "description": "Determines the horizontal advance width of a character, incorporating kerning adjustments between the current character and the next one, scaled by the current text size.",
+      "params": {
+        "character": "The character whose advance width is being calculated.",
+        "next": "The subsequent character, used for kerning calculation, or undefined."
+      },
+      "returns": "the calculated advance width (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "font.kerning"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout.measure",
+      "label": "Method",
+      "name": "TextLayout.measure",
+      "parent": "TextLayout",
+      "signature": "private measure(characters: string[]): number",
+      "description": "Calculates the total width occupied by an array of characters. It sums the advance widths obtained by stepping through each character and then subtracts the total letter spacing applied.",
+      "params": {
+        "characters": "The array of characters to measure."
+      },
+      "returns": "the total width of the character sequence (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextLayout.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout.lines",
+      "label": "Method",
+      "name": "TextLayout.lines",
+      "parent": "TextLayout",
+      "signature": "private lines(characters: string[]): Line[]",
+      "description": "Determines the line breaks for the given characters based on wrapping constraints. It iterates through the characters, forcing a line break if the current width exceeds the limit or if a newline character ('\\n') is encountered; it uses a helper function to finalize and record each line.",
+      "params": {
+        "characters": "The array of characters to process for line breaking."
+      },
+      "returns": "an array of Line objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextLayout.measure",
+        "font.kerning"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout.cut",
+      "label": "Method",
+      "name": "TextLayout.cut",
+      "parent": "TextLayout",
+      "signature": "private cut(lines: Line[]): Line[]",
+      "description": "Truncates the provided lines array if the total height exceeds the specified box height. For the last kept line, it iteratively removes characters from the end until the measurement including '…' exceeds the width constraint, then appends '…'.",
+      "params": {
+        "lines": "The array of lines generated by the lines method."
+      },
+      "returns": "the truncated array of lines",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextLayout.measure"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/text/text-layout.ts#TextLayout.place",
+      "label": "Method",
+      "name": "TextLayout.place",
+      "parent": "TextLayout",
+      "signature": "private place(line: Line, y: number): void",
+      "description": "Calculates and stores the geometric position for every character in a given line. It first determines the horizontal offset based on the alignment ('center' or 'right') and then iterates through the characters, updating the x-coordinate using the step function for each glyph.",
+      "params": {
+        "line": "The Line object to be placed.",
+        "y": "The vertical baseline position for the line."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.glyphs by adding PlacedGlyph objects",
+      "calls": [
+        "TextLayout.step"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

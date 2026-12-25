@@ -1,0 +1,121 @@
+{
+  "source_path": "/parsers/obj/obj-model-parser.ts",
+  "symbols": [
+    {
+      "id": "/parsers/obj/obj-model-parser.ts#Corner",
+      "label": "Type",
+      "name": "Corner",
+      "parent": "",
+      "signature": "interface Corner { position: number; uv: number; normal: number; }",
+      "description": "Represents a single corner point within a face, storing indices pointing to the position, UV, and normal data in the source file. A value of -1 indicates the absence of that specific coordinate.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/obj/obj-model-parser.ts#Part",
+      "label": "Type",
+      "name": "Part",
+      "parent": "",
+      "signature": "interface Part { name: string; material: string; faces: Corner[][]; }",
+      "description": "Encapsulates the geometric data for one object or group defined in the OBJ file, including its name, assigned material, and an array of faces composed of Corner structures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/obj/obj-model-parser.ts#ObjModelParser",
+      "label": "Class",
+      "name": "ObjModelParser",
+      "parent": "",
+      "signature": "export class ObjModelParser {",
+      "description": "Service responsible for reading and parsing the text content of Wavefront OBJ files into a structured ModelData representation. It handles face triangulation, index resolution, and material assignment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/obj/obj-model-parser.ts#ObjModelParser.isObj",
+      "label": "Method",
+      "name": "ObjModelParser.isObj",
+      "parent": "ObjModelParser",
+      "signature": "static isObj(buffer: ArrayBuffer): boolean",
+      "description": "Determines if a given ArrayBuffer contains valid OBJ text data. It checks for the presence of vertex lines and ensures the buffer does not contain binary data or COLLADA markers.",
+      "params": {
+        "buffer": "The ArrayBuffer containing the file content to check"
+      },
+      "returns": "true if the buffer appears to be an OBJ text file, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/obj/obj-model-parser.ts#ObjModelParser.parse",
+      "label": "Method",
+      "name": "ObjModelParser.parse",
+      "parent": "ObjModelParser",
+      "signature": "static parse(text: string): ModelData",
+      "description": "Parses the entire text content of an OBJ file to construct a ModelData object. It accumulates vertices, UVs, and normals, resolves face indices, and builds nodes and meshes, throwing an error if no faces are found.",
+      "params": {
+        "text": "The string content of the OBJ file"
+      },
+      "returns": "A fully constructed ModelData object",
+      "raises": [
+        "Error when the OBJ file has no faces"
+      ],
+      "side_effects": "",
+      "calls": [
+        "ObjModelParser.material",
+        "ObjModelParser.mesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/obj/obj-model-parser.ts#ObjModelParser.material",
+      "label": "Method",
+      "name": "ObjModelParser.material",
+      "parent": "ObjModelParser",
+      "signature": "private static material(model: ModelData, byName: Map<string, number>, name: string): number",
+      "description": "Retrieves the index of a material within the ModelData. If the material name is not already known, it creates a new ModelMaterial entry in the model, assigns it a default color, and records its index.",
+      "params": {
+        "model": "The ModelData object being constructed",
+        "byName": "A map tracking material names to their assigned index",
+        "name": "The name of the material to look up or create"
+      },
+      "returns": "The index number of the material in the model's materials array",
+      "raises": [],
+      "side_effects": "mutates the provided ModelData object by adding a new material if necessary",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/obj/obj-model-parser.ts#ObjModelParser.mesh",
+      "label": "Method",
+      "name": "ObjModelParser.mesh",
+      "parent": "ObjModelParser",
+      "signature": "private static mesh(part: Part, positions: number[], uvs: number[], normals: number[]): MeshData",
+      "description": "Converts a single Part's faces into a MeshData structure. It deduplicates vertices based on the combination of position, UV, and normal indices, and fans out arbitrary-sized faces into triangles.",
+      "params": {
+        "part": "The Part containing the faces to process",
+        "positions": "Array of vertex positions from the OBJ file",
+        "uvs": "Array of texture coordinates from the OBJ file",
+        "normals": "Array of vertex normals from the OBJ file"
+      },
+      "returns": "A MeshData object containing the vertices, UVs, normals, and triangle indices for the part",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

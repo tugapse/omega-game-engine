@@ -1,48 +1,47 @@
 # SceneManager (`src/managers/scene-manager.ts`)
 
-This static class manages the entire lifecycle of a scene, handling loading from JSON, instantiating all entities, meshes, and textures, and creating scene snapshots.
+This static class manages the complete lifecycle of a scene, handling the loading from JSON, instantiation of entities, meshes, and textures, and creating snapshots of the current scene state.
 
 ## Look here to
-- How to load a complete scene from a `JsonSerializedData` object, including setting the WebGL context.
-- Where to find the logic for instantiating `MeshData` objects from raw JSON mesh data.
-- How textures (including cubemaps) are loaded and associated with the scene during the loading process.
-- How entity relationships (parent/child transforms) are finalized after all components are instantiated.
-- How to generate a serializable snapshot of the current state of a `Scene` instance.
+- How to load a scene from a `JsonSerializedData` object into a `Scene` instance.
+- Where to find the logic for instantiating meshes from raw JSON data.
+- How scene textures are loaded and held by the `Scene` instance during loading.
+- How entity relationships (parents and references) are resolved after initial instantiation.
+- How to create a serializable snapshot of an existing `Scene`.
 
 ## Not here
-- The definition of a `SceneEntity` or `Scene` instance: see [entities/entity.md](/entities/entity.md) and [entities/scene.md](/entities/scene.md).
-- The logic for acquiring specific resources like textures or cubemaps: see [core/resources/resource-manager.ts](/core/resources/resource-manager.ts).
-- The mechanism for creating individual objects from JSON data: see [core/object-instanciator.ts](/core/object-instanciator.ts).
+- The definition of individual `EntityBehaviour` types: handled by `core/object-instanciator.ts` ([core/object-instanciator.md]).
+- The specific implementation details of resource acquisition (e.g., texture loading): handled by `core/resources/resources.ts` ([core/resources/resources.md]) and `core/resources/resource-manager.ts` ([core/resources/resource-manager.md]).
+- The structure of the `Scene` object itself: defined in [entities/scene.ts](/entities/scene.md).
 
 ## How it works
 ### Loading a Scene
-1. `SceneManager.loadScene` is called with `gl`, `jsonData`, and an optional `scene`.
-2. A `Scene` instance is initialized or reused, and its `gl` context is set via `scene.setGlRenderingContext(gl)`.
-3. `SceneManager.instaciateSceneMeshes` processes `meshMaps` from `jsonData` to create a map of `MeshData`.
-4. `SceneManager.instaciateAndLoadSceneTextures` iterates over `textureMaps`, acquiring textures or cubemaps via `Resources.for(gl)` and calling `scene.holdResource`.
-5. `SceneManager.instaciateSceneObjects` processes `objects` from `jsonData`, calling `instanciateEntity` and `instanciateBehaviours` for each object.
-6. `SceneManager.prepareTransforms` links parent/child relationships using the UUIDs generated during instantiation.
-7. `scene.fromJson(jsonData)` finalizes the scene state.
-8. The resulting `Scene` instance is returned.
+1. Call `SceneManager.loadScene(gl, jsonData, scene)`: Initializes the scene (or uses an existing one) and sets the GL context.
+2. Call `SceneManager.instaciateSceneMeshes(meshMaps)`: Creates `MeshData` objects from mesh data in `jsonData`.
+3. Call `SceneManager.instaciateAndLoadSceneTextures(textureMaps, gl, scene)`: Iterates texture maps, acquiring textures or cubemaps via `Resources.for(gl)` and having the `scene` hold them.
+4. Call `SceneManager.instaciateSceneObjects(scene, objects, meshes, gl)`: Iterates entity data, calling `instanciateEntity` and `instanciateBehaviours` for each object.
+5. `instaciateSceneObjects` calls `SceneManager.prepareTransforms` to link parents based on UUIDs.
+6. `instaciateSceneObjects` calls `SceneManager.resolveEntityRefs` to resolve entity references across the scene.
+7. Finally, `scene.fromJson(jsonData)` applies remaining data to the instantiated scene structure.
 
 ### Creating a Scene Snapshot
-1. `SceneManager.creatSceneSnapshot` is called with a `Scene` instance.
-2. The scene calls `scene.toJsonObject()` to generate and return the `JsonSerializedData`.
+1. Call `SceneManager.creatSceneSnapshot(scene)`: Delegates to `scene.toJsonObject()` on the provided `Scene` instance.
 
 ## Changing it
-### Modifying Texture Loading Logic
-1. Modify `SceneManager.instaciateAndLoadSceneTextures` to change how `textureJsonData.url` or `textureJsonData.uris` are processed.
-2. Ensure the required resource acquisition methods on `resources.textures` or `resources.cubemaps` are correctly called.
+### Modifying Scene Loading Behavior
+1. Modify `SceneManager.loadScene`: Adjust the initial setup or how `scene` is initialized if the default `new Scene()` behavior needs alteration.
+2. Modify `SceneManager.instaciateSceneMeshes`: Change how `MeshData` is constructed from raw mesh data in `meshMaps`.
+3. Modify `SceneManager.instaciateAndLoadSceneTextures`: Change the logic for acquiring resources (e.g., adding a new resource type acquisition path) within the loop over `texturesMaps`.
 
-### Altering Entity Instantiation Sequence
-1. Modify `SceneManager.instaciateSceneObjects` to change the order of operations (e.g., calling `instanciateBehaviours` before `instanciateEntity`).
-2. If the order changes, verify that `SceneManager.prepareTransforms` still correctly resolves dependencies based on the resulting `instanciatedTransforms`.
+### Altering Entity/Behaviour Instantiation
+1. Modify `SceneManager.instanciateSceneObjects`: Change the order of operations (e.g., resolving references before preparing transforms).
+2. Modify `SceneManager.instanciateBehaviours`: Change how `EntityBehaviour` objects are created or how they are populated from `behaviourJsonData`, potentially changing the dependency on `meshes` map.
 
 ## Contracts & pitfalls
-- `loadScene` assumes that if `textureJsonData.url` is present, it is a standard texture URL, and if `textureJsonData.uris` is present, it is a cubemap definition.
-- `SceneManager.prepareTransforms` relies on all transforms being present in `instanciatedTransforms` before it runs; the order of iteration in `instaciateSceneObjects` must ensure this prerequisite is met.
-- `instanciateBehaviours` relies on `meshes` map having the correct `meshDataId` keys to look up `MeshData` instances.
-- The comment in `loadScene` indicates that cache clearing is deliberately omitted to prevent GPU memory leaks associated with texture unloading.
+- `loadScene` assumes that if `textureMaps` is present, it contains objects with either a `url` or `uris` property for texture/cubemap loading.
+- `instaciateSceneObjects` relies on `SceneManager.prepareTransforms` running *after* all entities are instantiated, as parents might appear later in the `objects` array.
+- `resolveEntityRefs` relies on `scene.getEntitieByUuid(id)` being able to find an entity if it wasn't instantiated in the current batch (e.g., a pre-existing prefab entity).
+- The logic in `instaciateAndLoadSceneTextures` relies on `Resources.for(gl)` providing functional `textures` and `cubemaps` acquisitions.
 
 ## Configuration
 No configuration.

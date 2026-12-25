@@ -1,27 +1,17 @@
 {
   "component": {
-    "name": "terrain-outcrops.ts",
+    "name": "TerrainOutcropsBehaviour",
     "source_path": "/terrain/terrain-outcrops.ts",
     "doc_path": "/terrain/terrain-outcrops.json",
-    "type": "script"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the procedural generation and rendering of rocky outcrops across a terrain surface. It calculates rock placement based on terrain features like slope, height, and biome cover within a camera-defined radius. The system dynamically updates by refreshing visible tiles, generating rock instances, and managing rendering via instanced meshes and property draw entities."
+    "semantic_summary": "This component manages the procedural generation and rendering of rocky outcrops across a terrain surface. It dynamically calculates which tiles are visible based on camera proximity and terrain features, using a system that relies on terrain versioning for state consistency. It handles both mesh-based rendering via instanced meshes and texture-based rendering, updating the scene graph when configuration or terrain state changes."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/terrain/terrain-outcrops.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
       "target": "/behaviours/entity-behaviour.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
-      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
       "relation": "imports"
     },
     {
@@ -31,12 +21,32 @@
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/core/mesh.json",
+      "target": "/core/render/engine-quality.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/core/render/engine-quality.json",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/core/mesh.json",
       "relation": "imports"
     },
     {
@@ -56,30 +66,48 @@
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/interfaces/json-serialized-data.json",
+      "target": "/terrain/terrain-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/materials/lit-material.json",
+      "target": "/terrain/terrain-shader.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/props/prop-set.json",
+      "target": "/terrain/terrain-prop-entries.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/plants.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/prop-draws.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/prop-entries.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/terrain-biomes.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/terrain/outcrop-rocks.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "gl-matrix",
-      "terrain-biomes",
-      "terrain-noise",
-      "terrain-data",
-      "terrain-rock-mesh",
-      "terrain-prop-entries"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

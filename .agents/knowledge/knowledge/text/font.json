@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "font",
+    "source_path": "/text/font.ts",
+    "doc_path": "/text/font.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module is responsible for comprehensive font management, handling the loading, caching, and glyph generation pipeline for text rendering. It provides static methods to retrieve cached Font instances based on specific choices (weight, style) and manages the asynchronous loading of font resources from URIs. The component coordinates glyph generation, checking against a defined frame budget, and registers resulting glyphs into a shared atlas for efficient drawing."
+  },
+  "graph_edges": [
+    {
+      "source": "/text/font.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

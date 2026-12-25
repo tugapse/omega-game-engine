@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "UiSolver",
+    "source_path": "/ui/ui-solver.ts",
+    "doc_path": "/ui/ui-solver.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, UiSolver, is responsible for the recursive traversal and final placement calculation of all visible UI elements within a scene graph, given a root entity and canvas boundaries. It manages the complex logic of determining screen position, size, and rendering properties by integrating layout constraints, scrolling effects, and appearance animations. It orchestrates the transformation of scene entities into renderable UiNodes by calculating final matrices and clipping regions based on parent placements."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/ui-solver.ts",
+      "target": "/ui/ui-solver.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-solver.ts",
+      "target": "/core/quads/affine.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-solver.ts",
+      "target": "/core/quads/quad-batch.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-solver.ts",
+      "target": "/core/transform.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/ui-solver.ts",
+      "target": "/entities/entity.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}
