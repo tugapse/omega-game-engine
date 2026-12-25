@@ -234,6 +234,8 @@ npm run build-guide  # the guide's site into docs/guide/; published once it is i
 npm run build-docs   # typedoc into docs/, guide included (the Knowledge Viewer stays in docs/knowledge/)
 ```
 
+What each script does, how to use it and when, the benchmarks included: [`scripts/README.md`](https://github.com/tugapse/omega-game-engine/blob/develop/scripts/README.md).
+
 `npm run build` runs three steps:
 
 1. `embed-shaders` turns `src/shaders/glsl/**` into `src/shaders/embedded-shaders.ts`, so the engine never fetches shaders from the host app.
