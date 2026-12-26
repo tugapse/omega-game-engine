@@ -4,6 +4,7 @@
  * behind logical actions grouped into activatable Action Maps.
  */
 import type { SwitchCalibrationConfig } from './switch-calibration';
+import type { DefaultJoyConMode } from './switch-types';
 
 /** Canonical digital button names supported on controller bindings. */
 export type CanonicalButtonName =
@@ -190,6 +191,8 @@ export interface InputMapConfig {
   version: 1;
   /** Default slot that receives keyboard and mouse bindings without an explicit `slot` (default 0). */
   keyboardSlot?: number;
+  /** Default grip mode when Joy-Cons connect automatically ('horizontal' | 'vertical' | 'dual'). */
+  defaultJoyConMode?: DefaultJoyConMode;
   /** Named action maps. */
   maps: Record<string, InputActionMapConfig>;
   /** Optional Switch/Gamepad controller calibration embedded in the same config file. */

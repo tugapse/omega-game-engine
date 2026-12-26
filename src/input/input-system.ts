@@ -19,13 +19,17 @@ import {
 } from './input-map-serializer';
 import {
   SwitchControllerManager,
+  type GripSwitchOptions,
   type SwitchControllerManagerOptions,
 } from './switch-controller-manager';
 import type { SwitchRumbleParams } from './switch-rumble';
 import type {
   CanonicalControllerState,
   ControllerMotionState,
+  DefaultJoyConMode,
   StickAxes,
+  SwitchDeviceInfo,
+  SwitchSlotInfo,
 } from './switch-types';
 
 interface SlotButtonRuntime {
@@ -103,6 +107,40 @@ export class Input {
     this._keyboardSlot = Math.max(0, Math.floor(slotIndex));
   }
 
+  /** Default grip mode applied when Joy-Cons connect automatically. */
+  public static get defaultJoyConMode(): DefaultJoyConMode {
+    return this.controllers.getDefaultJoyConMode();
+  }
+
+  /** Sets the default grip mode for newly connected Joy-Cons ('horizontal' | 'vertical' | 'dual'). */
+  public static setDefaultJoyConMode(mode: DefaultJoyConMode): void {
+    this.controllers.setDefaultJoyConMode(mode);
+  }
+
+  /** Prompts the user to pair Nintendo Switch controllers via WebHID (requires a user gesture). */
+  public static pairControllers(): Promise<SwitchDeviceInfo[]> {
+    return this.controllers.requestDevices();
+  }
+
+  /** Reconnects previously authorized WebHID Switch controllers without showing a picker. */
+  public static reconnectControllers(): Promise<SwitchDeviceInfo[]> {
+    return this.controllers.connectAuthorizedDevices();
+  }
+
+  /** Switches a player slot between 'dual', 'single' (horizontal), and 'vertical' in runtime. */
+  public static setSlotGripMode(
+    slotIndex: number,
+    targetMode: 'dual' | 'single' | 'vertical',
+    options?: GripSwitchOptions,
+  ): boolean {
+    return this.controllers.setSlotGripMode(slotIndex, targetMode, options);
+  }
+
+  /** Returns slot assignment and grip telemetry metadata for all player slots. */
+  public static getSlots(): SwitchSlotInfo[] {
+    return this.controllers.getAllSlots();
+  }
+
   /** Defines or replaces a named Action Map (e.g. 'gameplay', 'ui'). */
   public static defineMap(
     mapName: string,
@@ -150,6 +188,9 @@ export class Input {
     if (parsed.keyboardSlot !== undefined) {
       this._keyboardSlot = parsed.keyboardSlot;
     }
+    if (parsed.defaultJoyConMode !== undefined) {
+      this.controllers.setDefaultJoyConMode(parsed.defaultJoyConMode);
+    }
     for (const [mapName, mapConfig] of Object.entries(parsed.maps)) {
       this.defineMap(mapName, mapConfig.actions, mapConfig.enabled !== false);
     }
@@ -178,6 +219,7 @@ export class Input {
     return {
       version: 1,
       keyboardSlot: this._keyboardSlot,
+      defaultJoyConMode: this.controllers.getDefaultJoyConMode(),
       maps,
       calibration: this.controllers.getCalibration(),
     };

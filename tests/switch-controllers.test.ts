@@ -636,6 +636,43 @@ describe('SwitchControllerManager (WebHID lifecycle, runtime grip switching, LED
 
     manager.dispose();
   });
+
+  it('respects defaultJoyConMode for auto-assign (vertical 2-player and dual auto-pairing)', async () => {
+    // 1. defaultJoyConMode: 'vertical' -> L and R auto-assign to slots 0 and 1 as vertical-l / vertical-r
+    const hidVert = new MockHid();
+    const l1 = new MockHidDevice(SWITCH_PRODUCT_IDS.joyConL, 'Joy-Con (L)');
+    const r1 = new MockHidDevice(SWITCH_PRODUCT_IDS.joyConR, 'Joy-Con (R)');
+    hidVert.pickerDevices = [l1, r1];
+
+    const vertMgr = new SwitchControllerManager({
+      hid: hidVert,
+      isSecureContext: () => true,
+      autoAssign: true,
+      defaultJoyConMode: 'vertical',
+    });
+    await vertMgr.requestDevices();
+    expect(vertMgr.getSlotInfo(0).activeGrip).toBe('vertical-l');
+    expect(vertMgr.getSlotInfo(1).activeGrip).toBe('vertical-r');
+    vertMgr.dispose();
+
+    // 2. defaultJoyConMode: 'dual' -> connecting L then R automatically combines both into slot 0 as dual
+    const hidDual = new MockHid();
+    const l2 = new MockHidDevice(SWITCH_PRODUCT_IDS.joyConL, 'Joy-Con (L)');
+    const r2 = new MockHidDevice(SWITCH_PRODUCT_IDS.joyConR, 'Joy-Con (R)');
+    hidDual.pickerDevices = [l2, r2];
+
+    const dualMgr = new SwitchControllerManager({
+      hid: hidDual,
+      isSecureContext: () => true,
+      autoAssign: true,
+      defaultJoyConMode: 'dual',
+    });
+    await dualMgr.requestDevices();
+    expect(dualMgr.getSlotInfo(0).activeGrip).toBe('dual');
+    expect(dualMgr.getSlotInfo(0).deviceIds).toHaveLength(2);
+    expect(dualMgr.getSlotInfo(1).deviceIds).toHaveLength(0);
+    dualMgr.dispose();
+  });
 });
 
 describe('Switch IMU (accelerometer & gyroscope) and HD Rumble', () => {

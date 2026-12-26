@@ -16,6 +16,7 @@ export function createDefaultInputMap(): InputMapConfig {
   return {
     version: 1,
     keyboardSlot: 0,
+    defaultJoyConMode: 'horizontal',
     maps: {
       gameplay: {
         enabled: true,
@@ -152,6 +153,7 @@ export function parseInputMapConfig(input: string | Record<string, unknown>): In
   const config: InputMapConfig = {
     version: 1,
     keyboardSlot: 0,
+    defaultJoyConMode: 'horizontal',
     maps: {},
   };
 
@@ -160,6 +162,10 @@ export function parseInputMapConfig(input: string | Record<string, unknown>): In
 
   if (typeof obj.keyboardSlot === 'number' && Number.isInteger(obj.keyboardSlot) && obj.keyboardSlot >= 0) {
     config.keyboardSlot = obj.keyboardSlot;
+  }
+
+  if (obj.defaultJoyConMode === 'horizontal' || obj.defaultJoyConMode === 'vertical' || obj.defaultJoyConMode === 'dual') {
+    config.defaultJoyConMode = obj.defaultJoyConMode;
   }
 
   if (obj.maps && typeof obj.maps === 'object') {
