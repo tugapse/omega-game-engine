@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Nintendo Switch controller support (`src/input/`, `SwitchControllerManager`) via **WebHID** with per-slot **Gamepad API** fallback, decoupled from WebGL2 and editor UI:
+  - Supports Pro Controller (`pro`), combined Dual Joy-Con (`dual`), horizontal single Joy-Con (`single-l`, `single-r`) with 90° stick rotation and remapped face buttons, and upright single Joy-Con (`vertical-l`, `vertical-r`).
+  - Canonical input contract (`south`/`east`/`west`/`north`, `shoulderL/R`, `triggerL/R`, `start`/`select`/`home`/`capture`, Y-down `leftStick`/`rightStick`, `activeGrip` telemetry).
+  - Project-persisted JSON calibration (`SwitchCalibrationConfig`) with radial deadzone, axis inversion, and drift offsets resolved by default/kind/slot/device precedence.
+  - Runtime grip switching (`dual` / `single` / `vertical`), player slot LED control (subcommand `0x30`), clean Bluetooth disconnect/reconnect handling, and Linux udev helper script (`scripts/setup-switch-webhid-linux.sh`).
+
 ### Changed
 
 - The guide has a site of its own, https://tugapse.github.io/omega-game-engine/guide/, with a search and coloured code, made by `npm run build-guide` without TypeDoc. It is published from `master`, and does not need a new version.
