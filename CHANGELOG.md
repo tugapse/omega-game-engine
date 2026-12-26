@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Soft 2D cloud edges (`SkyboxShader.clouds.edgeSoftness`, 0..1, default `0.6`, persisted by `SkySettings`): decouples 2D cloud opacity from optical depth, adds smooth edge erosion (`eatenSoft`), wispy edge breakup, overhead mipmap fix without horizon aliasing, and plain-sky edge softening (`clouds.glsl`).
+
 ## 9.8.0 (2026-12-26)
 
 ### Added

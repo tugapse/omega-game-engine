@@ -3,6 +3,7 @@ uniform float u_weatherCondition;  // 0 clear, 1 storm
 uniform float u_cloudSparsity;
 uniform vec3 u_cloudOffset;        // where the wind and the seed put them
 uniform int u_cloudOctaves;
+uniform float u_cloudEdgeSoftness;
 uniform vec3 u_cloudLight;         // their colours (CloudColoring)
 uniform vec3 u_cloudShade;
 
@@ -37,7 +38,9 @@ vec4 cloudsAt(vec3 viewDir) {
 
     float base = mix(0.75, 0.15, u_weatherCondition);
     float from = clamp(base + u_cloudSparsity * (1.0 - base), 0.0, 0.98);
-    float cover = smoothstep(from, from + mix(0.35, 0.15, u_weatherCondition), noise) * edgeFade;
+    float soft = clamp(u_cloudEdgeSoftness, 0.0, 1.0);
+    float spread = mix(0.35, 0.15, u_weatherCondition) * (1.0 + soft * 0.8);
+    float cover = smoothstep(from - soft * 0.05, from + spread, noise) * edgeFade;
     if (cover <= 0.0) return vec4(0.0);
 
     blocked = cover * 0.95;
