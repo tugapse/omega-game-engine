@@ -445,6 +445,8 @@ export enum ShaderUniformsEnum {
   U_CLOUD_SHAPE = "u_cloudShape",
   U_CLOUD_MOVE = "u_cloudMove",
   U_CLOUD_STEPS = "u_cloudSteps",
+  /** How softly the 2D clouds' edges fade into the sky, from 0 (crisp) to 1 (feathered). */
+  U_CLOUD_EDGE_SOFTNESS = "u_cloudEdgeSoftness",
   /** Clouds with a volume (glsl/sky/cloud-volume-sky.glsl). */
   U_CLOUD_DOME = "u_cloudDome",
   U_CLOUD_DOME_MOVED = "u_cloudDomeMoved",
