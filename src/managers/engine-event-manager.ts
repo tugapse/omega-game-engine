@@ -42,7 +42,7 @@ export class EngineEventManager {
     this.canvas.addEventListener('pointermove', this.onPointerMove);
     this.canvas.addEventListener('pointerup', this.onPointerUp);
     this.canvas.addEventListener('pointercancel', this.onPointerUp);
-    this.canvas.addEventListener('pointerleave', () => Pointer.router?.hover(null));
+    this.canvas.addEventListener('pointerleave', this.onPointerLeave);
 
     // Global event listeners
     document.addEventListener(
@@ -52,6 +52,35 @@ export class EngineEventManager {
     window.addEventListener('focus', this.onEngineWindowFocus);
     window.addEventListener('blur', this.onEngineWindowBlur);
   }
+
+  /**
+   * Removes all event listeners bound to the canvas, document, and window.
+   */
+  public destroy(): void {
+    this.canvas.removeEventListener('contextmenu', this.onEngineContextMenu);
+    this.canvas.removeEventListener('keydown', this.onEngineKeyDown);
+    this.canvas.removeEventListener('keyup', this.onEngineKeyUp);
+    this.canvas.removeEventListener('mousemove', this.onEngineMouseMove);
+    this.canvas.removeEventListener('mousedown', this.onEngineMouseDown);
+    this.canvas.removeEventListener('mouseup', this.onEngineMouseUp);
+    this.canvas.removeEventListener('mouseleave', this.onEngineMouseLeave);
+    this.canvas.removeEventListener('focus', this.onEngineFocus);
+    this.canvas.removeEventListener('blur', this.onEngineBlur);
+    this.canvas.removeEventListener('wheel', this.onEngineMouseScroll);
+    this.canvas.removeEventListener('pointerdown', this.onPointerDown);
+    this.canvas.removeEventListener('pointermove', this.onPointerMove);
+    this.canvas.removeEventListener('pointerup', this.onPointerUp);
+    this.canvas.removeEventListener('pointercancel', this.onPointerUp);
+    this.canvas.removeEventListener('pointerleave', this.onPointerLeave);
+
+    document.removeEventListener('visibilitychange', this.onEngineVisibilityChange);
+    window.removeEventListener('focus', this.onEngineWindowFocus);
+    window.removeEventListener('blur', this.onEngineWindowBlur);
+  }
+
+  private onPointerLeave = (): void => {
+    Pointer.router?.hover(null);
+  };
 
   /**
    * Calculates the coordinates of an event relative to the canvas boundaries.

@@ -132,6 +132,9 @@ export class Keybord {
     return this.keyUp[key.toLowerCase()] === true;
   }
 }
+
+/** Correctly-spelled alias of {@link Keybord}. */
+export { Keybord as Keyboard };
 /**
  * Manages the state and retrieval of connected gamepads.
  */

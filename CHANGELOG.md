@@ -4,6 +4,11 @@
 
 ### Added
 
+- Unified static, action-based **`Input`** system (`src/input/input-system.ts`, `InputMapConfig`, `createDefaultInputMap`):
+  - Abstracts input sources (keyboard, mouse, WebHID Switch controllers, Gamepad API) behind logical `button`, `axis`, and `vector2` actions (`Input.isActionPressed/Down/Released`, `Input.getAxis`, `Input.getVector2`, `Input.getMotion`, `Input.rumble`).
+  - Supports activatable **Action Maps** (`enableMap`, `disableMap`, `setActiveMap`, e.g. `gameplay` vs `ui`), per-slot multiplayer (`Input.setKeyboardSlot(slot)` and per-binding `slot` overrides), and JSON persistence (`loadMapJson` / `exportMapJson`).
+  - `Engine.autoUpdateInput` (defaults to `true`) automatically calls `Input.update()` and `InputFrame.clear()` inside `Engine.update()`, and `Engine.destroy()` now cleans up `EngineEventManager` listeners.
+  - Added `Keyboard` as a correctly-spelled alias of `Keybord`.
 - Nintendo Switch controller support (`src/input/`, `SwitchControllerManager`) via **WebHID** with per-slot **Gamepad API** fallback, decoupled from WebGL2 and editor UI:
   - Supports Pro Controller (`pro`), combined Dual Joy-Con (`dual`), horizontal single Joy-Con (`single-l`, `single-r`) with 90° stick rotation and remapped face buttons, and upright single Joy-Con (`vertical-l`, `vertical-r`).
   - Canonical input contract (`south`/`east`/`west`/`north`, `shoulderL/R`, `triggerL/R`, `start`/`select`/`home`/`capture`, Y-down `leftStick`/`rightStick`, `activeGrip` telemetry).
