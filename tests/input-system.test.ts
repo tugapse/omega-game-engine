@@ -174,10 +174,11 @@ describe('Unified static Input system', () => {
     expect(Input.isActionDown('ui/confirm')).toBe(true);
   });
 
-  it('round-trips InputMapConfig through JSON including calibration', () => {
+  it('round-trips InputMapConfig through JSON including calibration and defaultJoyConMode', () => {
     Input.configureControllers({ hid: null, getGamepads: () => [] });
     const map = createDefaultInputMap();
     map.keyboardSlot = 1;
+    map.defaultJoyConMode = 'vertical';
     Input.loadMap(map);
 
     const json = Input.exportMapJson();
@@ -186,6 +187,7 @@ describe('Unified static Input system', () => {
     Input.loadMapJson(json);
 
     expect(Input.keyboardSlot).toBe(1);
+    expect(Input.defaultJoyConMode).toBe('vertical');
     expect(Input.isMapEnabled('gameplay')).toBe(true);
     expect(Input.isMapEnabled('ui')).toBe(false);
   });

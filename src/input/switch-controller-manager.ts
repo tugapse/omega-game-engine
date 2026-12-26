@@ -26,6 +26,7 @@ import {
   createEmptyControllerState,
   resetControllerState,
   type CanonicalControllerState,
+  type DefaultJoyConMode,
   type GamepadLike,
   type HidLike,
   type SingleJoyConOrientation,
@@ -43,6 +44,8 @@ export interface SwitchControllerManagerOptions {
   maxSlots?: number;
   /** Automatically assign newly connected WebHID devices to free slots (defaults to true). */
   autoAssign?: boolean;
+  /** Default grip mode used when Joy-Cons are auto-assigned (defaults to 'horizontal'). */
+  defaultJoyConMode?: DefaultJoyConMode;
   /** Initial project calibration configuration. */
   calibration?: SwitchCalibrationConfig;
   /** Optional WebHID implementation override (for testing). */
@@ -95,6 +98,7 @@ export class SwitchControllerManager {
 
   private readonly maxSlots: number;
   private readonly autoAssign: boolean;
+  private defaultJoyConMode: DefaultJoyConMode;
   private readonly getGamepads: () => ReadonlyArray<GamepadLike | null>;
   private readonly slots: InternalSlot[] = [];
   private readonly unsubscribers: Array<() => void> = [];
@@ -103,6 +107,7 @@ export class SwitchControllerManager {
   constructor(options: SwitchControllerManagerOptions = {}) {
     this.maxSlots = Math.max(1, options.maxSlots ?? 4);
     this.autoAssign = options.autoAssign ?? true;
+    this.defaultJoyConMode = options.defaultJoyConMode ?? 'horizontal';
     this.getGamepads = options.getGamepads ?? getBrowserGamepads;
     this.calibration = options.calibration
       ? parseCalibrationConfig(options.calibration as unknown as Record<string, unknown>)
@@ -134,6 +139,16 @@ export class SwitchControllerManager {
   /** Number of configured player slots. */
   public get slotCount(): number {
     return this.maxSlots;
+  }
+
+  /** Default grip mode applied when Joy-Cons are auto-assigned on connection. */
+  public getDefaultJoyConMode(): DefaultJoyConMode {
+    return this.defaultJoyConMode;
+  }
+
+  /** Sets the default grip mode for future auto-assigned Joy-Con connections. */
+  public setDefaultJoyConMode(mode: DefaultJoyConMode): void {
+    this.defaultJoyConMode = mode;
   }
 
   /** Whether WebHID is supported in the current runtime. */
@@ -567,14 +582,41 @@ export class SwitchControllerManager {
 
     if (!this.autoAssign) return;
 
+    if (info.kind === 'pro') {
+      const freeIndex = this.findFirstFreeSlotIndex(-1);
+      if (freeIndex !== -1) this.assignPro(freeIndex, info.id);
+      return;
+    }
+
+    if (this.defaultJoyConMode === 'dual') {
+      const neededKind: SwitchDeviceKind = info.kind === 'joycon-l' ? 'joycon-r' : 'joycon-l';
+      const partnerSlot = this.findStandaloneSlotByKind(neededKind);
+      if (partnerSlot && partnerSlot.assignment && partnerSlot.assignment.mode !== 'dual' && partnerSlot.assignment.mode !== 'pro') {
+        const partnerId = partnerSlot.assignment.deviceId;
+        const leftId = info.kind === 'joycon-l' ? info.id : partnerId;
+        const rightId = info.kind === 'joycon-r' ? info.id : partnerId;
+        this.assignDual(partnerSlot.slotIndex, leftId, rightId);
+        return;
+      }
+    }
+
     const freeIndex = this.findFirstFreeSlotIndex(-1);
     if (freeIndex === -1) return;
 
-    if (info.kind === 'pro') {
-      this.assignPro(freeIndex, info.id);
-    } else {
-      this.assignSingle(freeIndex, info.id);
+    const orientation: SingleJoyConOrientation = this.defaultJoyConMode === 'vertical' ? 'vertical' : 'horizontal';
+    this.assignSingle(freeIndex, info.id, orientation);
+  }
+
+  private findStandaloneSlotByKind(kind: SwitchDeviceKind): InternalSlot | null {
+    for (const slot of this.slots) {
+      const a = slot.assignment;
+      if (!a || a.mode === 'pro' || a.mode === 'dual') continue;
+      const isLeft = a.mode === 'single-l' || a.mode === 'vertical-l';
+      if ((kind === 'joycon-l' && isLeft) || (kind === 'joycon-r' && !isLeft)) {
+        return slot;
+      }
     }
+    return null;
   }
 
   private handleDeviceDisconnected(info: SwitchDeviceInfo): void {

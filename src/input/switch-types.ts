@@ -21,6 +21,14 @@ export type SwitchGripMode = 'dual' | 'single-l' | 'single-r' | 'vertical-l' | '
 /** Orientation for a single standalone Joy-Con slot. */
 export type SingleJoyConOrientation = 'horizontal' | 'vertical';
 
+/**
+ * Default mode applied when Joy-Cons are auto-assigned on connection:
+ * - 'horizontal': each Joy-Con takes a free slot in sideways single mode ('single-l' / 'single-r')
+ * - 'vertical': each Joy-Con takes a free slot in upright 1-handed mode ('vertical-l' / 'vertical-r')
+ * - 'dual': complementary Joy-Con L + R auto-pair into a single 'dual' slot
+ */
+export type DefaultJoyConMode = 'horizontal' | 'vertical' | 'dual';
+
 /** Active transport backing a controller slot. */
 export type ControllerTransport = 'webhid' | 'gamepad' | 'none';
 

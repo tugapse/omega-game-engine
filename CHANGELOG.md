@@ -6,7 +6,7 @@
 
 - Unified static, action-based **`Input`** system (`src/input/input-system.ts`, `InputMapConfig`, `createDefaultInputMap`):
   - Abstracts input sources (keyboard, mouse, WebHID Switch controllers, Gamepad API) behind logical `button`, `axis`, and `vector2` actions (`Input.isActionPressed/Down/Released`, `Input.getAxis`, `Input.getVector2`, `Input.getMotion`, `Input.rumble`).
-  - Supports activatable **Action Maps** (`enableMap`, `disableMap`, `setActiveMap`, e.g. `gameplay` vs `ui`), per-slot multiplayer (`Input.setKeyboardSlot(slot)` and per-binding `slot` overrides), and JSON persistence (`loadMapJson` / `exportMapJson`).
+  - Supports activatable **Action Maps** (`enableMap`, `disableMap`, `setActiveMap`, e.g. `gameplay` vs `ui`), per-slot multiplayer (`Input.setKeyboardSlot(slot)` and per-binding `slot` overrides), `defaultJoyConMode` (`'horizontal' | 'vertical' | 'dual'` for auto-assignment/auto-pairing), direct controller helpers (`Input.pairControllers`, `Input.setSlotGripMode`, `Input.getSlots`), and JSON persistence (`loadMapJson` / `exportMapJson`).
   - `Engine.autoUpdateInput` (defaults to `true`) automatically calls `Input.update()` and `InputFrame.clear()` inside `Engine.update()`, and `Engine.destroy()` now cleans up `EngineEventManager` listeners.
   - Added `Keyboard` as a correctly-spelled alias of `Keybord`.
 - Nintendo Switch controller support (`src/input/`, `SwitchControllerManager`) via **WebHID** with per-slot **Gamepad API** fallback, decoupled from WebGL2 and editor UI:
