@@ -16,6 +16,7 @@ The tools that try, measure and document the engine. Run them from the root of t
 | Check that the guide's examples run | `npm run run-guide` |
 | Build the guide's site | `npm run build-guide` |
 | Update the documentation for a release | `npm run build-docs` |
+| Allow WebHID access to Nintendo Switch controllers on Linux | `./scripts/setup-switch-webhid-linux.sh` |
 
 ## What runs by itself
 
@@ -47,6 +48,16 @@ Copies the shaders of `src/shaders/glsl/` into `src/shaders/embedded-shaders.ts`
 
 ```bash
 npm run embed-shaders
+```
+
+### `setup-switch-webhid-linux.sh`
+
+Installs `/etc/udev/rules.d/50-nintendo-switch-webhid.rules` on Linux so browsers can open `/dev/hidraw*` for Nintendo Switch Joy-Con (L/R) and Pro Controllers via WebHID (not needed on Windows or macOS).
+
+**When:** once per Linux machine where you test or use Nintendo Switch controllers in a browser without `steam-devices`.
+
+```bash
+./scripts/setup-switch-webhid-linux.sh
 ```
 
 ## Measuring
