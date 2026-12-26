@@ -4,6 +4,7 @@
 export * from './switch-types';
 export * from './switch-calibration';
 export * from './switch-hid-protocol';
+export * from './switch-rumble';
 export * from './switch-mapper';
 export * from './switch-gamepad-fallback';
 export * from './switch-webhid-transport';

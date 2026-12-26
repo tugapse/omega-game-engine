@@ -33,6 +33,25 @@ export interface StickAxes {
   y: number;
 }
 
+/** 3D vector used for IMU accelerometer (G) and gyroscope (deg/s) readings. */
+export interface Vec3Like {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** Motion sensor state (accelerometer + gyroscope) aligned to the active grip mode. */
+export interface ControllerMotionState {
+  /** True when live IMU samples have been received from the controller. */
+  available: boolean;
+  /** Linear acceleration in G (1 G ≈ 9.80665 m/s²). */
+  accel: Vec3Like;
+  /** Angular velocity in degrees per second (deg/s). */
+  gyro: Vec3Like;
+  /** Number of IMU samples decoded in the latest HID report (typically 3 at 60Hz). */
+  sampleCount: number;
+}
+
 /** Directional pad state (active in dual/pro modes). */
 export interface DpadState {
   up: boolean;
@@ -81,6 +100,12 @@ export interface CanonicalControllerState {
   // Analog sticks (X-right, Y-down in [-1, 1])
   leftStick: StickAxes;
   rightStick: StickAxes;
+
+  // Motion sensors (IMU: accelerometer in G, gyroscope in deg/s)
+  /** Primary IMU sensor for the slot (Pro, single Joy-Con, or Joy-Con R in dual mode). */
+  motion: ControllerMotionState;
+  /** Secondary IMU sensor (Joy-Con L in dual mode; unavailable in single/pro modes). */
+  secondaryMotion: ControllerMotionState;
 }
 
 /**
@@ -121,6 +146,16 @@ export interface SwitchRawDeviceState {
   leftStickY: number;
   rightStickX: number;
   rightStickY: number;
+
+  // Native IMU readings (averaged over the 3 samples in report 0x30)
+  imuAvailable: boolean;
+  imuSampleCount: number;
+  accelX: number;
+  accelY: number;
+  accelZ: number;
+  gyroX: number;
+  gyroY: number;
+  gyroZ: number;
 
   // Device telemetry
   batteryLevel: number;
@@ -181,6 +216,20 @@ export interface HidLike {
   removeEventListener(type: 'connect' | 'disconnect', listener: (event: HidConnectionEventLike) => void): void;
 }
 
+/** Minimal structural subset of W3C GamepadHapticActuator for fallback rumble. */
+export interface GamepadHapticActuatorLike {
+  playEffect?(
+    type: string,
+    params?: {
+      startDelay?: number;
+      duration?: number;
+      weakMagnitude?: number;
+      strongMagnitude?: number;
+    },
+  ): Promise<string>;
+  reset?(): Promise<string>;
+}
+
 /** Minimal structural subset of a W3C Gamepad for fallback reading and test mocks. */
 export interface GamepadLike {
   readonly id: string;
@@ -189,6 +238,7 @@ export interface GamepadLike {
   readonly mapping: string;
   readonly axes: ReadonlyArray<number>;
   readonly buttons: ReadonlyArray<{ readonly pressed: boolean; readonly value: number }>;
+  readonly vibrationActuator?: GamepadHapticActuatorLike | null;
 }
 
 /** Identifies the Switch device kind from its USB/Bluetooth product ID, or null if unsupported. */
@@ -198,6 +248,28 @@ export function getSwitchDeviceKind(vendorId: number, productId: number): Switch
   if (productId === SWITCH_PRODUCT_IDS.joyConR) return 'joycon-r';
   if (productId === SWITCH_PRODUCT_IDS.proController) return 'pro';
   return null;
+}
+
+/** Allocates a fresh neutral ControllerMotionState. */
+export function createEmptyMotionState(): ControllerMotionState {
+  return {
+    available: false,
+    accel: { x: 0, y: 0, z: 0 },
+    gyro: { x: 0, y: 0, z: 0 },
+    sampleCount: 0,
+  };
+}
+
+/** Resets a ControllerMotionState in-place without allocating. */
+export function resetMotionState(motion: ControllerMotionState): void {
+  motion.available = false;
+  motion.accel.x = 0;
+  motion.accel.y = 0;
+  motion.accel.z = 0;
+  motion.gyro.x = 0;
+  motion.gyro.y = 0;
+  motion.gyro.z = 0;
+  motion.sampleCount = 0;
 }
 
 /** Allocates a fresh canonical controller state initialized to neutral defaults. */
@@ -224,6 +296,8 @@ export function createEmptyControllerState(slotIndex = 0): CanonicalControllerSt
     dpad: { up: false, down: false, left: false, right: false },
     leftStick: { x: 0, y: 0 },
     rightStick: { x: 0, y: 0 },
+    motion: createEmptyMotionState(),
+    secondaryMotion: createEmptyMotionState(),
   };
 }
 
@@ -253,6 +327,8 @@ export function resetControllerState(state: CanonicalControllerState): void {
   state.leftStick.y = 0;
   state.rightStick.x = 0;
   state.rightStick.y = 0;
+  resetMotionState(state.motion);
+  resetMotionState(state.secondaryMotion);
 }
 
 /** Allocates a fresh raw HID device state initialized to neutral defaults. */
@@ -282,6 +358,14 @@ export function createEmptyRawDeviceState(): SwitchRawDeviceState {
     leftStickY: 0,
     rightStickX: 0,
     rightStickY: 0,
+    imuAvailable: false,
+    imuSampleCount: 0,
+    accelX: 0,
+    accelY: 0,
+    accelZ: 0,
+    gyroX: 0,
+    gyroY: 0,
+    gyroZ: 0,
     batteryLevel: 0,
     lastReportTimestamp: 0,
   };
@@ -313,6 +397,14 @@ export function resetRawDeviceState(state: SwitchRawDeviceState): void {
   state.leftStickY = 0;
   state.rightStickX = 0;
   state.rightStickY = 0;
+  state.imuAvailable = false;
+  state.imuSampleCount = 0;
+  state.accelX = 0;
+  state.accelY = 0;
+  state.accelZ = 0;
+  state.gyroX = 0;
+  state.gyroY = 0;
+  state.gyroZ = 0;
   state.batteryLevel = 0;
   state.lastReportTimestamp = 0;
 }

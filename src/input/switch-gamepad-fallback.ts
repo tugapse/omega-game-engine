@@ -3,7 +3,12 @@
  * Mutates the destination state in-place for zero per-frame allocations.
  */
 import { applyStickCalibration, type SwitchCalibrationProfile } from './switch-calibration';
-import type { CanonicalControllerState, GamepadLike, SwitchGripMode } from './switch-types';
+import {
+  resetMotionState,
+  type CanonicalControllerState,
+  type GamepadLike,
+  type SwitchGripMode,
+} from './switch-types';
 
 function isButtonPressed(gamepad: GamepadLike, index: number): boolean {
   const btn = gamepad.buttons[index];
@@ -70,6 +75,8 @@ export function mapGamepadToCanonical(
 
   applyStickCalibration(lx, ly, calibration.leftStick, out.leftStick);
   applyStickCalibration(rx, ry, calibration.rightStick, out.rightStick);
+  resetMotionState(out.motion);
+  resetMotionState(out.secondaryMotion);
 }
 
 /** Safely reads connected gamepads from the browser Gamepad API when available. */

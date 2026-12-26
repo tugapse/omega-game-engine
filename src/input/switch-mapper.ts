@@ -4,8 +4,80 @@
  *
  * Stick coordinate convention: X-right (+1 right), Y-down (+1 down, -1 up), matching W3C Gamepad API.
  */
-import { applyStickCalibration, type SwitchCalibrationProfile } from './switch-calibration';
-import type { CanonicalControllerState, SwitchRawDeviceState } from './switch-types';
+import {
+  applyGyroCalibration,
+  applyStickCalibration,
+  type GyroCalibration,
+  type SwitchCalibrationProfile,
+} from './switch-calibration';
+import {
+  resetMotionState,
+  type CanonicalControllerState,
+  type ControllerMotionState,
+  type SwitchRawDeviceState,
+} from './switch-types';
+
+/**
+ * Maps raw IMU accelerometer/gyroscope samples into a ControllerMotionState without allocating.
+ *
+ * Modes:
+ * - 'upright-left' / 'pro': native sensor axes (X, Y, Z)
+ * - 'upright-right': Joy-Con R sensor is mounted mirrored on Y/Z relative to Joy-Con L -> (X, -Y, -Z)
+ * - 'horizontal-left': rotated 90 deg CCW -> (-Y, X, Z)
+ * - 'horizontal-right': Joy-Con R mirrored + rotated 90 deg CW -> (-Y, -X, -Z)
+ */
+function mapImuToMotion(
+  raw: SwitchRawDeviceState,
+  orientation: 'pro' | 'upright-left' | 'upright-right' | 'horizontal-left' | 'horizontal-right',
+  gyroCalibration: GyroCalibration | undefined,
+  out: ControllerMotionState,
+): void {
+  if (!raw.imuAvailable) {
+    resetMotionState(out);
+    return;
+  }
+
+  let ax = raw.accelX;
+  let ay = raw.accelY;
+  let az = raw.accelZ;
+  let gx = raw.gyroX;
+  let gy = raw.gyroY;
+  let gz = raw.gyroZ;
+
+  if (orientation === 'upright-right') {
+    ay = -ay;
+    az = -az;
+    gy = -gy;
+    gz = -gz;
+  } else if (orientation === 'horizontal-left') {
+    const nx = -ay;
+    const ny = ax;
+    ax = nx;
+    ay = ny;
+    const ngx = -gy;
+    const ngy = gx;
+    gx = ngx;
+    gy = ngy;
+  } else if (orientation === 'horizontal-right') {
+    const nx = -ay;
+    const ny = -ax;
+    ax = nx;
+    ay = ny;
+    az = -az;
+    const ngx = -gy;
+    const ngy = -gx;
+    gx = ngx;
+    gy = ngy;
+    gz = -gz;
+  }
+
+  out.available = true;
+  out.sampleCount = raw.imuSampleCount;
+  out.accel.x = ax;
+  out.accel.y = ay;
+  out.accel.z = az;
+  applyGyroCalibration(gx, gy, gz, gyroCalibration, out.gyro);
+}
 
 /**
  * Maps a Nintendo Switch Pro Controller raw state to the canonical state.
@@ -45,6 +117,9 @@ export function mapProToCanonical(
   // Invert native Switch HID Y-up to canonical Y-down
   applyStickCalibration(raw.leftStickX, -raw.leftStickY, calibration.leftStick, out.leftStick);
   applyStickCalibration(raw.rightStickX, -raw.rightStickY, calibration.rightStick, out.rightStick);
+
+  mapImuToMotion(raw, 'pro', calibration.gyro, out.motion);
+  resetMotionState(out.secondaryMotion);
 }
 
 /**
@@ -86,6 +161,10 @@ export function mapDualToCanonical(
   // Invert native Switch HID Y-up to canonical Y-down
   applyStickCalibration(leftRaw.leftStickX, -leftRaw.leftStickY, calibration.leftStick, out.leftStick);
   applyStickCalibration(rightRaw.rightStickX, -rightRaw.rightStickY, calibration.rightStick, out.rightStick);
+
+  // Primary motion uses Joy-Con R (dominant hand), secondary exposes Joy-Con L
+  mapImuToMotion(rightRaw, 'upright-right', calibration.gyro, out.motion);
+  mapImuToMotion(leftRaw, 'upright-left', calibration.gyro, out.secondaryMotion);
 }
 
 /**
@@ -138,6 +217,9 @@ export function mapSingleLeftToCanonical(
   applyStickCalibration(rotX, rotY, calibration.leftStick, out.leftStick);
   out.rightStick.x = 0;
   out.rightStick.y = 0;
+
+  mapImuToMotion(raw, 'horizontal-left', calibration.gyro, out.motion);
+  resetMotionState(out.secondaryMotion);
 }
 
 /**
@@ -190,6 +272,9 @@ export function mapSingleRightToCanonical(
   applyStickCalibration(rotX, rotY, calibration.leftStick, out.leftStick);
   out.rightStick.x = 0;
   out.rightStick.y = 0;
+
+  mapImuToMotion(raw, 'horizontal-right', calibration.gyro, out.motion);
+  resetMotionState(out.secondaryMotion);
 }
 
 /**
@@ -233,6 +318,9 @@ export function mapVerticalLeftToCanonical(
   applyStickCalibration(raw.leftStickX, -raw.leftStickY, calibration.leftStick, out.leftStick);
   out.rightStick.x = 0;
   out.rightStick.y = 0;
+
+  mapImuToMotion(raw, 'upright-left', calibration.gyro, out.motion);
+  resetMotionState(out.secondaryMotion);
 }
 
 /**
@@ -276,4 +364,7 @@ export function mapVerticalRightToCanonical(
   applyStickCalibration(raw.rightStickX, -raw.rightStickY, calibration.leftStick, out.leftStick);
   out.rightStick.x = 0;
   out.rightStick.y = 0;
+
+  mapImuToMotion(raw, 'upright-right', calibration.gyro, out.motion);
+  resetMotionState(out.secondaryMotion);
 }

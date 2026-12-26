@@ -5,11 +5,14 @@
  */
 import { Signal } from '../core/signal';
 import {
+  buildEnableImuCommand,
+  buildEnableVibrationCommand,
   buildSetInputReportModeCommand,
   buildSetPlayerLightsCommand,
   parseSwitchInputReport,
   SWITCH_REPORT_IDS,
 } from './switch-hid-protocol';
+import { buildRumbleReport, type SwitchRumbleParams } from './switch-rumble';
 import {
   createEmptyRawDeviceState,
   getSwitchDeviceKind,
@@ -190,10 +193,13 @@ export class SwitchWebHidTransport {
     this.devices.set(id, entry);
     device.addEventListener('inputreport', onInputReport);
 
-    // Switch controller to Standard Full Mode (0x30) for 60Hz reports with 12-bit sticks
+    // Switch controller to Standard Full Mode (0x30) for 60Hz reports with 12-bit sticks and IMU
     await this.sendSubcommandSafe(entry, (counter) =>
       buildSetInputReportModeCommand(counter, SWITCH_REPORT_IDS.standardFull),
     );
+    // Enable 6-axis IMU (accelerometer + gyroscope) and HD Rumble vibration
+    await this.sendSubcommandSafe(entry, (counter) => buildEnableImuCommand(counter, true));
+    await this.sendSubcommandSafe(entry, (counter) => buildEnableVibrationCommand(counter, true));
 
     const info = this.toDeviceInfo(entry);
     this.onDeviceConnected.emit(info);
@@ -245,6 +251,44 @@ export class SwitchWebHidTransport {
     return this.sendSubcommandSafe(entry, (counter) =>
       buildSetPlayerLightsCommand(counter, slotIndex, flashing),
     );
+  }
+
+  /** Enables or disables the 6-axis IMU (accelerometer + gyroscope) on a connected device. */
+  public async setImuEnabled(deviceId: string, enabled: boolean): Promise<boolean> {
+    const entry = this.devices.get(deviceId);
+    if (!entry || !entry.connected) return false;
+    return this.sendSubcommandSafe(entry, (counter) => buildEnableImuCommand(counter, enabled));
+  }
+
+  /** Enables or disables HD Rumble vibration hardware on a connected device. */
+  public async setVibrationEnabled(deviceId: string, enabled: boolean): Promise<boolean> {
+    const entry = this.devices.get(deviceId);
+    if (!entry || !entry.connected) return false;
+    return this.sendSubcommandSafe(entry, (counter) => buildEnableVibrationCommand(counter, enabled));
+  }
+
+  /**
+   * Sends a fast rumble-only report (0x10) to a connected Switch controller.
+   * Pass null or amplitude 0 to stop vibration on the corresponding motor.
+   */
+  public async sendRumble(
+    deviceId: string,
+    left: SwitchRumbleParams | null,
+    right: SwitchRumbleParams | null = left,
+  ): Promise<boolean> {
+    const entry = this.devices.get(deviceId);
+    if (!entry || !entry.connected || !entry.device.opened) return false;
+    const counter = entry.packetCounter;
+    entry.packetCounter = (entry.packetCounter + 1) & 0x0f;
+    try {
+      await entry.device.sendReport(
+        SWITCH_REPORT_IDS.rumbleOnly,
+        buildRumbleReport(counter, left, right),
+      );
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Releases all global and per-device listeners. */
