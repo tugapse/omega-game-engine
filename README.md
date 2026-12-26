@@ -31,6 +31,7 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
 
 | | Link |
 | :--- | :--- |
+| **📖 Guide** | [tugapse.github.io/omega-game-engine/guide](https://tugapse.github.io/omega-game-engine/guide/): how to make a game with it, step by step, with examples that run |
 | **Knowledge Viewer** | [tugapse.github.io/omega-game-engine/knowledge](https://tugapse.github.io/omega-game-engine/knowledge/): the engine's code as an explorable 3D graph (folders, files and how they depend on each other) |
 | **API reference** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): TypeDoc pages for the engine's classes, behaviours and functions |
 | **Editor docs** | [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/): the Omega editor built on this engine |
@@ -161,7 +162,7 @@ requestAnimationFrame(function frame(now) {
 });
 ```
 
-[Getting started](https://tugapse.github.io/omega-game-engine/documents/Getting_started.html) explains it piece by piece.
+[Getting started](https://tugapse.github.io/omega-game-engine/guide/getting-started.html) explains it piece by piece.
 
 ## Concepts
 
@@ -180,25 +181,25 @@ Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RG
 
 ## Guide
 
-How to do things with the public API, with examples that compile and run. It is also in the [documentation site](https://tugapse.github.io/omega-game-engine/), beside the reference of every class.
+How to do things with the public API, with examples that compile and run. It has a site of its own, [tugapse.github.io/omega-game-engine/guide](https://tugapse.github.io/omega-game-engine/guide/), beside the reference of every class.
 
 | Page | What is in it |
 | :--- | :--- |
-| [Getting started](guide/getting-started.md) | a first program: the canvas, the camera, the light, the loop |
-| [Scenes and entities](guide/scenes-and-entities.md) | places, parents, finding, hiding and removing |
-| [Behaviours](guide/behaviours.md) | writing the game: scripts, their life, talking to each other |
-| [Input](guide/input.md) | keyboard, mouse, touch and gamepad |
-| [Cameras, lights and picture](guide/cameras-and-light.md) | a camera that follows, lights, shadows, tone and fog |
-| [Shapes and materials](guide/shapes-and-materials.md) | meshes, textures, instances, shader graphs |
-| [Models and animation](guide/models-and-animation.md) | FBX and COLLADA, clips, controllers, keys |
-| [Physics](guide/physics.md) | bodies, colliders, contacts, a character, rays, 2D |
-| [Sprites and 2D](guide/sprites-and-2d.md) | sprite sheets, layers, tile maps, shapes, 2D light |
-| [Interface](guide/interface.md) | HUD, menus, tweens, panels in the world |
-| [Sound and music](guide/sound.md) | emitters, buses, filters, synthesis |
-| [Sky, water and reflections](guide/sky-water-and-reflections.md) | day and night, clouds, water, probes |
-| [Terrain](guide/terrain.md) | relief, layers, grass and trees, sculpting |
-| [Prefabs, files and saving](guide/prefabs-and-saving.md) | copies, scenes, levels, loaders |
-| [Speed and quality](guide/performance.md) | presets, options menus, what costs |
+| [Getting started](https://tugapse.github.io/omega-game-engine/guide/getting-started.html) | a first program: the canvas, the camera, the light, the loop |
+| [Scenes and entities](https://tugapse.github.io/omega-game-engine/guide/scenes-and-entities.html) | places, parents, finding, hiding and removing |
+| [Behaviours](https://tugapse.github.io/omega-game-engine/guide/behaviours.html) | writing the game: scripts, their life, talking to each other |
+| [Input](https://tugapse.github.io/omega-game-engine/guide/input.html) | keyboard, mouse, touch and gamepad |
+| [Cameras, lights and picture](https://tugapse.github.io/omega-game-engine/guide/cameras-and-light.html) | a camera that follows, lights, shadows, tone and fog |
+| [Shapes and materials](https://tugapse.github.io/omega-game-engine/guide/shapes-and-materials.html) | meshes, textures, instances, shader graphs |
+| [Models and animation](https://tugapse.github.io/omega-game-engine/guide/models-and-animation.html) | FBX and COLLADA, clips, controllers, keys |
+| [Physics](https://tugapse.github.io/omega-game-engine/guide/physics.html) | bodies, colliders, contacts, a character, rays, 2D |
+| [Sprites and 2D](https://tugapse.github.io/omega-game-engine/guide/sprites-and-2d.html) | sprite sheets, layers, tile maps, shapes, 2D light |
+| [Interface](https://tugapse.github.io/omega-game-engine/guide/interface.html) | HUD, menus, tweens, panels in the world |
+| [Sound and music](https://tugapse.github.io/omega-game-engine/guide/sound.html) | emitters, buses, filters, synthesis |
+| [Sky, water and reflections](https://tugapse.github.io/omega-game-engine/guide/sky-water-and-reflections.html) | day and night, clouds, water, probes |
+| [Terrain](https://tugapse.github.io/omega-game-engine/guide/terrain.html) | relief, layers, grass and trees, sculpting |
+| [Prefabs, files and saving](https://tugapse.github.io/omega-game-engine/guide/prefabs-and-saving.html) | copies, scenes, levels, loaders |
+| [Speed and quality](https://tugapse.github.io/omega-game-engine/guide/performance.html) | presets, options menus, what costs |
 
 ## Playground
 
@@ -229,8 +230,11 @@ npm run playground   # demo scenes with live reload
 npm run build-js     # rollup browser bundles + api-extractor
 npm run check-guide  # compiles the guide's examples and looks up every name it writes
 npm run run-guide    # runs every page of the guide in Chrome, with a picture of each
+npm run build-guide  # the guide's site into docs/guide/; published once it is in master, without a new version
 npm run build-docs   # typedoc into docs/, guide included (the Knowledge Viewer stays in docs/knowledge/)
 ```
+
+What each script does, how to use it and when, the benchmarks included: [`scripts/README.md`](https://github.com/tugapse/omega-game-engine/blob/develop/scripts/README.md).
 
 `npm run build` runs three steps:
 
@@ -261,7 +265,7 @@ To try a local build in the editor, run `npm install --no-save ../omega-engine` 
 | Interface and text | `src/ui`, `src/text` | `UiCanvas`, its elements, layout, navigation and tweens; fonts drawn from distance fields. |
 | Shader graphs | `src/shader-graph` | `GraphMaterial` and the shaders that take a compiled graph. |
 | Audio | `src/audio` | `AudioEngine` (buses, master volume), `AudioCache`, `VoiceFactory`, `SequencerClock`. |
-| Guide | `guide/` | The pages of the guide. `typedoc.json` has their order. |
+| Guide | `guide/` | The pages of the guide. `guide/pages.txt` has their order. |
 | Tests | `tests/` | Vitest, in Node: anything that does not need a GPU. |
 
 ## How it works

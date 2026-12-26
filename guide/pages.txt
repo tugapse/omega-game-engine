@@ -1,0 +1,21 @@
+# The guide's pages, in their order, by group. Read by scripts/guide/pages.mjs.
+First steps
+  getting-started
+  scenes-and-entities
+  behaviours
+  input
+What is seen
+  cameras-and-light
+  shapes-and-materials
+  models-and-animation
+  sky-water-and-reflections
+How it plays
+  physics
+  interface
+  sound
+Kinds of world
+  sprites-and-2d
+  terrain
+Finishing
+  prefabs-and-saving
+  performance
