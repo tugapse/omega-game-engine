@@ -73,7 +73,7 @@ scene.addEntity(torch);
 
 ## Shadows
 
-Set `castShadows` on the light. One directional, up to four spot and two point lights cast them, those nearest the camera first. If lit surfaces show stripes, raise `shadowDepthBias` a little; if shadows come away from things, lower it.
+Set `castShadows` on the light. One directional, up to ten spot and two point lights cast them, those nearest the camera first. A scene starts with four of the spot lights: raise `maxSpotShadows` in the settings below for more. If lit surfaces show stripes, raise `shadowDepthBias` a little; if shadows come away from things, lower it.
 
 ## Exposure, tone and fog
 
@@ -85,6 +85,7 @@ settings.toneMapping = ToneMapping.ACES; // very bright colours fade out as on f
 settings.exposure.value = 1.1;
 settings.saturation.value = 1.05;
 settings.shadowDistance.value = 80; // less is sharper
+settings.maxSpotShadows.value = 10;
 
 scene.sceneFog.enabled = true;
 scene.sceneFog.fogType = FogType.EXPONENTIAL;

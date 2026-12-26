@@ -11,7 +11,7 @@ import { LightsUBO } from "./lights-ubo";
 import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
 
-import { ShadowFilter, ShadowPlanner } from "./shadows";
+import { SHADOW_BUDGET, ShadowFilter, ShadowPlanner } from "./shadows";
 import { AntiAliasing, CloudQuality, EngineQuality, PostQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
 
 /**
@@ -100,10 +100,10 @@ export class RenderPipelineSettings extends JsonSerializable {
   public targetFrameRate = new NumberRange(30, 15, 120, 1);
   public shadowMapSize = ShadowMapSize.Large;
   public shadowFilter = ShadowFilter.Softer;
-  /** Spot lights with a shadow per frame (nearest first, at most 4). */
-  public maxSpotShadows = new NumberRange(4, 0, 4, 1);
+  /** Spot lights with a shadow per frame (nearest first, at most 10). */
+  public maxSpotShadows = new NumberRange(4, 0, SHADOW_BUDGET.spot, 1);
   /** Point lights with a shadow per frame (6 views each, at most 2). */
-  public maxPointShadows = new NumberRange(2, 0, 2, 1);
+  public maxPointShadows = new NumberRange(2, 0, SHADOW_BUDGET.point, 1);
   /** Redraw a shadow view only when its light or a caster inside it changed. */
   public cacheShadows = true;
   /**
@@ -204,6 +204,9 @@ export class RenderPipelineSettings extends JsonSerializable {
   public override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.deserializeAutomatically(jsonObject);
+    // Scenes keep the limits of the engine they were saved with.
+    this.maxSpotShadows.max = SHADOW_BUDGET.spot;
+    this.maxPointShadows.max = SHADOW_BUDGET.point;
   }
 }
 

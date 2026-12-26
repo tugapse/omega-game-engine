@@ -162,7 +162,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
   [RenderQuality.Ultra]: {
     pipeline: {
       renderScale: 1, dynamicResolution: false, shadowsEnabled: true, shadowDistance: 120,
-      shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 4, maxPointShadows: 2,
+      shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 10, maxPointShadows: 2,
       terrainDetailDistance: 400, reflections: ReflectionQuality.Fine, clouds: CloudQuality.Fine, postEffects: PostQuality.Full,
     },
     terrain: { lodBias: 1.5, triplanar: true, grassRadius: 90, grassDensity: 3.5, treeShadows: true },
