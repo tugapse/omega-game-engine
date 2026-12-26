@@ -42,11 +42,12 @@ describe('a sky saved without a SunBehaviour', () => {
     const sky = shader(), read = shader();
     sky.clouds.useClouds = sky.stars.useStars = true;
     sky.clouds.wheatherCondition = 0.8;
+    sky.clouds.edgeSoftness = 0.25;
     sky.moon.moonDirection.set(0, 0.6, 0.8);
     sky.moon.moonColor = new Color(1, 0.5, 0.25, 1);
     SkySettings.read(read, JSON.parse(JSON.stringify(SkySettings.toJson(sky))));
     expect(SkySettings.toJson(read)).toEqual(SkySettings.toJson(sky));
-    expect([read.clouds.useClouds, read.clouds.wheatherCondition, +read.moon.moonDirection.y.toFixed(3)]).toEqual([true, 0.8, 0.6]);
+    expect([read.clouds.useClouds, read.clouds.wheatherCondition, read.clouds.edgeSoftness, +read.moon.moonDirection.y.toFixed(3)]).toEqual([true, 0.8, 0.25, 0.6]);
   });
 
   it('keeps its defaults for what an older scene did not save, or saved wrongly', () => {

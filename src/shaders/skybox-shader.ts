@@ -163,6 +163,8 @@ export class SkyboxShader extends Shader {
     cirrus: 0.4,
     /** With an atmosphere: how dark their shadow on the scene is, from 0 (none) to 1. */
     shadows: 0.8,
+    /** How softly 2D cloud edges dissolve into the sky, from 0 (crisp) to 1 (very soft). */
+    edgeSoftness: 0.6,
     cloudTiling: 0.05,
     /** Other clouds for each number. */
     cloudSeed: 10.0,
@@ -417,6 +419,7 @@ export class SkyboxShader extends Shader {
     this.setFloat(ShaderUniformsEnum.U_CLOUD_TILING, clouds.cloudTiling);
     this.setFloat(ShaderUniformsEnum.U_WHEATHER_CONDITION, clouds.wheatherCondition);
     this.setFloat(ShaderUniformsEnum.U_CLOUD_SPARSITY, clouds.cloudSparsity);
+    this.setFloat(ShaderUniformsEnum.U_CLOUD_EDGE_SOFTNESS, Math.min(Math.max(clouds.edgeSoftness, 0), 1));
   }
 
   /** The clouds of an atmosphere: the same settings, read as sizes and speeds of real ones. */
@@ -434,6 +437,7 @@ export class SkyboxShader extends Shader {
     this.setVec4(ShaderUniformsEnum.U_CLOUD_MOVE, place);
     this.setFloat(ShaderUniformsEnum.U_CIRRUS, c.cirrus);
     if (this.defines.includes('CLOUD_VOLUME')) return this.loadCloudDome(place);
+    this.setFloat(ShaderUniformsEnum.U_CLOUD_EDGE_SOFTNESS, Math.min(Math.max(c.edgeSoftness, 0), 1));
     // What is only seen in reflections needs less.
     this.setInt(ShaderUniformsEnum.U_CLOUD_STEPS, this.withoutSunDisc ? 1 : 4);
   }

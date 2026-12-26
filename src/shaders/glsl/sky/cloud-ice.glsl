@@ -18,7 +18,7 @@ const float ICE_HEIGHT = 8.0;
 vec4 iceAt(vec3 ice, float blur, float forward) {
     if (u_cirrus <= 0.0) return vec4(0.0);
     vec2 p = (ice.xy + u_cloudMove.xy * 1.6) * 0.022;
-    float wisps = textureLod(u_cloudMap, p, max(blur - 1.0, 0.0)).b * mix(0.4, 1.0, textureLod(u_cloudMap, p * 3.1, blur).b);
+    float wisps = textureLod(u_cloudMap, p, max(blur - 1.0, 0.0)).b * mix(0.4, 1.0, textureLod(u_cloudMap, p * 3.1, max(blur, 0.0)).b);
     float patches = textureLod(u_cloudMap, p.yx * 0.37, 0.0).a;
     float cover = smoothstep(0.75 - 0.6 * u_cirrus, 1.15, wisps * (0.4 + patches)) * 0.75 * exp(-ice.z / (CLOUDS_SEEN * 3.0));
     return vec4(u_cloudLight * (0.75 + 0.8 * forward) + u_cloudShade * 0.6, cover);

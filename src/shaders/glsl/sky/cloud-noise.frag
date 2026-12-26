@@ -8,7 +8,8 @@ out vec4 fragColor;
 uniform float u_slice;
 
 vec3 corner(ivec3 cell, int period, uint salt) {
-    uvec3 c = uvec3(((cell % period) + period) % period);
+    // Made positive first: % of a negative number is undefined in GLSL, and wrong on some drivers.
+    uvec3 c = uvec3((cell + period * 8) % period);
     uint h = c.x * 0x8da6b343u ^ c.y * 0xd8163841u ^ c.z * 0xcb1ab31fu ^ salt * 0x165667b1u;
     h = (h ^ (h >> 15)) * 0x2c1b3c6du;
     h = (h ^ (h >> 12)) * 0x297a2d39u;
