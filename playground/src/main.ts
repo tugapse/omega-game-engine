@@ -15,9 +15,10 @@ import { textScene } from './scenes/text';
 import { uiScene } from './scenes/ui';
 import { reflectionsScene } from './scenes/reflections';
 import { waterScene } from './scenes/water';
+import { postProcessingScene } from './scenes/post-processing';
 import { shaderGraphScene } from './scenes/shader-graph';
 
-const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene, uiScene, waterScene, reflectionsScene, shaderGraphScene];
+const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene, uiScene, waterScene, reflectionsScene, postProcessingScene, shaderGraphScene];
 
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('view') as HTMLCanvasElement;

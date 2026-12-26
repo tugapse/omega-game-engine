@@ -33,6 +33,25 @@ export enum CloudQuality {
   Fine = 2,
 }
 
+/** How much of the scene's post-process volumes is drawn. */
+export enum PostQuality {
+  /** None of it. */
+  Off = 0,
+  /** Only what costs next to nothing and makes the mood: colours and vignette. */
+  Essential = 1,
+  /** With bloom, from a smaller picture. */
+  Light = 2,
+  /** All of it. */
+  Full = 3,
+}
+
+/** How the jagged edges of the picture are smoothed. */
+export enum AntiAliasing {
+  None = 0,
+  /** Over the finished picture: cheap, a little softer. */
+  Fxaa = 1,
+}
+
 /** Presets for `RenderPipelineSettings.applyQuality` and `Scene.applyQuality`. */
 export enum RenderQuality {
   /** Phones and weak integrated GPUs. */
@@ -64,6 +83,8 @@ export interface QualityOverrides {
   terrainDetailDistance?: number;
   reflections?: ReflectionQuality;
   clouds?: CloudQuality;
+  postEffects?: PostQuality;
+  antiAliasing?: AntiAliasing;
   /** Multiplies every terrain's `lodBias`. */
   terrainLodBias?: number;
   triplanar?: boolean;
@@ -88,6 +109,7 @@ export interface PipelineQuality {
   terrainDetailDistance: number;
   reflections: ReflectionQuality;
   clouds: CloudQuality;
+  postEffects: PostQuality;
 }
 
 /**
@@ -117,7 +139,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
     pipeline: {
       renderScale: 0.5, dynamicResolution: true, shadowsEnabled: true, shadowDistance: 40,
       shadowMapSize: ShadowMapSize.Small, shadowFilter: ShadowFilter.Soft, maxSpotShadows: 1, maxPointShadows: 0,
-      terrainDetailDistance: 60, reflections: ReflectionQuality.Sky, clouds: CloudQuality.Flat,
+      terrainDetailDistance: 60, reflections: ReflectionQuality.Sky, clouds: CloudQuality.Flat, postEffects: PostQuality.Light,
     },
     terrain: { lodBias: 0.6, triplanar: false, grassRadius: 35, grassDensity: 1.5, treeShadows: false },
   },
@@ -125,7 +147,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
     pipeline: {
       renderScale: 0.75, dynamicResolution: true, shadowsEnabled: true, shadowDistance: 50,
       shadowMapSize: ShadowMapSize.Medium, shadowFilter: ShadowFilter.Soft, maxSpotShadows: 2, maxPointShadows: 1,
-      terrainDetailDistance: 100, reflections: ReflectionQuality.Probes, clouds: CloudQuality.Flat,
+      terrainDetailDistance: 100, reflections: ReflectionQuality.Probes, clouds: CloudQuality.Flat, postEffects: PostQuality.Light,
     },
     terrain: { lodBias: 0.8, triplanar: true, grassRadius: 45, grassDensity: 2, treeShadows: true },
   },
@@ -133,7 +155,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
     pipeline: {
       renderScale: 1, dynamicResolution: false, shadowsEnabled: true, shadowDistance: 60,
       shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 4, maxPointShadows: 2,
-      terrainDetailDistance: 150, reflections: ReflectionQuality.Screen, clouds: CloudQuality.Volume,
+      terrainDetailDistance: 150, reflections: ReflectionQuality.Screen, clouds: CloudQuality.Volume, postEffects: PostQuality.Full,
     },
     terrain: { lodBias: 1, triplanar: true, grassRadius: 60, grassDensity: 2.5, treeShadows: true },
   },
@@ -141,7 +163,7 @@ export const QUALITY_PRESETS: Readonly<Record<RenderQuality, QualityPreset>> = {
     pipeline: {
       renderScale: 1, dynamicResolution: false, shadowsEnabled: true, shadowDistance: 120,
       shadowMapSize: ShadowMapSize.Large, shadowFilter: ShadowFilter.Softer, maxSpotShadows: 4, maxPointShadows: 2,
-      terrainDetailDistance: 400, reflections: ReflectionQuality.Fine, clouds: CloudQuality.Fine,
+      terrainDetailDistance: 400, reflections: ReflectionQuality.Fine, clouds: CloudQuality.Fine, postEffects: PostQuality.Full,
     },
     terrain: { lodBias: 1.5, triplanar: true, grassRadius: 90, grassDensity: 3.5, treeShadows: true },
   },

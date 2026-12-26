@@ -96,6 +96,41 @@ scene.applyQuality(RenderQuality.High);
 
 These settings are saved with the scene. For what the player chooses in a menu, see [Speed and quality](performance.md).
 
+## Effects over the picture
+
+A `PostProcessVolume` gives the whole scene glow, colours of its own or a darker border. Only the effects you set are on.
+
+```ts
+import { AntiAliasing, PostProcessVolume, SceneEntity } from 'omega-game-engine';
+
+const mood = new SceneEntity('Mood'), look = new PostProcessVolume();
+mood.addBehaviour(look);
+scene.addEntity(mood);
+look.setEffect('bloom', { intensity: 0.8, threshold: 1 }); // what is brighter than white glows
+look.setEffect('grading', { temperature: 0.2, saturation: 1.1 }); // a little warmer and more vivid
+look.setEffect('vignette', { intensity: 0.3 });
+
+scene.renderPipeline.settings.antiAliasing = AntiAliasing.Fxaa; // smooth edges
+```
+
+There are `bloom`, `grading` (exposure, temperature, contrast, and the shadows, midtones and highlights apart), `vignette`, `aberration` and `grain`.
+
+For one place only, turn `isGlobal` off: it counts inside the box of its entity, and fades over `blend` metres around it.
+
+```ts
+const cave = new SceneEntity('Cave mood'), dark = new PostProcessVolume();
+dark.isGlobal = false;
+dark.priority = 1; // over the one for the whole scene
+dark.blend = 3;
+dark.setEffect('grading', { exposure: -1, saturation: 0.6 });
+cave.addBehaviour(dark);
+cave.transform.setLocalPosition(20, 2, 0);
+cave.transform.setLocalScale(12, 6, 12);
+scene.addEntity(cave);
+```
+
+A script can change any value as the game runs, or fade a whole volume with `weight`: a flash when the player is hit is a volume whose weight goes from 1 to 0. A camera that draws a map to a texture is better without effects: `camera.postProcessing = false`. The interface is drawn over them and does not change.
+
 ## A screen inside the game
 
 A camera with a `targetTexture` draws there, and any material can show it: a mirror, a map, a security screen.

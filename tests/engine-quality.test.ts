@@ -65,7 +65,7 @@ describe('EngineQuality', () => {
 describe('quality presets', () => {
   const pipelineKeys = [
     'renderScale', 'dynamicResolution', 'shadowsEnabled', 'shadowDistance', 'shadowMapSize', 'shadowFilter',
-    'maxSpotShadows', 'maxPointShadows', 'terrainDetailDistance', 'reflections', 'clouds',
+    'maxSpotShadows', 'maxPointShadows', 'terrainDetailDistance', 'reflections', 'clouds', 'postEffects',
   ];
 
   it('has Low to Ultra, every field in each', () => {

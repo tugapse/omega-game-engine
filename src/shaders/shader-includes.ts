@@ -30,6 +30,8 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_SKY_SUN_DISC_FUNC': ShaderSources.frag.sky_sun_disc,
   '@INCLUDE_SKY_STARS_FUNC': ShaderSources.frag.sky_stars,
   '@INCLUDE_SKY_SUN_FUNC': ShaderSources.frag.sky_sun,
+  '@INCLUDE_TONE_FUNC': ShaderSources.frag.tone,
+  '@INCLUDE_GRAIN_FUNC': ShaderSources.frag.grain,
   '@INCLUDE_UTIL_FUNC': ShaderSources.frag.functions,
   '@INCLUDE_WAVES_FUNC': ShaderSources.frag.waves,
 };
