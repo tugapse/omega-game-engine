@@ -21,6 +21,7 @@ import {
   mapVerticalLeftToCanonical,
   mapVerticalRightToCanonical,
 } from './switch-mapper';
+import type { SwitchRumbleParams } from './switch-rumble';
 import {
   createEmptyControllerState,
   resetControllerState,
@@ -75,6 +76,7 @@ interface InternalSlot {
   gamepadIndex: number | null;
   assignment: SlotAssignment | null;
   cachedProfile: SwitchCalibrationProfile;
+  rumbleTimer: ReturnType<typeof setTimeout> | null;
 }
 
 /**
@@ -119,6 +121,7 @@ export class SwitchControllerManager {
         gamepadIndex: null,
         assignment: null,
         cachedProfile: resolveCalibrationProfile(this.calibration, { slotIndex: i }),
+        rumbleTimer: null,
       });
     }
 
@@ -333,15 +336,115 @@ export class SwitchControllerManager {
   /** Unassigns a player slot, clears its canonical state, and turns off its controller LEDs. */
   public unassignSlot(slotIndex: number): void {
     const slot = this.getSlotOrThrow(slotIndex);
+    this.clearRumbleTimer(slot);
     const prevIds = this.getAssignmentDeviceIds(slot.assignment);
     slot.assignment = null;
     resetControllerState(slot.state);
     this.refreshSlotCalibration(slot);
 
     for (const id of prevIds) {
+      void this.transport.sendRumble(id, null, null);
       void this.transport.setPlayerLights(id, -1);
     }
     this.onSlotChanged.emit(this.buildSlotInfo(slot));
+  }
+
+  /**
+   * Triggers HD Rumble on a player slot (WebHID report 0x10) or falls back to
+   * W3C Gamepad API `vibrationActuator.playEffect('dual-rumble')` when in gamepad mode.
+   * When `params.durationMs` is positive, vibration stops automatically after that duration.
+   */
+  public async rumbleSlot(slotIndex: number, params: SwitchRumbleParams): Promise<boolean> {
+    const slot = this.getSlotOrThrow(slotIndex);
+    this.clearRumbleTimer(slot);
+
+    const amp = Math.max(0, Math.min(1, params.amplitude));
+    if (amp <= 0) {
+      return this.stopRumble(slotIndex);
+    }
+
+    const target = params.target ?? 'both';
+    let sent = false;
+
+    if (slot.transportPreference !== 'gamepad' && slot.assignment) {
+      const a = slot.assignment;
+      if (a.mode === 'dual') {
+        const leftOk = target === 'right'
+          ? await this.transport.sendRumble(a.leftDeviceId, null, null)
+          : await this.transport.sendRumble(a.leftDeviceId, params, null);
+        const rightOk = target === 'left'
+          ? await this.transport.sendRumble(a.rightDeviceId, null, null)
+          : await this.transport.sendRumble(a.rightDeviceId, null, params);
+        sent = leftOk || rightOk;
+      } else if (a.mode === 'pro') {
+        const leftParams = target === 'right' ? null : params;
+        const rightParams = target === 'left' ? null : params;
+        sent = await this.transport.sendRumble(a.deviceId, leftParams, rightParams);
+      } else {
+        sent = await this.transport.sendRumble(a.deviceId, params, params);
+      }
+    }
+
+    if (!sent && slot.transportPreference !== 'webhid') {
+      const gamepads = this.getGamepads();
+      const gpIndex = slot.gamepadIndex ?? slot.slotIndex;
+      const gamepad = gpIndex >= 0 && gpIndex < gamepads.length ? gamepads[gpIndex] : null;
+      const actuator = gamepad?.connected ? gamepad.vibrationActuator : null;
+      if (actuator && typeof actuator.playEffect === 'function') {
+        try {
+          await actuator.playEffect('dual-rumble', {
+            startDelay: 0,
+            duration: params.durationMs ?? 200,
+            weakMagnitude: target === 'left' ? 0 : amp,
+            strongMagnitude: target === 'right' ? 0 : amp,
+          });
+          sent = true;
+        } catch {
+          sent = false;
+        }
+      }
+    }
+
+    if (sent && params.durationMs !== undefined && params.durationMs > 0) {
+      slot.rumbleTimer = setTimeout(() => {
+        slot.rumbleTimer = null;
+        void this.stopRumble(slotIndex);
+      }, params.durationMs);
+    }
+
+    return sent;
+  }
+
+  /** Stops any active vibration on the given player slot. */
+  public async stopRumble(slotIndex: number): Promise<boolean> {
+    const slot = this.getSlotOrThrow(slotIndex);
+    this.clearRumbleTimer(slot);
+
+    let stopped = false;
+    if (slot.assignment) {
+      for (const id of this.getAssignmentDeviceIds(slot.assignment)) {
+        if (await this.transport.sendRumble(id, null, null)) {
+          stopped = true;
+        }
+      }
+    }
+
+    if (!stopped && slot.transportPreference !== 'webhid') {
+      const gamepads = this.getGamepads();
+      const gpIndex = slot.gamepadIndex ?? slot.slotIndex;
+      const gamepad = gpIndex >= 0 && gpIndex < gamepads.length ? gamepads[gpIndex] : null;
+      const actuator = gamepad?.connected ? gamepad.vibrationActuator : null;
+      if (actuator && typeof actuator.reset === 'function') {
+        try {
+          await actuator.reset();
+          stopped = true;
+        } catch {
+          stopped = false;
+        }
+      }
+    }
+
+    return stopped;
   }
 
   /**
@@ -396,12 +499,22 @@ export class SwitchControllerManager {
 
   /** Cleans up listeners and releases underlying transport resources. */
   public dispose(): void {
+    for (const slot of this.slots) {
+      this.clearRumbleTimer(slot);
+    }
     for (const off of this.unsubscribers) off();
     this.unsubscribers.length = 0;
     this.transport.dispose();
     this.onDeviceConnected.clear();
     this.onDeviceDisconnected.clear();
     this.onSlotChanged.clear();
+  }
+
+  private clearRumbleTimer(slot: InternalSlot): void {
+    if (slot.rumbleTimer !== null) {
+      clearTimeout(slot.rumbleTimer);
+      slot.rumbleTimer = null;
+    }
   }
 
   private updateSlotFromWebHid(slot: InternalSlot): boolean {

@@ -7,6 +7,7 @@ import type { SwitchDeviceKind, SwitchRawDeviceState } from './switch-types';
 /** Nintendo Switch HID report IDs. */
 export const SWITCH_REPORT_IDS = {
   subcommand: 0x01,
+  rumbleOnly: 0x10,
   standardFull: 0x30,
   simpleHid: 0x3f,
 } as const;
@@ -15,7 +16,15 @@ export const SWITCH_REPORT_IDS = {
 export const SWITCH_SUBCOMMANDS = {
   setInputReportMode: 0x03,
   setPlayerLights: 0x30,
+  enableImu: 0x40,
+  enableVibration: 0x48,
 } as const;
+
+/** Accelerometer scale factor in G per LSB (default ±8G sensitivity). */
+export const SWITCH_ACCEL_G_PER_LSB = 0.000244;
+
+/** Gyroscope scale factor in degrees per second per LSB (default ±2000 dps LSM6DS3 sensitivity). */
+export const SWITCH_GYRO_DPS_PER_LSB = 0.070;
 
 /** Neutral rumble data bytes required in output report 0x01 headers. */
 const NEUTRAL_RUMBLE = [0x00, 0x01, 0x40, 0x40, 0x00, 0x01, 0x40, 0x40] as const;
@@ -139,6 +148,49 @@ export function parseInputReport30(
   const ryRaw = (r1 >> 4) | (r2 << 4);
   out.rightStickX = normalizeSwitchStickAxis(rxRaw, kind);
   out.rightStickY = normalizeSwitchStickAxis(ryRaw, kind);
+
+  // Bytes 12..47: Up to 3 consecutive 12-byte IMU samples (6x int16 little-endian)
+  const availableSamples = Math.min(3, Math.floor(Math.max(0, data.byteLength - 12) / 12));
+  if (availableSamples > 0) {
+    let sumAx = 0;
+    let sumAy = 0;
+    let sumAz = 0;
+    let sumGx = 0;
+    let sumGy = 0;
+    let sumGz = 0;
+    let anyNonZero = false;
+
+    for (let s = 0; s < availableSamples; s++) {
+      const base = 12 + s * 12;
+      const ax = data.getInt16(base, true);
+      const ay = data.getInt16(base + 2, true);
+      const az = data.getInt16(base + 4, true);
+      const gx = data.getInt16(base + 6, true);
+      const gy = data.getInt16(base + 8, true);
+      const gz = data.getInt16(base + 10, true);
+      if (ax !== 0 || ay !== 0 || az !== 0 || gx !== 0 || gy !== 0 || gz !== 0) {
+        anyNonZero = true;
+      }
+      sumAx += ax;
+      sumAy += ay;
+      sumAz += az;
+      sumGx += gx;
+      sumGy += gy;
+      sumGz += gz;
+    }
+
+    if (anyNonZero) {
+      const invCount = 1 / availableSamples;
+      out.imuAvailable = true;
+      out.imuSampleCount = availableSamples;
+      out.accelX = sumAx * invCount * SWITCH_ACCEL_G_PER_LSB;
+      out.accelY = sumAy * invCount * SWITCH_ACCEL_G_PER_LSB;
+      out.accelZ = sumAz * invCount * SWITCH_ACCEL_G_PER_LSB;
+      out.gyroX = sumGx * invCount * SWITCH_GYRO_DPS_PER_LSB;
+      out.gyroY = sumGy * invCount * SWITCH_GYRO_DPS_PER_LSB;
+      out.gyroZ = sumGz * invCount * SWITCH_GYRO_DPS_PER_LSB;
+    }
+  }
 
   return true;
 }
@@ -277,5 +329,29 @@ export function buildSetPlayerLightsCommand(
     packetCounter,
     SWITCH_SUBCOMMANDS.setPlayerLights,
     [playerSlotToLedMask(slotIndex, flashing)],
+  );
+}
+
+/** Builds a subcommand payload to enable or disable the 6-axis IMU (subcommand 0x40). */
+export function buildEnableImuCommand(
+  packetCounter: number,
+  enabled: boolean,
+): Uint8Array<ArrayBuffer> {
+  return buildSubcommandReport(
+    packetCounter,
+    SWITCH_SUBCOMMANDS.enableImu,
+    [enabled ? 0x01 : 0x00],
+  );
+}
+
+/** Builds a subcommand payload to enable or disable HD Rumble vibration (subcommand 0x48). */
+export function buildEnableVibrationCommand(
+  packetCounter: number,
+  enabled: boolean,
+): Uint8Array<ArrayBuffer> {
+  return buildSubcommandReport(
+    packetCounter,
+    SWITCH_SUBCOMMANDS.enableVibration,
+    [enabled ? 0x01 : 0x00],
   );
 }

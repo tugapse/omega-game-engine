@@ -9,6 +9,8 @@
   - Canonical input contract (`south`/`east`/`west`/`north`, `shoulderL/R`, `triggerL/R`, `start`/`select`/`home`/`capture`, Y-down `leftStick`/`rightStick`, `activeGrip` telemetry).
   - Project-persisted JSON calibration (`SwitchCalibrationConfig`) with radial deadzone, axis inversion, and drift offsets resolved by default/kind/slot/device precedence.
   - Runtime grip switching (`dual` / `single` / `vertical`), player slot LED control (subcommand `0x30`), clean Bluetooth disconnect/reconnect handling, and Linux udev helper script (`scripts/setup-switch-webhid-linux.sh`).
+  - 6-axis IMU support (accelerometer in G and gyroscope in deg/s via report `0x30` + subcommand `0x40`, aligned per grip mode, with primary/secondary motion in `dual` mode and gyro bias/deadzone calibration).
+  - HD Rumble support (`src/input/switch-rumble.ts`, subcommand `0x48` + report `0x10`, `SWITCH_RUMBLE_PRESETS`, `rumbleSlot` / `stopRumble` with auto-stop duration and Gamepad API `vibrationActuator` fallback).
 
 ### Changed
 

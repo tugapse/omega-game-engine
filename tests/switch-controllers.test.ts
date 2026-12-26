@@ -1,16 +1,25 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  NEUTRAL_RUMBLE_MOTOR,
   NINTENDO_VENDOR_ID,
+  SWITCH_ACCEL_G_PER_LSB,
+  SWITCH_GYRO_DPS_PER_LSB,
   SWITCH_PRODUCT_IDS,
   SWITCH_REPORT_IDS,
+  SWITCH_RUMBLE_PRESETS,
   SWITCH_SUBCOMMANDS,
   SwitchControllerManager,
+  applyGyroCalibration,
   applyStickCalibration,
+  buildEnableImuCommand,
+  buildEnableVibrationCommand,
+  buildRumbleReport,
   buildSetInputReportModeCommand,
   buildSetPlayerLightsCommand,
   createDefaultCalibrationConfig,
   createEmptyControllerState,
   createEmptyRawDeviceState,
+  encodeHdRumble,
   mapDualToCanonical,
   mapProToCanonical,
   mapSingleLeftToCanonical,
@@ -51,8 +60,10 @@ function makeReport30(opts: {
   leftButtons?: number;
   leftStick?: [number, number];
   rightStick?: [number, number];
+  imuSamples?: Array<[number, number, number, number, number, number]>;
 } = {}): DataView {
-  const bytes = new Uint8Array(12);
+  const bytes = new Uint8Array(opts.imuSamples ? 48 : 12);
+  const view = new DataView(bytes.buffer);
   bytes[0] = opts.timer ?? 0x01;
   bytes[1] = opts.battery ?? 0x80; // Full battery
   bytes[2] = opts.rightButtons ?? 0x00;
@@ -69,7 +80,20 @@ function makeReport30(opts: {
   bytes[9] = r1;
   bytes[10] = r2;
 
-  return new DataView(bytes.buffer);
+  if (opts.imuSamples) {
+    for (let s = 0; s < Math.min(3, opts.imuSamples.length); s++) {
+      const base = 12 + s * 12;
+      const [ax, ay, az, gx, gy, gz] = opts.imuSamples[s];
+      view.setInt16(base, ax, true);
+      view.setInt16(base + 2, ay, true);
+      view.setInt16(base + 4, az, true);
+      view.setInt16(base + 6, gx, true);
+      view.setInt16(base + 8, gy, true);
+      view.setInt16(base + 10, gz, true);
+    }
+  }
+
+  return view;
 }
 
 /** Parses a space-separated hex string into a DataView. */
@@ -611,5 +635,163 @@ describe('SwitchControllerManager (WebHID lifecycle, runtime grip switching, LED
     expect(state.leftStick.y).toBeGreaterThan(0.4);
 
     manager.dispose();
+  });
+});
+
+describe('Switch IMU (accelerometer & gyroscope) and HD Rumble', () => {
+  it('decodes 3 int16 little-endian IMU samples from report 0x30 into G and deg/s', () => {
+    // 4098 LSB * 0.000244 ≈ 1.0 G; 1000 LSB * 0.070 = 70 deg/s
+    const report = makeReport30({
+      imuSamples: [
+        [4098, 0, -4098, 1000, -500, 0],
+        [4098, 0, -4098, 1000, -500, 0],
+        [4098, 0, -4098, 1000, -500, 0],
+      ],
+    });
+
+    const raw = createEmptyRawDeviceState();
+    expect(parseInputReport30(report, raw, 'pro', 555)).toBe(true);
+    expect(raw.imuAvailable).toBe(true);
+    expect(raw.imuSampleCount).toBe(3);
+    expect(raw.accelX).toBeCloseTo(4098 * SWITCH_ACCEL_G_PER_LSB, 4);
+    expect(raw.accelY).toBeCloseTo(0, 4);
+    expect(raw.accelZ).toBeCloseTo(-4098 * SWITCH_ACCEL_G_PER_LSB, 4);
+    expect(raw.gyroX).toBeCloseTo(1000 * SWITCH_GYRO_DPS_PER_LSB, 4);
+    expect(raw.gyroY).toBeCloseTo(-500 * SWITCH_GYRO_DPS_PER_LSB, 4);
+    expect(raw.gyroZ).toBeCloseTo(0, 4);
+  });
+
+  it('applies gyro calibration bias/deadzone and exposes primary/secondary motion in dual mode', () => {
+    const outVec = { x: 0, y: 0, z: 0 };
+    applyGyroCalibration(1.2, -0.3, 15.0, { deadzone: 1.0, offsetX: 0.5, offsetY: 0, offsetZ: 2.0 }, outVec);
+    expect(outVec.x).toBe(0); // |1.2 - 0.5| = 0.7 <= 1.0
+    expect(outVec.y).toBe(0); // |-0.3| <= 1.0
+    expect(outVec.z).toBeCloseTo(13.0, 4);
+
+    const leftRaw = createEmptyRawDeviceState();
+    leftRaw.imuAvailable = true;
+    leftRaw.imuSampleCount = 3;
+    leftRaw.accelX = 0.2;
+    leftRaw.accelY = 0.4;
+    leftRaw.accelZ = 1.0;
+    leftRaw.gyroX = 10;
+
+    const rightRaw = createEmptyRawDeviceState();
+    rightRaw.imuAvailable = true;
+    rightRaw.imuSampleCount = 3;
+    rightRaw.accelX = 0.5;
+    rightRaw.accelY = 0.6;
+    rightRaw.accelZ = 1.0;
+    rightRaw.gyroY = 20;
+
+    const out = createEmptyControllerState(0);
+    mapDualToCanonical(leftRaw, rightRaw, ZERO_DEADZONE_PROFILE, out);
+
+    // Primary motion is Joy-Con R (mirrored Y/Z)
+    expect(out.motion.available).toBe(true);
+    expect(out.motion.accel.x).toBeCloseTo(0.5, 4);
+    expect(out.motion.accel.y).toBeCloseTo(-0.6, 4);
+    expect(out.motion.accel.z).toBeCloseTo(-1.0, 4);
+    expect(out.motion.gyro.y).toBeCloseTo(-20, 4);
+
+    // Secondary motion is Joy-Con L
+    expect(out.secondaryMotion.available).toBe(true);
+    expect(out.secondaryMotion.accel.x).toBeCloseTo(0.2, 4);
+    expect(out.secondaryMotion.accel.y).toBeCloseTo(0.4, 4);
+    expect(out.secondaryMotion.gyro.x).toBeCloseTo(10, 4);
+  });
+
+  it('encodes HD Rumble payloads and builds IMU/vibration enable subcommands', () => {
+    const neutral = new Uint8Array(4);
+    encodeHdRumble(160, 320, 0, neutral, 0);
+    expect(Array.from(neutral)).toEqual(Array.from(NEUTRAL_RUMBLE_MOTOR));
+
+    const active = new Uint8Array(4);
+    encodeHdRumble(160, 320, 0.75, active, 0);
+    expect(Array.from(active)).not.toEqual(Array.from(NEUTRAL_RUMBLE_MOTOR));
+
+    const report = buildRumbleReport(7, SWITCH_RUMBLE_PRESETS.impact, null);
+    expect(report.byteLength).toBe(9);
+    expect(report[0]).toBe(7);
+    expect(Array.from(report.slice(5, 9))).toEqual(Array.from(NEUTRAL_RUMBLE_MOTOR));
+
+    const imuCmd = buildEnableImuCommand(1, true);
+    expect(imuCmd[9]).toBe(SWITCH_SUBCOMMANDS.enableImu);
+    expect(imuCmd[10]).toBe(0x01);
+
+    const vibCmd = buildEnableVibrationCommand(2, true);
+    expect(vibCmd[9]).toBe(SWITCH_SUBCOMMANDS.enableVibration);
+    expect(vibCmd[10]).toBe(0x01);
+  });
+
+  it('enables IMU and vibration on attach, sends HD Rumble 0x10 with auto-stop, and supports Gamepad fallback rumble', async () => {
+    vi.useFakeTimers();
+    try {
+      const hid = new MockHid();
+      const pro = new MockHidDevice(SWITCH_PRODUCT_IDS.proController, 'Pro Controller');
+      hid.pickerDevices = [pro];
+
+      const manager = new SwitchControllerManager({
+        hid,
+        isSecureContext: () => true,
+        autoAssign: true,
+      });
+
+      await manager.requestDevices();
+
+      // Verify attachDevice sent mode 0x30, enableImu (0x40), and enableVibration (0x48)
+      const subcmds = pro.sentReports
+        .filter((r) => r.reportId === SWITCH_REPORT_IDS.subcommand)
+        .map((r) => r.data[9]);
+      expect(subcmds).toContain(SWITCH_SUBCOMMANDS.setInputReportMode);
+      expect(subcmds).toContain(SWITCH_SUBCOMMANDS.enableImu);
+      expect(subcmds).toContain(SWITCH_SUBCOMMANDS.enableVibration);
+
+      // Trigger timed HD Rumble on slot 0
+      const ok = await manager.rumbleSlot(0, { lowFreq: 160, highFreq: 320, amplitude: 0.8, durationMs: 100 });
+      expect(ok).toBe(true);
+
+      const rumbleReportsBefore = pro.sentReports.filter((r) => r.reportId === SWITCH_REPORT_IDS.rumbleOnly);
+      expect(rumbleReportsBefore).toHaveLength(1);
+      expect(Array.from(rumbleReportsBefore[0].data.slice(1, 5))).not.toEqual(Array.from(NEUTRAL_RUMBLE_MOTOR));
+
+      // Advance timer -> auto-stop sends neutral rumble report 0x10
+      await vi.advanceTimersByTimeAsync(110);
+      const rumbleReportsAfter = pro.sentReports.filter((r) => r.reportId === SWITCH_REPORT_IDS.rumbleOnly);
+      expect(rumbleReportsAfter).toHaveLength(2);
+      expect(Array.from(rumbleReportsAfter[1].data.slice(1, 5))).toEqual(Array.from(NEUTRAL_RUMBLE_MOTOR));
+
+      manager.dispose();
+
+      // Gamepad API fallback rumble via vibrationActuator
+      const playEffect = vi.fn().mockResolvedValue('complete');
+      const reset = vi.fn().mockResolvedValue('complete');
+      const gp: GamepadLike = {
+        id: 'Pro Controller',
+        index: 0,
+        connected: true,
+        mapping: 'standard',
+        axes: [0, 0, 0, 0],
+        buttons: [],
+        vibrationActuator: { playEffect, reset },
+      };
+
+      const gpManager = new SwitchControllerManager({
+        hid: null,
+        getGamepads: () => [gp],
+      });
+      gpManager.setSlotTransport(0, 'gamepad', 0);
+
+      expect(await gpManager.rumbleSlot(0, { amplitude: 0.6, durationMs: 80 })).toBe(true);
+      expect(playEffect).toHaveBeenCalledWith('dual-rumble', expect.objectContaining({
+        duration: 80,
+        weakMagnitude: 0.6,
+        strongMagnitude: 0.6,
+      }));
+
+      gpManager.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
