@@ -1,7 +1,7 @@
 import { Scene } from './entities';
 import { DependencyManager, EngineEventManager } from './managers';
-import { Resources } from './core/resources/resources';
-import { ResourceManager } from './core/resources/resource-manager';
+import { InputFrame } from './core/input';
+import { Input } from './input/input-system';
 
 /**
  * The main entry point for the engine. This class handles the initialization of core components and dependency registration.
@@ -10,6 +10,12 @@ export class Engine {
   public isFocused: boolean = false;
   public isTabActive: boolean = true;
   public isWindowFocused: boolean = true;
+  /**
+   * When true (default), `Engine.update()` automatically calls `Input.update()` before
+   * updating the scene and clears transient frame inputs afterwards.
+   * Set to false if your game loop updates `Input` manually.
+   */
+  public autoUpdateInput: boolean = true;
 
   private eventManager!: EngineEventManager;
   private dependencyManager!: DependencyManager;
@@ -66,7 +72,13 @@ export class Engine {
    * @returns {void}
    */
   public update(deltaTime: number): void {
+    if (this.autoUpdateInput) {
+      Input.update();
+    }
     this.scene?.update(deltaTime);
+    if (this.autoUpdateInput) {
+      InputFrame.clear();
+    }
   }
 
   /**
@@ -82,6 +94,7 @@ export class Engine {
    * @returns {void}
    */
   public destroy(): void {
+    this.eventManager?.destroy();
     this.scene?.destroy();
   }
 
