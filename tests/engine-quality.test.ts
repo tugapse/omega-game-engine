@@ -146,4 +146,13 @@ describe('Scene.applyQuality', () => {
     trees.refresh();
     expect(JSON.stringify([grass.toJsonObject(), trees.toJsonObject()])).toBe(before);
   });
+
+  it('a scene saved when four were the limit can ask for more', () => {
+    const settings = new RenderPipelineSettings(), saved = settings.toJsonObject();
+    saved['maxSpotShadows'].max = 4;
+    settings.fromJson(saved);
+    expect(settings.maxSpotShadows.value).toBe(4);
+    settings.maxSpotShadows.value = 10;
+    expect(settings.maxSpotShadows.value).toBe(10);
+  });
 });

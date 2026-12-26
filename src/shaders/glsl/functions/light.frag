@@ -5,8 +5,8 @@ uniform float u_roughness;
 uniform vec3 u_cameraPosition;
 uniform float u_normalMapStrength;
 
-#define MAX_SHADOW_VIEWS 17
-#define MAX_SHADOW_SLOTS 7
+#define MAX_SHADOW_VIEWS 23
+#define MAX_SHADOW_SLOTS 13
 
 // Shadow views of the frame, all in one depth atlas (core/render/shadows.ts:
 // keep the order and sizes in sync with SHADOWS_LAYOUT).

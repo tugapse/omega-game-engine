@@ -9,6 +9,10 @@
 - `RenderPipelineSettings.postEffects` (`PostQuality`), also in the quality presets and, with `antiAliasing`, in `QualityOverrides`: Low and Medium draw bloom from a smaller picture, without aberration or grain.
 - `Camera.postProcessing`: off for a camera that draws a map or a mirror to a texture.
 
+### Changed
+
+- Up to 10 spot lights with a shadow per frame, in place of 4 (`RenderPipelineSettings.maxSpotShadows`, `QualityOverrides.maxSpotShadows`). Scenes keep the number they have, 4 unless they changed it, and the Ultra preset asks for 10. The first 8 have the resolution they had; the ninth and tenth half of it.
+
 ## 9.9.0 (2026-12-26)
 
 ### Added

@@ -14,8 +14,8 @@ import { ShadowMatrices } from "./shadow-matrices";
 
 /** The total size of the shadow atlas in pixels (e.g., 4096x4096). */
 export const SHADOW_ATLAS_SIZE = 4096;
-/** Default budget: shadowed lights per frame by type. */
-export const SHADOW_BUDGET = { directional: 1, spot: 4, point: 2 } as const;
+/** The most lights with a shadow per frame, by type. Scenes and quality settings choose how many of them. */
+export const SHADOW_BUDGET = { directional: 1, spot: 10, point: 2 } as const;
 /** Maximum number of shadow slots across all light types. */
 export const MAX_SHADOW_SLOTS = SHADOW_BUDGET.directional + SHADOW_BUDGET.spot + SHADOW_BUDGET.point;
 /** Maximum number of shadow views (faces/slices) across all light types. */
@@ -31,13 +31,15 @@ export interface AtlasRect {
 }
 
 /**
- * Fixed tile layout for the default budget, in pixels:
- * directional 20482 bottom-left, 4 spot 10242 to its right, 12 point 5122
- * above it; the top-right quadrant is left free (cascades later).
+ * Fixed tile layout for the whole budget, in pixels: directional 2048² bottom-left,
+ * 8 spot 1024² in the right half, 12 point 512² above the directional, and over
+ * them the last 2 spot, 512².
  */
 export const ATLAS_TILES = {
   directional: [{ x: 0, y: 0, size: 2048 }] as AtlasRect[],
-  spot: [0, 1, 2, 3].map((i) => ({ x: 2048 + (i % 2) * 1024, y: Math.floor(i / 2) * 1024, size: 1024 })),
+  spot: Array.from({ length: SHADOW_BUDGET.spot }, (_, i): AtlasRect => i < 8
+    ? { x: 2048 + (i % 2) * 1024, y: Math.floor(i / 2) * 1024, size: 1024 }
+    : { x: (i - 8) * 512, y: 3584, size: 512 }),
   point: Array.from({ length: 12 }, (_, i) => ({ x: (i % 4) * 512, y: 2048 + Math.floor(i / 4) * 512, size: 512 })),
 };
 
