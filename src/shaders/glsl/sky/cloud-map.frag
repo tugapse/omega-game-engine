@@ -9,7 +9,8 @@ out vec4 fragColor;
 
 // Two numbers for a corner of a grid that repeats every `period` cells.
 vec2 corner(ivec2 cell, int period, uint salt) {
-    uvec2 c = uvec2(((cell % period) + period) % period);
+    // Made positive first: % of a negative number is undefined in GLSL, and wrong on some drivers.
+    uvec2 c = uvec2((cell + period * 8) % period);
     uint h = c.x * 0x8da6b343u ^ c.y * 0xd8163841u ^ salt * 0xcb1ab31fu;
     h = (h ^ (h >> 15)) * 0x2c1b3c6du;
     h = (h ^ (h >> 12)) * 0x297a2d39u;
