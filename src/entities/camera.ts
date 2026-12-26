@@ -80,6 +80,8 @@ export class Camera extends SceneEntity {
   public isMain: boolean = false;
   /** Whether the sky is drawn behind what this camera sees (2D views often leave it out). */
   public drawSkybox: boolean = true;
+  /** Whether the scene's post-process volumes change what it sees: off for a map or a mirror drawn to a texture. */
+  public postProcessing: boolean = true;
   /** The colour it clears to (sRGB, 0..1, with alpha) instead of the canvas's; null keeps the canvas's. */
   public background: [number, number, number, number] | null = null;
   /**
@@ -421,6 +423,7 @@ export class Camera extends SceneEntity {
       targetHeight: this.targetHeight,
       isMain: this.isMain,
       drawSkybox: this.drawSkybox,
+      postProcessing: this.postProcessing,
       background: this.background ? [...this.background] : null,
     };
   }
@@ -437,6 +440,8 @@ export class Camera extends SceneEntity {
       this.cameraType = jsonObject['cameraType'];
     if (typeof jsonObject['drawSkybox'] === 'boolean')
       this.drawSkybox = jsonObject['drawSkybox'];
+    if (typeof jsonObject['postProcessing'] === 'boolean')
+      this.postProcessing = jsonObject['postProcessing'];
     if (Array.isArray(jsonObject['background']) && jsonObject['background'].length === 4)
       this.background = jsonObject['background'].map(Number) as [number, number, number, number];
     else if (jsonObject['background'] === null)

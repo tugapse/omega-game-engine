@@ -12,7 +12,7 @@ import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
 
 import { ShadowFilter, ShadowPlanner } from "./shadows";
-import { CloudQuality, EngineQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
+import { AntiAliasing, CloudQuality, EngineQuality, PostQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
 
 /**
  * @export { RenderQuality, ShadowMapSize } from "./engine-quality";
@@ -41,6 +41,9 @@ import { UnderwaterEffect } from "../../water/underwater-effect";
 import { CloudShadows } from "../../sky/cloud-shadow-map";
 import { FogSkies } from "../../sky/fog-sky";
 import { SkyReflection } from "../../reflections/sky-reflection";
+import { FinalPass } from "../../post-processing/final-pass";
+import { PostTargets } from "../../post-processing/post-targets";
+import { PostVolumes } from "../../post-processing/post-volumes";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
 interface ViewTargets {
@@ -49,6 +52,7 @@ interface ViewTargets {
   post: RenderTarget[];
   /** For transparent meshes that read what is behind them; empty until one is drawn. */
   copy: SceneCopy;
+  effects: PostTargets;
 }
 
 /** Key of the canvas view in `_views`. */
@@ -111,6 +115,10 @@ export class RenderPipelineSettings extends JsonSerializable {
   public reflections: ReflectionQuality = ReflectionQuality.Screen;
   /** How the clouds of skies that give them a volume are drawn. */
   public clouds: CloudQuality = CloudQuality.Volume;
+  /** How much of the post-process volumes is drawn. */
+  public postEffects: PostQuality = PostQuality.Full;
+  /** How the edges of the picture are smoothed. */
+  public antiAliasing: AntiAliasing = AntiAliasing.None;
 
   constructor() {
     super("RenderPipelineSettings");
@@ -142,6 +150,7 @@ export class RenderPipelineSettings extends JsonSerializable {
     this.terrainDetailDistance.value = p.terrainDetailDistance;
     this.reflections = p.reflections;
     this.clouds = p.clouds;
+    this.postEffects = p.postEffects;
     this.cacheShadows = true;
   }
 
@@ -159,6 +168,7 @@ export class RenderPipelineSettings extends JsonSerializable {
       terrainDetailDistance: this.terrainDetailDistance.value,
       reflections: this.reflections,
       clouds: this.clouds,
+      postEffects: this.postEffects,
     };
   }
 
@@ -233,6 +243,7 @@ export class RenderPipeline extends JsonSerializable {
   /** Targets per view: the canvas (`CANVAS_VIEW`) and each render texture. */
   protected _views = new Map<string, ViewTargets>();
   protected _copy: FullscreenProgram | null = null;
+  private _final: FinalPass | null = null;
   private readonly _sky = new SkyReflection();
   private readonly _probes = new ProbeRenderer();
   private _reflectionProbes: ReflectionProbe[] = [];
@@ -259,7 +270,7 @@ export class RenderPipeline extends JsonSerializable {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
       'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
-      "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
+      "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy", "_final",
       "_passes", "_retro", "_underwater", "_sunRays", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
   }
@@ -329,6 +340,8 @@ export class RenderPipeline extends JsonSerializable {
     this._probes.setGl(gl);
     this._copy?.dispose();
     this._copy = new FullscreenProgram(gl, ShaderSources.frag.copy_with_depth);
+    this._final?.dispose();
+    this._final = new FinalPass(gl);
     for (const pass of this._passes) pass.initialize(gl);
   }
 
@@ -486,7 +499,7 @@ export class RenderPipeline extends JsonSerializable {
       }
     });
 
-    this.copyTo(output, source, target);
+    if (!this.finish(camera, view, source, output, time)) this.copyTo(output, source, target);
   }
 
   /** The colour a camera's view is cleared to: its own background (sRGB, made linear like the scene), or the canvas's. */
@@ -586,6 +599,7 @@ export class RenderPipeline extends JsonSerializable {
     this._sky.dispose();
     this._probes.dispose();
     this._copy?.dispose();
+    this._final?.dispose();
     this.ubo?.dispose();
     this.lightsUbo?.dispose();
     for (const effect of this.effects) effect.dispose();
@@ -598,6 +612,32 @@ export class RenderPipeline extends JsonSerializable {
   }
 
   /**
+   * The final copy with the look of the camera's volumes and smoothed edges.
+   * False when it has neither: the plain copy does.
+   */
+  private finish(camera: Camera, view: ViewTargets, color: RenderTarget, output: RenderTarget | null, time: number): boolean {
+    const quality = EngineQuality.pick(this.settings.postEffects, "postEffects");
+    const antiAliasing = EngineQuality.pick(this.settings.antiAliasing, "antiAliasing");
+    const look = quality > PostQuality.Off && camera.postProcessing ? PostVolumes.lookFor(this.scene, camera) : null;
+    if (!this._final || (!look && antiAliasing === AntiAliasing.None)) return false;
+    const { toneMapping, exposure, saturation, contrast } = this.settings;
+    this.withFullscreenState(() => this._final!.render({
+      color, depth: view.scene.depthTexture, look, quality, antiAliasing, time, targets: view.effects,
+      tone: { toneMapping, exposure: exposure.value, saturation: saturation.value, contrast: contrast.value },
+      bindOutput: () => this.bindOutput(output),
+    }));
+    return true;
+  }
+
+  /** The canvas, or a camera's texture, ready to be drawn into. */
+  private bindOutput(output: RenderTarget | null): void {
+    const gl = this._gl;
+    if (output) return output.bind();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+  }
+
+  /**
    * Writes `color`'s colour (tone mapped) and `depth`'s depth into `output`,
    * or into the canvas when it is null. Render textures have no depth, so
    * only the colour lands there.
@@ -607,12 +647,7 @@ export class RenderPipeline extends JsonSerializable {
    */
   private copyTo(output: RenderTarget | null, color: RenderTarget, depth: RenderTarget): void {
     const gl = this._gl;
-    if (output) {
-      output.bind();
-    } else {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-    }
+    this.bindOutput(output);
     this.withFullscreenState(() => {
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.ALWAYS);
@@ -678,6 +713,7 @@ export class RenderPipeline extends JsonSerializable {
         scene: new RenderTarget(this._gl, width, height, { color: this.colorFormat(), depth: "texture" }),
         post: [],
         copy: new SceneCopy(this._gl),
+        effects: new PostTargets(this._gl),
       };
       this._views.set(key, view);
     }
@@ -739,6 +775,7 @@ export class RenderPipeline extends JsonSerializable {
   private disposeView(view: ViewTargets): void {
     view.scene.dispose();
     view.copy.dispose();
+    view.effects.dispose();
     for (const t of view.post) t.dispose();
   }
 

@@ -2,7 +2,7 @@
 // on top of whatever each scene has. Using one sets `EngineQuality.host`, so it
 // holds for every scene and changes none. A game's options menu lists `names`
 // and calls `use`.
-import { CloudQuality, EngineQuality, QualityOverrides, ReflectionQuality, RenderQuality, ShadowMapSize } from './engine-quality';
+import { AntiAliasing, CloudQuality, EngineQuality, PostQuality, QualityOverrides, ReflectionQuality, RenderQuality, ShadowMapSize } from './engine-quality';
 import { RenderPipelineSettings } from './render-pipeline';
 import { ShadowFilter } from './shadows';
 
@@ -31,6 +31,8 @@ const CHOICES: Partial<Record<keyof QualityOverrides, readonly number[]>> = {
   shadowMapSize: [ShadowMapSize.Small, ShadowMapSize.Medium, ShadowMapSize.Large],
   reflections: [ReflectionQuality.Sky, ReflectionQuality.Probes, ReflectionQuality.Screen, ReflectionQuality.Fine],
   clouds: [CloudQuality.Flat, CloudQuality.Volume, CloudQuality.Fine],
+  postEffects: [PostQuality.Off, PostQuality.Essential, PostQuality.Light, PostQuality.Full],
+  antiAliasing: [AntiAliasing.None, AntiAliasing.Fxaa],
   shadowFilter: [ShadowFilter.Hard, ShadowFilter.Soft, ShadowFilter.Softer],
 };
 const SWITCHES: readonly (keyof QualityOverrides)[] = ['dynamicResolution', 'shadows', 'triplanar', 'treeShadows'];

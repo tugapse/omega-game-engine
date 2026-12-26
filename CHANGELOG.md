@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Post-processing** (`src/post-processing/`): `PostProcessVolume`, for the whole scene or for the cameras in its entity's box, with priority, weight and a distance to blend over. Its effects: `bloom`, `grading` (exposure, temperature, tint, saturation, contrast, and shadows, midtones and highlights), `vignette`, `aberration` and `grain`. Scenes without a volume are drawn exactly as before.
+- `RenderPipelineSettings.antiAliasing` (`AntiAliasing.Fxaa`): smooth edges. Off unless a scene sets it.
+- `RenderPipelineSettings.postEffects` (`PostQuality`), also in the quality presets and, with `antiAliasing`, in `QualityOverrides`: Low and Medium draw bloom from a smaller picture, without aberration or grain.
+- `Camera.postProcessing`: off for a camera that draws a map or a mirror to a texture.
+
 ## 9.9.0 (2026-12-26)
 
 ### Added
