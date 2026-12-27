@@ -1,5 +1,5 @@
 import { vec3 } from 'gl-matrix';
-import { INSTANCE_FLOATS, Instancing } from '../../core/render/instancing';
+import { INSTANCE_FLOATS, InstanceSource, Instancing } from '../../core/render/instancing';
 import { Sphere, Culling } from '../../core/render/culling';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
 import { defineInspector } from '../../core/inspector/inspector-spec';
@@ -133,7 +133,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * Gets the WebGL buffer and the count of instances to draw, useful for passes like shadows.
    * @returns An object containing the buffer and count, or null if no instances are present.
    */
-  override get instancing(): { buffer: WebGLBuffer; count: number } | null {
+  override get instancing(): InstanceSource | null {
     const buffer = this.upload();
     return buffer ? { buffer, count: this.instancesDrawn } : null;
   }

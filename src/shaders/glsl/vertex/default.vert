@@ -58,6 +58,18 @@ in vec4 a_instanceB;
 out float v_tint;
 #endif
 
+#ifdef INSTANCED_FULL
+// Per instance (FULL_INSTANCES): position, quaternion, scale and colour.
+in vec4 a_instanceA;
+in vec4 a_instanceB;
+in vec4 a_instanceC;
+in vec4 a_instanceD;
+out vec4 v_instanceColor;
+vec3 instanceTurn(vec3 v) {
+  return v + 2.0 * cross(a_instanceB.xyz, cross(a_instanceB.xyz, v) + a_instanceB.w * v);
+}
+#endif
+
 #ifdef PROP
 // Baked props (PackedMeshData): tint (0.5 = as is), wind level (0 still, 1
 // the most), wind phase and baked AO per vertex.
@@ -128,6 +140,14 @@ void main() {
   vec3 sb = localBitangent;
   localBitangent = vec3(sb.x * ic - sb.z * isn, sb.y, sb.x * isn + sb.z * ic);
   v_tint = a_instanceB.z;
+#endif
+#ifdef INSTANCED_FULL
+  localPosition = vec4(instanceTurn(localPosition.xyz * a_instanceC.xyz) + a_instanceA.xyz, 1.0);
+  // Never 0: what has shrunk away would have no normal.
+  localNormal = normalize(instanceTurn(localNormal / max(abs(a_instanceC.xyz), vec3(1e-5))));
+  localTangent = instanceTurn(localTangent);
+  localBitangent = instanceTurn(localBitangent);
+  v_instanceColor = a_instanceD;
 #endif
 #ifdef PROP
   v_prop = vec2(a_extra.x, a_extra.w);

@@ -12,7 +12,7 @@ import { ShaderSources } from './shader-sources';
 import { SHADER_INCLUDES } from './shader-includes';
 import { SkinnedMeshData } from '../core/model/model-data';
 import { PackedMeshData } from '../core/packed-mesh';
-import { Instancing } from '../core/render/instancing';
+import { InstanceLayout, Instancing } from '../core/render/instancing';
 import { ProgramState } from '../core/render/program-state';
 import { VertexArray } from './vertex-array';
 import { InterleavedLayout, SharedMeshBuffers, SharedMeshes } from '../core/render/mesh-buffers';
@@ -406,13 +406,14 @@ export class Shader extends JsonSerializable {
    * Binds the vertex array of the buffers (and instances): what `bindBuffers`
    * sets, recorded once. Call `unbindVertexArray` after drawing.
    * @param instances The instances' buffer, read by the program's instance attributes.
+   * @param layout How the instances are laid out.
    */
-  public bindVertexArray(instances: WebGLBuffer | null = null): void {
+  public bindVertexArray(instances: WebGLBuffer | null = null, layout?: InstanceLayout): void {
     if (!this.gl || !this._shaderProgram) return;
     this.vertexArray ??= new VertexArray(this.gl);
     this.vertexArray.bind(this._shaderProgram, this._buffers, instances, () => {
       this.bindBuffers();
-      if (instances) Instancing.bind(this.gl, this._shaderProgram, instances);
+      if (instances) Instancing.bind(this.gl, this._shaderProgram, instances, layout);
     });
   }
 

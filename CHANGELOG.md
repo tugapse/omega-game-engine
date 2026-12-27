@@ -5,6 +5,9 @@
 ### Added
 
 - **Post-processing** (`src/post-processing/`): `PostProcessVolume`, for the whole scene or for the cameras in its entity's box, with priority, weight and a distance to blend over. Its effects: `bloom`, `grading` (exposure, temperature, tint, saturation, contrast, and shadows, midtones and highlights), `vignette`, `aberration` and `grain`. Scenes without a volume are drawn exactly as before.
+- **Particles** (`src/particles/`): `ParticleSystemBehaviour`, for smoke, fire, sparks, rain or coins. Each particle is an image that faces the camera (over what is behind it, or adding light) or a **3D model** with any material, lit and with a shadow. Values that are constant, by chance or along a curve; births by time, by distance and in bursts; seven shapes; gravity, push and drag; size and colour along the life. The same seed gives the same particles at any frame rate. From scripts: `play`, `pause`, `stop`, `restart`, `seek`, `emit`, `count`, `isAlive`, `onFinished`.
+- `FULL_INSTANCES`: instances with any turn, three scales and a colour, for the lit, unlit and shader graph materials (`INSTANCED_FULL`) and their shadows. `RendererBehaviour.instancing` may name its layout, and `RendererBehaviour.drawMatrix` says where what it draws is.
+- `npm run bench:particles`: 10 000 images and 2 000 models.
 - `RenderPipelineSettings.antiAliasing` (`AntiAliasing.Fxaa`): smooth edges. Off unless a scene sets it.
 - `RenderPipelineSettings.postEffects` (`PostQuality`), also in the quality presets and, with `antiAliasing`, in `QualityOverrides`: Low and Medium draw bloom from a smaller picture, without aberration or grain.
 - `Camera.postProcessing`: off for a camera that draws a map or a mirror to a texture.

@@ -1,0 +1,399 @@
+// Many small things that are born, move and die: smoke, sparks, rain, coins.
+// Each is an image that faces the camera or a 3D model; the rest is the same.
+import { mat4, vec3 } from 'gl-matrix';
+import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
+import { Mesh } from '../core/mesh';
+import { Culling } from '../core/render/culling';
+import { FULL_INSTANCES, InstanceSource } from '../core/render/instancing';
+import { Resources } from '../core/resources/resources';
+import { SavedFields } from '../core/saved-fields';
+import { Signal } from '../core/signal';
+import { RenderLayer } from '../enums';
+import { BlendingDestinationFactor, BlendingSourceFactor } from '../enums/gl/blend.enum';
+import { JsonSerializedData } from '../interfaces/json-serialized-data';
+import { LitMaterial } from '../materials/lit-material';
+import { UnlitMaterial } from '../materials/unlit-material';
+import { CubePrimitive } from '../primitives/cube-primitive';
+import { LitShader } from '../shaders/lit-shader';
+import { Shader } from '../shaders/shader';
+import { SortingLayers } from '../sprites/sorting-layers';
+import { SpriteMesh } from '../sprites/sprite-mesh';
+import { Texture } from '../textures/texture';
+import { ParticleInstances } from './particle-instances';
+import { ParticleSettings, ParticleDefaults, ParticleSpace } from './particle-settings';
+import { ParticleShader } from './particle-shader';
+import { ParticleEmitOptions, ParticleSimulation } from './particle-simulation';
+import { ParticleSorter } from './particle-sorter';
+
+/** What each particle is. */
+export enum ParticleKind {
+  /** An image that faces the camera. */
+  Image = 0,
+  /** A 3D model, with a material. */
+  Model = 1,
+}
+
+/** How images mix with what is behind them. */
+export enum ParticleBlending {
+  /** They cover it, by their opacity: smoke. */
+  Alpha = 0,
+  /** They add light to it: fire, sparks. */
+  Additive = 1,
+}
+
+const SETTINGS = [
+  'duration', 'loop', 'prewarm', 'delay', 'maxParticles', 'space', 'seed',
+  'emission', 'shape', 'forces', 'sizeOverLife', 'colorOverLife',
+] as const satisfies readonly (keyof ParticleSettings)[];
+const OWN = ['playOnStart', 'speed', 'destroyWhenFinished', 'textureUri', 'brightness', 'scale', 'sortingLayer', 'orderInLayer'] as const;
+
+const IDENTITY = mat4.create(), eyeInside = vec3.create(), toInside = mat4.create();
+
+export class ParticleSystemBehaviour extends MeshRendererBehaviour implements ParticleSettings {
+  static override instanciate(gl: WebGL2RenderingContext): ParticleSystemBehaviour {
+    return new ParticleSystemBehaviour(gl);
+  }
+
+  protected override _className = 'ParticleSystemBehaviour';
+
+  duration!: ParticleSettings['duration'];
+  loop!: ParticleSettings['loop'];
+  prewarm!: ParticleSettings['prewarm'];
+  delay!: ParticleSettings['delay'];
+  maxParticles!: ParticleSettings['maxParticles'];
+  space!: ParticleSettings['space'];
+  seed!: ParticleSettings['seed'];
+  start!: ParticleSettings['start'];
+  emission!: ParticleSettings['emission'];
+  shape!: ParticleSettings['shape'];
+  forces!: ParticleSettings['forces'];
+  sizeOverLife!: ParticleSettings['sizeOverLife'];
+  colorOverLife!: ParticleSettings['colorOverLife'];
+
+  /** Starts with the game; otherwise when `play` is called. */
+  playOnStart = true;
+  /** How fast its time goes. */
+  speed = 1;
+  /** Takes its entity out of the scene when it ends: for effects put in and forgotten. */
+  destroyWhenFinished = false;
+  /** The image of each particle. Empty: a soft round dot. */
+  textureUri = '';
+  /** How bright the images are: above 1 they glow, with bloom. */
+  brightness = 1;
+  /** Times the size of each particle, along each axis. */
+  scale = { x: 1, y: 1, z: 1 };
+  sortingLayer: string = SortingLayers.DEFAULT;
+  orderInLayer = 0;
+
+  /** The last particle of a system that does not go on for ever is gone. */
+  readonly onFinished = new Signal<ParticleSystemBehaviour>();
+
+  private _kind = ParticleKind.Image;
+  private _blending = ParticleBlending.Alpha;
+  private readonly _simulation: ParticleSimulation;
+  private readonly _instances = new ParticleInstances();
+  private readonly _sorter = new ParticleSorter();
+  private readonly _bounds = Culling.sphere();
+  private _bounded = false;
+  private _playing = false;
+  private _started = false;
+  private _finished = false;
+  private _version = 0;
+  private _written = -1;
+  private _uploaded = -1;
+  private _instanceBuffer: WebGLBuffer | null = null;
+  private _loadedUri = '';
+  private _previewing = false;
+
+  constructor(gl: WebGL2RenderingContext) {
+    super(gl);
+    Object.assign(this, ParticleDefaults.settings());
+    this._simulation = new ParticleSimulation(this);
+    this.dress();
+  }
+
+  // ---- Playing ----
+
+  /** Starts, or goes on after `pause`. */
+  play(): void {
+    if (!this._started || (!this._simulation.emitting && !this.count)) this.restart();
+    this._playing = true;
+  }
+
+  /** Stands still. */
+  pause(): void {
+    this._playing = false;
+  }
+
+  /** No more are born. Those alive live on, unless `clear`. */
+  stop(options: { clear?: boolean } = {}): void {
+    this._simulation.stop();
+    if (!options.clear) return;
+    this._simulation.buffer.count = 0;
+    this.changed();
+  }
+
+  /** From the start, with nothing alive. Playing or not stays as it was. */
+  restart(): void {
+    this._simulation.restart(this.place());
+    this._started = true;
+    this._finished = false;
+    this.changed();
+  }
+
+  /** Shows the moment `seconds` after the start: the same one each time, with a seed. */
+  seek(seconds: number): void {
+    this.restart();
+    this._simulation.skip(seconds, this.place());
+    this.changed();
+  }
+
+  /**
+   * Makes particles now, also when it is not playing. They need no `play`.
+   * @returns How many there was room for.
+   */
+  emit(count: number, options?: ParticleEmitOptions): number {
+    if (!this._started) {
+      this.restart();
+      this._simulation.stop();
+    }
+    this._playing = true;
+    this._finished = false;
+    const made = this._simulation.emit(count, this.place(), options);
+    this.changed();
+    return made;
+  }
+
+  /** How many are alive. */
+  get count(): number {
+    return this._simulation.buffer.count;
+  }
+
+  get isPlaying(): boolean {
+    return this._playing;
+  }
+
+  /** Whether any is alive, or is still to be born. */
+  get isAlive(): boolean {
+    return this.count > 0 || (this._started && this._simulation.emitting);
+  }
+
+  /** Seconds into the round. */
+  get playTime(): number {
+    return this._simulation.time;
+  }
+
+  /** An editor shows it going while the scene is edited. Never saved. */
+  get previewing(): boolean {
+    return this._previewing;
+  }
+
+  set previewing(on: boolean) {
+    if (this._previewing === on) return;
+    this._previewing = on;
+    this._playing = on;
+    if (on) this.restart();
+    else {
+      this.stop({ clear: true });
+      this._started = false;
+    }
+  }
+
+  override get updatesInEditor(): boolean {
+    return this._previewing;
+  }
+
+  override update(elapsed: number): void {
+    super.update(elapsed);
+    if (elapsed <= 0) return;
+    if (!this._started && this.playOnStart) this.play();
+    if (!this._playing) return;
+    if (this._simulation.advance(elapsed * Math.max(this.speed, 0), this.place())) this.changed();
+    if (!this._finished && !this.isAlive) this.finish();
+  }
+
+  private finish(): void {
+    this._finished = true;
+    this.onFinished.emit(this);
+    if (this.destroyWhenFinished && !this._previewing) this.parent?.scene?.removeTree(this.parent);
+  }
+
+  private place(): mat4 {
+    if (!this.parent) return IDENTITY;
+    this.parent.transform.updateMatrices();
+    return this.parent.transform.modelMatrix;
+  }
+
+  /** The particles are others, or elsewhere. */
+  private changed(): void {
+    this._version++;
+    const mesh = Culling.localSphere(this.mesh?.meshData), reach = mesh ? vec3.length(mesh.center) + mesh.radius : 1;
+    this._bounded = ParticleInstances.bounds(this._bounds, this._simulation.buffer, this, this.stretch, reach);
+  }
+
+  private get stretch() {
+    const { x, y, z } = this.scale;
+    return { images: this._kind === ParticleKind.Image, scale: [x, y, z] as [number, number, number] };
+  }
+
+  // ---- What each particle is ----
+
+  /** An image or a model. Changing it starts the new one with a plain material and mesh. */
+  get kind(): ParticleKind {
+    return this._kind;
+  }
+
+  set kind(kind: ParticleKind) {
+    if (this._kind === kind) return;
+    this._kind = kind;
+    this.dress();
+    if (this._initialized) this.initializeShader();
+    this.changed();
+  }
+
+  get blending(): ParticleBlending {
+    return this._blending;
+  }
+
+  set blending(blending: ParticleBlending) {
+    this._blending = blending;
+    if (this._kind === ParticleKind.Image) this.blend();
+  }
+
+  /** The mesh, material and drawing settings a kind starts with. */
+  private dress(): void {
+    const image = this._kind === ParticleKind.Image, old = this.shader;
+    this.meshUri = '';
+    this.mesh = new Mesh();
+    this.mesh.meshData = image ? new SpriteMesh() : new CubePrimitive();
+    const shader = image ? new ParticleShader(this._gl, new UnlitMaterial()) : new LitShader(this._gl, new LitMaterial());
+    if (old && this._initialized) this.useShader(shader);
+    else this.shader = shader;
+    old?.destroy();
+    this._loadedUri = '';
+    this.renderLayer = image ? RenderLayer.TRANSPARENT : RenderLayer.OPAQUE;
+    this.enableCullFace = this.writeToDephBuffer = this.castShadows = this.receiveShadows = this.inReflections = !image;
+    this.blend();
+  }
+
+  private blend(): void {
+    const adds = this._kind === ParticleKind.Image && this._blending === ParticleBlending.Additive;
+    this.blendMode = { sourcefactor: BlendingSourceFactor.SRC_ALPHA, destfactor: adds ? BlendingDestinationFactor.ONE : BlendingDestinationFactor.ONE_MINUS_SRC_ALPHA };
+  }
+
+  private loadTexture(): void {
+    const uri = this.textureUri, { material } = this.shader as ParticleShader;
+    if (this._loadedUri === uri) return;
+    this._loadedUri = uri;
+    material.mainTex = undefined as unknown as Texture;
+    if (uri) Resources.for(this._gl).getTexture(uri).then((texture) => {
+      if (this._loadedUri === uri) material.mainTex = texture;
+    }).catch((error) => console.error(`ParticleSystem: cannot load ${uri}`, error));
+  }
+
+  // ---- Drawing ----
+
+  protected override initializeShader(): void {
+    if (this._kind === ParticleKind.Model) this.shader?.setDefine('INSTANCED_FULL', true);
+    super.initializeShader();
+  }
+
+  override get isEmpty(): boolean {
+    return !this.count;
+  }
+
+  override get deformationVersion(): number {
+    return this._version;
+  }
+
+  override get drawOrder(): number {
+    return SortingLayers.drawOrder(this.sortingLayer, this.orderInLayer);
+  }
+
+  override get serializesMesh(): boolean {
+    return this._kind === ParticleKind.Model && super.serializesMesh;
+  }
+
+  /** In the world, the particles are already where they are. */
+  override get drawMatrix(): mat4 {
+    return this.space === ParticleSpace.World ? IDENTITY : super.drawMatrix;
+  }
+
+  override worldBounds(out: ReturnType<typeof Culling.sphere>): boolean {
+    if (!this._bounded || !this.parent) return false;
+    Culling.transformSphere(out, this._bounds, this.drawMatrix);
+    out.radius += this.shader?.boundsMargin ?? 0;
+    return true;
+  }
+
+  /** Images that cover one another are drawn from the furthest: for each view, as it sees them. */
+  override prepareView(_planes: Float32Array, eye: vec3): void {
+    if (this._kind !== ParticleKind.Image) return;
+    this.loadTexture();
+    if (this._blending !== ParticleBlending.Alpha || this.count < 2) return;
+    vec3.copy(eyeInside, eye);
+    if (this.space === ParticleSpace.Local && mat4.invert(toInside, this.drawMatrix)) vec3.transformMat4(eyeInside, eye, toInside);
+    this.write(this._sorter.sort(this._simulation.buffer, eyeInside[0], eyeInside[1], eyeInside[2]));
+  }
+
+  private write(order: Uint32Array | null): void {
+    this._instances.write(this._simulation.buffer, this, this.stretch, this._simulation.ahead, order);
+    this._written = this._version;
+    this._uploaded = -1;
+  }
+
+  override get instancing(): InstanceSource | null {
+    const gl = this._gl, { count } = this;
+    if (!count) return null;
+    if (this._written !== this._version) this.write(null);
+    this._instanceBuffer ??= gl.createBuffer();
+    if (this._uploaded !== this._version && this._instanceBuffer) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, this._instanceBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, this._instances.data.subarray(0, count * FULL_INSTANCES.floats) as Float32Array<ArrayBuffer>, gl.DYNAMIC_DRAW);
+      this._uploaded = this._version;
+    }
+    return this._instanceBuffer ? { buffer: this._instanceBuffer, count, layout: FULL_INSTANCES } : null;
+  }
+
+  protected override issueDraw(): void {
+    const { shader, count } = this;
+    if (!shader || !count) return;
+    if (shader instanceof ParticleShader) shader.setFloat('u_brightness', this.brightness);
+    this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, shader.indexType, 0, count);
+  }
+
+  override destroy(): void {
+    if (this._instanceBuffer) this._gl.deleteBuffer(this._instanceBuffer);
+    this._instanceBuffer = null;
+    super.destroy();
+  }
+
+  // ---- Saving ----
+
+  override toJsonObject(): JsonSerializedData {
+    const json = SavedFields.write(this, [...SETTINGS, ...OWN], super.toJsonObject());
+    const { color, color2, ...start } = this.start;
+    json['start'] = { ...JSON.parse(JSON.stringify(start)), color: color.toJsonObject(), color2: color2.toJsonObject() };
+    json['kind'] = this._kind;
+    json['blending'] = this._blending;
+    return json;
+  }
+
+  override fromJson(json: JsonSerializedData): void {
+    this._kind = json['kind'] ?? ParticleKind.Image;
+    this._blending = json['blending'] ?? ParticleBlending.Alpha;
+    this.dress();
+    super.fromJson(json);
+    SavedFields.read(this, [...SETTINGS, ...OWN], json);
+    const { color, color2, ...start } = json['start'] ?? {};
+    Object.assign(this.start, JSON.parse(JSON.stringify(start)));
+    if (color) this.start.color.fromJson(color);
+    if (color2) this.start.color2.fromJson(color2);
+  }
+
+  /** Draws each particle with another shader and material, lit or not. */
+  override useShader(shader: Shader): void {
+    if (this._kind === ParticleKind.Model) shader.setDefine('INSTANCED_FULL', true);
+    super.useShader(shader);
+  }
+}
