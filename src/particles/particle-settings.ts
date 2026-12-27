@@ -142,6 +142,75 @@ export interface ParticleFrames {
   blend: boolean;
 }
 
+/** What particles bounce on. */
+export enum ParticleGround {
+  /** A level floor, `height` from the entity: costs next to nothing. */
+  Floor = 0,
+  /** The colliders of the scene's physics. */
+  Colliders = 1,
+}
+
+/** Particles that do not go through things. */
+export interface ParticleCollisionSettings {
+  enabled: boolean;
+  ground: ParticleGround;
+  /** How far above the entity the floor is (m); below 0, under it. */
+  height: number;
+  /** How much of their speed they bounce back with, 0 to 1. */
+  bounce: number;
+  /** How much of their speed along the ground a bounce takes, 0 to 1. */
+  friction: number;
+  /** How much of their life a bounce takes, 0 to 1: at 1 they die where they hit. */
+  wear: number;
+  /** How far from their middle they touch things, times their size. */
+  radius: number;
+  /** With colliders: the most of them that look ahead in a step. The others wait for their turn. */
+  rays: number;
+}
+
+/** When a particle makes others. */
+export enum ParticleMoment {
+  Birth = 0,
+  /** All along its life: `count` a second. */
+  Life = 1,
+  /** Each time it hits something (`collision`). */
+  Bounce = 2,
+  Death = 3,
+}
+
+/** Other particles that some of a particle's moments make: a rocket that bursts, drops that splash. */
+export interface ParticleSubEmitter {
+  when: ParticleMoment;
+  /** The name of an entity under this one, with the system that makes them. It makes no others by itself. */
+  entity: string;
+  count: ParticleValue;
+  /** How much of the particle's speed they start with, besides their own. */
+  speed: number;
+  /** They are of the colour the particle was born with, times their own. */
+  color: boolean;
+}
+
+/** A ribbon behind each particle. */
+export interface ParticleTrailSettings {
+  enabled: boolean;
+  /** Seconds of its way that it shows. */
+  life: number;
+  /** How many points it has: more for tight turns. */
+  points: number;
+  /** Its width from the particle to its end, times the size of the particle. */
+  width: ParticleValue;
+  /** Its colour from the particle to its end, as `ColorGradient` reads it, times the particle's. */
+  gradient: number[];
+  /** Fades away by itself when its particle dies, in place of going with it. */
+  outlive: boolean;
+  /** An image along it. Empty: a plain ribbon with soft edges. */
+  textureUri: string;
+  /** Adds light to what is behind it, in place of covering it. */
+  additive: boolean;
+  /** How bright it is: above 1 it glows, with bloom. */
+  brightness: number;
+}
+
 /** Everything the simulation reads. */
 export interface ParticleSettings {
   /** Seconds a round takes. */
@@ -163,10 +232,18 @@ export interface ParticleSettings {
   colorOverLife: ParticleColorOverLife;
   noise: ParticleNoiseSettings;
   frames: ParticleFrames;
+  collision: ParticleCollisionSettings;
+  trails: ParticleTrailSettings;
+  subEmitters: ParticleSubEmitter[];
 }
 
 /** The settings of a new system: a soft fountain of white dots. */
 export class ParticleDefaults {
+  /** A row of `subEmitters` as it starts: a burst where each particle dies. */
+  static subEmitter(entity = ''): ParticleSubEmitter {
+    return { when: ParticleMoment.Death, entity, count: ParticleValues.constant(10), speed: 0, color: false };
+  }
+
   static settings(): ParticleSettings {
     const none = () => ParticleValues.constant(0);
     return {
@@ -183,6 +260,12 @@ export class ParticleDefaults {
       colorOverLife: { enabled: false, gradient: [0, 1, 1, 1, 1, 1, 1, 1, 1, 0] },
       noise: { enabled: false, strength: 1, size: 1, speed: 0.5 },
       frames: { columns: 1, rows: 1, play: ParticleFramePlay.Life, cycles: 1, rate: 12, blend: false },
+      collision: { enabled: false, ground: ParticleGround.Floor, height: 0, bounce: 0.4, friction: 0.2, wear: 0, radius: 0.5, rays: 200 },
+      trails: {
+        enabled: false, life: 0.5, points: 12, width: ParticleValues.curve([[0, 1], [1, 0]]), gradient: [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+        outlive: true, textureUri: '', additive: false, brightness: 1,
+      },
+      subEmitters: [],
     };
   }
 }

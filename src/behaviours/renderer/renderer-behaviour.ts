@@ -675,6 +675,14 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     return false;
   }
 
+  /** An opaque renderer that also draws something transparent, after all that is solid (`drawOverlay`). */
+  public get hasOverlay(): boolean {
+    return false;
+  }
+
+  /** Draws the transparent part of an opaque renderer that has one (`hasOverlay`). */
+  public drawOverlay(): void {}
+
   /** From the mesh's space to the world's: the entity's own matrix, unless what it draws is placed otherwise. */
   public get drawMatrix(): mat4 {
     return this.parent.transform.modelMatrix;

@@ -1,4 +1,4 @@
-// Measures particle systems in headless Chrome: 10 000 images and 2 000 models.
+// Measures particle systems in headless Chrome: 10 000 images, 1 000 trails and 2 000 models.
 //   npm run bench:particles                        all of them
 //   npm run bench:particles -- models              some of them
 //   npm run bench:particles -- --shots <folder>    keeps a picture of each

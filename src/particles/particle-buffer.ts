@@ -4,6 +4,7 @@
 const FIELDS = [
   'x', 'y', 'z', 'vx', 'vy', 'vz', 'windX', 'windY', 'windZ', 'age', 'life', 'size', 'chance', 'pick',
   'turnX', 'turnY', 'turnZ', 'spinX', 'spinY', 'spinZ', 'r', 'g', 'b', 'a',
+  'planeX', 'planeY', 'planeZ', 'planeAt', 'clear', 'trail',
 ] as const;
 type Field = (typeof FIELDS)[number];
 
@@ -39,6 +40,15 @@ export class ParticleBuffer implements Record<Field, Float32Array> {
   readonly g!: Float32Array;
   readonly b!: Float32Array;
   readonly a!: Float32Array;
+  /** What is in their way (`ParticleCollision`): the way it faces, all 0 for nothing, and how far along it is. */
+  readonly planeX!: Float32Array;
+  readonly planeY!: Float32Array;
+  readonly planeZ!: Float32Array;
+  readonly planeAt!: Float32Array;
+  /** Seconds until they look ahead again. */
+  readonly clear!: Float32Array;
+  /** Which of `ParticleTrails` is theirs, or -1. */
+  readonly trail!: Float32Array;
   count = 0;
   private readonly _all: Float32Array[];
 

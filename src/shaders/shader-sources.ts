@@ -92,6 +92,7 @@ export class ShaderSources {
     shadow_caster: 'assets/shaders/vertex/shadow-caster.vert',
     occluder: 'assets/shaders/sprites/occluder.vert',
     particle: 'assets/shaders/particles/particle.vert',
+    particle_trail: 'assets/shaders/particles/particle-trail.vert',
     skybox: 'assets/shaders/vertex/skybox.vert',
     quad: 'assets/shaders/quads/quad.vert',
     water: 'assets/shaders/water/water.vert',

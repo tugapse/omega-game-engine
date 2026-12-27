@@ -1,3 +1,4 @@
+export * from './particle-step';
 export * from './particle-value';
 export * from './color-gradient';
 export * from './particle-settings';
@@ -7,8 +8,12 @@ export * from './particle-emitter';
 export * from './particle-noise';
 export * from './particle-frames';
 export * from './particle-variants';
+export * from './particle-collision';
+export * from './particle-trails';
 export * from './particle-simulation';
+export * from './particle-sub-emitters';
 export * from './particle-sorter';
 export * from './particle-instances';
 export * from './particle-shader';
+export * from './particle-trail-look';
 export * from './particle-system-behaviour';
