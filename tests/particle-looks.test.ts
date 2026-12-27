@@ -8,7 +8,7 @@ vi.hoisted(() => {
 });
 import {
   CubePrimitive, DependencyManager, EngineQuality, FULL_INSTANCES, ParticleBuffer, ParticleDefaults, ParticleEmitter, ParticleFacing, ParticleFramePlay, ParticleInstances,
-  ParticleKind, ParticleNoise, ParticleSettings, ParticleSheet, ParticleSimulation, ParticleSorter, ParticleSorting, ParticleSystemBehaviour, ParticleValues, ParticleVariants,
+  ParticleKind, ParticleNoise, ParticleSettings, ParticleShader, ParticleSheet, ParticleSimulation, ParticleSorter, ParticleSorting, ParticleSystemBehaviour, ParticleValues, ParticleVariants,
   QualityProfiles, ResourceManager, SceneEntity, Scene,
 } from '../src';
 
@@ -189,9 +189,9 @@ describe('the behaviour', () => {
 
   it('its shader knows it, and is lit when it is', () => {
     const { system } = make(), shader = system.shader as any;
-    expect(shader.look).toBe(system);
     system.lit = true;
     system.prepareView(new Float32Array(24), vec3.create());
+    expect(shader.look).toBe(system);
     expect(shader.defines).toContain('PARTICLE_LIT');
   });
 
@@ -219,5 +219,14 @@ describe('the behaviour', () => {
     Object.assign(system, look);
     again.fromJson(JSON.parse(JSON.stringify(system.toJsonObject())));
     expect(again).toMatchObject(look);
+  });
+
+  it('is drawn with its look after it is read, though reading gives it another shader', () => {
+    const { gl, system } = make(), again = new ParticleSystemBehaviour(gl), first = again.shader;
+    system.facing = ParticleFacing.Ground;
+    again.fromJson(JSON.parse(JSON.stringify(system.toJsonObject())));
+    expect(again.shader).not.toBe(first);
+    again.prepareView(new Float32Array(24), vec3.create());
+    expect((again.shader as ParticleShader).look?.facing).toBe(ParticleFacing.Ground);
   });
 });
