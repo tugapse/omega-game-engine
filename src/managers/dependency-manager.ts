@@ -362,7 +362,7 @@ export class DependencyManager {
       name: 'PostProcessVolume',
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Rendering',
-      description: 'Bloom, colours, vignette, aberration and grain for the cameras in its box, or for the whole scene.',
+      description: 'Bloom, colours, contact shadows, depth of field, automatic exposure and lens effects for the cameras in its box, or for the whole scene.',
     });
     ObjectInstanciator.addDependency('WaterBehaviour', WaterBehaviour.instanciate, {
       name: 'WaterBehaviour',

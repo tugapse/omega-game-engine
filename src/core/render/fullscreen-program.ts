@@ -55,11 +55,12 @@ export class FullscreenProgram {
    * @param name The name of the sampler uniform in the shader.
    * @param texture The WebGLTexture to bind, or null if no texture is needed.
    * @param unit The texture unit index (e.g., 0 for TEXTURE0).
+   * @param target The kind of texture; a 2D one by default.
    */
-  bindTexture(name: string, texture: WebGLTexture | null, unit: number): void {
+  bindTexture(name: string, texture: WebGLTexture | null, unit: number, target: number = this.gl.TEXTURE_2D): void {
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.bindTexture(target, texture);
     gl.uniform1i(this.uniform(name), unit);
   }
 

@@ -1,9 +1,20 @@
 import { RenderTarget, RenderTargetColor } from '../core/render/render-target';
 
+/** How far a view's automatic exposure is. */
+export class Adaptation {
+  /** Which of its two pictures has the last value. */
+  latest = 0;
+  /** When it was worked out (seconds); null: never, and the next is taken at once. */
+  at: number | null = null;
+}
+
 /** The pictures one view needs for its effects, kept from frame to frame. */
 export class PostTargets {
   private smaller: RenderTarget[] = [];
-  private encoded: RenderTarget | null = null;
+  private depth: RenderTarget | null = null;
+  private readonly named = new Map<string, RenderTarget>();
+  /** What the camera's eye is used to, for automatic exposure. */
+  readonly adaptation = new Adaptation();
 
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
@@ -18,17 +29,30 @@ export class PostTargets {
     return this.smaller;
   }
 
-  /** The finished picture, before its edges are smoothed. */
-  finished(width: number, height: number): RenderTarget {
-    this.encoded ??= new RenderTarget(this.gl, width, height, { color: 'rgba8', depth: null });
-    this.encoded.resize(width, height);
-    return this.encoded;
+  /** A picture an effect keeps under a name of its own, with this size now. */
+  picture(name: string, width: number, height: number, color: RenderTargetColor): RenderTarget {
+    let target = this.named.get(name);
+    if (target?.color !== color) {
+      target?.dispose();
+      this.named.set(name, (target = new RenderTarget(this.gl, width, height, { color, depth: null })));
+    }
+    target.resize(width, height);
+    return target;
+  }
+
+  /** A depth on its own, for a smaller copy of a view's. */
+  smallDepth(width: number, height: number): RenderTarget {
+    this.depth ??= new RenderTarget(this.gl, width, height, { color: null });
+    this.depth.resize(width, height);
+    return this.depth;
   }
 
   dispose(): void {
+    this.depth?.dispose();
+    this.depth = null;
     this.drop();
-    this.encoded?.dispose();
-    this.encoded = null;
+    for (const target of this.named.values()) target.dispose();
+    this.named.clear();
   }
 
   private drop(): void {

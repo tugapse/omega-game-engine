@@ -18,6 +18,8 @@ export interface RenderContext {
   source?: RenderTarget;
   /** Where the view is copied for transparent meshes that read what is behind them. */
   sceneCopy?: SceneCopy;
+  /** Runs once what is solid and the sky are drawn, before what is transparent; it leaves `target` bound. */
+  afterSolid?: () => void;
   /** The sky's light (`AmbientHarmonics`), when it lights the scene. */
   skyLight?: Float32Array | null;
   /** The view's depth, for full-screen passes. */
