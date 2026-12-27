@@ -430,7 +430,6 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     if (old && this._initialized) this.useShader(shader);
     else this.shader = shader;
     old?.destroy();
-    if (shader instanceof ParticleShader) shader.look = this;
     this._loadedUri = '';
     this.renderLayer = image ? RenderLayer.TRANSPARENT : RenderLayer.OPAQUE;
     this.enableCullFace = this.writeToDephBuffer = this.castShadows = this.receiveShadows = this.inReflections = !image;
@@ -507,6 +506,8 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
   /** Images that cover one another are drawn from the furthest: for each view, as it sees them. */
   override prepareView(_planes: Float32Array, eye: vec3): void {
     if (this._kind !== ParticleKind.Image) return;
+    // Here, and not when it is made: a system that was saved gets another shader as it is read.
+    if (this.shader instanceof ParticleShader) this.shader.look = this;
     this.loadTexture();
     this.shader?.setDefine('PARTICLE_LIT', this.lit);
     if (this.adds || this.count < 2) return;
