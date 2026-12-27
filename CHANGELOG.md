@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.10.1 (2026-12-27)
+
+### Changed
+
+- The playground works on phones: the scenes and the controls are sheets that open from the bottom, and two fingers move and zoom.
+
 ## 9.10.0 (2026-12-27)
 
 ### Added
