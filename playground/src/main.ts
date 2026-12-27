@@ -8,6 +8,8 @@ import {
   RenderPipelineSettings, RenderQuality, Resources, Scene, ToneMapping,
 } from '../../src';
 import { Ctx, DemoScene, Orbit, Panel } from './kit';
+import { Pinch } from './pinch';
+import { Sheets } from './sheets';
 import { lightsScene } from './scenes/lights';
 import { physicsScene } from './scenes/physics';
 import { terrainScene } from './scenes/terrain';
@@ -26,6 +28,7 @@ const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene,
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('view') as HTMLCanvasElement;
 const panel = new Panel($('controls'));
+const sheets = new Sheets();
 
 // ---- Errors on screen, so a broken shader or a throw in a scene is seen at once ----
 const errors: string[] = [];
@@ -116,35 +119,61 @@ function moveTarget(right: number, forward: number): void {
   orbit.target[2] += -s * right - c * forward;
 }
 
+function pan(dx: number, dy: number): void {
+  const k = orbit.distance * 0.0016;
+  moveTarget(-dx * k, dy * k);
+}
+
+function zoom(by: number): void {
+  orbit.distance = clamp(orbit.distance * by, 1.5, 1500);
+}
+
+const pinch = new Pinch();
 let drag: { x: number; y: number; pan: boolean; moved: number } | null = null;
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => {
   if (Pointer.overUi) return; // the engine's own listener came first
   canvas.focus();
   canvas.setPointerCapture(e.pointerId);
+  sheets.close();
+  pinch.down(e);
+  if (pinch.active) {
+    drag = null;
+    return;
+  }
   drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.button === 1 || e.shiftKey, moved: 0 };
 });
 canvas.addEventListener('pointermove', (e) => {
+  const fingers = pinch.move(e);
+  if (fingers) {
+    zoom(1 / fingers.spread);
+    pan(fingers.dx, fingers.dy);
+    return;
+  }
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.x = e.clientX;
   drag.y = e.clientY;
   drag.moved += Math.abs(dx) + Math.abs(dy);
   if (drag.pan) {
-    const k = orbit.distance * 0.0016;
-    moveTarget(-dx * k, dy * k);
+    pan(dx, dy);
   } else {
     orbit.yaw -= dx * 0.006;
     orbit.pitch += dy * 0.006;
   }
 });
+canvas.addEventListener('pointercancel', (e) => {
+  pinch.up(e);
+  drag = null;
+});
 canvas.addEventListener('pointerup', (e) => {
+  pinch.up(e);
   if (drag && drag.moved < 5 && e.button === 0 && !e.shiftKey) current?.click?.(e.clientX, e.clientY);
   drag = null;
 });
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
-  orbit.distance = clamp(orbit.distance * Math.exp(e.deltaY * 0.001), 1.5, 1500);
+  zoom(Math.exp(e.deltaY * 0.001));
 }, { passive: false });
 
 const keys = new Set<string>();
@@ -189,7 +218,10 @@ function sceneList(): void {
     const b = document.createElement('button');
     b.innerHTML = `<b>${s.title}</b><small>${s.subtitle}</small>`;
     b.classList.toggle('on', s === current);
-    b.addEventListener('click', () => void open(s));
+    b.addEventListener('click', () => {
+      sheets.close();
+      void open(s);
+    });
     list.appendChild(b);
   }
 }

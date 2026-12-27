@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Omega Playground</title>
   <style>
     :root {
@@ -41,6 +41,27 @@
     #error { position: fixed; left: 240px; right: 290px; bottom: 50px; display: none; padding: 10px; background: rgba(80, 10, 20, .9); border: 1px solid #ff5c7a; border-radius: 8px; font: 12px ui-monospace, monospace; white-space: pre-wrap; max-height: 40%; overflow: auto; }
     #loading { position: fixed; inset: 0; display: grid; place-content: center; background: var(--bg); color: var(--muted); transition: opacity .3s; pointer-events: none; }
     #loading.done { opacity: 0; }
+    #sheets, #help-touch { display: none; }
+    /* Phones, upright or lying down: the panels wait below the scene, one at a time (src/sheets.ts). */
+    @media (max-width: 760px), (max-height: 480px) {
+      #sheets { position: fixed; z-index: 2; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
+      #sheets button { min-height: 44px; font-size: 15px; background: #1d2433; border: 1px solid var(--line); border-radius: 8px; }
+      #sheets button[aria-expanded=true] { border-color: var(--accent); color: var(--accent); }
+      #scenes, #controls { display: none; inset: auto 0 calc(61px + env(safe-area-inset-bottom)); width: auto; max-height: 45vh; border-width: 1px 0 0; border-radius: 12px 12px 0 0; font-size: 15px; }
+      #scenes.open, #controls.open { display: block; }
+      #scene-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+      #scene-list button { min-height: 44px; margin: 0; }
+      #scene-list b { font-size: 15px; }
+      .row { grid-template-columns: 110px 1fr 46px; min-height: 40px; margin: 0; }
+      .row.check { grid-template-columns: 110px 1fr; }
+      .row input[type=range] { height: 40px; }
+      .row.check input { width: 22px; height: 22px; }
+      .row select, .buttons button { min-height: 44px; }
+      #help-keys { display: none; }
+      #help-touch { display: block; }
+      #stats { top: 12px; bottom: auto; }
+      #error { left: 12px; right: 12px; bottom: 76px; }
+    }
   </style>
 </head>
 <body>
@@ -49,15 +70,22 @@
     <h1>Omega <span>Playground</span></h1>
     <div id="scene-list"></div>
     <div id="help">
+      <div id="help-touch">Drag: orbit · Two fingers: move and zoom</div>
+      <div id="help-keys">
       <div>Drag: orbit · <kbd>Shift</kbd>/right drag: pan</div>
       <div>Wheel: zoom · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>F</kbd> re-centre</div>
       <div><kbd>R</kbd> reload scene</div>
+      </div>
     </div>
   </div>
   <div id="controls" class="panel"></div>
+  <div id="sheets">
+    <button type="button" aria-controls="scenes" aria-expanded="false">Scenes</button>
+    <button type="button" aria-controls="controls" aria-expanded="false">Controls</button>
+  </div>
   <div id="stats"></div>
   <div id="error"></div>
   <div id="loading">Loading…</div>
-  <script type="module" src="main.js?v=84e252bcfd"></script>
+  <script type="module" src="main.js?v=45ea5f43f4"></script>
 </body>
 </html>
