@@ -10,11 +10,19 @@ export class ParticleSorter {
   private _keys = new Uint16Array(0);
   private _far = new Float32Array(0);
 
+  /** Their places in the buffer by age, the oldest first (or last). */
+  sortByAge(b: ParticleBuffer, oldestFirst: boolean): Uint32Array {
+    if (this._order.length < b.capacity) this._order = new Uint32Array(b.capacity);
+    const order = this._order.subarray(0, b.count), way = oldestFirst ? -1 : 1;
+    for (let i = 0; i < b.count; i++) order[i] = i;
+    return order.sort((one, other) => way * (b.age[one] - b.age[other]));
+  }
+
   /** Their places in the buffer, the furthest from a point first. */
   sort(b: ParticleBuffer, x: number, y: number, z: number): Uint32Array {
     const n = b.count;
-    if (this._order.length < n) {
-      this._order = new Uint32Array(b.capacity);
+    if (this._order.length < n) this._order = new Uint32Array(b.capacity);
+    if (this._keys.length < n) {
       this._keys = new Uint16Array(b.capacity);
       this._far = new Float32Array(b.capacity);
     }

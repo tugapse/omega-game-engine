@@ -7,6 +7,7 @@ import { SeededRandom } from '../core/seeded-random';
 import { EmissionShape } from './emission-shape';
 import { ParticleBuffer } from './particle-buffer';
 import { ParticleEmitter } from './particle-emitter';
+import { ParticleNoise } from './particle-noise';
 import { ParticleSettings, ParticleSpace } from './particle-settings';
 import { ParticleValue, ParticleValues } from './particle-value';
 
@@ -28,7 +29,7 @@ export interface ParticleEmitOptions {
   life?: number;
 }
 
-const at = vec3.create(), way = vec3.create(), pull = vec3.create(), place = mat4.create(), turn = mat3.create(), back = mat4.create();
+const wind = vec3.create(), at = vec3.create(), way = vec3.create(), pull = vec3.create(), place = mat4.create(), turn = mat3.create(), back = mat4.create();
 
 export class ParticleSimulation {
   buffer: ParticleBuffer;
@@ -39,6 +40,10 @@ export class ParticleSimulation {
   private _stopped = false;
   private readonly _last = vec3.create();
   private _placed = false;
+  /** Seconds since the start, for the noise, and where in it this system is: two do not move alike. */
+  private _clock = 0;
+  private _noiseAt = 0;
+  private _blown = false;
 
   constructor(private readonly _settings: ParticleSettings) {
     this.buffer = new ParticleBuffer(ParticleSimulation.room(_settings));
@@ -62,6 +67,8 @@ export class ParticleSimulation {
     if (this.buffer.capacity === ParticleSimulation.room(s)) this.buffer.count = 0;
     else this.buffer = new ParticleBuffer(ParticleSimulation.room(s));
     this._random = SeededRandom.create(s.seed || Math.floor(Math.random() * 0xffffffff));
+    this._noiseAt = this._random() * 200;
+    this._clock = 0;
     this._emitter = new ParticleEmitter(s, this._random);
     this._stopped = false;
     this.ahead = 0;
@@ -130,11 +137,31 @@ export class ParticleSimulation {
     const b = this.buffer, dt = PARTICLE_STEP, keep = Math.exp(-Math.max(this._settings.forces.drag, 0) * dt);
     const gx = pull[0] * dt, gy = pull[1] * dt, gz = pull[2] * dt;
     for (let i = b.count - 1; i >= 0; i--) if ((b.age[i] += dt) >= b.life[i]) b.remove(i);
+    this._clock += dt;
+    this.blow();
     for (let i = 0, n = b.count; i < n; i++) {
       const vx = (b.vx[i] = (b.vx[i] + gx) * keep), vy = (b.vy[i] = (b.vy[i] + gy) * keep), vz = (b.vz[i] = (b.vz[i] + gz) * keep);
-      b.x[i] += vx * dt;
-      b.y[i] += vy * dt;
-      b.z[i] += vz * dt;
+      b.x[i] += (vx + b.windX[i]) * dt;
+      b.y[i] += (vy + b.windY[i]) * dt;
+      b.z[i] += (vz + b.windZ[i]) * dt;
+    }
+  }
+
+  /** The noise where each of them is. */
+  private blow(): void {
+    const b = this.buffer, { noise, shape } = this._settings, n = b.count;
+    if (!noise.enabled) {
+      if (this._blown) for (const field of [b.windX, b.windY, b.windZ]) field.fill(0);
+      this._blown = false;
+      return;
+    }
+    this._blown = true;
+    const per = 1 / Math.max(noise.size, 0.01), drift = this._clock * noise.speed, from = this._noiseAt, { strength } = noise, deep = shape.flat ? 0 : strength;
+    for (let i = 0; i < n; i++) {
+      ParticleNoise.at(b.x[i] * per + from, b.y[i] * per - drift, b.z[i] * per + from + drift * 0.7, wind);
+      b.windX[i] = wind[0] * strength;
+      b.windY[i] = wind[1] * strength;
+      b.windZ[i] = wind[2] * deep;
     }
   }
 
@@ -159,6 +186,7 @@ export class ParticleSimulation {
     b.vx[i] = way[0];
     b.vy[i] = way[1];
     b.vz[i] = way[2];
+    b.windX[i] = b.windY[i] = b.windZ[i] = 0;
     b.age[i] = age;
     b.life[i] = Math.max(value(start.life), PARTICLE_STEP);
     b.size[i] = value(start.size);
@@ -169,6 +197,7 @@ export class ParticleSimulation {
     b.spinY[i] = value(start.spinY) * RADIANS;
     b.spinZ[i] = value(start.spinZ) * RADIANS;
     b.chance[i] = random();
+    b.pick[i] = random();
     if (options.life !== undefined) b.life[i] = Math.max(options.life, PARTICLE_STEP);
     if (options.size !== undefined) b.size[i] = options.size;
     const one = options.color ?? start.color, other = !options.color && start.twoColors ? start.color2 : one, mix = random();

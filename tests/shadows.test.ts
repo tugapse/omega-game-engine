@@ -63,7 +63,7 @@ describe('ShadowPlanner.plan', () => {
   });
 
   it('the shader has room for every view and slot', () => {
-    const source = EMBEDDED_SHADERS['assets/shaders/functions/light.frag'];
+    const source = EMBEDDED_SHADERS['assets/shaders/functions/shadows-block.glsl'];
     expect(source).toContain(`#define MAX_SHADOW_VIEWS ${MAX_SHADOW_VIEWS}\n`);
     expect(source).toContain(`#define MAX_SHADOW_SLOTS ${MAX_SHADOW_SLOTS}\n`);
   });

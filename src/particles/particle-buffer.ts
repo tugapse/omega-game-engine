@@ -2,7 +2,7 @@
 // `count` places are in use: when one dies, the last takes its place.
 
 const FIELDS = [
-  'x', 'y', 'z', 'vx', 'vy', 'vz', 'age', 'life', 'size', 'chance',
+  'x', 'y', 'z', 'vx', 'vy', 'vz', 'windX', 'windY', 'windZ', 'age', 'life', 'size', 'chance', 'pick',
   'turnX', 'turnY', 'turnZ', 'spinX', 'spinY', 'spinZ', 'r', 'g', 'b', 'a',
 ] as const;
 type Field = (typeof FIELDS)[number];
@@ -16,12 +16,18 @@ export class ParticleBuffer implements Record<Field, Float32Array> {
   readonly vx!: Float32Array;
   readonly vy!: Float32Array;
   readonly vz!: Float32Array;
+  /** What the noise adds to it: it carries them, and does not build up. */
+  readonly windX!: Float32Array;
+  readonly windY!: Float32Array;
+  readonly windZ!: Float32Array;
   /** Seconds since they were born, and those they last. */
   readonly age!: Float32Array;
   readonly life!: Float32Array;
   readonly size!: Float32Array;
   /** A number of their own, 0 to 1, for what is chosen by chance along their life. */
   readonly chance!: Float32Array;
+  /** Another, for which model or picture they are. */
+  readonly pick!: Float32Array;
   /** Their turn when born and how it changes (radians, and radians a second). */
   readonly turnX!: Float32Array;
   readonly turnY!: Float32Array;

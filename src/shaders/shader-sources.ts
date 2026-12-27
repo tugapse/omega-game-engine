@@ -54,6 +54,8 @@ export class ShaderSources {
     functions: 'assets/shaders/functions/functions.frag',
     light: 'assets/shaders/functions/light.frag',
     lights_block: 'assets/shaders/functions/lights-block.glsl',
+    shadows_block: 'assets/shaders/functions/shadows-block.glsl',
+    particle_light: 'assets/shaders/particles/particle-light.glsl',
     reflections: 'assets/shaders/functions/reflections.frag',
     impostor_bake: 'assets/shaders/impostor/bake.frag',
     impostor_resolve: 'assets/shaders/impostor/resolve.frag',

@@ -5,7 +5,9 @@
 // wind). Shaders compiled with INSTANCED read them (default.vert, shadow-caster.vert).
 import { ProgramState } from './program-state';
 import { vec3 } from 'gl-matrix';
+import type { VertexArray } from '../../shaders/vertex-array';
 import { Sphere } from './culling';
+import type { SharedMeshBuffers } from './mesh-buffers';
 
 /**
  * @constant {number} INSTANCE_FLOATS
@@ -40,6 +42,18 @@ export interface InstanceSource {
   count: number;
   /** `COMPACT_INSTANCES` when it is missing. */
   layout?: InstanceLayout;
+  /** Instances of other meshes, drawn with the same material and layout. */
+  others?: readonly InstanceBatch[];
+}
+
+/** Instances of a mesh that is not the renderer's own. */
+export interface InstanceBatch {
+  buffer: WebGLBuffer;
+  count: number;
+  mesh: SharedMeshBuffers;
+  indexCount: number;
+  /** Keeps what the renderer's shader binds to draw them. */
+  array: VertexArray;
 }
 
 /** Instances of a mesh: their data and their attributes. */

@@ -108,6 +108,40 @@ export interface ParticleColorOverLife {
   gradient: number[];
 }
 
+/** A wind that turns from place to place: smoke curls, dust wanders. */
+export interface ParticleNoiseSettings {
+  enabled: boolean;
+  /** The most it moves them (m/s). */
+  strength: number;
+  /** How far apart (m) it blows another way. */
+  size: number;
+  /** How quickly it changes. */
+  speed: number;
+}
+
+/** Which picture of an image with many they show. */
+export enum ParticleFramePlay {
+  /** All of them along the life. */
+  Life = 0,
+  /** So many a second. */
+  Rate = 1,
+  /** One by chance, the same all their life. */
+  Chance = 2,
+}
+
+/** An image with many pictures, in columns and rows, from the top left. */
+export interface ParticleFrames {
+  columns: number;
+  rows: number;
+  play: ParticleFramePlay;
+  /** How many times along the life. */
+  cycles: number;
+  /** Pictures a second. */
+  rate: number;
+  /** Each picture turns slowly into the next. */
+  blend: boolean;
+}
+
 /** Everything the simulation reads. */
 export interface ParticleSettings {
   /** Seconds a round takes. */
@@ -127,6 +161,8 @@ export interface ParticleSettings {
   forces: ParticleForces;
   sizeOverLife: ParticleSizeOverLife;
   colorOverLife: ParticleColorOverLife;
+  noise: ParticleNoiseSettings;
+  frames: ParticleFrames;
 }
 
 /** The settings of a new system: a soft fountain of white dots. */
@@ -145,6 +181,8 @@ export class ParticleDefaults {
       forces: { gravity: 0, push: { x: 0, y: 0, z: 0 }, drag: 0 },
       sizeOverLife: { enabled: false, size: ParticleValues.curve([[0, 1], [1, 0]]) },
       colorOverLife: { enabled: false, gradient: [0, 1, 1, 1, 1, 1, 1, 1, 1, 0] },
+      noise: { enabled: false, strength: 1, size: 1, speed: 0.5 },
+      frames: { columns: 1, rows: 1, play: ParticleFramePlay.Life, cycles: 1, rate: 12, blend: false },
     };
   }
 }

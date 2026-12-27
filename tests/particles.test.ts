@@ -186,7 +186,7 @@ describe('writing them', () => {
     b.turnX[0] = 0.4;
     b.turnY[0] = 1.1;
     b.turnZ[0] = -0.7;
-    out.write(b, s, { images: false, scale: [1, 2, 3] }, 0, null);
+    out.write(b, s, { images: false, scale: [1, 2, 3], stretch: 0, follows: false }, 0, null);
     const q = quat.create();
     quat.rotateZ(q, q, -0.7);
     quat.rotateY(q, q, 1.1);
@@ -199,7 +199,7 @@ describe('writing them', () => {
 
   it('the bounds hold every particle', () => {
     const sphere = { center: vec3.create(), radius: 0 };
-    ParticleInstances.bounds(sphere, buffer(-3, 5), settings(), { images: true, scale: [1, 1, 1] }, 0.7);
+    ParticleInstances.bounds(sphere, buffer(-3, 5), settings(), { images: true, scale: [1, 1, 1], stretch: 0, follows: false }, 0.7);
     expect(sphere.center[0]).toBe(1);
     expect(sphere.radius).toBeGreaterThanOrEqual(4.7);
   });
