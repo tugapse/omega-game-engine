@@ -9,7 +9,7 @@ vi.hoisted(() => {
 import {
   Color, ColorGradient, DependencyManager, EmissionShape, FULL_INSTANCES, LitShader, ParticleBlending, ParticleBuffer, ParticleDefaults, ParticleEmitter, ParticleInstances,
   ParticleKind, ParticleSettings, ParticleShader, ParticleShapeType, ParticleSimulation, ParticleSorter, ParticleSpace, ParticleSystemBehaviour, ParticleValues,
-  RenderLayer, Scene, SceneEntity, SeededRandom,
+  RenderLayer, Scene, SceneEntity, SeededRandom, SpherePrimitive,
 } from '../src';
 
 const settings = (set: Partial<ParticleSettings> = {}): ParticleSettings => ({ ...ParticleDefaults.settings(), seed: 7, ...set });
@@ -99,7 +99,7 @@ describe('births', () => {
 
 describe('the simulation', () => {
   it('gives the same particles at 30 and at 144 frames a second', () => {
-    const s = settings({ forces: { gravity: 1, x: 1, y: 0, z: 0, drag: 0.5 } }), slow = started(s), fast = started(s);
+    const s = settings({ forces: { gravity: 1, push: { x: 1, y: 0, z: 0 }, drag: 0.5 } }), slow = started(s), fast = started(s);
     run(slow, 4, 30);
     run(fast, 4, 144);
     expect(slow.buffer.count).toBeGreaterThan(40);
@@ -124,7 +124,7 @@ describe('the simulation', () => {
   });
 
   it('falls as things do', () => {
-    const s = settings({ forces: { gravity: 1, x: 0, y: 0, z: 0, drag: 0 } }), sim = started(s);
+    const s = settings({ forces: { gravity: 1, push: { x: 0, y: 0, z: 0 }, drag: 0 } }), sim = started(s);
     sim.stop();
     sim.emit(1, at(), { position: [0, 0, 0], velocity: [0, 0, 0] });
     run(sim, 1, 60);
@@ -255,6 +255,27 @@ describe('the behaviour', () => {
       return [...(system as any)._simulation.buffer.y];
     };
     expect(moment()).toEqual(moment());
+  });
+
+  it('is previewed in the editor without playing, at another speed, and leaves nothing behind', () => {
+    const { system } = make(), before = JSON.stringify(system.toJsonObject());
+    expect(system.updatesInEditor).toBe(false);
+    system.previewing = true;
+    system.previewSpeed = 0.5;
+    for (let i = 0; i < 60; i++) system.update(1 / 60);
+    expect(system.updatesInEditor).toBe(true);
+    expect(system.playTime).toBeCloseTo(0.5, 1);
+    expect(JSON.stringify(system.toJsonObject())).toBe(before);
+    system.previewing = false;
+    expect([system.count, system.isPlaying]).toEqual([0, false]);
+  });
+
+  it('draws another mesh of its own', () => {
+    const { system } = make(), ball = new SpherePrimitive();
+    system.kind = ParticleKind.Model;
+    system.meshUri = 'asset://a#mesh/0';
+    system.useMeshData(ball);
+    expect([system.meshUri, system.mesh.meshData]).toEqual(['', ball]);
   });
 
   it('is an image or a model, each with its own look', () => {

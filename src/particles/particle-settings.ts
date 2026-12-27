@@ -90,9 +90,7 @@ export interface ParticleForces {
   /** 1 falls as things do on Earth; below 0 it rises. */
   gravity: number;
   /** A steady push (m/s²), along the axes of the space the particles are in. */
-  x: number;
-  y: number;
-  z: number;
+  push: { x: number; y: number; z: number };
   /** How quickly they lose speed. */
   drag: number;
 }
@@ -144,7 +142,7 @@ export class ParticleDefaults {
       },
       emission: { rate: ParticleValues.constant(20), perMetre: 0, bursts: [] },
       shape: { type: ParticleShapeType.Cone, radius: 0.2, angle: 15, width: 1, height: 1, depth: 1, surface: false, randomness: 0, flat: false },
-      forces: { gravity: 0, x: 0, y: 0, z: 0, drag: 0 },
+      forces: { gravity: 0, push: { x: 0, y: 0, z: 0 }, drag: 0 },
       sizeOverLife: { enabled: false, size: ParticleValues.curve([[0, 1], [1, 0]]) },
       colorOverLife: { enabled: false, gradient: [0, 1, 1, 1, 1, 1, 1, 1, 1, 0] },
     };

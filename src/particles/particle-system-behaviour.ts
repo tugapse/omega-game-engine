@@ -104,6 +104,7 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
   private _instanceBuffer: WebGLBuffer | null = null;
   private _loadedUri = '';
   private _previewing = false;
+  private _previewSpeed = 1;
 
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
@@ -199,6 +200,15 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     }
   }
 
+  /** How fast the preview goes, over the system's own speed. Never saved. */
+  get previewSpeed(): number {
+    return this._previewSpeed;
+  }
+
+  set previewSpeed(speed: number) {
+    this._previewSpeed = Math.max(speed, 0);
+  }
+
   override get updatesInEditor(): boolean {
     return this._previewing;
   }
@@ -208,7 +218,7 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     if (elapsed <= 0) return;
     if (!this._started && this.playOnStart) this.play();
     if (!this._playing) return;
-    if (this._simulation.advance(elapsed * Math.max(this.speed, 0), this.place())) this.changed();
+    if (this._simulation.advance(elapsed * Math.max(this.speed, 0) * (this._previewing ? this._previewSpeed : 1), this.place())) this.changed();
     if (!this._finished && !this.isAlive) this.finish();
   }
 
@@ -247,7 +257,6 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     if (this._kind === kind) return;
     this._kind = kind;
     this.dress();
-    if (this._initialized) this.initializeShader();
     this.changed();
   }
 
