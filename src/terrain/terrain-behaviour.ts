@@ -87,7 +87,7 @@ export class TerrainBehaviour extends EntityBehaviour {
   public friction = 0.8;
 
   /** Undo and redo of brush strokes. */
-  public readonly history = new TerrainHistory();
+  public history = new TerrainHistory();
 
   /**
    * The caves under the ground (terrain space). Change them with addCave and
@@ -114,9 +114,13 @@ export class TerrainBehaviour extends EntityBehaviour {
   private readonly caveStates = new Map<TerrainCave, { entity: SceneEntity | null; shape: string; versions: string; ground: number; box: CaveBox }>();
   /** What refreshCaves last saw (caveSignature), to skip it while nothing changes. */
   private caveSeen = NaN;
-  private readonly cavesValue: HistoryValue<TerrainCave[]> = {
-    get: () => TerrainBehaviour.cloneCaves(this.caves),
-    set: (v) => { this.caves = v; },
+  private static readonly CAVES: HistoryValue = {
+    get: (owner) => TerrainBehaviour.cloneCaves((owner as TerrainBehaviour).caves),
+    set: (value, owner) => { (owner as TerrainBehaviour).caves = value as TerrainCave[]; },
+  };
+  private static readonly RELIEF: HistoryValue = {
+    get: (owner) => (owner as TerrainBehaviour).relief,
+    set: (value, owner) => { (owner as TerrainBehaviour).relief = value as ReliefFieldOptions | null; },
   };
   private pending: SavedTerrainChunk[] | null = null;
   /** What refreshBiomes last saw, to skip it while nothing changes. */
@@ -133,7 +137,7 @@ export class TerrainBehaviour extends EntityBehaviour {
     super();
     this.grid = new TerrainGrid(settings);
     this.material = new TerrainMaterial();
-    this._serializationIgnoreKeys.push('gl', 'grid', 'material', 'chunkEntities', 'pending', 'history', 'colliderVersions', 'caves', 'caveStates', 'cavesValue', 'scratchNormal', 'scratchWorld', 'scratchWeights', 'relief', 'biomeSeen', 'biomeRelief', 'biomeStamp', 'scratchBiomes');
+    this._serializationIgnoreKeys.push('gl', 'grid', 'material', 'chunkEntities', 'pending', 'history', 'colliderVersions', 'caves', 'caveStates', 'scratchNormal', 'scratchWorld', 'scratchWeights', 'relief', 'biomeSeen', 'biomeRelief', 'biomeStamp', 'scratchBiomes');
   }
 
   /**
@@ -441,7 +445,7 @@ export class TerrainBehaviour extends EntityBehaviour {
   private changeCaves(change: (list: TerrainCave[]) => TerrainCave[]): void {
     const open = this.history.isOpen;
     if (!open) this.history.begin('holes');
-    this.history.saveValue(this.cavesValue);
+    this.history.saveValue(TerrainBehaviour.CAVES, this);
     this.caves = change(this.caves);
     if (!open) this.history.end();
   }
@@ -816,6 +820,21 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
+   * Gives up the current stroke: the ground goes back to how it was when it began.
+   */
+  cancelStroke(): void {
+    this.history.cancel(this.grid, this);
+  }
+
+  /**
+   * The open stroke also keeps the relief, for one that generates the ground
+   * anew. Give `relief` another object after this; do not change the one it has.
+   */
+  keepRelief(): void {
+    this.history.saveValue(TerrainBehaviour.RELIEF, this);
+  }
+
+  /**
    * Applies one step of a sculpting operation at a world point.
    * @param tool The sculpting tool being used.
    * @param point The world coordinates of the operation.
@@ -1027,12 +1046,12 @@ export class TerrainBehaviour extends EntityBehaviour {
    * Undoes the last modification to the terrain grid.
    * @returns True if an undo operation was performed.
    */
-  undo(): boolean { return this.history.undo(this.grid); }
+  undo(): boolean { return this.history.undo(this.grid, this); }
   /**
    * Redoes the last undone modification to the terrain grid.
    * @returns True if a redo operation was performed.
    */
-  redo(): boolean { return this.history.redo(this.grid); }
+  redo(): boolean { return this.history.redo(this.grid, this); }
 
   /**
    * Calculates the combined weight of all terrain layers at a specific terrain-space point.
@@ -1181,13 +1200,7 @@ export class TerrainBehaviour extends EntityBehaviour {
    * Cleans up all associated entities and state when the terrain behaviour is destroyed.
    */
   override destroy(): void {
-    const scene = this.parent?.scene;
-    for (const e of this.chunkEntities.values()) {
-      scene?.removeEntity(e);
-      e.transform.setParent(null);
-    }
-    this.chunkEntities.clear();
-    this.colliderVersions.clear();
+    this.dropChunkEntities();
     for (const st of this.caveStates.values()) this.dropCaveEntity(st.entity);
     this.caveStates.clear();
     super.destroy();
@@ -1213,12 +1226,8 @@ export class TerrainBehaviour extends EntityBehaviour {
     }));
   }
 
-  /**
-   * Replaces the current grid chunks with data loaded from the provided saved array.
-   * This prepares the grid for rendering on the next sync cycle.
-   * @param saved The array of SavedTerrainChunk objects.
-   */
-  loadChunks(saved: SavedTerrainChunk[]): void {
+  /** Takes the chunks' entities out of the scene; `sync` makes them again. */
+  private dropChunkEntities(): void {
     const scene = this.parent?.scene;
     for (const e of this.chunkEntities.values()) {
       scene?.removeEntity(e);
@@ -1226,6 +1235,37 @@ export class TerrainBehaviour extends EntityBehaviour {
     }
     this.chunkEntities.clear();
     this.colliderVersions.clear();
+  }
+
+  /**
+   * Stands on another grid, with the chunks it has. The grid it had is left as it is, so it can be set back.
+   * @param grid The grid to stand on from now on.
+   */
+  replaceGrid(grid: TerrainGrid): void {
+    this.dropChunkEntities();
+    this.pending = null;
+    this.grid = grid;
+    this.sync();
+  }
+
+  /**
+   * Goes on from a terrain that this one was made anew from (deleted, and
+   * brought back by an editor's undo): its ground and its history, so the
+   * strokes made on it can still be undone.
+   * @param from The terrain that is no longer in a scene.
+   */
+  takeOver(from: TerrainBehaviour): void {
+    this.history = from.history;
+    this.replaceGrid(from.grid);
+  }
+
+  /**
+   * Replaces the current grid chunks with data loaded from the provided saved array.
+   * This prepares the grid for rendering on the next sync cycle.
+   * @param saved The array of SavedTerrainChunk objects.
+   */
+  loadChunks(saved: SavedTerrainChunk[]): void {
+    this.dropChunkEntities();
     for (const c of this.grid.all()) this.grid.remove(c.cx, c.cz);
     for (const s of saved) {
       const c = this.grid.add(s.cx, s.cz);
