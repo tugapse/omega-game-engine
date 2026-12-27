@@ -24,14 +24,7 @@ export class SceneCopy {
    */
   capture(source: RenderTarget): void {
     const gl = this.gl;
-    const copy = this.targetLike(source);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, source.framebuffer);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, copy.framebuffer);
-    gl.blitFramebuffer(
-      0, 0, source.width, source.height,
-      0, 0, copy.width, copy.height,
-      gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST,
-    );
+    const copy = source.samples ? SceneCopy.resolved(source) : this.duplicate(source);
     const small = (this.small ??= new RenderTarget(gl, 1, 1, { color: null, depth: 'texture' }));
     small.resize(Math.ceil(source.width / SMALLER), Math.ceil(source.height / SMALLER));
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, copy.framebuffer);
@@ -52,6 +45,24 @@ export class SceneCopy {
     this.target?.dispose();
     this.small?.dispose();
     this.target = this.small = null;
+  }
+
+  /** A target with samples is not drawn into its textures: they are the copy. */
+  private static resolved(source: RenderTarget): RenderTarget {
+    source.resolve();
+    return source;
+  }
+
+  private duplicate(source: RenderTarget): RenderTarget {
+    const gl = this.gl, copy = this.targetLike(source);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, source.framebuffer);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, copy.framebuffer);
+    gl.blitFramebuffer(
+      0, 0, source.width, source.height,
+      0, 0, copy.width, copy.height,
+      gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST,
+    );
+    return copy;
   }
 
   private targetLike(source: RenderTarget): RenderTarget {

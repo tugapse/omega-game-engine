@@ -13,7 +13,7 @@ import { Culling } from '../../core/render/culling';
 import { ActiveProbes } from '../../reflections/active-probes';
 import { ModelPartUri } from '../../core/model/model-part-uri';
 import { defineInspector } from '../../core/inspector/inspector-spec';
-import { Mesh } from '../../core/mesh';
+import { Mesh, MeshData } from '../../core/mesh';
 
 const middle = Culling.sphere();
 
@@ -188,6 +188,18 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     this.mesh ??= new Mesh();
     this._meshLoading = this.loadMesh();
     await this._meshLoading;
+  }
+
+  /**
+   * Draws a mesh of its own from now on, saved with it, in place of a model file's.
+   * @param meshData The mesh.
+   */
+  useMeshData(meshData: MeshData): void {
+    this.meshUri = '';
+    // Another object: one read from a model file may be shared.
+    this.mesh = new Mesh();
+    this.mesh.meshData = meshData;
+    if (this.shader && this._initialized) this.shader.initBuffers(this._gl, meshData);
   }
 
   /**

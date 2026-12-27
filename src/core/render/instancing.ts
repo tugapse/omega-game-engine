@@ -5,7 +5,9 @@
 // wind). Shaders compiled with INSTANCED read them (default.vert, shadow-caster.vert).
 import { ProgramState } from './program-state';
 import { vec3 } from 'gl-matrix';
+import type { VertexArray } from '../../shaders/vertex-array';
 import { Sphere } from './culling';
+import type { SharedMeshBuffers } from './mesh-buffers';
 
 /**
  * @constant {number} INSTANCE_FLOATS
@@ -17,6 +19,42 @@ export const INSTANCE_FLOATS = 8;
  * An array listing the names of the instance attributes used in the shaders.
  */
 export const INSTANCE_ATTRIBUTES = ['a_instanceA', 'a_instanceB'] as const;
+
+/** How the numbers of an instance are laid out: vec4 attributes, one after the other. */
+export interface InstanceLayout {
+  floats: number;
+  attributes: readonly string[];
+}
+
+/** Place, turn about y, two scales, tint and phase: plants, and `InstancedMeshRendererBehaviour`. */
+export const COMPACT_INSTANCES: InstanceLayout = { floats: INSTANCE_FLOATS, attributes: INSTANCE_ATTRIBUTES };
+
+/**
+ * Any turn, three scales and a colour, for shaders compiled with INSTANCED_FULL:
+ * a_instanceA = position (and one to spare), a_instanceB = a quaternion,
+ * a_instanceC = scale (and how much of its life went by, 0 to 1), a_instanceD = RGBA.
+ */
+export const FULL_INSTANCES: InstanceLayout = { floats: 16, attributes: ['a_instanceA', 'a_instanceB', 'a_instanceC', 'a_instanceD'] };
+
+/** The instances a renderer draws. */
+export interface InstanceSource {
+  buffer: WebGLBuffer;
+  count: number;
+  /** `COMPACT_INSTANCES` when it is missing. */
+  layout?: InstanceLayout;
+  /** Instances of other meshes, drawn with the same material and layout. */
+  others?: readonly InstanceBatch[];
+}
+
+/** Instances of a mesh that is not the renderer's own. */
+export interface InstanceBatch {
+  buffer: WebGLBuffer;
+  count: number;
+  mesh: SharedMeshBuffers;
+  indexCount: number;
+  /** Keeps what the renderer's shader binds to draw them. */
+  array: VertexArray;
+}
 
 /** Instances of a mesh: their data and their attributes. */
 export class Instancing {
@@ -76,15 +114,16 @@ export class Instancing {
    * @param {WebGL2RenderingContext} gl The WebGL 2 rendering context.
    * @param {WebGLProgram} program The shader program to configure.
    * @param {WebGLBuffer} buffer The buffer containing instance data.
+   * @param {InstanceLayout} layout How the data is laid out.
    * @returns {number[]} An array of attribute locations for the bound instance attributes.
    */
-  static bind(gl: WebGL2RenderingContext, program: WebGLProgram, buffer: WebGLBuffer): number[] {
+  static bind(gl: WebGL2RenderingContext, program: WebGLProgram, buffer: WebGLBuffer, layout: InstanceLayout = COMPACT_INSTANCES): number[] {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    return INSTANCE_ATTRIBUTES.map((name, n) => {
+    return layout.attributes.map((name, n) => {
       const loc = ProgramState.of(gl, program).attribute(name);
       if (loc < 0) return loc;
       gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, n * 16);
+      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, layout.floats * 4, n * 16);
       gl.vertexAttribDivisor(loc, 1);
       return loc;
     });

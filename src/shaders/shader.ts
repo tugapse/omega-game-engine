@@ -12,7 +12,7 @@ import { ShaderSources } from './shader-sources';
 import { SHADER_INCLUDES } from './shader-includes';
 import { SkinnedMeshData } from '../core/model/model-data';
 import { PackedMeshData } from '../core/packed-mesh';
-import { Instancing } from '../core/render/instancing';
+import { InstanceBatch, InstanceLayout, Instancing } from '../core/render/instancing';
 import { ProgramState } from '../core/render/program-state';
 import { VertexArray } from './vertex-array';
 import { InterleavedLayout, SharedMeshBuffers, SharedMeshes } from '../core/render/mesh-buffers';
@@ -406,13 +406,14 @@ export class Shader extends JsonSerializable {
    * Binds the vertex array of the buffers (and instances): what `bindBuffers`
    * sets, recorded once. Call `unbindVertexArray` after drawing.
    * @param instances The instances' buffer, read by the program's instance attributes.
+   * @param layout How the instances are laid out.
    */
-  public bindVertexArray(instances: WebGLBuffer | null = null): void {
+  public bindVertexArray(instances: WebGLBuffer | null = null, layout?: InstanceLayout): void {
     if (!this.gl || !this._shaderProgram) return;
     this.vertexArray ??= new VertexArray(this.gl);
     this.vertexArray.bind(this._shaderProgram, this._buffers, instances, () => {
       this.bindBuffers();
-      if (instances) Instancing.bind(this.gl, this._shaderProgram, instances);
+      if (instances) Instancing.bind(this.gl, this._shaderProgram, instances, layout);
     });
   }
 
@@ -422,6 +423,30 @@ export class Shader extends JsonSerializable {
   }
 
   private vertexArray: VertexArray | null = null;
+
+  /**
+   * The buffers of a mesh that is not its renderer's own, uploaded once for all who draw it.
+   * @param mesh The mesh.
+   */
+  public sharedBuffersOf(mesh: MeshData): SharedMeshBuffers {
+    return SharedMeshes.buffers(this.gl, mesh, () => (mesh instanceof PackedMeshData ? SharedMeshes.uploadPacked(this.gl, mesh) : this.uploadMesh(this.gl, mesh)));
+  }
+
+  /**
+   * Draws instances of another mesh with this shader, in use and with its uniforms set.
+   * @param batch The instances and their mesh.
+   * @param layout How the instances are laid out.
+   * @param mode What the indices make, such as gl.TRIANGLES.
+   */
+  public drawBatch(batch: InstanceBatch, layout: InstanceLayout | undefined, mode: number): void {
+    const { _buffers: buffers, vertexArray: array } = this;
+    this._buffers = batch.mesh;
+    this.vertexArray = batch.array;
+    this.bindVertexArray(batch.buffer, layout);
+    this.gl.drawElementsInstanced(mode, batch.indexCount, batch.mesh.indexType, 0, batch.count);
+    this._buffers = buffers;
+    this.vertexArray = array;
+  }
 
   /**
    * Points one float attribute of the program at a buffer, or turns it off (it then reads its default) without one.

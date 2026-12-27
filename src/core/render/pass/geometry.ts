@@ -3,11 +3,12 @@ import { CameraUBO } from "../../camera-ubo";
 import { RendererBehaviour } from "../../../behaviours/renderer/renderer-behaviour";
 import { Scene } from "../../../entities";
 import { JsonSerializedData } from "../../../interfaces";
+import { RenderLayer } from "../../../enums";
 import { IRenderPass, RenderContext } from "../render-pass.interface";
 
 /**
  * Draws the frame's entities into the bound target: opaque (nearest first),
- * then the skybox, then transparent (farthest first). The lists come sorted
+ * then the skybox and what the view draws over them, then transparent (farthest first). The lists come sorted
  * in the FrameData.
  * @extends JsonSerializable
  * @implements IRenderPass
@@ -44,9 +45,16 @@ export class GeometryPass extends JsonSerializable implements IRenderPass {
     this.ubo.update(frame.camera.viewMatrix, frame.camera.projectionMatrix);
     for (const entity of frame.opaque) entity.draw();
     for (const entity of frame.skybox) entity.draw();
+    ctx.afterSolid?.();
     let copied = false;
     for (const entity of frame.transparent) {
-      if (!copied && entity.getBehaviour(RendererBehaviour)?.readsScene) {
+      const renderer = entity.getBehaviour(RendererBehaviour);
+      if (renderer?.renderLayer === RenderLayer.OPAQUE) {
+        // It was drawn already, with the solid ones.
+        renderer.drawOverlay();
+        continue;
+      }
+      if (!copied && renderer?.readsScene) {
         ctx.sceneCopy?.capture(ctx.target);
         copied = true;
       }

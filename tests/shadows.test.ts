@@ -12,6 +12,7 @@ import {
   ShadowPlanner,
 } from '../src/core/render/shadows';
 import { EntityType } from '../src/enums/entity-type.enum';
+import { EMBEDDED_SHADERS } from '../src/shaders/embedded-shaders';
 import { ShadowMatrices } from '../src/core/render/shadow-matrices';
 
 const light = (entityType: EntityType, position: number[], extra: object = {}) => ({
@@ -22,7 +23,7 @@ const light = (entityType: EntityType, position: number[], extra: object = {}) =
 }) as any;
 
 describe('atlas layout', () => {
-  it('fits the default budget in the 4096² atlas without overlaps', () => {
+  it('fits the whole budget in the 4096² atlas without overlaps', () => {
     const tiles = [...ATLAS_TILES.directional, ...ATLAS_TILES.spot, ...ATLAS_TILES.point];
     expect(tiles).toHaveLength(MAX_SHADOW_VIEWS);
     for (const t of tiles) {
@@ -44,7 +45,7 @@ describe('ShadowPlanner.plan', () => {
     const quiet = light(EntityType.LIGHT_POINT, [0, 0, 0], { castShadows: false });
     const point = light(EntityType.LIGHT_POINT, [2, 0, 0]);
     const sun = light(EntityType.LIGHT_DIRECTIONAL, [0, 50, 0]);
-    const plan = ShadowPlanner.plan([...spots, quiet, point, sun], eye, { directionalDistance: 60 });
+    const plan = ShadowPlanner.plan([...spots, quiet, point, sun], eye, { directionalDistance: 60, budget: { spot: 4 } });
 
     expect(plan.slots).toHaveLength(1 + 4 + 1);
     expect(plan.views).toHaveLength(1 + 4 + 6);
@@ -53,6 +54,18 @@ describe('ShadowPlanner.plan', () => {
     const pointSlot = plan.slots[plan.slotOf.get(point)!];
     expect(pointSlot.viewCount).toBe(6);
     expect(plan.views[pointSlot.firstView].rect).toEqual(ATLAS_TILES.point[0]);
+  });
+
+  it('gives ten spot lights a shadow, and no more', () => {
+    const spots = Array.from({ length: 12 }, (_, i) => light(EntityType.LIGHT_SPOT, [i + 1, 0, 0]));
+    const plan = ShadowPlanner.plan(spots, vec3.create(), { directionalDistance: 60, budget: { spot: 99 } });
+    expect(plan.slots.map((s) => s.light)).toEqual(spots.slice(0, 10));
+  });
+
+  it('the shader has room for every view and slot', () => {
+    const source = EMBEDDED_SHADERS['assets/shaders/functions/shadows-block.glsl'];
+    expect(source).toContain(`#define MAX_SHADOW_VIEWS ${MAX_SHADOW_VIEWS}\n`);
+    expect(source).toContain(`#define MAX_SHADOW_SLOTS ${MAX_SHADOW_SLOTS}\n`);
   });
 
   it('lays the tiles out in scene order, so two cameras share the layout', () => {

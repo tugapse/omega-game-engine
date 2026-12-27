@@ -8,6 +8,9 @@ import { TerrainGrassBehaviour } from '../terrain/terrain-grass';
 import { TerrainPebblesBehaviour } from '../terrain/terrain-pebbles';
 import { TerrainOutcropsBehaviour } from '../terrain/terrain-outcrops';
 import { TerrainErosionBehaviour } from '../terrain/terrain-erosion-rules';
+import { ParticleShader } from '../particles/particle-shader';
+import { ParticleSystemBehaviour } from '../particles/particle-system-behaviour';
+import { PostProcessVolume } from '../post-processing/post-process-volume';
 import { ReflectionProbe } from '../reflections/reflection-probe';
 import { WaterBehaviour } from '../water/water-behaviour';
 import { WaterVolumeBehaviour } from '../water/water-volume-behaviour';
@@ -226,6 +229,12 @@ export class DependencyManager {
       path: 'Shaders',
       description: 'The shader of sprites, tilemaps and sprite shapes, lit in the XY plane or not.',
     });
+    ObjectInstanciator.addDependency('ParticleShader', ParticleShader.instanciate, {
+      name: 'ParticleShader',
+      type: ClassType.Shader,
+      path: 'Shaders',
+      description: 'The shader of particles that are images: facing the camera, with a colour each.',
+    });
     ObjectInstanciator.addDependency('GraphShader', GraphShader.instanciate, {
       name: 'GraphShader',
       type: ClassType.Shader,
@@ -342,6 +351,18 @@ export class DependencyManager {
       type: ClassType.EntityBehaviour,
       path: 'Behaviours/Light',
       description: 'Photographs the scene around it for the surfaces inside its box to reflect.',
+    });
+    ObjectInstanciator.addDependency('ParticleSystemBehaviour', ParticleSystemBehaviour.instanciate, {
+      name: 'ParticleSystemBehaviour',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Rendering',
+      description: 'Smoke, fire, sparks, rain, coins: many images or 3D models that are born, move and die.',
+    });
+    ObjectInstanciator.addDependency('PostProcessVolume', PostProcessVolume.instanciate, {
+      name: 'PostProcessVolume',
+      type: ClassType.EntityBehaviour,
+      path: 'Behaviours/Rendering',
+      description: 'Bloom, colours, contact shadows, depth of field, automatic exposure and lens effects for the cameras in its box, or for the whole scene.',
     });
     ObjectInstanciator.addDependency('WaterBehaviour', WaterBehaviour.instanciate, {
       name: 'WaterBehaviour',

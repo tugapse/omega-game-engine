@@ -22,6 +22,8 @@ const banner = ({ id, href, icon, title, text, colors }) => `<a id="${id}" href=
 const BANNERS = [
   { id: 'guide-banner', href: 'guide/index.html', icon: '📖', title: 'Guide', colors: '#0f766e,#0369a1',
     text: 'How to make a game with the engine, step by step, with examples that run' },
+  { id: 'playground-banner', href: 'playground/index.html', icon: '🎮', title: 'Playground', colors: '#b45309,#be185d',
+    text: 'Interactive 3D demo scenes running the engine live in your browser' },
   { id: 'knowledge-viewer-banner', href: 'knowledge/index.html', icon: '🧠', title: 'Knowledge Viewer', colors: '#5b3df5,#0369a1',
     text: "Explore the engine's code as an interactive 3D graph: folders, files and how they depend on each other" },
 ];

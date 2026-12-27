@@ -9,6 +9,8 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_GRAPH_REFLECTION': ShaderSources.frag.graph_reflection,
   '@INCLUDE_GRAPH_SCENE': ShaderSources.frag.graph_scene,
   '@INCLUDE_LIGHT_FUNC': ShaderSources.frag.light,
+  '@INCLUDE_PARTICLE_LIGHT_FUNC': ShaderSources.frag.particle_light,
+  '@INCLUDE_SHADOWS_BLOCK': ShaderSources.frag.shadows_block, // after the two above, which ask for it
   '@INCLUDE_LIGHTS_BLOCK': ShaderSources.frag.lights_block, // after the light's, which asks for it
   '@INCLUDE_MIRROR_FUNC': ShaderSources.frag.scene_mirror,
   '@INCLUDE_NOISE_FUNC': ShaderSources.frag.water_noise,
@@ -30,6 +32,10 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_SKY_SUN_DISC_FUNC': ShaderSources.frag.sky_sun_disc,
   '@INCLUDE_SKY_STARS_FUNC': ShaderSources.frag.sky_stars,
   '@INCLUDE_SKY_SUN_FUNC': ShaderSources.frag.sky_sun,
+  '@INCLUDE_TONE_FUNC': ShaderSources.frag.tone,
+  '@INCLUDE_FOCUS_FUNC': ShaderSources.frag.focus,
+  '@INCLUDE_VIEW_DEPTH_FUNC': ShaderSources.frag.view_depth, // after the focus's, which asks for it
+  '@INCLUDE_GRAIN_FUNC': ShaderSources.frag.grain,
   '@INCLUDE_UTIL_FUNC': ShaderSources.frag.functions,
   '@INCLUDE_WAVES_FUNC': ShaderSources.frag.waves,
 };

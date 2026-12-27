@@ -19,6 +19,9 @@ in vec3 v_bitangent;
 
 out vec4 fragColor;
 
+#ifdef INSTANCED_FULL
+in vec4 v_instanceColor;
+#endif
 #ifdef INSTANCED
 in float v_tint;
 #endif
@@ -74,6 +77,9 @@ void main() {
     vec3 linearMatColor = pow(u_matColor.rgb + 0.0001, vec3(2.2)); 
     
     vec4 baseColor = vec4(linearTexColor * linearMatColor, (u_matColor.a * sampledTexColor.a));
+#ifdef INSTANCED_FULL
+    baseColor *= vec4(pow(v_instanceColor.rgb + 0.0001, vec3(2.2)), v_instanceColor.a);
+#endif
 #ifdef INSTANCED
     baseColor.rgb *= 0.7 + 0.6 * v_tint;
 #endif

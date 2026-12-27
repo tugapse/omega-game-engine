@@ -2,9 +2,9 @@
 // on top of whatever each scene has. Using one sets `EngineQuality.host`, so it
 // holds for every scene and changes none. A game's options menu lists `names`
 // and calls `use`.
-import { CloudQuality, EngineQuality, QualityOverrides, ReflectionQuality, RenderQuality, ShadowMapSize } from './engine-quality';
+import { AntiAliasing, CloudQuality, EngineQuality, PostQuality, QualityOverrides, ReflectionQuality, RenderQuality, ShadowMapSize } from './engine-quality';
 import { RenderPipelineSettings } from './render-pipeline';
-import { ShadowFilter } from './shadows';
+import { SHADOW_BUDGET, ShadowFilter } from './shadows';
 
 /** A named quality level. */
 export interface QualityProfile {
@@ -24,16 +24,18 @@ export interface QualityProfileSet {
 
 /** The least and the most of each number, or the values a choice can have. */
 const NUMBERS: Partial<Record<keyof QualityOverrides, readonly [number, number]>> = {
-  renderScale: [0.1, 4], shadowDistance: [0.1, 4], terrainLodBias: [0.1, 4], grassRadius: [0.1, 4], grassDensity: [0, 4], treeDensity: [0, 4],
-  maxSpotShadows: [0, 4], maxPointShadows: [0, 2], terrainDetailDistance: [20, 1000],
+  renderScale: [0.1, 4], shadowDistance: [0.1, 4], terrainLodBias: [0.1, 4], grassRadius: [0.1, 4], grassDensity: [0, 4], treeDensity: [0, 4], particleDensity: [0, 4],
+  maxSpotShadows: [0, SHADOW_BUDGET.spot], maxPointShadows: [0, SHADOW_BUDGET.point], terrainDetailDistance: [20, 1000],
 };
 const CHOICES: Partial<Record<keyof QualityOverrides, readonly number[]>> = {
   shadowMapSize: [ShadowMapSize.Small, ShadowMapSize.Medium, ShadowMapSize.Large],
   reflections: [ReflectionQuality.Sky, ReflectionQuality.Probes, ReflectionQuality.Screen, ReflectionQuality.Fine],
   clouds: [CloudQuality.Flat, CloudQuality.Volume, CloudQuality.Fine],
+  postEffects: [PostQuality.Off, PostQuality.Essential, PostQuality.Light, PostQuality.Full],
+  antiAliasing: [AntiAliasing.None, AntiAliasing.Fxaa, AntiAliasing.Msaa],
   shadowFilter: [ShadowFilter.Hard, ShadowFilter.Soft, ShadowFilter.Softer],
 };
-const SWITCHES: readonly (keyof QualityOverrides)[] = ['dynamicResolution', 'shadows', 'triplanar', 'treeShadows'];
+const SWITCHES: readonly (keyof QualityOverrides)[] = ['dynamicResolution', 'shadows', 'triplanar', 'treeShadows', 'softParticles'];
 
 /** The quality profiles of the running game. */
 export class QualityProfiles {

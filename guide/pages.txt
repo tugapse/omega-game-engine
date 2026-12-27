@@ -9,6 +9,7 @@ What is seen
   shapes-and-materials
   models-and-animation
   sky-water-and-reflections
+  particles
 How it plays
   physics
   interface

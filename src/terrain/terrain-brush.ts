@@ -311,10 +311,13 @@ export type StrokeKind = 'heights' | 'splat' | 'holes' | 'plants';
  * @template T The type of the value being tracked.
  */
 export interface HistoryValue<T = unknown> {
-  /** Gets the current value. */
-  get(): T;
+  /**
+   * Gets a copy of the current value.
+   * @param owner Whose history it is (the terrain): after `TerrainBehaviour.takeOver` it is another one.
+   */
+  get(owner?: unknown): T;
   /** Sets the value to a saved copy. */
-  set(value: T): void;
+  set(value: T, owner?: unknown): void;
 }
 
 /**
@@ -339,6 +342,9 @@ export class TerrainHistory {
   private redoStack: Step[] = [];
   private open: Step | null = null;
   private kind: StrokeKind = 'heights';
+
+  /** Called after each stroke that can be undone: an editor adds it to a history of its own. */
+  onRecorded: (() => void) | null = null;
 
   /**
    * Creates an instance of TerrainHistory.
@@ -383,10 +389,11 @@ export class TerrainHistory {
   /**
    * Saves a copy of a specific value the first time the stroke modifies it.
    * @param value The history value object whose state should be saved.
+   * @param owner Whose history it is.
    */
-  saveValue(value: HistoryValue): void {
+  saveValue(value: HistoryValue, owner?: unknown): void {
     if (!this.open || this.open.values.has(value)) return;
-    this.open.values.set(value, value.get());
+    this.open.values.set(value, value.get(owner));
   }
 
   /**
@@ -416,22 +423,37 @@ export class TerrainHistory {
       this.undoStack.push(this.open);
       if (this.undoStack.length > this.limit) this.undoStack.shift();
       this.redoStack = [];
+      this.open = null;
+      this.onRecorded?.();
     }
     this.open = null;
   }
 
   /**
+   * Gives up the current stroke: what it changed goes back, and nothing is recorded.
+   * @param grid Optional terrain grid to apply boundary updates to.
+   * @param owner Whose history it is.
+   */
+  cancel(grid?: TerrainGrid, owner?: unknown): void {
+    const { open } = this;
+    this.open = null;
+    if (open) this.swap([open], [], grid, owner);
+  }
+
+  /**
    * Undoes the last stroke.
    * @param grid Optional terrain grid to apply boundary updates to.
+   * @param owner Whose history it is.
    * @returns True if an undo operation was successful, false otherwise.
    */
-  undo(grid?: TerrainGrid): boolean { return this.swap(this.undoStack, this.redoStack, grid); }
+  undo(grid?: TerrainGrid, owner?: unknown): boolean { return this.swap(this.undoStack, this.redoStack, grid, owner); }
   /**
    * Redoes the last undone stroke.
    * @param grid Optional terrain grid to apply boundary updates to.
+   * @param owner Whose history it is.
    * @returns True if a redo operation was successful, false otherwise.
    */
-  redo(grid?: TerrainGrid): boolean { return this.swap(this.redoStack, this.undoStack, grid); }
+  redo(grid?: TerrainGrid, owner?: unknown): boolean { return this.swap(this.redoStack, this.undoStack, grid, owner); }
 
   /**
    * Clears both the undo and redo stacks, resetting the history.
@@ -443,9 +465,10 @@ export class TerrainHistory {
    * @param from The stack to pop from (e.g., undoStack).
    * @param to The stack to push onto (e.g., redoStack).
    * @param grid Optional terrain grid for applying boundary updates during swap.
+   * @param owner Whose history it is.
    * @returns True if a state was successfully swapped and applied, false otherwise.
    */
-  private swap(from: Step[], to: Step[], grid?: TerrainGrid): boolean {
+  private swap(from: Step[], to: Step[], grid?: TerrainGrid, owner?: unknown): boolean {
     const step = from.pop();
     if (!step) return false;
     const back: Step = { chunks: new Map(), values: new Map() };
@@ -467,8 +490,8 @@ export class TerrainHistory {
       if (copy.splat) { c.splat[0].set(copy.splat[0]); c.splat[1].set(copy.splat[1]); c.splatVersion++; }
     }
     for (const [value, copy] of step.values) {
-      back.values.set(value, value.get());
-      value.set(copy);
+      back.values.set(value, value.get(owner));
+      value.set(copy, owner);
     }
     to.push(back);
     return true;

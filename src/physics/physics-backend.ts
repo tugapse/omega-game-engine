@@ -230,7 +230,7 @@ export interface PhysicsBackendWorld {
    * @param ignore Collider handles the ray passes through.
    * @returns The first hit result, or null if no collision occurred within maxDistance.
    */
-  raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean, ignore?: readonly number[]): BackendRaycastHit | null;
+  raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean, ignore?: readonly number[], sensors?: boolean): BackendRaycastHit | null;
   /**
    * Processes and clears all contact events that occurred during the last simulation step.
    * @param onContact Callback executed when a contact starts or ends.

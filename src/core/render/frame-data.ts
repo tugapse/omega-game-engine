@@ -91,6 +91,7 @@ export class FrameDataBuilder {
         // By where the mesh is: a terrain's plants all have the terrain's position.
         const distance = vec3.distance(bounded ? bounds.center : entity.transform.worldPosition, eye);
         opaque.push({ entity, late: renderer.alphaCutoutDraw ? 1 : 0, distance });
+        if (renderer.hasOverlay) transparent.push({ entity, late: 0, order: renderer.drawOrder, distance });
       }
     }
     opaque.sort((a, b) => a.late - b.late || a.distance - b.distance);

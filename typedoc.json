@@ -7,6 +7,7 @@
   "cleanOutputDir": false,
   "navigationLinks": {
     "📖 Guide": "https://tugapse.github.io/omega-game-engine/guide/",
+    "🎮 Playground": "https://tugapse.github.io/omega-game-engine/playground/",
     "🧠 Knowledge Viewer": "https://tugapse.github.io/omega-game-engine/knowledge/"
   },
   "sourceLinkExternal": true

@@ -5,19 +5,7 @@ uniform float u_roughness;
 uniform vec3 u_cameraPosition;
 uniform float u_normalMapStrength;
 
-#define MAX_SHADOW_VIEWS 17
-#define MAX_SHADOW_SLOTS 7
-
-// Shadow views of the frame, all in one depth atlas (core/render/shadows.ts:
-// keep the order and sizes in sync with SHADOWS_LAYOUT).
-layout(std140) uniform ShadowsBlock {
-    mat4 u_shadowMatrix[MAX_SHADOW_VIEWS];  // world -> light clip space
-    vec4 u_shadowRect[MAX_SHADOW_VIEWS];    // atlas uv: x, y, size, size
-    vec4 u_shadowParams[MAX_SHADOW_SLOTS];  // texel size, perspective (1/0), 0, first view
-    vec4 u_shadowExtra[MAX_SHADOW_SLOTS];   // x: strength (per light)
-    vec4 u_shadowAtlas;                     // 1/atlas size, filter taps (1, 4, 16), enabled
-};
-uniform highp sampler2DShadow u_shadowAtlasMap;
+@INCLUDE_SHADOWS_BLOCK
 uniform int u_receiveShadows;
 
 uniform sampler2D u_normalMap;

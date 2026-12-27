@@ -65,7 +65,7 @@ describe('EngineQuality', () => {
 describe('quality presets', () => {
   const pipelineKeys = [
     'renderScale', 'dynamicResolution', 'shadowsEnabled', 'shadowDistance', 'shadowMapSize', 'shadowFilter',
-    'maxSpotShadows', 'maxPointShadows', 'terrainDetailDistance', 'reflections', 'clouds',
+    'maxSpotShadows', 'maxPointShadows', 'terrainDetailDistance', 'reflections', 'clouds', 'postEffects',
   ];
 
   it('has Low to Ultra, every field in each', () => {
@@ -145,5 +145,14 @@ describe('Scene.applyQuality', () => {
     grass.refresh();
     trees.refresh();
     expect(JSON.stringify([grass.toJsonObject(), trees.toJsonObject()])).toBe(before);
+  });
+
+  it('a scene saved when four were the limit can ask for more', () => {
+    const settings = new RenderPipelineSettings(), saved = settings.toJsonObject();
+    saved['maxSpotShadows'].max = 4;
+    settings.fromJson(saved);
+    expect(settings.maxSpotShadows.value).toBe(4);
+    settings.maxSpotShadows.value = 10;
+    expect(settings.maxSpotShadows.value).toBe(10);
   });
 });

@@ -10,6 +10,11 @@ export interface RenderTargetOptions {
    * it, or null. Default `texture`.
    */
   depth?: 'texture' | 'renderbuffer' | null;
+  /**
+   * Samples per pixel, for smooth edges (MSAA); as many as the GPU has at
+   * most. What is drawn reaches the textures with `resolve()`. Default 0: drawn straight into them.
+   */
+  samples?: number;
 }
 
 /**
@@ -23,10 +28,16 @@ export class RenderTarget {
   private _colorTexture: WebGLTexture | null = null;
   private _depthTexture: WebGLTexture | null = null;
   private _depthRenderbuffer: WebGLRenderbuffer | null = null;
+  /** With samples: where it is drawn, before the textures get it. */
+  private _sampled: { framebuffer: WebGLFramebuffer; buffers: WebGLRenderbuffer[] } | null = null;
+  /** The colour alone, for `bindColor`. */
+  private _colorOnly: WebGLFramebuffer | null = null;
   private _width = 0;
   private _height = 0;
   readonly color: RenderTargetColor | null;
   readonly depth: 'texture' | 'renderbuffer' | null;
+  /** Samples per pixel; 0: it has no more than its pixels. */
+  readonly samples: number;
 
   /**
    * Creates an instance of RenderTarget.
@@ -46,6 +57,7 @@ export class RenderTarget {
     if (this.color === 'rgba16f' && !RenderTarget.supportsFloatColor(gl)) {
       throw new Error('RenderTarget: rgba16f needs EXT_color_buffer_float.');
     }
+    this.samples = RenderTarget.samplesFor(gl, this.color, options.samples ?? 0);
     this.resize(width, height);
   }
 
@@ -57,6 +69,13 @@ export class RenderTarget {
    */
   static supportsFloatColor(gl: WebGL2RenderingContext): boolean {
     return !!gl.getExtension('EXT_color_buffer_float');
+  }
+
+  /** How many of the samples asked for the GPU can give a colour: 0 when it is not worth it. */
+  static samplesFor(gl: WebGL2RenderingContext, color: RenderTargetColor | null, asked: number): number {
+    if (asked < 2 || !color) return 0;
+    const most = (gl.getInternalformatParameter(gl.RENDERBUFFER, color === 'rgba16f' ? gl.RGBA16F : gl.RGBA8, gl.SAMPLES) as Int32Array | null)?.[0] ?? 0;
+    return most < 2 ? 0 : Math.min(asked, most);
   }
 
   /**
@@ -74,7 +93,7 @@ export class RenderTarget {
     return this._height;
   }
   /**
-   * Gets the underlying framebuffer object.
+   * Gets the underlying framebuffer object, the one with the textures.
    * @returns {WebGLFramebuffer | null} The framebuffer, or null if not initialized.
    */
   get framebuffer(): WebGLFramebuffer | null {
@@ -133,7 +152,8 @@ export class RenderTarget {
       gl.bindRenderbuffer(gl.RENDERBUFFER, null);
     }
 
-    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+    let status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+    if (this.samples && status === gl.FRAMEBUFFER_COMPLETE) status = this.createSampled();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     if (status !== gl.FRAMEBUFFER_COMPLETE) {
       throw new Error(`RenderTarget: framebuffer incomplete (0x${status.toString(16)}).`);
@@ -144,8 +164,34 @@ export class RenderTarget {
    * Binds the target for drawing and sets the viewport to its size.
    */
   bind(): void {
-    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, this._framebuffer);
+    this.gl.bindFramebuffer(this.gl.FRAMEBUFFER, this._sampled?.framebuffer ?? this._framebuffer);
     this.gl.viewport(0, 0, this._width, this._height);
+  }
+
+  /** Binds only its colour for drawing, so that its depth texture can be read meanwhile. */
+  bindColor(): void {
+    // With samples, what is drawn into is not the texture.
+    if (this._sampled) return this.bind();
+    const gl = this.gl;
+    if (this._colorOnly) gl.bindFramebuffer(gl.FRAMEBUFFER, this._colorOnly);
+    else {
+      this._colorOnly = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this._colorOnly);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this._colorTexture, 0);
+    }
+    gl.viewport(0, 0, this._width, this._height);
+  }
+
+  /**
+   * Puts what was drawn into the textures, when it has samples. Bind a target again after it.
+   * @param color False for its depth alone.
+   */
+  resolve(color = true): void {
+    if (!this._sampled) return;
+    const gl = this.gl, w = this._width, h = this._height;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this._sampled.framebuffer);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this._framebuffer);
+    gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, (color ? gl.COLOR_BUFFER_BIT : 0) | (this.depth ? gl.DEPTH_BUFFER_BIT : 0), gl.NEAREST);
   }
 
   /**
@@ -172,10 +218,34 @@ export class RenderTarget {
   dispose(): void {
     const gl = this.gl;
     if (this._framebuffer) gl.deleteFramebuffer(this._framebuffer);
+    if (this._colorOnly) gl.deleteFramebuffer(this._colorOnly);
     if (this._colorTexture) gl.deleteTexture(this._colorTexture);
     if (this._depthTexture) gl.deleteTexture(this._depthTexture);
     if (this._depthRenderbuffer) gl.deleteRenderbuffer(this._depthRenderbuffer);
-    this._framebuffer = this._colorTexture = this._depthTexture = this._depthRenderbuffer = null;
+    if (this._sampled) {
+      gl.deleteFramebuffer(this._sampled.framebuffer);
+      for (const buffer of this._sampled.buffers) gl.deleteRenderbuffer(buffer);
+    }
+    this._sampled = null;
+    this._framebuffer = this._colorOnly = this._colorTexture = this._depthTexture = this._depthRenderbuffer = null;
+  }
+
+  /** The framebuffer with several samples per pixel, left bound; returns its status. */
+  private createSampled(): number {
+    const gl = this.gl, framebuffer = gl.createFramebuffer()!, buffers: WebGLRenderbuffer[] = [];
+    const attach = (format: number, attachment: number) => {
+      const buffer = gl.createRenderbuffer()!;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, this.samples, format, this._width, this._height);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, attachment, gl.RENDERBUFFER, buffer);
+      buffers.push(buffer);
+    };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    attach(this.color === 'rgba16f' ? gl.RGBA16F : gl.RGBA8, gl.COLOR_ATTACHMENT0);
+    if (this.depth) attach(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    this._sampled = { framebuffer, buffers };
+    return gl.checkFramebufferStatus(gl.FRAMEBUFFER);
   }
 
   /**

@@ -73,7 +73,7 @@ scene.addEntity(torch);
 
 ## Shadows
 
-Set `castShadows` on the light. One directional, up to four spot and two point lights cast them, those nearest the camera first. If lit surfaces show stripes, raise `shadowDepthBias` a little; if shadows come away from things, lower it.
+Set `castShadows` on the light. One directional, up to ten spot and two point lights cast them, those nearest the camera first. A scene starts with four of the spot lights: raise `maxSpotShadows` in the settings below for more. If lit surfaces show stripes, raise `shadowDepthBias` a little; if shadows come away from things, lower it.
 
 ## Exposure, tone and fog
 
@@ -85,6 +85,7 @@ settings.toneMapping = ToneMapping.ACES; // very bright colours fade out as on f
 settings.exposure.value = 1.1;
 settings.saturation.value = 1.05;
 settings.shadowDistance.value = 80; // less is sharper
+settings.maxSpotShadows.value = 10;
 
 scene.sceneFog.enabled = true;
 scene.sceneFog.fogType = FogType.EXPONENTIAL;
@@ -95,6 +96,77 @@ scene.applyQuality(RenderQuality.High);
 ```
 
 These settings are saved with the scene. For what the player chooses in a menu, see [Speed and quality](performance.md).
+
+## Effects over the picture
+
+A `PostProcessVolume` gives the whole scene glow, colours of its own or a darker border. Only the effects you set are on.
+
+```ts
+import { AntiAliasing, PostProcessVolume, SceneEntity } from 'omega-game-engine';
+
+const mood = new SceneEntity('Mood'), look = new PostProcessVolume();
+mood.addBehaviour(look);
+scene.addEntity(mood);
+look.setEffect('bloom', { intensity: 0.8, threshold: 1 }); // what is brighter than white glows
+look.setEffect('grading', { temperature: 0.2, saturation: 1.1 }); // a little warmer and more vivid
+look.setEffect('vignette', { intensity: 0.3 });
+
+scene.renderPipeline.settings.antiAliasing = AntiAliasing.Fxaa; // smooth edges
+```
+
+| Effect | What it does |
+| --- | --- |
+| `bloom` | Bright things glow |
+| `grading` | Exposure, temperature, contrast, saturation, and the shadows, midtones and highlights apart |
+| `colorTable` | Colours from an image made in a photo editor |
+| `autoExposure` | The picture gets used to the light: dark places brighten little by little |
+| `occlusion` | Contact shadows: shade in corners and where things touch |
+| `depthOfField` | Sharp at one distance, blurred before and beyond it |
+| `vignette`, `aberration`, `grain` | A darker border, colours that come apart at the edges, the noise of a film |
+
+Edges have two ways to be smooth: `AntiAliasing.Fxaa` is cheap and a little soft; `AntiAliasing.Msaa` is sharper and steadier as the camera moves, for more work.
+
+### Out of focus
+
+`depthOfField` measures from the camera, in metres. To keep something sharp as it moves, set the distance from a script:
+
+```ts
+import { vec3 } from 'gl-matrix';
+import { Camera } from 'omega-game-engine';
+
+look.setEffect('depthOfField', { intensity: 0.6, range: 3 });
+const hero = scene.getEntitieByName('Hero')!;
+// every frame, in a script's update:
+look.depthOfField.distance = vec3.distance(Camera.mainCamera.transform.worldPosition, hero.transform.worldPosition);
+```
+
+Glass and particles are blurred as what is behind them.
+
+### Colours from an image
+
+A colour table is a strip of squares (1024 x 32 or 256 x 16, as Unity and Unreal use). Take a neutral one, change its colours together with a screenshot of your game in any photo editor, and save it as PNG, never as JPEG:
+
+```ts
+look.setEffect('colorTable', { texture: 'textures/evening.png', intensity: 1 });
+```
+
+### In one place
+
+For one place only, turn `isGlobal` off: it counts inside the box of its entity, and fades over `blend` metres around it.
+
+```ts
+const cave = new SceneEntity('Cave mood'), dark = new PostProcessVolume();
+dark.isGlobal = false;
+dark.priority = 1; // over the one for the whole scene
+dark.blend = 3;
+dark.setEffect('grading', { exposure: -1, saturation: 0.6 });
+cave.addBehaviour(dark);
+cave.transform.setLocalPosition(20, 2, 0);
+cave.transform.setLocalScale(12, 6, 12);
+scene.addEntity(cave);
+```
+
+A script can change any value as the game runs, or fade a whole volume with `weight`: a flash when the player is hit is a volume whose weight goes from 1 to 0. A camera that draws a map to a texture is better without effects: `camera.postProcessing = false`. The interface is drawn over them and does not change.
 
 ## A screen inside the game
 

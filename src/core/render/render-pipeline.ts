@@ -11,8 +11,8 @@ import { LightsUBO } from "./lights-ubo";
 import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
 
-import { ShadowFilter, ShadowPlanner } from "./shadows";
-import { CloudQuality, EngineQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
+import { SHADOW_BUDGET, ShadowFilter, ShadowPlanner } from "./shadows";
+import { AntiAliasing, CloudQuality, EngineQuality, PostQuality, PipelineQuality, ReflectionQuality, RenderQuality, ShadowMapSize, TerrainQuality } from "./engine-quality";
 
 /**
  * @export { RenderQuality, ShadowMapSize } from "./engine-quality";
@@ -41,6 +41,11 @@ import { UnderwaterEffect } from "../../water/underwater-effect";
 import { CloudShadows } from "../../sky/cloud-shadow-map";
 import { FogSkies } from "../../sky/fog-sky";
 import { SkyReflection } from "../../reflections/sky-reflection";
+import { FinalPass } from "../../post-processing/final-pass";
+import { OcclusionPass } from "../../post-processing/occlusion-pass";
+import { PostLook } from "../../post-processing/post-look";
+import { PostTargets } from "../../post-processing/post-targets";
+import { PostVolumes } from "../../post-processing/post-volumes";
 
 /** The off-screen targets of one view (the canvas, or one render texture). */
 interface ViewTargets {
@@ -49,7 +54,11 @@ interface ViewTargets {
   post: RenderTarget[];
   /** For transparent meshes that read what is behind them; empty until one is drawn. */
   copy: SceneCopy;
+  effects: PostTargets;
 }
+
+/** Samples per pixel with `AntiAliasing.Msaa`. */
+const MSAA_SAMPLES = 4;
 
 /** Key of the canvas view in `_views`. */
 const CANVAS_VIEW = "";
@@ -96,10 +105,10 @@ export class RenderPipelineSettings extends JsonSerializable {
   public targetFrameRate = new NumberRange(30, 15, 120, 1);
   public shadowMapSize = ShadowMapSize.Large;
   public shadowFilter = ShadowFilter.Softer;
-  /** Spot lights with a shadow per frame (nearest first, at most 4). */
-  public maxSpotShadows = new NumberRange(4, 0, 4, 1);
+  /** Spot lights with a shadow per frame (nearest first, at most 10). */
+  public maxSpotShadows = new NumberRange(4, 0, SHADOW_BUDGET.spot, 1);
   /** Point lights with a shadow per frame (6 views each, at most 2). */
-  public maxPointShadows = new NumberRange(2, 0, 2, 1);
+  public maxPointShadows = new NumberRange(2, 0, SHADOW_BUDGET.point, 1);
   /** Redraw a shadow view only when its light or a caster inside it changed. */
   public cacheShadows = true;
   /**
@@ -111,6 +120,10 @@ export class RenderPipelineSettings extends JsonSerializable {
   public reflections: ReflectionQuality = ReflectionQuality.Screen;
   /** How the clouds of skies that give them a volume are drawn. */
   public clouds: CloudQuality = CloudQuality.Volume;
+  /** How much of the post-process volumes is drawn. */
+  public postEffects: PostQuality = PostQuality.Full;
+  /** How the edges of the picture are smoothed. */
+  public antiAliasing: AntiAliasing = AntiAliasing.None;
 
   constructor() {
     super("RenderPipelineSettings");
@@ -142,6 +155,7 @@ export class RenderPipelineSettings extends JsonSerializable {
     this.terrainDetailDistance.value = p.terrainDetailDistance;
     this.reflections = p.reflections;
     this.clouds = p.clouds;
+    this.postEffects = p.postEffects;
     this.cacheShadows = true;
   }
 
@@ -159,6 +173,7 @@ export class RenderPipelineSettings extends JsonSerializable {
       terrainDetailDistance: this.terrainDetailDistance.value,
       reflections: this.reflections,
       clouds: this.clouds,
+      postEffects: this.postEffects,
     };
   }
 
@@ -194,6 +209,9 @@ export class RenderPipelineSettings extends JsonSerializable {
   public override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
     this.deserializeAutomatically(jsonObject);
+    // Scenes keep the limits of the engine they were saved with.
+    this.maxSpotShadows.max = SHADOW_BUDGET.spot;
+    this.maxPointShadows.max = SHADOW_BUDGET.point;
   }
 }
 
@@ -233,6 +251,8 @@ export class RenderPipeline extends JsonSerializable {
   /** Targets per view: the canvas (`CANVAS_VIEW`) and each render texture. */
   protected _views = new Map<string, ViewTargets>();
   protected _copy: FullscreenProgram | null = null;
+  private _final: FinalPass | null = null;
+  private _occlusion: OcclusionPass | null = null;
   private readonly _sky = new SkyReflection();
   private readonly _probes = new ProbeRenderer();
   private _reflectionProbes: ReflectionProbe[] = [];
@@ -259,7 +279,7 @@ export class RenderPipeline extends JsonSerializable {
     super("RenderPipeline");
     this._serializationIgnoreKeys.push(
       'stats', 'ui', '_sky', '_probes', '_reflectionProbes',
-      "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy",
+      "_gl", "ubo", "lightsUbo", "scene", "_shadowmapPass", "_geometryPass", "_views", "_copy", "_final", "_occlusion",
       "_passes", "_retro", "_underwater", "_sunRays", "effects", "_startTime", "_dynamicFactor", "_lastFrame", "_frameTimes", "_lastAdjust",
     );
   }
@@ -329,6 +349,10 @@ export class RenderPipeline extends JsonSerializable {
     this._probes.setGl(gl);
     this._copy?.dispose();
     this._copy = new FullscreenProgram(gl, ShaderSources.frag.copy_with_depth);
+    this._final?.dispose();
+    this._final = new FinalPass(gl);
+    this._occlusion?.dispose();
+    this._occlusion = new OcclusionPass(gl);
     for (const pass of this._passes) pass.initialize(gl);
   }
 
@@ -469,8 +493,11 @@ export class RenderPipeline extends JsonSerializable {
     time: number,
     output: RenderTarget | null,
   ): void {
-    const view = this.ensureView(key, width, height), target = view.scene;
-    const ctx = this.drawScene(camera, view, clearColor, time);
+    const view = this.ensureView(key, width, height, this.antiAliasing === AntiAliasing.Msaa ? MSAA_SAMPLES : 0), target = view.scene;
+    // Where the volumes and the camera are now, before the view is drawn.
+    this.updateMatrices();
+    const look = this.postQuality > PostQuality.Off && camera.postProcessing ? PostVolumes.lookFor(this.scene, camera) : null;
+    const ctx = this.drawScene(camera, view, clearColor, time, null, look);
 
     // Post effects ping-pong between two colour targets; the depth stays in
     // the scene target for the final copy.
@@ -486,7 +513,7 @@ export class RenderPipeline extends JsonSerializable {
       }
     });
 
-    this.copyTo(output, source, target);
+    if (!this.finish(camera, look, view, source, output, time)) this.copyTo(output, source, target);
   }
 
   /** The colour a camera's view is cleared to: its own background (sRGB, made linear like the scene), or the canvas's. */
@@ -502,15 +529,18 @@ export class RenderPipeline extends JsonSerializable {
    * reflections of probes; `ownShadows` draws the shadows around it, else the
    * last view's are used. Its draws count as `reflections`.
    */
-  private drawScene(camera: Camera, view: ViewTargets, canvasClear: Float32Array, time: number, probe: { ownShadows: boolean } | null = null): RenderContext {
+  private drawScene(
+    camera: Camera, view: ViewTargets, canvasClear: Float32Array, time: number, probe: { ownShadows: boolean } | null = null, look: PostLook | null = null,
+  ): RenderContext {
     const gl = this._gl;
     const clearColor = RenderPipeline.clearFor(camera, canvasClear);
     const target = view.scene;
-    // Bring every matrix up to date first: culling reads world bounds.
-    for (const o of this.scene.objects) if (!o.transform.parent) o.transform.updateMatrices();
+    // Culling reads world bounds.
+    if (probe) this.updateMatrices();
     const frame = FrameDataBuilder.build(this.scene, camera, time, true, !!probe);
     ActiveProbes.use(probe || EngineQuality.reflections < ReflectionQuality.Probes ? [] : this._reflectionProbes);
     const ctx: RenderContext = { gl, frame, target, sceneCopy: view.copy };
+    if (look && look.occlusion.intensity > 0 && this.postQuality >= PostQuality.Light) ctx.afterSolid = () => this.shadeCorners(look, camera, view);
 
     const shadows = probe && !probe.ownShadows ? null : this.drawShadows(frame, camera);
     for (const list of [frame.opaque, frame.transparent, frame.skybox]) this.stats.addEntities(list, probe ? 'reflections' : undefined);
@@ -537,7 +567,26 @@ export class RenderPipeline extends JsonSerializable {
       if (sky instanceof SkyboxShader) sky.withoutSunDisc = false;
     }
     if (!probe) for (const pass of this._passes) pass.execute(this.scene, ctx);
+    target.resolve();
     return ctx;
+  }
+
+  /** Brings every entity's matrices up to date. */
+  private updateMatrices(): void {
+    for (const o of this.scene.objects) if (!o.transform.parent) o.transform.updateMatrices();
+  }
+
+  /** The contact shadows, over what is solid. */
+  private shadeCorners(look: PostLook, camera: Camera, view: ViewTargets): void {
+    this.withFullscreenState(() => this._occlusion?.render(view.scene, look.occlusion, camera, this.scene.sceneFog, view.effects, this.postQuality));
+  }
+
+  private get postQuality(): PostQuality {
+    return EngineQuality.pick(this.settings.postEffects, "postEffects");
+  }
+
+  private get antiAliasing(): AntiAliasing {
+    return EngineQuality.pick(this.settings.antiAliasing, "antiAliasing");
   }
 
   /** Draws the shadow maps a view needs, and tells where each light's are. */
@@ -586,6 +635,8 @@ export class RenderPipeline extends JsonSerializable {
     this._sky.dispose();
     this._probes.dispose();
     this._copy?.dispose();
+    this._final?.dispose();
+    this._occlusion?.dispose();
     this.ubo?.dispose();
     this.lightsUbo?.dispose();
     for (const effect of this.effects) effect.dispose();
@@ -598,6 +649,30 @@ export class RenderPipeline extends JsonSerializable {
   }
 
   /**
+   * The final copy with the look of the camera's volumes and smoothed edges.
+   * False when it has neither: the plain copy does.
+   */
+  private finish(camera: Camera, look: PostLook | null, view: ViewTargets, color: RenderTarget, output: RenderTarget | null, time: number): boolean {
+    const quality = this.postQuality, antiAliasing = this.antiAliasing;
+    if (!this._final || (!look && antiAliasing !== AntiAliasing.Fxaa)) return false;
+    const { toneMapping, exposure, saturation, contrast } = this.settings;
+    this.withFullscreenState(() => this._final!.render({
+      color, camera, depth: view.scene.depthTexture, look, quality, antiAliasing, time, targets: view.effects,
+      tone: { toneMapping, exposure: exposure.value, saturation: saturation.value, contrast: contrast.value },
+      bindOutput: () => this.bindOutput(output),
+    }));
+    return true;
+  }
+
+  /** The canvas, or a camera's texture, ready to be drawn into. */
+  private bindOutput(output: RenderTarget | null): void {
+    const gl = this._gl;
+    if (output) return output.bind();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+  }
+
+  /**
    * Writes `color`'s colour (tone mapped) and `depth`'s depth into `output`,
    * or into the canvas when it is null. Render textures have no depth, so
    * only the colour lands there.
@@ -607,12 +682,7 @@ export class RenderPipeline extends JsonSerializable {
    */
   private copyTo(output: RenderTarget | null, color: RenderTarget, depth: RenderTarget): void {
     const gl = this._gl;
-    if (output) {
-      output.bind();
-    } else {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-    }
+    this.bindOutput(output);
     this.withFullscreenState(() => {
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.ALWAYS);
@@ -665,19 +735,22 @@ export class RenderPipeline extends JsonSerializable {
    * @param key The view key.
    * @param width The desired width.
    * @param height The desired height.
+   * @param asked Samples per pixel, for smooth edges.
    * @returns {ViewTargets} The targets for the view.
    */
-  private ensureView(key: string, width: number, height: number): ViewTargets {
+  private ensureView(key: string, width: number, height: number, asked = 0): ViewTargets {
     let view = this._views.get(key);
-    if (view && view.scene.color !== this.colorFormat()) {
+    const color = this.colorFormat(), samples = RenderTarget.samplesFor(this._gl, color, asked);
+    if (view && (view.scene.color !== color || view.scene.samples !== samples)) {
       this.disposeView(view);
       view = undefined;
     }
     if (!view) {
       view = {
-        scene: new RenderTarget(this._gl, width, height, { color: this.colorFormat(), depth: "texture" }),
+        scene: new RenderTarget(this._gl, width, height, { color, depth: "texture", samples }),
         post: [],
         copy: new SceneCopy(this._gl),
+        effects: new PostTargets(this._gl),
       };
       this._views.set(key, view);
     }
@@ -739,6 +812,7 @@ export class RenderPipeline extends JsonSerializable {
   private disposeView(view: ViewTargets): void {
     view.scene.dispose();
     view.copy.dispose();
+    view.effects.dispose();
     for (const t of view.post) t.dispose();
   }
 

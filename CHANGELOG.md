@@ -1,5 +1,31 @@
 # Changelog
 
+## 9.10.0 (2026-12-27)
+
+### Added
+
+- **Post-processing** (`src/post-processing/`): `PostProcessVolume`, for the whole scene or for the cameras in its entity's box, with priority, weight and a distance to blend over. Its effects: `occlusion` (contact shadows in corners and where things touch, not in the fog), `depthOfField`, `autoExposure` (an eye that gets used to the light, all on the GPU), `colorTable` (colours from an image: a strip as Unity's or Unreal's, or squares in rows), `bloom`, `grading` (exposure, temperature, tint, saturation, contrast, and shadows, midtones and highlights), `vignette`, `aberration` and `grain`. Scenes without a volume are drawn exactly as before.
+- **Particles** (`src/particles/`): `ParticleSystemBehaviour`, for smoke, fire, sparks, rain or coins. Each particle is an image that faces the camera (over what is behind it, or adding light) or a **3D model** with any material, lit and with a shadow. Values that are constant, by chance or along a curve; births by time, by distance and in bursts; seven shapes; gravity, push and drag; size and colour along the life. The same seed gives the same particles at any frame rate. From scripts: `play`, `pause`, `stop`, `restart`, `seek`, `emit`, `count`, `isAlive`, `onFinished`.
+- How particles look: images that face the way they go and grow with their speed (`facing`, `stretch`), lie flat on the ground or stay upright; the pictures of a sheet along the life, so many a second or by chance, blending into each other (`frames`); `lit` by the scene's lights and shadows; under its fog (`foggy`); fading into what is behind them, in place of being cut by it (`softness`); and which are over which (`sorting`). Models can point the way they go (`followsMotion`) and be several meshes by chance (`variants`). A wind that turns from place to place (`noise`).
+- Particles that bounce (`collision`), on a level floor or on the scene's colliders, with friction, wear and a limit of rays a step; that leave a ribbon behind them (`trails`), which fades by itself when they die; and that make others (`subEmitters`) when they are born, die or bounce, or all along their life, in a system of an entity under theirs. `ParticleEmitOptions` gains `origin`, `push` and `tint`.
+- `RendererBehaviour.hasOverlay` and `drawOverlay`: an opaque renderer that also draws something transparent, in its turn. `PhysicsWorld.raycast` can pass through sensors (`sensors`).
+- `EngineQuality.particleDensity` and `softParticles`, also in the quality profiles: fewer particles, and without the fading, for weaker devices.
+- `FULL_INSTANCES`: instances with any turn, three scales and a colour, for the lit, unlit and shader graph materials (`INSTANCED_FULL`) and their shadows. `RendererBehaviour.instancing` may name its layout, and `RendererBehaviour.drawMatrix` says where what it draws is.
+- Terrain, for editors: `TerrainHistory.onRecorded`, `cancelStroke` (gives up a stroke, with nothing to redo), `keepRelief` (a stroke undoes the relief too), `replaceGrid`, `TerrainGrid.put` and `takeOver` (a terrain made anew goes on with the strokes of the one it was).
+- `npm run bench:particles`: 10 000 images, plain, with every look on and bouncing, 1 000 trails and 2 000 models.
+- `RenderPipelineSettings.antiAliasing` (`AntiAliasing.Fxaa`, or `AntiAliasing.Msaa` with four samples of each edge): smooth edges. Off unless a scene sets it.
+- `RenderTargetOptions.samples`, with `RenderTarget.resolve` and `bindColor`; `RenderContext.afterSolid`, between what is solid and what is transparent.
+- `RenderPipelineSettings.postEffects` (`PostQuality`), also in the quality presets and, with `antiAliasing`, in `QualityOverrides`: Low and Medium draw bloom from a smaller picture and contact shadows and depth of field with fewer samples, without aberration or grain.
+- `Camera.postProcessing`: off for a camera that draws a map or a mirror to a texture.
+
+### Changed
+
+- Up to 10 spot lights with a shadow per frame, in place of 4 (`RenderPipelineSettings.maxSpotShadows`, `QualityOverrides.maxSpotShadows`). Scenes keep the number they have, 4 unless they changed it, and the Ultra preset asks for 10. The first 8 have the resolution they had; the ninth and tenth half of it.
+
+### Fixed
+
+- Transparent objects (glass, water, sprites) no longer make the canvas itself transparent: the page's background showed through them, so they were lighter or darker than their colour in a game on a page.
+
 ## 9.9.0 (2026-12-26)
 
 ### Added

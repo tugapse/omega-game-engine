@@ -17,6 +17,9 @@ in vec3 v_bitangent;
 
 out vec4 fragColor;
 
+#ifdef INSTANCED_FULL
+in vec4 v_instanceColor;
+#endif
 #ifdef INSTANCED
 in float v_tint;
 #endif
@@ -49,4 +52,7 @@ void main() {
     color *= 0.7 + 0.6 * v_tint;
 #endif
     fragColor = vec4(max(color, 0.0), clamp(o.alpha, 0.0, 1.0));
+#ifdef INSTANCED_FULL
+    fragColor *= vec4(pow(v_instanceColor.rgb + 0.0001, vec3(2.2)), clamp(v_instanceColor.a, 0.0, 1.0));
+#endif
 }

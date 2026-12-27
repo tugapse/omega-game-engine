@@ -19,6 +19,7 @@ import { Resources } from "../../core/resources/resources";
 import type { ResourceHandle } from "../../core/resources/resource-cache";
 import { MaterialAssets } from "../../materials/material-assets";
 import { Sphere, Culling } from "../../core/render/culling";
+import type { InstanceSource } from "../../core/render/instancing";
 import { EntityBehaviour } from "../entity-behaviour";
 import { defineInspector } from "../../core/inspector/inspector-spec";
 
@@ -218,7 +219,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
 
     if (this.enableBlend) {
       this._gl.enable(this._gl.BLEND);
-      this._gl.blendFunc(this.blendMode.sourcefactor, this.blendMode.destfactor);
+      // What is drawn on stays as solid as it was: the page must not show through the canvas.
+      this._gl.blendFuncSeparate(this.blendMode.sourcefactor, this.blendMode.destfactor, this._gl.ONE, this._gl.ONE_MINUS_SRC_ALPHA);
     } else this._gl.disable(this._gl.BLEND);
 
     if (this.enableCullFace) {
@@ -317,7 +319,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     if (!this.shader.programState.uniform(ShaderUniformsEnum.U_MVP_MATRIX)) return;
     const camera = Camera.mainCamera;
     mat4.multiply(modelViewProjection, camera.projectionMatrix, camera.viewMatrix);
-    mat4.multiply(modelViewProjection, modelViewProjection, this.parent.transform.modelMatrix);
+    mat4.multiply(modelViewProjection, modelViewProjection, this.drawMatrix);
     this.shader.setMat4(ShaderUniformsEnum.U_MVP_MATRIX, modelViewProjection);
   }
 
@@ -330,7 +332,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     if (!this.shader) return;
     // Only what the shader has: the editor's gizmos draw without an entity.
     if (!this._worldMatrixUniformLocation && !this._worldInverseTransposeMatrixUniformLocation) return;
-    const world = this.parent.transform.modelMatrix;
+    const world = this.drawMatrix;
     if (this._worldMatrixUniformLocation) this.shader.setMat4(ShaderUniformsEnum.U_WORLD_MATRIX, world);
     if (this._worldInverseTransposeMatrixUniformLocation) {
       mat4.invert(inverseTranspose, world);
@@ -609,7 +611,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       return;
     }
     this.shader.use();
-    this.shader.bindVertexArray(this.instancing?.buffer ?? null);
+    const instances = this.instancing;
+    this.shader.bindVertexArray(instances?.buffer ?? null, instances?.layout);
     this.issueDraw();
     this.shader.unbindVertexArray();
     this.shader.release();
@@ -672,6 +675,19 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     return false;
   }
 
+  /** An opaque renderer that also draws something transparent, after all that is solid (`drawOverlay`). */
+  public get hasOverlay(): boolean {
+    return false;
+  }
+
+  /** Draws the transparent part of an opaque renderer that has one (`hasOverlay`). */
+  public drawOverlay(): void {}
+
+  /** From the mesh's space to the world's: the entity's own matrix, unless what it draws is placed otherwise. */
+  public get drawMatrix(): mat4 {
+    return this.parent.transform.modelMatrix;
+  }
+
   /**
    * Called by the render pipeline once per camera, before the shadow and
    * geometry passes. Skinned renderers update their joint matrices here.
@@ -703,7 +719,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   }
 
   /** Instanced renderers: their instance buffer and how many to draw (null for one copy). */
-  public get instancing(): { buffer: WebGLBuffer; count: number } | null {
+  public get instancing(): InstanceSource | null {
     return null;
   }
 
