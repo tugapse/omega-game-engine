@@ -9,6 +9,8 @@ export const SHADER_INCLUDES: { [key: string]: string } = {
   '@INCLUDE_GRAPH_REFLECTION': ShaderSources.frag.graph_reflection,
   '@INCLUDE_GRAPH_SCENE': ShaderSources.frag.graph_scene,
   '@INCLUDE_LIGHT_FUNC': ShaderSources.frag.light,
+  '@INCLUDE_PARTICLE_LIGHT_FUNC': ShaderSources.frag.particle_light,
+  '@INCLUDE_SHADOWS_BLOCK': ShaderSources.frag.shadows_block, // after the two above, which ask for it
   '@INCLUDE_LIGHTS_BLOCK': ShaderSources.frag.lights_block, // after the light's, which asks for it
   '@INCLUDE_MIRROR_FUNC': ShaderSources.frag.scene_mirror,
   '@INCLUDE_NOISE_FUNC': ShaderSources.frag.water_noise,

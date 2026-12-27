@@ -16,6 +16,7 @@ interface BenchScene { name: string; count: number; set(p: ParticleSystemBehavio
 const SCENES: BenchScene[] = [
   { name: 'images', count: 10_000, set: () => {} },
   { name: 'additive', count: 10_000, set: (p) => { p.blending = ParticleBlending.Additive; } },
+  { name: 'looks', count: 10_000, set: (p) => { p.lit = true; p.softness = 1; p.noise.enabled = true; Object.assign(p.frames, { columns: 4, rows: 4, blend: true }); } },
   { name: 'models', count: 2_000, set: (p) => { p.kind = ParticleKind.Model; } },
 ];
 

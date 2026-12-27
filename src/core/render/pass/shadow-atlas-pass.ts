@@ -12,7 +12,7 @@ import { RenderTarget } from "../render-target";
 import { MAX_SHADOW_VIEWS, SHADOW_ATLAS_SIZE, ShadowFilter, SHADOWS_LAYOUT, ShadowPlan, ShadowPlanner } from "../shadows";
 import { Sphere, Culling } from "../culling";
 import { Light } from "../../../entities/lights/light";
-import { FULL_INSTANCES, Instancing } from "../instancing";
+import { FULL_INSTANCES, InstanceBatch, InstanceLayout, Instancing } from "../instancing";
 
 /** Uniform block binding point of `ShadowsBlock`. */
 export const SHADOWS_BINDING_POINT = 2;
@@ -360,7 +360,7 @@ export class ShadowAtlasPass {
     const jointTexture = renderer.jointTexture;
     const instances = renderer.instancing;
     const instanceCount = instances && renderer instanceof InstancedMeshRendererBehaviour ? renderer.instancesWithin(this.planes) : instances?.count ?? 0;
-    if (instances && !instanceCount) return;
+    if (instances && !instanceCount && !instances.others?.length) return;
     const cut = buffers.uv ? renderer.alphaCut : null;
     const skinned = !instances && !!jointTexture && !!buffers.joints;
     const caster = instances?.layout === FULL_INSTANCES ? this.fullCaster(!!cut)
@@ -400,7 +400,8 @@ export class ShadowAtlasPass {
     if (instances) {
       const locations = Instancing.bind(gl, caster.program, instances.buffer, instances.layout);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
-      gl.drawElementsInstanced(gl.TRIANGLES, count, shader.indexType, 0, instanceCount);
+      if (instanceCount) gl.drawElementsInstanced(gl.TRIANGLES, count, shader.indexType, 0, instanceCount);
+      for (const batch of instances.others ?? []) this.drawOther(caster, batch, instances.layout, !!cut);
       Instancing.unbind(gl, locations);
       if (cut && caster.uv >= 0) gl.disableVertexAttribArray(caster.uv);
       return;
@@ -408,6 +409,22 @@ export class ShadowAtlasPass {
     gl.drawElements(gl.TRIANGLES, count, shader.indexType, 0);
     if (cut && caster.uv >= 0) gl.disableVertexAttribArray(caster.uv);
     if (skinned) ShadowAtlasPass.disableSkinAttributes(gl, caster.program);
+  }
+
+  /** Instances of a mesh that is not the renderer's own, with its caster in use and its uniforms set. */
+  private drawOther(caster: CasterProgram, { mesh, buffer, count, indexCount }: InstanceBatch, instances: InstanceLayout | undefined, cut: boolean): void {
+    const gl = this.gl, layout = mesh.interleaved;
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.position);
+    gl.vertexAttribPointer(caster.position, 3, gl.FLOAT, false, layout?.stride ?? 0, layout?.position ?? 0);
+    if (cut && caster.uv >= 0) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.uv);
+      gl.vertexAttribPointer(caster.uv, 2, gl.FLOAT, false, layout?.stride ?? 0, layout?.uv ?? 0);
+    }
+    Instancing.bind(gl, caster.program, buffer, instances);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indices);
+    gl.drawElementsInstanced(gl.TRIANGLES, indexCount, mesh.indexType, 0, count);
+    this.stats.draws++;
+    this.stats.triangles += (indexCount / 3) * count;
   }
 
   /**

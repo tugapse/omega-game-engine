@@ -94,6 +94,10 @@ export interface QualityOverrides {
   /** Multiplies every vegetation behaviour's `density`. */
   treeDensity?: number;
   treeShadows?: boolean;
+  /** Multiplies how many particles every system makes. */
+  particleDensity?: number;
+  /** Particles that fade into what is behind them (`ParticleSystemBehaviour.softness`); false: none do, which saves a copy of the picture. */
+  softParticles?: boolean;
 }
 
 /** The part of a preset that lives on the scene's render pipeline. */
@@ -253,5 +257,5 @@ export class EngineQuality {
   }
 }
 
-type MultiplierKey = "renderScale" | "shadowDistance" | "terrainLodBias" | "grassRadius" | "grassDensity" | "treeDensity";
+type MultiplierKey = "renderScale" | "shadowDistance" | "terrainLodBias" | "grassRadius" | "grassDensity" | "treeDensity" | "particleDensity";
 type ChoiceKey = Exclude<keyof QualityOverrides, MultiplierKey | "terrainDetailDistance">;
