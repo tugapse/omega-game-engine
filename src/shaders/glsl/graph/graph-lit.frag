@@ -17,6 +17,9 @@ in vec3 v_bitangent;
 
 out vec4 fragColor;
 
+#ifdef INSTANCED_FULL
+in vec4 v_instanceColor;
+#endif
 #ifdef INSTANCED
 in float v_tint;
 #endif
@@ -64,6 +67,10 @@ void main() {
     s.baseColor *= 0.7 + 0.6 * v_tint;
 #endif
     s.alpha = clamp(o.alpha, 0.0, 1.0);
+#ifdef INSTANCED_FULL
+    s.baseColor *= pow(v_instanceColor.rgb + 0.0001, vec3(2.2));
+    s.alpha *= clamp(v_instanceColor.a, 0.0, 1.0);
+#endif
     s.normal = length(o.normal) > 0.0001 ? normalize(o.normal) : i.normal;
     s.emissive = pow(max(o.emissive, 0.0) + 0.0001, vec3(2.2)) - 0.0001;
     s.roughness = clamp(o.roughness, 0.01, 1.0);

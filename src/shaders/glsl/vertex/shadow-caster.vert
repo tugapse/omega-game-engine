@@ -31,6 +31,16 @@ in vec4 a_instanceA;
 in vec4 a_instanceB;
 #endif
 
+#ifdef INSTANCED_FULL
+// Position, quaternion and scale (FULL_INSTANCES).
+in vec4 a_instanceA;
+in vec4 a_instanceB;
+in vec4 a_instanceC;
+vec3 instanceTurn(vec3 v) {
+  return v + 2.0 * cross(a_instanceB.xyz, cross(a_instanceB.xyz, v) + a_instanceB.w * v);
+}
+#endif
+
 #ifdef ALPHA_CUT
 // Cut-out texels cast no shadow (depth-only.frag).
 in vec2 a_uv;
@@ -47,6 +57,8 @@ void main() {
     float ic = cos(a_instanceA.w), isn = sin(a_instanceA.w);
     vec3 p = a_position.xyz;
     gl_Position = u_modelMatrix * vec4((p.x * ic - p.z * isn) * a_instanceB.x + a_instanceA.x, p.y * a_instanceB.y + a_instanceA.y, (p.x * isn + p.z * ic) * a_instanceB.x + a_instanceA.z, 1.0);
+#elif defined(INSTANCED_FULL)
+    gl_Position = u_modelMatrix * vec4(instanceTurn(a_position.xyz * a_instanceC.xyz) + a_instanceA.xyz, 1.0);
 #elif defined(SKINNED)
     gl_Position = u_modelMatrix * (skinMatrix() * a_position);
 #else
