@@ -354,6 +354,12 @@ export class TerrainGrid {
   }
 
   /**
+   * Puts back a chunk that was taken out of this grid, with all that is in it.
+   * @param chunk The chunk that `remove` took out.
+   */
+  put(chunk: TerrainChunkData): void { this.chunks.set(TerrainGrid.key(chunk.cx, chunk.cz), chunk); }
+
+  /**
    * Removes a chunk from the grid at the specified coordinates.
    * @param cx The X chunk coordinate.
    * @param cz The Z chunk coordinate.
