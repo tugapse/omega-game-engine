@@ -99,7 +99,7 @@ describe('births', () => {
 
 describe('the simulation', () => {
   it('gives the same particles at 30 and at 144 frames a second', () => {
-    const s = settings({ forces: { gravity: 1, x: 1, y: 0, z: 0, drag: 0.5 } }), slow = started(s), fast = started(s);
+    const s = settings({ forces: { gravity: 1, push: { x: 1, y: 0, z: 0 }, drag: 0.5 } }), slow = started(s), fast = started(s);
     run(slow, 4, 30);
     run(fast, 4, 144);
     expect(slow.buffer.count).toBeGreaterThan(40);
@@ -124,7 +124,7 @@ describe('the simulation', () => {
   });
 
   it('falls as things do', () => {
-    const s = settings({ forces: { gravity: 1, x: 0, y: 0, z: 0, drag: 0 } }), sim = started(s);
+    const s = settings({ forces: { gravity: 1, push: { x: 0, y: 0, z: 0 }, drag: 0 } }), sim = started(s);
     sim.stop();
     sim.emit(1, at(), { position: [0, 0, 0], velocity: [0, 0, 0] });
     run(sim, 1, 60);

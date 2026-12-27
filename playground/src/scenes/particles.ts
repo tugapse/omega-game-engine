@@ -64,7 +64,7 @@ export const particlesScene: DemoScene = {
       p.shape.radius = 0.35;
       p.sizeOverLife = { enabled: true, size: ParticleValues.curve([[0, 0.4], [1, 2]]) };
       p.colorOverLife = { enabled: true, gradient: [0, 1, 1, 1, 0, 0.2, 1, 1, 1, 1, 1, 1, 1, 1, 0] };
-      p.forces.x = 0.15;
+      p.forces.push.x = 0.15;
     });
     const fire = system(ctx, 'Fire', [-5, 0.1, 0], (p) => {
       p.blending = ParticleBlending.Additive;
@@ -142,7 +142,7 @@ export const particlesScene: DemoScene = {
 
     ui.group('Smoke');
     ui.slider('A second', 20, 0, 100, 1, (v) => (smoke.emission.rate = ParticleValues.constant(v)));
-    ui.slider('Wind', 0.15, -2, 2, 0.05, (v) => (smoke.forces.x = v));
+    ui.slider('Wind', 0.15, -2, 2, 0.05, (v) => (smoke.forces.push.x = v));
     ui.group('Fire');
     ui.slider('Brightness', 1.5, 0, 6, 0.1, (v) => (fire.brightness = v));
     ui.group('Sparks');

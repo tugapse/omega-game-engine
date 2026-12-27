@@ -192,9 +192,9 @@ export class ParticleSimulation {
     const { forces, space } = this._settings;
     vec3.set(pull, 0, -EARTH * forces.gravity, 0);
     if (space === ParticleSpace.Local) vec3.transformMat3(pull, pull, mat3.transpose(unturn, turn));
-    pull[0] += forces.x;
-    pull[1] += forces.y;
-    pull[2] += forces.z;
+    pull[0] += forces.push.x;
+    pull[1] += forces.push.y;
+    pull[2] += forces.push.z;
   }
 
   /** Follows a change of how many there can be. */
