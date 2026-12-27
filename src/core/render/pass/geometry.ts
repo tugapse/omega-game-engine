@@ -3,6 +3,7 @@ import { CameraUBO } from "../../camera-ubo";
 import { RendererBehaviour } from "../../../behaviours/renderer/renderer-behaviour";
 import { Scene } from "../../../entities";
 import { JsonSerializedData } from "../../../interfaces";
+import { RenderLayer } from "../../../enums";
 import { IRenderPass, RenderContext } from "../render-pass.interface";
 
 /**
@@ -46,7 +47,13 @@ export class GeometryPass extends JsonSerializable implements IRenderPass {
     for (const entity of frame.skybox) entity.draw();
     let copied = false;
     for (const entity of frame.transparent) {
-      if (!copied && entity.getBehaviour(RendererBehaviour)?.readsScene) {
+      const renderer = entity.getBehaviour(RendererBehaviour);
+      if (renderer?.renderLayer === RenderLayer.OPAQUE) {
+        // It was drawn already, with the solid ones.
+        renderer.drawOverlay();
+        continue;
+      }
+      if (!copied && renderer?.readsScene) {
         ctx.sceneCopy?.capture(ctx.target);
         copied = true;
       }

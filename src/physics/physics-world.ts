@@ -227,11 +227,12 @@ export class PhysicsWorld extends EntityBehaviour implements SceneEntityBehaviou
    * @param {boolean} [solid=true] Whether to only check solid colliders.
    * @param {SceneEntity | null} [ignore=null] An entity whose colliders the ray passes through: a character
    *   looking for the ground or a wall from inside its own body.
+   * @param {boolean} [sensors=true] Whether it also hits sensors, which nothing bumps into.
    * @returns {RaycastHit | null} The hit information, or null if no intersection occurs.
    */
-  raycast(origin: vec3, direction: vec3, maxDistance = 1000, solid = true, ignore: SceneEntity | null = null): RaycastHit | null {
+  raycast(origin: vec3, direction: vec3, maxDistance = 1000, solid = true, ignore: SceneEntity | null = null, sensors = true): RaycastHit | null {
     const skip = ignore ? [...this.colliders].filter(([, c]) => c.parent === ignore).map(([handle]) => handle) : undefined;
-    const hit = this.world.raycast(origin, direction, maxDistance, solid, skip);
+    const hit = this.world.raycast(origin, direction, maxDistance, solid, skip, sensors);
     const collider = hit && this.colliders.get(hit.collider);
     if (!hit || !collider) return null;
     return { collider, entity: collider.parent, distance: hit.distance, point: hit.point, normal: hit.normal };

@@ -17,6 +17,8 @@ const SCENES: BenchScene[] = [
   { name: 'images', count: 10_000, set: () => {} },
   { name: 'additive', count: 10_000, set: (p) => { p.blending = ParticleBlending.Additive; } },
   { name: 'looks', count: 10_000, set: (p) => { p.lit = true; p.softness = 1; p.noise.enabled = true; Object.assign(p.frames, { columns: 4, rows: 4, blend: true }); } },
+  { name: 'floor', count: 10_000, set: (p) => { p.forces.gravity = 1; p.collision.enabled = true; p.collision.height = -2; } },
+  { name: 'trails', count: 1_000, set: (p) => { p.trails.enabled = true; } },
   { name: 'models', count: 2_000, set: (p) => { p.kind = ParticleKind.Model; } },
 ];
 

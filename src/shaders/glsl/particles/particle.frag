@@ -11,7 +11,7 @@ uniform vec2 u_uvScale;
 uniform vec2 u_uvOffset;
 uniform sampler2D u_mainTex;
 uniform highp sampler2D u_sceneDepth;
-// 1: no image, a soft round dot.
+// 1: no image, a soft round dot. 2: no image, a ribbon with soft edges.
 uniform int u_dot;
 uniform float u_brightness;
 // Metres over which they fade into what is behind them; 0: they are cut by it.
@@ -46,6 +46,10 @@ void main() {
     float away = min(length(v_uv - 0.5) * 2.0, 1.0);
     float inside = 1.0 - away * away;
     color.a *= inside * inside;
+  }
+  if (u_dot == 2) {
+    float side = v_uv.y * 2.0 - 1.0;
+    color.a *= 1.0 - side * side;
   }
   if (u_softness > 0.0) {
     float behind = viewDistance(texelFetch(u_sceneDepth, ivec2(gl_FragCoord.xy), 0).r);

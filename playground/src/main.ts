@@ -16,11 +16,12 @@ import { uiScene } from './scenes/ui';
 import { reflectionsScene } from './scenes/reflections';
 import { waterScene } from './scenes/water';
 import { particlesScene } from './scenes/particles';
+import { particleEventsScene } from './scenes/particle-events';
 import { particleLooksScene } from './scenes/particle-looks';
 import { postProcessingScene } from './scenes/post-processing';
 import { shaderGraphScene } from './scenes/shader-graph';
 
-const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene, uiScene, waterScene, reflectionsScene, particlesScene, particleLooksScene, postProcessingScene, shaderGraphScene];
+const SCENES: DemoScene[] = [lightsScene, physicsScene, terrainScene, textScene, uiScene, waterScene, reflectionsScene, particlesScene, particleLooksScene, particleEventsScene, postProcessingScene, shaderGraphScene];
 
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('view') as HTMLCanvasElement;
