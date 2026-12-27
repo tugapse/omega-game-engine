@@ -32,7 +32,7 @@ const CHOICES: Partial<Record<keyof QualityOverrides, readonly number[]>> = {
   reflections: [ReflectionQuality.Sky, ReflectionQuality.Probes, ReflectionQuality.Screen, ReflectionQuality.Fine],
   clouds: [CloudQuality.Flat, CloudQuality.Volume, CloudQuality.Fine],
   postEffects: [PostQuality.Off, PostQuality.Essential, PostQuality.Light, PostQuality.Full],
-  antiAliasing: [AntiAliasing.None, AntiAliasing.Fxaa],
+  antiAliasing: [AntiAliasing.None, AntiAliasing.Fxaa, AntiAliasing.Msaa],
   shadowFilter: [ShadowFilter.Hard, ShadowFilter.Soft, ShadowFilter.Softer],
 };
 const SWITCHES: readonly (keyof QualityOverrides)[] = ['dynamicResolution', 'shadows', 'triplanar', 'treeShadows', 'softParticles'];

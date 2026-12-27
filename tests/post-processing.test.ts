@@ -6,7 +6,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import {
-  AntiAliasing, BloomPass, Camera, Color, ColorBalance, EngineQuality, PostLooks, PostProcessVolume, PostQuality, PostVolumes,
+  AntiAliasing, AutoExposurePass, BloomPass, Camera, Color, ColorBalance, ColorTableImage, DepthOfFieldPass, EngineQuality, PostLooks, PostProcessVolume, PostQuality, PostVolumes, RenderTarget,
   QualityProfiles, RenderPipelineSettings, Scene, SceneEntity, ShaderSources,
 } from '../src';
 import { EMBEDDED_SHADERS } from '../src/shaders/embedded-shaders';
@@ -80,6 +80,29 @@ describe('the look of a camera', () => {
     over.setEffect('bloom', { intensity: 0, threshold: 9 });
     const { bloom } = PostVolumes.lookFor(scene(under, over), eye())!;
     expect([bloom.intensity, bloom.threshold]).toEqual([0.5, 2]);
+  });
+
+  it('shows both tables between two places, and one again once inside', () => {
+    const outside = volume(), inside = volume({ priority: 1, weight: 0.25 });
+    outside.setEffect('colorTable', { texture: 'day', intensity: 0.8 });
+    inside.setEffect('colorTable', { texture: 'cave' });
+    const tables = () => PostVolumes.lookFor(scene(outside, inside), eye())!.colorTables.map((t) => [t.texture, +t.intensity.toFixed(3)]);
+    expect(tables()).toEqual([['day', 0.6], ['cave', 0.25]]);
+    inside.weight = 1;
+    expect(tables()).toEqual([['cave', 1]]);
+    inside.setEffect('colorTable', { texture: 'day' });
+    inside.weight = 0.5;
+    expect(tables()).toEqual([['day', 0.9]]);
+  });
+
+  it('keeps the two tables that count most, and none for an effect without an image', () => {
+    const [a, b, c, none] = [1, 0.7, 0.6, 1].map((weight, priority) => volume({ weight, priority }));
+    a.setEffect('colorTable', { texture: 'a' });
+    b.setEffect('colorTable', { texture: 'b' });
+    c.setEffect('colorTable', { texture: 'c' });
+    expect(PostVolumes.lookFor(scene(a, b, c), eye())!.colorTables.map((t) => t.texture)).toEqual(['c', 'b']);
+    none.setEffect('colorTable', {});
+    expect(PostVolumes.lookFor(scene(a, none), eye())!.colorTables).toEqual([]);
   });
 
   it('never changes the volumes', () => {
@@ -157,7 +180,60 @@ describe('the numbers of the final shader', () => {
   });
 
   it('find every part of the shaders', () => {
-    const { composite, copy_with_depth, bloom_down, bloom_up, fxaa } = ShaderSources.frag;
-    for (const uri of [composite, copy_with_depth, bloom_down, bloom_up, fxaa]) expect(withIncludes(EMBEDDED_SHADERS[uri])).not.toMatch(/@INCLUDE|undefined/);
+    const f = ShaderSources.frag;
+    const all = [f.composite, f.copy_with_depth, f.bloom_down, f.bloom_up, f.fxaa, f.half_depth, f.occlusion, f.occlusion_blur, f.occlusion_grow,
+      f.focus_small, f.focus_near, f.focus_blur, f.focus_mix, f.light_shrink, f.light_adapt];
+    for (const uri of all) expect(withIncludes(EMBEDDED_SHADERS[uri])).not.toMatch(/@INCLUDE|undefined/);
+  });
+});
+
+describe('the lens and the eye', () => {
+  it('is sharp around its distance, never behind the camera', () => {
+    expect(DepthOfFieldPass.sharp({ intensity: 1, distance: 10, range: 4 })).toEqual([8, 12]);
+    expect(DepthOfFieldPass.sharp({ intensity: 1, distance: 1, range: 4 })).toEqual([0, 3]);
+  });
+
+  it('adapts at once the first time, and then as far whatever the frame rate', () => {
+    expect(AutoExposurePass.part(null, 1)).toBe(1);
+    const left = (frames: number) => (1 - AutoExposurePass.part(1 / frames, 1)) ** frames;
+    expect(left(120)).toBeCloseTo(left(30));
+    expect([left(60) < 0.06, AutoExposurePass.part(1, 0)]).toEqual([true, 0]);
+  });
+});
+
+describe('the image of a colour table', () => {
+  /** A table that changes nothing, `perRow` squares wide, with green upwards (Unity) or downwards (Unreal). */
+  const image = (size: number, perRow: number, upwards: boolean) => {
+    const width = size * perRow, height = size ** 3 / width, pixels = new Uint8Array(width * height * 4), step = 255 / (size - 1);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const green = y % size, blue = Math.floor(y / size) * perRow + Math.floor(x / size);
+        pixels.set([(x % size) * step, (upwards ? size - 1 - green : green) * step, blue * step, 255], (y * width + x) * 4);
+      }
+    return { pixels, width, height };
+  };
+
+  it('is read the same whichever way it was made', () => {
+    const expected: number[] = [];
+    for (const b of [0, 85, 170, 255]) for (const g of [0, 85, 170, 255]) for (const r of [0, 85, 170, 255]) expected.push(r, g, b, 255);
+    for (const [perRow, upwards] of [[4, true], [4, false], [2, false], [2, true]] as const) {
+      const { pixels, width, height } = image(4, perRow, upwards);
+      expect([...ColorTableImage.read(pixels, width, height)!.data]).toEqual(expected);
+    }
+  });
+
+  it('has a size of its own', () => {
+    expect([[1024, 32], [256, 16], [512, 512], [64, 64]].map(([w, h]) => ColorTableImage.sizeOf(w, h))).toEqual([32, 16, 64, 16]);
+    expect([[1920, 1080], [32, 1024], [1, 1], [27, 1]].map(([w, h]) => ColorTableImage.sizeOf(w, h))).toEqual([0, 32, 0, 0]);
+    expect(ColorTableImage.read([], 100, 100)).toBeNull();
+  });
+});
+
+describe('several samples per pixel', () => {
+  const gl = (most: number[]) => ({ getInternalformatParameter: () => Int32Array.from(most) }) as unknown as WebGL2RenderingContext;
+
+  it('are as many as the GPU has, or none', () => {
+    expect([RenderTarget.samplesFor(gl([8, 4, 2]), 'rgba16f', 4), RenderTarget.samplesFor(gl([2]), 'rgba16f', 4)]).toEqual([4, 2]);
+    expect([RenderTarget.samplesFor(gl([]), 'rgba16f', 4), RenderTarget.samplesFor(gl([4]), 'rgba8', 0), RenderTarget.samplesFor(gl([4]), null, 4)]).toEqual([0, 0, 0]);
   });
 });

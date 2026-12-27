@@ -37,9 +37,9 @@ export enum CloudQuality {
 export enum PostQuality {
   /** None of it. */
   Off = 0,
-  /** Only what costs next to nothing and makes the mood: colours and vignette. */
+  /** Only what costs next to nothing and makes the mood: colours, colour tables, vignette and automatic exposure. */
   Essential = 1,
-  /** With bloom, from a smaller picture. */
+  /** With bloom, contact shadows and depth of field, drawn with less detail. */
   Light = 2,
   /** All of it. */
   Full = 3,
@@ -50,6 +50,8 @@ export enum AntiAliasing {
   None = 0,
   /** Over the finished picture: cheap, a little softer. */
   Fxaa = 1,
+  /** Four samples of every edge as it is drawn: sharper and steadier, for more memory and work. Not for the holes of a cut-out image. */
+  Msaa = 2,
 }
 
 /** Presets for `RenderPipelineSettings.applyQuality` and `Scene.applyQuality`. */

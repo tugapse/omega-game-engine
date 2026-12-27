@@ -114,7 +114,43 @@ look.setEffect('vignette', { intensity: 0.3 });
 scene.renderPipeline.settings.antiAliasing = AntiAliasing.Fxaa; // smooth edges
 ```
 
-There are `bloom`, `grading` (exposure, temperature, contrast, and the shadows, midtones and highlights apart), `vignette`, `aberration` and `grain`.
+| Effect | What it does |
+| --- | --- |
+| `bloom` | Bright things glow |
+| `grading` | Exposure, temperature, contrast, saturation, and the shadows, midtones and highlights apart |
+| `colorTable` | Colours from an image made in a photo editor |
+| `autoExposure` | The picture gets used to the light: dark places brighten little by little |
+| `occlusion` | Contact shadows: shade in corners and where things touch |
+| `depthOfField` | Sharp at one distance, blurred before and beyond it |
+| `vignette`, `aberration`, `grain` | A darker border, colours that come apart at the edges, the noise of a film |
+
+Edges have two ways to be smooth: `AntiAliasing.Fxaa` is cheap and a little soft; `AntiAliasing.Msaa` is sharper and steadier as the camera moves, for more work.
+
+### Out of focus
+
+`depthOfField` measures from the camera, in metres. To keep something sharp as it moves, set the distance from a script:
+
+```ts
+import { vec3 } from 'gl-matrix';
+import { Camera } from 'omega-game-engine';
+
+look.setEffect('depthOfField', { intensity: 0.6, range: 3 });
+const hero = scene.getEntitieByName('Hero')!;
+// every frame, in a script's update:
+look.depthOfField.distance = vec3.distance(Camera.mainCamera.transform.worldPosition, hero.transform.worldPosition);
+```
+
+Glass and particles are blurred as what is behind them.
+
+### Colours from an image
+
+A colour table is a strip of squares (1024 x 32 or 256 x 16, as Unity and Unreal use). Take a neutral one, change its colours together with a screenshot of your game in any photo editor, and save it as PNG, never as JPEG:
+
+```ts
+look.setEffect('colorTable', { texture: 'textures/evening.png', intensity: 1 });
+```
+
+### In one place
 
 For one place only, turn `isGlobal` off: it counts inside the box of its entity, and fades over `blend` metres around it.
 

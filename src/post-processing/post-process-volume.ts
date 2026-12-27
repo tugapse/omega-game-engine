@@ -4,7 +4,10 @@ import { mat4, vec3 } from 'gl-matrix';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { Color } from '../core/color';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
-import { POST_EFFECTS, AberrationLook, BloomLook, GradingLook, GrainLook, PostEffectName, PostLooks, VignetteLook } from './post-look';
+import {
+  POST_EFFECTS, AberrationLook, AutoExposureLook, BloomLook, ColorTableLook, DepthOfFieldLook, GradingLook, GrainLook, OcclusionLook,
+  PostEffectName, PostLooks, VignetteLook,
+} from './post-look';
 
 /** An effect of a volume: only those that are enabled change the picture. */
 export type VolumeEffect<T> = T & { enabled: boolean };
@@ -13,7 +16,7 @@ const FIELDS = ['isGlobal', 'priority', 'weight', 'blend'] as const;
 
 const toBox = mat4.create(), local = vec3.create(), nearest = vec3.create();
 
-/** Bloom, colours, vignette… for the cameras inside its entity's box, or for all. */
+/** Bloom, colours, contact shadows, depth of field… for the cameras inside its entity's box, or for all. */
 export class PostProcessVolume extends EntityBehaviour {
   static override instanciate(): PostProcessVolume {
     return new PostProcessVolume();
@@ -30,21 +33,29 @@ export class PostProcessVolume extends EntityBehaviour {
   /** How far outside its box it still counts, less and less (m). */
   blend = 1;
 
+  readonly occlusion: VolumeEffect<OcclusionLook>;
+  readonly depthOfField: VolumeEffect<DepthOfFieldLook>;
+  readonly autoExposure: VolumeEffect<AutoExposureLook>;
   readonly bloom: VolumeEffect<BloomLook>;
   readonly grading: VolumeEffect<GradingLook>;
   readonly vignette: VolumeEffect<VignetteLook>;
   readonly aberration: VolumeEffect<AberrationLook>;
   readonly grain: VolumeEffect<GrainLook>;
+  readonly colorTable: VolumeEffect<ColorTableLook>;
 
   constructor() {
     super();
-    const { bloom, grading, vignette, aberration, grain } = PostLooks.neutral();
+    const { occlusion, depthOfField, autoExposure, bloom, grading, vignette, aberration, grain, colorTable } = PostLooks.effects();
     // Enabling an effect shows it at once.
+    this.occlusion = { ...occlusion, enabled: false, intensity: 1 };
+    this.depthOfField = { ...depthOfField, enabled: false, intensity: 0.5 };
+    this.autoExposure = { ...autoExposure, enabled: false, intensity: 1 };
     this.bloom = { ...bloom, enabled: false, intensity: 0.6 };
     this.grading = { ...grading, enabled: false };
     this.vignette = { ...vignette, enabled: false, intensity: 0.25 };
     this.aberration = { ...aberration, enabled: false, intensity: 0.3 };
     this.grain = { ...grain, enabled: false, intensity: 0.3 };
+    this.colorTable = { ...colorTable, enabled: false, intensity: 1 };
   }
 
   /** How much it counts for a camera at `eye`, 0 to 1. */

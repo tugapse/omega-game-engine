@@ -5,3 +5,8 @@ export * from './color-balance';
 export * from './post-targets';
 export * from './bloom-pass';
 export * from './final-pass';
+export * from './occlusion-pass';
+export * from './depth-of-field-pass';
+export * from './auto-exposure-pass';
+export * from './color-table-image';
+export * from './color-tables';
