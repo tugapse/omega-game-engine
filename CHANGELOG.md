@@ -16,6 +16,10 @@
 
 - Up to 10 spot lights with a shadow per frame, in place of 4 (`RenderPipelineSettings.maxSpotShadows`, `QualityOverrides.maxSpotShadows`). Scenes keep the number they have, 4 unless they changed it, and the Ultra preset asks for 10. The first 8 have the resolution they had; the ninth and tenth half of it.
 
+### Fixed
+
+- Transparent objects (glass, water, sprites) no longer make the canvas itself transparent: the page's background showed through them, so they were lighter or darker than their colour in a game on a page.
+
 ## 9.9.0 (2026-12-26)
 
 ### Added
