@@ -219,7 +219,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
 
     if (this.enableBlend) {
       this._gl.enable(this._gl.BLEND);
-      this._gl.blendFunc(this.blendMode.sourcefactor, this.blendMode.destfactor);
+      // What is drawn on stays as solid as it was: the page must not show through the canvas.
+      this._gl.blendFuncSeparate(this.blendMode.sourcefactor, this.blendMode.destfactor, this._gl.ONE, this._gl.ONE_MINUS_SRC_ALPHA);
     } else this._gl.disable(this._gl.BLEND);
 
     if (this.enableCullFace) {
