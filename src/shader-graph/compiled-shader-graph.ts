@@ -11,7 +11,7 @@ export const COMPILED_SHADER_GRAPH_VERSION = 1;
 export type ShaderGraphMode = 'lit' | 'unlit';
 
 /** The kinds of value a graph property holds. Colours are sRGB vec4s. */
-export type GraphPropertyType = 'float' | 'vec2' | 'vec3' | 'vec4' | 'color' | 'texture';
+export type GraphPropertyType = 'float' | 'vec2' | 'vec3' | 'vec4' | 'color' | 'texture' | 'cubemap';
 
 /** A value a material gives a property: numbers, or a texture's URI. */
 export type GraphPropertyValue = number[] | string;
@@ -81,7 +81,7 @@ export interface CompiledShaderGraph {
 }
 
 const MODES: readonly ShaderGraphMode[] = ['lit', 'unlit'];
-const TYPES: readonly GraphPropertyType[] = ['float', 'vec2', 'vec3', 'vec4', 'color', 'texture'];
+const TYPES: readonly GraphPropertyType[] = ['float', 'vec2', 'vec3', 'vec4', 'color', 'texture', 'cubemap'];
 const MESH_INPUTS: readonly GraphMeshInput[] = ['color', 'uv2', 'object', 'ids'];
 const UNIFORM_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -93,7 +93,8 @@ export function graphPropertySize(type: GraphPropertyType): number {
     case 'vec3': return 3;
     case 'vec4':
     case 'color': return 4;
-    case 'texture': return 0;
+    case 'texture':
+    case 'cubemap': return 0;
   }
 }
 
@@ -136,7 +137,7 @@ function checkProperty(p: GraphProperty, uniforms: Set<string>): void {
   if (uniforms.has(p.uniform)) throw new Error(`Compiled shader graph: uniform ${p.uniform} is used twice.`);
   uniforms.add(p.uniform);
   if (!TYPES.includes(p.type)) throw new Error(`Compiled shader graph: property ${p.name} has unknown type ${String(p.type)}.`);
-  const ok = p.type === 'texture'
+  const ok = p.type === 'texture' || p.type === 'cubemap'
     ? typeof p.default === 'string'
     : Array.isArray(p.default) && p.default.length === graphPropertySize(p.type) && p.default.every((n) => typeof n === 'number');
   if (!ok) throw new Error(`Compiled shader graph: property ${p.name} has a default that is not a ${p.type}.`);

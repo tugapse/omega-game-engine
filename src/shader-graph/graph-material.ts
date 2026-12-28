@@ -29,6 +29,9 @@ export class GraphMaterial extends LitMaterial {
   /** The material's own textures, by property name; the others use the graph's defaults. */
   public textures: Record<string, Texture> = {};
 
+  /** The material's own cubemaps (URIs of `.cubemap` files), by property name; the others use the graph's defaults. */
+  public cubemaps: Record<string, string> = {};
+
   /** A graph file being read, so that shaders sharing the material read it once. */
   private loading: Promise<CompiledShaderGraph> | null = null;
 
@@ -70,6 +73,7 @@ export class GraphMaterial extends LitMaterial {
       ...(this.graphUri || !this.graph ? {} : { graph: this.graph }),
       values: structuredClone(this.values),
       graphTextures: textures,
+      ...(Object.keys(this.cubemaps).length ? { cubemaps: { ...this.cubemaps } } : {}),
     };
   }
 
@@ -79,6 +83,7 @@ export class GraphMaterial extends LitMaterial {
     this.graphUri = jsonObject['graphUri'] ?? '';
     this.graph = jsonObject['graph'] ? parseCompiledShaderGraph(jsonObject['graph']) : null;
     this.values = structuredClone(jsonObject['values'] ?? {});
+    this.cubemaps = { ...jsonObject['cubemaps'] };
     await super.fromJson(jsonObject);
     this.textures = {};
     for (const [name, json] of Object.entries((jsonObject['graphTextures'] ?? {}) as Record<string, JsonSerializedData>)) {

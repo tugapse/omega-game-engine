@@ -8,6 +8,7 @@
 - Shader graphs cast the shadow of what they draw: a mesh whose vertices a graph moves has its shadow moved too (`Shader.shadowShader`, `GraphShadowShader`). While it moves with time its shadow views are drawn again every frame.
 - Shader graphs read vertex colours, a second uv, the object's own space, and vertex and instance numbers (`CompiledShaderGraph.inputs`).
 - `MeshData.colors` and `MeshData.uvs2`, read from glTF (`COLOR_0`, `TEXCOORD_1`).
+- **Cubemap files** (`.cubemap`): six images, each on a named side of the world: front -Z, right +X, back +Z, left -X, top +Y, bottom -Y (`CUBEMAP_SIDES`, `CubemapFile`). Each image shows the right way round from inside the cube. Shader graphs read them (properties of type `cubemap`, `GraphMaterial.cubemaps`), and `SkyboxMaterial.panorama` takes one as the picture of the sky. `Resources.for(gl).getCubemapFile(uri)`, `Resources.reloadCubemap(uri)`.
 - `GraphProperty.control`: a number shown as a switch or a slider.
 
 ## 9.12.1 (2026-12-28)

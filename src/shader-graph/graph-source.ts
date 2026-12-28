@@ -152,13 +152,13 @@ export function fillGraphVertex(source: string, graph: CompiledShaderGraph): str
 }
 
 /**
- * The unit of each texture property, in the order the graph lists them.
+ * The unit of each texture and cubemap property, in the order the graph lists them.
  * @param properties The graph's properties.
  * @returns Uniform name to unit.
  * @throws Error when the graph has more textures than there are units.
  */
 export function graphTextureUnits(properties: readonly GraphProperty[]): Map<string, number> {
-  const textures = properties.filter((p) => p.type === 'texture');
+  const textures = properties.filter((p) => p.type === 'texture' || p.type === 'cubemap');
   if (textures.length > GRAPH_TEXTURE_UNITS.length)
     throw new Error(`A shader graph may use ${GRAPH_TEXTURE_UNITS.length} textures, this one has ${textures.length}.`);
   return new Map(textures.map((p, index) => [p.uniform, GRAPH_TEXTURE_UNITS[index]!]));
