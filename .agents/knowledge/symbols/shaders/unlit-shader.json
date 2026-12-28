@@ -7,7 +7,7 @@
       "name": "UnlitShader",
       "parent": "",
       "signature": "export class UnlitShader extends Shader {",
-      "description": "Service that handles rendering objects using an unlit material by managing color, UV transformations, and the main texture. It extends the base Shader class to provide unlit-specific rendering capabilities.",
+      "description": "Service that handles rendering objects using an unlit material by managing color, UV transformations, and the main texture binding. It extends the base Shader class.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "UnlitShader.instanciate",
       "parent": "UnlitShader",
       "signature": "public static override instanciate(gl: WebGL2RenderingContext, material: UnlitMaterial): UnlitShader",
-      "description": "Creates a new instance of UnlitShader by calling the constructor with the provided WebGL context and material.",
+      "description": "Creates a new instance of UnlitShader by calling the constructor with the provided rendering context and material.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "material": "The unlit material associated with this shader."
@@ -33,12 +33,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/unlit-shader.ts#UnlitShader",
+      "id": "src/shaders/unlit-shader.ts#UnlitShader.constructor",
       "label": "Constructor",
-      "name": "UnlitShader",
+      "name": "UnlitShader.constructor",
       "parent": "UnlitShader",
       "signature": "constructor(override gl: WebGL2RenderingContext, override material: UnlitMaterial)",
-      "description": "Creates an instance of UnlitShader, initializing the base Shader using default unlit fragment and vertex sources.",
+      "description": "Creates an instance of UnlitShader, initializing it by calling the super constructor with default unlit fragment and vertex shader sources.",
       "params": {
         "gl": "The WebGL2 rendering context.",
         "material": "The unlit material."
@@ -52,14 +52,28 @@
       "docstring_drift": ""
     },
     {
+      "id": "src/shaders/unlit-shader.ts#UnlitShader.isBuiltIn",
+      "label": "Property",
+      "name": "UnlitShader.isBuiltIn",
+      "parent": "UnlitShader",
+      "signature": "protected override get isBuiltIn(): boolean",
+      "description": "Determines if the current shader instance is a built-in unlit shader by checking its class, fragment URI, and vertex URI against default values.",
+      "params": {},
+      "returns": "A boolean indicating if the shader is built-in.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
       "id": "src/shaders/unlit-shader.ts#UnlitShader.cutsAlpha",
       "label": "Property",
       "name": "UnlitShader.cutsAlpha",
       "parent": "UnlitShader",
       "signature": "public override get cutsAlpha(): boolean",
-      "description": "Determines if the shader's fragment stage is the default unlit shader source. This property is true only when the fragment URI matches the default unlit source.",
+      "description": "Returns true if the shader's fragment stage is the default unlit fragment shader, which allows it to be used in composite shaders.",
       "params": {},
-      "returns": "A boolean indicating if the shader cuts alpha.",
+      "returns": "A boolean indicating if the fragment URI matches the default unlit source.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -71,12 +85,13 @@
       "name": "UnlitShader.loadDataIntoShader",
       "parent": "UnlitShader",
       "signature": "public override loadDataIntoShader(): void",
-      "description": "Loads the unlit material's properties into the shader's uniforms, including color, UV scale/offset, and the main texture. It handles asynchronous texture loading, binding a white fallback texture if the main texture is not yet loaded.",
+      "description": "Loads the unlit material's properties into the shader uniforms, including color, UV scale, and offset. It manages texture loading asynchronously: if the main texture is not loaded, it initiates loading and binds a white fallback texture until it is ready.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal loading state and performs GL context operations (binding textures/uniforms).",
+      "side_effects": "Mutates the internal loading state and performs GL context operations (binding textures, setting uniforms).",
       "calls": [
+        "Shader.loadDataIntoShader",
         "this.setVec4",
         "this.setVec2",
         "this.setTexture",
@@ -86,7 +101,7 @@
     },
     {
       "id": "src/shaders/unlit-shader.ts#UnlitShader.loading",
-      "label": "Variable",
+      "label": "Property",
       "name": "UnlitShader.loading",
       "parent": "UnlitShader",
       "signature": "private loading = false;",
@@ -104,7 +119,7 @@
       "name": "UnlitShader.release",
       "parent": "UnlitShader",
       "signature": "override release(): void",
-      "description": "Releases resources associated with the shader, specifically ensuring that the main texture associated with the material is unbound from the rendering pipeline.",
+      "description": "Releases resources associated with the shader, specifically by unbinding the main texture if one is present on the material.",
       "params": {},
       "returns": "",
       "raises": [],

@@ -1,48 +1,47 @@
 # ParticleTrailLook (`src/particles/particle-trail-look.ts`)
 
-This file manages the rendering pipeline for particle trails, handling shader initialization, texture loading, and GPU buffer uploads for drawing ribbon-like structures.
+This file manages the rendering pipeline for particle trails, handling shader initialization, texture loading, and GPU buffer uploads for drawing ribbon-like segments.
 
 ## Look here to
-- How do I initialize or reuse the `ParticleTrailShader` when rendering particle trails?
-- Where is the logic to upload particle point data to the GPU buffer for rendering?
-- How can I change the shader's dot value (`u_dot`) based on material presence?
-- What is the correct procedure for cleaning up resources associated with `ParticleTrailLook`?
-- How is the texture URI managed and loaded asynchronously for the trail look?
+- How do I initialize or re-initialize the `ParticleTrailShader` when creating a `ParticleTrailLook` instance?
+- Where is the texture loading logic for the trail material handled?
+- How can I update the GPU data for the trails based on new `ParticleTrails` data?
+- What are the necessary parameters (`settings`, `look`) required to generate the rendering components?
+- How should I clean up resources when the trail look is no longer needed?
 
 ## Not here
-- The definition of the particle trail geometry structure: defined in `particles/particle-trails.ts` (`TRAIL_PIECES`).
-- The specific implementation of the shader logic: defined in `particles/particle-shader.ts` (`ParticleShader`).
-- The core instancing interface: defined in `core/render/instancing.ts` (`InstanceSource`).
+- The definition of the particle trail geometry structure: defined in `./particle-trails.ts` (`ParticleTrails`, `TRAIL_PIECES`).
+- The specific shader source code: defined in `./particle-shader.ts` (`ParticleShader`, `ParticleTrailShader`).
+- The implementation details of the GPU buffer management: handled by `InstanceSource` in [core/render/instancing.md](/core/render/instancing.md).
 
 ## How it works
 ### Initializing the Trail Look
-1. An instance of `ParticleTrailLook` is created with a `WebGL2RenderingContext`.
-2. When `shader` is called, if `_shader` is null, a new `ParticleTrailShader` is instantiated, initialized, and its necessary buffers (`position`, `uv`, `normal`, `tangent`, `bitangent`, `indices`) are created.
-3. The shader's buffers are initialized using `SpriteMesh`.
-4. The `look` object on the shader is configured using `settings.brightness`, `look.fadeDistance`, etc.
-5. `load` is called to asynchronously fetch the texture specified by `settings.textureUri` and assign it to the material.
+1. A `ParticleTrailLook` is instantiated with a `WebGL2RenderingContext`.
+2. Calling `shader(settings, look)` checks if `this._shader` exists. If not, it creates a `ParticleTrailShader` using the provided `_gl` context and an `UnlitMaterial`.
+3. The shader is initialized, and necessary buffers (`position`, `uv`, `normal`, `tangent`, `bitangent`, `indices`) are created on the GPU.
+4. `shader.initBuffers(gl, new SpriteMesh())` sets up the initial buffer structure.
+5. The `look` object on the shader is configured using `settings.brightness`, `look.fadeDistance`, etc.
+6. `load(settings.textureUri, this._shader.material)` asynchronously loads the texture specified by `settings.textureUri` into the material.
 
-### Uploading Particle Data
-1. The `upload` method takes `ParticleTrails` data.
-2. The count `_count` is set to `max(trails.points - 1, 0)`. If zero, the method returns early.
-3. A buffer (`_buffer`) is ensured to exist, and its data is set using `gl.bufferData` with `gl.DYNAMIC_DRAW` using the subarray of `trails.data`.
-
-### Retrieving Render Data
-1. The `pieces` getter returns an `InstanceSource` object containing the GPU buffer (`_buffer`) and the calculated count (`_count`) if data exists.
-2. The `triangles` getter returns the total number of triangles based on `_count`.
+### Uploading Trail Data
+1. Calling `upload(trails)` takes `ParticleTrails` data.
+2. It calculates `this._count` based on `trails.points`.
+3. If `this._count` is positive, it ensures `this._buffer` exists, binds it, and uploads the relevant subarray of `trails.data` to the GPU using `gl.DYNAMIC_DRAW`.
 
 ## Changing it
-### Modifying Shader Behavior on Initialization
-1. Modify the `ParticleTrailShader` constructor or `loadDataIntoShader` method in `src/particles/particle-trail-look.ts` to change the default value of `u_dot` (currently 2, or 0 if `material?.mainTex` exists).
+### Modifying Shader Parameters
+1. Update the logic within `ParticleTrailShader.loadDataIntoShader()` if the default `u_dot` value needs to change based on material presence.
+2. Ensure the `ParticleTrailLook.shader()` method correctly passes the new `settings.brightness` or `look.fadeDistance` to the shader's `look` object.
 
-### Changing how particle data is uploaded
-1. Modify the `upload` method in `src/particles/particle-trail-look.ts` to alter how `trails.data` is sliced or how `gl.bufferData` is called, ensuring the new data type matches `TRAIL_PIECES`.
+### Changing GPU Data Upload Strategy
+1. Modify the calculation of `this._count` in `upload(trails)` if the definition of a "point" or the required data size changes.
+2. Adjust the slicing logic in `gl.bufferData` within `upload(trails)` if the structure of `trails.data` changes relative to `TRAIL_PIECES.floats`.
 
 ## Contracts & pitfalls
-- The `shader` method relies on `UnlitMaterial` being correctly initialized to handle texture assignment.
-- The `load` method uses a check (`if (this._loadedUri === uri) return;`) to prevent redundant texture loading, but the texture assignment relies on the asynchronous completion of the promise.
+- The `ParticleTrailLook` relies on `Resources.for(this._gl).getTexture(uri)` completing successfully for the texture to be correctly assigned to the material.
 - The `upload` method assumes `trails.data` contains data structured according to `TRAIL_PIECES.floats`.
-- The `destroy` method must be called to prevent WebGL buffer and shader leaks.
+- The `shader` method assumes that if `this._shader` is null, the necessary `UnlitMaterial` and `SpriteMesh` can be instantiated successfully.
+- The `destroy()` method must be called to prevent GPU memory leaks for `this._buffer` and the shader resources.
 
 ## Configuration
 No configuration.

@@ -6,47 +6,57 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the entire rendering pipeline for particle trails, responsible for initializing the necessary shader, loading textures, and uploading dynamic point data to the GPU. It acts as a wrapper coordinating the shader, material, and geometry data structures to produce renderable instances. Its primary role is to translate particle simulation data into GPU-ready buffers for ribbon rendering."
+    "semantic_summary": "This component manages the rendering pipeline for particle trails, responsible for initializing the necessary shader, loading textures, and uploading dynamic geometry data to the GPU. It acts as a high-level renderer configuration object, coordinating between particle data structures and WebGL rendering primitives. Its primary role is to translate particle simulation data into drawable ribbon segments using specialized shaders and buffers."
   },
   "graph_edges": [
     {
       "source": "/particles/particle-trail-look.ts",
-      "target": "/core/render/instancing.json",
+      "target": "/particles/particle-trail-look.json",
       "relation": "imports"
     },
     {
       "source": "/particles/particle-trail-look.ts",
-      "target": "/core/resources/resources.json",
+      "target": "/core/render/instancing.ts",
       "relation": "imports"
     },
     {
       "source": "/particles/particle-trail-look.ts",
-      "target": "/materials/unlit-material.json",
+      "target": "/core/resources/resources.ts",
       "relation": "imports"
     },
     {
       "source": "/particles/particle-trail-look.ts",
-      "target": "/shaders/shader-sources.json",
+      "target": "/materials/unlit-material.ts",
       "relation": "imports"
     },
     {
       "source": "/particles/particle-trail-look.ts",
-      "target": "/sprites/sprite-mesh.json",
+      "target": "/shaders/shader-sources.ts",
       "relation": "imports"
     },
     {
       "source": "/particles/particle-trail-look.ts",
-      "target": "/textures/texture.json",
+      "target": "/sprites/sprite-mesh.ts",
       "relation": "imports"
     },
     {
       "source": "/particles/particle-trail-look.ts",
-      "target": "/particles/particle-shader.json",
+      "target": "/textures/texture.ts",
       "relation": "imports"
     },
     {
       "source": "/particles/particle-trail-look.ts",
-      "target": "/particles/particle-trails.json",
+      "target": "/particles/particle-shader.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/particles/particle-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/particles/particle-trails.ts",
       "relation": "imports"
     }
   ],
