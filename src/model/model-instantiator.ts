@@ -132,6 +132,9 @@ export class ModelInstantiator {
         renderer.meshUri = ModelPartUri.of(modelUri, 'mesh', node.mesh);
       }
       renderer.shader = new LitShader(gl, material);
+      if (node.material !== undefined && model.materials[node.material]?.doubleSided) {
+        renderer.enableCullFace = false;
+      }
       nodes[i].addBehaviour(renderer);
     }
 
@@ -269,14 +272,28 @@ export class ModelInstantiator {
     };
     const albedo = await image(source?.albedo);
     material.mainTex = albedo ?? (await resources.getTexture(BuiltinTextures.white));
-    if (albedo) material.alphaCutoff = await AlphaCutout.cutoffFor(albedo);
+    if (source?.alphaCutoff !== undefined) {
+      material.alphaCutoff = source.alphaCutoff;
+    } else if (albedo) {
+      material.alphaCutoff = await AlphaCutout.cutoffFor(albedo);
+    }
     const normal = await image(source?.normal);
     if (normal) { material.normalTex = normal; material.normalMapStrength = 1; }
     const specular = await image(source?.specular);
     if (specular) material.specularTex = specular;
+    const metallicRoughness = await image(source?.metallicRoughness);
+    if (metallicRoughness) {
+      material.metallicRoughnessTex = metallicRoughness;
+    } else {
+      const roughnessMap = await image(source?.roughnessTex);
+      if (roughnessMap) material.roughnessTex = roughnessMap;
+    }
+    const ao = await image(source?.ao);
+    if (ao) material.aoTex = ao;
     const emissive = await image(source?.emissive);
     if (emissive) material.emissiveTex = emissive;
-    material.roughness = 0.6;
+    material.roughness = source?.roughness ?? 0.6;
+    material.metallic = source?.metallic ?? 0;
     return material;
   }
 }

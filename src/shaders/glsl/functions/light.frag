@@ -11,6 +11,7 @@ uniform int u_receiveShadows;
 uniform sampler2D u_normalMap;
 uniform sampler2D u_specularMap;
 uniform sampler2D u_roughnessMap;
+uniform int u_metallicRoughnessPacked;
 uniform sampler2D u_aoMap;
 uniform sampler2D u_emissiveMap;
 
@@ -314,13 +315,15 @@ Surface defaultSurface(vec3 baseColor, vec2 uv) {
     s.baseColor = baseColor;
     s.alpha = 1.0;
     s.normal = getFinalNormal(uv);
-    s.roughness = texture(u_roughnessMap, uv).r * u_roughness;
+    vec3 rmSample = texture(u_roughnessMap, uv).rgb;
+    s.roughness = (u_metallicRoughnessPacked == 1 ? rmSample.g : rmSample.r) * u_roughness;
     s.specular = texture(u_specularMap, uv).r * u_specularStrength;
     s.ao = texture(u_aoMap, uv).r;
     s.emissive = texture(u_emissiveMap, uv).rgb;
+    float metallicMask = u_metallicRoughnessPacked == 1 ? rmSample.b : 1.0;
 #ifdef REFLECTIONS
     s.reflection = u_reflection;
-    s.metallic = u_metallic;
+    s.metallic = u_metallic * metallicMask;
 #else
     s.reflection = 0.0;
     s.metallic = 0.0;
