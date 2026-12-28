@@ -13,6 +13,15 @@ layout(std140) uniform CameraBlock {
 };
 #endif
 
+// From the object's space to the world, and from the world to the camera's
+// (the vertex stage has the same two, graph-source.ts).
+mat4 graphObjectMatrix() {
+    return u_worldMatrix;
+}
+mat4 graphViewMatrix() {
+    return u_viewMatrix;
+}
+
 // The object's origin in the world (instanced copies share their group's).
 vec3 graphObjectPosition() {
     return u_worldMatrix[3].xyz;

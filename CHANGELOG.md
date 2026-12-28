@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Shader graphs: a whole vertex stage. It may set the normal and the tangent as well as the offset, work the normals out from the moved surface (`vertex.autoNormals`), and hand values to the pixels.
+- Shader graphs cast the shadow of what they draw: a mesh whose vertices a graph moves has its shadow moved too (`Shader.shadowShader`, `GraphShadowShader`). While it moves with time its shadow views are drawn again every frame.
+- Shader graphs read vertex colours, a second uv, the object's own space, and vertex and instance numbers (`CompiledShaderGraph.inputs`).
+- `MeshData.colors` and `MeshData.uvs2`, read from glTF (`COLOR_0`, `TEXCOORD_1`).
+- `GraphProperty.control`: a number shown as a switch or a slider.
+
 ## 9.12.1 (2026-12-28)
 
 ### Fixed

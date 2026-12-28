@@ -12,7 +12,7 @@ import { ShaderSources } from './shader-sources';
 import { SHADER_INCLUDES } from './shader-includes';
 import { SkinnedMeshData } from '../core/model/model-data';
 import { PackedMeshData } from '../core/packed-mesh';
-import { InstanceBatch, InstanceLayout, Instancing } from '../core/render/instancing';
+import { InstanceBatch, InstanceLayout, InstanceSource, Instancing } from '../core/render/instancing';
 import { LoadingWork } from '../core/loading/loading-work';
 import { ProgramQueue } from '../core/loading/program-queue';
 import { ProgramState, UniformKind, UniformNames } from '../core/render/program-state';
@@ -33,8 +33,28 @@ export interface WebGLBuffers {
   joints?: WebGLBuffer | null;
   /** Skinned meshes: 4 joint weights per vertex. */
   weights?: WebGLBuffer | null;
+  /** Meshes with vertex colours: 4 floats per vertex. */
+  color?: WebGLBuffer | null;
+  /** Meshes with a second uv. */
+  uv2?: WebGLBuffer | null;
   /** Interleaved vertices (packed meshes): every attribute reads `position` with these byte offsets. */
   interleaved?: InterleavedLayout;
+}
+
+/** Draws a mesh's depth with its own vertex stage (Shader.shadowShader). */
+export interface ShadowShader {
+  /** Changes when the shadow would: shadow views are drawn again then. */
+  readonly version: string;
+  /**
+   * Puts the shader in use for a draw, with the mesh's buffers bound.
+   * @param buffers The mesh's buffers.
+   * @param world The mesh's matrix.
+   * @param light The shadow view's matrix (projection * view).
+   * @param skin The joint matrices' texture of a skinned mesh, or null.
+   * @param instances The instances, or null for one copy.
+   * @returns The shader, or null while it is not ready.
+   */
+  begin(buffers: WebGLBuffers, world: mat4, light: mat4, skin: WebGLTexture | null, instances: InstanceSource | null): Shader | null;
 }
 
 /**
@@ -95,6 +115,14 @@ export class Shader extends JsonSerializable {
    */
   public get readsScene(): boolean {
     return false;
+  }
+
+  /**
+   * What draws this shader's meshes into the shadow maps, when it moves their
+   * vertices (a shader graph's vertex stage); null for the usual casters.
+   */
+  public get shadowShader(): ShadowShader | null {
+    return null;
   }
 
   /**
@@ -396,6 +424,10 @@ export class Shader extends JsonSerializable {
       gl.bufferData(gl.ARRAY_BUFFER, mesh.weights, gl.STATIC_DRAW);
     }
 
+    const count = mesh.vertices.length;
+    if (count && mesh.colors?.length === count) buffers.color = Shader.upload(gl, mesh.colors, 4);
+    if (count && mesh.uvs2?.length === count) buffers.uv2 = Shader.upload(gl, mesh.uvs2, 2);
+
     // 16-bit indices address 65 536 vertices; bigger meshes need 32-bit ones.
     const wide = mesh.vertices.length > 0xffff;
     buffers.indices = gl.createBuffer();
@@ -409,6 +441,16 @@ export class Shader extends JsonSerializable {
     return { ...buffers, indexType: wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
   }
 
+  /** A vertex buffer with some vectors in it. */
+  private static upload(gl: WebGL2RenderingContext, vectors: readonly ArrayLike<number>[], size: number): WebGLBuffer | null {
+    const data = new Float32Array(vectors.length * size);
+    vectors.forEach((v, i) => data.set(v, i * size));
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return buffer;
+  }
+
   /**
    * Binds all necessary vertex attribute buffers (position, normal, UV, tangent, bitangent, and a packed mesh's extra values) to the active shader program.
    */
@@ -420,6 +462,8 @@ export class Shader extends JsonSerializable {
     this.bindAttribute(ShaderUniformsEnum.A_UV, b.uv, 2, l?.stride ?? 0, l?.uv ?? 0);
     this.bindAttribute(ShaderUniformsEnum.A_TANGENT, b.tangent, 3, 0, 0);
     this.bindAttribute(ShaderUniformsEnum.A_BITANGENT, b.bitangent, 3, 0, 0);
+    this.bindAttribute(ShaderUniformsEnum.A_COLOR, b.color ?? null, 4, 0, 0);
+    this.bindAttribute(ShaderUniformsEnum.A_UV2, b.uv2 ?? null, 2, 0, 0);
     this.bindAttribute(ShaderUniformsEnum.A_EXTRA, l && l.extra >= 0 ? b.position : null, 4, l?.stride ?? 0, l?.extra ?? 0);
 
     this.bindSkinAttributes(this._shaderProgram);
@@ -831,6 +875,8 @@ export class Shader extends JsonSerializable {
     if (this._buffers.tangent) this.gl.deleteBuffer(this._buffers.tangent);
     if (this._buffers.bitangent) this.gl.deleteBuffer(this._buffers.bitangent);
     if (this._buffers.indices) this.gl.deleteBuffer(this._buffers.indices);
+    if (this._buffers.color) this.gl.deleteBuffer(this._buffers.color);
+    if (this._buffers.uv2) this.gl.deleteBuffer(this._buffers.uv2);
     if (this._buffers.joints) this.gl.deleteBuffer(this._buffers.joints);
     if (this._buffers.weights) this.gl.deleteBuffer(this._buffers.weights);
   }

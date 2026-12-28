@@ -16,6 +16,12 @@ export type GraphPropertyType = 'float' | 'vec2' | 'vec3' | 'vec4' | 'color' | '
 /** A value a material gives a property: numbers, or a texture's URI. */
 export type GraphPropertyValue = number[] | string;
 
+/** How an editor shows a number property: a switch (0 or 1), or a slider between two values. */
+export type GraphPropertyControl = { kind: 'switch' } | { kind: 'slider'; min: number; max: number };
+
+/** What a graph may ask of the mesh besides position, normal, uv and tangents. */
+export type GraphMeshInput = 'color' | 'uv2' | 'object' | 'ids';
+
 /** A value of the graph that each material may set (an exposed property). */
 export interface GraphProperty {
   /** The name the editor shows, unique in the graph. */
@@ -25,9 +31,10 @@ export interface GraphProperty {
   type: GraphPropertyType;
   /** Numbers for the vector kinds, a texture URI (or built-in) for textures. */
   default: GraphPropertyValue;
+  /** Numbers: how to edit it, when not as a plain number. The game does not read it. */
+  control?: GraphPropertyControl;
 }
 
-/** A shader graph compiled to GLSL (a `.shader.json` asset). */
 /** A value the game sets for every graph (ShaderGlobals), read by a graph's uniform. */
 export interface GraphGlobal {
   name: string;
@@ -37,6 +44,7 @@ export interface GraphGlobal {
   default: number[];
 }
 
+/** A shader graph compiled to GLSL (a `.shader.json` asset). */
 export interface CompiledShaderGraph {
   version: number;
   mode: ShaderGraphMode;
@@ -55,20 +63,26 @@ export interface CompiledShaderGraph {
   readsScene?: boolean;
   /** The globals it reads (ShaderGlobals): sent on every draw. */
   globals?: GraphGlobal[];
+  /** What it reads of the mesh besides the usual (vertex colours, the second uv...). */
+  inputs?: GraphMeshInput[];
   /**
-   * Its vertex stage, when it moves the vertices: GLSL at file scope, and the
-   * statements that set `vec3 offset` (world space) from `GraphInput i`.
+   * Its vertex stage: GLSL at file scope, and the statements that may set
+   * `vec3 offset`, `vec3 normal` and `vec3 tangent` (world space) from
+   * `GraphInput i`. It may also write varyings the graph declares in both stages.
    */
   vertex?: {
     declarations: string;
     body: string;
     /** How far (m) the offset may move a vertex: the renderer's culling bounds grow by as much. */
     reach?: number;
+    /** Work the normals out again from the moved surface (for offsets made from the position). */
+    autoNormals?: boolean;
   };
 }
 
 const MODES: readonly ShaderGraphMode[] = ['lit', 'unlit'];
 const TYPES: readonly GraphPropertyType[] = ['float', 'vec2', 'vec3', 'vec4', 'color', 'texture'];
+const MESH_INPUTS: readonly GraphMeshInput[] = ['color', 'uv2', 'object', 'ids'];
 const UNIFORM_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** How many numbers a value of each vector kind has. */
@@ -101,6 +115,8 @@ export function parseCompiledShaderGraph(data: string | unknown): CompiledShader
     throw new Error('Compiled shader graph: declarations and body must be text.');
   if (!Array.isArray(graph.properties)) throw new Error('Compiled shader graph: properties must be a list.');
   if (graph.readsScene !== undefined && typeof graph.readsScene !== 'boolean') throw new Error('Compiled shader graph: readsScene must be true or false.');
+  if (graph.inputs !== undefined && !(Array.isArray(graph.inputs) && graph.inputs.every((i) => MESH_INPUTS.includes(i))))
+    throw new Error('Compiled shader graph: inputs must be a list of what it reads of the mesh.');
   const uniforms = new Set<string>();
   for (const p of graph.properties) checkProperty(p, uniforms);
   if (graph.globals !== undefined) {

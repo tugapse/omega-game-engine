@@ -133,6 +133,10 @@ export enum ShaderUniformsEnum {
    * @type {string}
    */
   A_TANGENT = "a_tangent",
+  /** Vertex colours (meshes that have them). */
+  A_COLOR = "a_color",
+  /** The second uv (meshes that have one). */
+  A_UV2 = "a_uv2",
   A_JOINTS = "a_joints",
   A_WEIGHTS = "a_weights",
   /** Props: tint, wind level, wind phase and AO per vertex. */

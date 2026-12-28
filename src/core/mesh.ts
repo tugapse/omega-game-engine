@@ -1,4 +1,4 @@
-import { vec2, vec3 } from "gl-matrix";
+import { vec2, vec3, vec4 } from "gl-matrix";
 import { v4 as uuidv4 } from 'uuid';
 import { JsonSerializable } from "./json-serializable";
 import { JsonSerializedData } from "../interfaces/json-serialized-data";
@@ -55,6 +55,14 @@ export class MeshData extends JsonSerializable implements IMeshData {
    * @type {vec3[] | undefined}
    */
   public bitangents?: vec3[];
+  /**
+    A second set of texture coordinates, when the mesh has one (shader graphs read it).
+   */
+  public uvs2?: vec2[];
+  /**
+    A colour per vertex, when the mesh has them (shader graphs read them), as the file has them (linear in glTF).
+   */
+  public colors?: vec4[];
   /**
     True when `normals` came with the mesh (imported models): the renderer
     then keeps them instead of recalculating smooth normals.
@@ -117,6 +125,8 @@ export class MeshData extends JsonSerializable implements IMeshData {
       const flatNormals: vec3[] = [];
       const flatUvs: vec2[] = [];
       const flatIndices: number[] = [];
+      /** The vertex each new one was made from, for what goes with it. */
+      const from: number[] = [];
 
       for (let i = 0; i + 2 < this.indices.length; i += 3) {
         const i1 = this.indices[i];
@@ -145,11 +155,14 @@ export class MeshData extends JsonSerializable implements IMeshData {
           flatUvs.push(vec2.clone(this.uvs[i1]), vec2.clone(this.uvs[i2]), vec2.clone(this.uvs[i3]));
         }
         flatIndices.push(base, base + 1, base + 2);
+        from.push(i1, i2, i3);
       }
 
       this.vertices = flatVertices;
       this.normals = flatNormals;
       if (hasUvs) this.uvs = flatUvs;
+      if (this.uvs2?.length === numVertices) this.uvs2 = from.map((v) => vec2.clone(this.uvs2![v]));
+      if (this.colors?.length === numVertices) this.colors = from.map((v) => vec4.clone(this.colors![v]));
       this.indices = flatIndices;
       this.tangents = undefined;
       this.bitangents = undefined;
@@ -394,6 +407,8 @@ export class MeshData extends JsonSerializable implements IMeshData {
       indices: this.indices || [],
       tangents: this.tangents || [],
       bitangents: this.bitangents || [],
+      ...(this.uvs2?.length ? { uvs2: this.uvs2 } : {}),
+      ...(this.colors?.length ? { colors: this.colors } : {}),
     };
   }
 
@@ -410,6 +425,8 @@ export class MeshData extends JsonSerializable implements IMeshData {
     this.indices = jsonObject["indices"];
     this.tangents = jsonObject["tangents"];
     this.bitangents = jsonObject["bitangents"];
+    this.uvs2 = jsonObject["uvs2"];
+    this.colors = jsonObject["colors"];
   }
 }
 

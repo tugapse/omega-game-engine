@@ -42,6 +42,10 @@ export class GraphBinding {
    */
   public apply(shader: Shader, material: GraphMaterial): void {
     shader.setFloat('u_time', graphTime());
+    for (const input of this.graph.inputs ?? []) {
+      if (input === 'color') shader.setFloat('u_vertexColors', shader.buffers.color ? 1 : 0);
+      if (input === 'uv2') shader.setFloat('u_vertexUv2', shader.buffers.uv2 ? 1 : 0);
+    }
     if (this.graph.readsScene) {
       shader.setInt('u_sceneColor', SCENE_COPY_UNITS.color);
       shader.setInt('u_sceneDepth', SCENE_COPY_UNITS.depth);
@@ -55,6 +59,12 @@ export class GraphBinding {
     }
     for (const global of this.graph.globals ?? []) this.sendNumbers(shader, global, globalValue(global));
     this.gl.activeTexture(this.gl.TEXTURE0);
+  }
+
+  /** The numbers its next draw would send, as text: it changes when they do. */
+  public valuesKey(material: GraphMaterial): string {
+    const properties = this.graph.properties.map((p) => (p.type === 'texture' ? material.textures[p.name]?.uuid ?? '' : material.numbersOf(p).join()));
+    return [...properties, ...(this.graph.globals ?? []).map((g) => globalValue(g).join())].join(';');
   }
 
   private sendNumbers(shader: Shader, property: Pick<GraphProperty, 'uniform' | 'type'>, n: number[]): void {

@@ -15,9 +15,35 @@ uniform vec2 u_screenResolution;
 uniform float u_fogDistance;
 
 #ifdef GRAPH_VERTEX
-// A shader graph's vertex offset in the world: the graph shaders add its body
-// after main (graph-source.ts, graphVertexSource).
-vec3 graphVertexOffset(vec3 position, vec3 normal, vec2 uv);
+// A shader graph's vertex stage: moves the vertex in the world and turns its
+// normal and tangents. The graph shaders add its body after main
+// (graph-source.ts, graphVertexSource).
+void graphVertex(inout vec3 position, inout vec3 normal, inout vec3 tangent, inout vec3 bitangent, vec2 uv, vec3 objectPosition, vec3 objectNormal);
+#endif
+
+#ifdef GRAPH_SHADOW
+// Drawing the depth of a shadow view (GraphShadowShader): the light's matrix.
+uniform mat4 u_lightMatrix;
+#endif
+
+// What a shader graph's pixels ask of the mesh, besides the usual
+// (CompiledShaderGraph.inputs).
+#ifdef GRAPH_COLOR
+in vec4 a_color;
+uniform float u_vertexColors; // 0: the mesh has none
+out vec4 v_vertexColor;
+#endif
+#ifdef GRAPH_UV2
+in vec2 a_uv2;
+uniform float u_vertexUv2; // 0: the mesh has none
+out vec2 v_uv2;
+#endif
+#ifdef GRAPH_OBJECT
+out vec3 v_objectPosition;
+out vec3 v_objectNormal;
+#endif
+#ifdef GRAPH_IDS
+flat out vec2 v_graphIds;
 #endif
 
 in vec3 a_position;
@@ -129,6 +155,25 @@ void main() {
   localBitangent = mat3(skin) * localBitangent;
 #endif
 
+  // Before the instance's place: each copy's own space.
+#if defined(GRAPH_OBJECT) || defined(GRAPH_VERTEX)
+  vec3 objectPosition = localPosition.xyz;
+  vec3 objectNormal = localNormal;
+#endif
+#ifdef GRAPH_OBJECT
+  v_objectPosition = objectPosition;
+  v_objectNormal = objectNormal;
+#endif
+#ifdef GRAPH_COLOR
+  v_vertexColor = u_vertexColors > 0.5 ? a_color : vec4(1.0);
+#endif
+#ifdef GRAPH_UV2
+  v_uv2 = u_vertexUv2 > 0.5 ? a_uv2 : a_uv;
+#endif
+#ifdef GRAPH_IDS
+  v_graphIds = vec2(float(gl_VertexID), float(gl_InstanceID));
+#endif
+
 #ifdef INSTANCED
   float ic = cos(a_instanceA.w), isn = sin(a_instanceA.w);
   vec3 p = localPosition.xyz;
@@ -178,17 +223,20 @@ void main() {
   }
 #endif
 
+  vec3 worldNormal = u_worldInverseTransposeMatrix * localNormal;
+  vec3 worldTangent = u_worldInverseTransposeMatrix * localTangent;
+  vec3 worldBitangent = u_worldInverseTransposeMatrix * localBitangent;
 #ifdef GRAPH_VERTEX
-  worldPosition.xyz += graphVertexOffset(worldPosition.xyz, normalize(u_worldInverseTransposeMatrix * localNormal), a_uv);
+  graphVertex(worldPosition.xyz, worldNormal, worldTangent, worldBitangent, a_uv, objectPosition, objectNormal);
 #endif
 
   vec4 viewPosition = u_viewMatrix * worldPosition;
 
   v_position = worldPosition.xyz;
   v_position_view = viewPosition.xyz;
-  v_normal = u_worldInverseTransposeMatrix * localNormal;
-  v_tangent = u_worldInverseTransposeMatrix * localTangent;
-  v_bitangent = u_worldInverseTransposeMatrix * localBitangent;
+  v_normal = worldNormal;
+  v_tangent = worldTangent;
+  v_bitangent = worldBitangent;
   v_uv = a_uv;
 
   // The fog's distance is measured per pixel (fog.frag): measured here and
@@ -196,7 +244,11 @@ void main() {
   v_fogOffset = u_fogDistance;
 
   // We multiply the matrices in order (Projection * View * Model) directly in the shader
+#ifdef GRAPH_SHADOW
+  gl_Position = u_lightMatrix * worldPosition;
+#else
   gl_Position = u_projectionMatrix * viewPosition;
+#endif
   gl_PointSize = 10.0;
 #ifdef ROUND_LIGHT
   {

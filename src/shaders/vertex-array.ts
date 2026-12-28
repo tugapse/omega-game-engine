@@ -20,7 +20,7 @@ export class VertexArray {
    */
   bind(program: WebGLProgram, buffers: WebGLBuffers, instances: WebGLBuffer | null, record: () => void): void {
     const b = buffers;
-    const now = [program, b.position, b.normal, b.uv, b.tangent, b.bitangent, b.indices, b.joints ?? null, b.weights ?? null, b.interleaved ?? null, instances];
+    const now = [program, b.position, b.normal, b.uv, b.tangent, b.bitangent, b.indices, b.joints ?? null, b.weights ?? null, b.color ?? null, b.uv2 ?? null, b.interleaved ?? null, instances];
     if (this.vao && now.every((v, i) => v === this.recorded[i])) {
       this.gl.bindVertexArray(this.vao);
       return;
