@@ -1,0 +1,696 @@
+{
+  "source_path": "/input/switch-controller-manager.ts",
+  "symbols": [
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManagerOptions",
+      "label": "Interface",
+      "name": "SwitchControllerManagerOptions",
+      "parent": "",
+      "signature": "export interface SwitchControllerManagerOptions { maxSlots?: number; autoAssign?: boolean; defaultJoyConMode?: DefaultJoyConMode; calibration?: SwitchCalibrationConfig; hid?: HidLike | null; isSecureContext?: () => boolean; getGamepads?: () => ReadonlyArray<GamepadLike | null>; }",
+      "description": "Defines configuration options for initializing the SwitchControllerManager, including slot limits, auto-assignment behavior, and transport overrides.",
+      "params": {
+        "maxSlots": "Maximum number of player slots (defaults to 4).",
+        "autoAssign": "Automatically assign newly connected WebHID devices to free slots (defaults to true).",
+        "defaultJoyConMode": "Default grip mode used when Joy-Cons are auto-assigned (defaults to 'horizontal').",
+        "calibration": "Initial project calibration configuration.",
+        "hid": "Optional WebHID implementation override (for testing).",
+        "isSecureContext": "Optional secure-context check override (for testing).",
+        "getGamepads": "Optional Gamepad API provider override (for testing)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#GripSwitchOptions",
+      "label": "Interface",
+      "name": "GripSwitchOptions",
+      "parent": "",
+      "signature": "export interface GripSwitchOptions { partnerDeviceId?: string; secondSlotIndex?: number; }",
+      "description": "Defines options used when programmatically switching a slot between dual and single grip modes.",
+      "params": {
+        "partnerDeviceId": "Specific complementary Joy-Con device ID to pair when switching to `dual`.",
+        "secondSlotIndex": "Target slot for the detached Joy-Con R when splitting `dual` into `single`."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SlotAssignment",
+      "label": "Type",
+      "name": "SlotAssignment",
+      "parent": "",
+      "signature": "type SlotAssignment = | { mode: 'pro'; deviceId: string } | { mode: 'dual'; leftDeviceId: string; rightDeviceId: string } | { mode: 'single-l'; deviceId: string } | { mode: 'single-r'; deviceId: string } | { mode: 'vertical-l'; deviceId: string } | { mode: 'vertical-r'; deviceId: string };",
+      "description": "Represents the current assignment state of a controller slot, detailing whether it is Pro, Dual, or a single Joy-Con in a specific orientation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#InternalSlot",
+      "label": "Interface",
+      "name": "InternalSlot",
+      "parent": "",
+      "signature": "interface InternalSlot { slotIndex: number; state: CanonicalControllerState; transportPreference: SlotTransportPreference; gamepadIndex: number | null; assignment: SlotAssignment | null; cachedProfile: SwitchCalibrationProfile; rumbleTimer: ReturnType<typeof setTimeout> | null; }",
+      "description": "Internal structure representing a single player slot, holding its state, assignment, transport preference, and calibration profile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager",
+      "label": "Class",
+      "name": "SwitchControllerManager",
+      "parent": "",
+      "signature": "export class SwitchControllerManager { ... }",
+      "description": "Manages Nintendo Switch controller slots, runtime dual/single switching, player indicator LEDs, project calibration, and per-slot Gamepad API fallback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.transport",
+      "label": "Property",
+      "name": "SwitchControllerManager.transport",
+      "parent": "SwitchControllerManager",
+      "signature": "public readonly transport: SwitchWebHidTransport;",
+      "description": "The underlying WebHID transport instance responsible for device communication.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.onDeviceConnected",
+      "label": "Property",
+      "name": "SwitchControllerManager.onDeviceConnected",
+      "parent": "SwitchControllerManager",
+      "signature": "public readonly onDeviceConnected = new Signal<SwitchDeviceInfo>();",
+      "description": "A Signal emitted whenever a new WebHID Switch device is detected by the transport layer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.onDeviceDisconnected",
+      "label": "Property",
+      "name": "SwitchControllerManager.onDeviceDisconnected",
+      "parent": "SwitchControllerManager",
+      "signature": "public readonly onDeviceDisconnected = new Signal<SwitchDeviceInfo>();",
+      "description": "A Signal emitted when a connected WebHID Switch device is disconnected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.onSlotChanged",
+      "label": "Property",
+      "name": "SwitchControllerManager.onSlotChanged",
+      "parent": "SwitchControllerManager",
+      "signature": "public readonly onSlotChanged = new Signal<SwitchSlotInfo>();",
+      "description": "A Signal emitted whenever a slot's assignment, grip mode, or transport preference is modified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.slotCount",
+      "label": "Property",
+      "name": "SwitchControllerManager.slotCount",
+      "parent": "SwitchControllerManager",
+      "signature": "public get slotCount(): number { return this.maxSlots; }",
+      "description": "Returns the total number of player slots configured for the manager.",
+      "params": {},
+      "returns": "the configured maximum number of slots",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.getDefaultJoyConMode",
+      "label": "Method",
+      "name": "SwitchControllerManager.getDefaultJoyConMode",
+      "parent": "SwitchControllerManager",
+      "signature": "public getDefaultJoyConMode(): DefaultJoyConMode { return this.defaultJoyConMode; }",
+      "description": "Returns the default grip mode that will be used when newly connected Joy-Cons are automatically assigned.",
+      "params": {},
+      "returns": "the current default JoyCon mode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.setDefaultJoyConMode",
+      "label": "Method",
+      "name": "SwitchControllerManager.setDefaultJoyConMode",
+      "parent": "SwitchControllerManager",
+      "signature": "public setDefaultJoyConMode(mode: DefaultJoyConMode): void { this.defaultJoyConMode = mode; }",
+      "description": "Sets the default grip mode that will be used for future automatic assignments of Joy-Cons.",
+      "params": {
+        "mode": "The new default JoyCon mode."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal defaultJoyConMode state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.webHidSupported",
+      "label": "Property",
+      "name": "SwitchControllerManager.webHidSupported",
+      "parent": "SwitchControllerManager",
+      "signature": "public get webHidSupported(): boolean { return this.transport.supported; }",
+      "description": "Checks if the underlying transport layer supports WebHID functionality.",
+      "params": {},
+      "returns": "a boolean indicating WebHID support",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchWebHidTransport.supported"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.secureContext",
+      "label": "Property",
+      "name": "SwitchControllerManager.secureContext",
+      "parent": "SwitchControllerManager",
+      "signature": "public get secureContext(): boolean { return this.transport.secureContext; }",
+      "description": "Checks if the current runtime environment meets the secure context requirements necessary for WebHID operation.",
+      "params": {},
+      "returns": "a boolean indicating secure context status",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchWebHidTransport.secureContext"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.requestDevices",
+      "label": "Method",
+      "name": "SwitchControllerManager.requestDevices",
+      "parent": "SwitchControllerManager",
+      "signature": "public requestDevices(): Promise<SwitchDeviceInfo[]>",
+      "description": "Initiates the process prompting the user to select and pair Nintendo Switch controllers using WebHID.",
+      "params": {},
+      "returns": "a Promise resolving to an array of discovered SwitchDeviceInfo",
+      "raises": [],
+      "side_effects": "triggers a user prompt for device selection",
+      "calls": [
+        "SwitchWebHidTransport.requestDevices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.connectAuthorizedDevices",
+      "label": "Method",
+      "name": "SwitchControllerManager.connectAuthorizedDevices",
+      "parent": "SwitchControllerManager",
+      "signature": "public connectAuthorizedDevices(): Promise<SwitchDeviceInfo[]>",
+      "description": "Attempts to connect to previously authorized WebHID controllers without displaying a device selection picker.",
+      "params": {},
+      "returns": "a Promise resolving to an array of connected SwitchDeviceInfo",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchWebHidTransport.connectAuthorizedDevices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.getConnectedDevices",
+      "label": "Method",
+      "name": "SwitchControllerManager.getConnectedDevices",
+      "parent": "SwitchControllerManager",
+      "signature": "public getConnectedDevices(): SwitchDeviceInfo[]",
+      "description": "Retrieves a list of all Nintendo Switch controllers currently connected via WebHID.",
+      "params": {},
+      "returns": "an array of SwitchDeviceInfo objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchWebHidTransport.getConnectedDevices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.setCalibration",
+      "label": "Method",
+      "name": "SwitchControllerManager.setCalibration",
+      "parent": "SwitchControllerManager",
+      "signature": "public setCalibration(config: SwitchCalibrationConfig): void",
+      "description": "Replaces the current project calibration configuration with a new one and immediately refreshes the cached calibration profiles for all slots.",
+      "params": {
+        "config": "The new SwitchCalibrationConfig object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal calibration state and updates slot profiles",
+      "calls": [
+        "parseCalibrationConfig",
+        "refreshAllCalibrationProfiles"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.loadCalibrationJson",
+      "label": "Method",
+      "name": "SwitchControllerManager.loadCalibrationJson",
+      "parent": "SwitchControllerManager",
+      "signature": "public loadCalibrationJson(json: string): SwitchCalibrationConfig",
+      "description": "Parses a calibration configuration from a JSON string, updates the internal state, and refreshes all slot profiles.",
+      "params": {
+        "json": "The JSON string containing calibration data."
+      },
+      "returns": "the parsed SwitchCalibrationConfig",
+      "raises": [],
+      "side_effects": "mutates the internal calibration state and updates slot profiles",
+      "calls": [
+        "parseCalibrationConfig",
+        "refreshAllCalibrationProfiles"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.exportCalibrationJson",
+      "label": "Method",
+      "name": "SwitchControllerManager.exportCalibrationJson",
+      "parent": "SwitchControllerManager",
+      "signature": "public exportCalibrationJson(): string",
+      "description": "Serializes the current internal calibration settings into a standardized JSON string format.",
+      "params": {},
+      "returns": "a JSON string representation of the calibration",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "serializeCalibrationConfig"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.getCalibration",
+      "label": "Method",
+      "name": "SwitchControllerManager.getCalibration",
+      "parent": "SwitchControllerManager",
+      "signature": "public getCalibration(): SwitchCalibrationConfig",
+      "description": "Returns the current calibration configuration object held by the manager.",
+      "params": {},
+      "returns": "the current SwitchCalibrationConfig",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.setSlotTransport",
+      "label": "Method",
+      "name": "SwitchControllerManager.setSlotTransport",
+      "parent": "SwitchControllerManager",
+      "signature": "public setSlotTransport(slotIndex: number, preference: SlotTransportPreference, gamepadIndex?: number | null): void",
+      "description": "Configures the data source for a specific slot, setting the transport preference (auto, webhid, or gamepad) and optionally pinning a specific Gamepad API index for fallback.",
+      "params": {
+        "slotIndex": "The index of the slot to configure.",
+        "preference": "The desired transport preference ('auto', 'webhid', or 'gamepad').",
+        "gamepadIndex": "Optional index of the gamepad to use for fallback reading."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the slot's transport preference and gamepad index, emitting an onSlotChanged event",
+      "calls": [
+        "SwitchControllerManager.getSlotOrThrow",
+        "SwitchControllerManager.buildSlotInfo",
+        "SwitchControllerManager.onSlotChanged.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.assignPro",
+      "label": "Method",
+      "name": "SwitchControllerManager.assignPro",
+      "parent": "SwitchControllerManager",
+      "signature": "public assignPro(slotIndex: number, deviceId: string): boolean",
+      "description": "Assigns a Pro Controller to a specified player slot, updates player LEDs, and ensures the slot's calibration profile is refreshed.",
+      "params": {
+        "slotIndex": "The index of the slot to assign the Pro Controller to.",
+        "deviceId": "The ID of the Pro Controller device."
+      },
+      "returns": "true if assignment was successful, false otherwise",
+      "raises": [],
+      "side_effects": "mutates slot assignment, updates player LEDs via transport, and refreshes calibration",
+      "calls": [
+        "SwitchWebHidTransport.getDeviceInfo",
+        "SwitchControllerManager.detachDeviceFromOtherSlots",
+        "SwitchControllerManager.clearLightsForReplacedDevices",
+        "SwitchControllerManager.refreshSlotCalibration",
+        "SwitchWebHidTransport.setPlayerLights",
+        "SwitchControllerManager.buildSlotInfo",
+        "SwitchControllerManager.onSlotChanged.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.assignDual",
+      "label": "Method",
+      "name": "SwitchControllerManager.assignDual",
+      "parent": "SwitchControllerManager",
+      "signature": "public assignDual(slotIndex: number, leftDeviceId: string, rightDeviceId: string): boolean",
+      "description": "Assigns a pair of Joy-Cons (Left and Right) to a single player slot in 'dual' mode, synchronizing player LEDs for both devices.",
+      "params": {
+        "slotIndex": "The index of the slot to assign the dual pair to.",
+        "leftDeviceId": "The ID of the left Joy-Con.",
+        "rightDeviceId": "The ID of the right Joy-Con."
+      },
+      "returns": "true if assignment was successful, false otherwise",
+      "raises": [],
+      "side_effects": "mutates slot assignment, updates player LEDs via transport, and refreshes calibration",
+      "calls": [
+        "SwitchWebHidTransport.getDeviceInfo",
+        "SwitchControllerManager.detachDeviceFromOtherSlots",
+        "SwitchControllerManager.clearLightsForReplacedDevices",
+        "SwitchControllerManager.refreshSlotCalibration",
+        "SwitchWebHidTransport.setPlayerLights",
+        "SwitchControllerManager.buildSlotInfo",
+        "SwitchControllerManager.onSlotChanged.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.assignSingle",
+      "label": "Method",
+      "name": "SwitchControllerManager.assignSingle",
+      "parent": "SwitchControllerManager",
+      "signature": "public assignSingle(slotIndex: number, deviceId: string, orientation: SingleJoyConOrientation = 'horizontal'): boolean",
+      "description": "Assigns a single Joy-Con (L or R) to a slot, setting the mode to either horizontal or vertical orientation, and updates the corresponding player LED.",
+      "params": {
+        "slotIndex": "The index of the slot to assign the single Joy-Con to.",
+        "deviceId": "The ID of the Joy-Con device.",
+        "orientation": "The orientation ('horizontal' or 'vertical') for the assignment, defaults to 'horizontal'."
+      },
+      "returns": "true if assignment was successful, false otherwise",
+      "raises": [],
+      "side_effects": "mutates slot assignment, updates player LEDs via transport, and refreshes calibration",
+      "calls": [
+        "SwitchWebHidTransport.getDeviceInfo",
+        "SwitchControllerManager.detachDeviceFromOtherSlots",
+        "SwitchControllerManager.clearLightsForReplacedDevices",
+        "SwitchControllerManager.refreshSlotCalibration",
+        "SwitchWebHidTransport.setPlayerLights",
+        "SwitchControllerManager.buildSlotInfo",
+        "SwitchControllerManager.onSlotChanged.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.setSlotGripMode",
+      "label": "Method",
+      "name": "SwitchControllerManager.setSlotGripMode",
+      "parent": "SwitchControllerManager",
+      "signature": "public setSlotGripMode(slotIndex: number, targetMode: 'dual' | 'single' | 'vertical', options: GripSwitchOptions = {}): boolean",
+      "description": "Dynamically changes the grip mode of a slot (e.g., from dual to single or vertical) without restarting the engine, handling device splitting or pairing as necessary.",
+      "params": {
+        "slotIndex": "The index of the slot whose grip mode is to be changed.",
+        "targetMode": "The desired mode: 'dual', 'single', or 'vertical'.",
+        "options": "Optional configuration for grip switching, such as a partner device ID or a target slot index."
+      },
+      "returns": "true if the mode switch was successfully initiated, false otherwise",
+      "raises": [],
+      "side_effects": "mutates slot assignment, potentially calls assignSingle or assignDual, and updates player LEDs",
+      "calls": [
+        "SwitchControllerManager.getSlotOrThrow",
+        "SwitchControllerManager.findFirstFreeSlotIndex",
+        "SwitchControllerManager.assignSingle",
+        "SwitchControllerManager.assignDual",
+        "SwitchWebHidTransport.setPlayerLights",
+        "SwitchControllerManager.refreshSlotCalibration",
+        "SwitchControllerManager.buildSlotInfo",
+        "SwitchControllerManager.onSlotChanged.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.unassignSlot",
+      "label": "Method",
+      "name": "SwitchControllerManager.unassignSlot",
+      "parent": "SwitchControllerManager",
+      "signature": "public unassignSlot(slotIndex: number): void",
+      "description": "Removes all controller assignments from a specified slot, resets its canonical state, and turns off associated player indicator LEDs.",
+      "params": {
+        "slotIndex": "The index of the slot to unassign."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates slot assignment to null, resets slot state, and sends rumble/light off commands to transport",
+      "calls": [
+        "SwitchControllerManager.getSlotOrThrow",
+        "SwitchControllerManager.clearRumbleTimer",
+        "SwitchControllerManager.getAssignmentDeviceIds",
+        "SwitchControllerManager.resetControllerState",
+        "SwitchControllerManager.refreshSlotCalibration",
+        "SwitchWebHidTransport.sendRumble",
+        "SwitchWebHidTransport.setPlayerLights",
+        "SwitchControllerManager.buildSlotInfo",
+        "SwitchControllerManager.onSlotChanged.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.rumbleSlot",
+      "label": "Method",
+      "name": "SwitchControllerManager.rumbleSlot",
+      "parent": "SwitchControllerManager",
+      "signature": "public async rumbleSlot(slotIndex: number, params: SwitchRumbleParams): Promise<boolean>",
+      "description": "Triggers vibration feedback on a slot, either via WebHID commands or by falling back to the W3C Gamepad API's vibration actuator, and manages the duration of the rumble.",
+      "params": {
+        "slotIndex": "The index of the slot to rumble.",
+        "params": "Parameters defining the rumble effect, including amplitude and duration."
+      },
+      "returns": "a boolean indicating if vibration was successfully sent",
+      "raises": [],
+      "side_effects": "mutates the slot's rumble timer if duration is positive, sends commands to transport or gamepad API",
+      "calls": [
+        "SwitchControllerManager.getSlotOrThrow",
+        "SwitchControllerManager.clearRumbleTimer",
+        "SwitchWebHidTransport.sendRumble",
+        "SwitchControllerManager.getGamepads",
+        "SwitchControllerManager.stopRumble",
+        "setTimeout"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.stopRumble",
+      "label": "Method",
+      "name": "SwitchControllerManager.stopRumble",
+      "parent": "SwitchControllerManager",
+      "signature": "public async stopRumble(slotIndex: number): Promise<boolean>",
+      "description": "Stops any active vibration on a specified slot, either by sending a stop command via WebHID or by resetting the Gamepad API actuator.",
+      "params": {
+        "slotIndex": "The index of the slot to stop rumbling."
+      },
+      "returns": "a boolean indicating if vibration was successfully stopped",
+      "raises": [],
+      "side_effects": "sends stop commands to transport or calls actuator.reset()",
+      "calls": [
+        "SwitchControllerManager.getSlotOrThrow",
+        "SwitchControllerManager.clearRumbleTimer",
+        "SwitchWebHidTransport.sendRumble",
+        "SwitchControllerManager.getGamepads",
+        "SwitchControllerManager.clearRumbleTimer",
+        "setTimeout"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.getSlotState",
+      "label": "Method",
+      "name": "SwitchControllerManager.getSlotState",
+      "parent": "SwitchControllerManager",
+      "signature": "public getSlotState(slotIndex: number): Readonly<CanonicalControllerState>",
+      "description": "Retrieves the current, canonical state of a specific player slot, which should be called after an update cycle.",
+      "params": {
+        "slotIndex": "The index of the slot whose state is requested."
+      },
+      "returns": "a read-only copy of the slot's CanonicalControllerState",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchControllerManager.getSlotOrThrow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.getSlotInfo",
+      "label": "Method",
+      "name": "SwitchControllerManager.getSlotInfo",
+      "parent": "SwitchControllerManager",
+      "signature": "public getSlotInfo(slotIndex: number): SwitchSlotInfo",
+      "description": "Returns comprehensive metadata for a slot, including its assignment, transport preference, and connected status, intended for UI display.",
+      "params": {
+        "slotIndex": "The index of the slot to retrieve information for."
+      },
+      "returns": "the SwitchSlotInfo object for the given slot",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchControllerManager.buildSlotInfo",
+        "SwitchControllerManager.getSlotOrThrow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.getAllSlots",
+      "label": "Method",
+      "name": "SwitchControllerManager.getAllSlots",
+      "parent": "SwitchControllerManager",
+      "signature": "public getAllSlots(): SwitchSlotInfo[]",
+      "description": "Returns an array containing the telemetry metadata for every configured player slot.",
+      "params": {},
+      "returns": "an array of SwitchSlotInfo objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchControllerManager.buildSlotInfo",
+        "Array.map"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.update",
+      "label": "Method",
+      "name": "SwitchControllerManager.update",
+      "parent": "SwitchControllerManager",
+      "signature": "public update(): void",
+      "description": "Synchronizes the state of all player slots by iterating through them to pull data from WebHID buffers or the Gamepad API fallback, designed for efficient per-frame execution.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of all InternalSlot objects",
+      "calls": [
+        "SwitchControllerManager.updateSlotFromWebHid",
+        "SwitchControllerManager.getGamepads",
+        "SwitchControllerManager.mapGamepadToCanonical",
+        "SwitchControllerManager.resetControllerState"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager.dispose",
+      "label": "Method",
+      "name": "SwitchControllerManager.dispose",
+      "parent": "SwitchControllerManager",
+      "signature": "public dispose(): void",
+      "description": "Cleans up all resources associated with the manager, including stopping rumble timers, unsubscribing from transport events, and disposing of the underlying transport instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears internal state, unsubscribes listeners, and calls transport.dispose()",
+      "calls": [
+        "SwitchControllerManager.clearRumbleTimer",
+        "Array.forEach",
+        "Array.length = 0",
+        "SwitchWebHidTransport.dispose",
+        "Signal.clear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager._clearRumbleTimer",
+      "label": "Method",
+      "name": "SwitchControllerManager._clearRumbleTimer",
+      "parent": "SwitchControllerManager",
+      "signature": "private clearRumbleTimer(slot: InternalSlot): void",
+      "description": "Stops any pending rumble timeout timer associated with a specific slot by clearing the associated timeout ID.",
+      "params": {
+        "slot": "The InternalSlot whose timer needs clearing."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears the slot's rumbleTimer",
+      "calls": [
+        "clearTimeout"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager._updateSlotFromWebHid",
+      "label": "Method",
+      "name": "SwitchControllerManager._updateSlotFromWebHid",
+      "parent": "SwitchControllerManager",
+      "signature": "private updateSlotFromWebHid(slot: InternalSlot): boolean",
+      "description": "Reads the raw state data from the WebHID transport for a slot based on its current assignment and maps it to the canonical state.",
+      "params": {
+        "slot": "The slot whose state needs updating."
+      },
+      "returns": "true if raw state was successfully retrieved and mapped, false otherwise",
+      "raises": [],
+      "side_effects": "mutates the slot's state",
+      "calls": [
+        "SwitchWebHidTransport.getRawState",
+        "SwitchControllerManager.mapProToCanonical",
+        "SwitchControllerManager.mapDualToCanonical",
+        "SwitchControllerManager.mapSingleLeftToCanonical",
+        "SwitchControllerManager.mapSingleRightToCanonical",
+        "SwitchControllerManager.mapVerticalLeftToCanonical",
+        "SwitchControllerManager.mapVerticalRightToCanonical"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-controller-manager.ts#SwitchControllerManager._handleDeviceConnected",
+      "label": "Method",
+      "name": "SwitchControllerManager._handleDeviceConnected",
+      "parent": "SwitchControllerManager",
+      "signature": "private handleDeviceConnected(info: SwitchDeviceInfo): void",
+      "description": "Processes a device connection event, either updating existing slot lights or attempting to automatically assign the new device based on configured preferences.",
+      "params": {
+        "info": "The SwitchDeviceInfo of the connected device."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates slot assignments, emits signals, and calls transport methods",
+      "calls": [
+        "SwitchControllerManager.findSlotByDeviceId",
+        "SwitchWebHidTransport.setPlayerLights",
+        "SwitchControllerManager.onDeviceConnected.emit",
+        "SwitchControllerManager.onSlotChanged.emit",
+        "SwitchControllerManager.findFirstFreeSlotIndex",
+        "SwitchControllerManager.assignPro",
+        "SwitchControllerManager.findStandaloneSlotByKind",
+        "SwitchControllerManager.assignDual",
+        "SwitchControllerManager.assignSingle",
+        "SwitchControllerManager.buildSlotInfo",
+        "SwitchControllerManager.onDeviceConnected.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

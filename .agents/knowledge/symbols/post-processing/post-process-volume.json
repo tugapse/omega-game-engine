@@ -1,0 +1,353 @@
+{
+  "source_path": "/post-processing/post-process-volume.ts",
+  "symbols": [
+    {
+      "id": "/post-processing/post-process-volume.ts#VolumeEffect",
+      "label": "Type",
+      "name": "VolumeEffect",
+      "parent": "",
+      "signature": "export type VolumeEffect<T> = T & { enabled: boolean };",
+      "description": "A type that extends a specific effect type T and mandates the presence of an 'enabled' boolean property. This structure is used to track whether a volume effect is active.",
+      "params": {
+        "T": "The specific type of the post-processing effect."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume",
+      "label": "Class",
+      "name": "PostProcessVolume",
+      "parent": "EntityBehaviour",
+      "signature": "export class PostProcessVolume extends EntityBehaviour {",
+      "description": "EntityBehaviour that applies visual effects (like bloom, depth of field, etc.) to cameras within a specified spatial area or globally. It accumulates effects based on priority.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.instanciate",
+      "label": "Static Method",
+      "name": "PostProcessVolume.instanciate",
+      "parent": "PostProcessVolume",
+      "signature": "static override instanciate(): PostProcessVolume {",
+      "description": "Creates and returns a new instance of the PostProcessVolume class.",
+      "params": {},
+      "returns": "a new PostProcessVolume instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.isGlobal",
+      "label": "Property",
+      "name": "PostProcessVolume.isGlobal",
+      "parent": "PostProcessVolume",
+      "signature": "isGlobal = true;",
+      "description": "Determines if the volume's effects apply globally to the entire scene, regardless of camera position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.priority",
+      "label": "Property",
+      "name": "PostProcessVolume.priority",
+      "parent": "PostProcessVolume",
+      "signature": "priority = 0;",
+      "description": "Defines the priority of the volume; higher priority volumes are processed before lower priority ones.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.weight",
+      "label": "Property",
+      "name": "PostProcessVolume.weight",
+      "parent": "PostProcessVolume",
+      "signature": "weight = 1;",
+      "description": "Controls the overall influence of the volume, ranging from 0 to 1, allowing for programmatic fading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.blend",
+      "label": "Property",
+      "name": "PostProcessVolume.blend",
+      "parent": "PostProcessVolume",
+      "signature": "blend = 1;",
+      "description": "Defines the falloff distance outside the volume's bounding box in meters. A lower value results in a sharper falloff.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.occlusion",
+      "label": "Property",
+      "name": "PostProcessVolume.occlusion",
+      "parent": "PostProcessVolume",
+      "signature": "readonly occlusion: VolumeEffect<OcclusionLook>;",
+      "description": "The effect instance for occlusion, which can be enabled or disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.depthOfField",
+      "label": "Property",
+      "name": "PostProcessVolume.depthOfField",
+      "parent": "PostProcessVolume",
+      "signature": "readonly depthOfField: VolumeEffect<DepthOfFieldLook>;",
+      "description": "The effect instance for depth of field, which can be enabled or disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.autoExposure",
+      "label": "Property",
+      "name": "PostProcessVolume.autoExposure",
+      "parent": "PostProcessVolume",
+      "signature": "readonly autoExposure: VolumeEffect<AutoExposureLook>;",
+      "description": "The effect instance for auto exposure, which can be enabled or disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.bloom",
+      "label": "Property",
+      "name": "PostProcessVolume.bloom",
+      "parent": "PostProcessVolume",
+      "signature": "readonly bloom: VolumeEffect<BloomLook>;",
+      "description": "The effect instance for bloom, which can be enabled or disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.grading",
+      "label": "Property",
+      "name": "PostProcessVolume.grading",
+      "parent": "PostProcessVolume",
+      "signature": "readonly grading: VolumeEffect<GradingLook>;",
+      "description": "The effect instance for grading, which can be enabled or disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.vignette",
+      "label": "Property",
+      "name": "PostProcessVolume.vignette",
+      "parent": "PostProcessVolume",
+      "signature": "readonly vignette: VolumeEffect<VignetteLook>;",
+      "description": "The effect instance for vignette, which can be enabled or disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.aberration",
+      "label": "Property",
+      "name": "PostProcessVolume.aberration",
+      "parent": "PostProcessVolume",
+      "signature": "readonly aberration: VolumeEffect<AberrationLook>;",
+      "description": "The effect instance for aberration, which can be enabled or disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.grain",
+      "label": "Property",
+      "name": "PostProcessVolume.grain",
+      "parent": "PostProcessVolume",
+      "signature": "readonly grain: VolumeEffect<GrainLook>;",
+      "description": "The effect instance for grain, which can be enabled or disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.colorTable",
+      "label": "Property",
+      "name": "PostProcessVolume.colorTable",
+      "parent": "PostProcessVolume",
+      "signature": "readonly colorTable: VolumeEffect<ColorTableLook>;",
+      "description": "The effect instance for color table adjustments, which can be enabled or disabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.constructor",
+      "label": "Constructor",
+      "name": "PostProcessVolume",
+      "parent": "PostProcessVolume",
+      "signature": "constructor() {",
+      "description": "Initializes the volume by creating instances of all defined post-processing effects using PostLooks.effects(). Effects are initialized with default states, and 'enabled' is set to false for most.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PostLooks.effects"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.weightAt",
+      "label": "Method",
+      "name": "PostProcessVolume.weightAt",
+      "parent": "PostProcessVolume",
+      "signature": "weightAt(eye: vec3): number {",
+      "description": "Calculates the influence weight of the volume for a given camera eye position. It returns the volume's weight if it is global or if the camera is exactly within the bounding box. If not global, it checks the bounding box using matrix transformations; if outside, it calculates a weighted value based on the distance to the nearest point on the box and the volume's blend factor.",
+      "params": {
+        "eye": "The camera eye position (vec3)"
+      },
+      "returns": "a weight value between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.invert",
+        "vec3.transformMat4",
+        "vec3.distance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.toJsonObject",
+      "label": "Method",
+      "name": "PostProcessVolume.toJsonObject",
+      "parent": "PostProcessVolume",
+      "signature": "override toJsonObject(): JsonSerializedData {",
+      "description": "Gathers the volume's core state fields (isGlobal, priority, weight, blend) and iterates over all defined POST_EFFECTS to serialize their current state into a JsonSerializedData object.",
+      "params": {},
+      "returns": "a JsonSerializedData object containing the volume's state and all effect states",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PostProcessVolume.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.fromJson",
+      "label": "Method",
+      "name": "PostProcessVolume.fromJson",
+      "parent": "PostProcessVolume",
+      "signature": "override fromJson(json: JsonSerializedData): void {",
+      "description": "Restores the volume's state from a JsonSerializedData object. It sets the core fields and then iterates over POST_EFFECTS to restore each effect's state.",
+      "params": {
+        "json": "the serialized data object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PostProcessVolume.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.setEffect",
+      "label": "Method",
+      "name": "PostProcessVolume.setEffect",
+      "parent": "PostProcessVolume",
+      "signature": "setEffect(name: PostEffectName, values: object): void {",
+      "description": "Updates the parameters of a specific effect by reading a provided object structure. It ensures the effect is activated by setting 'enabled: true' when reading the values.",
+      "params": {
+        "name": "The name of the effect to modify",
+        "values": "an object containing the desired effect parameters"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PostProcessVolume.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.write",
+      "label": "Static Method",
+      "name": "PostProcessVolume.write",
+      "parent": "PostProcessVolume",
+      "signature": "private static write(effect: object): JsonSerializedData {",
+      "description": "Serializes an effect object into a JsonSerializedData structure. It converts Color instances into their JSON object representation while preserving other values.",
+      "params": {
+        "effect": "the effect object to serialize"
+      },
+      "returns": "a JsonSerializedData object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-process-volume.ts#PostProcessVolume.read",
+      "label": "Static Method",
+      "name": "PostProcessVolume.read",
+      "parent": "PostProcessVolume",
+      "signature": "private static read(effect: object, json: JsonSerializedData | undefined): void {",
+      "description": "Deserializes state from a JsonSerializedData object into an effect object. It updates fields directly or uses the Color.set method if the field is a Color instance.",
+      "params": {
+        "effect": "the effect object to update",
+        "json": "the optional JSON data containing the state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

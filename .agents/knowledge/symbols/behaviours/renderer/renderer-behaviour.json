@@ -7,7 +7,7 @@
       "name": "RendererBehaviour",
       "parent": "",
       "signature": "export class RendererBehaviour extends EntityBehaviour implements IRendererBehaviour",
-      "description": "Service that manages the core WebGL drawing pipeline, state configuration, and mesh rendering logic for entities. It implements IRendererBehaviour and extends EntityBehaviour.",
+      "description": "Base class for all renderer behaviours, responsible for drawing meshes to the canvas. It manages WebGL state, shaders, and the drawing of meshes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Variable",
       "name": "inspector",
       "parent": "",
-      "signature": "static readonly inspector = defineInspector<RendererBehaviour, 'materialHandle'>({ ... });",
-      "description": "A static property defining how the editor's generic inspector displays a renderer, allowing subclasses without their own inspector to be represented.",
+      "signature": "static readonly inspector = defineInspector<RendererBehaviour, 'materialHandle'>({ ... })",
+      "description": "Defines the structure and fields exposed to the editor's inspector for this renderer behaviour.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -37,7 +37,7 @@
       "name": "drawPrimitiveType",
       "parent": "RendererBehaviour",
       "signature": "public drawPrimitiveType: GLPrimitiveType = GLPrimitiveType.LINES;",
-      "description": "Stores the WebGL primitive type that will be used when drawing the mesh, defaulting to lines.",
+      "description": "Specifies the WebGL primitive type used for drawing the mesh, such as points or lines.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -51,7 +51,7 @@
       "name": "mesh",
       "parent": "RendererBehaviour",
       "signature": "public mesh!: Mesh;",
-      "description": "Holds the mesh data that this renderer is responsible for drawing.",
+      "description": "Holds the mesh data structure that this renderer will draw.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -79,7 +79,7 @@
       "name": "_time",
       "parent": "RendererBehaviour",
       "signature": "protected _time = 0;",
-      "description": "Stores the elapsed time since the renderer was initialized, used for shader animations.",
+      "description": "Tracks the elapsed time since the renderer was initialized, used for shader animation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -93,7 +93,7 @@
       "name": "_worldMatrixUniformLocation",
       "parent": "RendererBehaviour",
       "signature": "protected _worldMatrixUniformLocation: WebGLUniformLocation | null = null;",
-      "description": "Stores the uniform location for the world matrix within the shader.",
+      "description": "Stores the uniform location for the world matrix in the shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -107,7 +107,7 @@
       "name": "_worldInverseTransposeMatrixUniformLocation",
       "parent": "RendererBehaviour",
       "signature": "protected _worldInverseTransposeMatrixUniformLocation: WebGLUniformLocation | null = null;",
-      "description": "Stores the uniform location for the world inverse transpose matrix within the shader.",
+      "description": "Stores the uniform location for the world inverse transpose matrix in the shader.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -121,7 +121,7 @@
       "name": "enableCullFace",
       "parent": "RendererBehaviour",
       "signature": "public enableCullFace = true;",
-      "description": "Determines whether face culling is enabled during rendering.",
+      "description": "Determines whether face culling is active during rendering.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -177,7 +177,7 @@
       "name": "cullFace",
       "parent": "RendererBehaviour",
       "signature": "public cullFace: CullFace = CullFace.BACK;",
-      "description": "Sets the face culling mode, determining which faces are culled.",
+      "description": "Sets the mode for face culling, determining which faces are discarded.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -191,7 +191,7 @@
       "name": "dephMode",
       "parent": "RendererBehaviour",
       "signature": "public dephMode: DephFunction = DephFunction.Less;",
-      "description": "Sets the depth testing mode used during rendering.",
+      "description": "Sets the depth testing function used to determine which fragments are visible.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -205,7 +205,7 @@
       "name": "faceWinding",
       "parent": "RendererBehaviour",
       "signature": "public faceWinding: FaceWinding = FaceWinding.CounterClockwise;",
-      "description": "Sets the face winding order, defining which order of corners constitutes a front face.",
+      "description": "Defines the winding order used to determine which faces are considered front-facing.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -219,7 +219,7 @@
       "name": "blendMode",
       "parent": "RendererBehaviour",
       "signature": "public blendMode: BlendingMode = { sourcefactor: BlendingSourceFactor.SRC_ALPHA, destfactor: BlendingDestinationFactor.ONE_MINUS_SRC_ALPHA };",
-      "description": "Configures the blending mode used when rendering transparent objects.",
+      "description": "Configures the blending mode used when drawing transparent objects.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -233,7 +233,7 @@
       "name": "renderLayer",
       "parent": "RendererBehaviour",
       "signature": "public override renderLayer: RenderLayer = RenderLayer.OPAQUE;",
-      "description": "Defines the render layer, controlling the drawing order relative to other objects (e.g., opaque vs. transparent).",
+      "description": "Defines the drawing order layer for the renderer, influencing when it is drawn relative to other objects.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -261,7 +261,7 @@
       "name": "inReflections",
       "parent": "RendererBehaviour",
       "signature": "public inReflections: boolean = true;",
-      "description": "A flag determining if the renderer should be visible in reflection probes.",
+      "description": "Determines if the renderer should be visible in reflection probes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -289,15 +289,15 @@
       "name": "constructor",
       "parent": "RendererBehaviour",
       "signature": "constructor(public _gl: WebGL2RenderingContext) { super(); this.mesh = new Mesh(); }",
-      "description": "Creates a new RendererBehaviour instance, initializing it with a WebGL2 rendering context and setting up a default Mesh.",
+      "description": "Creates a new RendererBehaviour instance, initializing the WebGL context and setting up the base Mesh.",
       "params": {
         "_gl": "The WebGL2 rendering context."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "initializes the mesh instance",
       "calls": [
-        "Mesh"
+        "Mesh.constructor"
       ],
       "docstring_drift": ""
     },
@@ -307,16 +307,15 @@
       "name": "initialize",
       "parent": "RendererBehaviour",
       "signature": "override initialize(): boolean",
-      "description": "Initializes the renderer by setting up WebGL states, synchronizing alpha cut, and initializing the shader. It returns true if initialization is successful.",
+      "description": "Prepares the renderer by configuring WebGL states, synchronizing alpha cut, and initializing the shader. It returns true if initialization succeeds.",
       "params": {},
       "returns": "true if initialization is successful, otherwise false",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "setGlSettings",
-        "syncAlphaCut",
-        "initializeShader",
-        "EntityBehaviour.initialize"
+        "RendererBehaviour.setGlSettings",
+        "RendererBehaviour.syncAlphaCut",
+        "RendererBehaviour.initializeShader"
       ],
       "docstring_drift": ""
     },
@@ -326,11 +325,11 @@
       "name": "setGlSettings",
       "parent": "RendererBehaviour",
       "signature": "protected setGlSettings(): void",
-      "description": "Configures the WebGL state based on the renderer's current properties, enabling or disabling depth testing, blending, and face culling as configured.",
+      "description": "Configures the WebGL states (depth testing, blending, culling) based on the instance's current properties.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the WebGL context state via _gl",
+      "side_effects": "mutates the WebGL state via _gl",
       "calls": [],
       "docstring_drift": ""
     },
@@ -340,14 +339,17 @@
       "name": "useShader",
       "parent": "RendererBehaviour",
       "signature": "public useShader(shader: Shader): void",
-      "description": "Sets the current shader for the renderer. If the material associated with the new shader differs from the currently held material, it releases the old material handle and updates the shader.",
+      "description": "Sets the active shader for the renderer. If the new shader uses a different material than the currently held material, the old material handle is released.",
       "params": {
-        "shader": "The shader to use for drawing."
+        "shader": "The shader to be used for drawing."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal materialHandle state",
-      "calls": [],
+      "side_effects": "updates the internal shader reference and potentially releases a material handle",
+      "calls": [
+        "RendererBehaviour.syncAlphaCut",
+        "RendererBehaviour.initializeShader"
+      ],
       "docstring_drift": ""
     },
     {
@@ -370,20 +372,19 @@
       "name": "useMaterialAsset",
       "parent": "RendererBehaviour",
       "signature": "public async useMaterialAsset(uri: string, settings?: JsonSerializedData): Promise<Shader>",
-      "description": "Acquires a material asset from the specified URI, generates the corresponding shader, and sets it for the renderer. It handles resource acquisition and releases the previous material handle upon success.",
+      "description": "Acquires a material handle from Resources using a URI and then creates the appropriate Shader from that material. It sets the shader and updates the material handle.",
       "params": {
-        "uri": "The file URI of the material.",
-        "settings": "Optional saved shader settings."
+        "uri": "The file URI of the material asset.",
+        "settings": "Optional serialized data containing shader settings."
       },
       "returns": "the Shader that draws the material",
       "raises": [
-        "error when resource acquisition or shader creation fails"
+        "error when acquiring or creating the shader"
       ],
-      "side_effects": "acquires and releases resources via Resources and MaterialAssets",
+      "side_effects": "acquires and releases resource handles, sets internal shader and material handle",
       "calls": [
         "Resources.for",
-        "MaterialAssets.shaderFor",
-        "this.useShader"
+        "MaterialAssets.shaderFor"
       ],
       "docstring_drift": ""
     },
@@ -393,13 +394,13 @@
       "name": "dropBuffers",
       "parent": "RendererBehaviour",
       "signature": "private dropBuffers(shader: Shader | undefined): void",
-      "description": "Deletes the vertex, UV, and index buffers from a shader if the shader is not the current one and the mesh does not share buffers.",
+      "description": "Deletes the WebGL buffers (position, uv, indices) associated with a shader if the shader is different from the current one or if the mesh does not share buffers.",
       "params": {
         "shader": "The shader whose buffers should be dropped."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "calls _gl.deleteBuffer for specific buffers",
+      "side_effects": "deletes WebGL buffers",
       "calls": [],
       "docstring_drift": ""
     },
@@ -409,9 +410,9 @@
       "name": "materialAssetUri",
       "parent": "RendererBehaviour",
       "signature": "public get materialAssetUri(): string",
-      "description": "Returns the asset URI of the material currently associated with the renderer's shader, or an empty string if no material is active.",
+      "description": "Returns the URI of the material asset currently being used by the renderer, or an empty string if none is set.",
       "params": {},
-      "returns": "the material's asset URI string, or ''",
+      "returns": "the material asset URI string, or ''",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -423,11 +424,11 @@
       "name": "destroy",
       "parent": "RendererBehaviour",
       "signature": "override destroy(): void",
-      "description": "Cleans up the renderer's resources, specifically releasing the material handle to prevent leaks.",
+      "description": "Cleans up the renderer by releasing the material handle to prevent resource leaks.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "releases the materialHandle resource",
+      "side_effects": "releases the material handle",
       "calls": [],
       "docstring_drift": ""
     },
@@ -437,11 +438,11 @@
       "name": "initializeShader",
       "parent": "RendererBehaviour",
       "signature": "protected initializeShader(): void",
-      "description": "Initializes the shader program and creates necessary WebGL buffers (position, UV, indices) if the mesh data does not share buffers.",
+      "description": "Initializes the shader program and creates necessary WebGL buffers for the renderer if the mesh does not share buffers.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "creates WebGL buffers via _gl.createBuffer",
+      "side_effects": "creates WebGL buffers",
       "calls": [],
       "docstring_drift": ""
     },
@@ -451,14 +452,14 @@
       "name": "setCameraMatrices",
       "parent": "RendererBehaviour",
       "signature": "protected setCameraMatrices(): void",
-      "description": "Calculates and sets the camera projection, view, and model-view-projection matrices in the shader uniforms. It relies on the parent's transform and Camera.mainCamera.",
+      "description": "Calculates and sets the camera projection, view, and model-view-projection matrices into the shader.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "updates the shader uniforms",
       "calls": [
-        "this.parent.transform.updateMatrices",
-        "Camera.mainCamera"
+        "Camera.mainCamera",
+        "mat4.multiply"
       ],
       "docstring_drift": ""
     },
@@ -468,12 +469,16 @@
       "name": "setModelWorldMatrices",
       "parent": "RendererBehaviour",
       "signature": "protected setModelWorldMatrices(): void",
-      "description": "Sets the world matrix and the world inverse transpose matrix in the shader for lighting calculations. It only proceeds if the necessary uniform locations are available.",
+      "description": "Sets the world and world inverse transpose matrices in the shader, which are necessary for lighting calculations.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [],
+      "side_effects": "updates the shader uniforms",
+      "calls": [
+        "mat4.invert",
+        "mat4.transpose",
+        "mat3.fromMat4"
+      ],
       "docstring_drift": ""
     },
     {
@@ -482,15 +487,15 @@
       "name": "setShaderVariables",
       "parent": "RendererBehaviour",
       "signature": "protected setShaderVariables(): void",
-      "description": "Sets all common shader uniforms, including camera matrices, time, and screen resolution. It first calls setGlSettings, then sets camera and world matrices, and finally loads data into the shader.",
+      "description": "Sets all common shader uniforms, including camera matrices, time, and screen resolution, after ensuring GL settings are correct.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "updates the shader uniforms and GL state",
       "calls": [
-        "this.setGlSettings",
-        "this.setCameraMatrices",
-        "this.setModelWorldMatrices",
+        "RendererBehaviour.setGlSettings",
+        "RendererBehaviour.setCameraMatrices",
+        "RendererBehaviour.setModelWorldMatrices",
         "this.shader.setFloat",
         "this.shader.setVec2",
         "this.shader.loadDataIntoShader"
@@ -503,15 +508,15 @@
       "name": "setRenderTarget",
       "parent": "RendererBehaviour",
       "signature": "public setRenderTarget(texture: WebGLTexture, width: number, height: number): void",
-      "description": "Configures the rendering context to draw to a specific off-screen texture. It creates or binds the Framebuffer Object (FBO) and attaches the target texture and depth renderbuffer, setting the viewport accordingly.",
+      "description": "Configures the rendering context to draw to a specific off-screen texture. It creates or reuses the Framebuffer Object (FBO) and attaches the depth buffer.",
       "params": {
-        "texture": "The texture to which the scene will be rendered.",
+        "texture": "The texture to render the scene into.",
         "width": "The width of the render target.",
         "height": "The height of the render target."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal _framebuffer and _depthRenderbuffer state",
+      "side_effects": "mutates the internal framebuffer and viewport state",
       "calls": [],
       "docstring_drift": ""
     },
@@ -521,11 +526,11 @@
       "name": "clearRenderTarget",
       "parent": "RendererBehaviour",
       "signature": "public clearRenderTarget(): void",
-      "description": "Restores rendering to the main canvas by unbinding the current Framebuffer Object and resetting the viewport to the canvas dimensions.",
+      "description": "Restores the rendering context to the main canvas by unbinding the Framebuffer Object and resetting the viewport.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "restores the default framebuffer and viewport",
       "calls": [],
       "docstring_drift": ""
     },
@@ -535,20 +540,18 @@
       "name": "startPass",
       "parent": "RendererBehaviour",
       "signature": "public startPass(texture: WebGLTexture, width: number, height: number, clearColor: [number, number, number, number] = [0, 0, 0, 0]): void",
-      "description": "Initiates a new rendering pass to an off-screen texture. It first sets the render target, then clears the color and depth buffers with the specified color.",
+      "description": "Initiates a new rendering pass by setting the render target to the specified texture and clearing its color and depth buffers.",
       "params": {
-        "texture": "The texture to which the scene will be rendered.",
+        "texture": "The texture to render the scene into.",
         "width": "The width of the render target.",
         "height": "The height of the render target.",
-        "clearColor": "The color to clear the framebuffer with, defaults to transparent black."
+        "clearColor": "The color used to clear the framebuffer (defaults to transparent black)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "sets the render target and clears the buffers",
       "calls": [
-        "this.setRenderTarget",
-        "this._gl.clearColor",
-        "this._gl.clear"
+        "RendererBehaviour.setRenderTarget"
       ],
       "docstring_drift": ""
     },
@@ -558,13 +561,13 @@
       "name": "endPass",
       "parent": "RendererBehaviour",
       "signature": "public endPass(): void",
-      "description": "Terminates the current rendering pass by clearing the render target and reverting rendering back to the main canvas framebuffer.",
+      "description": "Concludes the current rendering pass by reverting the rendering target back to the main canvas framebuffer.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "restores the default framebuffer",
       "calls": [
-        "this.clearRenderTarget"
+        "RendererBehaviour.clearRenderTarget"
       ],
       "docstring_drift": ""
     },
@@ -574,30 +577,15 @@
       "name": "toJsonObject",
       "parent": "RendererBehaviour",
       "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the renderer's current state into a JSON object, including its shader and draw settings.",
+      "description": "Serializes the renderer's current state, including its shader and draw settings, into a JSON object for saving.",
       "params": {},
       "returns": "the JSON object representation of the renderer",
       "raises": [],
       "side_effects": "",
       "calls": [
         "super.toJsonObject",
-        "this.shader.toJsonObject",
         "RendererBehaviour.drawSettingsOf"
       ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/behaviours/renderer/renderer-behaviour.ts#DRAW_SETTINGS",
-      "label": "Constant",
-      "name": "DRAW_SETTINGS",
-      "parent": "RendererBehaviour",
-      "signature": "static readonly DRAW_SETTINGS = [ 'renderLayer', 'castShadows', 'inReflections', 'enableBlend', 'blendMode', 'enableCullFace', 'cullFace', 'faceWinding', 'enableDephTest', 'dephMode', 'writeToDephBuffer' ] as const;",
-      "description": "A static array listing all properties that constitute the renderer's draw settings, used for serialization.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -606,11 +594,11 @@
       "name": "drawSettingsOf",
       "parent": "RendererBehaviour",
       "signature": "static drawSettingsOf(renderer: RendererBehaviour): JsonSerializedData",
-      "description": "Creates a JSON object containing the current draw settings of a given renderer instance by iterating over the DRAW_SETTINGS array.",
+      "description": "Extracts the renderer's current drawing configuration (layer, shadows, blending, etc.) into a serializable JSON object.",
       "params": {
-        "renderer": "The renderer instance whose settings are to be extracted."
+        "renderer": "The renderer instance whose settings are being extracted."
       },
-      "returns": "a JsonSerializedData object containing the settings",
+      "returns": "a JSON object containing the draw settings",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -622,13 +610,13 @@
       "name": "readDrawSettings",
       "parent": "RendererBehaviour",
       "signature": "protected readDrawSettings(jsonObject: JsonSerializedData): void",
-      "description": "Restores the renderer's draw settings from a provided JSON object. Settings missing from the object are ignored, preserving the renderer's defaults.",
+      "description": "Restores the renderer's drawing settings from a provided JSON object, using defaults if a setting is missing.",
       "params": {
         "jsonObject": "The JSON object containing saved draw settings."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the renderer's properties based on the input JSON",
+      "side_effects": "mutates the renderer's properties",
       "calls": [],
       "docstring_drift": ""
     },
@@ -638,21 +626,19 @@
       "name": "fromJson",
       "parent": "RendererBehaviour",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the renderer's state from a JSON object. It reconstructs the shader and material, and then applies the saved draw settings.",
+      "description": "Deserializes the renderer's state from a JSON object, reconstructing the shader and material from saved data.",
       "params": {
-        "jsonObject": "The JSON object to deserialize from."
+        "jsonObject": "The JSON object containing the renderer's state."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "reconstructs internal state, potentially initiating asynchronous material loading",
+      "side_effects": "reconstructs internal state, potentially triggering asynchronous material loading",
       "calls": [
         "ObjectInstanciator.instanciateObjectFromJsonData",
         "Material.fromJson",
         "ObjectInstanciator.instanciateObjectFromJsonData",
-        "this.shader?.fromJson",
         "this.useMaterialAsset",
-        "this.dropBuffers",
-        "this.mesh.fromJson"
+        "this.dropBuffers"
       ],
       "docstring_drift": ""
     },
@@ -662,15 +648,15 @@
       "name": "drawPoint",
       "parent": "RendererBehaviour",
       "signature": "public drawPoint(point: Vector3, pointSize: number = 10.0, shader: Shader = this.shader!): void",
-      "description": "Draws a single point at the specified 3D coordinates using the current shader. It temporarily configures the renderer for points, uploads the point data to a vertex buffer, and executes a draw call.",
+      "description": "Draws a single point at the specified 3D coordinates using the current shader. It temporarily uploads the point data to a vertex buffer and draws it as GL_POINTS.",
       "params": {
         "point": "The 3D coordinates of the point to draw.",
-        "pointSize": "The size of the point to draw, defaults to 10.0.",
-        "shader": "The shader to use for drawing, defaults to the renderer's current shader."
+        "pointSize": "The size of the point to draw (defaults to 10.0).",
+        "shader": "The shader to use for drawing (defaults to the renderer's current shader)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the WebGL context state, temporarily binds and uploads vertex data",
+      "side_effects": "uploads data to a vertex buffer and performs a draw call",
       "calls": [
         "this.setShaderVariables",
         "this._gl.bindBuffer",
@@ -690,14 +676,14 @@
       "name": "drawLine",
       "parent": "RendererBehaviour",
       "signature": "public drawLine(start: Vector3, end: Vector3): void",
-      "description": "Draws a line segment between two specified 3D coordinates using the current shader. It combines the start and end points into a single vertex array and executes a GL_LINES draw call.",
+      "description": "Draws a line segment between two specified 3D coordinates using the current shader. It uploads both start and end points to a vertex buffer and draws them as GL_LINES.",
       "params": {
         "start": "The 3D coordinates of the line's starting point.",
         "end": "The 3D coordinates of the line's ending point."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the WebGL context state, temporarily binds and uploads vertex data",
+      "side_effects": "uploads data to a vertex buffer and performs a draw call",
       "calls": [
         "this.setShaderVariables",
         "this._gl.bindBuffer",
@@ -717,11 +703,11 @@
       "name": "draw",
       "parent": "RendererBehaviour",
       "signature": "override draw(): void",
-      "description": "Executes the primary mesh drawing operation. It ensures the shader is active, binds the vertex array, issues the draw call using the configured primitive type, and then unbinds the vertex array and releases the shader.",
+      "description": "Executes the primary rendering pass for the mesh by binding the necessary vertex arrays, issuing the draw call, and unbinding the arrays.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "performs a draw call to the canvas",
       "calls": [
         "this.shader.use",
         "this.shader.bindVertexArray",
@@ -737,11 +723,11 @@
       "name": "issueDraw",
       "parent": "RendererBehaviour",
       "signature": "protected issueDraw(): void",
-      "description": "Executes the actual draw call using gl.drawElements, utilizing the current drawPrimitiveType, indexCount, and shader index type.",
+      "description": "Executes the actual draw call using the configured primitive type, index count, and shader type.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "performs a draw call using gl.drawElements",
       "calls": [],
       "docstring_drift": ""
     },
@@ -751,9 +737,9 @@
       "name": "drawOrder",
       "parent": "RendererBehaviour",
       "signature": "public get drawOrder(): number",
-      "description": "Returns the rendering order layer, which defaults to 0.",
+      "description": "Returns the rendering order, which is fixed at 0 for this implementation.",
       "params": {},
-      "returns": "a number",
+      "returns": "the draw order number",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -765,7 +751,7 @@
       "name": "statsGroup",
       "parent": "RendererBehaviour",
       "signature": "public statsGroup = 'objects';",
-      "description": "Defines the group under which the renderer's drawing operations are counted in the pipeline statistics.",
+      "description": "Defines the group under which this renderer's draw calls are counted in the pipeline statistics.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -779,7 +765,7 @@
       "name": "trianglesDrawn",
       "parent": "RendererBehaviour",
       "signature": "public get trianglesDrawn(): number",
-      "description": "Calculates the total number of triangles drawn by this renderer, taking into account the instance count.",
+      "description": "Calculates the total number of triangles drawn by this renderer, accounting for instancing.",
       "params": {},
       "returns": "the total number of triangles drawn",
       "raises": [],
@@ -793,5 +779,28 @@
       "name": "indexCount",
       "parent": "RendererBehaviour",
       "signature": "public get indexCount(): number",
-      "description": "Returns the number of indices used by the mesh's index buffer, defaulting to 0 if the mesh is not set.",
-      "params": {}}]}
+      "description": "Returns the number of indices used by the mesh's index buffer for drawing.",
+      "params": {},
+      "returns": "the index count",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/behaviours/renderer/renderer-behaviour.ts#prepareView",
+      "label": "Method",
+      "name": "prepareView",
+      "parent": "RendererBehaviour",
+      "signature": "public prepareView(_planes: Float32Array, _eye: vec3): void",
+      "description": "A hook called before view culling to allow renderers to specify what should be drawn based on the view frustum planes.",
+      "params": {
+        "_planes": "The view's six frustum planes in world space.",
+        "_eye": "The camera's position in world space."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }]}

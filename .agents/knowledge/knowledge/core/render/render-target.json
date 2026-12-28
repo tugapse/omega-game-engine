@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the RenderTarget class, which serves as an off-screen framebuffer manager for rendering operations. It handles the creation and configuration of color and depth attachments, supporting both standard RGBA8 and high-precision RGBA16F formats. The class manages the lifecycle of these WebGL resources, providing methods to bind, clear, and dispose of the target, while enforcing necessary WebGL extension checks for float support."
+    "semantic_summary": "This component defines the RenderTarget class, which serves as a manager for off-screen framebuffers, allowing rendering operations to occur without affecting the main display canvas. It handles the creation and configuration of color and depth attachments, supporting both standard and multisampled rendering modes. The class manages resource lifecycle, including resizing and disposal, ensuring proper WebGL resource cleanup. It is responsible for abstracting the complexity of framebuffer setup for rendering pipelines."
   },
   "graph_edges": [
     {
@@ -18,10 +18,7 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "WebGL2RenderingContext",
-      "WebGLFramebuffer",
-      "WebGLTexture",
-      "WebGLRenderbuffer"
+      "WebGL2RenderingContext"
     ],
     "has_side_effects": true
   }

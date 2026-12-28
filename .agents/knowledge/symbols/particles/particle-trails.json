@@ -1,0 +1,354 @@
+{
+  "source_path": "/particles/particle-trails.ts",
+  "symbols": [
+    {
+      "id": "/src/particles/particle-trails.ts#FLOATS",
+      "label": "Constant",
+      "name": "FLOATS",
+      "parent": "",
+      "signature": "const FLOATS = 12;",
+      "description": "Defines the number of floating-point values used to represent a single point in the trail data structure, which includes position, width, and color components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#MOST",
+      "label": "Constant",
+      "name": "MOST",
+      "parent": "",
+      "signature": "const MOST = 8192;",
+      "description": "Sets the maximum number of trails that the system can track simultaneously.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#TRAIL_PIECES",
+      "label": "Constant",
+      "name": "TRAIL_PIECES",
+      "parent": "",
+      "signature": "export const TRAIL_PIECES: InstanceLayout = { floats: FLOATS, attributes: ['a_fromA', 'a_fromB', 'a_fromC', 'a_toA', 'a_toB', 'a_toC'] };",
+      "description": "Defines the layout structure for a single piece of a ribbon, specifying the number of floats and the attributes used for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#Place",
+      "label": "Enum",
+      "name": "Place",
+      "parent": "",
+      "signature": "enum Place { Free, Followed, Left }",
+      "description": "Enumerates the possible states of a particle trail slot: Free (available), Followed (currently active), or Left (finished but persisting).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails",
+      "label": "Class",
+      "name": "ParticleTrails",
+      "parent": "",
+      "signature": "export class ParticleTrails {",
+      "description": "Manages the storage, updating, and rendering data for particle trails, allowing trails to persist even after their originating particles are gone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.any",
+      "label": "Method",
+      "name": "ParticleTrails.any",
+      "parent": "ParticleTrails",
+      "signature": "get any(): boolean",
+      "description": "Checks if there is any available trail slot by comparing the number of free slots against the total number of tracked slots.",
+      "params": {},
+      "returns": "boolean indicating if free slots exist",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.clear",
+      "label": "Method",
+      "name": "ParticleTrails.clear",
+      "parent": "ParticleTrails",
+      "signature": "clear(): void",
+      "description": "Resets the entire trail system by clearing all trail slots, resetting the key, and emptying the free list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_key, _state, _free, points, _end)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.begin",
+      "label": "Method",
+      "name": "ParticleTrails.begin",
+      "parent": "ParticleTrails",
+      "signature": "begin(b: ParticleBuffer, i: number): void",
+      "description": "Registers a newly born particle by assigning it a free trail slot. If a slot is available, it sets the state to Followed, initializes its count and head, and records its initial position.",
+      "params": {
+        "b": "The particle buffer containing particle data",
+        "i": "The index of the particle being born"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_state, _head, _count, _end) and calls put",
+      "calls": [
+        "ParticleTrails.put"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.end",
+      "label": "Method",
+      "name": "ParticleTrails.end",
+      "parent": "ParticleTrails",
+      "signature": "end(b: ParticleBuffer, i: number, s: ParticleSettings): void",
+      "description": "Handles a particle's death. If the settings dictate that the trail should outlive the particle, it records the final position and marks the trail as Left; otherwise, it immediately drops the trail.",
+      "params": {
+        "b": "The particle buffer containing particle data",
+        "i": "The index of the dying particle",
+        "s": "The particle settings"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_state) and calls put or drop",
+      "calls": [
+        "ParticleTrails.put",
+        "ParticleTrails.drop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.step",
+      "label": "Method",
+      "name": "ParticleTrails.step",
+      "parent": "ParticleTrails",
+      "signature": "step(b: ParticleBuffer, s: ParticleSettings): void",
+      "description": "Advances the trail system by one step after particle movement. It first checks if trails are enabled; if so, it ensures the data structure is sized correctly via fit, advances the internal clock, records new points for active trails based on time elapsed, and drops trails whose age exceeds the defined lifespan.",
+      "params": {
+        "b": "The particle buffer containing particle data",
+        "s": "The particle settings"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_clock, _key, _state, etc.) and calls fit, readColors, put, and drop",
+      "calls": [
+        "ParticleTrails.fit",
+        "ParticleTrails.readColors",
+        "ParticleTrails.put",
+        "ParticleTrails.drop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.fit",
+      "label": "Method",
+      "name": "ParticleTrails.fit",
+      "parent": "ParticleTrails",
+      "signature": "private fit(b: ParticleBuffer, trails: ParticleTrailSettings): void",
+      "description": "Resizes or reinitializes the trail data structure if the required number of points or the particle buffer capacity changes. If a resize is necessary, it allocates new arrays, updates the internal ring size, and re-registers all existing particles into the new structure.",
+      "params": {
+        "b": "The particle buffer containing particle data",
+        "trails": "The particle trail settings"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_key, _ring, _x, _y, _z, _time, _head, _count, _state, _size, _color, _free, _end, _clock) and calls begin",
+      "calls": [
+        "ParticleTrails.begin"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.put",
+      "label": "Method",
+      "name": "ParticleTrails.put",
+      "parent": "ParticleTrails",
+      "signature": "private put(t: number, x: number, y: number, z: number): void",
+      "description": "Records a new point for a specific trail slot. It calculates the correct index within the ring buffer, updates the head and count for that trail, and stores the provided spatial coordinates and the current clock time.",
+      "params": {
+        "t": "The trail slot index",
+        "x": "The x coordinate of the point",
+        "y": "The y coordinate of the point",
+        "z": "The z coordinate of the point"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_head, _count, _x, _y, _z, _time)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.drop",
+      "label": "Method",
+      "name": "ParticleTrails.drop",
+      "parent": "ParticleTrails",
+      "signature": "private drop(t: number): void",
+      "description": "Marks a specific trail slot as Free, making it available for reuse by adding it back to the free list.",
+      "params": {
+        "t": "The trail slot index to be dropped"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_state, _free)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.readColors",
+      "label": "Method",
+      "name": "ParticleTrails.readColors",
+      "parent": "ParticleTrails",
+      "signature": "private readColors(s: ParticleSettings): void",
+      "description": "Populates the internal aged color lookup tables by calling ColorGradient.table using the color over life gradient provided in the particle settings, but only if color over life is enabled.",
+      "params": {
+        "s": "The particle settings"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_aged)",
+      "calls": [
+        "ColorGradient.table"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.note",
+      "label": "Method",
+      "name": "ParticleTrails.note",
+      "parent": "ParticleTrails",
+      "signature": "private note(b: ParticleBuffer, i: number, t: number, s: ParticleSettings): void",
+      "description": "Records the current size and color of a particle into its corresponding trail slot. It calculates the color index based on the particle's age relative to its life and applies color fading if enabled.",
+      "params": {
+        "b": "The particle buffer containing particle data",
+        "i": "The index of the particle",
+        "t": "The trail slot index",
+        "s": "The particle settings"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_size, _color)",
+      "calls": [
+        "ColorGradient.table",
+        "ParticleValues.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.write",
+      "label": "Method",
+      "name": "ParticleTrails.write",
+      "parent": "ParticleTrails",
+      "signature": "write(b: ParticleBuffer, s: ParticleSettings, ahead: number): void",
+      "description": "Generates the final rendering data for all trails. It first ensures the data buffer is large enough, populates aged color tables, records the current size and color for all active trails, generates the color gradient table for the ribbon, and then iterates through particles to generate geometric points using ribbon and aim functions before finally calling aim to calculate necessary rendering offsets.",
+      "params": {
+        "b": "The particle buffer containing particle data",
+        "s": "The particle settings",
+        "ahead": "Seconds the particles are drawn ahead of their last step"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (data, points, _along) and calls readColors, note, ribbon, and aim",
+      "calls": [
+        "ParticleTrails.readColors",
+        "ParticleTrails.note",
+        "ColorGradient.table",
+        "ParticleTrails.ribbon",
+        "ParticleTrails.aim"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.ribbon",
+      "label": "Method",
+      "name": "ParticleTrails.ribbon",
+      "parent": "ParticleTrails",
+      "signature": "private ribbon(t: number, trails: ParticleTrailSettings, ahead: number, chance: number): void",
+      "description": "Generates the geometric points and color data for a single trail segment. It iterates through the trail's recorded points, calculating interpolation factors based on time and generating vertices, and then iterates again to set the width and color for each point.",
+      "params": {
+        "t": "The trail slot index",
+        "trails": "The particle trail settings",
+        "ahead": "Seconds the particles are drawn ahead of their last step",
+        "chance": "The chance factor for generating points"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (data) and calls add",
+      "calls": [
+        "ParticleTrails.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.add",
+      "label": "Method",
+      "name": "ParticleTrails.add",
+      "parent": "ParticleTrails",
+      "signature": "private add(x: number, y: number, z: number, along: number): void",
+      "description": "Adds a new vertex point to the internal data buffer. It increments the total point count, calculates the correct offset, and stores the provided coordinates and the point's 'along' factor.",
+      "params": {
+        "x": "The x coordinate",
+        "y": "The y coordinate",
+        "z": "The z coordinate",
+        "along": "The interpolation factor along the ribbon"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (data, points)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.aim",
+      "label": "Method",
+      "name": "ParticleTrails.aim",
+      "parent": "ParticleTrails",
+      "signature": "private aim(): void",
+      "description": "Calculates the necessary offsets for smooth rendering connections between adjacent points. It iterates over all generated points and adjusts the position data to ensure that the vertices meet without gaps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (data)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trails.ts#ParticleTrails.hold",
+      "label": "Method",
+      "name": "ParticleTrails.hold",
+      "parent": "ParticleTrails",
+      "signature": "hold(least: vec3, most: vec3): number",
+      "description": "Calculates the bounding box of all generated trail points. It iterates through all points, updating the minimum and maximum coordinates provided in the input vectors, and returns the maximum absolute width found among all points.",
+      "params": {
+        "least": "A vector to track the minimum coordinates",
+        "most": "A vector to track the maximum coordinates"
+      },
+      "returns": "the maximum absolute width found among all points",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

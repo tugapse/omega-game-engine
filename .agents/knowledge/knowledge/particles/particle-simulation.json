@@ -1,0 +1,80 @@
+{
+  "component": {
+    "name": "ParticleSimulation",
+    "source_path": "/particles/particle-simulation.ts",
+    "doc_path": "/particles/particle-simulation.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component encapsulates the entire lifecycle management for a particle system, handling simulation steps, emission, collision detection, and state updates over time. It manages time progression via methods like `advance` and `skip`, integrating physics calculations such as gravity and custom forces. It interacts with various sub-components for buffering, emission, and visual effects, providing a comprehensive simulation engine."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/particle-simulation.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/core/seeded-random.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/emission-shape.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/particle-buffer.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/particle-collision.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/particle-emitter.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/particle-noise.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/particle-settings.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/particle-step.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/particle-trails.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-simulation.ts",
+      "target": "/particles/particle-value.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "ParticleTrails",
+    "source_path": "/particles/particle-trails.ts",
+    "doc_path": "/particles/particle-trails.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the lifecycle, storage, and rendering data generation for persistent particle trails. It handles trail initialization, resizing based on particle settings, and updating point positions over time using a circular buffer structure. The core logic involves stepping through particle states, recording positional data, and generating geometric ribbon data for rendering after color lookups are performed."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-trails.ts",
+      "target": "/particles/particle-trails.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trails.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

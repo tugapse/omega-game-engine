@@ -2,12 +2,12 @@
   "source_path": "/core/render/quality-profiles.ts",
   "symbols": [
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfile",
+      "id": "/core/render/quality-profiles.ts#QualityProfile",
       "label": "Interface",
       "name": "QualityProfile",
       "parent": "",
       "signature": "export interface QualityProfile { name: string; overrides: QualityOverrides; }",
-      "description": "Represents a named quality level profile that contains overrides for rendering settings. It allows a game to define specific quality configurations that supersede scene-level defaults.",
+      "description": "Represents a named quality level that overrides scene-specific rendering settings for a project. It contains a name and a set of overrides.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfileSet",
+      "id": "/core/render/quality-profiles.ts#QualityProfileSet",
       "label": "Interface",
       "name": "QualityProfileSet",
       "parent": "",
       "signature": "export interface QualityProfileSet { profiles: QualityProfile[]; desktop: string | null; mobile: string | null; }",
-      "description": "Holds the entire collection of quality profiles available for a project, along with designated default profile names for desktop and mobile devices.",
+      "description": "Holds all quality profiles available for a project, along with designated profile names for desktop and mobile devices.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#NUMBERS",
+      "id": "/core/render/quality-profiles.ts#NUMBERS",
       "label": "Constant",
       "name": "NUMBERS",
       "parent": "",
-      "signature": "const NUMBERS: Partial<Record<keyof QualityOverrides, readonly [number, number]>> = { renderScale: [0.1, 4], shadowDistance: [0.1, 4], terrainLodBias: [0.1, 4], grassRadius: [0.1, 4], grassDensity: [0, 4], treeDensity: [0, 4], maxSpotShadows: [0, 4], maxPointShadows: [0, 2], terrainDetailDistance: [20, 1000], };",
-      "description": "Defines the valid numeric ranges [min, max] for various rendering parameters found in QualityOverrides. This structure is used to clamp input values during profile loading.",
+      "signature": "const NUMBERS: Partial<Record<keyof QualityOverrides, readonly [number, number]>> = { renderScale: [0.1, 4], shadowDistance: [0.1, 4], terrainLodBias: [0.1, 4], grassRadius: [0.1, 4], grassDensity: [0, 4], treeDensity: [0, 4], particleDensity: [0, 4], maxSpotShadows: [0, SHADOW_BUDGET.spot], maxPointShadows: [0, SHADOW_BUDGET.point], terrainDetailDistance: [20, 1000], };",
+      "description": "Defines the minimum and maximum numerical bounds for various quality override settings, used for clamping values during profile parsing.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#CHOICES",
+      "id": "/core/render/quality-profiles.ts#CHOICES",
       "label": "Constant",
       "name": "CHOICES",
       "parent": "",
-      "signature": "const CHOICES: Partial<Record<keyof QualityOverrides, readonly number[]>> = { shadowMapSize: [ShadowMapSize.Small, ShadowMapSize.Medium, ShadowMapSize.Large], reflections: [ReflectionQuality.Sky, ReflectionQuality.Probes, ReflectionQuality.Screen, ReflectionQuality.Fine], clouds: [CloudQuality.Flat, CloudQuality.Volume, CloudQuality.Fine], shadowFilter: [ShadowFilter.Hard, ShadowFilter.Soft, ShadowFilter.Softer], };",
-      "description": "Defines the set of allowed discrete values for specific rendering parameters. When loading profiles, input values must match one of the numbers listed in the corresponding array.",
+      "signature": "const CHOICES: Partial<Record<keyof QualityOverrides, readonly number[]>> = { shadowMapSize: [ShadowMapSize.Small, ShadowMapSize.Medium, ShadowMapSize.Large], reflections: [ReflectionQuality.Sky, ReflectionQuality.Probes, ReflectionQuality.Screen, ReflectionQuality.Fine], clouds: [CloudQuality.Flat, CloudQuality.Volume, CloudQuality.Fine], postEffects: [PostQuality.Off, PostQuality.Essential, PostQuality.Light, PostQuality.Full], antiAliasing: [AntiAliasing.None, AntiAliasing.Fxaa, AntiAliasing.Msaa], shadowFilter: [ShadowFilter.Hard, ShadowFilter.Soft, ShadowFilter.Softer], };",
+      "description": "Defines the allowed discrete numerical choices for specific quality override settings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#SWITCHES",
+      "id": "/core/render/quality-profiles.ts#SWITCHES",
       "label": "Constant",
       "name": "SWITCHES",
       "parent": "",
-      "signature": "const SWITCHES: readonly (keyof QualityOverrides)[] = ['dynamicResolution', 'shadows', 'triplanar', 'treeShadows'];",
-      "description": "Lists the keys in QualityOverrides that represent boolean switches. These parameters are expected to be loaded as boolean values.",
+      "signature": "const SWITCHES: readonly (keyof QualityOverrides)[] = ['dynamicResolution', 'shadows', 'triplanar', 'treeShadows', 'softParticles'];",
+      "description": "Lists the keys of quality overrides that are treated as boolean toggles.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfiles",
+      "id": "/core/render/quality-profiles.ts#QualityProfiles",
       "label": "Class",
       "name": "QualityProfiles",
       "parent": "",
-      "signature": "export class QualityProfiles { private static set: QualityProfileSet = QualityProfiles.read(null); private static active: string | null = null; }",
-      "description": "Manages the active set of quality profiles for the entire rendering pipeline. It stores the project's profile definitions and controls which profile is currently active across all scenes.",
+      "signature": "export class QualityProfiles {",
+      "description": "Manages named quality profiles that override scene-specific rendering settings for a project, determining the global rendering quality for the application. It maintains a static set of profiles and tracks the currently active profile.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,30 +86,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfiles.load",
+      "id": "/core/render/quality-profiles.ts#QualityProfiles.load",
       "label": "Method",
       "name": "QualityProfiles.load",
       "parent": "QualityProfiles",
       "signature": "static load(set: QualityProfileSet | null): void",
-      "description": "Sets the project's entire set of quality profiles, overwriting any existing set. It also resets the currently active profile to null, meaning scenes revert to their inherent settings.",
+      "description": "Loads a new set of quality profiles into the system, replacing any existing set. It also resets the active profile to null.",
       "params": {
-        "set": "The complete set of quality profiles, or null to load defaults."
+        "set": "The profiles set to load; null means loading an empty set."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates QualityProfiles.set and QualityProfiles.active",
-      "calls": [
-        "QualityProfiles.read"
-      ],
+      "side_effects": "mutates static state (QualityProfiles.set and QualityProfiles.active)",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfiles.names",
+      "id": "/core/render/quality-profiles.ts#QualityProfiles.names",
       "label": "Property",
       "name": "QualityProfiles.names",
       "parent": "QualityProfiles",
       "signature": "static get names(): string[]",
-      "description": "Returns an array containing the names of all defined quality profiles within the current set.",
+      "description": "Returns an array containing the names of all quality profiles that have been loaded into the system.",
       "params": {},
       "returns": "an array of strings representing profile names",
       "raises": [],
@@ -118,12 +116,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfiles.current",
+      "id": "/core/render/quality-profiles.ts#QualityProfiles.current",
       "label": "Property",
       "name": "QualityProfiles.current",
       "parent": "QualityProfiles",
       "signature": "static get current(): string | null",
-      "description": "Retrieves the name of the currently active quality profile, or null if no specific profile is active.",
+      "description": "Returns the name of the currently active quality profile, or null if no profile is active.",
       "params": {},
       "returns": "the name of the active profile, or null",
       "raises": [],
@@ -132,32 +130,34 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfiles.use",
+      "id": "/core/render/quality-profiles.ts#QualityProfiles.use",
       "label": "Method",
       "name": "QualityProfiles.use",
       "parent": "QualityProfiles",
       "signature": "static use(name: string | null): boolean",
-      "description": "Activates a specified quality profile for use in subsequent frames across all scenes. If a name is provided, it finds the corresponding profile, copies its overrides to EngineQuality.host, and sets the active profile name. It returns false if the name is non-null but no matching profile exists.",
+      "description": "Activates a specified quality profile for the rendering engine across all scenes. If a profile is found, it updates EngineQuality.host with the profile's overrides and sets the active profile name. Returns false if a non-null name is provided but no matching profile exists.",
       "params": {
-        "name": "The name of the profile to activate, or null to revert to scene defaults."
+        "name": "The name of the profile to use; null keeps the current scene settings."
       },
       "returns": "true if the profile was successfully activated, false otherwise",
       "raises": [],
-      "side_effects": "mutates EngineQuality.host and QualityProfiles.active",
-      "calls": [],
+      "side_effects": "mutates static state (QualityProfiles.active) and updates EngineQuality.host",
+      "calls": [
+        "EngineQuality.host = { ...profile?.overrides }"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfiles.suggested",
+      "id": "/core/render/quality-profiles.ts#QualityProfiles.suggested",
       "label": "Method",
       "name": "QualityProfiles.suggested",
       "parent": "QualityProfiles",
       "signature": "static suggested(gl?: WebGL2RenderingContext): string | null",
-      "description": "Determines the suggested quality profile based on the capabilities of the provided WebGL context. It checks if the pipeline suggests 'Low' quality; if so, it returns the mobile profile; otherwise, it returns the desktop profile.",
+      "description": "Suggests the appropriate quality profile based on the rendering context's capabilities. It checks if the pipeline suggests low quality; if so, it returns the mobile profile name, otherwise it returns the desktop profile name.",
       "params": {
-        "gl": "The WebGL rendering context used for capability checking."
+        "gl": "The WebGL2RenderingContext used for hardware capability assessment"
       },
-      "returns": "the appropriate profile name (mobile or desktop), or null",
+      "returns": "the suggested profile name (desktop or mobile), or null",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -166,16 +166,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfiles.read",
+      "id": "/core/render/quality-profiles.ts#QualityProfiles.read",
       "label": "Method",
       "name": "QualityProfiles.read",
       "parent": "QualityProfiles",
       "signature": "static read(value: unknown): QualityProfileSet",
-      "description": "Parses an arbitrary input value, typically JSON, into a structured QualityProfileSet. It iterates through profiles, validates and cleans up names, and calls readOverrides to process the settings within each profile.",
+      "description": "Parses input data, typically from a JSON structure, into a QualityProfileSet. It iterates over provided profiles, using readOverrides to process settings, and determines the desktop and mobile profile names based on the input structure.",
       "params": {
-        "value": "The input data, expected to be an object or JSON structure."
+        "value": "The input data, which is expected to be an object containing profile data."
       },
-      "returns": "a fully constructed QualityProfileSet",
+      "returns": "a QualityProfileSet containing the parsed profiles and designated desktop/mobile names",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -184,16 +184,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/quality-profiles.ts#QualityProfiles.readOverrides",
+      "id": "/core/render/quality-profiles.ts#QualityProfiles.readOverrides",
       "label": "Method",
       "name": "QualityProfiles.readOverrides",
       "parent": "QualityProfiles",
       "signature": "private static readOverrides(value: unknown): QualityOverrides",
-      "description": "Validates and transforms raw input overrides into a structured QualityOverrides object. It clamps numeric values to predefined ranges (NUMBERS), validates choices against allowed sets (CHOICES), or accepts boolean switches (SWITCHES).",
+      "description": "Processes an unknown value from a profile override section, validating and clamping its contents against predefined numerical ranges, allowed choices, or boolean switches. It returns a structured QualityOverrides object containing only valid settings.",
       "params": {
-        "value": "The raw override data from the input structure."
+        "value": "The raw value associated with a specific override setting."
       },
-      "returns": "a validated QualityOverrides object",
+      "returns": "a QualityOverrides object containing validated and processed settings",
       "raises": [],
       "side_effects": "",
       "calls": [],

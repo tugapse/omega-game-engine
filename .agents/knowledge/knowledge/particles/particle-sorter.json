@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "ParticleSorter",
+    "source_path": "/particles/particle-sorter.ts",
+    "doc_path": "/particles/particle-sorter.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ParticleSorter, is responsible for ordering particles stored within a ParticleBuffer based on two criteria: age or distance from a specified point. It implements two primary sorting methods: sortByAge, which uses a custom comparator to order indices based on particle age, and sort, which uses a bucket sorting mechanism to order particles by their calculated distance from a given (x, y, z) coordinate. It dynamically manages internal arrays to handle varying buffer capacities."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-sorter.ts",
+      "target": "/particles/particle-buffer.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Uint32Array",
+      "Uint16Array",
+      "Float32Array"
+    ],
+    "has_side_effects": false
+  }
+}

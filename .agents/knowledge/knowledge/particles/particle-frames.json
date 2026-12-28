@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ParticleSheet",
+    "source_path": "/particles/particle-frames.ts",
+    "doc_path": "/particles/particle-frames.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, ParticleSheet, provides static utility methods for managing particle sheet animation logic. It calculates the total number of frames based on sheet dimensions and determines the specific frame index based on complex playback modes. The frame selection logic supports 'Chance', 'Rate', and a cyclical progression mode, ensuring deterministic frame selection based on age and lifecycle parameters."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-frames.ts",
+      "target": "/particles/particle-frames.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

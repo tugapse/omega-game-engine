@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the central orchestrator for the entire physics simulation within the application. It manages the lifecycle, time stepping, and integration of rigid bodies and colliders by wrapping an external PhysicsBackend. It handles time accumulation, sub-stepping, and dispatching collision/force events to registered listeners. Entities interact with this world by registering physics components, allowing the world to update their transforms based on simulation results."
+    "semantic_summary": "This component implements the central PhysicsWorld class, serving as the primary manager for the entire physics simulation within the application. It orchestrates the simulation loop, handling time accumulation, fixed-step advancement, and event dispatching for all registered rigid bodies and colliders. It interfaces with an injected PhysicsBackend to perform low-level physics calculations, while providing high-level methods like raycasting and lifecycle hooks for scene integration."
   },
   "graph_edges": [
     {
@@ -22,11 +22,6 @@
     {
       "source": "/physics/physics-world.ts",
       "target": "/interfaces/scene-behaviour.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/physics/physics-world.ts",
-      "target": "/physics/physics-backend.json",
       "relation": "depends_on"
     }
   ],

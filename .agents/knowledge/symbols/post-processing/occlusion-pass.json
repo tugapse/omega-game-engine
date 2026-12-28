@@ -1,0 +1,136 @@
+{
+  "source_path": "/post-processing/occlusion-pass.ts",
+  "symbols": [
+    {
+      "id": "/post-processing/occlusion-pass.ts#POINTS",
+      "label": "Constant",
+      "name": "POINTS",
+      "parent": "",
+      "signature": "const POINTS = { full: 16, light: 8 };",
+      "description": "Defines the sampling density for occlusion calculations, specifying two levels: 'full' (16 points) and 'light' (8 points).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/occlusion-pass.ts#OcclusionPass",
+      "label": "Class",
+      "name": "OcclusionPass",
+      "parent": "",
+      "signature": "export class OcclusionPass {",
+      "description": "Manages the rendering pipeline for occlusion effects, specifically calculating contact shadows and depth-based shading across the rendered scene. It initializes necessary rendering programs upon first use.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/occlusion-pass.ts#OcclusionPass.constructor",
+      "label": "Constructor",
+      "name": "OcclusionPass.constructor",
+      "parent": "OcclusionPass",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the OcclusionPass instance by storing the provided WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/occlusion-pass.ts#OcclusionPass.render",
+      "label": "Method",
+      "name": "OcclusionPass.render",
+      "parent": "OcclusionPass",
+      "signature": "render(target: RenderTarget, look: OcclusionLook, camera: Camera, fog: SceneFog | null, targets: PostTargets, quality: PostQuality): void",
+      "description": "Executes the full occlusion rendering pipeline. It first checks for float color support, initializes rendering programs if necessary, performs a depth pre-pass ('half'), executes the shading pass, blurs the results, and finally applies the growth pass to produce the final shaded output.",
+      "params": {
+        "target": "The RenderTarget receiving the final output",
+        "look": "The OcclusionLook parameters controlling shadow intensity and radius",
+        "camera": "The Camera defining the view and projection",
+        "fog": "The SceneFog settings, which may be null",
+        "targets": "The PostTargets object providing specific texture views",
+        "quality": "The PostQuality level determining sampling density"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the state of the RenderTarget and associated textures; enables/disables GL state like DEPTH_TEST and BLEND.",
+      "calls": [
+        "RenderTarget.supportsFloatColor",
+        "FullscreenProgram.new",
+        "target.resolve",
+        "mat4.invert",
+        "targets.smallDepth",
+        "programs.half.use",
+        "programs.half.bindTexture",
+        "gl.enable",
+        "gl.depthFunc",
+        "gl.depthMask",
+        "programs.half.draw",
+        "programs.shade.uniform",
+        "programs.shade.draw",
+        "programs.blur.use",
+        "programs.blur.bindTexture",
+        "programs.blur.draw",
+        "target.bindColor",
+        "this.readDepth",
+        "programs.grow.bindTexture",
+        "gl.enable",
+        "gl.blendFuncSeparate",
+        "programs.grow.draw",
+        "gl.blendFunc",
+        "gl.disable",
+        "target.bind"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/occlusion-pass.ts#OcclusionPass.dispose",
+      "label": "Method",
+      "name": "OcclusionPass.dispose",
+      "parent": "OcclusionPass",
+      "signature": "dispose(): void",
+      "description": "Cleans up all rendering programs associated with the pass by calling dispose on each stored FullscreenProgram instance and resetting the internal programs map.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Disposes of GPU resources managed by FullscreenProgram instances.",
+      "calls": [
+        "program.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/occlusion-pass.ts#OcclusionPass._readDepth",
+      "label": "Method",
+      "name": "OcclusionPass._readDepth",
+      "parent": "OcclusionPass",
+      "signature": "private readDepth(program: FullscreenProgram, depth: WebGLTexture | null, whole: RenderTarget, apart: number): void",
+      "description": "Executes a program that reads depth information. It binds the provided depth texture to the program and sets uniforms defining the dimensions of the target and the sampling interval ('apart').",
+      "params": {
+        "program": "The FullscreenProgram to execute",
+        "depth": "The WebGLTexture containing depth information, or null",
+        "whole": "The RenderTarget providing overall dimensions",
+        "apart": "The sampling interval for depth reading"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "program.use",
+        "program.bindTexture",
+        "this.gl.uniform3f",
+        "this.gl.uniformMatrix4fv"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

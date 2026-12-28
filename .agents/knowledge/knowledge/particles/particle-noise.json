@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ParticleNoise",
+    "source_path": "/particles/particle-noise.ts",
+    "doc_path": "/particles/particle-noise.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a deterministic, repeating noise function designed to simulate smooth, directional wind fields for particle simulations. It initializes a noise grid using a fixed seed and a shuffled permutation array to generate wind vectors across 3D space. The core logic calculates interpolated wind components (X, Y, Z) at any given coordinate by sampling and blending values from the surrounding grid points using smoothstep functions."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-noise.ts",
+      "target": "/core/seeded-random.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ColorGradient",
+    "source_path": "/particles/color-gradient.ts",
+    "doc_path": "/particles/color-gradient.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides a static utility class, ColorGradient, designed to generate a fixed-size RGBA color table from a defined set of color stops. It calculates the necessary color interpolations across a specified number of steps (STEPS=64) to create an optimized array for particle rendering. The core logic involves iterating through time steps and linearly interpolating color values (R, G, B, A) between adjacent defined stops. It handles edge cases where no stops are provided by returning a default opaque array."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/color-gradient.ts",
+      "target": "/particles/color-gradient.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

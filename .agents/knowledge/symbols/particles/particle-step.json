@@ -1,0 +1,19 @@
+{
+  "source_path": "/particles/particle-step.ts",
+  "symbols": [
+    {
+      "id": "/particles/particle-step.ts#PARTICLE_STEP",
+      "label": "Constant",
+      "name": "PARTICLE_STEP",
+      "parent": "",
+      "signature": "export const PARTICLE_STEP = 1 / 60;",
+      "description": "Defines the constant time interval used for advancing particle simulations. It is set to the reciprocal of 60, representing the time in seconds for one simulation step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

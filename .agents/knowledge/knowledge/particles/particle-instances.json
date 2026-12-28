@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ParticleInstances",
+    "source_path": "/particles/particle-instances.ts",
+    "doc_path": "/particles/particle-instances.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for transforming raw particle data from a ParticleBuffer into GPU-ready instance buffers for rendering. It handles complex calculations including world position updates, size scaling based on life, and color gradient application for fading effects. It also provides static methods to calculate the bounding sphere of the particle system for efficient culling and to compute particle orientation using quaternion rotations or velocity-based following."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-instances.ts",
+      "target": "/particles/particle-instances.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-instances.ts",
+      "target": "/core/render/culling.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-instances.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

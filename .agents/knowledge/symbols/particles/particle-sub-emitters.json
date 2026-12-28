@@ -1,0 +1,237 @@
+{
+  "source_path": "/particles/particle-sub-emitters.ts",
+  "symbols": [
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleReceiver",
+      "label": "Interface",
+      "name": "ParticleReceiver",
+      "parent": "",
+      "signature": "export interface ParticleReceiver { receive(count: number, options: ParticleEmitOptions): void; settle(): void; restart(): void; follow(): void; readonly count: number; }",
+      "description": "Defines the contract for a system that can be spawned by a ParticleSubEmitters component to receive particles. It requires methods for emitting, settling, restarting, and advancing its simulation step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters",
+      "label": "Class",
+      "name": "ParticleSubEmitters",
+      "parent": "",
+      "signature": "export class ParticleSubEmitters<T extends ParticleReceiver = ParticleReceiver> implements ParticleListener {",
+      "description": "System that allows one particle system to request and spawn particles from other particle systems at specific moments. It manages registered receivers and triggers emission based on simulation events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.constructor",
+      "label": "Constructor",
+      "name": "ParticleSubEmitters.constructor",
+      "parent": "ParticleSubEmitters",
+      "signature": "constructor(private readonly _simulation: () => ParticleSimulation, private readonly _find: (entity: string) => T | null) {}",
+      "description": "Initializes the emitter by accepting functions to access the current particle simulation and to locate a target ParticleReceiver by entity name.",
+      "params": {
+        "_simulation": "Function that returns the current ParticleSimulation instance",
+        "_find": "Function that locates a target ParticleReceiver given an entity name"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.any",
+      "label": "Property",
+      "name": "ParticleSubEmitters.any",
+      "parent": "ParticleSubEmitters",
+      "signature": "get any(): boolean { return this._rows.length > 0; }",
+      "description": "Checks if the emitter has any registered rows, meaning it is configured to potentially spawn particles.",
+      "params": {},
+      "returns": "true if there are registered rows, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.alive",
+      "label": "Property",
+      "name": "ParticleSubEmitters.alive",
+      "parent": "ParticleSubEmitters",
+      "signature": "get alive(): boolean { return this._rows.some(({ to }) => to.count > 0); }",
+      "description": "Determines if any of the linked receivers currently have a positive particle count, indicating active particles.",
+      "params": {},
+      "returns": "true if at least one linked receiver has particles, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.asks",
+      "label": "Method",
+      "name": "ParticleSubEmitters.asks",
+      "parent": "ParticleSubEmitters",
+      "signature": "asks(system: T): boolean { return this._rows.some(({ to }) => to === system); }",
+      "description": "Checks if the emitter is currently configured to ask for particles from a specific receiver system.",
+      "params": {
+        "system": "The ParticleReceiver system to check against"
+      },
+      "returns": "true if the system is among the registered targets, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.sync",
+      "label": "Method",
+      "name": "ParticleSubEmitters.sync",
+      "parent": "ParticleSubEmitters",
+      "signature": "sync(rows: readonly ParticleSubEmitter[]): void { ... }",
+      "description": "Resets the internal state and populates the list of target receivers (_rows) based on provided rows. It also builds a bitmask (_moments) indicating which particle moments are relevant for the registered rows.",
+      "params": {
+        "rows": "A read-only array of ParticleSubEmitter objects containing configuration for targets"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_rows and _moments)",
+      "calls": [
+        "ParticleSubEmitters._find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.restart",
+      "label": "Method",
+      "name": "ParticleSubEmitters.restart",
+      "parent": "ParticleSubEmitters",
+      "signature": "restart(): void { for (const { to } of this._rows) to.restart(); }",
+      "description": "Triggers the restart method on every linked ParticleReceiver, resetting their internal state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls restart() on all linked ParticleReceiver instances",
+      "calls": [
+        "ParticleReceiver.restart"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.settle",
+      "label": "Method",
+      "name": "ParticleSubEmitters.settle",
+      "parent": "ParticleSubEmitters",
+      "signature": "settle(): void { for (const { to } of this._rows) to.settle(); }",
+      "description": "Triggers the settle method on every linked ParticleReceiver, finalizing their state for the current frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls settle() on all linked ParticleReceiver instances",
+      "calls": [
+        "ParticleReceiver.settle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.follow",
+      "label": "Method",
+      "name": "ParticleSubEmitters.follow",
+      "parent": "ParticleSubEmitters",
+      "signature": "readonly follow = (): void => { ... }",
+      "description": "Advances the simulation step for all linked ParticleReceiver instances. It ensures that each receiver is only called to follow once, even if it is linked via multiple rows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls follow() on all unique linked ParticleReceiver instances",
+      "calls": [
+        "ParticleReceiver.follow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.wants",
+      "label": "Method",
+      "name": "ParticleSubEmitters.wants",
+      "parent": "ParticleSubEmitters",
+      "signature": "wants(when: ParticleMoment): boolean { return (this._moments & (1 << when)) !== 0; }",
+      "description": "Checks if the emitter is configured to react to a specific ParticleMoment by checking the internal moment bitmask.",
+      "params": {
+        "when": "The ParticleMoment to check for"
+      },
+      "returns": "true if the moment is registered in the emitter's configuration, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.happened",
+      "label": "Method",
+      "name": "ParticleSubEmitters.happened",
+      "parent": "ParticleSubEmitters",
+      "signature": "happened(when: ParticleMoment, i: number): void { ... }",
+      "description": "Executes the emission logic when a specific particle moment occurs for a particle at index i. It calculates the required particle count based on whether the moment is 'Life' or another type, constructs emission options, and calls the receiver's receive method.",
+      "params": {
+        "when": "The ParticleMoment that has occurred",
+        "i": "The index of the particle experiencing the moment"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of linked ParticleReceiver instances by calling receive()",
+      "calls": [
+        "ParticleSubEmitters.along",
+        "ParticleSubEmitters.many",
+        "ParticleReceiver.receive"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.many",
+      "label": "Method",
+      "name": "ParticleSubEmitters.many",
+      "parent": "ParticleSubEmitters",
+      "signature": "private static many(value: ParticleValue, part: number, simulation: ParticleSimulation): number { ... }",
+      "description": "Calculates the number of particles to emit based on a particle value, considering the particle's age relative to its life and the simulation's chance factor.",
+      "params": {
+        "value": "The ParticleValue determining emission rate",
+        "part": "The particle's age divided by its life",
+        "simulation": "The ParticleSimulation context"
+      },
+      "returns": "The calculated number of particles to emit, rounded to the nearest integer",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticleValues.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sub-emitters.ts#ParticleSubEmitters.along",
+      "label": "Method",
+      "name": "ParticleSubEmitters.along",
+      "parent": "ParticleSubEmitters",
+      "signature": "private static along(value: ParticleValue, age: number, life: number, chance: number, from: number): number { ... }",
+      "description": "Calculates the rate of particle emission spread across a step, specifically for ParticleMoment.Life. It determines the difference in the rate between the current age and the age minus one step.",
+      "params": {
+        "value": "The ParticleValue determining emission rate",
+        "age": "The particle's current age",
+        "life": "The particle's total lifespan",
+        "chance": "The particle's chance factor",
+        "from": "A value used to keep particles of the same age apart"
+      },
+      "returns": "The calculated number of particles to emit during this step",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

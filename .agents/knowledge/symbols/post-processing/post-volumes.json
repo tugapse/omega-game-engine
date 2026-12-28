@@ -1,0 +1,40 @@
+{
+  "source_path": "/post-processing/post-volumes.ts",
+  "symbols": [
+    {
+      "id": "/post-processing/post-volumes.ts#PostVolumes",
+      "label": "Class",
+      "name": "PostVolumes",
+      "parent": "",
+      "signature": "export class PostVolumes {",
+      "description": "Service that calculates the cumulative visual effect (PostLook) applied to a camera by iterating through all active PostProcessVolume entities within a scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-volumes.ts#PostVolumes.lookFor",
+      "label": "Method",
+      "name": "PostVolumes.lookFor",
+      "parent": "PostVolumes",
+      "signature": "static lookFor(scene: Scene, camera: Camera): PostLook | null",
+      "description": "Calculates the combined visual effect (PostLook) for a given camera within a scene. It iterates through scene objects, filters for active PostProcessVolume behaviors, calculates a weight for each volume at the camera's world position, and blends the effects based on volume priority.",
+      "params": {
+        "scene": "The scene containing objects to check for volumes",
+        "camera": "The camera whose view is being evaluated"
+      },
+      "returns": "The resulting PostLook object, or null if no active post-processing volumes are found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PostProcessVolume.weightAt",
+        "PostLooks.neutral",
+        "PostLooks.mix"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

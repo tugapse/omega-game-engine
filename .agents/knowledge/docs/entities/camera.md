@@ -3,69 +3,66 @@
 This file defines the `Camera` entity, which manages the view and projection matrices necessary for rendering a 3D scene, supporting both perspective and orthographic projections.
 
 ## Look here to
-- How do I change the camera projection type from perspective to orthographic?
-- Where is the logic to find the primary camera for a scene?
-- How can I modify the camera's field of view or clipping planes?
-- What is the process for converting a 2D screen coordinate back into a 3D world ray for picking?
-- How should I update the camera matrices when the viewport dimensions change?
+- How do I find the designated main camera for the scene?
+- What parameters control the camera's projection type (perspective vs. orthographic)?
+- Where is the logic to convert a 2D screen coordinate back into a 3D world ray for picking?
+- How do I ensure the camera matrices are updated when the viewport size changes?
+- What fields must be serialized/deserialized when saving/loading a camera state?
 
 ## Not here
-- The definition of `SceneEntity` or its base methods: ([./entities/entity.md](/src/entities/entity.md)).
-- The structure of serialized data: ([interfaces/json-serialized-data.ts](/src/interfaces/json-serialized-data.ts)).
-- The definition of entity types: ([enums/entity-type.enum.ts](/src/enums/entity-type.enum.ts)).
+- The definition of the base `SceneEntity` class or its lifecycle methods ([./entity.md](/src/entities/entity.md)).
+- The structure of the data used for serialization ([interfaces/json-serialized-data.ts](/src/interfaces/json-serialized-data.ts)).
+- The implementation details of the `Transform` component ([core/transform.ts](/src/core/transform.ts)).
 
 ## How it works
-### Initializing the Camera
-1. A `Camera` instance is created, initializing its internal projection and view matrices to empty `mat4` structures.
-2. Upon calling `initialize()`, `updateProjectionMatrix()` and `updateViewMatrix()` are called, followed by the base class initialization.
+### Finding the Main Camera
+1. Call `Camera.findMain(entities)` with the scene's entities.
+2. The function iterates through entities, collecting all `Camera` instances.
+3. It returns the first camera where `isMain` is true.
+4. If none is found, it returns the first active camera that does not have a `targetTexture`.
+5. If still none is found, it returns `null`.
 
-### Updating Projection Matrix
-1. `updateProjectionMatrix()` checks `cameraType`.
-2. If `CameraType.PERSPECTIVE`, `mat4.perspective` is used with `fieldOfView`, `aspectRatio`, `nearPlane`, and `farPlane`.
-3. If `CameraType.ORTHOGRAPHIC`, `mat4.ortho` is used, calculating `orthoLeft`, `orthoRight`, `orthoBottom`, and `orthoTop` based on `orthoSize` and `aspectRatio`.
-
-### Updating View Matrix
-1. `updateViewMatrix()` retrieves the camera's world position (`this.transform.worldPosition`) and forward direction (`this.transform.forward`).
-2. It calculates the `lookAtTarget` by adding the forward vector to the position.
-3. `mat4.lookAt` is used to compute `this._viewMatrix` using the position, target, and up vector (`this.transform.up`).
-
-### Frame Update Cycle
-1. The `update(ellapsed)` method calls `updateViewMatrix()` to account for movement/rotation.
-2. The base class `super.update(ellapsed)` is then called.
+### Camera Initialization and Update
+1. When a `Camera` instance is created, `_projectionMatrix` and `_viewMatrix` are initialized as empty `mat4`s.
+2. The `initialize()` method calls `updateProjectionMatrix()` and `updateViewMatrix()`.
+3. The `update(ellapsed)` method calls `updateViewMatrix()` every frame.
+4. `updateProjectionMatrix()` calculates the projection matrix:
+    - If `cameraType` is `PERSPECTIVE`, it uses `mat4.perspective` with `fieldOfView`, `aspectRatio`, `nearPlane`, and `farPlane`.
+    - If `cameraType` is `ORTHOGRAPHIC`, it calculates `orthoLeft`, `orthoRight`, `orthoBottom`, and `orthoTop` based on `orthoSize` and `aspectRatio` and uses `mat4.ortho`.
+5. `updateViewMatrix()` calculates the view matrix using `mat4.lookAt`, deriving the camera position from `this.transform.worldPosition` and the target from `this.transform.forward`.
 
 ### World to Screen Conversion
-1. `worldToScreenPosition()` first multiplies `_projectionMatrix` and `_viewMatrix` to get `viewProjectionMatrix`.
-2. It transforms the world position (with w=1.0) into clip space using `viewProjectionMatrix`.
-3. It performs perspective division by dividing by the w-component (`clipSpacePosition[3]`).
-4. It converts the resulting Normalized Device Coordinates (NDC) to pixel coordinates, applying a Y-axis inversion.
+1. `worldToScreenPosition` first creates the combined `viewProjectionMatrix` by multiplying `_projectionMatrix` and `_viewMatrix`.
+2. The input `worldPosition` is converted to a `vec4` (with $w=1.0$) and transformed by the `viewProjectionMatrix` to get clip-space coordinates.
+3. Perspective division is performed by dividing $x, y, z$ by $w$ (the fourth component).
+4. The resulting Normalized Device Coordinates (NDC) are scaled and shifted to map to pixel coordinates based on `viewportWidth` and `viewportHeight`.
 
 ### Screen to World Ray Generation
-1. `screenToWorldRay()` converts screen coordinates to NDC by inverting the viewport scaling.
-2. It calculates the inverse of the combined view-projection matrix.
-3. It transforms the NDC points for the near plane (Z=-1) and far plane (Z=1) into world space using the inverse matrix.
-4. It performs perspective division on both points to get world coordinates.
-5. The ray origin is the near point, and the direction is the normalized vector from the origin to the far point.
+1. `screenToWorldRay` converts screen coordinates to NDC by applying standard viewport transformations.
+2. It calculates the combined `viewProjectionMatrix` and then inverts it to get `inverseViewProjectionMatrix`.
+3. It transforms the NDC points corresponding to the near plane ($z=-1$) and far plane ($z=1$) using the inverse matrix to get their world space coordinates.
+4. Perspective division is applied to these world points.
+5. The ray origin is the near point in world space, and the direction is the normalized vector from the origin to the far point in world space.
 
 ## Changing it
-### Changing the Main Camera Logic
-1. Modify the logic within `Camera.findMain(entities)` to change the priority order for selecting the main camera (e.g., prioritizing a camera with a specific tag over the first active one).
-2. If the selection criteria change, ensure that the calling code relying on this function is updated to handle the new fallback behavior.
+### Changing Projection Type Defaults
+1. Modify the default value of `cameraType` in the `Camera` constructor or instantiation logic.
+2. If changing the default projection, ensure any dependent systems that rely on the default projection matrix calculation are updated.
 
-### Customizing Projection Behavior
-1. To introduce a new projection type, add a new entry to `CameraType` enum.
-2. Update `updateProjectionMatrix()` to include the logic for the new projection type, ensuring it correctly uses `mat4` functions.
-3. Update `toJsonObject()` and `fromJson()` to handle serialization/deserialization of the new projection type parameter.
+### Modifying Orthographic Size Calculation
+1. Change the calculation of `orthoLeft`, `orthoRight`, `orthoBottom`, or `orthoTop` within `updateProjectionMatrix()` when `cameraType` is `ORTHOGRAPHIC`.
+2. If the change affects how the viewing volume is defined, update any related systems that consume `orthoSize`.
 
-### Modifying World-to-Screen Mapping
-1. Adjust the coordinate transformation logic within `worldToScreenPosition()` if the expected screen coordinate system (e.g., Y-axis direction) changes.
-2. Verify that the Y-axis inversion logic (`-0.5 + 0.5`) remains correct relative to the viewport height.
+### Customizing Ray Casting Logic
+1. Modify the NDC conversion formulas within `screenToWorldRay` if the coordinate system assumptions change.
+2. If the ray direction calculation needs to incorporate additional scene data, modify the logic after obtaining `nearPointWorld` and `farPointWorld`.
 
 ## Contracts & pitfalls
-- The `mainCamera` static property relies on `setMainCamera` being called correctly; if not, `findMain` dictates the selection logic.
-- `updateProjectionMatrix()` must be called whenever `aspectRatio`, `fieldOfView`, `orthoSize`, `nearPlane`, or `farPlane` are modified for the matrices to be correct.
-- `refreshMatrices()` must be called for cameras that draw to a texture, as only the main camera updates automatically via `update()`.
-- `worldToScreenPosition` assumes the camera's matrices are up-to-date.
-- `screenToWorldRay` relies on the inverse of the view-projection matrix being mathematically invertible; division by zero checks are present for w-components.
+- The `_mainCamera` static property relies on `setMainCamera` being called correctly before `findMain` is used in a scene setup.
+- `updateViewMatrix` assumes `this.transform` (inherited from `SceneEntity`) is correctly set and updated before it is called.
+- `worldToScreenPosition` requires `clipSpacePosition[3]` not to be zero to prevent division by zero; the fallback returns (0, 0).
+- `screenToWorldRay` requires the inverse of the view-projection matrix to be computable; division by zero checks are in place for the resulting world points.
+- `toJSONObject` relies on `background` being an array of exactly 4 numbers if it is not `null`.
 
 ## Configuration
 No configuration.

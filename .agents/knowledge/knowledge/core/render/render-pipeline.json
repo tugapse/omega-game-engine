@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component orchestrates the entire forward rendering pipeline, managing the sequence from shadow map generation through scene geometry rendering and final post-processing effects. It handles dynamic resolution adjustments based on performance metrics and manages various rendering targets for different views, including texture cameras and reflection probes. The pipeline is responsible for applying quality presets and controlling the final tone-mapped output to the canvas."
+    "semantic_summary": "This component orchestrates the entire forward rendering pipeline, managing the sequence of rendering steps from shadow map generation to final canvas output. It handles view management, dynamic resolution adjustments based on frame timing, and applies various post-processing effects sequentially. Its primary role is to coordinate rendering passes, scene data, and camera views into a cohesive frame presentation."
   },
   "graph_edges": [
     {
@@ -37,6 +37,31 @@
     {
       "source": "/core/render/render-pipeline.ts",
       "target": "/index.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/post-processing/final-pass.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/post-processing/occlusion-pass.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/post-processing/post-look.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/post-processing/post-targets.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/render-pipeline.ts",
+      "target": "/post-processing/post-volumes.json",
       "relation": "imports"
     },
     {
@@ -113,7 +138,10 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "gl-matrix"
+      "gl-matrix",
+      "WebGL2RenderingContext",
+      "Navigator",
+      "matchMedia"
     ],
     "has_side_effects": true
   }

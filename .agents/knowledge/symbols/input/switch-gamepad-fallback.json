@@ -1,0 +1,75 @@
+{
+  "source_path": "/input/switch-gamepad-fallback.ts",
+  "symbols": [
+    {
+      "id": "/input/switch-gamepad-fallback.ts#isButtonPressed",
+      "label": "Function",
+      "name": "isButtonPressed",
+      "parent": "",
+      "signature": "function isButtonPressed(gamepad: GamepadLike, index: number): boolean",
+      "description": "Checks if a specific button on a gamepad is pressed. It returns true if the button is explicitly pressed or if its analog value exceeds 0.5.",
+      "params": {
+        "gamepad": "The gamepad snapshot object",
+        "index": "The index of the button to check"
+      },
+      "returns": "boolean indicating if the button is pressed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/input/switch-gamepad-fallback.ts#inferGamepadGrip",
+      "label": "Function",
+      "name": "inferGamepadGrip",
+      "parent": "",
+      "signature": "export function inferGamepadGrip(gamepad: GamepadLike): SwitchGripMode",
+      "description": "Infers the logical grip mode of a gamepad based on its unique device ID string. It classifies devices as 'dual', 'single-l', 'single-r', or defaults to 'pro' if no specific pattern matches.",
+      "params": {
+        "gamepad": "The gamepad snapshot object containing the device ID"
+      },
+      "returns": "SwitchGripMode representing the inferred grip mode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/input/switch-gamepad-fallback.ts#mapGamepadToCanonical",
+      "label": "Function",
+      "name": "mapGamepadToCanonical",
+      "parent": "",
+      "signature": "export function mapGamepadToCanonical(gamepad: GamepadLike, calibration: SwitchCalibrationProfile, out: CanonicalControllerState): void",
+      "description": "Maps a raw W3C Gamepad API snapshot into a CanonicalControllerState object, mutating the provided 'out' object in place to avoid per-frame memory allocations. It reads button states, axis values, and applies stick calibration.",
+      "params": {
+        "gamepad": "The raw gamepad snapshot",
+        "calibration": "The calibration profile used for stick adjustments",
+        "out": "The CanonicalControllerState object to be mutated"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' object in place; reads gamepad state from the input object",
+      "calls": [
+        "inferGamepadGrip",
+        "isButtonPressed",
+        "applyStickCalibration",
+        "resetMotionState"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/input/switch-gamepad-fallback.ts#getBrowserGamepads",
+      "label": "Function",
+      "name": "getBrowserGamepads",
+      "parent": "",
+      "signature": "export function getBrowserGamepads(): ReadonlyArray<GamepadLike | null>",
+      "description": "Safely retrieves an array of connected gamepads from the browser's Gamepad API. It checks for the existence of 'navigator' and 'navigator.getGamepads' before attempting to call the API, returning an empty array if the environment is unsupported.",
+      "params": {},
+      "returns": "An array containing GamepadLike or null objects",
+      "raises": [],
+      "side_effects": "Interacts with the browser's navigator object to read connected device state",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "source_path": "/particles/particle-sorter.ts",
+  "symbols": [
+    {
+      "id": "src/particles/particle-sorter.ts#DRAWERS",
+      "label": "Constant",
+      "name": "DRAWERS",
+      "parent": "",
+      "signature": "const DRAWERS = 4096;",
+      "description": "Defines the maximum number of distance bins used for bucket sorting when sorting particles by distance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sorter.ts#starts",
+      "label": "Variable",
+      "name": "starts",
+      "parent": "",
+      "signature": "const starts = new Uint32Array(DRAWERS + 1);",
+      "description": "A pre-allocated array used to store cumulative counts for bucket sorting during distance-based sorting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sorter.ts#ParticleSorter",
+      "label": "Class",
+      "name": "ParticleSorter",
+      "parent": "",
+      "signature": "export class ParticleSorter {",
+      "description": "Manages the ordering of particles within a ParticleBuffer, allowing sorting based on either age or distance from a specified point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sorter.ts#ParticleSorter._order",
+      "label": "Property",
+      "name": "ParticleSorter._order",
+      "parent": "ParticleSorter",
+      "signature": "private _order = new Uint32Array(0);",
+      "description": "Internal array used to store the indices of particles in their sorted order.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sorter.ts#ParticleSorter._keys",
+      "label": "Property",
+      "name": "ParticleSorter._keys",
+      "parent": "ParticleSorter",
+      "signature": "private _keys = new Uint16Array(0);",
+      "description": "Internal array used to store calculated keys (distance bins) for particles during distance sorting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sorter.ts#ParticleSorter._far",
+      "label": "Property",
+      "name": "ParticleSorter._far",
+      "parent": "ParticleSorter",
+      "signature": "private _far = new Float32Array(0);",
+      "description": "Internal array used to store the calculated distance of each particle from a reference point during distance sorting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sorter.ts#ParticleSorter.sortByAge",
+      "label": "Method",
+      "name": "ParticleSorter.sortByAge",
+      "parent": "ParticleSorter",
+      "signature": "sortByAge(b: ParticleBuffer, oldestFirst: boolean): Uint32Array",
+      "description": "Sorts the particles in the buffer based on their age. It initializes an order array, determines the sorting direction based on the oldestFirst flag, and then sorts the indices using a custom comparator on the age values.",
+      "params": {
+        "b": "The ParticleBuffer instance containing particle data",
+        "oldestFirst": "A boolean determining if the oldest particles should appear first (-1 way) or last (1 way)."
+      },
+      "returns": "A Uint32Array containing the indices of particles sorted by age.",
+      "raises": [],
+      "side_effects": "Mutates the internal _order array if its current length is less than the buffer's capacity.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-sorter.ts#ParticleSorter.sort",
+      "label": "Method",
+      "name": "ParticleSorter.sort",
+      "parent": "ParticleSorter",
+      "signature": "sort(b: ParticleBuffer, x: number, y: number, z: number): Uint32Array",
+      "description": "Sorts particles by their distance from a specified 3D point (x, y, z) using bucket sort. It first calculates the distance for all particles, determines the range, calculates a scaling factor, populates bins based on distance, and then uses cumulative sums to place particles into the final sorted order array.",
+      "params": {
+        "b": "The ParticleBuffer instance containing particle data",
+        "x": "The x-coordinate of the reference point",
+        "y": "The y-coordinate of the reference point",
+        "z": "The z-coordinate of the reference point"
+      },
+      "returns": "A Uint32Array containing the indices of particles sorted by distance (furthest first).",
+      "raises": [],
+      "side_effects": "Mutates internal arrays (_order, _keys, _far) by resizing them if necessary. Reads particle coordinates and ages from the buffer.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

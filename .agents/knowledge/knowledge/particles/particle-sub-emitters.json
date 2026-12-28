@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "ParticleSubEmitters",
+    "source_path": "/particles/particle-sub-emitters.ts",
+    "doc_path": "/particles/particle-sub-emitters.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements ParticleSubEmitters, a system responsible for enabling one particle system to trigger the spawning of particles from other registered ParticleReceiver systems at specific moments. It manages the synchronization of target receivers and uses bitmasks to efficiently check for required emission moments. The core logic involves calculating emission counts based on whether the trigger moment is 'Life' (spread across the step) or a discrete moment, then calling the receiver's receive method with appropriate options derived from the simulation state."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-sub-emitters.ts",
+      "target": "/particles/particle-sub-emitters.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

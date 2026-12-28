@@ -1,0 +1,129 @@
+{
+  "source_path": "/post-processing/color-tables.ts",
+  "symbols": [
+    {
+      "id": "/src/post-processing/color-tables.ts#ColorTables",
+      "label": "Class",
+      "name": "ColorTables",
+      "parent": "",
+      "signature": "export class ColorTables {",
+      "description": "Service that manages the loading, caching, and disposal of 3D WebGL textures, keyed by their URI. It maintains a map of loaded textures associated with a specific GL context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/color-tables.ts#ColorTables.textures",
+      "label": "Property",
+      "name": "ColorTables.textures",
+      "parent": "ColorTables",
+      "signature": "private readonly textures = new Map<string, WebGLTexture | null>()",
+      "description": "Internal map that stores the loaded WebGL textures, keyed by their URI. It holds null entries while a texture is loading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/color-tables.ts#ColorTables.constructor",
+      "label": "Constructor",
+      "name": "ColorTables.constructor",
+      "parent": "ColorTables",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Constructs a ColorTables instance, requiring a valid WebGL2RenderingContext to manage texture operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for all texture operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/color-tables.ts#ColorTables.get",
+      "label": "Method",
+      "name": "ColorTables.get",
+      "parent": "ColorTables",
+      "signature": "get(uri: string): WebGLTexture | null",
+      "description": "Retrieves a color table texture by its URI. If the texture is not found in the cache, it triggers an asynchronous load operation; it immediately returns null if the load has not completed.",
+      "params": {
+        "uri": "The URI of the color table to retrieve"
+      },
+      "returns": "the WebGLTexture if available, or null if it is not yet loaded",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ColorTables.load"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/color-tables.ts#ColorTables.dispose",
+      "label": "Method",
+      "name": "ColorTables.dispose",
+      "parent": "ColorTables",
+      "signature": "dispose(): void",
+      "description": "Releases all WebGL resources held by the instance. It iterates over all stored textures, deletes them from the GL context, and clears the internal texture map.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "deletes WebGL textures from the GL context",
+      "calls": [
+        "gl.deleteTexture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/color-tables.ts#ColorTables.load",
+      "label": "Method",
+      "name": "ColorTables.load",
+      "parent": "ColorTables",
+      "signature": "private async load(uri: string): Promise<void>",
+      "description": "Asynchronously loads a color table from the given URI. It first sets the entry to null, fetches the image using Resources, uploads it to create a texture, and updates the cache upon successful completion or logs a warning upon failure.",
+      "params": {
+        "uri": "The URI of the color table to load"
+      },
+      "returns": "a Promise that resolves when the loading process is complete",
+      "raises": [],
+      "side_effects": "calls console.warn on failure; modifies internal state",
+      "calls": [
+        "Resources.for",
+        "Resources.loadImage",
+        "ColorTables.upload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/color-tables.ts#ColorTables.upload",
+      "label": "Method",
+      "name": "ColorTables.upload",
+      "parent": "ColorTables",
+      "signature": "private upload(image: LoadedImage): WebGLTexture",
+      "description": "Processes a loaded image to create a 3D WebGL texture. It first validates the image dimensions using ColorTableImage.sizeOf, creates a canvas, draws the image, extracts data, and configures the texture with 3D parameters like LINEAR filtering.",
+      "params": {
+        "image": "The LoadedImage object containing image data"
+      },
+      "returns": "the newly created WebGLTexture",
+      "raises": [
+        "Error when the image dimensions do not satisfy ColorTableImage.sizeOf"
+      ],
+      "side_effects": "creates and configures a WebGLTexture; modifies GL state (pixelStorei, bindTexture)",
+      "calls": [
+        "ColorTableImage.sizeOf",
+        "ColorTableImage.read",
+        "gl.createTexture",
+        "gl.texImage3D",
+        "gl.texParameteri",
+        "gl.bindTexture",
+        "gl.getParameter"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

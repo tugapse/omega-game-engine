@@ -1,54 +1,58 @@
 # MeshRendererBehaviour (`behaviours/renderer/mesh-renderer-behaviour.ts`)
 
-This file implements a renderer behaviour for mesh objects, handling advanced features like normal maps, lighting, and shadow mapping, and supports loading mesh geometry directly from external model files.
+This file implements `MeshRendererBehaviour`, which handles the rendering of mesh-based objects, supporting features like normal maps, lighting, and shadow mapping, either from locally defined mesh data or from external model files.
 
 ## Look here to
-- How do I enable or disable shadow reception for a mesh?
-- Where do I set the `meshUri` to load geometry from a specific model file?
-- How is the fog configuration (`SceneFog`) accessed and used during rendering?
-- What is the flow for loading a mesh when `meshUri` is set?
-- How can I modify the shader uniforms related to cloud shadows or fog?
+- How do I configure if a mesh receives shadows in `MeshRendererBehaviour`?
+- Where do I set the model file URI (`meshUri`) for a mesh loaded from an asset?
+- How can I force a mesh to use its own data instead of loading from a model file?
+- What is the flow for loading a mesh from a `ModelPartUri`?
+- How are fog and cloud shadow uniforms set during the `draw()` call?
 
 ## Not here
-- The definition of the base rendering behaviour: `RendererBehaviour` ([behaviours/renderer/renderer-behaviour.md]).
-- The structure of the mesh data itself: `Mesh` ([core/mesh.md]).
-- The logic for parsing model URIs: `ModelPartUri` ([core/model/model-part-uri.md]).
-- The definition of the inspector fields: `defineInspector` ([core/inspector/inspector-spec.md]).
+- The definition of `RendererBehaviour` itself: see [behaviours/renderer/renderer-behaviour.md](/behaviours/renderer/renderer-behaviour.md).
+- The structure of the model file URI: see [core/model/model-part-uri.md](/core/model/model-part-uri.md).
+- The specific implementation of lighting or shaders: see [../../shaders/lit-shader.ts](/../../shaders/lit-shader.ts) (implied by `LitShader`).
+- The definition of `SceneFog`: see [../../core/scene-fog.ts](/../../core/scene-fog.ts) (implied by `SceneFog`).
 
 ## How it works
-### Initialization and Setup
-1. The `MeshRendererBehaviour` is instantiated, setting `drawPrimitiveType` to `GLPrimitiveType.TRIANGLES`.
-2. If `meshUri` is empty, `serializesMesh` returns true, meaning the mesh data is saved with the scene object.
-3. If `meshUri` is set, `initializeShader` triggers `loadMesh()` to asynchronously load the geometry from the model file.
+### Initializing the Renderer
+1. `MeshRendererBehaviour.instanciate` is called to create the instance, setting up the WebGL2RenderingContext (`_gl`).
+2. The constructor sets `drawPrimitiveType` to `GLPrimitiveType.TRIANGLES` and registers `_meshLoading` for serialization ignore.
+3. `initializeShader` runs: if `meshData` is not shared, it creates buffers for normal, tangent, and bitangent. If `meshUri` is set, it initiates `loadMesh()` to track loading state.
 
-### Drawing a Mesh
-1. The `draw()` method first checks if `this.mesh` and `this.shader` are available.
-2. If the shader is a `LitShader`, it sets uniforms for `u_receiveShadows`, `u_shadowAtlasMap`, and calculates cloud shadow uniforms using `CloudShadows.of(this.fog)`.
-3. `ActiveProbes.bind` is called to set up reflections if the shader is `LitShader` and `ActiveProbes.any` is true.
-4. View and fog uniforms are set using data from `Camera.mainCamera` and `this.fog`.
-5. `setShaderVariables()` is called, followed by `super.draw()`.
+### Drawing the Mesh
+1. The `draw()` method first checks if `this.mesh` and `this.shader` are ready.
+2. If the shader is a `LitShader`, it sets uniforms for shadow reception (`u_receiveShadows`), shadow atlas mapping (`u_shadowAtlasMap`), and cloud shadows using `CloudShadows.of(this.fog)`.
+3. It binds active reflection probes using `ActiveProbes.bind` if reflections are enabled.
+4. It sets the view matrix from `Camera.mainCamera.viewMatrix`.
+5. It sets fog uniforms (`u_fog_enabled`, `u_fog_sky`, `u_fogSun`, `u_fogAirTint`, etc.) based on `this.fog` state.
+6. Finally, `setShaderVariables()` is called, followed by `super.draw()`.
 
 ### Loading Mesh from URI
 1. `useMeshUri(uri)` sets `this.meshUri` and initiates `loadMesh()`.
-2. `loadMesh()` parses the `meshUri` using `ModelPartUri.parse()`.
+2. `loadMesh()` parses the `meshUri` using `ModelPartUri.parse`.
 3. It fetches the model using `Resources.for(this._gl).getModel(part.modelUri)`.
-4. It retrieves the specific mesh data (`model.meshes[part.index]`) and assigns it to `this.mesh.meshData`.
-5. If the shader is initialized, `this.shader.initBuffers()` is called to populate buffers.
+4. It extracts `meshData` from the model and assigns it to `this.mesh.meshData`.
+5. It initializes the shader buffers using `this.shader.initBuffers(this._gl, meshData)`.
 
 ## Changing it
-### Modifying Fog Uniforms
-1. Modify the logic within `draw()` where `this.fog` is used to set uniforms like `u_fogSun`, `u_fogAirTint`, etc.
-2. Ensure that `this.fog.enabled` correctly gates the setting of these uniforms.
+### Changing default primitive type
+1. Modify the constructor in `MeshRendererBehaviour` to change `this.drawPrimitiveType = GLPrimitiveType.TRIANGLES;` to the desired `GLPrimitiveType`.
 
-### Changing Mesh Loading Behavior
-1. Alter the `loadMesh()` method to change how `Resources.for(this._gl).getModel()` is called or how `ModelPartUri.parse()` is validated.
-2. If changing the required URI format, update the error message thrown in `loadMesh()`.
+### Enabling/Disabling shadow reception
+1. Change the value of `this.receiveShadows` property in `MeshRendererBehaviour`. This will automatically update the `u_receiveShadows` uniform in `draw()` if the shader is a `LitShader`.
+
+### Switching from model-loaded mesh to local mesh data
+1. Call `useMeshData(meshData)` instead of `useMeshUri(uri)`. This sets `this.meshUri = ''` and populates `this.mesh.meshData`.
+2. Ensure `meshData` is correctly populated before calling `useMeshData` if the mesh is being created locally.
 
 ## Contracts & pitfalls
-- If `meshUri` is set, the mesh data is loaded asynchronously via `loadMesh()`, and `draw()` will return early if loading is in progress.
-- The `reflectionPoint()` defaults to `middle.center` if `worldBounds(middle)` is true, otherwise it uses `this.transform.worldPosition`.
-- When loading from a model file, the mesh data is *not* saved in the scene object unless `meshUri` is empty (checked via `serializesMesh`).
-- The `LitShader` must have a material with `reflection > 0` for `reflectsSky` to be true.
+- `meshUri` being empty (`''`) dictates that the mesh data must be present in `this.mesh.meshData` (i.e., `serializesMesh` returns true).
+- If `meshUri` is set, the mesh data is *not* saved in the scene object.
+- The `draw()` method will return early if `this.mesh?.meshData` or `this.shader?._shaderProgram` is missing.
+- `loadMesh()` relies on `ModelPartUri.parse` succeeding and the model/mesh existing in `Resources`.
+- The `reflectionPoint()` uses `Culling.sphere()`'s center if `worldBounds(middle)` is true, otherwise it defaults to `this.transform.worldPosition`.
 
 ## Configuration
 No configuration.

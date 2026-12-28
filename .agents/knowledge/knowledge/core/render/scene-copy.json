@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages a snapshot of a view's rendered output, specifically providing copies of color and depth buffers for transparent surfaces to read while the original view is still drawing. It utilizes WebGL2 context methods like blitFramebuffer to copy rendering data from a source RenderTarget to internal copy targets. The class handles resource management via a dispose method and maintains two internal RenderTarget instances: a primary color/depth copy and a smaller, downsampled depth buffer."
+    "semantic_summary": "This component manages a snapshot of a rendered scene's color and depth buffers, enabling transparent surfaces to read the output from previous rendering passes. It handles two primary modes: resolving the source target when samples are present, or duplicating the source target when samples are absent. The core logic involves binding framebuffers and using gl.blitFramebuffer to copy necessary data between targets, ensuring proper texture unit binding for downstream rendering."
   },
   "graph_edges": [
     {

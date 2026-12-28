@@ -1,0 +1,58 @@
+{
+  "component": {
+    "name": "ParticleTrailLook",
+    "source_path": "/particles/particle-trail-look.ts",
+    "doc_path": "/particles/particle-trail-look.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the entire rendering pipeline for particle trails, responsible for initializing the necessary shader, loading textures, and uploading dynamic point data to the GPU. It acts as a wrapper coordinating the shader, material, and geometry data structures to produce renderable instances. Its primary role is to translate particle simulation data into GPU-ready buffers for ribbon rendering."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/sprites/sprite-mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/textures/texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/particles/particle-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-trail-look.ts",
+      "target": "/particles/particle-trails.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

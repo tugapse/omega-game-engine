@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "PostVolumes",
+    "source_path": "/post-processing/post-volumes.ts",
+    "doc_path": "/post-processing/post-volumes.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, PostVolumes, is responsible for calculating the cumulative visual effect, or PostLook, applied to a camera within a scene. It iterates through all entities and their associated PostProcessVolume behaviors to determine which volumes affect the camera's view based on world position and active effects. The final look is derived by sequentially mixing effects from relevant volumes, ordered by their defined priority."
+  },
+  "graph_edges": [
+    {
+      "source": "/post-processing/post-volumes.ts",
+      "target": "/entities/camera.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/post-volumes.ts",
+      "target": "/entities/scene.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/post-volumes.ts",
+      "target": "/post-processing/post-look.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/post-volumes.ts",
+      "target": "/post-processing/post-process-volume.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

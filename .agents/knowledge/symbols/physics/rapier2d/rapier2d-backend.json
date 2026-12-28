@@ -2,12 +2,12 @@
   "source_path": "/physics/rapier2d/rapier2d-backend.ts",
   "symbols": [
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend",
       "label": "Class",
       "name": "Rapier2DBackend",
       "parent": "",
       "signature": "export class Rapier2DBackend implements PhysicsBackend {",
-      "description": "Service that implements the PhysicsBackend interface using the @dimforge/rapier2d-compat library to provide 2D physics simulation capabilities.",
+      "description": "Service that implements the PhysicsBackend interface using the @dimforge/rapier2d-compat library to handle 2D physics simulations where movement occurs in the XY plane.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,14 +16,42 @@
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend.constructor",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend.name",
+      "label": "Property",
+      "name": "Rapier2DBackend.name",
+      "parent": "Rapier2DBackend",
+      "signature": "readonly name = 'rapier2d';",
+      "description": "A constant string identifying this backend as 'rapier2d'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend.rapier",
+      "label": "Property",
+      "name": "Rapier2DBackend.rapier",
+      "parent": "Rapier2DBackend",
+      "signature": "private readonly rapier: R;",
+      "description": "Holds the initialized @dimforge/rapier2d-compat module instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend.constructor",
       "label": "Constructor",
       "name": "Rapier2DBackend.constructor",
       "parent": "Rapier2DBackend",
       "signature": "constructor(rapier: object):",
-      "description": "Constructs the backend instance, storing the initialized Rapier module.",
+      "description": "Constructs the backend instance, storing the provided initialized Rapier module.",
       "params": {
-        "rapier": "the @dimforge/rapier2d-compat module, already initialised."
+        "rapier": "The initialized @dimforge/rapier2d-compat module."
       },
       "returns": "",
       "raises": [],
@@ -32,44 +60,44 @@
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend.load",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend.load",
       "label": "Method",
       "name": "Rapier2DBackend.load",
       "parent": "Rapier2DBackend",
       "signature": "static async load(rapier: { init(): Promise<void> }): Promise<Rapier2DBackend>",
-      "description": "Asynchronously initializes the underlying WebAssembly module by calling rapier.init(), and then returns a new Rapier2DBackend instance.",
+      "description": "Asynchronously initializes the underlying WebAssembly module by calling rapier.init(), and then returns a new instance of Rapier2DBackend.",
       "params": {
-        "rapier": "the module containing the init method"
+        "rapier": "An object containing an init method that returns a Promise."
       },
-      "returns": "a new Rapier2DBackend instance",
+      "returns": "A promise resolving to a Rapier2DBackend instance.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Initializes the WebAssembly module.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend.createWorld",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DBackend.createWorld",
       "label": "Method",
       "name": "Rapier2DBackend.createWorld",
       "parent": "Rapier2DBackend",
       "signature": "createWorld(gravity: vec3): PhysicsBackendWorld",
-      "description": "Creates and returns a new Rapier2DWorld instance, initializing the underlying Rapier World using the provided gravity vector.",
+      "description": "Creates and returns a new physics world instance, initializing it with the specified gravity vector.",
       "params": {
-        "gravity": "the gravity vector for the physics world"
+        "gravity": "The gravity vector (vec3) to apply to the world."
       },
-      "returns": "a PhysicsBackendWorld instance",
+      "returns": "A PhysicsBackendWorld instance.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld",
       "label": "Class",
       "name": "Rapier2DWorld",
       "parent": "",
       "signature": "class Rapier2DWorld implements PhysicsBackendWorld {",
-      "description": "Represents a single Rapier 2D physics world, maintaining the depth (Z position) for each body created within it.",
+      "description": "Represents a single Rapier 2D physics world instance, tracking the depth (Z coordinate) for each body created or placed within it.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -78,426 +106,474 @@
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.constructor",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.constructor",
       "label": "Constructor",
       "name": "Rapier2DWorld.constructor",
       "parent": "Rapier2DWorld",
       "signature": "constructor(private readonly R: R, gravity: vec3):",
-      "description": "Initializes the world by creating an R.World instance using the provided gravity vector and setting up an R.EventQueue.",
+      "description": "Initializes the world by creating an R.World instance using the provided gravity vector and an R.EventQueue.",
       "params": {
-        "R": "the Rapier2D module instance",
-        "gravity": "the gravity vector"
+        "R": "The Rapier2D module instance.",
+        "gravity": "The gravity vector (vec3) for the simulation."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Initializes the underlying R.World and R.EventQueue.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setGravity",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setGravity",
       "label": "Method",
       "name": "Rapier2DWorld.setGravity",
       "parent": "Rapier2DWorld",
       "signature": "setGravity(gravity: vec3): void",
-      "description": "Sets the gravity vector for the physics world by updating the internal R.World instance.",
+      "description": "Updates the gravity vector applied to the physics world.",
       "params": {
-        "gravity": "the new gravity vector"
+        "gravity": "The new gravity vector (vec3)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the world's gravity setting.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.step",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.step",
       "label": "Method",
       "name": "Rapier2DWorld.step",
       "parent": "Rapier2DWorld",
       "signature": "step(dt: number): void",
-      "description": "Advances the physics simulation by the given time step (dt). It sets the world's timestep and executes the world step using the event queue.",
+      "description": "Advances the simulation by the given time step (dt). It first sets the world's timestep and then calls the world's step method using the event queue.",
       "params": {
-        "dt": "the time step duration"
+        "dt": "The time step duration."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Advances the simulation state.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.createBody",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.createBody",
       "label": "Method",
       "name": "Rapier2DWorld.createBody",
       "parent": "Rapier2DWorld",
       "signature": "createBody(d: BackendBodyDesc): number",
-      "description": "Creates a rigid body in the world based on the provided BackendBodyDesc. It determines the Rapier body type (dynamic, kinematic, or fixed) based on d.type, configures its properties like damping and gravity scale, and stores its initial Z position in the depth map.",
+      "description": "Creates a physics body based on the provided description. It determines the correct Rapier body type (Dynamic, Kinematic, or Fixed) and configures properties like damping, CCD, and freezing before creating the body and recording its handle against its initial Z position in the depth map.",
       "params": {
-        "d": "the description of the body to create"
+        "d": "The BackendBodyDesc containing body configuration."
       },
-      "returns": "the handle of the created rigid body",
+      "returns": "The handle (number) of the newly created rigid body.",
       "raises": [],
-      "side_effects": "mutates the internal R.World state, updates the depth map",
-      "calls": [],
+      "side_effects": "Mutates the world state by adding a rigid body and updates the internal depth map.",
+      "calls": [
+        "this.R.RigidBodyDesc.dynamic",
+        "this.R.RigidBodyDesc.kinematicPositionBased",
+        "this.R.RigidBodyDesc.fixed",
+        "this.world.createRigidBody"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.removeBody",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.removeBody",
       "label": "Method",
       "name": "Rapier2DWorld.removeBody",
       "parent": "Rapier2DWorld",
       "signature": "removeBody(body: number): void",
-      "description": "Removes a rigid body from the world using its handle and subsequently deletes the entry for that handle from the depth map.",
+      "description": "Removes a specified rigid body from the simulation world and removes its entry from the internal depth map.",
       "params": {
-        "body": "the handle of the body to remove"
+        "body": "The handle of the body to remove."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state, updates the depth map",
-      "calls": [],
+      "side_effects": "Mutates the world state by removing a rigid body and updates the depth map.",
+      "calls": [
+        "this.world.getRigidBody",
+        "this.world.removeRigidBody"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.createCollider",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.createCollider",
       "label": "Method",
       "name": "Rapier2DWorld.createCollider",
       "parent": "Rapier2DWorld",
       "signature": "createCollider(d: BackendColliderDesc, body: number | null): number",
-      "description": "Creates a collider in the world using the provided BackendColliderDesc. It generates the Rapier shape description using PlaneShapes.desc, sets physical properties like friction and restitution, configures active events based on contact settings, and optionally parents the collider to a specified body.",
+      "description": "Creates a collider based on the description, optionally attaching it to a parent body. It generates the Rapier shape description, configures friction, restitution, and sensor flags, and sets active events based on the provided thresholds before creating the collider.",
       "params": {
-        "d": "the description of the collider to create",
-        "body": "the handle of the parent body, or null if none"
+        "d": "The BackendColliderDesc containing collider configuration.",
+        "body": "Optional handle of the parent rigid body."
       },
-      "returns": "the handle of the created collider",
+      "returns": "The handle (number) of the newly created collider.",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the world state by adding a collider.",
+      "calls": [
+        "PlaneShapes.desc",
+        "this.world.getRigidBody",
+        "this.world.createCollider"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.removeCollider",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.removeCollider",
       "label": "Method",
       "name": "Rapier2DWorld.removeCollider",
       "parent": "Rapier2DWorld",
       "signature": "removeCollider(collider: number): void",
-      "description": "Removes a collider from the world using its handle, ensuring the removal is performed.",
+      "description": "Removes a specified collider from the simulation world, ensuring it is properly removed from the simulation.",
       "params": {
-        "collider": "the handle of the collider to remove"
+        "collider": "The handle of the collider to remove."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the world state by removing a collider.",
+      "calls": [
+        "this.world.getCollider",
+        "this.world.removeCollider"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.body",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.body",
       "label": "Method",
       "name": "Rapier2DWorld.body",
       "parent": "Rapier2DWorld",
       "signature": "private body(handle: number): Rapier2D.RigidBody",
-      "description": "Retrieves the Rapier2D.RigidBody object associated with a given body handle.",
+      "description": "Retrieves the Rapier2D RigidBody object associated with a given body handle.",
       "params": {
-        "handle": "the body handle"
+        "handle": "The body handle."
       },
-      "returns": "the corresponding Rapier2D.RigidBody object",
+      "returns": "The corresponding Rapier2D.RigidBody object.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "this.world.getRigidBody"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.getBodyPose",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.getBodyPose",
       "label": "Method",
       "name": "Rapier2DWorld.getBodyPose",
       "parent": "Rapier2DWorld",
       "signature": "getBodyPose(body: number, position: vec3, rotation: quat): void",
-      "description": "Updates the provided position and rotation vectors based on the current state of the rigid body in the world. It uses the stored depth for the Z coordinate if available, defaulting to 0.",
+      "description": "Sets the pose of a body by translating and rotating it using the provided position and rotation vectors. It uses the body's stored depth (Z coordinate) for the position update.",
       "params": {
-        "body": "the body handle",
-        "position": "the output position vector",
-        "rotation": "the output rotation quaternion"
+        "body": "The handle of the body.",
+        "position": "The desired position vector (vec3).",
+        "rotation": "The desired rotation quaternion (quat)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [],
+      "side_effects": "Mutates the body's pose in the simulation.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setBodyPose",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setBodyPose",
       "label": "Method",
       "name": "Rapier2DWorld.setBodyPose",
       "parent": "Rapier2DWorld",
       "signature": "setBodyPose(body: number, position: vec3, rotation: quat): void",
-      "description": "Sets the position and rotation of a rigid body in the world to the provided values. It updates the body's translation and rotation in the underlying Rapier world and records the new Z position in the depth map.",
+      "description": "Sets the position and rotation of a body. It updates the body's pose in the simulation and records the new position's Z coordinate in the internal depth map.",
       "params": {
-        "body": "the body handle",
-        "position": "the desired position vector",
-        "rotation": "the desired rotation quaternion"
+        "body": "The handle of the body.",
+        "position": "The desired position vector (vec3).",
+        "rotation": "The desired rotation quaternion (quat)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state, updates the depth map",
-      "calls": [],
+      "side_effects": "Mutates the body's pose and updates the internal depth map.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setKinematicTarget",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setKinematicTarget",
       "label": "Method",
       "name": "Rapier2DWorld.setKinematicTarget",
       "parent": "Rapier2DWorld",
       "signature": "setKinematicTarget(body: number, position: vec3, rotation: quat): void",
-      "description": "Sets the next kinematic translation and rotation targets for a body. It updates the body's target state in the world and records the new Z position in the depth map.",
+      "description": "Sets the next kinematic target for a body, specifying the desired translation and rotation for the next simulation step. It also updates the body's depth in the map.",
       "params": {
-        "body": "the body handle",
-        "position": "the target position vector",
-        "rotation": "the target rotation quaternion"
+        "body": "The handle of the body.",
+        "position": "The desired position vector (vec3).",
+        "rotation": "The desired rotation quaternion (quat)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state, updates the depth map",
-      "calls": [],
+      "side_effects": "Mutates the body's kinematic target and updates the internal depth map.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.getLinearVelocity",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.getLinearVelocity",
       "label": "Method",
       "name": "Rapier2DWorld.getLinearVelocity",
       "parent": "Rapier2DWorld",
       "signature": "getLinearVelocity(body: number, out: vec3): vec3",
-      "description": "Retrieves the linear velocity of a body from the world and returns it in a vec3 format, setting the Z component to 0.",
+      "description": "Retrieves the linear velocity of a body. It returns a new vector where the Z component is explicitly zeroed out, adhering to the 2D abstraction.",
       "params": {
-        "body": "the body handle",
-        "out": "the output vector"
+        "body": "The handle of the body.",
+        "out": "An output vector (vec3) to store the result."
       },
-      "returns": "the linear velocity vector",
+      "returns": "A vec3 containing the linear velocity with Z=0.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setLinearVelocity",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setLinearVelocity",
       "label": "Method",
       "name": "Rapier2DWorld.setLinearVelocity",
       "parent": "Rapier2DWorld",
       "signature": "setLinearVelocity(body: number, velocity: vec3): void",
-      "description": "Sets the linear velocity of a specified body in the world to the provided velocity vector.",
+      "description": "Sets the linear velocity of a body using the provided vector, ensuring the velocity is correctly applied in the simulation.",
       "params": {
-        "body": "the body handle",
-        "velocity": "the desired linear velocity vector"
+        "body": "The handle of the body.",
+        "velocity": "The desired linear velocity vector (vec3)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the body's linear velocity.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.getAngularVelocity",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.getAngularVelocity",
       "label": "Method",
       "name": "Rapier2DWorld.getAngularVelocity",
       "parent": "Rapier2DWorld",
       "signature": "getAngularVelocity(body: number, out: vec3): vec3",
-      "description": "Retrieves the angular velocity of a body from the world and returns it in a vec3 format, setting the X and Y components to 0.",
+      "description": "Retrieves the angular velocity of a body. It returns a new vector where the X and Y components are zeroed out, reflecting the 2D nature of the simulation.",
       "params": {
-        "body": "the body handle",
-        "out": "the output vector"
+        "body": "The handle of the body.",
+        "out": "An output vector (vec3) to store the result."
       },
-      "returns": "the angular velocity vector",
+      "returns": "A vec3 containing the angular velocity with X=0 and Y=0.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setAngularVelocity",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setAngularVelocity",
       "label": "Method",
       "name": "Rapier2DWorld.setAngularVelocity",
       "parent": "Rapier2DWorld",
       "signature": "setAngularVelocity(body: number, velocity: vec3): void",
-      "description": "Sets the angular velocity of a body in the world using the Z component of the input velocity vector.",
+      "description": "Sets the angular velocity of a body using the Z component of the provided vector.",
       "params": {
-        "body": "the body handle",
-        "velocity": "the vector containing the angular velocity in its Z component"
+        "body": "The handle of the body.",
+        "velocity": "The desired angular velocity vector (vec3)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the body's angular velocity.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setFrozenAxes",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.setFrozenAxes",
       "label": "Method",
       "name": "Rapier2DWorld.setFrozenAxes",
       "parent": "Rapier2DWorld",
       "signature": "setFrozenAxes(body: number, position: AxisFlags, rotation: AxisFlags): void",
-      "description": "Configures which axes of a body are frozen. It enables translations based on the position flags and locks rotations based on the rotation flags.",
+      "description": "Freezes specific axes of a body by setting translation and rotation constraints. It uses the flags provided to determine which axes are locked.",
       "params": {
-        "body": "the body handle",
-        "position": "flags indicating which translational axes to freeze",
-        "rotation": "flags indicating which rotational axes to freeze"
+        "body": "The handle of the body.",
+        "position": "Flags indicating which translational axes to freeze.",
+        "rotation": "Flags indicating which rotational axes to freeze."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the body's enabled translations and locks rotations.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.applyImpulse",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.applyImpulse",
       "label": "Method",
       "name": "Rapier2DWorld.applyImpulse",
       "parent": "Rapier2DWorld",
       "signature": "applyImpulse(body: number, impulse: vec3, point?: vec3): void",
       "description": "Applies an impulse to a body. If a point is provided, the impulse is applied at that specific point; otherwise, it is applied centrally.",
       "params": {
-        "body": "the body handle",
-        "impulse": "the impulse vector",
-        "point": "the point of application (optional)"
+        "body": "The handle of the body.",
+        "impulse": "The impulse vector (vec3).",
+        "point": "Optional point of application (vec3)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the body's momentum.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.applyTorqueImpulse",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.applyTorqueImpulse",
       "label": "Method",
       "name": "Rapier2DWorld.applyTorqueImpulse",
       "parent": "Rapier2DWorld",
       "signature": "applyTorqueImpulse(body: number, impulse: vec3): void",
-      "description": "Applies a torque impulse to a body using the Z component of the input impulse vector.",
+      "description": "Applies a torque impulse to a body using the Z component of the provided impulse vector.",
       "params": {
-        "body": "the body handle",
-        "impulse": "the impulse vector"
+        "body": "The handle of the body.",
+        "impulse": "The impulse vector (vec3) used to calculate torque."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the body's angular momentum.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.addForce",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.addForce",
       "label": "Method",
       "name": "Rapier2DWorld.addForce",
       "parent": "Rapier2DWorld",
       "signature": "addForce(body: number, force: vec3): void",
-      "description": "Applies a continuous force to a specified body in the world.",
+      "description": "Applies a continuous force to a body using the provided vector.",
       "params": {
-        "body": "the body handle",
-        "force": "the force vector"
+        "body": "The handle of the body.",
+        "force": "The force vector (vec3)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the body's accumulated forces.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.resetForces",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.resetForces",
       "label": "Method",
       "name": "Rapier2DWorld.resetForces",
       "parent": "Rapier2DWorld",
       "signature": "resetForces(body: number): void",
-      "description": "Resets all accumulated forces on a specified body within the world.",
+      "description": "Resets the accumulated forces acting on a specified body to zero.",
       "params": {
-        "body": "the body handle"
+        "body": "The handle of the body."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the body's force state.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.isSleeping",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.isSleeping",
       "label": "Method",
       "name": "Rapier2DWorld.isSleeping",
       "parent": "Rapier2DWorld",
       "signature": "isSleeping(body: number): boolean",
-      "description": "Checks whether a specified body in the world is currently in a sleeping state.",
+      "description": "Checks whether the specified body is currently in a sleeping state.",
       "params": {
-        "body": "the body handle"
+        "body": "The handle of the body."
       },
-      "returns": "true if the body is sleeping, false otherwise",
+      "returns": "True if the body is sleeping, false otherwise.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.wakeUp",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.wakeUp",
       "label": "Method",
       "name": "Rapier2DWorld.wakeUp",
       "parent": "Rapier2DWorld",
       "signature": "wakeUp(body: number): void",
-      "description": "Wakes up a specified body from a sleeping state within the physics world.",
+      "description": "Wakes up a sleeping body, causing it to become active in the simulation.",
       "params": {
-        "body": "the body handle"
+        "body": "The handle of the body."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal R.World state",
-      "calls": [],
+      "side_effects": "Mutates the body's active state.",
+      "calls": [
+        "this.body"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.raycast",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.raycast",
       "label": "Method",
       "name": "Rapier2DWorld.raycast",
       "parent": "Rapier2DWorld",
-      "signature": "raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean, ignore?: readonly number[]): BackendRaycastHit | null",
-      "description": "Performs a raycast in the 2D plane starting from an origin point in a given direction up to a maximum distance. It normalizes the direction vector and uses the underlying world's castRayAndGetNormal method, ensuring the resulting hit point retains the origin's Z depth.",
+      "signature": "raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean, ignore?: readonly number[], sensors = true): BackendRaycastHit | null",
+      "description": "Performs a raycast within the 2D plane. It normalizes the direction vector, executes the world's castRayAndGetNormal, and if a hit occurs, constructs and returns a BackendRaycastHit, ensuring the hit point retains the origin's depth.",
       "params": {
-        "origin": "the starting point of the ray",
-        "direction": "the direction vector of the ray",
-        "maxDistance": "the maximum distance to check",
-        "solid": "a boolean indicating if the ray should only hit solid objects",
-        "ignore": "an array of body handles to ignore during the raycast"
+        "origin": "The starting point of the ray (vec3).",
+        "direction": "The direction vector of the ray (vec3).",
+        "maxDistance": "The maximum distance the ray can travel.",
+        "solid": "Boolean indicating if the ray should only hit solid objects.",
+        "ignore": "Optional array of body handles to ignore during the raycast.",
+        "sensors": "Boolean flag determining if sensor objects should be ignored (default true)."
       },
-      "returns": "a BackendRaycastHit object if a collision occurs, or null otherwise",
+      "returns": "A BackendRaycastHit object if a collision is detected, or null otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "R.Ray",
         "this.world.castRayAndGetNormal"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.drainEvents",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.drainEvents",
       "label": "Method",
       "name": "Rapier2DWorld.drainEvents",
       "parent": "Rapier2DWorld",
       "signature": "drainEvents(onContact: (a: number, b: number, started: boolean) => void, onContactForce: (a: number, b: number, force: number) => void): void",
-      "description": "Drains all pending collision and contact force events from the event queue. It invokes the provided callbacks for each detected contact and contact force event.",
+      "description": "Drains collision and contact force events from the event queue. It calls the provided callbacks for each detected contact and contact force event.",
       "params": {
-        "onContact": "callback for collision events",
-        "onContactForce": "callback for contact force events"
+        "onContact": "Callback function for collision events (bodyA, bodyB, started).",
+        "onContactForce": "Callback function for contact force events (collider1, collider2, totalForceMagnitude)."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "this.events.drainCollisionEvents",
+        "this.events.drainContactForceEvents"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.destroy",
+      "id": "/physics/rapier2d/rapier2d-backend.ts#Rapier2DWorld.destroy",
       "label": "Method",
       "name": "Rapier2DWorld.destroy",
       "parent": "Rapier2DWorld",
       "signature": "destroy(): void",
-      "description": "Frees all underlying resources associated with the Rapier 2D world, including the event queue and the world instance itself.",
+      "description": "Cleans up all resources associated with the physics world by freeing the event queue and the world instance.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "releases internal Rapier resources",
+      "side_effects": "Frees the underlying Rapier resources.",
       "calls": [],
       "docstring_drift": ""
     }

@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the FrameData interface and the FrameDataBuilder class, which is responsible for aggregating all necessary rendering state for a single frame. It calculates view-projection matrices, performs frustum culling, and categorizes scene entities into opaque, transparent, skybox, and shadow caster lists. The builder manages complex sorting logic for correct rendering order, including level-based splitting for transparent objects."
+    "semantic_summary": "This component defines the FrameData structure and the FrameDataBuilder class, which is responsible for aggregating all necessary rendering information for a single frame. It calculates view-projection matrices, performs frustum culling against scene entities, and sorts entities into opaque and transparent lists based on rendering order and distance. It manages level-based sorting for transparent drawables to ensure correct rendering order across height boundaries."
   },
   "graph_edges": [
     {

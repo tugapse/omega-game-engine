@@ -1,0 +1,127 @@
+{
+  "source_path": "/input/input-action-evaluator.ts",
+  "symbols": [
+    {
+      "id": "/src/input/input-action-evaluator.ts#normalizeKeyName",
+      "label": "Function",
+      "name": "normalizeKeyName",
+      "parent": "",
+      "signature": "export function normalizeKeyName(key: string): string",
+      "description": "Normalizes friendly key aliases, such as 'space' or 'spacebar', to match the internal representation expected by Keybord.isKeyDown.",
+      "params": {
+        "key": "The friendly key name string to normalize"
+      },
+      "returns": "The normalized key string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-action-evaluator.ts#readCanonicalButton",
+      "label": "Function",
+      "name": "readCanonicalButton",
+      "parent": "",
+      "signature": "export function readCanonicalButton(controller: Readonly<CanonicalControllerState>, button: CanonicalButtonName): boolean",
+      "description": "Reads the state of a specific digital button from the provided CanonicalControllerState. Returns false immediately if the controller is not connected.",
+      "params": {
+        "controller": "A read-only instance of CanonicalControllerState",
+        "button": "The specific CanonicalButtonName to check"
+      },
+      "returns": "True if the button is pressed, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-action-evaluator.ts#readCanonicalAxis",
+      "label": "Function",
+      "name": "readCanonicalAxis",
+      "parent": "",
+      "signature": "export function readCanonicalAxis(controller: Readonly<CanonicalControllerState>, axis: CanonicalAxisName): number",
+      "description": "Reads the analog value of a specified axis from the CanonicalControllerState. Returns 0 if the controller is not connected.",
+      "params": {
+        "controller": "A read-only instance of CanonicalControllerState",
+        "axis": "The specific CanonicalAxisName to read"
+      },
+      "returns": "The analog axis value (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-action-evaluator.ts#evaluateButtonBindings",
+      "label": "Function",
+      "name": "evaluateButtonBindings",
+      "parent": "",
+      "signature": "export function evaluateButtonBindings(bindings: ReadonlyArray<ButtonBinding>, slotIndex: number, keyboardSlot: number, controller: Readonly<CanonicalControllerState>): boolean",
+      "description": "Evaluates all provided button bindings for a given action slot using a logical OR condition. It checks keyboard, mouse, and controller bindings sequentially until an active binding is found.",
+      "params": {
+        "bindings": "An array of ButtonBinding structures",
+        "slotIndex": "The target action slot index",
+        "keyboardSlot": "The default slot index used for keyboard bindings",
+        "controller": "The current state of the canonical controller"
+      },
+      "returns": "True if any binding is active, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Keybord.isKeyDown",
+        "Mouse.isMouseButtonDown",
+        "readCanonicalButton"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-action-evaluator.ts#evaluateAxisBindings",
+      "label": "Function",
+      "name": "evaluateAxisBindings",
+      "parent": "",
+      "signature": "export function evaluateAxisBindings(bindings: ReadonlyArray<AxisBinding>, slotIndex: number, keyboardSlot: number, controller: Readonly<CanonicalControllerState>): number",
+      "description": "Evaluates all 1D axis bindings, returning the value from the binding that yields the highest absolute magnitude. If magnitudes are equal, the first binding encountered is chosen.",
+      "params": {
+        "bindings": "An array of AxisBinding structures",
+        "slotIndex": "The target action slot index",
+        "keyboardSlot": "The default slot index used for keyboard bindings",
+        "controller": "The current state of the canonical controller"
+      },
+      "returns": "The resulting 1D axis value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Keybord.isKeyDown",
+        "Mouse.isMouseButtonDown",
+        "readCanonicalButton",
+        "readCanonicalAxis"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-action-evaluator.ts#evaluateVector2Bindings",
+      "label": "Function",
+      "name": "evaluateVector2Bindings",
+      "parent": "",
+      "signature": "export function evaluateVector2Bindings(bindings: ReadonlyArray<Vector2Binding>, slotIndex: number, keyboardSlot: number, controller: Readonly<CanonicalControllerState>, out: StickAxes): void",
+      "description": "Evaluates all 2D vector bindings, determining the resulting vector based on the highest magnitude. The final X and Y components are written directly into the provided 'out' structure, adhering to an X-right, Y-down convention.",
+      "params": {
+        "bindings": "An array of Vector2Binding structures",
+        "slotIndex": "The target action slot index",
+        "keyboardSlot": "The default slot index used for keyboard bindings",
+        "controller": "The current state of the canonical controller",
+        "out": "An object structure (StickAxes) to receive the final X and Y vector"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' structure passed as an argument",
+      "calls": [
+        "Keybord.isKeyDown",
+        "Mouse.isMouseButtonDown",
+        "readCanonicalButton",
+        "readCanonicalAxis"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

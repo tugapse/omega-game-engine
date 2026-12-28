@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "switch-types",
+    "source_path": "/input/switch-types.ts",
+    "doc_path": "/input/switch-types.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the central definition hub for Nintendo Switch controller data structures, constants, and state management utilities. It defines canonical and raw states for controllers, handles device kind identification based on Vendor/Product IDs, and provides zero-allocation functions to initialize and reset these states. Its primary role is to normalize raw HID input into a game-logic consumable format."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/switch-types.ts",
+      "target": "/input/switch-types.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "DataView",
+      "BufferSource"
+    ],
+    "has_side_effects": false
+  }
+}

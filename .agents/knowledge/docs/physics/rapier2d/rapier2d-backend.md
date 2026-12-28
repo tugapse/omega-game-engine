@@ -1,70 +1,70 @@
 # Rapier2DBackend (`src/physics/rapier2d/rapier2d-backend.ts`)
 
-This file implements the `PhysicsBackend` interface using the `@dimforge/rapier2d-compat` library to provide 2D physics simulation capabilities.
+This file implements the `PhysicsBackend` interface using the `@dimforge/rapier2d-compat` library to handle 2D physics simulations where movement occurs in the XY plane.
 
 ## Look here to
-- How to initialize the Rapier2D backend module using `Rapier2DBackend.load`.
-- Where to find the `Rapier2DWorld` instance after loading the backend.
+- How to initialize the Rapier2D backend by loading the WebAssembly module.
+- How to create a new physics world instance with specified gravity.
 - How to translate high-level physics descriptions (`BackendBodyDesc`, `BackendColliderDesc`) into Rapier2D structures.
-- How to perform raycasting within the 2D plane using `Rapier2DWorld.raycast`.
-- Where to set the gravity vector for the physics world.
+- Where to find the methods for setting and getting body poses, velocities, and applying forces.
+- How to perform raycasts within the 2D plane using the backend.
+- How to process collision and contact force events from the simulation step.
 
 ## Not here
-- The definition of `BackendBodyDesc` or `BackendColliderDesc` (defined in `../physics-backend`).
-- The specific implementation details of `PlaneShapes` or `PlaneValues` (defined in `./plane-shapes` and `./plane-values`).
-- The full API for the underlying `@dimforge/rapier2d-compat` module (`R`).
+- The definition of `BackendBodyDesc` or `BackendColliderDesc`: these are defined in `../physics-backend`.
+- The specific implementation details of plane shapes: these are handled by `./plane-shapes`.
+- The structure for plane values (like gravity vectors): these are handled by `./plane-values`.
 
 ## How it works
-### Initializing the Backend
-1. Call `Rapier2DBackend.load(rapier)` to asynchronously initialize the underlying WebAssembly module (`rapier.init()`).
-2. Instantiate `Rapier2DBackend` with the initialized `rapier` module.
+### Loading the Backend
+1. Call `Rapier2DBackend.load(rapier)` to asynchronously initialize the underlying WebAssembly module via `rapier.init()`.
+2. Instantiate `Rapier2DBackend` with the initialized `rapier` object.
 
 ### Creating a Physics World
-1. Call `Rapier2DBackend.createWorld(gravity)` on the backend instance.
-2. This returns a `Rapier2DWorld` instance, which initializes the `R.World` using `PlaneValues.vector(gravity)` and an `R.EventQueue`.
+1. Call `Rapier2DBackend.createWorld(gravity)` on an instance of `Rapier2DBackend`.
+2. This instantiates `Rapier2DWorld`, which initializes the `R.World` using `PlaneValues.vector(gravity)` and an `R.EventQueue`.
 
 ### Stepping the Simulation
 1. Call `Rapier2DWorld.step(dt)` on the world instance.
-2. This sets `this.world.timestep = dt` and executes `this.world.step(this.events)`.
+2. This sets `this.world.timestep = dt`.
+3. The simulation advances by calling `this.world.step(this.events)`.
 
-### Creating a Rigid Body
+### Creating a Body
 1. Call `Rapier2DWorld.createBody(d)` with a `BackendBodyDesc`.
-2. The function determines the Rapier body type (`RigidBodyDesc.dynamic()`, `RigidBodyDesc.kinematicPositionBased()`, or `RigidBodyDesc.fixed()`) based on `d.type`.
-3. It configures translation, rotation, damping, CCD, and gravity scale from `d`.
-4. It sets the body's enabled translations based on `d.freezePosition`.
-5. It locks rotations if `d.freezeRotation[2]` is true.
-6. The resulting body handle is stored in `this.depth` mapping the handle to the body's initial Z position.
+2. Determine the Rapier2D body type (`RigidBodyDesc.dynamic()`, `RigidBodyDesc.kinematicPositionBased()`, or `RigidBodyDesc.fixed()`) based on `d.type`.
+3. Configure the description using properties from `d` (position, rotation, damping, etc.).
+4. Create the body using `this.world.createRigidBody(desc)` and store the body handle in `this.depth` mapped to the body's initial Z position.
 
 ### Creating a Collider
 1. Call `Rapier2DWorld.createCollider(d, body)` with a `BackendColliderDesc` and optional parent body handle.
-2. `PlaneShapes.desc` is used to create the Rapier shape description.
-3. Translation, rotation, friction, and restitution are set from `d`.
-4. Mass/Density is set based on `d.mass`.
-5. Active events are configured based on `d.contactEvents` and `d.contactForceThreshold`.
-6. The collider is created in the world, optionally parented to the body retrieved via `this.world.getRigidBody(body)`.
+2. Generate the Rapier2D shape description using `PlaneShapes.desc(this.R, d.shape)`.
+3. Configure the description with friction, restitution, and sensor flags from `d`.
+4. Set active events based on `d.contactEvents` and `d.contactForceThreshold`.
+5. Create the collider using `this.world.createCollider(desc, parent)` and return its handle.
 
 ### Raycasting
 1. Call `Rapier2DWorld.raycast(origin, direction, maxDistance, solid, ignore?)`.
-2. The direction vector is normalized to create `dir`.
-3. `this.world.castRayAndGetNormal` is called using a `R.Ray` constructed from `origin` and `dir`.
-4. If a hit occurs, a `BackendRaycastHit` is constructed, ensuring the point's Z coordinate retains the origin's depth.
+2. Normalize the `direction` vector to get `dir`.
+3. Execute `this.world.castRayAndGetNormal` using a constructed `R.Ray` object.
+4. If a hit occurs, construct and return a `BackendRaycastHit`, ensuring the point's Z coordinate retains the origin's depth.
 
 ## Changing it
-### Modifying Rigid Body Creation Logic
-1. Locate `Rapier2DWorld.createBody`.
-2. Adjust the logic determining the Rapier body type based on `d.type` if new body types need support.
-3. If new properties need to be exposed, update `BackendBodyDesc` in `../physics-backend` and ensure the corresponding setter logic is added here.
+### Changing the default gravity vector
+1. Modify the `gravity` vector passed to `Rapier2DBackend.createWorld()`.
+2. Alternatively, call `Rapier2DWorld.setGravity(newGravityVector)` on an existing world instance.
 
-### Changing Collision Event Handling
-1. Locate `Rapier2DWorld.createCollider`.
-2. Modify the logic that sets `events` based on `d.contactEvents` or `d.contactForceThreshold` if new event types are required.
-3. Ensure any new event types are supported by the `R.ActiveEvents` enumeration in the underlying Rapier module.
+### Modifying body creation behavior
+1. Adjust the logic within `Rapier2DWorld.createBody` to change how `RigidBodyDesc` is initialized (e.g., changing default damping or CCD settings).
+2. Ensure that any changes to `d.freezePosition` or `d.freezeRotation` correctly map to `desc.enabledTranslations` and `desc.lockRotations()`.
+
+### Changing collision event filtering
+1. Modify the logic in `Rapier2DWorld.createCollider` to alter which `R.ActiveEvents` are set based on `d.contactEvents` or `d.contactForceThreshold`.
 
 ## Contracts & pitfalls
-- The `depth` map stores the Z position of a body handle; this value is used when retrieving poses via `getBodyPose` and setting kinematic targets via `setKinematicTarget`.
-- `getBodyPose` assumes that if `this.depth.get(body)` is null, the Z position defaults to 0.
-- `setAngularVelocity` expects the input `velocity` vector to have its Z component used as the angular velocity.
-- Raycasting ignores the Z component of the input direction vector when calculating the 2D direction, but the resulting hit point retains the origin's Z depth.
+- The `depth` map in `Rapier2DWorld` relies on the body handle being valid for the corresponding Z position; ensure bodies are not removed or re-added without updating this map if Z position is critical for external systems.
+- `getLinearVelocity` and `getAngularVelocity` return vectors where the Z component is zeroed out, as this is a 2D backend abstraction.
+- When setting body poses (`setBodyPose`), the Z coordinate of the input `position` vector is used to update the internal `depth` map.
+- `raycast` ignores the Z component of the input `direction` when calculating the normalized direction vector, effectively constraining the ray to the XY plane.
 
 ## Configuration
 No configuration.

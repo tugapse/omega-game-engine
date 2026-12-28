@@ -1,0 +1,220 @@
+{
+  "source_path": "/post-processing/final-pass.ts",
+  "symbols": [
+    {
+      "id": "/src/post-processing/final-pass.ts#ToneSettings",
+      "label": "Interface",
+      "name": "ToneSettings",
+      "parent": "",
+      "signature": "export interface ToneSettings { toneMapping: number; exposure: number; saturation: number; contrast: number; }",
+      "description": "Defines the parameters used for tone mapping and color adjustments applied during the final rendering pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#FinalFrame",
+      "label": "Interface",
+      "name": "FinalFrame",
+      "parent": "",
+      "signature": "export interface FinalFrame { color: RenderTarget; depth: WebGLTexture | null; camera: Camera; look: PostLook | null; tone: ToneSettings; quality: PostQuality; antiAliasing: AntiAliasing; time: number; targets: PostTargets; bindOutput: () => void; }",
+      "description": "Represents the complete state of the scene after initial rendering, containing color, depth, camera information, and post-processing look settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#Drawn",
+      "label": "Interface",
+      "name": "Drawn",
+      "parent": "",
+      "signature": "interface Drawn { bloom: RenderTarget | null; exposure: RenderTarget | null; }",
+      "description": "A structure holding the rendered results of intermediate passes, specifically bloom and exposure, which are inputs to the final composite pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#FinalPass",
+      "label": "Class",
+      "name": "FinalPass",
+      "parent": "",
+      "signature": "export class FinalPass {",
+      "description": "Service that orchestrates the final rendering pipeline, applying effects like bloom, color grading, tone mapping, and anti-aliasing to the scene's rendered output.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#FinalPass.constructor",
+      "label": "Constructor",
+      "name": "FinalPass.constructor",
+      "parent": "FinalPass",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext)",
+      "description": "Initializes the FinalPass by creating instances of necessary rendering passes: BloomPass, DepthOfFieldPass, AutoExposurePass, and ColorTables, using the provided WebGL context.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "instantiates BloomPass, DepthOfFieldPass, AutoExposurePass, and ColorTables",
+      "calls": [
+        "BloomPass",
+        "DepthOfFieldPass",
+        "AutoExposurePass",
+        "ColorTables"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#FinalPass.render",
+      "label": "Method",
+      "name": "FinalPass.render",
+      "parent": "FinalPass",
+      "signature": "render(frame: FinalFrame): void",
+      "description": "Renders the final frame by first determining the base color, then conditionally rendering bloom and exposure, and finally drawing the composite pass or applying FXAA smoothing if required.",
+      "params": {
+        "frame": "The scene state containing all necessary rendering data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state by potentially initializing 'this.fxaa' and performs multiple rendering operations",
+      "calls": [
+        "DepthOfFieldPass.render",
+        "BloomPass.render",
+        "AutoExposurePass.render",
+        "this.toOutput",
+        "this.drawComposite",
+        "FullscreenProgram.use",
+        "FullscreenProgram.bindTexture",
+        "gl.uniform2f",
+        "this.setGrain",
+        "FullscreenProgram.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#FinalPass.dispose",
+      "label": "Method",
+      "name": "FinalPass.dispose",
+      "parent": "FinalPass",
+      "signature": "dispose(): void",
+      "description": "Releases all WebGL resources held by the composite and FXAA programs, and disposes of all constituent rendering passes to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls dispose methods on internal components and sets internal pointers to null",
+      "calls": [
+        "FullscreenProgram.dispose",
+        "BloomPass.dispose",
+        "DepthOfFieldPass.dispose",
+        "AutoExposurePass.dispose",
+        "ColorTables.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#FinalPass.toOutput",
+      "label": "Method",
+      "name": "FinalPass.toOutput",
+      "parent": "FinalPass",
+      "signature": "private toOutput(frame: FinalFrame): void",
+      "description": "Binds the output target of the frame and configures the WebGL context to ensure subsequent rendering operations write to the correct location.",
+      "params": {
+        "frame": "The frame object whose output target needs to be bound"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WebGL context state by enabling depth testing and setting depth function to ALWAYS",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#FinalPass.drawComposite",
+      "label": "Method",
+      "name": "FinalPass.drawComposite",
+      "parent": "FinalPass",
+      "signature": "private drawComposite(frame: FinalFrame, look: PostLook, { bloom, exposure }: Drawn, grain: GrainLook | null): void",
+      "description": "Executes the final composite shader pass, blending the base color, bloom, and exposure results according to the tone settings and look parameters.",
+      "params": {
+        "frame": "The frame containing color and tone settings",
+        "look": "The PostLook object containing grading and vignette data",
+        "bloom": "The rendered bloom target, or null",
+        "exposure": "The rendered exposure target, or null",
+        "grain": "The grain look data, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WebGL context state by binding textures and setting uniforms for the composite program",
+      "calls": [
+        "FullscreenProgram.use",
+        "FullscreenProgram.bindTexture",
+        "gl.uniform3f",
+        "gl.uniform1i",
+        "gl.uniform1f",
+        "gl.uniformMatrix3fv",
+        "gl.uniform3fv",
+        "gl.uniform4f",
+        "gl.uniform1f",
+        "this.setGrain",
+        "FullscreenProgram.bindTexture",
+        "gl.uniform1f",
+        "this.setTables",
+        "FullscreenProgram.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#FinalPass.setTables",
+      "label": "Method",
+      "name": "FinalPass.setTables",
+      "parent": "FinalPass",
+      "signature": "private setTables(program: FullscreenProgram, look: PostLook): void",
+      "description": "Binds color tables (Table A and Table B) to the composite shader program and sets the corresponding intensity uniform.",
+      "params": {
+        "program": "The FullscreenProgram instance to bind textures to",
+        "look": "The PostLook object containing color tables"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WebGL context state by binding 3D textures to the program",
+      "calls": [
+        "this.tables.get",
+        "gl.uniform2fv"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/post-processing/final-pass.ts#FinalPass.setGrain",
+      "label": "Method",
+      "name": "FinalPass.setGrain",
+      "parent": "FinalPass",
+      "signature": "private setGrain(program: FullscreenProgram, grain: GrainLook | null, time: number): void",
+      "description": "Sets the grain uniform in the composite shader program, providing intensity, size, and a time-based pattern value.",
+      "params": {
+        "program": "The FullscreenProgram instance receiving the grain data",
+        "grain": "The grain look data, which may be null",
+        "time": "The current time value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WebGL context state by setting shader uniforms",
+      "calls": [
+        "gl.uniform3f"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

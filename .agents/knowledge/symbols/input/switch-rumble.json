@@ -1,0 +1,111 @@
+{
+  "source_path": "/input/switch-rumble.ts",
+  "symbols": [
+    {
+      "id": "src/input/switch-rumble.ts#NEUTRAL_RUMBLE_MOTOR",
+      "label": "Constant",
+      "name": "NEUTRAL_RUMBLE_MOTOR",
+      "parent": "",
+      "signature": "export const NEUTRAL_RUMBLE_MOTOR: Readonly<[number, number, number, number]> = Object.freeze([0x00, 0x01, 0x40, 0x40,]);",
+      "description": "Represents a 4-byte HD Rumble block that stops motor vibration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-rumble.ts#SwitchRumbleParams",
+      "label": "Interface",
+      "name": "SwitchRumbleParams",
+      "parent": "",
+      "signature": "export interface SwitchRumbleParams { lowFreq?: number; highFreq?: number; amplitude: number; durationMs?: number; target?: 'both' | 'left' | 'right'; }",
+      "description": "Describes the parameters required to define a specific Nintendo Switch HD Rumble pulse or steady vibration.",
+      "params": {
+        "lowFreq": "Low-band frequency in Hz, defaults to 160.",
+        "highFreq": "High-band frequency in Hz, defaults to 320.",
+        "amplitude": "Vibration intensity, must be between 0 and 1.",
+        "durationMs": "Optional duration in milliseconds, managed by SwitchControllerManager.",
+        "target": "Which motor(s) to drive, defaults to 'both'."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-rumble.ts#SWITCH_RUMBLE_PRESETS",
+      "label": "Constant",
+      "name": "SWITCH_RUMBLE_PRESETS",
+      "parent": "",
+      "signature": "export const SWITCH_RUMBLE_PRESETS: Readonly<Record<'off' | 'tap' | 'impact' | 'heavy' | 'buzz', Readonly<SwitchRumbleParams>>> = Object.freeze({ ... });",
+      "description": "Provides a collection of predefined, ready-to-use HD Rumble presets for common gameplay feedback patterns.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-rumble.ts#clamp",
+      "label": "Function",
+      "name": "clamp",
+      "parent": "",
+      "signature": "function clamp(value: number, min: number, max: number): number",
+      "description": "Constrains a given numeric value to remain within a specified minimum and maximum range, returning the clamped value.",
+      "params": {
+        "value": "The number to be constrained.",
+        "min": "The minimum allowed value.",
+        "max": "The maximum allowed value."
+      },
+      "returns": "the value clamped between min and max",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-rumble.ts#encodeHdRumble",
+      "label": "Function",
+      "name": "encodeHdRumble",
+      "parent": "",
+      "signature": "export function encodeHdRumble(lowFreq: number, highFreq: number, amplitude: number, out: Uint8Array, offset = 0): void",
+      "description": "Encodes a single HD Rumble motor command into a 4-byte sequence written into the provided buffer starting at the specified offset. It handles amplitude clamping and applies logarithmic scaling for frequencies and piecewise functions for amplitude.",
+      "params": {
+        "lowFreq": "The low-band frequency in Hz.",
+        "highFreq": "The high-band frequency in Hz.",
+        "amplitude": "The vibration intensity, clamped between 0 and 1.",
+        "out": "The Uint8Array buffer where the 4 bytes will be written.",
+        "offset": "The starting byte offset in the output buffer, defaults to 0."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided Uint8Array 'out' by writing 4 bytes to it.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-rumble.ts#buildRumbleReport",
+      "label": "Function",
+      "name": "buildRumbleReport",
+      "parent": "",
+      "signature": "export function buildRumbleReport(packetCounter: number, left: SwitchRumbleParams | null, right: SwitchRumbleParams | null): Uint8Array<ArrayBuffer>",
+      "description": "Constructs the complete 9-byte payload required for Nintendo Switch output report 0x10. It sets the packet counter and calls encodeHdRumble for the left and right motors, using neutral parameters if the provided parameters are null or have zero amplitude.",
+      "params": {
+        "packetCounter": "The sequence counter for the report.",
+        "left": "Parameters for the left motor, or null.",
+        "right": "Parameters for the right motor, or null."
+      },
+      "returns": "a Uint8Array containing the 9-byte rumble payload.",
+      "raises": [],
+      "side_effects": "creates and returns a new Uint8Array buffer.",
+      "calls": [
+        "encodeHdRumble"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}
