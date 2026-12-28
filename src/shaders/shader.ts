@@ -13,7 +13,7 @@ import { SHADER_INCLUDES } from './shader-includes';
 import { SkinnedMeshData } from '../core/model/model-data';
 import { PackedMeshData } from '../core/packed-mesh';
 import { InstanceBatch, InstanceLayout, Instancing } from '../core/render/instancing';
-import { ProgramState } from '../core/render/program-state';
+import { ProgramState, UniformKind, UniformNames } from '../core/render/program-state';
 import { VertexArray } from './vertex-array';
 import { InterleavedLayout, SharedMeshBuffers, SharedMeshes } from '../core/render/mesh-buffers';
 
@@ -135,9 +135,21 @@ export class Shader extends JsonSerializable {
    * sources and defines on the same context (set before `initialize()`): for
    * many renderers of one kind, such as grass tiles. A shared program is never
    * deleted. Uniforms are per program, so every draw must set the ones it uses.
+   * The engine's own shaders, not changed, always share theirs: linking a
+   * program holds up the page, in Firefox for a good part of a second each.
    * @type {boolean}
    */
   public shareProgram = false;
+
+  /**
+   * One of the engine's own shaders with its own sources: it shares its program
+   * whatever `shareProgram` says. Classes made from them may set uniforms only
+   * once, so they are not unless they say so.
+   */
+  protected get isBuiltIn(): boolean {
+    return false;
+  }
+
   private static readonly sharedPrograms = new WeakMap<WebGL2RenderingContext, Map<string, WebGLProgram>>();
   /**
    * The program in use is shared with other shaders: compiling a new one or
@@ -165,7 +177,7 @@ export class Shader extends JsonSerializable {
     public vertexUri: string = ShaderSources.vertex.default,
   ) {
     super('Shader');
-    this._serializationIgnoreKeys.push('vertexArray', 'recompiling', 'recompileAgain');
+    this._serializationIgnoreKeys.push('vertexArray', 'recompiling', 'recompileAgain', 'ownUniforms', 'useOwn', 'useOwnProgram');
     this._uuid = uuidv4();
   }
 
@@ -203,11 +215,13 @@ export class Shader extends JsonSerializable {
     vsSource = Shader.withDefines(vsSource, this.defines);
     fsSource = Shader.withDefines(fsSource, this.defines);
 
-    const shareKey = this.shareProgram ? `${vsSource}\u0000${fsSource}` : '';
-    if (this.shareProgram) {
+    const share = this.shareProgram || this.isBuiltIn;
+    const shareKey = share ? `${vsSource}\u0000${fsSource}` : '';
+    if (share) {
       const shared = Shader.sharedPrograms.get(this.gl)?.get(shareKey);
       if (shared) {
         this._shaderProgram = shared;
+        this.ownUniforms.clear();
         this.usesSharedProgram = true;
         this._initialized = true;
         return true;
@@ -235,7 +249,8 @@ export class Shader extends JsonSerializable {
       vertexShader,
       fragmentShader,
     ) as WebGLProgram;
-    if (this.shareProgram && this._shaderProgram) {
+    this.ownUniforms.clear();
+    if (share && this._shaderProgram) {
       let programs = Shader.sharedPrograms.get(this.gl);
       if (!programs) Shader.sharedPrograms.set(this.gl, (programs = new Map()));
       programs.set(shareKey, this._shaderProgram);
@@ -501,6 +516,7 @@ export class Shader extends JsonSerializable {
       return;
     }
     this.gl.useProgram(this._shaderProgram);
+    if (this.isBuiltIn) this.claimProgram(this.programState);
   }
 
   /**
@@ -525,7 +541,7 @@ export class Shader extends JsonSerializable {
    * @param value The mat4 value.
    */
   public setMat4(name: string, value: mat4): void {
-    this.send(name, value, (location) => this.gl.uniformMatrix4fv(location, false, value as Float32Array));
+    this.send(name, 'mat4', value);
   }
 
   /**
@@ -534,7 +550,7 @@ export class Shader extends JsonSerializable {
    * @param value The mat3 value.
    */
   public setMat3(name: string, value: mat3): void {
-    this.send(name, value, (location) => this.gl.uniformMatrix3fv(location, false, value as Float32Array));
+    this.send(name, 'mat3', value);
   }
 
   /**
@@ -543,7 +559,7 @@ export class Shader extends JsonSerializable {
    * @param vec The vec4 value.
    */
   public setVec4(name: string, vec: vec4): void {
-    this.send(name, vec, (location) => this.gl.uniform4fv(location, vec as Float32Array));
+    this.send(name, 'vec4', vec);
   }
 
   /**
@@ -552,7 +568,7 @@ export class Shader extends JsonSerializable {
    * @param vec The vec3 value.
    */
   public setVec3(name: string, vec: vec3): void {
-    this.send(name, vec, (location) => this.gl.uniform3fv(location, vec as Float32Array));
+    this.send(name, 'vec3', vec);
   }
 
   /**
@@ -561,7 +577,7 @@ export class Shader extends JsonSerializable {
    * @param vec The vec2 value.
    */
   public setVec2(name: string, vec: vec2): void {
-    this.send(name, vec, (location) => this.gl.uniform2fv(location, vec as Float32Array));
+    this.send(name, 'vec2', vec);
   }
 
   /**
@@ -570,7 +586,7 @@ export class Shader extends JsonSerializable {
    * @param num The float value.
    */
   public setFloat(name: string, num: number): void {
-    this.send(name, num, (location) => this.gl.uniform1f(location, num));
+    this.send(name, 'float', num);
   }
 
   /**
@@ -579,7 +595,7 @@ export class Shader extends JsonSerializable {
    * @param num The integer value.
    */
   setInt(name: string, num: number) {
-    this.send(name, num, (location) => this.gl.uniform1i(location, num));
+    this.send(name, 'int', num);
   }
 
   /**
@@ -588,16 +604,29 @@ export class Shader extends JsonSerializable {
    * @param values Four floats per element.
    */
   public setVec4Array(name: string, values: Float32Array | number[]): void {
-    this.send(name, values, (location) => this.gl.uniform4fv(location, values));
+    this.send(name, 'vec4', values);
   }
 
   /** Sends a uniform's value, when the program has it and not that value already. */
-  protected send(name: string, value: number | ArrayLike<number>, upload: (location: WebGLUniformLocation) => void): void {
-    const state = this.programState, location = state.uniform(name);
-    if (location === null || !state.changes(name, value)) return;
-    this.use();
-    upload(location);
+  protected send(name: string, kind: UniformKind, value: number | ArrayLike<number>): void {
+    const state = this.programState;
+    if (this.isBuiltIn) {
+      this.claimProgram(state);
+      this.ownUniforms.add(name);
+    }
+    state.send(name, kind, value, this.useOwn);
   }
+
+  /** The uniforms it has set, for the program it shares. */
+  private readonly ownUniforms = new UniformNames();
+  private readonly useOwn = (): void => this.use();
+
+  /** Before a draw with a program shared by default: what others set in it, and not this shader, is taken back. */
+  private claimProgram(state: ProgramState): void {
+    state.claim(this, this.ownUniforms, this.useOwnProgram);
+  }
+
+  private readonly useOwnProgram = (): void => this.gl.useProgram(this._shaderProgram);
 
   /** The program's locations and last uniform values. */
   public get programState(): ProgramState {
