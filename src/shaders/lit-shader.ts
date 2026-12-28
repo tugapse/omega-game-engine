@@ -70,6 +70,10 @@ export class LitShader extends Shader {
     );
   }
 
+  protected override get isBuiltIn(): boolean {
+    return this.constructor === LitShader && this.fragUri === ShaderSources.frag.default_lit && this.vertexUri === ShaderSources.vertex.default;
+  }
+
   /** Its own fragment stage can; shaders made from it with another one (water, graphs, sprites) cannot. */
   public override get cutsAlpha(): boolean {
     return this.fragUri === ShaderSources.frag.default_lit;

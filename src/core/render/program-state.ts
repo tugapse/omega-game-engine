@@ -6,6 +6,9 @@
 
 type UniformValue = number | ArrayLike<number>;
 
+/** How a uniform is sent: a float, an integer, vectors (arrays of them, for the longest) and matrices. */
+export type UniformKind = 'float' | 'int' | 'vec2' | 'vec3' | 'vec4' | 'mat3' | 'mat4';
+
 const states = new WeakMap<WebGLProgram, ProgramState>();
 
 /** The locations and last uniform values of one linked program. */
@@ -13,6 +16,9 @@ export class ProgramState {
   private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
   private readonly attributes = new Map<string, number>();
   private readonly values = new Map<string, number | Float32Array>();
+  private readonly kinds = new Map<string, UniformKind>();
+  /** Who set the uniforms last, of those who share the program and may leave some of them out (see `claim`). */
+  private user: object | null = null;
 
   private constructor(private readonly gl: WebGL2RenderingContext, private readonly program: WebGLProgram) {}
 
@@ -70,5 +76,77 @@ export class ProgramState {
     }
     this.values.set(name, Float32Array.from(value));
     return true;
+  }
+
+  /**
+   * Sends a uniform's value, when the program has it and not that value already.
+   * @param name The uniform's name.
+   * @param kind What it is.
+   * @param value Its value.
+   * @param use Puts the program in use; called only when there is something to send.
+   */
+  send(name: string, kind: UniformKind, value: UniformValue, use: () => void): void {
+    const location = this.uniform(name);
+    if (location === null || !this.changes(name, value)) return;
+    this.kinds.set(name, kind);
+    use();
+    this.upload(location, kind, value);
+  }
+
+  private upload(location: WebGLUniformLocation, kind: UniformKind, value: UniformValue): void {
+    const gl = this.gl, list = value as Float32Array;
+    switch (kind) {
+      case 'float': return gl.uniform1f(location, value as number);
+      case 'int': return gl.uniform1i(location, value as number);
+      case 'vec2': return gl.uniform2fv(location, list);
+      case 'vec3': return gl.uniform3fv(location, list);
+      case 'vec4': return gl.uniform4fv(location, list);
+      case 'mat3': return gl.uniformMatrix3fv(location, false, list);
+      case 'mat4': return gl.uniformMatrix4fv(location, false, list);
+    }
+  }
+
+  /**
+   * One of those who share the program is about to draw. The uniforms that it never set, and another did, go back
+   * to zero: what they would be in a program of its own.
+   * @param user Who draws.
+   * @param own The names of the uniforms it has set so far.
+   * @param use Puts the program in use; called only when there is something to send.
+   */
+  claim(user: object, own: UniformNames, use: () => void): void {
+    if (this.user === user) return;
+    this.user = user;
+    for (const name of own.missingFrom(this.kinds)) {
+      const last = this.values.get(name)!;
+      this.send(name, this.kinds.get(name)!, typeof last === 'number' ? 0 : new Float32Array(last.length), use);
+    }
+  }
+}
+
+/** The uniforms that one shader has set. */
+export class UniformNames {
+  private readonly names = new Set<string>();
+  private missing: string[] = [];
+  private known = -1;
+
+  add(name: string): void {
+    if (this.names.has(name)) return;
+    this.names.add(name);
+    this.known = -1;
+  }
+
+  /** Those of a program that are not here; worked out again only when either has more. */
+  missingFrom(kinds: ReadonlyMap<string, unknown>): readonly string[] {
+    if (this.known !== kinds.size) {
+      this.known = kinds.size;
+      this.missing = [...kinds.keys()].filter((name) => !this.names.has(name));
+    }
+    return this.missing;
+  }
+
+  /** For another program. */
+  clear(): void {
+    this.names.clear();
+    this.known = -1;
   }
 }

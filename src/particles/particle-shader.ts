@@ -36,6 +36,10 @@ export class ParticleShader extends UnlitShader {
     this._serializationIgnoreKeys.push('look');
   }
 
+  protected override get isBuiltIn(): boolean {
+    return this.constructor === ParticleShader && this.fragUri === ShaderSources.frag.particle && this.vertexUri === ShaderSources.vertex.particle;
+  }
+
   override loadDataIntoShader(): void {
     super.loadDataIntoShader();
     const { look } = this, frames = look?.frames;

@@ -33,6 +33,10 @@ export class UnlitShader extends Shader {
     super(gl, material, ShaderSources.frag.default_unlit, ShaderSources.vertex.default);
   }
 
+  protected override get isBuiltIn(): boolean {
+    return this.constructor === UnlitShader && this.fragUri === ShaderSources.frag.default_unlit && this.vertexUri === ShaderSources.vertex.default;
+  }
+
   /** Its own fragment stage can; shaders made from it with another one (water, graphs, sprites) cannot. */
   public override get cutsAlpha(): boolean {
     return this.fragUri === ShaderSources.frag.default_unlit;
