@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a barrel file, aggregating and re-exporting essential components from the Omega Engine's core sub-modules. Its primary role is to provide a unified, single entry point for accessing fundamental engine features such as rendering, scene management, and resource handling. It defines no runtime logic but serves purely as a namespace aggregator for core utilities and interfaces."
+    "semantic_summary": "This module functions as a barrel file, aggregating and re-exporting all essential components from the Omega Engine's core directories. It serves as a unified API surface, providing a single entry point for accessing fundamental engine features such as rendering, scene management, and resource handling. Its primary role is structural, consolidating numerous submodules into one accessible location without containing implementation logic itself."
   },
   "graph_edges": [
     {

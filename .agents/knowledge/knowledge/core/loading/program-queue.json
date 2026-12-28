@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "ProgramQueue",
+    "source_path": "/core/loading/program-queue.ts",
+    "doc_path": "/core/loading/program-queue.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the scheduling and execution flow for program links, controlling whether they run immediately or are batched across animation frames. It uses a static queue mechanism to throttle execution, ensuring that frame-batched tasks do not exceed a defined time threshold (ENOUGH). The system supports both immediate execution paths and controlled, frame-by-frame processing via `work()` and `betweenFrames()` calls."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/loading/program-queue.ts",
+      "target": "/core/loading/between-frames.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "performance"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the procedural generation and rendering of rocky outcrops across a terrain surface. It dynamically calculates which tiles are visible based on camera proximity and terrain features, using a system that relies on terrain versioning for state consistency. It handles both mesh-based rendering via instanced meshes and texture-based rendering, updating the scene graph when configuration or terrain state changes."
+    "semantic_summary": "This component manages the dynamic generation and rendering of rocky outcrops across a terrain surface, functioning as a specialized behaviour attached to a terrain system. It calculates rock placement based on camera proximity, terrain height, and configured density parameters, dynamically updating instances every frame. It handles rendering pipeline setup, switching between custom materials and terrain shaders based on configuration, and manages the lifecycle of rock instances via instanced rendering."
   },
   "graph_edges": [
     {
@@ -16,37 +16,22 @@
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/core/color.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
-      "target": "/core/render/engine-quality.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
       "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/interfaces/json-serialized-data.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
-      "target": "/materials/lit-material.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
-      "target": "/shaders/lit-shader.json",
+      "target": "/core/color.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
       "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/terrain/terrain-outcrops.ts",
+      "target": "/core/render/engine-quality.json",
       "relation": "imports"
     },
     {
@@ -66,48 +51,38 @@
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/terrain/terrain-behaviour.json",
+      "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/terrain/terrain-shader.json",
+      "target": "/materials/lit-material.json",
       "relation": "imports"
     },
     {
       "source": "/terrain/terrain-outcrops.ts",
-      "target": "/terrain/terrain-prop-entries.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
-      "target": "/terrain/plants.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
-      "target": "/terrain/prop-draws.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
-      "target": "/terrain/prop-entries.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
-      "target": "/terrain/terrain-biomes.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-outcrops.ts",
-      "target": "/terrain/outcrop-rocks.json",
+      "target": "/shaders/lit-shader.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext",
+      "PlantField",
+      "TerrainGrid",
+      "TerrainBehaviour",
+      "TerrainShader",
+      "PropLibrary",
+      "TerrainPropEntry",
+      "PackedPlant",
+      "PlantCell",
+      "PlantCells",
+      "PropDraws",
+      "PropEntries",
+      "Biomes",
+      "OutcropRocks"
+    ],
     "has_side_effects": true
   }
 }

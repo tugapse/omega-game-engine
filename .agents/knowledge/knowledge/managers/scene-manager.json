@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "SceneManager is a static utility class responsible for orchestrating the entire lifecycle of a 3D scene within the application. It handles complex operations such as loading scene data from JSON, instantiating all constituent entities, meshes, and textures. Its primary role involves coordinating resource acquisition, resolving entity relationships, and generating serializable snapshots of the current scene state."
+    "semantic_summary": "This component acts as the central manager for the entire scene lifecycle, responsible for loading, instantiating, and serializing complex scene data structures. It orchestrates the process by loading mesh data, acquiring necessary textures and cubemaps via resource managers, and building the entity graph from raw JSON inputs. It handles the critical post-instantiation steps like preparing transforms and resolving inter-entity references to form a coherent scene state."
   },
   "graph_edges": [
     {
@@ -62,9 +62,7 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

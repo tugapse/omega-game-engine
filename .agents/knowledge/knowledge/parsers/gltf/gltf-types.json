@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "gltf-types.ts",
+    "source_path": "/parsers/gltf/gltf-types.ts",
+    "doc_path": "/parsers/gltf/gltf-types.json",
+    "type": "model"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a strict definition layer, containing TypeScript interfaces and constant enumerations that model the complete structure of a glTF 2.0 JSON file according to the Khronos specification. It defines data structures such as GltfDocument, GltfMaterial, GltfNode, and GltfAccessor, but contains no runtime parsing logic. Its sole responsibility is to provide the canonical schema against which glTF data is validated and consumed by downstream parsers."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/gltf/gltf-types.ts",
+      "target": "/parsers/gltf/gltf-types.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

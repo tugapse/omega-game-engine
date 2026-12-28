@@ -1,0 +1,48 @@
+{
+  "component": {
+    "name": "LoadingProgressBehaviour",
+    "source_path": "/ui/loading-progress-behaviour.ts",
+    "doc_path": "/ui/loading-progress-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the LoadingProgressBehaviour, responsible for managing and visually representing loading progress across the game's loading screen. It calculates progress either based on a fixed trial cycle or by reading the current progress from the Scenes manager. The component then iterates over parent behaviors (like UiProgress, UiImage, UiText) to update their visual states based on the calculated progress value."
+  },
+  "graph_edges": [
+    {
+      "source": "/ui/loading-progress-behaviour.ts",
+      "target": "/managers/scenes.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/loading-progress-behaviour.ts",
+      "target": "/text/text-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/loading-progress-behaviour.ts",
+      "target": "/ui/ui-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/loading-progress-behaviour.ts",
+      "target": "/ui/ui-image.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/loading-progress-behaviour.ts",
+      "target": "/ui/ui-progress.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/ui/loading-progress-behaviour.ts",
+      "target": "/ui/ui-text.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

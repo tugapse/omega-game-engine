@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/managers/loading/index.ts",
+    "doc_path": "/managers/loading/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module serves as an export barrel for the loading manager functionality. Its primary role is to aggregate and expose all related components, specifically those concerning scene readiness checks, under the 'managers/loading' namespace. It facilitates centralized access to scene loading logic without exposing internal implementation details. It acts purely as a routing point for related modules within the repository structure."
+  },
+  "graph_edges": [
+    {
+      "source": "/managers/loading/index.ts",
+      "target": "/managers/loading/scene-readiness.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

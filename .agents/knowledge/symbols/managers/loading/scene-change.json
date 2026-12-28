@@ -1,0 +1,135 @@
+{
+  "source_path": "/managers/loading/scene-change.ts",
+  "symbols": [
+    {
+      "id": "/managers/loading/scene-change.ts#SHORTEST",
+      "label": "Constant",
+      "name": "SHORTEST",
+      "parent": "",
+      "signature": "const SHORTEST = 500;",
+      "description": "Defines the minimum duration in milliseconds that a loading screen must be displayed to prevent it from appearing as a mere flash.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-change.ts#LONGEST",
+      "label": "Constant",
+      "name": "LONGEST",
+      "parent": "",
+      "signature": "const LONGEST = 30_000;",
+      "description": "Sets the maximum allowed wait time in milliseconds for scene preparation, used for both general scene loading and the loading screen itself.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-change.ts#LONGEST_SCREEN",
+      "label": "Constant",
+      "name": "LONGEST_SCREEN",
+      "parent": "",
+      "signature": "const LONGEST_SCREEN = 5_000;",
+      "description": "Specifies the maximum wait time in milliseconds specifically for the loading screen preparation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-change.ts#SceneChangeState",
+      "label": "Interface",
+      "name": "SceneChangeState",
+      "parent": "",
+      "signature": "export interface SceneChangeState { replaced(): boolean; screen: string | null; progress(part: number): void; }",
+      "description": "Defines the state interface required by SceneChange, providing methods to check if the transition has been superseded, retrieve the current loading screen name, and update loading progress.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-change.ts#SceneChange",
+      "label": "Class",
+      "name": "SceneChange",
+      "parent": "",
+      "signature": "export class SceneChange { constructor(private readonly host: SceneHost, private readonly state: SceneChangeState) {}}",
+      "description": "Manages the process of transitioning between scenes, orchestrating the display of a loading screen while preparing the next scene in the background.",
+      "params": {
+        "host": "The SceneHost implementation responsible for scene operations",
+        "state": "The SceneChangeState object tracking the transition status"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-change.ts#SceneChange.showScreen",
+      "label": "Method",
+      "name": "SceneChange.showScreen",
+      "parent": "SceneChange",
+      "signature": "async showScreen(name: string): Promise<void>",
+      "description": "Displays the specified scene as a loading screen. It first checks if the screen is already active; if not, it attempts to prepare the scene, waits for readiness, and activates it if the transition hasn't been superseded.",
+      "params": {
+        "name": "The name of the scene to be displayed as the loading screen"
+      },
+      "returns": "a Promise that resolves when the loading screen is successfully activated or if the transition is superseded",
+      "raises": [],
+      "side_effects": "updates this.state.screen to the provided name if successful",
+      "calls": [
+        "SceneReadiness.wait",
+        "SceneHost.prepare",
+        "SceneHost.activate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-change.ts#SceneChange.prepareBehind",
+      "label": "Method",
+      "name": "SceneChange.prepareBehind",
+      "parent": "SceneChange",
+      "signature": "async prepareBehind(name: string): Promise<Scene | null>",
+      "description": "Prepares a target scene in the background while a loading screen is active. It uses a progress callback to track preparation, waits for completion, enforces a minimum display time, and returns the scene or null if superseded.",
+      "params": {
+        "name": "The name of the scene to prepare"
+      },
+      "returns": "the prepared Scene object, or null if the transition was replaced by a newer request",
+      "raises": [],
+      "side_effects": "calls ProgramQueue.begin() and ProgramQueue.end(), updates state.progress(1) if successful",
+      "calls": [
+        "SceneReadiness.during",
+        "SceneReadiness.wait",
+        "SceneChange.pause",
+        "SceneHost.prepare"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-change.ts#SceneChange.pause",
+      "label": "Method",
+      "name": "SceneChange.pause",
+      "parent": "SceneChange",
+      "signature": "private static pause(ms: number): Promise<void>",
+      "description": "Pauses execution for a specified duration in milliseconds if the duration is positive; otherwise, it resolves immediately.",
+      "params": {
+        "ms": "The duration to pause in milliseconds"
+      },
+      "returns": "a Promise that resolves after the specified delay or immediately",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

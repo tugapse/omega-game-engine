@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "LoadingWork",
+    "source_path": "/core/loading/loading-work.ts",
+    "doc_path": "/core/loading/loading-work.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, LoadingWork, serves as a static counter mechanism within the engine to monitor asynchronous loading operations. It tracks the total number of operations started, those completed, and partial steps in flight. It provides methods to register promises for tracking and to increment counters for ongoing, incomplete resource processing. Its primary role is to give the engine a global view of loading progress."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/loading/loading-work.ts",
+      "target": "/core/loading/loading-work.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

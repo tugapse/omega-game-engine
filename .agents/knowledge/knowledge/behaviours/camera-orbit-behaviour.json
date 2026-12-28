@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "CameraOrbitBehaviour",
+    "source_path": "/behaviours/camera-orbit-behaviour.ts",
+    "doc_path": "/behaviours/camera-orbit-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a camera controller that manages orbiting, panning, and zooming around a specified target point. It uses spherical coordinates to calculate the camera's position and orientation based on user input from mouse events. The behavior supports smooth state transitions via damping, automatic rotation, and dynamically adjusting the view to fit specified bounding boxes."
+  },
+  "graph_edges": [
+    {
+      "source": "/behaviours/camera-orbit-behaviour.ts",
+      "target": "/core/input.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/camera-orbit-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/camera-orbit-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

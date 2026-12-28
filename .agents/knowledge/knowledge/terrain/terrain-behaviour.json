@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central controller for the entire terrain system, managing chunk rendering, heightmap manipulation, biome generation, cave carving, and physics collision. It orchestrates complex state updates through methods like refreshBiomes and refreshCaves, ensuring terrain integrity during editing operations like sculpting and painting. It handles serialization/deserialization of the entire terrain state, including chunk data and cave configurations."
+    "semantic_summary": "This component is the core terrain management system, responsible for orchestrating all terrain features including chunk rendering, heightmap manipulation, biome generation, cave carving, and physics collision. It manages the lifecycle of terrain data, handling initialization, frame-by-frame updates via synchronization, and complex world editing operations like sculpting and painting. It provides robust serialization/deserialization capabilities for saving and loading the entire terrain state, including its history and cave structures."
   },
   "graph_edges": [
     {

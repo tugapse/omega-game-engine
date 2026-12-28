@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "SceneReadiness",
+    "source_path": "/managers/loading/scene-readiness.ts",
+    "doc_path": "/managers/loading/scene-readiness.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the complex, asynchronous process of ensuring a Scene object is fully loaded and prepared for rendering before it is displayed. It orchestrates multiple drawing passes, reports loading progress based on file and shader completion, and enforces time limits via a readiness check. The primary role is to bridge the gap between a partially loaded state and a fully interactive, ready state for visualization."
+  },
+  "graph_edges": [
+    {
+      "source": "/managers/loading/scene-readiness.ts",
+      "target": "/core/loading/between-frames.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/loading/scene-readiness.ts",
+      "target": "/core/loading/loading-work.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/loading/scene-readiness.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/loading/scene-readiness.ts",
+      "target": "/entities/scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/loading/scene-readiness.ts",
+      "target": "/text/text-preparation.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

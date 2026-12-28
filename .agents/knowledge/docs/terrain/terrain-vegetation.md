@@ -1,73 +1,64 @@
 # TerrainVegetationBehaviour (`src/terrain/terrain-vegetation.ts`)
 
-This file manages the scattering, rendering, and lifecycle of vegetation (trees, plants) across terrain chunks, integrating with terrain data and rendering systems.
+This file manages the scattering, rendering, and lifecycle of vegetation (trees and props) across terrain chunks, integrating with terrain data and rendering systems.
 
 ## Look here to
-- How to force a complete recalculation of all scattered vegetation instances across all chunks?
-- Where should I modify the parameters controlling plant density, cell size, or water level?
-- How do I implement custom logic for how a world point interacts with tree trunks (e.g., for collision)?
-- What determines which set of species is used: custom ones or the built-in trees?
-- How do I adjust the visual representation of distant vegetation (impostors)?
+- How to change the density or cell size of scattered vegetation.
+- Where to modify the logic for chunk rebuilding based on terrain changes.
+- How to define or alter a custom `VegetationSpecies` for scattering.
+- What controls the rendering quality features like `impostors` or `roundLight`.
+- How to implement custom collision/walking logic using `pushOut`.
 
 ## Not here
-- The definition of a single plant mesh or its material properties: defined in `VegetationPart` interface and related files.
-- The core logic for terrain height or painting changes: handled by `TerrainBehaviour` ([terrain/terrain-vegetation.ts]).
-- The specific data structure for a single scattered item: defined in `./terrain-scatter.ts`.
-- The implementation of the rendering pipeline for instanced meshes: handled by `core/render/instancing.ts`.
+- The definition of a single plant mesh or its materials: defined in `VegetationPart` interface.
+- The specific logic for terrain height/painting changes: handled by `TerrainBehaviour` ([terrain/terrain-behaviour.md]).
+- The base implementation for entity lifecycle methods: provided by `EntityBehaviour` ([behaviours/entity-behaviour.md]).
+- The structure of baked props: defined in `PropLibrary` and `PropSet` ([props/prop-set.md]).
 
 ## How it works
 ### Initializing Vegetation
-1. The `TerrainVegetationBehaviour` is instantiated, receiving a `WebGL2RenderingContext` (`gl`).
-2. It initializes a `PropLibrary` and sets default scattering parameters (`seed`, `density`, `cell`, etc.).
-3. The `constructor` sets the initial species, defaulting to `BuiltinTrees.species()` if none are provided.
+1. An instance of `TerrainVegetationBehaviour` is created, receiving a `WebGL2RenderingContext` and an optional array of `VegetationSpecies`.
+2. The constructor initializes `PropLibrary` and sets up internal state variables like `species`, `library`, and `seed`.
+3. When `prepareToShow()` is called, it triggers `refresh()`.
+4. `refresh()` checks if the terrain and scene are available and if `holdDuringStrokes` is true while the terrain is open; if so, it exits.
+5. A `PlantField` is instantiated or retrieved, and its options (like `drawDistance`) are set based on the behaviour's properties.
+6. The system iterates over all chunks from `terrain.grid.all()`.
+7. For each chunk, it calculates a unique `key` based on terrain versions, configuration parameters (`seed`, `density`, `speciesVersion`, etc.), and the active `libraryKey`.
+8. If the chunk's key is new or different, `TerrainScatter.place` is called to generate `ScatterItem`s, which are then passed to `field.set()` after being processed by `PlantCells.cut(this.pack(items))`.
+9. After iterating, any chunks present in the map but not in the current terrain iteration are removed, and `field.settle()` is called.
 
-### Updating and Rebuilding Chunks
-1. The `update(elapsed)` method calls `refresh()`.
-2. `refresh(limit)` checks if the behaviour is active and if `holdDuringStrokes` is true and the terrain is open.
-3. It creates or retrieves a `PlantField` instance.
-4. It calculates a unique `numbers` key based on current settings (`seed`, `density`, `cell`, `speciesVersion`, etc.).
-5. It iterates over all chunks in `terrain.grid.all()`:
-    a. It constructs a composite key for the chunk based on terrain versions and the current vegetation parameters.
-    b. If the chunk's key does not match the current state or the build limit is reached, it calls `TerrainScatter.place` to generate `items`.
-    c. It then calls `field.set(id, PlantCells.cut(this.pack(items)))` to register the instances with the field.
-6. It cleans up chunks present in the old map but missing in the current terrain iteration.
-7. Finally, `field.settle()` is called to finalize the rendering updates.
+### Updating State
+1. `update(elapsed)` calls `super.update(elapsed)` and then calls `refresh()`.
+2. `refresh()` executes the chunk iteration and rebuilding logic described above.
 
-### Calculating Plant Instances (`pack`)
-1. The `pack` method first checks if the `looksKey` has changed (based on species version, wind, etc.); if so, it clears and increments the `generation`.
-2. It iterates through the `ScatterItem`s for a chunk.
-3. If the species has a `prop` defined, it uses `Instancing.pack` with prop-specific data retrieved from the `PropLibrary`.
-4. If the species is composed of parts, it iterates over `s.parts`, generating a `PlantGroup` for each part using `partLook`.
-5. The resulting `PackedPlant` array is returned.
-
-### Collision Checking (`pushOut`)
-1. `pushOut` first retrieves the local coordinates of the input `point` relative to the terrain.
-2. It iterates over a 3x3x3 neighborhood of chunks around the point.
-3. For each item in those chunks, it checks if the point falls within the exclusion radius (`trunk`) of the plant.
-4. If a collision is detected, the local coordinates are adjusted to move the point outside the trunk's radius.
-5. If movement occurs, the local coordinates are transformed back into world coordinates using the terrain's model matrix.
+### Rendering Preparation
+1. `pack(items)` is called to convert `ScatterItem`s into `PackedPlant` instances.
+2. It checks if the combination of `speciesVersion`, `libraryKey`, `wind`, `impostors`, and `roundLight` has changed; if so, it resets `looksKey` and increments `generation`.
+3. For each item, it determines if it uses a baked prop (`s.prop`) or individual parts.
+4. If a prop is used, `Instancing.pack` is called using data from the `PropLibrary`.
+5. If parts are used, `Instancing.pack` is called for each part, and a `PlantGroup` is created via `this.partLook`.
+6. `this.lookFor` ensures that a `PlantGroup` (the "look") is generated only once per unique ID, using `PropDraws.group` if it's a prop, or creating a custom structure if it's a mesh part.
 
 ## Changing it
-### Modifying Scattering Parameters
-1. Change the desired density, cell size, or water level by adjusting `density`, `cell`, or `water` properties on the instance.
-2. If the change requires a full recalculation, call `rebuild()` or ensure the terrain state changes trigger a refresh.
-3. If using custom species, ensure the `VegetationSpecies` interface is correctly populated with `height`, `radius`, and `parts`.
+### Altering Chunk Rebuild Frequency
+1. Modify `perFrame` in `TerrainVegetationBehaviour` to control how often chunks are rebuilt during an update cycle.
+2. If you need to force a rebuild immediately outside of the update loop, call `rebuild()`.
 
-### Switching from Species to Baked Props
-1. To use baked props instead of scattered species, populate the `entries` array with enabled `TerrainPropEntry` objects.
-2. Ensure the `PropLibrary` is correctly initialized and contains the necessary assets referenced in `e.asset`.
-3. The `resolveSpecies` method handles the transition; if entries are enabled, it uses them, otherwise, it falls back to `this.species`.
+### Changing Scattering Parameters
+1. Modify `density`, `cell`, `water`, `woods`, or `open` in `TerrainVegetationBehaviour` to change the base scattering rules.
+2. If you want to use a different set of species, pass a custom array to the constructor or modify `BuiltinTrees.species()` if using built-ins.
 
-### Changing Shadow Rendering Behavior
-1. To enable/disable shadows, modify the `castShadows` property.
-2. To link this to engine quality settings, call `applyTerrainQuality(q)` when the quality preset `q` is available, which updates `this.castShadows`.
+### Implementing a New Prop-Based Species
+1. Define a new `VegetationSpecies` structure, providing `name`, `height`, `radius`, and setting the `prop` string to reference an entry in the `PropLibrary`.
+2. Ensure the corresponding entry exists and is correctly configured in the `PropLibrary` via `PropEntries`.
+3. Update `resolveSpecies` to correctly handle the new prop asset reference.
 
 ## Contracts & pitfalls
-- The `refresh()` method relies on the existence of a `TerrainBehaviour` instance on the parent entity (`this.terrain`).
-- The `pushOut` method assumes the terrain has a valid `transform` and `settings` object to perform local/world coordinate conversions.
-- The `pack` method relies on `this.library` being fully populated and versioned correctly; changes to prop assets must update the library version.
-- The `looksKey` generation is sensitive to `this.generation`, which increments when rendering parameters change, forcing a re-pack.
-- The `itemsOf` method returns an empty array if the chunk key is not found in `this.chunks`, which is the expected fallback behavior.
+- The `refresh()` method relies on `terrain.grid.all()` providing a complete view of the terrain chunks; missing chunks will be deleted from the internal map.
+- `pushOut` assumes the terrain object has a valid `toLocal` method and a `transform.modelMatrix` for coordinate conversion.
+- The `libraryKey` generation relies on `JSON.stringify(this.entries)` being stable for the same set of enabled entries.
+- If `holdDuringStrokes` is true, vegetation updates are blocked while the terrain is actively being modified via strokes.
+- `PlantField` relies on `this.gl` being a valid `WebGL2RenderingContext` during its construction.
 
 ## Configuration
 No configuration.

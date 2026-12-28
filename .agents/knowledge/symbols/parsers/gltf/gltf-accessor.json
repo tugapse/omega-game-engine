@@ -1,0 +1,251 @@
+{
+  "source_path": "/parsers/gltf/gltf-accessor.ts",
+  "symbols": [
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#TYPE_COMPONENTS",
+      "label": "Constant",
+      "name": "TYPE_COMPONENTS",
+      "parent": "",
+      "signature": "const TYPE_COMPONENTS: Record<GltfAccessorType, number> = { ... }",
+      "description": "Maps glTF accessor types (like SCALAR, VEC3) to the number of components they contain (e.g., 1, 3).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#COMPONENT_BYTES",
+      "label": "Constant",
+      "name": "COMPONENT_BYTES",
+      "parent": "",
+      "signature": "const COMPONENT_BYTES: Record<number, number> = { ... }",
+      "description": "Maps glTF component types (like GLTF_COMPONENT_FLOAT) to their size in bytes (e.g., 4).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader",
+      "label": "Class",
+      "name": "GltfAccessorReader",
+      "parent": "",
+      "signature": "export class GltfAccessorReader {",
+      "description": "Service that decodes glTF 2.0 accessors and their associated bufferViews into usable numeric arrays and gl-matrix vectors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.constructor",
+      "label": "Constructor",
+      "name": "GltfAccessorReader.constructor",
+      "parent": "GltfAccessorReader",
+      "signature": "constructor(private readonly doc: GltfDocument, private readonly buffers: (Uint8Array | undefined)[])",
+      "description": "Initializes the reader with the glTF document and an array of associated binary buffers.",
+      "params": {
+        "doc": "The parsed glTF document object.",
+        "buffers": "An array containing the binary data buffers."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.readBufferView",
+      "label": "Method",
+      "name": "GltfAccessorReader.readBufferView",
+      "parent": "GltfAccessorReader",
+      "signature": "readBufferView(index: number): Uint8Array | undefined",
+      "description": "Returns the raw byte slice corresponding to a specific bufferView index, or undefined if the view or buffer is missing.",
+      "params": {
+        "index": "The index of the bufferView to read."
+      },
+      "returns": "A Uint8Array slice of the bufferView, or undefined.",
+      "raises": [],
+      "side_effects": "reads from the internal buffers array.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.readFloat32",
+      "label": "Method",
+      "name": "GltfAccessorReader.readFloat32",
+      "parent": "GltfAccessorReader",
+      "signature": "readFloat32(accessorIndex: number): Float32Array",
+      "description": "Reads an accessor's data as a flat Float32Array. It calculates the total number of components, populates the array from the bufferView if present, and then applies sparse overrides if they exist.",
+      "params": {
+        "accessorIndex": "The index of the accessor in the glTF document."
+      },
+      "returns": "A Float32Array containing the accessor's data, or an empty array if the accessor is not found.",
+      "raises": [],
+      "side_effects": "reads from the internal buffers and applies sparse overrides.",
+      "calls": [
+        "GltfAccessorReader.fillFromBufferView",
+        "GltfAccessorReader.applySparse"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.readIndices",
+      "label": "Method",
+      "name": "GltfAccessorReader.readIndices",
+      "parent": "GltfAccessorReader",
+      "signature": "readIndices(accessorIndex: number): number[]",
+      "description": "Reads a SCALAR accessor, typically used for triangle indices, as a standard JavaScript array of numbers. It calculates the necessary stride and offsets based on the bufferView and component type.",
+      "params": {
+        "accessorIndex": "The index of the SCALAR accessor."
+      },
+      "returns": "An array of numbers representing the indices, or an empty array if the accessor or bufferView is missing.",
+      "raises": [],
+      "side_effects": "reads from the internal buffers.",
+      "calls": [
+        "GltfAccessorReader.readComponent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.readVec2",
+      "label": "Method",
+      "name": "GltfAccessorReader.readVec2",
+      "parent": "GltfAccessorReader",
+      "signature": "readVec2(accessorIndex: number): vec2[]",
+      "description": "Reads a VEC2 accessor by first retrieving the raw Float32 data and then iterating over it to construct an array of gl-matrix vec2 vectors.",
+      "params": {
+        "accessorIndex": "The index of the VEC2 accessor."
+      },
+      "returns": "An array of vec2 objects.",
+      "raises": [],
+      "side_effects": "reads from the internal buffers via readFloat32.",
+      "calls": [
+        "GltfAccessorReader.readFloat32",
+        "vec2.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.readVec3",
+      "label": "Method",
+      "name": "GltfAccessorReader.readVec3",
+      "parent": "GltfAccessorReader",
+      "signature": "readVec3(accessorIndex: number): vec3[]",
+      "description": "Reads a VEC3 accessor by first retrieving the raw Float32 data and then iterating over it to construct an array of gl-matrix vec3 vectors.",
+      "params": {
+        "accessorIndex": "The index of the VEC3 accessor."
+      },
+      "returns": "An array of vec3 objects.",
+      "raises": [],
+      "side_effects": "reads from the internal buffers via readFloat32.",
+      "calls": [
+        "GltfAccessorReader.readFloat32",
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.readMat4",
+      "label": "Method",
+      "name": "GltfAccessorReader.readMat4",
+      "parent": "GltfAccessorReader",
+      "signature": "readMat4(accessorIndex: number): mat4[]",
+      "description": "Reads a MAT4 accessor by first retrieving the raw Float32 data and then iterating over it to construct an array of gl-matrix mat4 matrices.",
+      "params": {
+        "accessorIndex": "The index of the MAT4 accessor."
+      },
+      "returns": "An array of mat4 objects.",
+      "raises": [],
+      "side_effects": "reads from the internal buffers via readFloat32.",
+      "calls": [
+        "GltfAccessorReader.readFloat32",
+        "mat4.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.readJoints",
+      "label": "Method",
+      "name": "GltfAccessorReader.readJoints",
+      "parent": "GltfAccessorReader",
+      "signature": "readJoints(accessorIndex: number): Uint16Array",
+      "description": "Reads a specific accessor (assumed to be JOINTS_0 VEC4) by first reading the data as Float32 and then copying those values into a Uint16Array.",
+      "params": {
+        "accessorIndex": "The index of the accessor."
+      },
+      "returns": "A Uint16Array containing the data.",
+      "raises": [],
+      "side_effects": "reads from the internal buffers via readFloat32.",
+      "calls": [
+        "GltfAccessorReader.readFloat32"
+      ],
+      "docstring_drift": "The docstring implies this reads a JOINTS_0 VEC4 accessor, but the implementation relies on readFloat32 and then casts the resulting Float32Array to Uint16Array, which is a potential data contract violation if the source data is not strictly integer-like."
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.fillFromBufferView",
+      "label": "Method",
+      "name": "GltfAccessorReader.fillFromBufferView",
+      "parent": "GltfAccessorReader",
+      "signature": "private fillFromBufferView(accessor: GltfAccessor, numComponents: number, out: Float32Array): void",
+      "description": "Populates the output Float32Array by reading data directly from the specified bufferView of the accessor. It calculates offsets based on stride and component size, respecting normalization if specified.",
+      "params": {
+        "accessor": "The accessor object containing bufferView and component type information.",
+        "numComponents": "The number of components per element (e.g., 3 for VEC3).",
+        "out": "The Float32Array to be populated."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "reads from the internal buffers.",
+      "calls": [
+        "GltfAccessorReader.readComponent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.applySparse",
+      "label": "Method",
+      "name": "GltfAccessorReader.applySparse",
+      "parent": "GltfAccessorReader",
+      "signature": "private applySparse(accessor: GltfAccessor, numComponents: number, out: Float32Array): void",
+      "description": "Overrides values in the output array using sparse data entries. It reads target indices and source values from their respective bufferViews and copies the source values into the correct destination offset in the output array.",
+      "params": {
+        "accessor": "The accessor object containing sparse data.",
+        "numComponents": "The number of components per element.",
+        "out": "The Float32Array being modified."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "reads from the internal buffers.",
+      "calls": [
+        "GltfAccessorReader.readComponent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-accessor.ts#GltfAccessorReader.readComponent",
+      "label": "Method",
+      "name": "GltfAccessorReader.readComponent",
+      "parent": "GltfAccessorReader",
+      "signature": "private static readComponent(dv: DataView, byteOffset: number, componentType: number, normalized: boolean): number",
+      "description": "Reads a single component value from a DataView based on its component type. It handles normalization for unsigned and signed types (e.g., dividing by 255 for unsigned bytes).",
+      "params": {
+        "dv": "The DataView object to read from.",
+        "byteOffset": "The starting byte offset for the read operation.",
+        "componentType": "The glTF component type constant.",
+        "normalized": "A boolean indicating whether the value should be normalized (0.0 to 1.0)."
+      },
+      "returns": "The decoded numeric value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

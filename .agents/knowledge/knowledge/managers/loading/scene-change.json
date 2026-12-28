@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "SceneChange",
+    "source_path": "/managers/loading/scene-change.ts",
+    "doc_path": "/managers/loading/scene-change.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the complex state transitions between different visual scenes, orchestrating the display of a loading screen while a subsequent scene is prepared asynchronously. It provides methods to either show a dedicated loading screen or prepare a new scene in the background, ensuring proper timing and cancellation handling. It relies on external state tracking and a program queue to manage the loading lifecycle robustly."
+  },
+  "graph_edges": [
+    {
+      "source": "/managers/loading/scene-change.ts",
+      "target": "/core/loading/program-queue.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/loading/scene-change.ts",
+      "target": "/entities/scene.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/managers/loading/scene-change.ts",
+      "target": "/managers/loading/scenes.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

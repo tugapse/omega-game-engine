@@ -6,18 +6,35 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module is responsible for comprehensive font management, handling the loading, caching, and glyph generation pipeline for text rendering. It provides static methods to retrieve cached Font instances based on specific choices (weight, style) and manages the asynchronous loading of font resources from URIs. The component coordinates glyph generation, checking against a defined frame budget, and registers resulting glyphs into a shared atlas for efficient drawing."
+    "semantic_summary": "This module manages the lifecycle of font assets, handling loading, caching, and glyph retrieval for various font styles (weight/slant). It orchestrates the creation of Font instances based on FontChoice parameters, resolving font URIs to CSS family names via Font.familyOf. The core functionality involves throttling glyph requests against defined frame budgets to manage rendering load, interfacing with a shared GlyphAtlas for drawing."
   },
   "graph_edges": [
     {
       "source": "/text/font.ts",
+      "target": "/core/loading/loading-work.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/font.ts",
+      "target": "/core/loading/program-queue.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/font.ts",
       "target": "/core/resources/resources.json",
       "relation": "imports"
+    },
+    {
+      "source": "/text/font.ts",
+      "target": "/text/font.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "performance"
+    ],
     "has_side_effects": true
   }
 }

@@ -6,9 +6,14 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module provides a static interface for managing the lifecycle of application scenes, acting as a central coordinator for scene transitions. It relies on a registered SceneHost to handle the concrete logic of scene preparation and activation. The system manages concurrent requests using a request counter and a promise queue to ensure sequential and atomic scene changes, guaranteeing that only the latest requested scene successfully activates."
+    "semantic_summary": "This component, Scenes, acts as the central manager for controlling the lifecycle and transitions between different application scenes. It manages state variables like the current scene name, the target scene, and the loading progress across asynchronous requests. It orchestrates scene loading by interacting with a SceneHost interface to handle preparation, activation, and failure recovery during scene changes."
   },
   "graph_edges": [
+    {
+      "source": "/managers/scenes.ts",
+      "target": "/managers/scenes.json",
+      "relation": "imports"
+    },
     {
       "source": "/managers/scenes.ts",
       "target": "/entities/scene.json",

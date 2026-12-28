@@ -6,7 +6,7 @@
     "type": "model"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the comprehensive data structures required to represent imported 3D model assets, serving as the central repository for all model components. It aggregates scene hierarchy (`ModelNode`), geometry (`MeshData`), skinning data (`ModelSkin`), materials (`ModelMaterial`), and image assets (`ModelImage`). The `ModelData` interface acts as the root container, allowing parts of the model to be referenced via URI fragments for easy access during runtime loading."
+    "semantic_summary": "This component defines the core data structures necessary to represent a complete 3D model imported from formats like FBX or glTF. It encompasses interfaces for ModelData, which aggregates nodes, meshes, skins, materials, and image assets. It dictates the structure for scene hierarchy (ModelNode), rendering properties (ModelMaterial), and asset referencing (ModelImage). The structures are designed to be consumed by a higher-level system that instantiates the model in a scene."
   },
   "graph_edges": [
     {
@@ -16,12 +16,12 @@
     },
     {
       "source": "/core/model/model-data.ts",
-      "target": "/core/model/mesh.json",
+      "target": "/core/model/mesh.ts",
       "relation": "imports"
     },
     {
       "source": "/core/model/model-data.ts",
-      "target": "/animation/animation-clip.json",
+      "target": "/animation/animation-clip.ts",
       "relation": "imports"
     }
   ],

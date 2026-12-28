@@ -1,0 +1,61 @@
+{
+  "source_path": "/parsers/gltf/index.ts",
+  "symbols": [
+    {
+      "id": "/parsers/gltf/index.ts#*",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './gltf-types';",
+      "description": "Re-exports all symbols from the './gltf-types' module, making GLTF type definitions available at the top level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/index.ts#*",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './gltf-reader';",
+      "description": "Re-exports all symbols from the './gltf-reader' module, making the main GLTF reader functionality available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/index.ts#*",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './gltf-accessor';",
+      "description": "Re-exports all symbols from the './gltf-accessor' module, making GLTF accessor parsing logic available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/index.ts#*",
+      "label": "Variable",
+      "name": "*",
+      "parent": "",
+      "signature": "export * from './gltf-parser';",
+      "description": "Re-exports all symbols from the './gltf-parser' module, making the primary GLTF parser implementation available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

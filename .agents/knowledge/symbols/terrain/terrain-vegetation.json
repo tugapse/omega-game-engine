@@ -2,12 +2,12 @@
   "source_path": "/terrain/terrain-vegetation.ts",
   "symbols": [
     {
-      "id": "/terrain/terrain-vegetation.ts#VegetationPart",
+      "id": "src/terrain/terrain-vegetation.ts#VegetationPart",
       "label": "Interface",
       "name": "VegetationPart",
       "parent": "",
       "signature": "export interface VegetationPart { mesh: MeshData; materials: LitMaterial[]; }",
-      "description": "Defines a single mesh component of a plant, including its geometry data and associated materials for different rendering looks.",
+      "description": "Defines a single mesh component of a plant, including its geometry and associated materials for rendering.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#VegetationSpecies",
+      "id": "src/terrain/terrain-vegetation.ts#VegetationSpecies",
       "label": "Interface",
       "name": "VegetationSpecies",
       "parent": "",
       "signature": "export interface VegetationSpecies extends ScatterSpecies { name: string; height: number; radius: number; trunk: number; parts: VegetationPart[]; prop?: string; }",
-      "description": "Defines a specific type of plant species, extending ScatterSpecies to include physical properties like height, radius, and trunk radius for collision.",
+      "description": "Defines a specific type of plant species, including its physical properties and parts. It can be defined using individual mesh parts or by referencing a baked prop.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#PLANT_BALL",
+      "id": "src/terrain/terrain-vegetation.ts#PLANT_BALL",
       "label": "Constant",
       "name": "PLANT_BALL",
       "parent": "",
       "signature": "const PLANT_BALL = { center: 0.55, radius: 1, height: 0.45 };",
-      "description": "A constant object defining the geometric parameters for how a tree is lit as a ball, used for lighting calculations.",
+      "description": "A constant object defining the spherical shape parameters used for lighting calculations on plant crowns.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TREE_LAYERS",
+      "id": "src/terrain/terrain-vegetation.ts#TREE_LAYERS",
       "label": "Constant",
       "name": "TREE_LAYERS",
       "parent": "",
       "signature": "export const TREE_LAYERS = [0];",
-      "description": "An array defining the terrain layers upon which built-in trees are expected to grow.",
+      "description": "An array specifying the terrain layers upon which built-in trees are allowed to grow.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#BUILTIN_TREES",
+      "id": "src/terrain/terrain-vegetation.ts#BUILTIN_TREES",
       "label": "Constant",
       "name": "BUILTIN_TREES",
       "parent": "",
       "signature": "export const BUILTIN_TREES: Record<string, number> = { pine: 0, broadleaf: 1 };",
-      "description": "A map providing numerical identifiers for built-in tree types, such as 'pine' and 'broadleaf', used when referencing library entries.",
+      "description": "A map defining built-in tree identifiers used as keys for library entries.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#MeshPlacement",
+      "id": "src/terrain/terrain-vegetation.ts#MeshPlacement",
       "label": "Interface",
       "name": "MeshPlacement",
       "parent": "",
       "signature": "export interface MeshPlacement { at: [number, number, number]; scale: [number, number, number]; turn: number; }",
-      "description": "Defines the necessary transformation data—position, scale, and rotation—required to place a single instance of a mesh in the world.",
+      "description": "Defines the necessary transformation parameters (position, scale, rotation) required to place a single instance of a mesh in the world.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#ChunkPlants",
+      "id": "src/terrain/terrain-vegetation.ts#ChunkPlants",
       "label": "Interface",
       "name": "ChunkPlants",
       "parent": "",
       "signature": "interface ChunkPlants { key: string; items: ScatterItem[]; }",
-      "description": "A structure holding the unique key and the array of scattered items for a specific terrain chunk.",
+      "description": "Holds the data for plants scattered on a single terrain chunk, including a unique key for tracking and the list of scattered items.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,233 +100,243 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour",
       "label": "Class",
       "name": "TerrainVegetationBehaviour",
       "parent": "EntityBehaviour",
       "signature": "export class TerrainVegetationBehaviour extends EntityBehaviour { ... }",
-      "description": "Manages the scattering, rendering, and lifecycle of vegetation across terrain chunks. It calculates where plants should be placed based on terrain data and updates the rendering field accordingly.",
+      "description": "Manages the scattering, rendering, and lifecycle of vegetation across terrain chunks. It recalculates vegetation when terrain or configuration changes, and handles rendering via a PlantField.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal state (chunks, field, looks) and interacts with the rendering system.",
+      "side_effects": "Mutates internal state, manages rendering resources, and interacts with terrain and scene state.",
       "calls": [
-        "TerrainVegetationBehaviour.instanciate",
         "EntityBehaviour.update",
-        "TerrainBehaviour.toLocal",
-        "TerrainBehaviour.transform.modelMatrix",
+        "TerrainBehaviour.history.isOpen",
+        "PlantField.new",
+        "EngineQuality.scale",
         "TerrainGrid.key",
         "TerrainScatter.place",
-        "PlantField.new",
-        "PlantField.set",
-        "PlantField.settle",
+        "Biomes.cover",
+        "this.pack",
         "PlantCells.cut",
-        "TerrainVegetationBehaviour.pack",
-        "TerrainVegetationBehaviour.propLook",
-        "TerrainVegetationBehaviour.partLook",
-        "TerrainVegetationBehaviour.lookFor",
-        "TerrainVegetationBehaviour.resolveSpecies",
-        "PropEntries.write",
-        "PropEntries.read",
-        "EngineQuality.scale",
-        "EngineQuality.pick"
+        "field.set",
+        "field.settle",
+        "this.resolveSpecies",
+        "this.propLook",
+        "this.partLook",
+        "this.lookFor"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.instanciate",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.instanciate",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.instanciate",
       "parent": "TerrainVegetationBehaviour",
       "signature": "static override instanciate(gl: WebGL2RenderingContext): TerrainVegetationBehaviour",
-      "description": "Constructs and returns a new instance of TerrainVegetationBehaviour, requiring a WebGL2RenderingContext for initialization.",
+      "description": "Creates and returns a new instance of TerrainVegetationBehaviour, initializing it with the provided WebGL2RenderingContext.",
       "params": {
-        "gl": "The WebGL2RenderingContext"
+        "gl": "The WebGL2RenderingContext required for rendering."
       },
-      "returns": "A new TerrainVegetationBehaviour instance",
+      "returns": "A new TerrainVegetationBehaviour instance.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.constructor",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.constructor",
       "label": "Constructor",
       "name": "TerrainVegetationBehaviour.constructor",
       "parent": "TerrainVegetationBehaviour",
       "signature": "constructor(public gl: WebGL2RenderingContext, species?: VegetationSpecies[])",
-      "description": "Initializes the vegetation behaviour, setting up the WebGL context, initializing the PropLibrary, and setting the initial species list, defaulting to built-in trees if none are provided.",
+      "description": "Constructs the vegetation behaviour, initializing the WebGL context and setting the species array. It initializes the PropLibrary and registers internal keys to ignore during serialization.",
       "params": {
-        "gl": "The WebGL2RenderingContext",
-        "species": "Optional array of species to use"
+        "gl": "The WebGL2RenderingContext.",
+        "species": "Optional array of species to use; defaults to BuiltinTrees.species()"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes internal state, including the PropLibrary, and populates the species array.",
+      "side_effects": "Initializes internal state, including the PropLibrary, and sets the species array.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.toJsonObject",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.toJsonObject",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.toJsonObject",
       "parent": "TerrainVegetationBehaviour",
       "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the current state of the entity into a JsonSerializedData object, ensuring that automatically managed properties like entries and wind are correctly written.",
+      "description": "Serializes the entity's current state into a JsonSerializedData object. It includes automatically managed properties and serializes the entries and wind data.",
       "params": {},
-      "returns": "A JsonSerializedData object containing the entity's state",
+      "returns": "A JsonSerializedData object containing the entity's state.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "PropEntries.write"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.fromJson",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.fromJson",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.fromJson",
       "parent": "TerrainVegetationBehaviour",
       "signature": "override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the entity state from a JsonSerializedData object, restoring managed properties like entries and wind from the input JSON.",
+      "description": "Deserializes the entity's state from a JsonSerializedData object. It restores automatically managed properties, entries, and wind configuration.",
       "params": {
-        "jsonObject": "The JsonSerializedData object to load from"
+        "jsonObject": "The JsonSerializedData object to load from."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the instance state based on the loaded JSON data.",
-      "calls": [
-        "PropEntries.read"
-      ],
+      "side_effects": "Mutates the entity's state based on the loaded JSON data.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.terrain",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.terrain",
       "label": "Property",
       "name": "TerrainVegetationBehaviour.terrain",
       "parent": "TerrainVegetationBehaviour",
       "signature": "get terrain(): TerrainBehaviour | undefined",
-      "description": "Retrieves the TerrainBehaviour instance associated with the parent entity, which is necessary for vegetation calculations.",
+      "description": "Retrieves the TerrainBehaviour instance to which this entity is attached, or undefined if none is found.",
       "params": {},
-      "returns": "The TerrainBehaviour instance, or undefined if not found",
+      "returns": "The TerrainBehaviour instance, or undefined if not found.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.count",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.count",
       "label": "Property",
       "name": "TerrainVegetationBehaviour.count",
       "parent": "TerrainVegetationBehaviour",
       "signature": "get count(): number",
-      "description": "Calculates and returns the total number of plant instances currently scattered and rendered across all terrain chunks.",
+      "description": "Calculates and returns the total number of plant instances currently rendered across all managed chunks.",
       "params": {},
-      "returns": "The total number of plant instances",
+      "returns": "The total number of plant instances.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.itemsOf",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.itemsOf",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.itemsOf",
       "parent": "TerrainVegetationBehaviour",
       "signature": "itemsOf(cx: number, cz: number): readonly ScatterItem[]",
-      "description": "Retrieves the array of scatter items associated with a specific chunk coordinate (cx, cz). It returns an empty array if the chunk key is not found in the internal chunk map.",
+      "description": "Retrieves the array of ScatterItem objects associated with a specific chunk coordinate (cx, cz). Returns an empty array if the chunk is not tracked.",
       "params": {
-        "cx": "Chunk X coordinate",
-        "cz": "Chunk Z coordinate"
+        "cx": "Chunk X coordinate.",
+        "cz": "Chunk Z coordinate."
       },
-      "returns": "An array of ScatterItem objects for the given chunk",
+      "returns": "An array of ScatterItem objects for the given chunk.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.rebuild",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.rebuild",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.rebuild",
       "parent": "TerrainVegetationBehaviour",
       "signature": "rebuild(): void",
-      "description": "Increments the species version counter, which signals to the system that a full recalculation of all scattered vegetation instances across all chunks is required on the next update cycle.",
+      "description": "Increments the species version counter, which forces a complete rebuild of all vegetation chunks during the next update cycle.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Increments the internal speciesVersion.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.update",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.prepareToShow",
+      "label": "Method",
+      "name": "TerrainVegetationBehaviour.prepareToShow",
+      "parent": "TerrainVegetationBehaviour",
+      "signature": "override prepareToShow(): boolean",
+      "description": "Prepares the entity for display by triggering a full refresh of the vegetation. It returns true if the entity is fully prepared (i.e., no chunks are missing).",
+      "params": {},
+      "returns": "Boolean indicating if the entity is fully prepared.",
+      "raises": [],
+      "side_effects": "Calls refresh() to update vegetation state.",
+      "calls": [
+        "this.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.update",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.update",
       "parent": "TerrainVegetationBehaviour",
       "signature": "override update(elapsed: number): void",
-      "description": "Updates the entity state by calling the refresh method, which triggers the vegetation scattering and rendering update process based on the elapsed time.",
+      "description": "Updates the entity's state by first calling the parent update method and then triggering a refresh of the vegetation to reflect current conditions.",
       "params": {
-        "elapsed": "The time elapsed since the last update"
+        "elapsed": "The time elapsed since the last update."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls refresh() to update vegetation state.",
+      "side_effects": "Calls super.update() and then calls refresh().",
       "calls": [
-        "TerrainVegetationBehaviour.refresh"
+        "super.update",
+        "this.refresh"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.refresh",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.refresh",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.refresh",
       "parent": "TerrainVegetationBehaviour",
       "signature": "refresh(limit = this.perFrame): void",
-      "description": "Builds or updates vegetation chunks, respecting the perFrame limit. It checks for active terrain, ensures the terrain is open if holding strokes, calculates a unique state key, and iterates over all terrain chunks to place or remove items.",
+      "description": "Builds vegetation chunks that have changed, respecting the perFrame limit. It checks for terrain and scene availability, and blocks updates if the terrain is actively being modified during a stroke.",
       "params": {
-        "limit": "The maximum number of chunks to build in this call (defaults to perFrame)"
+        "limit": "The maximum number of chunks to build in this call (defaults to perFrame)."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal chunk map, updates the PlantField, and reads terrain state.",
+      "side_effects": "Mutates the internal chunks map, updates the PlantField, and sets the madeNow flag.",
       "calls": [
-        "TerrainVegetationBehaviour.resolveSpecies",
-        "TerrainGrid.all",
-        "TerrainGrid.key",
+        "this.terrain.history.isOpen",
+        "new PlantField",
+        "this.resolveSpecies",
+        "this.pack",
         "TerrainScatter.place",
-        "TerrainVegetationBehaviour.pack",
-        "PlantField.new",
-        "PlantField.set",
-        "PlantField.settle",
-        "TerrainBehaviour.history.isOpen"
+        "Biomes.cover",
+        "this.chunks.get",
+        "this.chunks.set",
+        "field.set",
+        "field.settle"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.pushOut",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.pushOut",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.pushOut",
       "parent": "TerrainVegetationBehaviour",
       "signature": "pushOut(point: vec3, radius: number): boolean",
-      "description": "Checks a world point against the exclusion radii of all nearby plant trunks. If a collision is detected, it adjusts the point's local coordinates to move it outside the trunk's radius and transforms it back to world coordinates if movement occurred.",
+      "description": "Checks a world point against all nearby tree trunks and moves it outwards if it falls within the exclusion radius. It converts the point to local space, adjusts it, and then transforms it back to world space if movement occurred.",
       "params": {
-        "point": "The world point to check and potentially move",
-        "radius": "The exclusion radius around trunks"
+        "point": "The world point to check and potentially move.",
+        "radius": "The exclusion radius around trunks."
       },
-      "returns": "True if the point was moved, false otherwise",
+      "returns": "True if the point was moved, false otherwise.",
       "raises": [],
-      "side_effects": "Mutates the input 'point' vector if movement occurs.",
+      "side_effects": "Mutates the input 'point' array if movement occurs.",
       "calls": [
-        "TerrainBehaviour.toLocal",
-        "TerrainBehaviour.settings.size",
-        "TerrainVegetationBehaviour.itemsOf",
-        "TerrainBehaviour.transform.modelMatrix"
+        "this.terrain.toLocal",
+        "this.itemsOf",
+        "this.scattered[it.species].trunk",
+        "this.terrain.transform.modelMatrix"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.destroy",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.destroy",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.destroy",
       "parent": "TerrainVegetationBehaviour",
@@ -335,132 +345,134 @@
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Calls destroy on the internal PlantField and clears the chunks map.",
+      "side_effects": "Destroys the PlantField and clears the chunks map.",
       "calls": [
-        "PlantField.destroy"
+        "this.field.destroy"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.pack",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.pack",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.pack",
       "parent": "TerrainVegetationBehaviour",
       "signature": "private pack(items: readonly ScatterItem[]): PackedPlant[]",
-      "description": "Converts an array of scattered items into an array of packed plant instances. It checks if the rendering configuration (looksKey) has changed; if so, it clears and increments the generation counter before packing.",
+      "description": "Converts an array of ScatterItem objects into PackedPlant instances suitable for rendering. It checks if the rendering key has changed; if so, it resets the look cache and increments the generation count.",
       "params": {
-        "items": "The plants scattered on the chunk"
+        "items": "The array of ScatterItem objects."
       },
-      "returns": "An array of PackedPlant objects",
+      "returns": "An array of PackedPlant instances.",
       "raises": [],
-      "side_effects": "Mutates internal state (looksKey, generation) and calls methods to generate rendering groups.",
+      "side_effects": "Mutates the internal looks cache and generation counter.",
       "calls": [
-        "TerrainVegetationBehaviour.propLook",
-        "TerrainVegetationBehaviour.partLook",
-        "TerrainVegetationBehaviour.lookFor",
-        "Instancing.pack"
+        "Instancing.pack",
+        "this.propLook",
+        "this.partLook"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.propLook",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.propLook",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.propLook",
       "parent": "TerrainVegetationBehaviour",
       "signature": "private propLook(species: number, variant: number, set: PropSet): PlantGroup",
-      "description": "Determines the specific rendering group (PlantGroup) for a prop variant by looking up the appropriate drawing configuration.",
+      "description": "Retrieves or creates the PlantGroup representation for a specific prop variant. It uses the lookFor method to ensure the group is only generated once per unique ID.",
       "params": {
-        "species": "The species identifier",
-        "variant": "The variant index",
-        "set": "The PropSet containing the prop data"
+        "species": "The species identifier.",
+        "variant": "The variant index.",
+        "set": "The PropSet containing the prop data."
       },
-      "returns": "The PlantGroup for the prop variant",
+      "returns": "The PlantGroup for the prop variant.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "TerrainVegetationBehaviour.lookFor"
+        "this.lookFor",
+        "PropDraws.group"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.partLook",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.partLook",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.partLook",
       "parent": "TerrainVegetationBehaviour",
       "signature": "private partLook(species: number, k: number, part: VegetationPart, variant: number): PlantGroup",
-      "description": "Generates the rendering group for a specific part of a plant. It creates a PlantGroup structure, potentially setting up a custom shader if round lighting is enabled.",
+      "description": "Retrieves or creates the PlantGroup for a specific mesh part of a plant. It generates a custom structure that uses a LitShader for rendering, applying round lighting if configured.",
       "params": {
-        "species": "The species identifier",
-        "k": "The index of the part",
-        "part": "The VegetationPart defining the mesh and materials",
-        "variant": "The variant index"
+        "species": "The species identifier.",
+        "k": "The index of the part.",
+        "part": "The VegetationPart containing mesh and materials.",
+        "variant": "The variant index for the material."
       },
-      "returns": "The PlantGroup for the plant part",
+      "returns": "The PlantGroup for the mesh part.",
       "raises": [],
-      "side_effects": "Creates and configures a PlantGroup, potentially instantiating a LitShader.",
+      "side_effects": "",
       "calls": [
-        "TerrainVegetationBehaviour.lookFor"
+        "this.lookFor",
+        "new LitShader"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.lookFor",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.lookFor",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.lookFor",
       "parent": "TerrainVegetationBehaviour",
       "signature": "private lookFor(id: string, make: (key: string) => PlantGroup): PlantGroup",
-      "description": "Retrieves a cached PlantGroup based on a unique ID. If the group does not exist, it calls the provided factory function to create it, using the current generation to ensure uniqueness.",
+      "description": "Retrieves a cached PlantGroup based on a unique ID. If the group does not exist, it executes the provided factory function to create it and caches the result.",
       "params": {
-        "id": "The unique identifier string",
-        "make": "A function that constructs the PlantGroup given a key"
+        "id": "The unique identifier for the look.",
+        "make": "A function that constructs the PlantGroup given a key."
       },
-      "returns": "The cached or newly created PlantGroup",
+      "returns": "The cached or newly created PlantGroup.",
       "raises": [],
-      "side_effects": "Mutates the internal 'looks' map.",
+      "side_effects": "Mutates the internal looks map.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.resolveSpecies",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.resolveSpecies",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.resolveSpecies",
       "parent": "TerrainVegetationBehaviour",
       "signature": "private resolveSpecies(): VegetationSpecies[]",
-      "description": "Determines the active set of species to scatter. It checks if any baked prop entries are enabled; if so, it maps those entries to VegetationSpecies objects, otherwise, it uses the instance's default species.",
+      "description": "Determines the active set of species to scatter. It prioritizes enabled entries from the library; if none are enabled, it defaults to the built-in species. It transforms library entries into the VegetationSpecies structure, adjusting properties like scale and height based on prop definitions.",
       "params": {},
-      "returns": "The active array of VegetationSpecies",
+      "returns": "An array of active VegetationSpecies.",
       "raises": [],
-      "side_effects": "Mutates the internal 'scattered' array.",
+      "side_effects": "Mutates the internal 'scattered' species array.",
       "calls": [
         "BuiltinTrees.species",
+        "this.library.get",
         "PropEntries.scaled",
         "PropEntries.unit"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.libraryKey",
-      "label": "Method",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.libraryKey",
+      "label": "Property",
       "name": "TerrainVegetationBehaviour.libraryKey",
       "parent": "TerrainVegetationBehaviour",
       "signature": "private get libraryKey(): string",
-      "description": "Generates a unique string key based on the currently enabled prop entries and the version of the PropLibrary. This key is used to detect when a full vegetation rebuild is necessary.",
+      "description": "Generates a unique string key based on the currently enabled entries in the library and the library's version. This key dictates when the vegetation rendering configuration needs to be rebuilt.",
       "params": {},
-      "returns": "A string representing the library configuration",
+      "returns": "A string representing the current library configuration.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.applyTerrainQuality",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.applyTerrainQuality",
       "label": "Method",
       "name": "TerrainVegetationBehaviour.applyTerrainQuality",
       "parent": "TerrainVegetationBehaviour",
       "signature": "applyTerrainQuality(q: TerrainQuality): void",
-      "description": "Updates the behaviour's shadow casting property based on the provided TerrainQuality preset object, specifically setting the 'castShadows' flag.",
+      "description": "Sets the entity's shadow casting property based on the treeShadows setting within the provided TerrainQuality preset object.",
       "params": {
-        "q": "The TerrainQuality preset object"
+        "q": "The TerrainQuality preset object."
       },
       "returns": "",
       "raises": [],
@@ -469,14 +481,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.shadowsNow",
-      "label": "Method",
+      "id": "src/terrain/terrain-vegetation.ts#TerrainVegetationBehaviour.shadowsNow",
+      "label": "Property",
       "name": "TerrainVegetationBehaviour.shadowsNow",
       "parent": "TerrainVegetationBehaviour",
       "signature": "private get shadowsNow(): boolean",
-      "description": "Checks if shadows should be drawn by combining the instance's 'castShadows' setting with the current engine quality settings.",
+      "description": "Checks if shadows should be rendered based on the entity's current castShadows setting and the global engine quality settings.",
       "params": {},
-      "returns": "True if shadows are enabled",
+      "returns": "True if shadows are enabled.",
       "raises": [],
       "side_effects": "",
       "calls": [

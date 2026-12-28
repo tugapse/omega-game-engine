@@ -1,0 +1,109 @@
+{
+  "source_path": "/core/loading/program-queue.ts",
+  "symbols": [
+    {
+      "id": "/src/core/loading/program-queue.ts#ENOUGH",
+      "label": "Constant",
+      "name": "ENOUGH",
+      "parent": "",
+      "signature": "const ENOUGH = 8;",
+      "description": "Defines the time threshold in milliseconds that determines if a batch of program links is considered sufficient for one animation frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/loading/program-queue.ts#ProgramQueue",
+      "label": "Class",
+      "name": "ProgramQueue",
+      "parent": "",
+      "signature": "export class ProgramQueue {",
+      "description": "Manages the scheduling and execution flow of program links, determining whether they execute immediately or are batched across multiple animation frames.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/loading/program-queue.ts#ProgramQueue.spread",
+      "label": "Property",
+      "name": "ProgramQueue.spread",
+      "parent": "ProgramQueue",
+      "signature": "static get spread(): boolean {",
+      "description": "Determines if the queue is currently operating in frame-batching mode by checking if the static 'spreading' counter is greater than zero.",
+      "params": {},
+      "returns": "true if spreading is greater than 0, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/loading/program-queue.ts#ProgramQueue.begin",
+      "label": "Method",
+      "name": "ProgramQueue.begin",
+      "parent": "ProgramQueue",
+      "signature": "static begin(): void {",
+      "description": "Initiates frame-batching mode by incrementing the static 'spreading' counter, signaling that subsequent program runs should be batched.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the static 'spreading' state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/loading/program-queue.ts#ProgramQueue.end",
+      "label": "Method",
+      "name": "ProgramQueue.end",
+      "parent": "ProgramQueue",
+      "signature": "static end(): void {",
+      "description": "Decrements the static 'spreading' counter. If spreading becomes zero, it immediately executes any remaining waiting links in the queue.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the static 'spreading' and 'waiting' states, potentially executing functions",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/loading/program-queue.ts#ProgramQueue.run",
+      "label": "Method",
+      "name": "ProgramQueue.run",
+      "parent": "ProgramQueue",
+      "signature": "static run<T>(link: () => T): Promise<T>",
+      "description": "Executes a provided link function. If frame-batching is active, it queues the execution for later processing; otherwise, it executes immediately and returns a Promise resolving with the result.",
+      "params": {
+        "link": "The function containing the program logic to execute"
+      },
+      "returns": "A Promise that resolves with the result of the link function, or rejects if the link throws an error.",
+      "raises": [],
+      "side_effects": "may push the execution logic into the static 'waiting' array if batching is active",
+      "calls": [
+        "ProgramQueue.work"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/loading/program-queue.ts#ProgramQueue.work",
+      "label": "Method",
+      "name": "ProgramQueue.work",
+      "parent": "ProgramQueue",
+      "signature": "private static async work(): Promise<void> {",
+      "description": "Manages the frame-batched execution loop. It runs only if not already running, sets the running state, and iteratively processes waiting links, pausing between batches using betweenFrames() until the queue is empty.",
+      "params": {},
+      "returns": "A Promise that resolves when all waiting links have been processed.",
+      "raises": [],
+      "side_effects": "mutates the static 'running' state and executes functions from the static 'waiting' array",
+      "calls": [
+        "betweenFrames"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

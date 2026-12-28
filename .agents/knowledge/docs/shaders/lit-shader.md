@@ -1,57 +1,63 @@
 # LitShader (`src/shaders/lit-shader.ts`)
 
-This file implements the shader logic for materials using standard physically-based rendering (PBR) lighting, managing the binding and loading of multiple texture maps like color, normal, and roughness.
+This file implements the `LitShader` class, which manages the rendering logic for materials using a standard physically-based rendering (PBR) lighting model, handling various texture maps like color, normal, and roughness.
 
 ## Look here to
-- How to modify the default texture units assigned to PBR maps (mainTex, normalTex, etc.)
-- Where to change the default built-in textures used when a material map is missing
-- How to ensure the shader correctly loads material properties like `roughness` or `metallic`
-- How to handle the asynchronous loading of textures when `loadDataIntoShader` is called
-- How to serialize or deserialize the shader state, including texture references
+- How to change the default texture units assigned to PBR maps (e.g., `mainTex`, `normalTex`).
+- Where to modify the default fallback textures used when a material map is missing.
+- How to ensure material properties like `roughness` are clamped correctly during shader data loading.
+- How to implement custom logic for loading or handling `metallicRoughnessTex`.
+- Where to find the static definition of extra map defaults used by `LitMaterial`.
 
 ## Not here
 - The definition of the PBR lighting model itself (handled by the shader sources).
-- The specific implementation of texture loading/unloading (handled by `textures/texture.ts`).
-- The definition of the `LitMaterial` properties (handled by [materials/lit-material.ts](/materials/lit-material.md)).
-- The definition of the texture units used for sky/probe maps ([reflections/reflection-units.ts](/reflections/reflection-units.ts)).
+- The specific implementation of texture loading or binding (handled by `textures/texture.ts` and `core/render/fallback-textures.ts`).
+- The structure of the `LitMaterial` properties (defined in `materials/lit-material.ts`).
+- The rendering context setup or shader program compilation (handled by the base `Shader` class).
 
 ## How it works
-### Initialization and Setup
-1. `LitShader.instanciate` is called to create a new instance, passing the `WebGL2RenderingContext` and `LitMaterial`.
-2. The constructor calls `super()` using default vertex and fragment sources (`ShaderSources.frag.default_lit`, `ShaderSources.vertex.default`).
-3. The `isBuiltIn` getter checks if the shader is the default lit shader configuration.
+### Instantiating LitShader
+1. Call `LitShader.instanciate(gl, material)` to create an instance, which calls the constructor.
+2. The constructor initializes the base `Shader` using default vertex and fragment sources (`ShaderSources.frag.default_lit`, `ShaderSources.vertex.default`).
 
-### Loading Material Data
-1. `loadDataIntoShader` is called to populate uniforms.
-2. `bindMaps` is called first to ensure all required textures are bound to their correct units.
-3. Material properties (`color`, `uvScale`, `uvOffset`, `specularStrength`, `roughness`, `normalMapStrength`, `reflection`, `metallic`) are set as uniforms using `setVec4`, `setVec2`, and `setFloat`.
-4. Camera position is set using `Camera.mainCamera.transform.worldPosition`.
+### Loading Shader Data
+1. Call `loadDataIntoShader()` to push material properties to uniforms.
+2. `bindMaps()` is called first to set up texture units based on `LIT_MAPS`.
+3. Material properties (`color`, `uvScale`, `uvOffset`, `specularStrength`, `roughness`, `normalMapStrength`, `reflection`, `metallic`) are set using `setVec4`, `setVec2`, and `setFloat`.
+4. Special uniforms like `u_metallicRoughnessPacked` are determined by checking `hasPackedMetallicRoughness()`.
+5. Camera position is set using `Camera.mainCamera.transform.worldPosition`.
 
-### Binding Textures
-1. `bindMaps` iterates over the static `LIT_MAPS` array.
-2. For each map, `mapTexture` is called to retrieve the texture from the material.
-3. If the texture is not loaded (`texture` is null), `askDefault` is called to asynchronously request the built-in fallback texture from [core/resources/resources.ts](/core/resources/resources.md).
-4. If a texture exists, it is bound to the correct texture unit (`gl.TEXTURE0 + map.unit`); otherwise, the fallback texture from [core/render/fallback-textures.ts](/core/render/fallback-textures.md) is bound.
+### Binding Material Textures
+1. `bindMaps()` iterates over `LIT_MAPS`.
+2. For each map, `mapTexture(map)` is called to retrieve the texture, potentially triggering asynchronous loading via `askDefault(map)` if the texture is not ready.
+3. If a texture is available, it is bound to the correct texture unit (`gl.TEXTURE0 + map.unit`).
+4. If no texture is available, `FallbackTextures.get(gl, map.fallback)` is used to bind a fallback texture.
 
-### Serialization
-1. `toJsonObject` serializes the shader state, including references to `mainTex` and `normalTex` from the material.
-2. `fromJson` first calls `super.fromJson` and then delegates material deserialization to `this.material.fromJson`, followed by `this.material.extraMapsFromJson`.
+### Deserializing Shader State
+1. Call `fromJson(jsonObject)` to load state from a serialized object.
+2. The base class handles general deserialization, followed by calling `this.material.fromJson(jsonObject['material'])`.
+3. `this.material.extraMapsFromJson(jsonObject)` is called to handle older serialization formats.
 
 ## Changing it
-### Modifying PBR Map Assignments
-1. Modify the `LIT_MAPS` constant array in `src/shaders/lit-shader.ts` to change which `LitMapKey` maps to which `uniform` and `unit`.
-2. If changing the `uniform`, ensure the corresponding uniform name is valid in the shader source (which is external to this file).
-3. If changing the `unit`, ensure this unit does not conflict with other fixed units like the shadow atlas (Unit 2).
+### Adjusting PBR Map Texture Units
+1. Modify the `LIT_MAPS` constant array in `src/shaders/lit-shader.ts`.
+2. Change the `unit` value for the desired `LitMapKey` (e.g., changing `unit: 3` for `specularTex`).
+3. Ensure any dependent rendering code that relies on these specific units is updated.
 
 ### Changing Default Fallback Textures
-1. Modify the `builtin` string within the `LIT_MAPS` array to point to a different built-in texture.
-2. If changing the fallback, ensure the string matches a key available in [core/resources/builtin-textures.ts](/core/resources/builtin-textures.ts).
+1. Modify the `fallback` string within the `LIT_MAPS` constant array.
+2. Ensure the corresponding fallback texture exists and is accessible via `core/render/fallback-textures.ts`.
+
+### Implementing Custom Texture Loading Logic
+1. Modify the `mapTexture(map: LitMap)` method in `src/shaders/lit-shader.ts`.
+2. Adjust the condition checking `this.material.metallicRoughnessTex` to incorporate new texture types or logic.
+3. If a new texture type is introduced, ensure `LitMap` and `LIT_MAPS` are updated to reflect the new map key and uniform.
 
 ## Contracts & pitfalls
-- The `LIT_MAPS` array defines the fixed texture units (0, 1, 3, 4, 5, 6) used for PBR maps; changing these requires coordination with rendering pipeline logic.
-- When `mapTexture` returns `null`, the shader draws with a one-texel stand-in until `askDefault` resolves the texture asynchronously.
-- `loadDataIntoShader` relies on `Camera.mainCamera` being initialized and accessible when it runs.
-- `release` must be called to unbind all associated textures (`mainTex`, `normalTex`, etc.) if they exist on the material.
+- `LIT_MAPS` defines the canonical mapping between texture keys, shader uniforms, and texture units; changing this requires updating all related rendering logic.
+- `mapTexture` relies on `this.material[map.key]` existing or `askDefault` being called; if the material property is missing and `askDefault` fails to resolve the resource, the texture will be null, leading to a fallback bind.
+- `loadDataIntoShader` assumes `Camera.mainCamera` is available and populated when called.
+- `release()` must be called to prevent texture memory leaks; it explicitly unbinds textures associated with the material maps.
 
 ## Configuration
 No configuration.

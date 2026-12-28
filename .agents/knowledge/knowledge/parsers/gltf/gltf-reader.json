@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "GltfReader",
+    "source_path": "/parsers/gltf/gltf-reader.ts",
+    "doc_path": "/parsers/gltf/gltf-reader.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides static utility methods for parsing various glTF 2.0 file formats, including standalone JSON and binary GLB containers. It handles buffer inspection to determine file type, decodes data URIs, and manages the chunk-level parsing required for GLB files. Its primary role is to ingest raw byte buffers into structured GltfDocument objects for downstream processing."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/gltf/gltf-reader.ts",
+      "target": "/parsers/gltf/gltf-reader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "TextDecoder",
+      "TextEncoder",
+      "atob"
+    ],
+    "has_side_effects": false
+  }
+}

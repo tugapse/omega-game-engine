@@ -2,12 +2,12 @@
   "source_path": "/shaders/shader.ts",
   "symbols": [
     {
-      "id": "src/shaders/shader.ts#WebGLBuffers",
+      "id": "/src/shaders/shader.ts#WebGLBuffers",
       "label": "Type",
       "name": "WebGLBuffers",
       "parent": "",
       "signature": "export interface WebGLBuffers { position: WebGLBuffer | null; normal: WebGLBuffer | null; uv: WebGLBuffer | null; tangent: WebGLBuffer | null; bitangent: WebGLBuffer | null; indices: WebGLBuffer | null; joints?: WebGLBuffer | null; weights?: WebGLBuffer | null; interleaved?: InterleavedLayout; }",
-      "description": "Defines the structure holding various WebGL buffers associated with a mesh, including position, normal, UV, and index data.",
+      "description": "Defines the structure holding various WebGL buffers associated with a mesh, including positions, normals, UVs, and indices. It supports optional buffers for skinned meshes (joints, weights) and interleaved data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader",
+      "id": "/src/shaders/shader.ts#Shader",
       "label": "Class",
       "name": "Shader",
       "parent": "",
       "signature": "export class Shader extends JsonSerializable { ... }",
-      "description": "Manages the lifecycle, compilation, and runtime usage of WebGL shader programs, handling vertex attribute binding and uniform setting.",
+      "description": "Manages the lifecycle, compilation, and usage of WebGL shader programs. It handles vertex attributes, uniforms, and resource sharing, allowing for dynamic recompilation based on defines.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.SHADER_FUNCTIONS",
+      "id": "/src/shaders/shader.ts#Shader.SHADER_FUNCTIONS",
       "label": "Constant",
       "name": "SHADER_FUNCTIONS",
-      "parent": "",
+      "parent": "Shader",
       "signature": "public static SHADER_FUNCTIONS: { [key: string]: string } = SHADER_INCLUDES;",
-      "description": "A static map containing string keys that correspond to URLs of reusable shader function files.",
+      "description": "A static map containing string keys that correspond to URLs for reusable shader function files. These functions are used as placeholders in shader sources.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,27 +44,27 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.preFetchFunctionsGlsl",
+      "id": "/src/shaders/shader.ts#Shader.preFetchFunctionsGlsl",
       "label": "Method",
       "name": "Shader.preFetchFunctionsGlsl",
       "parent": "Shader",
-      "signature": "public static preFetchFunctionsGlsl(): void { ... }",
-      "description": "Iterates over all reusable shader functions defined in SHADER_FUNCTIONS and requests them from the resource manager to ensure they are loaded.",
+      "signature": "public static preFetchFunctionsGlsl(): void",
+      "description": "Iterates over all reusable shader functions defined in SHADER_FUNCTIONS and requests them from the Resources manager to ensure they are loaded before compilation.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "requests resources via Resources.for().getShader()",
+      "side_effects": "requests resources via Resources.for().getShader(a)",
       "calls": [
         "Resources.for().getShader"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.instanciate",
+      "id": "/src/shaders/shader.ts#Shader.instanciate",
       "label": "Method",
       "name": "Shader.instanciate",
       "parent": "Shader",
-      "signature": "public static instanciate(gl: WebGL2RenderingContext, material: ColorMaterial): Shader { ... }",
+      "signature": "public static instanciate(gl: WebGL2RenderingContext, material: ColorMaterial): Shader",
       "description": "Creates and returns a new instance of the Shader class, initializing it with the provided WebGL context and material.",
       "params": {
         "gl": "The WebGL2RenderingContext.",
@@ -77,12 +77,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.shaderProgram",
+      "id": "/src/shaders/shader.ts#Shader.shaderProgram",
       "label": "Property",
       "name": "shaderProgram",
       "parent": "Shader",
-      "signature": "public get shaderProgram(): WebGLProgram { ... }",
-      "description": "Gets the compiled WebGLProgram object associated with this shader instance.",
+      "signature": "public get shaderProgram(): WebGLProgram",
+      "description": "Retrieves the compiled WebGLProgram object associated with this shader instance.",
       "params": {},
       "returns": "The shader program.",
       "raises": [],
@@ -91,68 +91,96 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.boundsMargin",
+      "id": "/src/shaders/shader.ts#Shader.boundsMargin",
       "label": "Property",
       "name": "boundsMargin",
       "parent": "Shader",
-      "signature": "public get boundsMargin(): number { ... }",
-      "description": "Returns a fixed value representing how far the vertex stage may move the mesh's vertices from their original position.",
+      "signature": "public get boundsMargin(): number",
+      "description": "Returns a fixed value representing how far the vertex stage may move the mesh's vertices from their original position, which influences the renderer's culling bounds.",
       "params": {},
-      "returns": "0",
+      "returns": "A number.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.readsScene",
+      "id": "/src/shaders/shader.ts#Shader.readsScene",
       "label": "Property",
       "name": "readsScene",
       "parent": "Shader",
-      "signature": "public get readsScene(): boolean { ... }",
-      "description": "Returns a boolean indicating whether the shader reads the scene behind the mesh, which dictates if the renderer requests a scene copy.",
+      "signature": "public get readsScene(): boolean",
+      "description": "Indicates whether the shader reads the scene behind the mesh, which prompts the renderer to request a scene copy if true.",
       "params": {},
-      "returns": "false",
+      "returns": "A boolean.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.initialized",
+      "id": "/src/shaders/shader.ts#Shader.initialized",
       "label": "Property",
       "name": "initialized",
       "parent": "Shader",
-      "signature": "public get initialized(): boolean { ... }",
+      "signature": "public get initialized(): boolean",
       "description": "Checks if the shader has successfully completed its initialization process.",
       "params": {},
-      "returns": "True if initialized, false otherwise.",
+      "returns": "A boolean.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.buffers",
+      "id": "/src/shaders/shader.ts#Shader.buffers",
       "label": "Property",
       "name": "buffers",
       "parent": "Shader",
-      "signature": "public get buffers(): WebGLBuffers { ... }",
-      "description": "Retrieves the collection of WebGL buffers managed by this shader instance.",
+      "signature": "public get buffers(): WebGLBuffers",
+      "description": "Returns the collection of WebGL buffers managed by this shader instance, containing pointers to position, normal, UV, and index data.",
       "params": {},
-      "returns": "The buffer structure.",
+      "returns": "The WebGLBuffers structure.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.defines",
+      "id": "/src/shaders/shader.ts#Shader.fragmentSource",
+      "label": "Property",
+      "name": "fragmentSource",
+      "parent": "Shader",
+      "signature": "public fragmentSource: string | null = null;",
+      "description": "Stores the final, processed source code for the fragment shader.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/shader.ts#Shader.vertexSource",
+      "label": "Property",
+      "name": "vertexSource",
+      "parent": "Shader",
+      "signature": "public vertexSource: string | null = null;",
+      "description": "Stores the final, processed source code for the vertex shader.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/shader.ts#Shader.defines",
       "label": "Property",
       "name": "defines",
       "parent": "Shader",
       "signature": "public defines: string[] = [];",
-      "description": "Holds an array of preprocessor defines (e.g., 'SKINNED') that are compiled into both vertex and fragment shader stages before initialization.",
+      "description": "Holds an array of preprocessor defines (like 'SKINNED') that are injected into the GLSL sources before compilation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -161,12 +189,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.shareProgram",
+      "id": "/src/shaders/shader.ts#Shader.shareProgram",
       "label": "Property",
       "name": "shareProgram",
       "parent": "Shader",
       "signature": "public shareProgram = false;",
-      "description": "A boolean flag indicating whether this shader should share its linked program with other shaders that possess the same sources and defines.",
+      "description": "A boolean flag indicating whether this shader should share its linked program with other shaders that have identical sources and defines.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -175,26 +203,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.isBuiltIn",
-      "label": "Property",
-      "name": "isBuiltIn",
+      "id": "/src/shaders/shader.ts#Shader.isBuiltIn",
+      "label": "Method",
+      "name": "Shader.isBuiltIn",
       "parent": "Shader",
-      "signature": "protected get isBuiltIn(): boolean { ... }",
-      "description": "Determines if the shader is one of the engine's own predefined shaders, which affects program sharing behavior.",
+      "signature": "protected get isBuiltIn(): boolean",
+      "description": "Determines if the shader is one of the engine's own predefined shaders, which affects program sharing and uniform claiming.",
       "params": {},
-      "returns": "false",
+      "returns": "A boolean.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.sharedPrograms",
+      "id": "/src/shaders/shader.ts#Shader.sharedPrograms",
       "label": "Variable",
       "name": "sharedPrograms",
       "parent": "Shader",
       "signature": "private static readonly sharedPrograms = new WeakMap<WebGL2RenderingContext, Map<string, WebGLProgram>>();",
-      "description": "A static WeakMap used to store and retrieve shared WebGL programs, keyed by the rendering context.",
+      "description": "A static WeakMap used to store and retrieve shared WebGLPrograms, keyed by the rendering context and a unique source key.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -203,12 +231,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.usesSharedProgram",
+      "id": "/src/shaders/shader.ts#Shader.usesSharedProgram",
       "label": "Property",
       "name": "usesSharedProgram",
       "parent": "Shader",
       "signature": "protected usesSharedProgram = false;",
-      "description": "Tracks whether the current shader instance is using a program that was shared with other shaders.",
+      "description": "A flag indicating whether the currently active shader program instance is shared with other shaders.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -217,26 +245,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.indexType",
+      "id": "/src/shaders/shader.ts#Shader.indexType",
       "label": "Property",
       "name": "indexType",
       "parent": "Shader",
       "signature": "public indexType: number = 0x1403; // UNSIGNED_SHORT",
-      "description": "Specifies the type of the index buffer used, defaulting to UNSIGNED_SHORT (0x1403) unless the mesh has more than 65535 vertices.",
-      "params": {},
-      "returns": "The index type constant.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/shaders/shader.ts#Shader.sharedBuffers",
-      "label": "Property",
-      "name": "sharedBuffers",
-      "parent": "Shader",
-      "signature": "protected sharedBuffers = false;",
-      "description": "Indicates whether the mesh buffers being used are shared across multiple shaders.",
+      "description": "Stores the type of the index buffer used (e.g., UNSIGNED_INT or UNSIGNED_SHORT), determined based on the mesh vertex count.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -245,12 +259,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.constructor",
+      "id": "/src/shaders/shader.ts#Shader.sharedBuffers",
+      "label": "Property",
+      "name": "sharedBuffers",
+      "parent": "Shader",
+      "signature": "protected sharedBuffers = false;",
+      "description": "A flag indicating whether the mesh buffers managed by this shader instance are shared with other shaders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/shader.ts#Shader",
       "label": "Constructor",
       "name": "Shader",
       "parent": "Shader",
       "signature": "constructor(protected gl: WebGL2RenderingContext, public material: ColorMaterial, public fragUri: string = ShaderSources.frag.color, public vertexUri: string = ShaderSources.vertex.default)",
-      "description": "Creates a new Shader instance, setting up references to the WebGL context, associated material, and default shader URIs.",
+      "description": "Creates a new Shader instance, initializing it with the necessary WebGL context, material, and default shader source URIs.",
       "params": {
         "gl": "The WebGL2RenderingContext.",
         "material": "The ColorMaterial instance to use for this shader.",
@@ -260,54 +288,87 @@
       "returns": "",
       "raises": [],
       "side_effects": "initializes internal state and generates a UUID.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/shader.ts#Shader.initialize",
+      "label": "Method",
+      "name": "Shader.initialize",
+      "parent": "Shader",
+      "signature": "public async initialize(): Promise<boolean>",
+      "description": "Asynchronously initializes the shader program by building it. It first checks if initialization is already complete; otherwise, it tracks the build process using LoadingWork.",
+      "params": {},
+      "returns": "A promise resolving to true if initialization was successful, false otherwise.",
+      "raises": [],
+      "side_effects": "initiates resource loading and compilation.",
       "calls": [
-        "uuidv4"
+        "LoadingWork.track"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.initialize",
+      "id": "/src/shaders/shader.ts#Shader.build",
       "label": "Method",
-      "name": "Shader.initialize",
+      "name": "Shader.build",
       "parent": "Shader",
-      "signature": "public async initialize(): Promise<boolean> { ... }",
-      "description": "Asynchronously initializes the shader program by loading vertex and fragment sources, replacing placeholders with reusable GLSL functions, applying preprocessor defines, and compiling/linking the shaders.",
+      "signature": "private async build(): Promise<boolean>",
+      "description": "Reads the vertex and fragment shader sources from their respective URIs. It then iterates over SHADER_FUNCTIONS to replace placeholders in the sources, applies vertex/fragment specific edits, and injects preprocessor defines before calling the linking process.",
       "params": {},
-      "returns": "A promise resolving to true if initialization was successful, false otherwise.",
+      "returns": "A promise resolving to true if the build and linking were successful, false otherwise.",
       "raises": [],
-      "side_effects": "loads resources via Resources.for().getShader(), compiles and links shaders, potentially registers a shared program.",
+      "side_effects": "reads shader sources from disk via Resources.for().getShader()",
       "calls": [
         "Resources.for().getShader",
-        "Shader.withDefines",
+        "Shader.withDefines"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/shader.ts#Shader.link",
+      "label": "Method",
+      "name": "Shader.link",
+      "parent": "Shader",
+      "signature": "private link(vsSource: string, fsSource: string): boolean",
+      "description": "Attempts to link the vertex and fragment shader sources. It first checks if a shared program exists for the given sources and context; if so, it uses the shared one. Otherwise, it compiles individual shaders and creates a new program, potentially registering it as shared.",
+      "params": {
+        "vsSource": "The processed vertex shader source code.",
+        "fsSource": "The processed fragment shader source code."
+      },
+      "returns": "True if the program was successfully linked, false otherwise.",
+      "raises": [],
+      "side_effects": "creates or retrieves a WebGLProgram from the sharedPrograms map.",
+      "calls": [
+        "Shader.sharedPrograms.get",
         "this.compileShader",
         "this.createProgram"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.editSource",
+      "id": "/src/shaders/shader.ts#Shader.editSource",
       "label": "Method",
       "name": "Shader.editSource",
       "parent": "Shader",
-      "signature": "protected editSource(source: string, stage: 'vertex' | 'fragment'): string { ... }",
-      "description": "Returns the provided source string unchanged, intended for subclasses to override for custom source modification.",
+      "signature": "protected editSource(source: string, stage: 'vertex' | 'fragment'): string",
+      "description": "Modifies the source code for a specific shader stage. Currently, this method returns the source unmodified, allowing subclasses to override it for custom modifications.",
       "params": {
-        "source": "The stage's source.",
-        "stage": "Which stage it is ('vertex' or 'fragment')."
+        "source": "The stage's source code.",
+        "stage": "Indicates whether the source is for 'vertex' or 'fragment' stage."
       },
-      "returns": "The source to compile.",
+      "returns": "The modified source string.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.withDefines",
+      "id": "/src/shaders/shader.ts#Shader.withDefines",
       "label": "Method",
       "name": "Shader.withDefines",
       "parent": "Shader",
-      "signature": "public static withDefines(source: string, defines: string[]): string { ... }",
-      "description": "Prepends `#define` directives for all provided define strings immediately after the `#version` line in the GLSL source code.",
+      "signature": "public static withDefines(source: string, defines: string[]): string",
+      "description": "Prepends `#define` directives for every string in the `defines` array immediately after the `#version` line in the GLSL source code.",
       "params": {
         "source": "The original GLSL source code.",
         "defines": "An array of define strings (e.g., 'SKINNED')."
@@ -319,19 +380,19 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.initBuffers",
+      "id": "/src/shaders/shader.ts#Shader.initBuffers",
       "label": "Method",
       "name": "Shader.initBuffers",
       "parent": "Shader",
-      "signature": "public initBuffers(gl: WebGL2RenderingContext, mesh: MeshData): void { ... }",
-      "description": "Initializes the necessary WebGL buffers for a given mesh data structure by calling either SharedMeshes.buffers or uploadMesh.",
+      "signature": "public initBuffers(gl: WebGL2RenderingContext, mesh: MeshData): void",
+      "description": "Initializes the WebGL buffers for a given mesh data structure. It determines if buffers should be shared or uploaded directly, calculates normals and tangents if missing, and populates the internal buffer structure.",
       "params": {
         "gl": "The WebGL2RenderingContext.",
         "mesh": "The MeshData object containing vertex data."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "creates or retrieves shared buffers, populates this._buffers, and sets this.indexType.",
+      "side_effects": "creates and uploads WebGL buffers to the GPU.",
       "calls": [
         "SharedMeshes.buffers",
         "SharedMeshes.uploadPacked",
@@ -340,32 +401,29 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.uploadMesh",
+      "id": "/src/shaders/shader.ts#Shader.uploadMesh",
       "label": "Method",
       "name": "Shader.uploadMesh",
       "parent": "Shader",
-      "signature": "private uploadMesh(gl: WebGL2RenderingContext, mesh: MeshData): SharedMeshBuffers { ... }",
-      "description": "Uploads mesh data (vertices, normals, UVs, tangents, bitangents, indices) to GPU buffers. It calculates normals and tangents if they are missing and handles packed or skinned mesh data.",
+      "signature": "private uploadMesh(gl: WebGL2RenderingContext, mesh: MeshData): SharedMeshBuffers",
+      "description": "Uploads a mesh composed of standard vec3/vec2 arrays to the GPU. It calculates normals and tangents if they are missing, creates buffers for positions, normals, UVs, tangents, bitangents, and indices, and returns the buffer structure along with the index type.",
       "params": {
         "gl": "The WebGL2RenderingContext.",
-        "mesh": "The mesh."
+        "mesh": "The mesh data object."
       },
-      "returns": "The buffers structure including indexType.",
+      "returns": "The SharedMeshBuffers structure containing the created WebGLBuffers.",
       "raises": [],
-      "side_effects": "creates and binds multiple WebGL buffers to the GPU.",
-      "calls": [
-        "mesh.calculateNormals",
-        "mesh.calculateTangentsAndBitangents"
-      ],
+      "side_effects": "creates and uploads WebGL buffers to the GPU.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.bindBuffers",
+      "id": "/src/shaders/shader.ts#Shader.bindBuffers",
       "label": "Method",
       "name": "Shader.bindBuffers",
       "parent": "Shader",
-      "signature": "public bindBuffers(): void { ... }",
-      "description": "Binds all necessary vertex attribute buffers (position, normal, UV, tangent, bitangent, and extra data) to the active shader program.",
+      "signature": "public bindBuffers(): void",
+      "description": "Binds all necessary vertex attribute buffers (position, normal, UV, tangent, bitangent) to the active shader program. It handles interleaved data if present and calls bindSkinAttributes for skeletal data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -377,94 +435,93 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.bindVertexArray",
+      "id": "/src/shaders/shader.ts#Shader.bindVertexArray",
       "label": "Method",
       "name": "Shader.bindVertexArray",
       "parent": "Shader",
-      "signature": "public bindVertexArray(instances: WebGLBuffer | null = null, layout?: InstanceLayout): void { ... }",
-      "description": "Binds the vertex array for drawing, creating or retrieving the VertexArray instance, and setting up the callback which executes buffer binding and optional instancing binding.",
+      "signature": "public bindVertexArray(instances: WebGLBuffer | null = null, layout?: InstanceLayout): void",
+      "description": "Binds the vertex array object for the shader. It initializes or uses a VertexArray instance, which then calls bindBuffers() and, if instances are provided, calls Instancing.bind() to set up instance attributes.",
       "params": {
         "instances": "The instances' buffer, read by the program's instance attributes.",
-        "layout": "How the instances are laid out."
+        "layout": "Defines how the instances are laid out."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "creates or updates the VertexArray instance.",
+      "side_effects": "sets up the VertexArray object and potentially binds instance buffers.",
       "calls": [
-        "new VertexArray",
-        "this.vertexArray.bind",
+        "VertexArray.bind",
         "Instancing.bind"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.unbindVertexArray",
+      "id": "/src/shaders/shader.ts#Shader.unbindVertexArray",
       "label": "Method",
       "name": "Shader.unbindVertexArray",
       "parent": "Shader",
-      "signature": "public unbindVertexArray(): void { ... }",
-      "description": "Releases the vertex array binding that was previously established by bindVertexArray.",
+      "signature": "public unbindVertexArray(): void",
+      "description": "Releases the vertex array binding that was established by bindVertexArray.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [
-        "this.vertexArray?.unbind"
-      ],
+      "side_effects": "unbinds the VertexArray.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.sharedBuffersOf",
+      "id": "/src/shaders/shader.ts#Shader.sharedBuffersOf",
       "label": "Method",
       "name": "Shader.sharedBuffersOf",
       "parent": "Shader",
-      "signature": "public sharedBuffersOf(mesh: MeshData): SharedMeshBuffers { ... }",
-      "description": "Calculates and returns the shared buffers for a given mesh, using SharedMeshes.buffers or SharedMeshes.uploadPacked based on the mesh type.",
+      "signature": "public sharedBuffersOf(mesh: MeshData): SharedMeshBuffers",
+      "description": "Generates the shared buffers for a given mesh, utilizing the shared buffer logic if the mesh is packed, or calling uploadMesh otherwise.",
       "params": {
-        "mesh": "The mesh."
+        "mesh": "The mesh data object."
       },
-      "returns": "The shared buffers structure.",
+      "returns": "The SharedMeshBuffers structure.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "creates and uploads WebGL buffers to the GPU.",
       "calls": [
         "SharedMeshes.buffers",
-        "SharedMeshes.uploadPacked"
+        "SharedMeshes.uploadPacked",
+        "this.uploadMesh"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.drawBatch",
+      "id": "/src/shaders/shader.ts#Shader.drawBatch",
       "label": "Method",
       "name": "Shader.drawBatch",
       "parent": "Shader",
-      "signature": "public drawBatch(batch: InstanceBatch, layout: InstanceLayout | undefined, mode: number): void { ... }",
-      "description": "Draws a batch of instances using this shader by temporarily overwriting internal buffers and vertex array with the batch's data, then executing gl.drawElementsInstanced.",
+      "signature": "public drawBatch(batch: InstanceBatch, layout: InstanceLayout | undefined, mode: number): void",
+      "description": "Executes the draw call for a batch of instances using this shader. It temporarily swaps the internal buffers and vertex array to match the batch data before calling gl.drawElementsInstanced.",
       "params": {
         "batch": "The instances and their mesh.",
         "layout": "How the instances are laid out.",
-        "mode": "What the indices make, such as gl.TRIANGLES."
+        "mode": "The drawing mode, such as gl.TRIANGLES."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates internal state (_buffers, vertexArray) and performs a draw call.",
+      "side_effects": "performs the GPU draw call.",
       "calls": [
-        "this.bindVertexArray"
+        "this.bindVertexArray",
+        "this.gl.drawElementsInstanced"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.bindAttribute",
+      "id": "/src/shaders/shader.ts#Shader.bindAttribute",
       "label": "Method",
       "name": "Shader.bindAttribute",
       "parent": "Shader",
-      "signature": "private bindAttribute(name: string, buffer: WebGLBuffer | null, size: number, stride: number, offset: number): void { ... }",
-      "description": "Configures a single float attribute for the shader program by binding the specified buffer and setting the vertex attribute pointer parameters.",
+      "signature": "private bindAttribute(name: string, buffer: WebGLBuffer | null, size: number, stride: number, offset: number): void",
+      "description": "Configures a single vertex attribute pointer on the GPU for the active shader program. If no buffer is provided, the attribute is disabled; otherwise, it binds the buffer and sets the pointer configuration.",
       "params": {
-        "name": "The attribute.",
-        "buffer": "The buffer, or null.",
-        "size": "Floats per vertex.",
-        "stride": "Bytes between vertices (0: tightly packed).",
-        "offset": "Bytes to the first value."
+        "name": "The attribute name.",
+        "buffer": "The WebGLBuffer, or null if the attribute should be disabled.",
+        "size": "The number of floats per vertex.",
+        "stride": "The byte offset between vertices (0 for tightly packed).",
+        "offset": "The byte offset to the first value."
       },
       "returns": "",
       "raises": [],
@@ -473,12 +530,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.bindSkinAttributes",
+      "id": "/src/shaders/shader.ts#Shader.bindSkinAttributes",
       "label": "Method",
       "name": "Shader.bindSkinAttributes",
       "parent": "Shader",
-      "signature": "public bindSkinAttributes(program: WebGLProgram): void { ... }",
-      "description": "Binds the skinning attributes (joints and weights) of the mesh to the specified WebGLProgram if they exist in the buffers.",
+      "signature": "public bindSkinAttributes(program: WebGLProgram): void",
+      "description": "Binds the mesh's skinning buffers (joints and weights) to the specified WebGLProgram, enabling the corresponding vertex attributes if the buffers exist.",
       "params": {
         "program": "The WebGLProgram to bind skin attributes to."
       },
@@ -489,26 +546,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.use",
+      "id": "/src/shaders/shader.ts#Shader.use",
       "label": "Method",
       "name": "Shader.use",
       "parent": "Shader",
-      "signature": "public use(): void { ... }",
-      "description": "Activates this shader program for rendering, provided it has been successfully initialized or is currently recompiling.",
+      "signature": "public use(): void",
+      "description": "Activates this shader program for rendering. It checks if the program is initialized or currently recompiling before setting it as the active program on the GL context.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls gl.useProgram() on the WebGL context.",
+      "side_effects": "calls gl.useProgram() on the GL context.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.release",
+      "id": "/src/shaders/shader.ts#Shader.release",
       "label": "Method",
       "name": "Shader.release",
       "parent": "Shader",
-      "signature": "public release(): void { ... }",
-      "description": "Performs no operation; this method is provided for resource release but currently does nothing.",
+      "signature": "public release(): void",
+      "description": "Releases resources associated with the shader. Currently, this method is a no-op.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -517,181 +574,180 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.loadDataIntoShader",
+      "id": "/src/shaders/shader.ts#Shader.loadDataIntoShader",
       "label": "Method",
       "name": "Shader.loadDataIntoShader",
       "parent": "Shader",
-      "signature": "public loadDataIntoShader(): void { ... }",
-      "description": "Loads material-specific data, such as color, into the shader uniforms after ensuring the shader is active.",
+      "signature": "public loadDataIntoShader(): void",
+      "description": "Loads material-specific data, such as color, into the shader uniforms. It first ensures the shader is active before setting the uniform value.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls this.use() and sets uniforms via this.setVec4().",
+      "side_effects": "sets uniforms on the active shader program.",
       "calls": [
-        "this.use",
         "this.setVec4"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.setMat4",
+      "id": "/src/shaders/shader.ts#Shader.setMat4",
       "label": "Method",
       "name": "Shader.setMat4",
       "parent": "Shader",
-      "signature": "public setMat4(name: string, value: mat4): void { ... }",
-      "description": "Sets a 4x4 matrix uniform within the shader program using the internal send method.",
+      "signature": "public setMat4(name: string, value: mat4): void",
+      "description": "Sets a 4x4 matrix uniform within the shader program using the provided name and mat4 value.",
       "params": {
         "name": "The uniform name.",
         "value": "The mat4 value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the shader's uniform state.",
+      "side_effects": "sends the uniform value to the GPU.",
       "calls": [
         "this.send"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.setMat3",
+      "id": "/src/shaders/shader.ts#Shader.setMat3",
       "label": "Method",
       "name": "Shader.setMat3",
       "parent": "Shader",
-      "signature": "public setMat3(name: string, value: mat3): void { ... }",
-      "description": "Sets a 3x3 matrix uniform within the shader program using the internal send method.",
+      "signature": "public setMat3(name: string, value: mat3): void",
+      "description": "Sets a 3x3 matrix uniform within the shader program using the provided name and mat3 value.",
       "params": {
         "name": "The uniform name.",
         "value": "The mat3 value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the shader's uniform state.",
+      "side_effects": "sends the uniform value to the GPU.",
       "calls": [
         "this.send"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.setVec4",
+      "id": "/src/shaders/shader.ts#Shader.setVec4",
       "label": "Method",
       "name": "Shader.setVec4",
       "parent": "Shader",
-      "signature": "public setVec4(name: string, vec: vec4): void { ... }",
-      "description": "Sets a vec4 uniform within the shader program using the internal send method.",
+      "signature": "public setVec4(name: string, vec: vec4): void",
+      "description": "Sets a vec4 uniform within the shader program using the provided name and vec4 value.",
       "params": {
         "name": "The uniform name.",
         "vec": "The vec4 value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the shader's uniform state.",
+      "side_effects": "sends the uniform value to the GPU.",
       "calls": [
         "this.send"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.setVec3",
+      "id": "/src/shaders/shader.ts#Shader.setVec3",
       "label": "Method",
       "name": "Shader.setVec3",
       "parent": "Shader",
-      "signature": "public setVec3(name: string, vec: vec3): void { ... }",
-      "description": "Sets a vec3 uniform within the shader program using the internal send method.",
+      "signature": "public setVec3(name: string, vec: vec3): void",
+      "description": "Sets a vec3 uniform within the shader program using the provided name and vec3 value.",
       "params": {
         "name": "The uniform name.",
         "vec": "The vec3 value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the shader's uniform state.",
+      "side_effects": "sends the uniform value to the GPU.",
       "calls": [
         "this.send"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.setVec2",
+      "id": "/src/shaders/shader.ts#Shader.setVec2",
       "label": "Method",
       "name": "Shader.setVec2",
       "parent": "Shader",
-      "signature": "public setVec2(name: string, vec: vec2): void { ... }",
-      "description": "Sets a vec2 uniform within the shader program using the internal send method.",
+      "signature": "public setVec2(name: string, vec: vec2): void",
+      "description": "Sets a vec2 uniform within the shader program using the provided name and vec2 value.",
       "params": {
         "name": "The uniform name.",
         "vec": "The vec2 value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the shader's uniform state.",
+      "side_effects": "sends the uniform value to the GPU.",
       "calls": [
         "this.send"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.setFloat",
+      "id": "/src/shaders/shader.ts#Shader.setFloat",
       "label": "Method",
       "name": "Shader.setFloat",
       "parent": "Shader",
-      "signature": "public setFloat(name: string, num: number): void { ... }",
-      "description": "Sets a float uniform within the shader program using the internal send method.",
+      "signature": "public setFloat(name: string, num: number): void",
+      "description": "Sets a float uniform within the shader program using the provided name and float value.",
       "params": {
         "name": "The uniform name.",
         "num": "The float value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the shader's uniform state.",
+      "side_effects": "sends the uniform value to the GPU.",
       "calls": [
         "this.send"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.setInt",
+      "id": "/src/shaders/shader.ts#Shader.setInt",
       "label": "Method",
       "name": "Shader.setInt",
       "parent": "Shader",
-      "signature": "setInt(name: string, num: number) { ... }",
-      "description": "Sets an integer uniform within the shader program using the internal send method.",
+      "signature": "setInt(name: string, num: number)",
+      "description": "Sets an integer uniform within the shader program using the provided name and integer value.",
       "params": {
         "name": "The uniform name.",
         "num": "The integer value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the shader's uniform state.",
+      "side_effects": "sends the uniform value to the GPU.",
       "calls": [
         "this.send"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.setVec4Array",
+      "id": "/src/shaders/shader.ts#Shader.setVec4Array",
       "label": "Method",
       "name": "Shader.setVec4Array",
       "parent": "Shader",
-      "signature": "public setVec4Array(name: string, values: Float32Array | number[]): void { ... }",
-      "description": "Sends a uniform array of vec4 values to the shader, where the name specifies the uniform, and the values array contains four floats per element.",
+      "signature": "public setVec4Array(name: string, values: Float32Array | number[]): void",
+      "description": "Sets a uniform array of vec4s in the shader. It accepts either a Float32Array or a standard number array for the values.",
       "params": {
         "name": "The name of the uniform; an array is known by its plain name.",
         "values": "Four floats per element."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the shader's uniform state.",
+      "side_effects": "sends the uniform array value to the GPU.",
       "calls": [
         "this.send"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/shader.ts#Shader.send",
+      "id": "/src/shaders/shader.ts#Shader.send",
       "label": "Method",
       "name": "Shader.send",
       "parent": "Shader",
-      "signature": "protected send(name: string, kind: UniformKind, value: number | ArrayLike<number>): void { ... }",
-      "description": "Sends a uniform's value to the shader program, only if the program has the uniform and it hasn't been set by this shader instance already (unless it's a built-in shader).",
+      "signature": "protected send(name: string, kind: UniformKind, value: number | ArrayLike<number>): void",
+      "description": "Sends a uniform's value to the shader program if the program is available and the value hasn't already been set by the current instance, especially important for shared programs.",
       "params": {
         "name": "The uniform name.",
         "kind": "The type of the uniform (e.g., 'mat4', 'vec4').",
@@ -699,82 +755,11 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the shader's uniform state via ProgramState.send().",
+      "side_effects": "mutates the internal state of the program state object.",
       "calls": [
         "this.programState.send"
       ],
       "docstring_drift": ""
-    },
-    {
-      "id": "src/shaders/shader.ts#Shader.ownUniforms",
-      "label": "Variable",
-      "name": "ownUniforms",
-      "parent": "Shader",
-      "signature": "private readonly ownUniforms = new UniformNames();",
-      "description": "A set tracking the names of uniforms that this specific shader instance has set for the program it shares.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/shaders/shader.ts#Shader.useOwn",
-      "label": "Method",
-      "name": "Shader.useOwn",
-      "parent": "Shader",
-      "signature": "private readonly useOwn = (): void => this.use();",
-      "description": "A private method that calls this.use() to ensure the shader program is active before sending a uniform value.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "this.use"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/shaders/shader.ts#Shader.claimProgram",
-      "label": "Method",
-      "name": "Shader.claimProgram",
-      "parent": "Shader",
-      "signature": "private claimProgram(state: ProgramState): void { ... }",
-      "description": "Registers this shader instance with the ProgramState to claim ownership of certain uniforms, ensuring that when the program is shared, its state is managed correctly.",
-      "params": {
-        "state": "The ProgramState instance."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates the ProgramState.",
-      "calls": [
-        "state.claim"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/shaders/shader.ts#Shader.useOwnProgram",
-      "label": "Method",
-      "name": "Shader.useOwnProgram",
-      "parent": "Shader",
-      "signature": "private readonly useOwnProgram = (): void => this.gl.useProgram(this._shaderProgram);",
-      "description": "A private method that explicitly calls gl.useProgram() on the shader's program.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "calls gl.useProgram() on the WebGL context.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/shaders/shader.ts#Shader.programState",
-      "label": "Property",
-      "name": "programState",
-      "parent": "Shader",
-      "signature": "public get programState(): ProgramState { ... }",
-      "description": "Provides access to the ProgramState object associated with this shader's compiled program.",
-      "params": {}
     }
   ]
 }

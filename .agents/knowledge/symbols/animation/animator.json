@@ -7,8 +7,40 @@
       "name": "AnimationEvent",
       "parent": "",
       "signature": "export class AnimationEvent<T> {",
-      "description": "Provides a minimal typed event mechanism allowing subscribers to listen for emitted values. It manages an internal array of listener functions.",
+      "description": "A minimal typed event class that allows listeners to subscribe to and emit events. It maintains an internal list of listeners for a specific event type.",
       "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#AnimationEvent.subscribe",
+      "label": "Method",
+      "name": "AnimationEvent.subscribe",
+      "parent": "AnimationEvent",
+      "signature": "subscribe(listener: (value: T) => void): () => void",
+      "description": "Subscribes a listener function to the event. It adds the listener to the internal list and returns an unsubscribe function.",
+      "params": {
+        "listener": "The function to call when the event is emitted."
+      },
+      "returns": "A function that, when called, unsubscribes the listener.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#AnimationEvent.emit",
+      "label": "Method",
+      "name": "AnimationEvent.emit",
+      "parent": "AnimationEvent",
+      "signature": "emit(value: T): void",
+      "description": "Emits the event with the given value, notifying all currently subscribed listeners.",
+      "params": {
+        "value": "The data associated with the event."
+      },
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -21,7 +53,7 @@
       "name": "PlayState",
       "parent": "",
       "signature": "interface PlayState {",
-      "description": "Represents the runtime state of a single playing animation clip, tracking its progress, blending weight, and target bone information.",
+      "description": "Represents a single clip being played, tracking its temporal state, blending weight, and target bone information.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,9 +67,23 @@
       "name": "Animator",
       "parent": "EntityBehaviour",
       "signature": "export class Animator extends EntityBehaviour {",
-      "description": "Manages the playback, blending, and application of animation clips to entity bones. It handles loading clips from URIs or code, and can be driven by an AnimatorControllerData.",
+      "description": "Manages the loading, playback, blending, and application of animation clips to an entity's bones. It supports immediate playback, crossfading, and state machine driven transitions.",
       "params": {},
       "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.instanciate",
+      "label": "Constructor",
+      "name": "Animator.instanciate",
+      "parent": "Animator",
+      "signature": "static override instanciate(): Animator",
+      "description": "Creates and returns a new instance of the Animator class.",
+      "params": {},
+      "returns": "A new Animator instance.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -48,8 +94,8 @@
       "label": "Property",
       "name": "Animator.clipUris",
       "parent": "Animator",
-      "signature": "public clipUris: string[] = [];",
-      "description": "Holds an array of URIs pointing to animation clips that this animator can play, either as model part animations or standalone files.",
+      "signature": "public clipUris: string[] = []",
+      "description": "Holds an array of URIs pointing to the animation clips that this animator is capable of playing, either as model parts or standalone animations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -62,8 +108,8 @@
       "label": "Property",
       "name": "Animator.clipNames",
       "parent": "Animator",
-      "signature": "public clipNames: string[] = [];",
-      "description": "Stores the names by which each clip listed in `clipUris` is referenced, allowing clips from different files to share a common name.",
+      "signature": "public clipNames: string[] = []",
+      "description": "Stores the names corresponding to each URI in `clipUris`, allowing clips from different files to share a common playback name.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -76,8 +122,8 @@
       "label": "Property",
       "name": "Animator.defaultClip",
       "parent": "Animator",
-      "signature": "public defaultClip = '';",
-      "description": "Specifies the name of the animation clip that should be played automatically when the animator starts.",
+      "signature": "public defaultClip = ''",
+      "description": "Specifies the name of the animation clip that should be played automatically when the animator initializes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -90,8 +136,8 @@
       "label": "Property",
       "name": "Animator.playOnStart",
       "parent": "Animator",
-      "signature": "public playOnStart = true;",
-      "description": "A boolean flag determining whether the animator should automatically start playing an animation upon initialization.",
+      "signature": "public playOnStart = true",
+      "description": "A boolean flag that determines whether the animator should automatically start playing an animation upon initialization.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -104,8 +150,8 @@
       "label": "Property",
       "name": "Animator.speed",
       "parent": "Animator",
-      "signature": "public speed = 1;",
-      "description": "Controls the playback speed of the animation; 1 is normal, 0 freezes playback, and negative values cause reverse playback.",
+      "signature": "public speed = 1",
+      "description": "Controls the playback speed of the animation; 1 is normal, 0 freezes playback, and negative values reverse it.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -118,8 +164,8 @@
       "label": "Property",
       "name": "Animator.loop",
       "parent": "Animator",
-      "signature": "public loop = true;",
-      "description": "Determines whether the animation clip should loop indefinitely when it reaches its end.",
+      "signature": "public loop = true",
+      "description": "Determines if the animation clip should loop indefinitely when it reaches its end.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -132,8 +178,8 @@
       "label": "Property",
       "name": "Animator.playInEditor",
       "parent": "Animator",
-      "signature": "public playInEditor = false;",
-      "description": "A flag that enables animation updates even when the main scene is not running, useful for editor playback.",
+      "signature": "public playInEditor = false",
+      "description": "A flag that enables animation updates even when the main scene is not running, useful for editor previews.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -146,8 +192,8 @@
       "label": "Property",
       "name": "Animator.inPlace",
       "parent": "Animator",
-      "signature": "public inPlace = false;",
-      "description": "When true, it keeps the root bone's horizontal position fixed based on the first frame, allowing vertical movement (like crouching) while preventing model drift.",
+      "signature": "public inPlace = false",
+      "description": "When true, it prevents the root bone from moving horizontally during animation, ensuring the model stays in its original horizontal position while vertical movement (like crouching or jumping) animates.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -160,8 +206,8 @@
       "label": "Property",
       "name": "Animator.controller",
       "parent": "Animator",
-      "signature": "public controller: AnimatorControllerData | null = null;",
-      "description": "Holds the data structure defining the state machine and parameters that drives the animation selection and transitions.",
+      "signature": "public controller: AnimatorControllerData | null = null",
+      "description": "Holds the state machine data structure that dictates which animation clips are played and how they transition, or null if clips are played purely by code.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -174,8 +220,8 @@
       "label": "Property",
       "name": "Animator.onStateChanged",
       "parent": "Animator",
-      "signature": "public readonly onStateChanged = new AnimationEvent<string>();",
-      "description": "An event emitter that fires a string (the state name) whenever the animator transitions into a new state via the controller.",
+      "signature": "public readonly onStateChanged = new AnimationEvent<string>()",
+      "description": "An event emitter that fires whenever the state machine transitions to a new state, emitting the name of the new state.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -188,8 +234,8 @@
       "label": "Property",
       "name": "Animator.onFinished",
       "parent": "Animator",
-      "signature": "public readonly onFinished = new AnimationEvent<AnimationClip>();",
-      "description": "An event emitter that fires an AnimationClip instance when a non-looping clip reaches the end of its duration.",
+      "signature": "public readonly onFinished = new AnimationEvent<AnimationClip>()",
+      "description": "An event emitter that fires when a non-looping animation clip reaches the end of its duration.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -202,8 +248,8 @@
       "label": "Property",
       "name": "Animator.onLoop",
       "parent": "Animator",
-      "signature": "public readonly onLoop = new AnimationEvent<AnimationClip>();",
-      "description": "An event emitter that fires an AnimationClip instance every time a looping clip completes a full cycle.",
+      "signature": "public readonly onLoop = new AnimationEvent<AnimationClip>()",
+      "description": "An event emitter that fires every time a looping animation clip completes a full cycle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -212,301 +258,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/animation/animator.ts#Animator.machine",
-      "label": "Property",
-      "name": "Animator.machine",
-      "parent": "Animator",
-      "signature": "private machine: AnimatorStateMachine | null = null;",
-      "description": "Stores the instance of the AnimatorStateMachine associated with the current controller, managing state transitions.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.clips",
-      "label": "Property",
-      "name": "Animator.clips",
-      "parent": "Animator",
-      "signature": "private clips: AnimationClip[] = [];",
-      "description": "The collection of all animation clips currently available to the animator, including those loaded from URIs and those added via code.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.codeClips",
-      "label": "Property",
-      "name": "Animator.codeClips",
-      "parent": "Animator",
-      "signature": "private codeClips: AnimationClip[] = [];",
-      "description": "A private list holding animation clips that were added directly to the animator instance during runtime, bypassing URI loading.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.current",
-      "label": "Property",
-      "name": "Animator.current",
-      "parent": "Animator",
-      "signature": "private current: PlayState | null = null;",
-      "description": "Holds the PlayState object for the animation clip currently being played or faded into.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.previous",
-      "label": "Property",
-      "name": "Animator.previous",
-      "parent": "Animator",
-      "signature": "private previous: PlayState | null = null;",
-      "description": "Holds the PlayState object for the animation clip that is currently fading out during a crossfade.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.fadeDuration",
-      "label": "Property",
-      "name": "Animator.fadeDuration",
-      "parent": "Animator",
-      "signature": "private fadeDuration = 0;",
-      "description": "Stores the total time allocated for a crossfade transition.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.fadeTime",
-      "label": "Property",
-      "name": "Animator.fadeTime",
-      "parent": "Animator",
-      "signature": "private fadeTime = 0;",
-      "description": "Tracks the elapsed time during the current crossfade transition.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.bonesByName",
-      "label": "Property",
-      "name": "Animator.bonesByName",
-      "parent": "Animator",
-      "signature": "private bonesByName = new Map<string, Transform>();",
-      "description": "A map used to store and retrieve Transform objects (bones) found in the entity hierarchy, keyed by their name or alias.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.loading",
-      "label": "Property",
-      "name": "Animator.loading",
-      "parent": "Animator",
-      "signature": "private loading: Promise<void> | null = null;",
-      "description": "Holds the promise representing the ongoing clip loading process, allowing external checks on loading status.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.value",
-      "label": "Property",
-      "name": "Animator.value",
-      "parent": "Animator",
-      "signature": "private readonly value = new Float32Array(4);",
-      "description": "A reusable Float32Array buffer used to store the final calculated transformation values during the application phase.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.blendA",
-      "label": "Property",
-      "name": "Animator.blendA",
-      "parent": "Animator",
-      "signature": "private readonly blendA = new Float32Array(4);",
-      "description": "A reusable Float32Array buffer used to store the transformation values sampled from the previous clip during crossfading.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.q1",
-      "label": "Property",
-      "name": "Animator.q1",
-      "parent": "Animator",
-      "signature": "private readonly q1 = quat.create();",
-      "description": "A reusable quaternion buffer used for storing intermediate rotation results during blending operations.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.q2",
-      "label": "Property",
-      "name": "Animator.q2",
-      "parent": "Animator",
-      "signature": "private readonly q2 = quat.create();",
-      "description": "A reusable quaternion buffer used for storing the target rotation values during blending operations.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.constructor",
-      "label": "Constructor",
-      "name": "Animator.constructor",
-      "parent": "Animator",
-      "signature": "constructor() {",
-      "description": "Initializes the Animator instance, specifically registering internal state properties to be ignored during serialization.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates internal state by adding properties to _serializationIgnoreKeys",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.clipList",
-      "label": "Property",
-      "name": "Animator.clipList",
-      "parent": "Animator",
-      "signature": "get clipList(): readonly AnimationClip[] {",
-      "description": "Retrieves the read-only array containing all animation clips currently loaded and available to the animator.",
-      "params": {},
-      "returns": "the array of available clips",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.currentClip",
-      "label": "Property",
-      "name": "Animator.currentClip",
-      "parent": "Animator",
-      "signature": "get currentClip(): AnimationClip | null {",
-      "description": "Returns the currently active animation clip, which is the one fading into the current state of a crossfade.",
-      "params": {},
-      "returns": "the current clip, or null if none is playing",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.time",
-      "label": "Property",
-      "name": "Animator.time",
-      "parent": "Animator",
-      "signature": "get time(): number {",
-      "description": "Retrieves the current playback time in seconds of the active animation clip.",
-      "params": {},
-      "returns": "the current time",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.time",
+      "id": "/src/animation/animator.ts#Animator.stateMachine",
       "label": "Method",
-      "name": "Animator.time",
+      "name": "Animator.stateMachine",
       "parent": "Animator",
-      "signature": "set time(seconds: number) {",
-      "description": "Sets the playback time of the active clip to a specified value, immediately resetting the finished state and reapplying the transforms.",
-      "params": {
-        "seconds": "the time in seconds to jump to"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates the current clip's time and finished state, and calls apply()",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.whenLoaded",
-      "label": "Method",
-      "name": "Animator.whenLoaded",
-      "parent": "Animator",
-      "signature": "whenLoaded(): Promise<void> {",
-      "description": "Returns a promise that resolves only after all animation clips have been successfully loaded by the animator.",
+      "signature": "private stateMachine(): AnimatorStateMachine | null",
+      "description": "Retrieves or creates the AnimatorStateMachine instance associated with the current controller. It ensures the machine is initialized or replaced if the controller changes.",
       "params": {},
-      "returns": "a promise that resolves upon loading completion",
+      "returns": "The AnimatorStateMachine instance, or null if no controller is set.",
       "raises": [],
       "side_effects": "",
       "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.updatesInEditor",
-      "label": "Method",
-      "name": "Animator.updatesInEditor",
-      "parent": "Animator",
-      "signature": "override get updatesInEditor(): boolean {",
-      "description": "Overrides the base method to return true if the animator should update its state when running in the editor environment.",
-      "params": {},
-      "returns": "true if playInEditor is set to true, false otherwise",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.initialize",
-      "label": "Method",
-      "name": "Animator.initialize",
-      "parent": "Animator",
-      "signature": "override initialize(): boolean {",
-      "description": "Initializes the animator by first calling the parent's initialization. It then asynchronously starts the clip loading process, logging any errors encountered during loading.",
-      "params": {},
-      "returns": "true if the base initialization was successful",
-      "raises": [],
-      "side_effects": "starts the asynchronous loadClips() process",
-      "calls": [
-        "Animator.loadClips"
-      ],
       "docstring_drift": ""
     },
     {
@@ -514,18 +276,15 @@
       "label": "Method",
       "name": "Animator.renewed",
       "parent": "Animator",
-      "signature": "private renewed(state: PlayState | null): PlayState | null {",
-      "description": "Updates a given PlayState object by checking if the clip referenced by the state has been updated or replaced. If so, it creates a new state reflecting the current clip's properties.",
+      "signature": "private renewed(state: PlayState | null): PlayState | null",
+      "description": "Updates a given PlayState object by checking if the clip referenced by the state has been updated (e.g., if the clip asset changed). It returns a new state object reflecting the current clip data.",
       "params": {
-        "state": "the state to renew"
+        "state": "The PlayState object to renew."
       },
-      "returns": "the renewed state, or the original state if no changes occurred",
+      "returns": "The renewed PlayState object, or the original state if no changes are detected.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "Animator.getClip",
-        "Animator.stateFor"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -533,15 +292,16 @@
       "label": "Method",
       "name": "Animator.readClip",
       "parent": "Animator",
-      "signature": "private async readClip(uri: string): Promise<AnimationClip | null> {",
-      "description": "Attempts to load an animation clip from a given URI. It first checks if the URI points to a model part animation; otherwise, it attempts to load it as a standalone animation file, logging a warning if both attempts fail.",
+      "signature": "private async readClip(uri: string): Promise<AnimationClip | null>",
+      "description": "Asynchronously loads an animation clip from a given URI. It first checks if the URI matches a model-specific animation format; otherwise, it attempts to load it using the global Resources service.",
       "params": {
-        "uri": "the URI to load"
+        "uri": "The URI string pointing to the animation clip."
       },
-      "returns": "the loaded AnimationClip, or null if loading fails",
+      "returns": "A Promise resolving to the AnimationClip, or null if loading fails or the format is unrecognized.",
       "raises": [],
-      "side_effects": "reads resources from the system",
+      "side_effects": "Performs resource loading via Resources.for().getModel() or Resources.for().getAnimation().",
       "calls": [
+        "ModelPartUri.parse",
         "Resources.for().getModel",
         "Resources.for().getAnimation"
       ],
@@ -552,17 +312,18 @@
       "label": "Method",
       "name": "Animator.loadClips",
       "parent": "Animator",
-      "signature": "private async loadClips(): Promise<void> {",
-      "description": "Loads all animation clips specified in `clipUris` by iterating through them and calling `readClip`. It updates the internal clip lists and initiates playback if `playOnStart` is true and a controller is present, or plays the default clip otherwise.",
+      "signature": "private async loadClips(): Promise<void>",
+      "description": "Loads all animation clips specified in `clipUris` by calling `readClip` for each. It updates the internal clip list, renews the current and previous states, and initiates playback if `playOnStart` is true and a controller is present.",
       "params": {},
-      "returns": "a promise that resolves when all clips are loaded",
+      "returns": "A Promise that resolves when all clips have been loaded.",
       "raises": [],
-      "side_effects": "mutates this.clips, this.current, and this.previous",
+      "side_effects": "Populates `this.clips`, updates `this.current` and `this.previous` states, and potentially calls `stateMachine()` methods.",
       "calls": [
-        "Animator.readClip",
-        "Animator.stateMachine",
-        "Animator.enterState",
-        "Animator.play"
+        "this.readClip",
+        "this.renewed",
+        "this.stateMachine",
+        "this.enterState",
+        "this.play"
       ],
       "docstring_drift": ""
     },
@@ -571,15 +332,15 @@
       "label": "Method",
       "name": "Animator.reloadClips",
       "parent": "Animator",
-      "signature": "reloadClips(): Promise<void> {",
-      "description": "Reloads all animation clips based on the current `clipUris` and `clipNames`. It ensures that if the clip currently playing is no longer available, the animator stops playback.",
+      "signature": "reloadClips(): Promise<void>",
+      "description": "Reloads all animation clips based on the current `clipUris` and `clipNames`. If the currently playing clip is no longer found after reloading, it calls `stop()`.",
       "params": {},
-      "returns": "a promise that resolves when the clips are reloaded",
+      "returns": "A Promise that resolves when the clips are reloaded.",
       "raises": [],
-      "side_effects": "mutates this.loading, this.clips, and potentially stops the animator",
+      "side_effects": "Updates `this.loading` promise and potentially calls `this.stop()`.",
       "calls": [
-        "Animator.loadClips",
-        "Animator.stop"
+        "this.loadClips",
+        "this.stop"
       ],
       "docstring_drift": ""
     },
@@ -588,31 +349,29 @@
       "label": "Method",
       "name": "Animator.addClip",
       "parent": "Animator",
-      "signature": "addClip(clip: AnimationClip): void {",
-      "description": "Adds a specific animation clip directly to the animator's list, bypassing the URI loading mechanism, and adds it to both codeClips and clips.",
+      "signature": "addClip(clip: AnimationClip): void",
+      "description": "Adds a specific animation clip directly to the animator's list, bypassing the URI loading mechanism, for runtime addition.",
       "params": {
-        "clip": "the animation clip to add"
+        "clip": "The AnimationClip object to add."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.codeClips and this.clips",
+      "side_effects": "Mutates `this.codeClips` and `this.clips` arrays.",
       "calls": [],
       "docstring_drift": ""
     },
     {
       "id": "/src/animation/animator.ts#Animator.state",
-      "label": "Property",
+      "label": "Method",
       "name": "Animator.state",
       "parent": "Animator",
-      "signature": "get state(): string {",
-      "description": "Returns the name of the current state the animator is in, derived from the active state machine.",
+      "signature": "get state(): string",
+      "description": "Returns the name of the current state as determined by the active state machine, or an empty string if no controller is active or the machine hasn't started.",
       "params": {},
-      "returns": "the current state name string, or '' if no controller is active",
+      "returns": "The current state name string.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "Animator.stateMachine"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -620,16 +379,16 @@
       "label": "Method",
       "name": "Animator.useController",
       "parent": "Animator",
-      "signature": "useController(controller: AnimatorControllerData | null): void {",
-      "description": "Sets or clears the animator's controller. If a controller is provided, it triggers the state machine to update its internal state.",
+      "signature": "useController(controller: AnimatorControllerData | null): void",
+      "description": "Sets or changes the animator's state machine controller. If a controller is provided, it initializes or updates the internal state machine; otherwise, it reverts to code-driven playback.",
       "params": {
-        "controller": "the controller data, or null to use code-only clips"
+        "controller": "The AnimatorControllerData object, or null to disable controller control."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.controller and calls stateMachine()",
+      "side_effects": "Mutates `this.controller` and calls `this.stateMachine()`.",
       "calls": [
-        "Animator.stateMachine"
+        "this.stateMachine"
       ],
       "docstring_drift": ""
     },
@@ -638,17 +397,17 @@
       "label": "Method",
       "name": "Animator.set",
       "parent": "Animator",
-      "signature": "set(name: string, value: number | boolean): boolean {",
-      "description": "Sets a specific parameter value on the animator's state machine. It returns false if the state machine does not contain a parameter with the given name.",
+      "signature": "set(name: string, value: number | boolean): boolean",
+      "description": "Sets a specific parameter value within the active state machine controller. It returns true if the controller contains the parameter, and false otherwise.",
       "params": {
-        "name": "the parameter name",
-        "value": "the value (number or boolean)"
+        "name": "The name of the controller parameter.",
+        "value": "The numeric or boolean value to assign to the parameter."
       },
-      "returns": "true if the parameter was set, false otherwise",
+      "returns": "True if the parameter exists in the controller, false otherwise.",
       "raises": [],
-      "side_effects": "mutates the state machine's parameter values",
+      "side_effects": "",
       "calls": [
-        "Animator.stateMachine.set"
+        "this.stateMachine.set"
       ],
       "docstring_drift": ""
     },
@@ -657,16 +416,16 @@
       "label": "Method",
       "name": "Animator.get",
       "parent": "Animator",
-      "signature": "get(name: string): number | boolean | undefined {",
-      "description": "Retrieves the value of a specific parameter from the animator's active state machine. Returns undefined if the parameter does not exist.",
+      "signature": "get(name: string): number | boolean | undefined",
+      "description": "Retrieves the current value of a specified parameter from the active state machine controller. Returns undefined if the parameter does not exist.",
       "params": {
-        "name": "the parameter name"
+        "name": "The name of the controller parameter to retrieve."
       },
-      "returns": "the parameter value, or undefined if not found",
+      "returns": "The parameter's value (number or boolean), or undefined.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "Animator.stateMachine.values.get"
+        "this.stateMachine.values.get"
       ],
       "docstring_drift": ""
     },
@@ -675,16 +434,16 @@
       "label": "Method",
       "name": "Animator.trigger",
       "parent": "Animator",
-      "signature": "trigger(name: string): boolean {",
-      "description": "Sets a trigger parameter to true on the state machine. This value remains set until a state transition consumes it.",
+      "signature": "trigger(name: string): boolean",
+      "description": "Sets a controller parameter to true, effectively triggering an event or state change within the state machine. It returns true if the parameter was successfully set.",
       "params": {
-        "name": "the trigger name"
+        "name": "The name of the trigger parameter."
       },
-      "returns": "true if the trigger was successfully set, false otherwise",
+      "returns": "True if the parameter was set, false otherwise.",
       "raises": [],
-      "side_effects": "mutates the state machine's trigger values",
+      "side_effects": "",
       "calls": [
-        "Animator.set"
+        "this.set"
       ],
       "docstring_drift": ""
     },
@@ -693,16 +452,16 @@
       "label": "Method",
       "name": "Animator.resetTrigger",
       "parent": "Animator",
-      "signature": "resetTrigger(name: string): boolean {",
-      "description": "Resets a specified trigger parameter to false on the state machine, provided it was set.",
+      "signature": "resetTrigger(name: string): boolean",
+      "description": "Resets a controller parameter (trigger) to false, provided no transition has consumed it. It returns true if the parameter was successfully set to false.",
       "params": {
-        "name": "the trigger name"
+        "name": "The name of the trigger parameter to reset."
       },
-      "returns": "true if the trigger was successfully reset, false otherwise",
+      "returns": "True if the parameter was set, false otherwise.",
       "raises": [],
-      "side_effects": "mutates the state machine's parameter values",
+      "side_effects": "",
       "calls": [
-        "Animator.set"
+        "this.set"
       ],
       "docstring_drift": ""
     },
@@ -711,33 +470,19 @@
       "label": "Method",
       "name": "Animator.enterState",
       "parent": "Animator",
-      "signature": "enterState(name: string, duration = 0.25): boolean {",
-      "description": "Attempts to transition the animator to a specific state defined in the controller. If successful, it initiates a crossfade over the specified duration.",
+      "signature": "enterState(name: string, duration = 0.25): boolean",
+      "description": "Initiates a transition to a specified state within the controller. It finds the target state and attempts to play its clip, blending it in over the given duration.",
       "params": {
-        "name": "the target state name",
-        "duration": "the crossfade duration in seconds (default 0.25)"
+        "name": "The name of the target state.",
+        "duration": "The duration over which the transition should blend (default 0.25)."
       },
-      "returns": "true if the state transition was successfully initiated, false otherwise",
+      "returns": "True if the state transition was successfully initiated and the new state is playing, false otherwise.",
       "raises": [],
-      "side_effects": "mutates this.current and this.previous, and calls stateMachine()",
+      "side_effects": "Calls `this.playState()` to initiate the transition.",
       "calls": [
-        "Animator.stateMachine",
-        "Animator.playState"
+        "this.stateMachine.enter",
+        "this.playState"
       ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/animation/animator.ts#Animator.stateMachine",
-      "label": "Method",
-      "name": "Animator.stateMachine",
-      "parent": "Animator",
-      "signature": "private stateMachine(): AnimatorStateMachine | null {",
-      "description": "Ensures that an AnimatorStateMachine instance exists for the current controller. If the controller changes, it replaces the existing machine; otherwise, it returns the current machine.",
-      "params": {},
-      "returns": "the AnimatorStateMachine instance, or null if no controller is set",
-      "raises": [],
-      "side_effects": "mutates this.machine if the controller changes",
-      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -745,18 +490,19 @@
       "label": "Method",
       "name": "Animator.playState",
       "parent": "Animator",
-      "signature": "private playState(state: AnimatorState, duration: number): boolean {",
-      "description": "Initiates the playback of a specific state's clip. It calls `crossFade` if a duration is provided and the current clip exists, otherwise it calls `play` immediately.",
+      "signature": "private playState(state: AnimatorState, duration: number): boolean",
+      "description": "Executes the logic to start a specific state's clip. If a duration is provided and the animator is currently playing, it initiates a crossfade; otherwise, it starts immediate playback.",
       "params": {
-        "state": "the AnimatorState object",
-        "duration": "the transition duration"
+        "state": "The AnimatorState object containing clip and transition data.",
+        "duration": "The blending duration."
       },
-      "returns": "true if the state was successfully played, false otherwise",
+      "returns": "True if the state was successfully started and the current state was updated, false otherwise.",
       "raises": [],
-      "side_effects": "mutates this.current, this.previous, and calls onStateChanged.emit()",
+      "side_effects": "Updates `this.current` state, emits `onStateChanged` event.",
       "calls": [
-        "Animator.crossFade",
-        "Animator.play"
+        "this.crossFade",
+        "this.play",
+        "this.onStateChanged.emit"
       ],
       "docstring_drift": ""
     },
@@ -765,15 +511,15 @@
       "label": "Method",
       "name": "Animator.runController",
       "parent": "Animator",
-      "signature": "private runController(): void {",
-      "description": "Queries the state machine to determine if a state transition should occur based on the current clip's normalized progress. If a transition is found, it calls `playState` to initiate the change.",
+      "signature": "private runController(): void",
+      "description": "Checks the state machine to see if a transition should occur based on the current clip's progress. It calculates the normalized progress and calls `playState` if the machine dictates a transition.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.current and this.previous if a transition occurs",
+      "side_effects": "",
       "calls": [
-        "Animator.stateMachine",
-        "Animator.playState"
+        "this.stateMachine.next",
+        "this.playState"
       ],
       "docstring_drift": ""
     },
@@ -782,12 +528,12 @@
       "label": "Method",
       "name": "Animator.getClip",
       "parent": "Animator",
-      "signature": "getClip(nameOrIndex: string | number): AnimationClip | undefined {",
-      "description": "Searches the animator's clip list to find and return a specific AnimationClip, either by its string name or its array index.",
+      "signature": "getClip(nameOrIndex: string | number): AnimationClip | undefined",
+      "description": "Searches the animator's list of available clips, returning the clip matching the provided name or index, if found.",
       "params": {
-        "nameOrIndex": "the name or index of the clip"
+        "nameOrIndex": "The name (string) or index (number) of the clip to find."
       },
-      "returns": "the found AnimationClip, or undefined if not found",
+      "returns": "The matching AnimationClip, or undefined if no clip is found.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -798,18 +544,204 @@
       "label": "Method",
       "name": "Animator.play",
       "parent": "Animator",
-      "signature": "play(nameOrIndex: string | number, options: { loop?: boolean } = {}): boolean {",
-      "description": "Starts playing a specified animation clip immediately from the beginning, overriding any currently playing animation. It resets the fade duration and sets the previous state to null.",
+      "signature": "play(nameOrIndex: string | number, options: { loop?: boolean } = {}): boolean",
+      "description": "Starts a specified animation clip immediately from the beginning, overriding any currently playing animation. It sets the current state, clears the previous state, and resets fade timers.",
       "params": {
-        "nameOrIndex": "the name or index of the clip to play",
-        "options": "playback options, including loop state"
+        "nameOrIndex": "The name or index of the clip to play.",
+        "options": "Playback options, including loop state."
       },
-      "returns": "true if the clip was successfully started, false otherwise",
+      "returns": "True if the clip was successfully started, false otherwise.",
       "raises": [],
-      "side_effects": "mutates this.current, this.previous, this.fadeDuration, and calls apply()",
+      "side_effects": "Sets `this.current`, resets `this.previous` and fade timers, calls `this.apply()`.",
       "calls": [
-        "Animator.getClip",
-        "Animator.stateFor"
+        "this.getClip",
+        "this.stateFor",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.crossFade",
+      "label": "Method",
+      "name": "Animator.crossFade",
+      "parent": "Animator",
+      "signature": "crossFade(nameOrIndex: string | number, duration = 0.25, options: { loop?: boolean } = {}): boolean",
+      "description": "Initiates a smooth transition between the currently playing clip and a target clip over a specified duration. If no current clip exists or the duration is zero, it defaults to immediate playback via `play()`.",
+      "params": {
+        "nameOrIndex": "The name or index of the target clip.",
+        "duration": "The duration of the crossfade in seconds (default 0.25).",
+        "options": "Playback options, including loop state."
+      },
+      "returns": "True if the crossfade was initiated, false otherwise.",
+      "raises": [],
+      "side_effects": "Sets `this.previous` to `this.current`, updates `this.current`, initializes `this.fadeDuration` and `this.fadeTime`, and calls `this.apply()`.",
+      "calls": [
+        "this.getClip",
+        "this.play",
+        "this.stateFor",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.stop",
+      "label": "Method",
+      "name": "Animator.stop",
+      "parent": "Animator",
+      "signature": "stop(): void",
+      "description": "Halts all animation playback immediately by setting both the current and previous playing states to null, effectively freezing the bones in their last calculated pose.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets `this.current` and `this.previous` to null.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.isPlaying",
+      "label": "Method",
+      "name": "Animator.isPlaying",
+      "parent": "Animator",
+      "signature": "isPlaying(name?: string): boolean",
+      "description": "Checks the current animation status. It returns false if no clip is active or if the active clip has finished playing. Optionally, it can filter the check by a specific clip name.",
+      "params": {
+        "name": "Optional name of the clip to check for."
+      },
+      "returns": "True if an animation is playing (or matches the name), false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.update",
+      "label": "Method",
+      "name": "Animator.update",
+      "parent": "Animator",
+      "signature": "override update(elapsed: number): void",
+      "description": "Updates the animator's state based on the time elapsed since the last call. It only proceeds with advancement if the scene is running or if `playInEditor` is true.",
+      "params": {
+        "elapsed": "The time elapsed since the last update in seconds."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `this.advance(elapsed)`.",
+      "calls": [
+        "this.advance"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.advance",
+      "label": "Method",
+      "name": "Animator.advance",
+      "parent": "Animator",
+      "signature": "advance(elapsed: number): void",
+      "description": "Advances the animation state by the given elapsed time. It first checks the state machine for transitions, then steps both the current and previous states, calculates the blend weight, and finally applies the resulting transforms.",
+      "params": {
+        "elapsed": "The time elapsed since the last update in seconds."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates `this.current` and `this.previous` states, updates `this.fadeTime`, and calls `this.apply()`.",
+      "calls": [
+        "this.runController",
+        "this.step",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.step",
+      "label": "Method",
+      "name": "Animator.step",
+      "parent": "Animator",
+      "signature": "private step(state: PlayState, dt: number): void",
+      "description": "Advances a single animation state forward by a delta time (`dt`). It handles looping logic, updates the clip time and played time, and emits `onLoop` or `onFinished` events if necessary.",
+      "params": {
+        "state": "The PlayState object to advance.",
+        "dt": "The delta time to advance by."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates `state.time`, `state.played`, and potentially emits events.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.stateFor",
+      "label": "Method",
+      "name": "Animator.stateFor",
+      "parent": "Animator",
+      "signature": "private stateFor(clip: AnimationClip, loop: boolean): PlayState",
+      "description": "Determines the necessary bone targets and initializes a new PlayState for a given clip. It first attempts to resolve bone targets using cached bone maps, falling back to re-collecting bones if targets are missing.",
+      "params": {
+        "clip": "The AnimationClip to prepare the state for.",
+        "loop": "Whether the clip should loop."
+      },
+      "returns": "A newly initialized PlayState object.",
+      "raises": [],
+      "side_effects": "Calls `this.collectBones()` if bone targets cannot be resolved.",
+      "calls": [
+        "this.collectBones",
+        "Animator.boneAlias"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.collectBones",
+      "label": "Method",
+      "name": "Animator.collectBones",
+      "parent": "Animator",
+      "signature": "private collectBones(): void",
+      "description": "Scans the entity hierarchy starting from the animator's parent to map all relevant transforms (bones) by their name and their aliased name, storing them in `this.bonesByName`.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates `this.bonesByName` map by traversing the entity hierarchy.",
+      "calls": [
+        "Animator.boneAlias"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.apply",
+      "label": "Method",
+      "name": "Animator.apply",
+      "parent": "Animator",
+      "signature": "private apply(): void",
+      "description": "Samples the current and previous animation clips, blends their transformations if a crossfade is active, and writes the resulting pose data to the target bones. It also handles track application if the scene is not in editor mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates bone transforms via `this.write()`, and potentially applies track values.",
+      "calls": [
+        "AnimationSampler.sample",
+        "this.mix",
+        "this.write",
+        "this.parent.scene.isRunning"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/animation/animator.ts#Animator.mix",
+      "label": "Method",
+      "name": "Animator.mix",
+      "parent": "Animator",
+      "signature": "private mix(channel: AnimationChannel, from: Float32Array, to: Float32Array, w: number): void",
+      "description": "Blends the transformation data from a previous state (`from`) into the current state (`to`) based on the blend weight (`w`). It uses SLERP for rotations and linear interpolation for translation/scale.",
+      "params": {
+        "channel": "The animation channel being processed.",
+        "from": "The transformation data from the previous clip.",
+        "to": "The transformation data being written to (current clip's result).",
+        "w": "The blend weight (0 to 1)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "quat.set",
+        "quat.slerp"
       ],
       "docstring_drift": ""
     }

@@ -1,0 +1,105 @@
+{
+  "source_path": "/core/loading/loading-work.ts",
+  "symbols": [
+    {
+      "id": "core/loading/loading-work.ts#LoadingCount",
+      "label": "Type",
+      "name": "LoadingCount",
+      "parent": "",
+      "signature": "export interface LoadingCount { readonly started: number; readonly done: number; }",
+      "description": "Defines a structure to hold the current count of loading operations, specifically tracking how many have started and how many have completed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/loading/loading-work.ts#LoadingWork",
+      "label": "Class",
+      "name": "LoadingWork",
+      "parent": "",
+      "signature": "export class LoadingWork { private static started = 0; private static done = 0; private static steps = 0; }",
+      "description": "Manages and tracks the state of ongoing asynchronous loading operations within the engine, such as files, textures, or shaders. It maintains global static counters for tracking progress.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates static counters (started, done, steps) across all instances.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/loading/loading-work.ts#LoadingWork.track",
+      "label": "Method",
+      "name": "LoadingWork.track",
+      "parent": "LoadingWork",
+      "signature": "static track<T>(work: Promise<T>): Promise<T>",
+      "description": "Tracks an asynchronous operation by incrementing the started counter immediately. It attaches a callback to the promise's resolution (success or failure) which increments the done counter, ensuring the operation's completion is recorded.",
+      "params": {
+        "work": "The Promise representing the asynchronous work to be tracked"
+      },
+      "returns": "The original Promise<T> passed into the method.",
+      "raises": [],
+      "side_effects": "Increments LoadingWork.started and LoadingWork.done.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/loading/loading-work.ts#LoadingWork.goesOn",
+      "label": "Method",
+      "name": "LoadingWork.goesOn",
+      "parent": "LoadingWork",
+      "signature": "static goesOn(): void",
+      "description": "Increments the internal steps counter, indicating that a resource is not yet fully loaded and requires processing in a subsequent frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Increments LoadingWork.steps.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/loading/loading-work.ts#LoadingWork.unfinished",
+      "label": "Property",
+      "name": "LoadingWork.unfinished",
+      "parent": "LoadingWork",
+      "signature": "static get unfinished(): number",
+      "description": "Returns the current count of unfinished steps, which is accumulated every time LoadingWork.goesOn() is called.",
+      "params": {},
+      "returns": "The current value of the steps counter.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/loading/loading-work.ts#LoadingWork.pending",
+      "label": "Property",
+      "name": "LoadingWork.pending",
+      "parent": "LoadingWork",
+      "signature": "static get pending(): number",
+      "description": "Calculates and returns the number of loading operations that have started but have not yet completed, derived by subtracting done from started counts.",
+      "params": {},
+      "returns": "The difference between started and done counts.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "core/loading/loading-work.ts#LoadingWork.count",
+      "label": "Method",
+      "name": "LoadingWork.count",
+      "parent": "LoadingWork",
+      "signature": "static count(): LoadingCount",
+      "description": "Returns a snapshot object containing the current total number of started and done loading operations.",
+      "params": {},
+      "returns": "A LoadingCount object containing started and done counts.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}
