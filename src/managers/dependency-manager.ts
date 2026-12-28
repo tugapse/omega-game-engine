@@ -22,6 +22,7 @@ import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mes
 import { Animator } from '../animation/animator';
 import { EntityBehaviour, MeshRendererBehaviour, RendererBehaviour } from '../behaviours';
 import { CameraFlyBehaviour } from '../behaviours/camera-fly-behaviour';
+import { CameraOrbitBehaviour } from '../behaviours/camera-orbit-behaviour';
 import { SunBehaviour } from '../behaviours/sun-behaviour';
 import { RotateBehaviour } from '../behaviours/rotate-behaviour';
 import { SkyboxRenderer } from '../behaviours/renderer/skybox-renderer';
@@ -534,6 +535,18 @@ export class DependencyManager {
         path: 'Behaviours/Camera',
         description:
           'A free-look camera controller allowing movement and rotation via keyboard and mouse.',
+      },
+    );
+
+    ObjectInstanciator.addDependency(
+      'CameraOrbitBehaviour',
+      CameraOrbitBehaviour.instanciate,
+      {
+        name: 'CameraOrbitBehaviour',
+        type: ClassType.EntityBehaviour,
+        path: 'Behaviours/Camera',
+        description:
+          'An orbit/turntable camera controller around a target point with drag orbit, pan, zoom and auto-framing.',
       },
     );
 
