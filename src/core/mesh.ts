@@ -61,6 +61,11 @@ export class MeshData extends JsonSerializable implements IMeshData {
    */
   public providedNormals = false;
   /**
+    When true, `calculateNormals()` generates crisp per-face normals (flat
+    shading) instead of averaging normals across shared vertices.
+   */
+  public flatShading = false;
+  /**
     True when every renderer drawing this mesh may share one set of GPU
     buffers (uploaded once per context and never deleted by a renderer). For
     meshes that do not change once drawn, such as plants drawn on every chunk.
@@ -92,18 +97,64 @@ export class MeshData extends JsonSerializable implements IMeshData {
   }
 
   /**
-    Calculates smooth normals and generates indices for the mesh based on its vertices.
-   * It computes face normals and then averages them for vertex normals to create a smooth appearance.
-   * The calculated normals and indices are stored directly in `this.normals` and `this.indices`.
+   * Calculates normals for the mesh based on its vertices and triangle indices.
+   * By default (`flat = false`), averages face normals across shared vertices (smooth shading).
+   * When `flat = true`, expands shared vertices per triangle and assigns each face its crisp face normal (flat shading).
+   * @param {boolean} [flat=this.flatShading] - Whether to compute flat per-face normals instead of smooth normals.
    * @returns {void}
    */
-  public calculateNormals(): void {
+  public calculateNormals(flat: boolean = this.flatShading): void {
     if (this.vertices.length === 0) {
       console.warn("Cannot calculate normals/indices: Mesh data has no vertices.");
       return;
     }
 
     const numVertices = this.vertices.length;
+
+    if (flat) {
+      const hasUvs = this.uvs.length === numVertices;
+      const flatVertices: vec3[] = [];
+      const flatNormals: vec3[] = [];
+      const flatUvs: vec2[] = [];
+      const flatIndices: number[] = [];
+
+      for (let i = 0; i + 2 < this.indices.length; i += 3) {
+        const i1 = this.indices[i];
+        const i2 = this.indices[i + 1];
+        const i3 = this.indices[i + 2];
+
+        if (i1 >= numVertices || i2 >= numVertices || i3 >= numVertices) {
+          console.warn(`Invalid index found in triangle ${Math.floor(i / 3)}: [${i1}, ${i2}, ${i3}]. Skipping triangle.`);
+          continue;
+        }
+
+        const p1 = this.vertices[i1];
+        const p2 = this.vertices[i2];
+        const p3 = this.vertices[i3];
+
+        const edge1 = vec3.sub(vec3.create(), p2, p1);
+        const edge2 = vec3.sub(vec3.create(), p3, p1);
+        const faceNormal = vec3.cross(vec3.create(), edge1, edge2);
+        const len = vec3.length(faceNormal);
+        if (len > 1e-8) vec3.scale(faceNormal, faceNormal, 1 / len);
+
+        const base = flatVertices.length;
+        flatVertices.push(vec3.clone(p1), vec3.clone(p2), vec3.clone(p3));
+        flatNormals.push(vec3.clone(faceNormal), vec3.clone(faceNormal), vec3.clone(faceNormal));
+        if (hasUvs) {
+          flatUvs.push(vec2.clone(this.uvs[i1]), vec2.clone(this.uvs[i2]), vec2.clone(this.uvs[i3]));
+        }
+        flatIndices.push(base, base + 1, base + 2);
+      }
+
+      this.vertices = flatVertices;
+      this.normals = flatNormals;
+      if (hasUvs) this.uvs = flatUvs;
+      this.indices = flatIndices;
+      this.tangents = undefined;
+      this.bitangents = undefined;
+      return;
+    }
 
     this.normals = Array.from({ length: numVertices }, () => vec3.create());
 

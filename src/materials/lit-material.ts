@@ -30,6 +30,7 @@ export class LitMaterial extends UnlitMaterial {
   static readonly EXTRA_MAP_DEFAULTS: Record<LitExtraMap, string> = {
     specularTex: BuiltinTextures.white,
     roughnessTex: BuiltinTextures.white,
+    metallicRoughnessTex: BuiltinTextures.white,
     aoTex: BuiltinTextures.white,
     emissiveTex: BuiltinTextures.black,
   };
@@ -71,6 +72,11 @@ export class LitMaterial extends UnlitMaterial {
   public normalTex?: Texture;
   public specularTex?: Texture;
   public roughnessTex?: Texture;
+  /**
+   * glTF 2.0 packed metallic-roughness texture (green = roughness, blue = metallic).
+   * When set, overrides `roughnessTex` on the roughness map slot and modulates `metallic` by the blue channel.
+   */
+  public metallicRoughnessTex?: Texture;
   public aoTex?: Texture;
   public emissiveTex?: Texture;
 
@@ -171,4 +177,4 @@ export class LitMaterial extends UnlitMaterial {
 }
 
 /** The texture slots of a LitMaterial beside its main and normal maps. */
-export type LitExtraMap = 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex';
+export type LitExtraMap = 'specularTex' | 'roughnessTex' | 'metallicRoughnessTex' | 'aoTex' | 'emissiveTex';

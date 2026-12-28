@@ -66,7 +66,7 @@ export class PackedMeshData extends MeshData {
   }
 
   // The typed arrays are the mesh: nothing to work out.
-  override calculateNormals(): void {}
+  override calculateNormals(_flat?: boolean): void {}
   override calculateTangentsAndBitangents(): void {}
 
   /**

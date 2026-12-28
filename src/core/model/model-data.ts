@@ -63,8 +63,22 @@ export interface ModelMaterial {
   normal?: number;
   /** Image index in `ModelData.images` for the specular map. Optional. */
   specular?: number;
+  /** Image index in `ModelData.images` for a single-channel roughness map (R). Optional. */
+  roughnessTex?: number;
+  /** Image index in `ModelData.images` for a glTF-packed metallic-roughness map (G=roughness, B=metallic). Optional. */
+  metallicRoughness?: number;
+  /** Image index in `ModelData.images` for the ambient occlusion map (R). Optional. */
+  ao?: number;
   /** Image index in `ModelData.images` for the emissive map. Optional. */
   emissive?: number;
+  /** Surface roughness factor (0..1). Defaults to 0.6 when omitted. */
+  roughness?: number;
+  /** Surface metallic factor (0..1). Defaults to 0 when omitted. */
+  metallic?: number;
+  /** Explicit alpha cutout threshold (glTF MASK mode). */
+  alphaCutoff?: number;
+  /** When true, disables backface culling on meshes using this material. */
+  doubleSided?: boolean;
 }
 
 /**
