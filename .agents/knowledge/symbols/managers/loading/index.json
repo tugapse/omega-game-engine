@@ -1,0 +1,19 @@
+{
+  "source_path": "/managers/loading/index.ts",
+  "symbols": [
+    {
+      "id": "/managers/loading/index.ts#",
+      "label": "Variable",
+      "name": "export * from './scene-readiness';",
+      "parent": "",
+      "signature": "export * from './scene-readiness';",
+      "description": "Exports all symbols (classes, functions, constants, etc.) defined in the './scene-readiness' module, making them available under the current module's namespace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the public interface of the current module by re-exporting symbols from another module.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

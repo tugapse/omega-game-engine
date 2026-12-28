@@ -1,49 +1,50 @@
 # Panorama (`src/sky/panorama.ts`)
 
-This file manages the loading, processing, and binding of panoramic sky textures (like HDR images) for use in WebGL rendering.
+This file manages the loading, scaling, and binding of sky panorama images (HDR or standard images) to a specific texture unit for rendering.
 
 ## Look here to
-- How to load a new panorama texture using a URI.
-- Where the maximum allowed width for a panorama texture is defined.
-- How to ensure the texture is correctly bound to the rendering pipeline.
+- How to load a new sky panorama from a URI into the `Panorama` instance.
+- Where to find the maximum allowed width (`WIDEST`) for panorama textures.
+- How to ensure the texture is correctly bound to `PANORAMA_UNIT` before drawing.
 - How to dispose of the current panorama texture resource.
 
 ## Not here
-- The definition of `HdrImage` or `HdrPicture`: found in `./hdr-image`.
-- The mechanism for loading binary data: handled by `Resources.for(this.gl).loadBinary(uri)` in [core/resources/resources.md](/core/resources/resources.md).
+- The definition of `HdrImage` or `HdrPicture` structures ([./hdr-image.md]).
+- The implementation of asynchronous resource loading ([core/resources/resources.md]).
+- The tracking mechanism for loading operations ([core/loading/loading-work.md]).
 
 ## How it works
 ### Loading a Panorama
-1. `use(uri)` is called to initiate loading, checking if the URI has changed from `this.uri`.
-2. If a URI is provided, `load(uri)` is called.
-3. `load(uri)` fetches binary data using `Resources.for(this.gl).loadBinary(uri)`.
-4. The data is checked: if it is an `HdrImage`, `Panorama.fit` is used; otherwise, `Panorama.decode` is used.
-5. `Panorama.fit` iteratively halves the picture width until it is less than or equal to `WIDEST`.
-6. `Panorama.decode` converts raw bytes into an `ImageBitmap`, potentially resizing it to `WIDEST`.
-7. If the URI still matches, `show` is called with the resulting picture, and `send` converts it into a `WebGLTexture`.
-8. `show` replaces the old texture with the new one, increments `version`, and updates `width`.
+1. `Panorama.use(uri)` is called, which checks if the URI has changed.
+2. If the URI is new, `this.load(uri)` is called, which tracks the operation via `LoadingWork.track()`.
+3. `this.load(uri)` uses `Resources.for(this.gl).loadBinary(uri)` to fetch binary data.
+4. The data is checked using `HdrImage.is(bytes)`:
+    - If true (HDR), `Panorama.fit(HdrImage.read(bytes))` is called to scale the HDR data down to `WIDEST`.
+    - If false, `Panorama.decode(bytes)` is called to create an `ImageBitmap`, which may also be scaled if it exceeds `WIDEST`.
+5. The resulting picture is passed to `this.send(picture)`, which generates a `WebGLTexture`.
+6. `this.show(texture, width)` updates the internal state (`this.texture`, `this.width`, `this.version`).
+7. If the URI still matches after loading, the texture is shown.
 
-### Binding the Texture
-1. `bind()` is called to make the texture available for drawing.
-2. It sets the active texture unit to `PANORAMA_UNIT` (4).
-3. It binds `this.texture` to the active unit.
-4. It resets the active texture unit back to `TEXTURE0`.
+### Binding the Panorama
+1. `Panorama.bind()` is called.
+2. It activates `gl.TEXTURE0 + PANORAMA_UNIT` and binds `this.texture` to it.
+3. It resets the active texture unit back to `gl.TEXTURE0`.
 
 ## Changing it
 ### Adjusting Maximum Panorama Width
-1. Modify the constant `WIDEST` in `src/sky/panorama.ts` to change the maximum width constraint.
-2. If the change affects memory usage expectations, update documentation or related configuration files.
+1. Modify the constant `WIDEST` at the top of the file to change the maximum allowed width.
+2. If the change affects memory constraints, review the logic in `Panorama.fit` and `Panorama.decode` to ensure scaling behavior remains acceptable.
 
-### Changing Texture Loading Logic
-1. Modify the conditional check inside `load(uri)` to change how binary data is interpreted (e.g., changing the check `HdrImage.is(bytes)`).
-2. If the decoding process changes, update `Panorama.decode` to handle the new input format.
+### Changing Texture Format for HDR Data
+1. Modify the texture creation logic within `Panorama.send()` to change the internal format used for HDR data (currently `gl.R11F_G11F_B10F`).
+2. Ensure that the corresponding `gl.texImage2D` call and the check for `gl.getExtension('EXT_color_buffer_float')` are updated if the format changes.
 
 ## Contracts & pitfalls
-- The `Panorama` constructor requires a valid `WebGL2RenderingContext` (`gl`).
-- The `use(uri)` method will silently ignore calls if `uri` is identical to `this.uri`.
-- The `load` method handles errors by logging them to the console but does not throw, meaning rendering might continue with the previous texture.
-- `Panorama.fit` modifies the picture by halving its dimensions until `WIDEST` is met; this is a destructive resizing operation.
-- `send` relies on `gl.getExtension('EXT_color_buffer_float')` existing for HDR texture creation; if it doesn't, it defaults to non-HDR texture creation.
+- The `Panorama` instance must be initialized with a valid `WebGL2RenderingContext` (`gl`).
+- The `use(uri)` method relies on `Resources.for(this.gl).loadBinary(uri)` successfully returning data; errors are caught and logged but do not halt the application flow.
+- The `Panorama.fit` method recursively halves the width until it is less than or equal to `WIDEST`.
+- The `send` method assumes that if `hdr` is true, `picture.data` contains data suitable for `gl.RGB` and `gl.FLOAT` types.
+- The `bind()` method assumes that `this.texture` is not null when called, otherwise, it binds null, which may cause rendering issues.
 
 ## Configuration
 No configuration.

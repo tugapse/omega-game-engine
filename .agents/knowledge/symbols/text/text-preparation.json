@@ -1,0 +1,87 @@
+{
+  "source_path": "/text/text-preparation.ts",
+  "symbols": [
+    {
+      "id": "src/text/text-preparation.ts#DIGITS",
+      "label": "Constant",
+      "name": "DIGITS",
+      "parent": "",
+      "signature": "const DIGITS = '0123456789';",
+      "description": "A string containing all numerical characters ('0' through '9') that must be checked for glyph availability during text preparation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-preparation.ts#TextPreparation",
+      "label": "Class",
+      "name": "TextPreparation",
+      "parent": "",
+      "signature": "export class TextPreparation {",
+      "description": "Manages the preparation and drawing readiness of text elements across all scene entities before they are displayed. It provides static methods to check overall frame readiness and validate text styles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-preparation.ts#TextPreparation.step",
+      "label": "Method",
+      "name": "TextPreparation.step",
+      "parent": "TextPreparation",
+      "signature": "static step(entities: Iterable<SceneEntity>): boolean",
+      "description": "Iterates over all provided scene entities and checks if all associated text behaviours are ready to be drawn. It returns false immediately if any text behaviour is not ready, deferring drawing to the next frame.",
+      "params": {
+        "entities": "The scene's entities, shown or not."
+      },
+      "returns": "true if all text entities are ready to be drawn, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextPreparation.isText",
+        "TextPreparation.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-preparation.ts#TextPreparation.draw",
+      "label": "Method",
+      "name": "TextPreparation.draw",
+      "parent": "TextPreparation",
+      "signature": "private static draw(style: TextStyle): boolean",
+      "description": "Checks if a specific text style's required font is loaded and contains all necessary glyphs for the text content and digits. It returns true if the font is not ready (deferring drawing) or if all glyphs are present.",
+      "params": {
+        "style": "The TextStyle object to validate."
+      },
+      "returns": "true if drawing is ready or deferred, false if a required glyph is missing.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Font.get",
+        "TextLayout.characters"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/text/text-preparation.ts#TextPreparation.isText",
+      "label": "Method",
+      "name": "TextPreparation.isText",
+      "parent": "TextPreparation",
+      "signature": "private static isText(behaviour: object): behaviour is TextStyle",
+      "description": "Determines if a given behaviour object qualifies as a text style by checking for the presence of string 'text', string 'font', and number 'lineSpacing' properties.",
+      "params": {
+        "behaviour": "The object to check if it conforms to the TextStyle structure."
+      },
+      "returns": "A type guard indicating if the object is a TextStyle.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

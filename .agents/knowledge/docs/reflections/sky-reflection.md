@@ -1,52 +1,58 @@
 # SkyReflection (`src/reflections/sky-reflection.ts`)
 
-This class manages the capture, filtering, and updating of a scene's sky cubemap texture, providing both the texture and associated sky light data for rendering surfaces.
+This class manages the capture, filtering, and updating of a cubemap representing the scene's sky reflection, providing a texture and light data for rendering surfaces.
 
 ## Look here to
-- How to trigger a new sky capture when the scene's sky or background changes.
-- Where to find the current sky cubemap texture (`texture`) or the associated sky light data (`light`).
-- How to ensure the cubemap is updated incrementally over time using `update`.
-- What to do when disposing of the `SkyReflection` instance to free GPU resources.
+- How to trigger a new sky capture when the scene sky changes or the interval passes
+- Where to set the WebGL2RenderingContext for this reflection system
+- How to advance the cubemap to the next level of roughness or complete a capture step
+- What to do when disposing of the `SkyReflection` instance
+- How to check if a new capture needs to start based on `SkyState`
 
 ## Not here
-- The specific logic for rendering the sky capture itself is in `SkyCapture` ([./sky-capture.md]).
-- The filtering process, which creates mip levels, is handled by `CubeFilter` ([./cube-filter.md]).
-- The state comparison logic used to decide if a capture is needed is in `SkyState` ([./sky-state.md]).
+- The definition of the sky's light properties: handled by `SkyLight` ([./sky-light.md]).
+- The specific rendering logic for a single face: handled by `SkyCapture` ([./sky-capture.md]).
+- The structure of the scene's sky renderer: provided by `RendererBehaviour` ([behaviours/renderer/renderer-behaviour.md]).
+- The mechanism for managing loading progress: handled by `LoadingWork` ([core/loading/loading-work.md]).
 
 ## How it works
-### Initializing/Updating the Reflection
-1. The `update` method is called, checking if `this.gl` is set; if not, it returns 0.
-2. If `this.steps` is empty, `this.begin` is called, which checks if a capture is necessary based on `SkyState.ready(sky)` and `SkyState.same(this.state, state)`.
-3. If a capture is needed, `this.begin` populates `this.steps` with drawing and processing tasks.
-4. The method then splices steps from `this.steps` (up to one if `this.shown` exists) and executes them via `this.withPlainState`.
-5. `this.skyLight?.update(now)` is called to update the light data.
-6. Finally, `this.bind(gl)` makes the current cubemap available for rendering.
+### Initializing and Updating Reflection
+1. The system checks if `this.gl` is set; if not, it returns 0.
+2. If `this.steps` is empty, it calls `this.begin(SkyState.ready(sky), background, now)` to start the first capture sequence.
+3. It splices the next available step(s) from `this.steps`.
+4. If steps exist, it executes them within `this.withPlainState` using the provided `gl`.
+5. If `this.steps` still contains items, `LoadingWork.goesOn()` is called.
+6. `this.skyLight?.update(now)` is called to update the sky light data.
+7. `this.bind(gl)` is called to make the current reflection texture available on the GPU.
 
-### Planning a New Capture (`this.begin`)
-1. Checks if a capture is required: if `this.shown` exists and the time since `this.started` is less than `INTERVAL`, it exits early.
-2. It creates a new `SkyState` and compares it to `this.state`; if they are the same, it exits.
-3. If a change is detected, `this.state` and `this.started` are updated.
-4. A sequence of steps is pushed to `this.steps`:
-    a. Draw the initial capture to `sharp` for all faces using `capture.draw`.
-    b. Average the sharp map and draw the first mip level to `next` using `filter.draw`.
-    c. If `sky` is present, capture the sky light data using `skyLight.capture(sharp)`.
-    d. Loop from level 1 to `LEVELS - 1`, drawing subsequent mip levels using `filter.draw`.
-    e. Swap `this.next` into `this.shown` and update `this.next` to the old `this.shown`.
+### Planning a New Capture
+1. `this.begin` checks if a `shown` cubemap exists and if the time difference (`now - this.started`) is less than `INTERVAL`. If so, it returns immediately.
+2. It creates a new `SkyState` using `SkyState.of(sky, background)`.
+3. If `SkyState.same(this.state, state)` is false, the state is updated, `this.started` is set to `now`, and the capture process begins.
+4. The system obtains or creates necessary components (`capture`, `filter`, `sharp`, `next`) via `this.parts(this.gl!)`.
+5. A sequence of steps is pushed to `this.steps`:
+    a. For each face, a step is pushed to call `capture.draw(sharp, face, sky, color)` to render the scene onto the sharp target.
+    b. A step is pushed to average the sharp target and filter it into the `next` target.
+    c. If `sky` is present, a step is pushed to capture the sky light using `this.skyLight?.capture(sharp)`.
+    d. For levels 1 through `LEVELS - 1`, a step is pushed to filter the `sharp` target into the `next` target at the specified roughness level.
+    e. A final step is pushed to swap `this.next` into `this.shown` and reset `this.next`.
 
 ## Changing it
 ### Adjusting Capture Frequency
-1. Modify the constant `INTERVAL` to change the minimum time (in ms) between sky captures.
-2. If you need to change the capture interval based on scene properties, you must modify the logic inside `this.begin` to incorporate that check before the time comparison.
+1. Modify the constant `INTERVAL` at the top of the file to change the minimum time between sky captures in milliseconds.
+2. If the change affects rendering performance, consider modifying the logic within `this.begin` to check against a different time threshold.
 
-### Changing Cubemap Resolution
-1. Modify the constant `SIZE` to change the resolution of the cubemap faces.
-2. Update the `CubeTarget` initialization within `this.parts` to reflect the new `SIZE`.
+### Changing Cubemap Resolution or Levels
+1. Modify the constant `SIZE` (currently 128) to change the resolution of the cubemap faces.
+2. Modify the constant `LEVELS` (currently 6) to change the number of roughness levels stored in the cubemap.
+3. Update the call to `new CubeTarget(gl, SIZE, Math.log2(SIZE) + 1, hdr)` inside `this.parts` to reflect the new resolution.
+4. Update the loop bounds in `this.begin` (e.g., `for (let level = 1; level < LEVELS; level++)`) to match the new `LEVELS` constant.
 
 ## Contracts & pitfalls
-- The `update` method relies on `this.steps` being populated by `this.begin` before any drawing occurs; if `this.steps` is empty and `this.shown` is null, nothing happens until `this.begin` is called.
-- The cubemap levels are determined by `LEVELS` (6) and `SIZE` (128); changing these requires updating related logic in `this.parts` and `this.begin`.
-- The `update` method assumes that if `this.shown` is present, it is ready to be bound, even if the capture process is ongoing (handled by `this.steps.splice(0, this.shown ? 1 : this.steps.length)`).
-- The `withPlainState` method temporarily disables `gl.BLEND`, `gl.CULL_FACE`, and `gl.DEPTH_TEST` during drawing steps; ensure any custom drawing logic respects this state change.
+- The `update` method relies on `this.gl` being set via `setGl` before any meaningful operation can occur.
+- The capture sequence relies on `SkyState.same` accurately determining if a re-capture is necessary; if the input `sky` or `background` changes subtly, a capture will start.
+- The cubemap levels are indexed by roughness, with level 0 being the sharpest result from `sharp.average()`.
+- The `withPlainState` method temporarily disables blending, culling, and depth testing; any external state relying on these being enabled during the draw steps will be affected.
 
 ## Configuration
 No configuration.

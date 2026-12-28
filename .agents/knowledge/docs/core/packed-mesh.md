@@ -1,47 +1,44 @@
 # PackedMeshData (`src/core/packed-mesh.ts`)
 
-This file defines `PackedMeshData`, a specialized mesh structure that stores vertex data in interleaved `Float32Array`s and indices, optimized for direct GPU buffer upload and shared rendering across multiple renderers.
+This file defines `PackedMeshData`, a specialized mesh structure that stores vertex data as interleaved `Float32Array`s and indices, optimized for direct GPU buffer sharing across multiple renderers.
 
 ## Look here to
 - How to create a `PackedMeshData` instance from raw interleaved vertex and index arrays.
-- Where the bounding sphere (`localSphere`) for a mesh is calculated from the interleaved data.
-- What the `PROP_VERTEX_LAYOUT` defines for vertex attribute packing.
-- How to determine the number of vertices (`vertexCount`) from the packed vertex array.
+- Where the `PROP_VERTEX_LAYOUT` defines the structure of baked prop vertex attributes.
+- How to calculate the bounding sphere (`localSphere`) for a mesh based on its interleaved data.
+- What the `vertexCount` and `indexCount` properties return for this packed mesh type.
 
 ## Not here
 - The definition of `MeshData` itself, which is inherited by `PackedMeshData` ([core/mesh.md](/src/core/mesh.md)).
-- The specific implementation of the `Sphere` type, which is used for bounding volumes ([core/render/culling.md](/src/core/render/culling.md)).
-- The logic for rendering or using the mesh buffers, which relies on the mesh being shared ([core/mesh-buffers.ts](/src/core/mesh-buffers.ts)).
+- The definition of the `Sphere` type, used for bounding volume calculations ([core/render/culling.md](/src/core/render/culling.md)).
+- The logic for buffer sharing, which is indicated by `this.sharesBuffers = true` in the constructor.
 
 ## How it works
-### Creating a PackedMeshData instance
-1. Instantiate `PackedMeshData` by providing `packedVertices` (`Float32Array`), `packedIndices` (`Uint16Array` or `Uint32Array`), and an optional `layout` (`VertexLayout`, defaulting to `PROP_VERTEX_LAYOUT`).
-2. The constructor sets `providedNormals = true` and `sharesBuffers = true`.
-3. It calculates the `localSphere` by calling `PackedMeshData.sphereOf(packedVertices, layout)`.
+### Creating a PackedMeshData
+1. `PackedMeshData.fromInterleaved` is called with `vertices` (Float32Array), `indices` (Uint16Array | Uint32Array), and an optional `layout`.
+2. A new `PackedMeshData` instance is created, setting `providedNormals = true` and `sharesBuffers = true`.
+3. The `localSphere` is calculated by calling `PackedMeshData.sphereOf` using the provided `packedVertices` and `layout`.
 
-### Calculating the Bounding Sphere
-1. Call `PackedMeshData.sphereOf(vertices, layout)` with the interleaved vertex data and layout.
-2. If the vertex count is zero, return a sphere with radius 0.
-3. Iterate through all vertices to find the minimum and maximum bounds (x0/x1, y0/y1, z0/z1) based on the position offset (`p`) in the layout.
-4. Calculate the center (`cx, cy, cz`) as the average of the min/max bounds.
-5. Iterate through all vertices again to find the maximum squared distance (`r2`) from the calculated center.
-6. Return the sphere containing the center and the square root of the maximum squared distance.
+### Calculating Bounding Sphere
+1. `PackedMeshData.sphereOf` is called with `vertices` and `layout`.
+2. It determines the number of vertices (`n`) based on `vertices.length / layout.floats`.
+3. It iterates through all vertices to find the minimum and maximum extents (x0, x1, y0, y1, z0, z1) to define the bounding box center (cx, cy, cz).
+4. It iterates again to find the maximum squared distance (`r2`) from the center to any vertex.
+5. The resulting `Sphere` is returned with the calculated center and $\sqrt{r2}$ as the radius.
 
 ## Changing it
 ### Modifying the default vertex layout
-1. Update the `PROP_VERTEX_LAYOUT` constant in `src/core/packed-mesh.ts` to change the attribute packing structure.
-2. If changing the layout affects how data is generated elsewhere, ensure the upstream data generation process is updated to match the new `floats` count and attribute offsets.
+1. Update the `PROP_VERTEX_LAYOUT` constant in `src/core/packed-mesh.ts`.
+2. If the change affects how data is interpreted by rendering systems, ensure related rendering code is updated to match the new `floats` count.
 
-### Changing the sphere calculation logic
-1. Modify the `PackedMeshData.sphereOf` static method in `src/core/packed-mesh.ts`.
-2. If the calculation needs to use a different bounding method (e.g., using the mesh's bounding box instead of the sphere), update the logic within `sphereOf`.
-3. Verify that any consumers relying on the sphere's radius or center are compatible with the new calculation.
+### Changing how the bounding sphere is calculated
+1. Modify the logic within `PackedMeshData.sphereOf` in `src/core/packed-mesh.ts`.
+2. If the calculation relies on specific vertex components (e.g., only position), ensure the loop correctly accesses the position components based on `layout.position`.
 
 ## Contracts & pitfalls
-- The `packedVertices` array must be correctly interleaved according to the `VertexLayout` provided, as the code relies on fixed offsets (`position: 0`, `normal: 3`, etc.).
-- `calculateNormals()` and `calculateTangentsAndBitangents()` are overridden to do nothing, meaning these calculations are not performed by this class.
-- The `localSphere` calculation assumes the mesh's center can be derived from the min/max bounds of the position attribute.
-- The `vertexCount` calculation relies strictly on `packedVertices.length / this.layout.floats`.
+- The `packedVertices` must contain interleaved data where each vertex occupies exactly `layout.floats` floats.
+- The `localSphere` calculation assumes the mesh is centered around its bounding box; this is a fixed calculation and cannot be dynamically updated after construction.
+- `calculateNormals` and `calculateTangentsAndBitangents` are overridden to do nothing, meaning these attributes are not computed by this class and must be provided externally or assumed to be present in the interleaved data.
 
 ## Configuration
 No configuration.

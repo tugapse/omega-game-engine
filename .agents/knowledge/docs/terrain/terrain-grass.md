@@ -1,65 +1,63 @@
 # TerrainGrassBehaviour (`src/terrain/terrain-grass.ts`)
 
-This file manages the dynamic rendering, placement, and lifecycle of grass tufts across terrain tiles based on camera proximity and terrain state.
+This file manages the dynamic rendering, placement, and lifecycle of grass tufts across terrain tiles based on camera proximity and terrain state changes.
 
 ## Look here to
-- determine if this component handles grass rendering for the current terrain view
-- understand how grass tiles are created, updated, and removed based on camera distance (`radius`)
-- find out how grass rendering switches between built-in kinds and custom library props
-- see how terrain quality settings affect grass rendering parameters like density and radius
-- check the logic for rebuilding the entire grass system when core parameters change
-- locate the configuration options that control grass density, radius, and tile size
+- How to force a complete rebuild of all grass tiles when core parameters change?
+- Where to adjust the grass rendering distance (`radius`) and density (`density`) based on quality settings?
+- How to modify the grass appearance by changing the `kinds` array or enabling library entries?
+- What triggers the grass tiles to be created or dropped based on camera movement?
+- How to ensure grass tiles are correctly serialized and deserialized with custom properties like `kinds` and `wind`?
 
 ## Not here
-- The definition of a single grass tuft's geometry or material properties ([core/mesh.ts](/core/mesh.md), [materials/lit-material.ts](/materials/lit-material.md)).
-- The specific logic for terrain height calculation ([terrain/terrain-behaviour.ts](/terrain/terrain-behaviour.md)).
-- The definition of grass kinds or tile structures ([./grass-tiles.ts](/src/terrain/grass-tiles.ts), [./terrain-prop-tiles.ts](/src/terrain/terrain-prop-tiles.ts)).
+- The definition of a single grass tuft's shape or size: found in `GrassTiles` module.
+- The implementation of rendering individual grass instances: handled by `InstancedMeshRendererBehaviour` ([behaviours/renderer/instanced-mesh-renderer-behaviour.md](/behaviours/renderer/instanced-mesh-renderer-behaviour.md)).
+- The core terrain grid access and height retrieval: provided by `TerrainBehaviour` ([./terrain-behaviour.md](/src/terrain/terrain-behaviour.md)).
+- The low-level WebGL context management: handled by the `gl` parameter passed during instantiation.
 
 ## How it works
-### Refreshing Grass Tiles
-1. `refresh()` is called on every frame update.
-2. It resolves the current set of drawable grass kinds via `resolveKinds()`.
-3. It determines the camera position (`eye`) and the terrain height at that position.
-4. It calculates the effective rendering `reach` based on the camera's vertical distance (`above`) and the configured `radius`, scaled by `EngineQuality.scale()`.
-5. It iterates over a calculated set of required tile coordinates (`order`) within the reach, sorted by distance.
-6. For each required tile, it checks if a tile exists in `this.tiles` and if its key matches the current state key (`key`).
-7. If the tile is missing or the key is different, and `holdDuringStrokes` is false, the tile is dropped and recreated via `make()`.
-8. For existing tiles, the draw count for each part is adjusted based on the falloff factor calculated by `GrassTiles.falloff()`.
-9. Finally, it iterates over `this.tiles` to drop any tiles that are no longer within the calculated required set (`want`).
+### Initial Setup and State Management
+1. The `TerrainGrassBehaviour` is instantiated, initializing `LitMaterial` and `GrassTiles.tuft()` for the mesh, and creating a `PropLibrary`.
+2. The `update(elapsed)` method calls `refresh()` every frame.
+3. `refresh()` checks for the existence of `terrain` and `scene`, determines the camera position (`eye`), and calls `resolveKinds()` to prepare draw data.
+4. It calculates the horizontal reach based on `radius` and the vertical distance (`above`) from the ground.
+5. It iterates over tiles within the calculated reach, determining the required tile key based on terrain chunk versions and grass parameters.
+6. For each tile, it checks if it needs to be created (if it doesn't exist or the key has changed) and calls `make()` or `makeFromEntries()`.
+7. It calculates the falloff factor (`f`) and updates the draw count and LOD for the tile's parts.
+8. After iterating, it checks all existing tiles against the set of tiles that *should* exist (`want`) and drops any missing tiles.
 
-### Creating Grass Tiles (Built-in Kinds)
-1. If no custom entries are enabled, `make()` calls `GrassTiles.create()` to generate data based on terrain coverage (`Biomes.cover`).
-2. If only one kind is present, the resulting data is used directly.
-3. If multiple kinds are present, `GrassTiles.split()` distributes the coverage data across the different kinds based on `patches`.
-4. Each resulting group is converted into a `GrassTile` part using `kindPart()`, which instantiates a `SceneEntity` and `InstancedMeshRendererBehaviour`.
+### Tile Creation (Built-in Kinds)
+1. If no library entries are enabled, `make()` calls `GrassTiles.create()` to generate grass data based on terrain coverage (`Biomes.cover`).
+2. If only one kind is present, the data is used directly; otherwise, `GrassTiles.split()` distributes the data across multiple kinds based on `patches`.
+3. For each resulting group, `kindPart()` is called to instantiate a `SceneEntity` with an `InstancedMeshRendererBehaviour` for that specific `GrassKind`.
 
-### Creating Grass Tiles (Library Props)
-1. If custom entries are enabled, `makeFromEntries()` is called.
-2. It filters enabled entries and retrieves corresponding assets from `this.library`.
-3. `PropTiles.create()` generates coverage data using the scaled properties of the enabled props.
-4. For each group, if the entry is a built-in prop, it is converted to a `kindPart()` using the relevant `DrawnKind`.
-5. If the entry is a library prop, `PropTiles.splitVariants()` is used, and for each variant, a `PropDraws` object is created, adding a new entity to the scene.
+### Tile Creation (Library Entries)
+1. If library entries are enabled, `makeFromEntries()` is called.
+2. It maps enabled entries to their corresponding assets from `this.library`.
+3. `PropTiles.create()` generates groups based on terrain coverage, using scaled prop data.
+4. If an entry is a built-in prop, it is mapped to a `DrawnKind` and rendered via `kindPart()`.
+5. If it's a library prop, `PropTiles.splitVariants()` is used, and for each variant, a `PropDraws` object is created and added to the scene.
 
 ## Changing it
-### Modifying Grass Appearance (Kinds/Materials)
-1. Update the `kinds` array in `TerrainGrassBehaviour`.
-2. Ensure `GrassKind` properties (e.g., `color`, `weight`) are correct.
-3. Call `rebuild()` to force a recalculation of `drawnKinds` and tile generation.
+### Adjusting Grass Rendering Distance
+1. Modify the `radius` property in `TerrainGrassBehaviour` to change the maximum distance grass is rendered from the camera.
+2. If the change needs to be dynamic based on quality, ensure `applyTerrainQuality(q)` is called with the desired `TerrainQuality` object.
 
-### Changing Grass Placement Radius/Density
-1. Modify the `radius` or `density` properties on the `TerrainGrassBehaviour` instance.
-2. Call `applyTerrainQuality(q)` if these values are driven by `TerrainQuality` settings, or call `rebuild()` if they are set directly.
+### Changing Grass Appearance (Mixing Kinds)
+1. Modify the `kinds` array in `TerrainGrassBehaviour` to change the available `GrassKind` definitions.
+2. Adjust `patches` (0.0 to 1.0) to control the mixing behavior (even vs. patchy).
+3. If using library entries, modify the `entries` array to enable/disable specific props or change their configuration.
 
-### Switching to Custom Prop Rendering
-1. Populate the `entries` array with `TerrainPropEntry` objects, ensuring the asset paths are correct and `enabled` is true.
-2. Ensure the `PropLibrary` is correctly initialized and contains the necessary assets.
-3. Call `rebuild()` to trigger the switch from `make()` to `makeFromEntries()`.
+### Changing Grass Tile Generation Logic
+1. To change the underlying grass generation algorithm (e.g., how coverage is calculated), modify the callback passed to `GrassTiles.create()` within `make()`, specifically the call to `Biomes.cover()`.
+2. To change how library props are instantiated, modify the logic inside `makeFromEntries()` where `PropDraws.create()` is called, potentially altering the `shadows` or `lod` parameters.
 
 ## Contracts & pitfalls
-- The `key` used for tile identification (`chunk.heightVersion:chunk.splatVersion:chunk.plantsVersion:chunk.biomeVersion:numbers`) must accurately reflect all parameters that affect grass placement; changing any underlying terrain version will force a rebuild.
-- The `wind` vector must be set *before* the first tiles are made for correct rendering.
-- When using library props, the `PropLibrary` must be correctly populated, or the system will fall back to built-in kinds.
-- The `resolveKinds()` method relies on `JSON.stringify` of `kinds` and `patches` to generate `kindsKey`; ensure these structures are stable for caching to work.
+- The `key` used to identify a tile (`chunk.heightVersion:chunk.splatVersion:...:numbers`) must remain consistent for the same terrain state; changing any component of `numbers` (like `this.kindsKey` or `this.libraryKey`) will force a full rebuild (`rebuild()`).
+- `resolveKinds()` relies on `JSON.stringify` of `this.kinds` and `this.patches` to generate `this.kindsKey`; ensure these properties are stable when expecting existing tiles to persist.
+- Tile parts are transient entities (`e.transient = true`) and must be correctly removed via `drop(t)` when the tile is dropped or rebuilt.
+- The `wind` vector must be set before the first tiles are made, as it is used in `kindPart()` for renderer configuration.
+- When using library entries, the `BUILTIN_PROP` prefix dictates whether the tile uses the built-in `GrassKind` logic or the library prop logic in `makeFromEntries()`.
 
 ## Configuration
 No configuration.

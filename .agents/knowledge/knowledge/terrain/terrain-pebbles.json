@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the procedural generation, rendering, and dynamic updating of small stone pebbles distributed across the terrain surface near the camera. It calculates tile visibility based on camera distance and terrain features, dynamically creating or dropping pebble tiles in a refresh cycle. It supports generation from built-in stone variants or custom entries defined in a prop library, handling rendering, LOD, and physics synchronization for the generated instances."
+    "semantic_summary": "This component manages the procedural generation, rendering, and dynamic updating of small stone pebbles scattered across the terrain surface, primarily near the camera. It calculates rendering reach based on camera distance and height, determining which tiles to generate or drop in each frame. The behavior supports both built-in stone generation and integration of custom, prop-based stone placements via a configurable library."
   },
   "graph_edges": [
     {

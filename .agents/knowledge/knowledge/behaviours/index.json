@@ -6,12 +6,62 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as a central aggregation point for the omega-engine's behaviour system. Its sole responsibility is to re-export various specific behaviour implementations related to rendering, entities, cameras, and environmental effects. It defines the public API surface for these behaviours without containing any runtime logic itself. Consumers interact with this file to access all available engine behaviours."
+    "semantic_summary": "This module acts as a central aggregation point, re-exporting all public behaviour implementations from various submodules within the engine. It consolidates behaviours related to rendering (mesh, instanced, skinned), entity lifecycle, camera controls (orbit, fly), and environmental effects (sun movement). Its primary architectural role is to provide a unified namespace for consumers to access diverse behaviour logic without needing direct knowledge of the underlying submodules."
   },
   "graph_edges": [
     {
       "source": "/behaviours/index.ts",
-      "target": "/behaviours/index.json",
+      "target": "/behaviours/renderer/renderer-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/renderer/skinned-mesh-renderer-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/renderer/skybox-renderer.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/entity-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/script-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/camera-fly-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/camera-orbit-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/sun-behaviour.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/index.ts",
+      "target": "/behaviours/rotate-behaviour.ts",
       "relation": "imports"
     }
   ],

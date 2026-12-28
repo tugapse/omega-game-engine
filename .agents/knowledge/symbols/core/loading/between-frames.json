@@ -1,0 +1,33 @@
+{
+  "source_path": "/core/loading/between-frames.ts",
+  "symbols": [
+    {
+      "id": "src/core/loading/between-frames.ts#LONGEST",
+      "label": "Constant",
+      "name": "LONGEST",
+      "parent": "",
+      "signature": "const LONGEST = 250;",
+      "description": "Defines the maximum time in milliseconds to wait for a frame synchronization, used as a fallback when requestAnimationFrame is unavailable or when waiting for a frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/loading/between-frames.ts#betweenFrames",
+      "label": "Function",
+      "name": "betweenFrames",
+      "parent": "",
+      "signature": "export function betweenFrames(): Promise<void>",
+      "description": "Resolves a Promise after the browser's next rendering frame has been drawn and before the subsequent frame begins. It attempts to use requestAnimationFrame for optimal timing, falling back to a setTimeout mechanism if the API is missing.",
+      "params": {},
+      "returns": "A Promise that resolves when the frame synchronization point is reached.",
+      "raises": [],
+      "side_effects": "Sets a timeout and potentially calls requestAnimationFrame, affecting the event loop timing.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

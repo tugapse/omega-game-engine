@@ -1,29 +1,27 @@
 # Core module exports (`src/core/index.ts`)
 
-This file serves as the primary aggregation point, re-exporting essential classes, functions, and types from various core sub-modules of the Omega Engine.
+This file aggregates and re-exports essential components from the Omega Engine's core directories, providing a single entry point for accessing fundamental engine features.
 
 ## Look here to
-- Access a specific core component like `Vector` or `Transform` without knowing its exact subdirectory.
-- Find the main entry points for resource management, such as `ResourceCache` or `ResourceManager`.
-- Determine which core utilities are available globally for use across the engine.
-- Locate the primary interfaces for rendering, like `Render` or `CanvasViewport`.
+- Access the primary entry points for engine features like rendering or scene management.
+- Find the canonical location for core data structures such as `Vector`, `Transform`, or `BoundingBox`.
+- Determine which modules handle resource loading and caching (`ResourceLoader`, `ResourceCache`).
+- Locate the core event handling mechanism (`EventEmitter`, `Signal`).
 
 ## Not here
-- The implementation details of any specific component (e.g., how `BoundingBox` calculates intersections).
-- The top-level orchestration of the entire engine lifecycle (see [engine.md](/engine.md)).
+- The implementation details of any specific feature; this file only re-exports them.
+- The top-level engine initialization logic, which resides in `engine.ts` ([engine.md](/engine.md)).
 - Specific configuration settings for any of the exported modules.
 
 ## How it works
-Definitions only: no runtime flow. This file acts purely as a barrel file, re-exporting all symbols from the listed sub-modules (`./bounding-box`, `./camera-ubo`, etc.) so they are accessible directly under the `core` namespace.
+Definitions only: no runtime flow. This file acts purely as a barrel file, re-exporting all symbols from the listed submodules to create a unified API surface.
 
 ## Changing it
-### Adding a new core utility
-1. Create the new utility file (e.g., `src/core/new-utility.ts`).
-2. Add `export * from './new-utility';` to `src/core/index.ts`.
+No extension points: change the code directly.
 
 ## Contracts & pitfalls
-- This file relies entirely on the exported symbols from its sub-modules remaining stable.
-- Changing the export structure here without updating consumers will break downstream code.
+- Changing this file alters the public API surface of the entire core module.
+- Consumers relying on specific subpaths (e.g., `import { Vector } from './vector'`) must be updated if the re-export path changes.
 
 ## Configuration
 No configuration.

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the ShadowAtlasPass, responsible for rendering depth maps for shadow casting into a single texture atlas. It manages state tracking for scene entities to determine when a shadow view needs to be redrawn, optimizing performance by caching view states. It handles various rendering modes (plain, skinned, instanced) and uploads the resulting shadow data into a Uniform Buffer Object for use by the main lighting pipeline."
+    "semantic_summary": "This component manages the rendering pipeline for generating a shadow atlas texture, aggregating depth maps from multiple light views. It handles caching of view states to avoid redundant rendering, determining if a view is 'dirty' based on caster movement or light changes. The class initializes various rendering programs for different mesh types (plain, skinned, instanced) and manages the binding and uploading of shadow data to a Uniform Buffer Object (UBO) for use in the main rendering pass."
   },
   "graph_edges": [
     {

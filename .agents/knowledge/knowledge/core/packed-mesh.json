@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines PackedMeshData, a specialized class inheriting from MeshData designed to hold mesh data in GPU-ready, interleaved Float32Array format. It optimizes rendering by ensuring buffers are shared across multiple renderers and calculates a bounding sphere upon instantiation. The class relies on a defined VertexLayout to correctly interpret interleaved vertex attributes for GPU upload."
+    "semantic_summary": "This component defines PackedMeshData, a specialized class inheriting from MeshData, designed to hold mesh geometry using interleaved Float32Array vertices and indices for efficient GPU buffer sharing. It calculates and stores a bounding sphere (`localSphere`) upon instantiation using the static `sphereOf` method, which analyzes the vertex data to determine the mesh's extents. It enforces a strict vertex layout defined by `PROP_VERTEX_LAYOUT` and overrides methods to indicate that normals and tangents are externally provided rather than computed internally."
   },
   "graph_edges": [
     {

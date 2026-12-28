@@ -6,52 +6,22 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the lifecycle of a scene's sky cubemap texture and associated sky light data. It orchestrates the capture, filtering (mip-level generation), and updating of the cubemap based on scene changes. The `update` method drives the process, triggering a new capture via `begin` if the sky state has changed since the last frame. It relies on internal state management to ensure resources are correctly updated and bound for rendering."
+    "semantic_summary": "This component manages the entire lifecycle of a scene's sky reflection cubemap, handling capture, filtering, and updating across multiple roughness levels. It orchestrates the process by checking state changes against a defined interval to trigger new captures. The system utilizes various internal targets and filters to progressively generate and update the final reflection texture for rendering surfaces."
   },
   "graph_edges": [
     {
       "source": "/reflections/sky-reflection.ts",
-      "target": "/behaviours/renderer/renderer-behaviour.ts",
+      "target": "/core/loading/loading-work.json",
       "relation": "imports"
     },
     {
       "source": "/reflections/sky-reflection.ts",
-      "target": "/core/render/render-target.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/reflections/sky-reflection.ts",
-      "target": "/reflections/sky-capture.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/reflections/sky-reflection.ts",
-      "target": "/reflections/cube-filter.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/reflections/sky-reflection.ts",
-      "target": "/reflections/cube-target.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/reflections/sky-reflection.ts",
-      "target": "/reflections/cube-views.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/reflections/sky-reflection.ts",
-      "target": "/reflections/reflection-units.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/reflections/sky-reflection.ts",
-      "target": "/reflections/sky-light.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/reflections/sky-reflection.ts",
-      "target": "/reflections/sky-state.ts",
+      "target": "/core/render/render-target.json",
       "relation": "imports"
     }
   ],

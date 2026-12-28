@@ -1,0 +1,47 @@
+{
+  "source_path": "/core/loading/index.ts",
+  "symbols": [
+    {
+      "id": "/core/loading/index.ts#",
+      "label": "Variable",
+      "name": "between-frames",
+      "parent": "",
+      "signature": "export * from './between-frames';",
+      "description": "Re-exports all symbols from the './between-frames' module, making them available at the top level of this index file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/loading/index.ts#",
+      "label": "Variable",
+      "name": "loading-work",
+      "parent": "",
+      "signature": "export * from './loading-work';",
+      "description": "Re-exports all symbols from the './loading-work' module, making them available at the top level of this index file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/loading/index.ts#",
+      "label": "Variable",
+      "name": "program-queue",
+      "parent": "",
+      "signature": "export * from './program-queue';",
+      "description": "Re-exports all symbols from the './program-queue' module, making them available at the top level of this index file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

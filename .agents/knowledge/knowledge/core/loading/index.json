@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/core/loading/index.ts",
+    "doc_path": "/core/loading/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as an aggregation point for various loading mechanisms within the system. It re-exports functionalities related to frame-to-frame transitions, background loading tasks, and ordered program queue management. It serves purely as a namespace aggregator, providing access points to specialized loading logic defined in sibling modules. It contains no runtime flow or implementation details itself."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/loading/index.ts",
+      "target": "/core/loading/between-frames.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/loading/index.ts",
+      "target": "/core/loading/loading-work.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/loading/index.ts",
+      "target": "/core/loading/program-queue.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}
