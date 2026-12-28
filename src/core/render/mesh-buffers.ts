@@ -22,6 +22,9 @@ export interface SharedMeshBuffers {
   tangent: WebGLBuffer | null;
   bitangent: WebGLBuffer | null;
   indices: WebGLBuffer | null;
+  /** Meshes with vertex colours, or a second uv. */
+  color?: WebGLBuffer | null;
+  uv2?: WebGLBuffer | null;
   /** Set for interleaved vertices (position, normal and uv are then the same buffer). */
   interleaved?: InterleavedLayout;
   /** UNSIGNED_SHORT or UNSIGNED_INT. */
@@ -72,7 +75,7 @@ export class SharedMeshes {
     const buffers = shared.get(gl)?.get(mesh);
     if (!buffers) return;
     shared.get(gl)!.delete(mesh);
-    const all = new Set([buffers.position, buffers.normal, buffers.uv, buffers.tangent, buffers.bitangent, buffers.indices]);
+    const all = new Set([buffers.position, buffers.normal, buffers.uv, buffers.tangent, buffers.bitangent, buffers.indices, buffers.color, buffers.uv2]);
     for (const b of all) if (b) gl.deleteBuffer(b);
   }
 

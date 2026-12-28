@@ -220,6 +220,11 @@ class GltfConverter {
       mesh = new MeshData(vertices, normals, uvs, indices);
     }
 
+    const uv2Accessor = prim.attributes['TEXCOORD_1'];
+    if (uv2Accessor !== undefined) mesh.uvs2 = this.reader.readVec2(uv2Accessor);
+    const colorAccessor = prim.attributes['COLOR_0'];
+    if (colorAccessor !== undefined) mesh.colors = this.reader.readColors(colorAccessor);
+
     if (normals.length === vertices.length) {
       mesh.providedNormals = true;
     } else if (this.options.flatShading) {

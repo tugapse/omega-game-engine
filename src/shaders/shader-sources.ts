@@ -24,6 +24,7 @@ export class ShaderSources {
     sky_air: 'assets/shaders/sky/air.glsl',
     sky_atmosphere: 'assets/shaders/sky/atmosphere.glsl',
     cloud_map: 'assets/shaders/sky/cloud-map.frag',
+    cube_panorama: 'assets/shaders/sky/cube-panorama.frag',
     sky_cloud_layers: 'assets/shaders/sky/cloud-layers.glsl',
     sky_clouds: 'assets/shaders/sky/clouds.glsl',
     sky_moon: 'assets/shaders/sky/moon.glsl',

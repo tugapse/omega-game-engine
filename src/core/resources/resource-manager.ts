@@ -1,6 +1,6 @@
 import { ICubemapSides } from '../../interfaces/cubemap';
 import { ObjParser } from '../../parsers/obj-parser';
-import { CubemapTexture } from '../../textures';
+import { CubemapTexture, FileCubemap } from '../../textures';
 import { Texture } from '../../textures/texture';
 import { RenderTexture } from '../../textures/render-texture';
 import { MeshData } from '../mesh';
@@ -98,7 +98,9 @@ export class ResourceManager {
     });
     this.cubemaps = new ResourceCache<CubemapTexture>({
       load: async (key) => {
-        const texture = new CubemapTexture(this.requireGl(key), key.split('|'));
+        const texture = key.includes('|')
+          ? new CubemapTexture(this.requireGl(key), key.split('|'))
+          : new FileCubemap(this.requireGl(key), key, { loadText: (uri) => this.loader.loadText(uri), loadImage: (uri) => this.loadImage(uri) });
         await texture.load();
         return texture;
       },
@@ -169,6 +171,11 @@ export class ResourceManager {
    */
   async getCubemap(sides: ICubemapSides): Promise<CubemapTexture> {
     return ResourceManager.peekValue(await this.cubemaps.acquire(ResourceManager.cubemapKey(sides)));
+  }
+
+  /** The cubemap of a `.cubemap` file, shared. */
+  async getCubemapFile(uri: string): Promise<CubemapTexture> {
+    return ResourceManager.peekValue(await this.cubemaps.acquire(uri));
   }
 
   /**

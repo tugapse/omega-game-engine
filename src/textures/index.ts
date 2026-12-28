@@ -4,6 +4,9 @@
  */
 export * from './texture'
 export * from './cubemap-texture'
+export * from './cubemap-file'
+export * from './file-cubemap'
+export * from './cubemap-versions'
 export * from './render-texture'
 export * from './texture-array'
 export * from './alpha-cutout'
