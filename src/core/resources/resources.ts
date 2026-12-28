@@ -1,6 +1,7 @@
 import { ResourceManager, ResourceManagerStats } from './resource-manager';
 import { DefaultResourceLoader, ResourceLoader, UriResolver } from './resource-loader';
 import { Texture } from '../../textures/texture';
+import { CubemapVersions } from '../../textures/cubemap-versions';
 import { BuiltinTextureUrls } from './builtin-textures';
 
 /**
@@ -95,6 +96,15 @@ export abstract class Resources {
     for (const manager of Resources.managers.values()) {
       if (manager.textures.remove(uri, texture)) return;
     }
+  }
+
+  /**
+   * Reads a `.cubemap` file again after it changed: what draws with it shows the new one.
+   * @param uri The file's URI.
+   */
+  static async reloadCubemap(uri: string): Promise<void> {
+    await Promise.all([...Resources.managers.values()].map((manager) => manager.cubemaps.peek(uri)?.load()));
+    CubemapVersions.changed(uri);
   }
 
   /**

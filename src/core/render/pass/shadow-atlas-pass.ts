@@ -12,7 +12,7 @@ import { RenderTarget } from "../render-target";
 import { MAX_SHADOW_VIEWS, SHADOW_ATLAS_SIZE, ShadowFilter, SHADOWS_LAYOUT, ShadowPlan, ShadowPlanner } from "../shadows";
 import { Sphere, Culling } from "../culling";
 import { Light } from "../../../entities/lights/light";
-import { FULL_INSTANCES, InstanceBatch, InstanceLayout, Instancing } from "../instancing";
+import { FULL_INSTANCES, InstanceBatch, InstanceLayout, InstanceSource, Instancing } from "../instancing";
 
 /** Uniform block binding point of `ShadowsBlock`. */
 export const SHADOWS_BINDING_POINT = 2;
@@ -32,6 +32,8 @@ interface CasterState {
   /** The texture that cuts it out, and at which alpha (null and 0: it is solid). */
   cutTexture: WebGLTexture | null;
   cutoff: number;
+  /** What its own shadow shader draws now ('' for the usual casters). */
+  shape: string;
   /** The bounding sphere of the caster. */
   bounds: Sphere;
   /** Whether the caster has bounds information. */
@@ -263,16 +265,18 @@ export class ShadowAtlasPass {
       const version = renderer?.deformationVersion ?? 0;
       const buffer = renderer?.shader?.buffers?.position ?? null;
       const cut = renderer?.alphaCut ?? null, cutTexture = cut?.texture ?? null, cutoff = cut?.cutoff ?? 0;
+      const shape = renderer?.shader?.shadowShader?.version ?? '';
       let state = this.casters.get(entity);
-      const same = !!state && state.version === version && state.buffer === buffer && state.cutTexture === cutTexture && state.cutoff === cutoff && ShadowAtlasPass.equal(state.matrix, matrix);
+      const same = !!state && state.version === version && state.buffer === buffer && state.cutTexture === cutTexture && state.cutoff === cutoff && state.shape === shape && ShadowAtlasPass.equal(state.matrix, matrix);
       if (state && same) { state.seen = frame; continue; }
       if (state) changes.push(state.hasBounds ? { center: Float32Array.from(state.bounds.center), radius: state.bounds.radius } : null);
-      state ??= { matrix: new Float32Array(16), version, buffer, cutTexture, cutoff, bounds: Culling.sphere(), hasBounds: false, seen: frame };
+      state ??= { matrix: new Float32Array(16), version, buffer, cutTexture, cutoff, shape, bounds: Culling.sphere(), hasBounds: false, seen: frame };
       state.matrix.set(matrix);
       state.version = version;
       state.buffer = buffer;
       state.cutTexture = cutTexture;
       state.cutoff = cutoff;
+      state.shape = shape;
       state.seen = frame;
       state.hasBounds = !!renderer?.worldBounds(state.bounds);
       changes.push(state.hasBounds ? { center: Float32Array.from(state.bounds.center), radius: state.bounds.radius } : null);
@@ -356,6 +360,11 @@ export class ShadowAtlasPass {
     if (instances && !instanceCount && !instances.others?.length) return;
     const cut = buffers.uv ? renderer.alphaCut : null;
     const skinned = !instances && !!jointTexture && !!buffers.joints;
+    const own = shader.shadowShader?.begin(buffers, renderer.drawMatrix, lightMatrix, skinned ? jointTexture : null, instances ?? null);
+    if (own) {
+      this.drawOwn(own, count, shader.indexType, instances ?? null, instanceCount);
+      return;
+    }
     const caster = instances?.layout === FULL_INSTANCES ? this.fullCaster(!!cut)
       : instances ? (cut ? this.instancedCut : this.instanced)
       : skinned ? (cut ? this.skinnedCut : this.skinned)
@@ -402,6 +411,21 @@ export class ShadowAtlasPass {
     gl.drawElements(gl.TRIANGLES, count, shader.indexType, 0);
     if (cut && caster.uv >= 0) gl.disableVertexAttribArray(caster.uv);
     if (skinned) ShadowAtlasPass.disableSkinAttributes(gl, caster.program);
+  }
+
+  /** Draws with a shader's own shadow shader, in use and with its buffers bound. */
+  private drawOwn(own: Shader, count: number, indexType: number, instances: InstanceSource | null, instanceCount: number): void {
+    const gl = this.gl;
+    this.stats.draws++;
+    this.stats.triangles += (count / 3) * (instances ? instanceCount : 1);
+    if (!instances) gl.drawElements(gl.TRIANGLES, count, indexType, 0);
+    else if (instanceCount) gl.drawElementsInstanced(gl.TRIANGLES, count, indexType, 0, instanceCount);
+    for (const batch of instances?.others ?? []) {
+      own.drawBatch(batch, instances!.layout, gl.TRIANGLES);
+      this.stats.draws++;
+      this.stats.triangles += (batch.indexCount / 3) * batch.count;
+    }
+    own.unbindVertexArray();
   }
 
   /** Instances of a mesh that is not the renderer's own, with its caster in use and its uniforms set. */

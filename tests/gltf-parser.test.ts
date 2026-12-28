@@ -308,3 +308,35 @@ describe('CameraOrbitBehaviour', () => {
     expect(dist).toBeCloseTo(orbit.distance, 4);
   });
 });
+
+describe('vertex colours and the second uv', () => {
+  it('are read from COLOR_0 and TEXCOORD_1, and kept when the faces are made flat', () => {
+    const floats = new Float32Array([
+      0, 0, 0, 1, 0, 0, 0, 1, 0, // POSITION
+      1, 0, 0, 0, 1, 0, 0, 0, 1, // COLOR_0, vec3
+      0, 0, 0.5, 0, 0, 0.5, // TEXCOORD_1
+    ]);
+    const glb = makeGlb({
+      asset: { version: '2.0' },
+      buffers: [{ byteLength: floats.byteLength }],
+      bufferViews: [{ buffer: 0, byteLength: floats.byteLength }],
+      accessors: [
+        { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3' },
+        { bufferView: 0, byteOffset: 36, componentType: 5126, count: 3, type: 'VEC3' },
+        { bufferView: 0, byteOffset: 72, componentType: 5126, count: 3, type: 'VEC2' },
+      ],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0, COLOR_0: 1, TEXCOORD_1: 2 } }] }],
+      nodes: [{ mesh: 0 }],
+    }, new Uint8Array(floats.buffer));
+    const mesh = GltfParser.parse(glb).meshes[0]!;
+    expect(mesh.colors!.map((c) => [...c])).toEqual([[1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 1, 1]]);
+    expect([...mesh.uvs2![1]!]).toEqual([0.5, 0]);
+    mesh.indices = [0, 1, 2, 2, 1, 0];
+    mesh.calculateNormals(true);
+    expect(mesh.colors).toHaveLength(6);
+    expect([...mesh.colors![3]!]).toEqual([0, 0, 1, 1]);
+    const copy = new MeshData([]);
+    copy.fromJson(JSON.parse(JSON.stringify(mesh.toJsonObject())));
+    expect(copy.uvs2).toHaveLength(6);
+  });
+});

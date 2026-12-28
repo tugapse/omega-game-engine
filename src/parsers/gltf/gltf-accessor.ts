@@ -1,4 +1,4 @@
-import { mat4, vec2, vec3 } from 'gl-matrix';
+import { mat4, vec2, vec3, vec4 } from 'gl-matrix';
 import {
   GLTF_COMPONENT_BYTE,
   GLTF_COMPONENT_FLOAT,
@@ -108,6 +108,14 @@ export class GltfAccessorReader {
       out[i] = vec3.fromValues(data[i * 3], data[i * 3 + 1], data[i * 3 + 2]);
     }
     return out;
+  }
+
+  /** Reads a COLOR_0 accessor (VEC3 or VEC4, floats or normalized integers) as an array of `vec4`; alpha 1 when it has none. */
+  readColors(accessorIndex: number): vec4[] {
+    const size = this.doc.accessors?.[accessorIndex]?.type === 'VEC3' ? 3 : 4;
+    const data = this.readFloat32(accessorIndex);
+    return Array.from({ length: Math.floor(data.length / size) }, (_, i) =>
+      vec4.fromValues(data[i * size], data[i * size + 1], data[i * size + 2], size === 4 ? data[i * size + 3] : 1));
   }
 
   /** Reads a MAT4 accessor as an array of `mat4` (glTF column-major matches gl-matrix). */

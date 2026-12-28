@@ -1,7 +1,9 @@
 import { ShaderSources } from '../shaders/shader-sources';
+import type { ShadowShader } from '../shaders/shader';
 import { LitShader } from '../shaders/lit-shader';
 import { GraphBinding } from './graph-binding';
 import { GraphMaterial } from './graph-material';
+import { GraphShadowShader } from './graph-shadow-shader';
 import { fillGraphTemplate, fillGraphVertex } from './graph-source';
 
 /**
@@ -13,6 +15,7 @@ import { fillGraphTemplate, fillGraphVertex } from './graph-source';
 export class GraphShader extends LitShader {
   protected override _className = 'GraphShader';
   private binding: GraphBinding | null = null;
+  private shadow: GraphShadowShader | null = null;
 
   public static override instanciate(gl: WebGL2RenderingContext, material: GraphMaterial): GraphShader {
     return new GraphShader(gl, material);
@@ -28,6 +31,8 @@ export class GraphShader extends LitShader {
     if (this._initialized) return true;
     try {
       this.binding = new GraphBinding(this.gl, await this.material.loadGraph());
+      this.dropShadow();
+      this.shadow = GraphShadowShader.for(this.gl, this.material, this.binding, this.defines);
     } catch (error) {
       console.error('[GraphShader]', error);
       return false;
@@ -35,14 +40,29 @@ export class GraphShader extends LitShader {
     return super.initialize();
   }
 
-  /** Its graph reads what is drawn behind it: its renderer asks for a copy of the scene. */
   /** Its graph moves the vertices: as far as its vertex stage says they go. */
   public override get boundsMargin(): number {
     return this.binding?.graph.vertex?.reach ?? 0;
   }
 
+  /** Its graph reads what is drawn behind it: its renderer asks for a copy of the scene. */
   public override get readsScene(): boolean {
     return !!this.binding?.graph.readsScene;
+  }
+
+  /** Its shadow, moved as its graph moves the mesh. */
+  public override get shadowShader(): ShadowShader | null {
+    return this.shadow;
+  }
+
+  private dropShadow(): void {
+    this.shadow?.destroy();
+    this.shadow = null;
+  }
+
+  public override destroy(): void {
+    this.dropShadow();
+    super.destroy();
   }
 
   /**

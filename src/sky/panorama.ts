@@ -1,5 +1,9 @@
 // A picture of a whole sky, twice as wide as high: an .hdr, or any image the
-// browser reads.
+// browser reads. A cubemap file is made into one.
+import { CubemapFile } from '../textures/cubemap-file';
+import { CubemapVersions } from '../textures/cubemap-versions';
+import type { FileCubemap } from '../textures/file-cubemap';
+import { CubePanorama } from './cube-panorama';
 import { LoadingWork } from '../core/loading/loading-work';
 import { Resources } from '../core/resources/resources';
 import { HdrImage, HdrPicture } from './hdr-image';
@@ -18,6 +22,8 @@ export class Panorama {
 
   private texture: WebGLTexture | null = null;
   private uri = '';
+  /** The version of the cubemap file shown, which can change under the same URI. */
+  private file = 0;
 
   constructor(private readonly gl: WebGL2RenderingContext) {}
 
@@ -28,8 +34,10 @@ export class Panorama {
 
   /** Asks for a picture: loads it if it is another one. Empty for none. */
   use(uri: string): void {
-    if (uri === this.uri) return;
+    const file = CubemapVersions.of(uri);
+    if (uri === this.uri && file === this.file) return;
     this.uri = uri;
+    this.file = file;
     if (!uri) return this.show(null, 0);
     LoadingWork.track(this.load(uri)).catch((error) => console.error(`The sky's panorama ${uri} could not be loaded.`, error));
   }
@@ -49,10 +57,24 @@ export class Panorama {
 
   private async load(uri: string): Promise<void> {
     const bytes = new Uint8Array(await Resources.for(this.gl).loadBinary(uri));
+    if (CubemapFile.is(bytes)) return this.showCubemap(uri);
     const picture = HdrImage.is(bytes) ? Panorama.fit(HdrImage.read(bytes)) : await Panorama.decode(bytes);
     // Another was asked for in the meantime.
     if (this.uri === uri) this.show(this.send(picture), picture.width);
     if (!('data' in picture)) picture.close();
+  }
+
+  private async showCubemap(uri: string): Promise<void> {
+    const file = this.file, handle = await Resources.for(this.gl).cubemaps.acquire(uri);
+    try {
+      const cube = handle.value as FileCubemap;
+      if (this.uri !== uri || this.file !== file || !cube.glTexture) return;
+      // Four sides around; even, as it is half as high.
+      const width = Math.min(Math.max(cube.size * 4, 4), WIDEST);
+      this.show(CubePanorama.make(this.gl, cube.glTexture, width), width);
+    } finally {
+      handle.release();
+    }
   }
 
   private show(texture: WebGLTexture | null, width: number): void {

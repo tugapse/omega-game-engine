@@ -59,7 +59,7 @@ export class SkyboxMaterial extends CubemapMaterial {
   /** Height of the place over the sea (m): the higher, the darker the sky. */
   public altitude = new NumberRange(200, 0, 50000, 100);
 
-  /** A picture of the whole sky, twice as wide as high, in place of the colours: the URI of an .hdr or of an image. An atmosphere comes first. */
+  /** A picture of the whole sky, twice as wide as high, in place of the colours: the URI of an .hdr, of an image or of a .cubemap. An atmosphere comes first. */
   public panorama = '';
   /** Turns it around (degrees). */
   public panoramaRotation = new NumberRange(0, 0, 360, 1);
