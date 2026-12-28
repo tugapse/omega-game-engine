@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "TextPreparation",
+    "source_path": "/text/text-preparation.ts",
+    "doc_path": "/text/text-preparation.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, TextPreparation, is responsible for managing the rendering readiness of text elements within a scene. It iterates through scene entities, checking if attached behaviours qualify as text styles and if the required fonts possess all necessary glyphs for the text content and standard digits. The primary function, step(), determines if all text is ready for drawing in the current frame, deferring rendering if any glyphs are missing."
+  },
+  "graph_edges": [
+    {
+      "source": "/text/text-preparation.ts",
+      "target": "/entities/entity.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-preparation.ts",
+      "target": "/text/font.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/text/text-preparation.ts",
+      "target": "/text/text-layout.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

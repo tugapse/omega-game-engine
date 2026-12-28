@@ -3,18 +3,12 @@
     "name": "ResourceManager",
     "source_path": "/core/resources/resource-manager.ts",
     "doc_path": "/core/resources/resource-manager.json",
-    "type": "service"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The ResourceManager acts as the central asset management service for a WebGL engine context, responsible for loading, caching, and lifecycle management of diverse resources like textures, models, shaders, and materials. It utilizes specialized ResourceCache instances for different asset types, ensuring resources are loaded only once and shared across the application. It handles complex loading pipelines, including binary parsing for models (FBX, COLLADA, OBJ) and managing render textures.",
-    "semantic_summary": "The ResourceManager acts as the central asset management service for a WebGL engine context, responsible for loading, caching, and lifecycle management of diverse resources like textures, models, shaders, and materials. It utilizes specialized ResourceCache instances for different asset types, ensuring resources are loaded only once and shared across the application. It handles complex loading pipelines, including binary parsing for models (FBX, COLLADA, OBJ) and managing render textures."
+    "semantic_summary": "This component acts as the central asset management system for a WebGL engine, responsible for loading, caching, and lifecycle management of all core resources such as textures, models, materials, and animations. It coordinates various specialized loaders and parsers to handle diverse asset formats (glTF, FBX, OBJ). It enforces resource isolation per WebGL context and provides methods for acquiring and releasing shared resource handles."
   },
   "graph_edges": [
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
-      "relation": "imports"
-    },
     {
       "source": "/core/resources/resource-manager.ts",
       "target": "/interfaces/cubemap.json",
@@ -37,80 +31,88 @@
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/core/resources/resource-cache.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/core/resources/resource-loader.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/core/resources/builtin-textures.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/shaders/embedded-shaders.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/core/mesh.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/core/model/model-data.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/props/prop-set.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/animation/animation-clip.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/animation/tracks/animation-clip-file.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/materials/color-material.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/parsers/fbx/fbx-reader.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/parsers/fbx/fbx-parser.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/parsers/collada/collada-parser.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/parsers/obj/obj-model-parser.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/parsers/gltf/gltf-parser.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/resources/resource-manager.ts",
+      "target": "/core/model/model-part-uri.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "fetch"
-    ],
-    "has_side_effects": true
+    "external_dependencies": [],
+    "has_side_effects": false
   }
 }

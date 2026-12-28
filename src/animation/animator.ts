@@ -1,3 +1,4 @@
+import { LoadingWork } from '../core/loading/loading-work';
 import { quat } from 'gl-matrix';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { Resources } from '../core/resources/resources';
@@ -191,7 +192,7 @@ export class Animator extends EntityBehaviour {
    */
   override initialize(): boolean {
     const ok = super.initialize();
-    this.loading = this.loadClips().catch((error) => console.error('Animator: cannot load clips', error));
+    this.loading = LoadingWork.track(this.loadClips()).catch((error) => console.error('Animator: cannot load clips', error));
     return ok;
   }
 

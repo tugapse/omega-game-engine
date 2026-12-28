@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "GltfAccessorReader",
+    "source_path": "/parsers/gltf/gltf-accessor.ts",
+    "doc_path": "/parsers/gltf/gltf-accessor.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This class is the core component for decoding glTF 2.0 accessors, translating raw buffer data into usable numeric arrays and gl-matrix vectors. It handles various data types (scalar, vector, matrix) by reading from associated bufferViews. Key functionalities include reading raw Float32 data, applying sparse overrides, and correctly interpreting component types and normalization flags during data extraction."
+  },
+  "graph_edges": [
+    {
+      "source": "/parsers/gltf/gltf-accessor.ts",
+      "target": "/parsers/gltf/gltf-types.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/parsers/gltf/gltf-accessor.ts",
+      "target": "/index.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

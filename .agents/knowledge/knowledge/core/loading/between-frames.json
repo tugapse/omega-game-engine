@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "between-frames",
+    "source_path": "/core/loading/between-frames.ts",
+    "doc_path": "/core/loading/between-frames.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component provides the `betweenFrames` function, which returns a Promise that resolves only after the browser's next rendering frame has been drawn. It synchronizes execution flow to respect browser rendering cycles, utilizing `requestAnimationFrame` when available. If `requestAnimationFrame` is absent, it falls back to a controlled `setTimeout` mechanism, ensuring timing logic respects the longest defined wait period."
+  },
+  "graph_edges": [
+    {
+      "source": "/core/loading/between-frames.ts",
+      "target": "/core/loading/between-frames.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "requestAnimationFrame"
+    ],
+    "has_side_effects": true
+  }
+}

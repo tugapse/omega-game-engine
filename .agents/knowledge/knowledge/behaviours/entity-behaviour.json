@@ -6,12 +6,12 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the abstract base class for all entity behaviors, serving as the core logic container for an entity's runtime behavior. It manages the entity's lifecycle through distinct phases: initialization, starting, readying, updating, and stopping. It enforces serialization contracts via JsonSerializable, allowing state persistence while providing hooks for custom logic implementation in subclasses."
+    "semantic_summary": "This component defines the abstract base class for all entity behaviors, providing a standardized framework for entity scripting within the application. It manages the entity's lifecycle through distinct phases: idle, started, and ready, exposing hooks like onStart, onReady, and onStop for custom logic. It incorporates serialization capabilities via JsonSerializable, allowing state persistence, and provides access to the parent entity's transformation data."
   },
   "graph_edges": [
     {
       "source": "/behaviours/entity-behaviour.ts",
-      "target": "/core/transform.json",
+      "target": "/core/json-serializable.json",
       "relation": "imports"
     },
     {
@@ -27,6 +27,11 @@
     {
       "source": "/behaviours/entity-behaviour.ts",
       "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/entity-behaviour.ts",
+      "target": "/core/transform.json",
       "relation": "imports"
     }
   ],

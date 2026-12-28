@@ -1,5 +1,9 @@
 /** Scenes: changing the running scene by name through a host. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.hoisted(() => {
+  (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
+});
 import { SceneHost, Scenes } from '../src/managers/scenes';
 
 /** A host whose scenes are ready when the test says so. */

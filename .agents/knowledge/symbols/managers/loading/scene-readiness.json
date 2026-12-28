@@ -1,0 +1,212 @@
+{
+  "source_path": "/managers/loading/scene-readiness.ts",
+  "symbols": [
+    {
+      "id": "/managers/loading/scene-readiness.ts#FRAME_BUDGET",
+      "label": "Constant",
+      "name": "FRAME_BUDGET",
+      "parent": "",
+      "signature": "const FRAME_BUDGET = 12;",
+      "description": "Defines the time limit in milliseconds allocated for behaviors to prepare during a single frame pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#SETTLED",
+      "label": "Constant",
+      "name": "SETTLED",
+      "parent": "",
+      "signature": "const SETTLED = 2;",
+      "description": "Defines the minimum number of consecutive draws required for a scene to be considered fully settled and ready.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#MOST_DRAWS",
+      "label": "Constant",
+      "name": "MOST_DRAWS",
+      "parent": "",
+      "signature": "const MOST_DRAWS = 90;",
+      "description": "Sets the maximum number of consecutive draws that will be attempted while waiting for a scene to become ready.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#FEWEST",
+      "label": "Constant",
+      "name": "FEWEST",
+      "parent": "",
+      "signature": "const FEWEST = 20;",
+      "description": "Defines the minimum required number of completed loading milestones for a scene to be considered partially ready.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#FILES_PART",
+      "label": "Constant",
+      "name": "FILES_PART",
+      "parent": "",
+      "signature": "const FILES_PART = 0.9;",
+      "description": "Determines the weight given to file and shader completion when calculating overall loading progress.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#ReadinessOptions",
+      "label": "Interface",
+      "name": "ReadinessOptions",
+      "parent": "",
+      "signature": "export interface ReadinessOptions { limit: number; progress?: (part: number) => void; cancelled?: () => boolean; }",
+      "description": "Defines the configuration parameters for the scene readiness process, including time limits and progress callbacks.",
+      "params": {
+        "limit": "The maximum time allowed for the scene to become ready in milliseconds.",
+        "progress": "An optional callback function that receives the current progress (0 to 1)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#SceneReadiness",
+      "label": "Class",
+      "name": "SceneReadiness",
+      "parent": "",
+      "signature": "export class SceneReadiness {",
+      "description": "Manages the asynchronous process of ensuring a Scene is fully loaded and prepared for rendering by tracking loading progress and performing necessary preparatory draws.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#SceneReadiness.constructor",
+      "label": "Constructor",
+      "name": "SceneReadiness.constructor",
+      "parent": "SceneReadiness",
+      "signature": "constructor(private readonly options: ReadinessOptions) {}",
+      "description": "Initializes the readiness manager with specific options that govern the loading process, such as time limits and progress reporting.",
+      "params": {
+        "options": "The configuration object defining readiness limits and callbacks."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#SceneReadiness.report",
+      "label": "Method",
+      "name": "SceneReadiness.report",
+      "parent": "SceneReadiness",
+      "signature": "report(drawn = 0): void",
+      "description": "Calculates and updates the current loading progress based on the number of completed and started loading milestones. It notifies the progress callback if the calculated part has increased.",
+      "params": {
+        "drawn": "The number of draws performed in the current step, defaulting to 0."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.part and calls options.progress if progress increases",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#SceneReadiness.during",
+      "label": "Method",
+      "name": "SceneReadiness.during",
+      "parent": "SceneReadiness",
+      "signature": "async during<T>(work: Promise<T>): Promise<T>",
+      "description": "Executes a provided asynchronous work promise while continuously reporting loading progress during frame ticks. It waits until the work promise resolves or rejects before returning the result.",
+      "params": {
+        "work": "The promise representing the asynchronous loading task."
+      },
+      "returns": "the result of the work promise, T",
+      "raises": [],
+      "side_effects": "calls this.report() repeatedly, waits on betweenFrames() and work",
+      "calls": [
+        "betweenFrames"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#SceneReadiness.wait",
+      "label": "Method",
+      "name": "SceneReadiness.wait",
+      "parent": "SceneReadiness",
+      "signature": "async wait(scene: Scene): Promise<boolean>",
+      "description": "Waits iteratively until the scene meets readiness criteria (settled draws or maximum draws reached). It reports progress and checks for cancellation or timeout during the waiting loop.",
+      "params": {
+        "scene": "The scene object that needs to be prepared and shown."
+      },
+      "returns": "true if the scene became ready, false if cancelled or timed out",
+      "raises": [],
+      "side_effects": "calls this.report() and SceneReadiness.step() repeatedly",
+      "calls": [
+        "betweenFrames",
+        "SceneReadiness.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#SceneReadiness.step",
+      "label": "Method",
+      "name": "SceneReadiness.step",
+      "parent": "SceneReadiness",
+      "signature": "static step(scene: Scene): boolean",
+      "description": "Performs a single rendering pass to advance the scene's readiness state. It finds the main camera, updates aspect ratio, runs behavior preparation, and draws the scene, returning true only if preparation succeeded and the pending work count did not change.",
+      "params": {
+        "scene": "The scene object to be processed in this step."
+      },
+      "returns": "true if the step was successful and no new work was pending, false otherwise",
+      "raises": [],
+      "side_effects": "mutates the scene state by calling scene.draw(), updates camera state",
+      "calls": [
+        "Camera.findMain",
+        "Camera.setMainCamera",
+        "SceneReadiness.prepare",
+        "TextPreparation.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/managers/loading/scene-readiness.ts#SceneReadiness.prepare",
+      "label": "Method",
+      "name": "SceneReadiness.prepare",
+      "parent": "SceneReadiness",
+      "signature": "private static prepare(scene: Scene): boolean",
+      "description": "Executes the preparation phase for the scene by filtering active behaviors and running their prepareToShow method until the FRAME_BUDGET time is exhausted or all behaviors are prepared.",
+      "params": {
+        "scene": "The scene object whose behaviors need preparation."
+      },
+      "returns": "true if all active behaviors were prepared within the time budget, false otherwise",
+      "raises": [],
+      "side_effects": "mutates the state of behaviors within the scene objects",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

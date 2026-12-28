@@ -2,12 +2,12 @@
   "source_path": "/core/resources/resource-cache.ts",
   "symbols": [
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceHandle",
+      "id": "core/resources/resource-cache.ts#ResourceHandle",
       "label": "Interface",
       "name": "ResourceHandle",
       "parent": "",
       "signature": "export interface ResourceHandle<V> { readonly key: string; readonly value: V; release(): void; }",
-      "description": "A reference to a cached resource. It allows the caller to interact with the resource value and explicitly signal when it is no longer needed by calling release().",
+      "description": "A reference to a cached resource. It allows tracking usage via reference counting. Calling release decrements the internal reference count, making the resource eligible for disposal when the count reaches zero.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCacheOptions",
+      "id": "core/resources/resource-cache.ts#ResourceCacheOptions",
       "label": "Interface",
       "name": "ResourceCacheOptions",
       "parent": "",
       "signature": "export interface ResourceCacheOptions<V> { load: (key: string) => Promise<V>; dispose?: (value: V) => void; }",
-      "description": "Defines the configuration required to operate the ResourceCache, specifying how resources are loaded and optionally how they are cleaned up.",
+      "description": "Defines the configuration for ResourceCache, specifying how resources should be loaded and cleaned up. It requires a load function and optionally accepts a disposal function.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCacheStats",
+      "id": "core/resources/resource-cache.ts#ResourceCacheStats",
       "label": "Interface",
       "name": "ResourceCacheStats",
       "parent": "",
       "signature": "export interface ResourceCacheStats { entries: number; loading: number; unused: number; references: number; }",
-      "description": "Provides a snapshot of the current operational state of the ResourceCache, detailing counts for loaded, loading, unused, and active references.",
+      "description": "Provides statistics about the current operational state of the ResourceCache. It tracks the number of loaded entries, those currently loading, unused entries, and total active references.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#Entry",
+      "id": "core/resources/resource-cache.ts#Entry",
       "label": "Type",
       "name": "Entry",
       "parent": "",
       "signature": "interface Entry<V> { refs: number; promise: Promise<V>; value?: V; loaded: boolean; }",
-      "description": "Internal structure used by the cache to track a single resource entry, holding its reference count, loading promise, and loaded state.",
+      "description": "Internal structure representing a single cached resource entry. It holds the reference count, the promise for loading, the loaded value, and a flag indicating if the value has been successfully loaded.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache",
+      "id": "core/resources/resource-cache.ts#ResourceCache",
       "label": "Class",
       "name": "ResourceCache",
       "parent": "",
-      "signature": "export class ResourceCache<V> {",
-      "description": "A keyed cache that manages the loading and lifecycle of resources using reference counting. It ensures resources are loaded only once and are disposed when their reference count drops to zero or when the cache is cleared.",
+      "signature": "export class ResourceCache<V> { private readonly entries = new Map<string, Entry<V>>(); constructor(private readonly options: ResourceCacheOptions<V>) {}",
+      "description": "A keyed cache that manages the loading and lifecycle of resources using reference counting. It ensures resources are loaded only once and are disposed when no handles reference them.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,14 +72,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.constructor",
+      "id": "core/resources/resource-cache.ts#ResourceCache.constructor",
       "label": "Constructor",
       "name": "ResourceCache.constructor",
       "parent": "ResourceCache",
       "signature": "constructor(private readonly options: ResourceCacheOptions<V>)",
-      "description": "Creates a new instance of ResourceCache, initializing it with the provided configuration defining resource loading and disposal mechanisms.",
+      "description": "Creates a new instance of ResourceCache, initializing it with the provided options that define resource loading and disposal behavior.",
       "params": {
-        "options": "Configuration defining how resources should be loaded and disposed."
+        "options": "Configuration defining how resources should be loaded and disposed"
       },
       "returns": "",
       "raises": [],
@@ -88,20 +88,20 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.acquire",
+      "id": "core/resources/resource-cache.ts#ResourceCache.acquire",
       "label": "Method",
       "name": "ResourceCache.acquire",
       "parent": "ResourceCache",
       "signature": "async acquire(key: string): Promise<ResourceHandle<V>>",
-      "description": "Loads or reuses the resource associated with the given key. If the resource is not loaded, it initiates the loading process via the options. It increments the reference count and returns a handle that must be released when done.",
+      "description": "Loads or reuses the resource associated with the given key, returning a handle that tracks its usage. If the resource is not loaded, it initiates the loading process via startLoad. It increments the reference count upon successful acquisition.",
       "params": {
-        "key": "The unique identifier of the resource to acquire."
+        "key": "The unique identifier of the resource to acquire"
       },
-      "returns": "A Promise that resolves to a ResourceHandle for the acquired resource.",
+      "returns": "A Promise resolving to a ResourceHandle for the acquired resource",
       "raises": [
-        "The error returned by the underlying load function if loading fails."
+        "The error returned by the underlying load function if loading fails"
       ],
-      "side_effects": "Increments the reference count of the entry for the given key.",
+      "side_effects": "Increments the reference count of the associated entry",
       "calls": [
         "ResourceCache.startLoad",
         "ResourceCache.createHandle"
@@ -109,149 +109,150 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.peek",
+      "id": "core/resources/resource-cache.ts#ResourceCache.peek",
       "label": "Method",
       "name": "ResourceCache.peek",
       "parent": "ResourceCache",
       "signature": "peek(key: string): V | undefined",
-      "description": "Retrieves the loaded value for a specific key without modifying the reference count. It returns the value if it is loaded, or undefined if the entry does not exist or is not yet loaded.",
+      "description": "Retrieves the loaded value for a specific key without modifying the resource's reference count. It returns the value if it is loaded, or undefined otherwise.",
       "params": {
-        "key": "The unique identifier of the resource."
+        "key": "The unique identifier of the resource"
       },
-      "returns": "The resource value if it is loaded, otherwise undefined.",
+      "returns": "The resource value if it is loaded, otherwise undefined",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.has",
+      "id": "core/resources/resource-cache.ts#ResourceCache.has",
       "label": "Method",
       "name": "ResourceCache.has",
       "parent": "ResourceCache",
       "signature": "has(key: string): boolean",
-      "description": "Checks whether the cache currently maintains an entry for the specified key.",
+      "description": "Checks whether the cache currently maintains an entry for the specified key. It returns true if an entry exists, and false otherwise.",
       "params": {
-        "key": "The unique identifier to check."
+        "key": "The unique identifier to check"
       },
-      "returns": "True if an entry exists for the key, false otherwise.",
+      "returns": "True if an entry exists for the key, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.remove",
+      "id": "core/resources/resource-cache.ts#ResourceCache.remove",
       "label": "Method",
       "name": "ResourceCache.remove",
       "parent": "ResourceCache",
       "signature": "remove(key: string, value?: V): boolean",
-      "description": "Removes an entry from the cache based on its key. If an optional value is provided, removal only succeeds if the entry's stored value matches the provided value.",
+      "description": "Removes an entry from the cache based on its key. If an optional value is provided, removal only occurs if the entry's stored value matches that exact value.",
       "params": {
-        "key": "The key of the entry to remove.",
-        "value": "Optional. The expected value; if provided, removal only occurs if the entry matches this value."
+        "key": "The key of the entry to remove",
+        "value": "Optional. The expected value; removal only occurs if the entry matches this value"
       },
-      "returns": "True if the entry was successfully removed, false otherwise.",
+      "returns": "True if the entry was successfully removed, false otherwise",
       "raises": [],
-      "side_effects": "Mutates the internal entries map by deleting the specified key.",
+      "side_effects": "Mutates the internal entries map",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.trim",
+      "id": "core/resources/resource-cache.ts#ResourceCache.trim",
       "label": "Method",
       "name": "ResourceCache.trim",
       "parent": "ResourceCache",
       "signature": "trim(): number",
-      "description": "Iterates over all cached entries and disposes of any entry that is loaded and has a reference count of zero. This process cleans up unused resources while preserving actively referenced ones.",
+      "description": "Iterates over all cached entries and disposes of any that are loaded and have a reference count of zero. This cleans up unused resources while preserving actively referenced ones. It returns the count of successfully freed entries.",
       "params": {},
-      "returns": "The total count of entries that were successfully freed.",
+      "returns": "The number of entries that were successfully freed",
       "raises": [],
-      "side_effects": "Mutates the internal entries map by deleting eligible entries and calls the dispose function on their values.",
+      "side_effects": "Mutates the internal entries map and calls disposeValue on freed resources",
       "calls": [
         "ResourceCache.disposeValue"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.clear",
+      "id": "core/resources/resource-cache.ts#ResourceCache.clear",
       "label": "Method",
       "name": "ResourceCache.clear",
       "parent": "ResourceCache",
       "signature": "clear(): void",
-      "description": "Disposes of every loaded entry in the cache, regardless of its current reference count, and then completely empties the internal entries map. External handles will retain their value but will no longer be tracked by the cache.",
+      "description": "Disposes of every loaded entry in the cache, regardless of its current reference count, and then clears the entire internal entry map. External handles will retain their value but will no longer be tracked by the cache.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal entries map by clearing it and calls the dispose function on all loaded values.",
+      "side_effects": "Mutates the internal entries map and calls disposeValue on all loaded resources",
       "calls": [
         "ResourceCache.disposeValue"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.stats",
+      "id": "core/resources/resource-cache.ts#ResourceCache.stats",
       "label": "Method",
       "name": "ResourceCache.stats",
       "parent": "ResourceCache",
       "signature": "stats(): ResourceCacheStats",
-      "description": "Calculates and returns the current operational statistics of the cache. It aggregates counts for entries, loading processes, unused resources, and total active references.",
+      "description": "Calculates and returns the current operational statistics of the cache. It aggregates counts for loaded entries, loading entries, unused entries, and total active references.",
       "params": {},
-      "returns": "An object conforming to ResourceCacheStats.",
+      "returns": "An object conforming to ResourceCacheStats",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.startLoad",
+      "id": "core/resources/resource-cache.ts#ResourceCache.startLoad",
       "label": "Method",
       "name": "ResourceCache.startLoad",
       "parent": "ResourceCache",
       "signature": "private startLoad(key: string): Entry<V>",
-      "description": "Initiates the asynchronous loading process for a resource key. It creates a new Entry, sets up the promise using the options.load function, and registers it in the cache. If the cache is cleared while loading, the entry is removed.",
+      "description": "Initiates the asynchronous loading process for a resource key. It creates a new Entry, wraps the load operation using LoadingWork.track, and sets up handlers for success or failure. It returns the newly created Entry object.",
       "params": {
-        "key": "The key for the resource to load."
+        "key": "The key for the resource to load"
       },
-      "returns": "The Entry object associated with the loading promise.",
+      "returns": "The Entry object associated with the loading promise",
       "raises": [],
-      "side_effects": "Adds a new Entry to the internal entries map and initiates an asynchronous load operation.",
+      "side_effects": "Mutates the internal entries map by setting the new entry",
       "calls": [
+        "LoadingWork.track",
         "ResourceCache.options.load"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.createHandle",
+      "id": "core/resources/resource-cache.ts#ResourceCache.createHandle",
       "label": "Method",
       "name": "ResourceCache.createHandle",
       "parent": "ResourceCache",
       "signature": "private createHandle(key: string, entry: Entry<V>, value: V): ResourceHandle<V>",
-      "description": "Generates a ResourceHandle wrapping the successfully loaded value. This handle is responsible for decrementing the entry's reference count when its release method is called.",
+      "description": "Creates and returns a ResourceHandle wrapping the successfully loaded value. This handle includes a release method that decrements the entry's reference count if the handle is still valid within the cache.",
       "params": {
-        "key": "The key associated with the resource.",
-        "entry": "The internal cache entry.",
-        "value": "The loaded resource value."
+        "key": "The key associated with the resource",
+        "entry": "The internal cache entry",
+        "value": "The loaded resource value"
       },
-      "returns": "A ResourceHandle object.",
+      "returns": "A ResourceHandle object",
       "raises": [],
-      "side_effects": "Mutates the reference count of the associated cache entry upon handle release.",
+      "side_effects": "Mutates the reference count of the associated entry",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/resources/resource-cache.ts#ResourceCache.disposeValue",
+      "id": "core/resources/resource-cache.ts#ResourceCache.disposeValue",
       "label": "Method",
       "name": "ResourceCache.disposeValue",
       "parent": "ResourceCache",
       "signature": "private disposeValue(value: V): void",
-      "description": "Executes the optional disposal function provided in the cache options for a given resource value. It safely catches any errors thrown during disposal and logs them to the console.",
+      "description": "Executes the disposal function provided in the cache options for a given resource value. It safely wraps the call in a try/catch block to log errors without halting cache operations.",
       "params": {
-        "value": "The resource value to dispose of."
+        "value": "The resource value to dispose of"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls the options.dispose function, potentially logging errors to console.error.",
+      "side_effects": "Calls console.error if the disposal function throws an error",
       "calls": [
         "ResourceCache.options.dispose"
       ],

@@ -64,7 +64,8 @@ export class SceneManager {
     scene: Scene,
   ): Promise<void> {
     const resources = Resources.for(gl);
-    for (const textureJsonData of Object.values(texturesMaps ?? {}) as any[]) {
+    // All at once: one after the other they take as many trips to the server.
+    await Promise.all((Object.values(texturesMaps ?? {}) as any[]).map(async (textureJsonData) => {
       if (textureJsonData.url) {
         scene.holdResource(await resources.textures.acquire(textureJsonData.url));
       } else if (textureJsonData.uris) {
@@ -79,7 +80,7 @@ export class SceneManager {
         });
         scene.holdResource(await resources.cubemaps.acquire(key));
       }
-    }
+    }));
   }
   /**
     Instantiates mesh data objects from the scene JSON data.

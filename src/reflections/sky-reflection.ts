@@ -1,6 +1,7 @@
 // The sky as a cubemap, for surfaces that reflect it. It is taken when one of
 // them is in sight, and again when the sky changes: a little each frame, into a
 // second cubemap that takes the first one's place when it is complete.
+import { LoadingWork } from '../core/loading/loading-work';
 import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
 import { RenderTarget } from '../core/render/render-target';
 import { CubeFilter } from './cube-filter';
@@ -61,6 +62,7 @@ export class SkyReflection {
     // There is nothing to show until the first one is complete.
     const steps = this.steps.splice(0, this.shown ? 1 : this.steps.length);
     if (steps.length) this.withPlainState(gl, () => steps.forEach((step) => step()));
+    if (this.steps.length) LoadingWork.goesOn();
     this.skyLight?.update(now);
     this.bind(gl);
     return steps.length;

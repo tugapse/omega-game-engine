@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as the central aggregation point for the omega-engine's core system managers. It re-exports functionalities from specialized modules such as event handling, dependency resolution, input processing, and scene management. Its primary architectural role is to provide a unified, single entry point for consuming components across the engine. It imposes no runtime logic, serving purely as an export index."
+    "semantic_summary": "This module acts as a central aggregation point for the core system managers of the engine. It re-exports public interfaces from various specialized managers, including event handling, dependency resolution, input processing, and scene management. Its primary architectural role is to provide a unified, single point of access for consumers to interact with disparate engine subsystems without needing direct knowledge of their individual locations."
   },
   "graph_edges": [
     {

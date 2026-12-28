@@ -1,58 +1,51 @@
 # LitMaterial (`src/materials/lit-material.ts`)
 
-This file defines the `LitMaterial` class, which extends `UnlitMaterial` and manages properties for materials that respond to lighting, including roughness, metallic, and normal mapping.
+This file defines the `LitMaterial` class, which extends `UnlitMaterial` and manages properties necessary for materials that respond to lighting, such as roughness, metallic values, and texture maps.
 
 ## Look here to
-- How do I modify the default values for `specularTex`, `roughnessTex`, `aoTex`, or `emissiveTex`?
-- Where is the definition for the material properties exposed in the inspector?
-- How should I handle loading extra texture maps when deserializing a saved material?
-- What are the default texture URIs used for empty extra map slots?
+- How to modify the inspector fields for `roughness`, `metallic`, or `reflection` in `LitMaterial`.
+- Where to find the default built-in textures used for extra map slots in `LitMaterial.EXTRA_MAP_DEFAULTS`.
+- How to implement custom serialization/deserialization logic for `LitMaterial` properties.
+- What happens when loading an older file that stores extra maps alongside the material.
 
 ## Not here
-- The base implementation of material serialization/deserialization is in `UnlitMaterial` (inherited).
-- The definition of the texture types and their serialization logic is in [textures/texture.md](/textures/texture.md).
-- The definition of the inspector structure is in [core/inspector/inspector-spec.md](/core/inspector/inspector-spec.md).
+- The definition of `UnlitMaterial` or its base serialization methods (see `UnlitMaterial` or `interfaces/json-serialized-data.md`).
+- The implementation details of texture loading or resource management (see `core/resources/resources.md` or `textures/texture.md`).
+- The structure of the inspector definition itself (see `core/inspector/inspector-spec.md`).
 
 ## How it works
 ### Instantiating LitMaterial
-1. `LitMaterial` is instantiated via `LitMaterial.instanciate()`.
-2. The constructor calls `super()` to initialize the parent class.
+1. An instance is created via `LitMaterial.instanciate()`.
+2. The base `UnlitMaterial` constructor is called.
 
-### Serializing LitMaterial state
+### Serializing LitMaterial State
 1. `toJsonObject()` is called, which first calls `super.toJsonObject()`.
-2. It then explicitly adds `specularStrength`, `roughness`, `normalMapStrength`, `reflection`, and `metallic` to the resulting JSON.
-3. It calls `extraMapsToJson()` to serialize any non-default extra texture maps.
+2. It then manually adds `normalTex`, `specularStrength`, `roughness`, `normalMapStrength`, `reflection`, and `metallic` to the resulting JSON.
+3. `extraMapsToJson()` iterates over `LitMaterial.extraMapKeys()`. For each key, it checks if the associated texture exists and if its URI is not one of the defaults defined in `LitMaterial.EXTRA_MAP_DEFAULTS`. If both are true, the texture's JSON representation is added to the output.
 
-### Deserializing LitMaterial state
+### Deserializing LitMaterial State
 1. `fromJson(jsonObject)` is called, which first calls `super.fromJson(jsonObject)`.
-2. It checks for `normalTex` in the JSON; if present, it fetches the texture via `Resources.for().getTexture(url)` and calls `fromJson` on it.
-3. It calls `extraMapsFromJson(jsonObject)` to load all extra maps.
-4. Finally, it applies scalar properties (`specularStrength`, `roughness`, etc.) from the JSON, falling back to the instance defaults if the key is missing (`?? this.property`).
-
-### Loading Extra Maps
-1. `extraMapsFromJson(jsonObject)` iterates over keys defined in `LitMaterial.extraMapKeys()`.
-2. If a texture JSON object exists and its URL is not a default value, it fetches the texture using `Resources.for().getTexture(json.url)`.
-3. The fetched texture is updated using `tex.fromJson(json)`, and the instance property is set.
+2. It checks for `normalTex` in the JSON; if present and having a URL, it fetches the texture using `Resources.for().getTexture(url)` and calls `fromJson` on it.
+3. `extraMapsFromJson(jsonObject)` is called, which iterates over `LitMaterial.extraMapKeys()`. For each key, it checks the JSON object for the key. If a URL exists and is not a default, it fetches the texture via `Resources.for().getTexture(url)`, calls `fromJson` on it, and assigns it to the material property.
+4. Finally, the scalar properties (`specularStrength`, `roughness`, etc.) are set using the nullish coalescing operator (`??`) to preserve the existing value if the JSON value is missing.
 
 ## Changing it
-### Adjusting Inspector Property Ranges
-1. Modify the `fields` object within `LitMaterial.inspector` to change `min`, `max`, `step`, or `tooltip` for properties like `roughness` or `metallic`.
-2. Ensure the `header` and `order` remain consistent if this change affects UI layout.
+### Adjusting Surface Property Ranges in Inspector
+1. Modify the `fields` object within `LitMaterial.inspector` in `src/materials/lit-material.ts`.
+2. Update the `range` object (min, max, step) for the desired property (e.g., `roughness`).
+3. Ensure the corresponding property in the class definition (`public roughness: number = 0.01;`) aligns with the expected input type.
 
-### Changing Default Extra Map Textures
-1. Update the `BuiltinTextures.white` or `BuiltinTextures.black` references within `LitMaterial.EXTRA_MAP_DEFAULTS`.
-2. If the default texture itself needs changing, update the source in [core/resources/builtin-textures.ts](/core/resources/builtin-textures.md).
-
-### Modifying Serialization Logic
-1. To include a new property in serialization, add it to the `toJsonObject()` return object.
-2. To handle deserialization for that new property, add logic to `fromJson(jsonObject)` using the `??` operator against the current instance value.
+### Adding a New Extra Map Slot
+1. Define a new key in `LitExtraMap` type.
+2. Add the new key to `LitMaterial.EXTRA_MAP_DEFAULTS` in `src/materials/lit-material.ts`, assigning it a default texture from `BuiltinTextures`.
+3. Update `LitMaterial.extraMapKeys()` to include the new key.
+4. Update `toJsonObject` and `extraMapsToJson` logic to handle the new key's serialization/deserialization path.
 
 ## Contracts & pitfalls
-- The `LitMaterial` relies on `UnlitMaterial` for base serialization/deserialization logic.
-- When deserializing, if a scalar property is missing from the JSON, the instance's current default value is retained.
-- Textures are loaded asynchronously via `Resources.for().getTexture()`; ensure calling code handles the `Promise` returned by `extraMapsFromJson`.
-- The `destroy()` method must be called to clean up `normalTex` if it was loaded.
-- `LitExtraMap` keys must match the keys defined in `LitMaterial.EXTRA_MAP_DEFAULTS` for serialization/deserialization to work correctly.
+- Scalar properties (`roughness`, `metallic`, etc.) default to specific values (e.g., `roughness` defaults to `0.01`). If `fromJson` receives no value for these, the default is kept.
+- Textures are loaded asynchronously via `Resources.for().getTexture(url)` during deserialization; ensure the resource system is available.
+- The `extraMapsToJson` logic explicitly skips saving textures whose URI matches the default values in `LitMaterial.EXTRA_MAP_DEFAULTS`.
+- The `destroy()` method must be called to clean up associated textures (`normalTex.destroy()`).
 
 ## Configuration
 No configuration.

@@ -1,28 +1,29 @@
-# Parser Index (`parsers/index.ts`)
+# Parsers Index (`parsers/index.ts`)
 
-This file acts as the central aggregation point, exporting all available parser implementations (MTL, OBJ, FBX, etc.) from the `parsers` directory.
+This file acts as the central aggregation point, exporting all specific parser implementations (MTL, OBJ, FBX, etc.) from the `parsers` directory.
 
 ## Look here to
-- How do I access the FBX parser implementation?
-- Where are all the available parser interfaces defined?
-- Which specific parser modules are currently available for export?
+- find the entry point for any specific file format parser (e.g., MTL, GLTF).
+- see which parser modules are currently exposed by the `parsers` package.
+- determine the base interface definitions used across all parsers.
 
 ## Not here
-- The detailed implementation logic for any specific parser (e.g., how `mtl-parser` processes data).
-- The core engine execution flow ([engine.md](/engine.md)).
+- the specific logic for parsing MTL files (see `./mtl-parser`).
+- the implementation details of the core engine loop ([engine.md](/engine.md)).
+- the top-level application entry point ([index.md](/index.md)).
 
 ## How it works
-Definitions only: no runtime flow. This file exports all contents from `./interfaces`, `./mtl-parser`, `./obj-parser`, `./fbx`, `./collada`, `./xml`, and `./obj`.
+Definitions only: no runtime flow. This file uses export re-export syntax (`export * from '...'`) to make the contents of `./interfaces`, `./mtl-parser`, `./obj-parser`, `./fbx`, `./collada`, `./gltf`, `./xml`, and `./obj` available directly under the `parsers` namespace.
 
 ## Changing it
 ### Adding a new parser type
-1. Create the new parser module file (e.g., `new-parser.ts`) in the `parsers` directory.
-2. Add `export * from './new-parser'` to `parsers/index.ts`.
-3. Ensure the new parser adheres to the interface defined in `./interfaces`.
+1. Create the new parser module file (e.g., `new-format-parser.ts`).
+2. Export the necessary components from that new file.
+3. Add `export * from './new-format-parser'` to `parsers/index.ts`.
 
 ## Contracts & pitfalls
-- This file only exposes exports; it does not contain any parsing logic or runtime behavior.
-- Changes to the exported names must be mirrored in any consuming code that relies on these exports.
+- The file relies on the existence and correct export structure of all referenced sub-modules (`./mtl-parser`, `./obj-parser`, etc.).
+- Changes to the internal structure of any sub-parser module will require updating the export list here if the public API changes.
 
 ## Configuration
 No configuration.

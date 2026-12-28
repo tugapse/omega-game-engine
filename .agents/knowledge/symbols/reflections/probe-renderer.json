@@ -2,12 +2,12 @@
   "source_path": "/reflections/probe-renderer.ts",
   "symbols": [
     {
-      "id": "/src/reflections/probe-renderer.ts#LEVELS",
+      "id": "/reflections/probe-renderer.ts#LEVELS",
       "label": "Constant",
       "name": "LEVELS",
       "parent": "",
       "signature": "const LEVELS = 6;",
-      "description": "Defines the number of mipmap levels generated for a probe's cubemap, analogous to the sky's levels.",
+      "description": "Defines the number of mip levels for a probe's cubemap, analogous to the sky's mip levels.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,30 +16,30 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#DrawScene",
+      "id": "/reflections/probe-renderer.ts#DrawScene",
       "label": "Type",
       "name": "DrawScene",
       "parent": "",
       "signature": "export type DrawScene = (camera: FaceCamera, size: number, ownShadows: boolean) => RenderTarget;",
-      "description": "Defines a function signature that draws the scene from a camera's perspective, returning the resulting RenderTarget. It accepts the camera, the target size, and a boolean indicating if the view should include its own shadows.",
+      "description": "A function type that renders the scene from a camera's perspective, returning the resulting RenderTarget.",
       "params": {
-        "camera": "The FaceCamera used for the view",
-        "size": "The resolution size for the render target",
-        "ownShadows": "A boolean indicating whether the view should include its own shadows"
+        "camera": "The camera used for rendering",
+        "size": "The rendering resolution size",
+        "ownShadows": "A boolean indicating if the camera's own shadows should be included"
       },
-      "returns": "The RenderTarget containing the rendered scene view",
+      "returns": "The RenderTarget containing the rendered scene data",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer",
       "label": "Class",
       "name": "ProbeRenderer",
       "parent": "",
       "signature": "export class ProbeRenderer {",
-      "description": "Manages the process of rendering reflection probes by sequentially taking photographs from various viewpoints and levels to construct cubemaps. It handles scheduling and execution of rendering steps.",
+      "description": "Manages the multi-step process of rendering scene photographs into reflection probes, handling the entire cubemap generation pipeline.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -48,12 +48,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.gl",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.gl",
       "label": "Property",
       "name": "ProbeRenderer.gl",
       "parent": "ProbeRenderer",
       "signature": "private gl: WebGL2RenderingContext | null = null;",
-      "description": "Holds the WebGL2RenderingContext used for all rendering operations within the renderer.",
+      "description": "Holds the WebGL2 rendering context used by the renderer.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -62,12 +62,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.filter",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.filter",
       "label": "Property",
       "name": "ProbeRenderer.filter",
       "parent": "ProbeRenderer",
       "signature": "private filter: CubeFilter | null = null;",
-      "description": "Stores the CubeFilter instance responsible for blurring the sharp faces into mipmap levels.",
+      "description": "Stores the CubeFilter instance used during the rendering process.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -76,12 +76,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.sharp",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.sharp",
       "label": "Property",
       "name": "ProbeRenderer.sharp",
       "parent": "ProbeRenderer",
       "signature": "private sharp: CubeTarget | null = null;",
-      "description": "Holds the CubeTarget used to store the initial sharp face renders for a probe.",
+      "description": "Stores the CubeTarget used for rendering sharp face captures.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -90,12 +90,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.spare",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.spare",
       "label": "Property",
       "name": "ProbeRenderer.spare",
       "parent": "ProbeRenderer",
       "signature": "private spare: CubeTarget | null = null;",
-      "description": "Stores a spare CubeTarget, used to hold the final cube map result before updating the probe's state.",
+      "description": "Stores a spare CubeTarget used during the rendering pipeline.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -104,12 +104,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.schedule",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.schedule",
       "label": "Property",
       "name": "ProbeRenderer.schedule",
       "parent": "ProbeRenderer",
       "signature": "private schedule = new ProbeSchedule();",
-      "description": "Manages the scheduling logic for determining which reflection probes are due for rendering.",
+      "description": "Manages the scheduling of rendering tasks for probes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -118,12 +118,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.camera",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.camera",
       "label": "Property",
       "name": "ProbeRenderer.camera",
       "parent": "ProbeRenderer",
       "signature": "private camera: FaceCamera | null = null;",
-      "description": "Stores the FaceCamera instance used during the rendering process.",
+      "description": "Holds the FaceCamera instance used for rendering probe faces.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -132,12 +132,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.steps",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.steps",
       "label": "Property",
       "name": "ProbeRenderer.steps",
       "parent": "ProbeRenderer",
       "signature": "private steps: (() => void)[] = [];",
-      "description": "Maintains an array of functions representing the sequential rendering steps that must be executed for a probe.",
+      "description": "An array holding the sequence of rendering steps to be executed for the current probe capture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -146,30 +146,30 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.setGl",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.setGl",
       "label": "Method",
       "name": "ProbeRenderer.setGl",
       "parent": "ProbeRenderer",
       "signature": "setGl(gl: WebGL2RenderingContext): void",
-      "description": "Sets the WebGL2RenderingContext for the renderer, which also triggers a disposal of any existing resources before setting the new context.",
+      "description": "Initializes the renderer with a specified WebGL2 context, first ensuring any existing resources are cleaned up via dispose().",
       "params": {
-        "gl": "The WebGL2RenderingContext to use for rendering"
+        "gl": "The WebGL2RenderingContext to use"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "sets the internal gl context and disposes previous resources",
+      "side_effects": "Mutates internal state by setting the gl context and disposing previous resources",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.of",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.of",
       "label": "Method",
       "name": "ProbeRenderer.of",
       "parent": "ProbeRenderer",
       "signature": "static of(scene: Scene): ReflectionProbe[]",
-      "description": "Iterates over all objects in a scene to collect and return an array of active ReflectionProbe instances. It checks if the object has an active ReflectionProbe behaviour.",
+      "description": "Scans a given scene to identify and return all active ReflectionProbe instances present within its objects.",
       "params": {
-        "scene": "The Scene object containing all objects to check"
+        "scene": "The Scene object to search through"
       },
       "returns": "An array of active ReflectionProbe instances",
       "raises": [],
@@ -178,107 +178,107 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.step",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.step",
       "label": "Method",
       "name": "ProbeRenderer.step",
       "parent": "ProbeRenderer",
       "signature": "step(scene: Scene, probes: readonly ReflectionProbe[], now: number, planes: Float32Array, draw: DrawScene): boolean",
-      "description": "Advances the rendering process by executing the next scheduled step for a reflection probe. If no steps are pending, it checks the scheduler to find the next due probe and begins its rendering sequence. It returns true if any step was executed.",
+      "description": "Advances the rendering process by executing the next scheduled step. It advances the internal schedule, finds the next due probe if no steps are pending, and executes the next step. It signals that work continues if any probe lacks a cubemap.",
       "params": {
-        "scene": "The Scene object",
-        "probes": "A readonly array of ReflectionProbe instances",
-        "now": "The current time stamp",
-        "planes": "The frustum planes defining the view boundary",
-        "draw": "The function used to render the scene from a camera's perspective"
+        "scene": "The scene containing objects to render",
+        "probes": "A read-only array of ReflectionProbe instances",
+        "now": "The current time value",
+        "planes": "The frustum planes defining the view area",
+        "draw": "The function responsible for drawing the scene from a camera's view"
       },
-      "returns": "A boolean indicating whether a rendering step was executed",
+      "returns": "A boolean indicating whether any drawing occurred in this step",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the internal schedule and executes rendering steps",
       "calls": [
         "ProbeSchedule.frame",
         "ProbeSchedule.next",
-        "ProbeRenderer.begin"
+        "ProbeRenderer.begin",
+        "LoadingWork.goesOn"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.dispose",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.dispose",
       "label": "Method",
       "name": "ProbeRenderer.dispose",
       "parent": "ProbeRenderer",
       "signature": "dispose(): void",
-      "description": "Cleans up all GPU and internal resources held by the renderer, including the filter, sharp, and spare CubeTargets, and resets the internal state.",
+      "description": "Cleans up all allocated resources held by the renderer, including the filter, sharp, and spare CubeTargets, and resets internal state.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "disposes internal CubeTarget and CubeFilter resources",
+      "side_effects": "Disposes of associated CubeTarget and CubeFilter resources",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.begin",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.begin",
       "label": "Method",
       "name": "ProbeRenderer.begin",
       "parent": "ProbeRenderer",
       "signature": "private begin(gl: WebGL2RenderingContext, probe: ReflectionProbe, now: number, draw: DrawScene): void",
-      "description": "Initiates the rendering sequence for a specific probe. It calculates the required cubemap size, initializes necessary rendering components like CubeFilter and FaceCamera, creates the sharp and cube targets, and populates the internal steps array with rendering tasks for each face, averaging, and mipmap level.",
+      "description": "Sets up the rendering pipeline for a specific probe. It determines the required rendering size, initializes necessary components like CubeFilter and FaceCamera, creates or reuses CubeTargets, and queues up steps to render all faces, mip levels, and finalize the probe's state.",
       "params": {
         "gl": "The WebGL2RenderingContext",
-        "probe": "The ReflectionProbe instance to render",
-        "now": "The current time stamp",
+        "probe": "The ReflectionProbe instance to capture",
+        "now": "The current time",
         "draw": "The scene drawing function"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates internal state by populating the steps array and setting up rendering targets",
       "calls": [
         "ProbeSchedule.begin",
         "RenderTarget.supportsFloatColor",
-        "CubeFilter",
-        "FaceCamera",
+        "vec3.clone",
         "ProbeRenderer.sized",
-        "CubeTarget.copyFace",
-        "CubeTarget.average",
-        "ProbeRenderer.plain"
+        "camera.aim",
+        "sharp.copyFace",
+        "sharp.average",
+        "this.plain",
+        "filter.draw"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.sized",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.sized",
       "label": "Method",
       "name": "ProbeRenderer.sized",
       "parent": "ProbeRenderer",
       "signature": "private static sized(gl: WebGL2RenderingContext, had: CubeTarget | null, size: number, levels: number, hdr: boolean): CubeTarget",
-      "description": "Retrieves or creates a CubeTarget instance. If an existing target (`had`) matches the requested size, it is returned to avoid resource churn; otherwise, the existing target is disposed and a new one is created.",
+      "description": "Creates or reuses a CubeTarget, ensuring it matches the requested size. If an existing target is provided and its size matches, it is returned; otherwise, the old target is disposed and a new one is created.",
       "params": {
         "gl": "The WebGL2RenderingContext",
-        "had": "The existing CubeTarget instance, if any",
-        "size": "The required resolution size for the cubemap",
-        "levels": "The number of mipmap levels",
-        "hdr": "A boolean indicating if the target should support floating-point color"
+        "had": "The existing CubeTarget, if any",
+        "size": "The target resolution size",
+        "levels": "The number of mip levels",
+        "hdr": "Whether the target supports floating-point color"
       },
-      "returns": "A CubeTarget instance",
+      "returns": "A CubeTarget instance matching the specified configuration",
       "raises": [],
-      "side_effects": "disposes the old target if a new one is created",
-      "calls": [
-        "CubeTarget"
-      ],
+      "side_effects": "Disposes of the old CubeTarget if size mismatch occurs",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/reflections/probe-renderer.ts#ProbeRenderer.plain",
+      "id": "/reflections/probe-renderer.ts#ProbeRenderer.plain",
       "label": "Method",
       "name": "ProbeRenderer.plain",
       "parent": "ProbeRenderer",
       "signature": "private plain(gl: WebGL2RenderingContext, draw: () => void): void",
-      "description": "Executes a provided drawing function while temporarily disabling specific OpenGL states (BLEND, CULL_FACE, DEPTH_TEST) to prevent unwanted pixel writes, and then re-enables those states.",
+      "description": "Executes a provided drawing function while temporarily disabling blending, culling, and depth testing on the WebGL context, and then re-enabling them.",
       "params": {
         "gl": "The WebGL2RenderingContext",
-        "draw": "A function containing the drawing logic to execute"
+        "draw": "A function containing the rendering logic to execute"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the state of the WebGL2RenderingContext by enabling/disabling specific features",
+      "side_effects": "Temporarily modifies the WebGL rendering state (enables/disables blending, culling, depth testing)",
       "calls": [],
       "docstring_drift": ""
     }

@@ -1,0 +1,220 @@
+{
+  "source_path": "/parsers/gltf/gltf-reader.ts",
+  "symbols": [
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GLB_MAGIC",
+      "label": "Constant",
+      "name": "GLB_MAGIC",
+      "parent": "",
+      "signature": "const GLB_MAGIC = 0x46546c67;",
+      "description": "Represents the magic header for a GLB binary container, which is the ASCII string \"glTF\" in little-endian format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GLB_CHUNK_JSON",
+      "label": "Constant",
+      "name": "GLB_CHUNK_JSON",
+      "parent": "",
+      "signature": "const GLB_CHUNK_JSON = 0x4e4f534a;",
+      "description": "Represents the chunk type identifier for JSON data within a GLB file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GLB_CHUNK_BIN",
+      "label": "Constant",
+      "name": "GLB_CHUNK_BIN",
+      "parent": "",
+      "signature": "const GLB_CHUNK_BIN = 0x004e4942;",
+      "description": "Represents the chunk type identifier for binary data within a GLB file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GltfReadResult",
+      "label": "Type",
+      "name": "GltfReadResult",
+      "parent": "",
+      "signature": "export interface GltfReadResult { doc: GltfDocument; bin?: Uint8Array; }",
+      "description": "A structure holding the results after parsing a glTF or GLB file, containing the document and optional binary data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#DecodedDataUri",
+      "label": "Type",
+      "name": "DecodedDataUri",
+      "parent": "",
+      "signature": "export interface DecodedDataUri { bytes: Uint8Array; mimeType: string; }",
+      "description": "A structure containing the raw bytes and MIME type extracted from a data URI string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GltfReader",
+      "label": "Class",
+      "name": "GltfReader",
+      "parent": "",
+      "signature": "export class GltfReader {",
+      "description": "A utility class providing static methods to read and parse both standalone glTF 2.0 JSON files and binary GLB containers, also handling data URI decoding.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GltfReader.isGlb",
+      "label": "Method",
+      "name": "GltfReader.isGlb",
+      "parent": "GltfReader",
+      "signature": "static isGlb(buffer: ArrayBuffer): boolean",
+      "description": "Checks if the provided buffer starts with the GLB binary magic header ('glTF') and confirms the version is 2.",
+      "params": {
+        "buffer": "Raw file bytes to check"
+      },
+      "returns": "true if the buffer matches the GLB signature, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GltfReader.isGltf",
+      "label": "Method",
+      "name": "GltfReader.isGltf",
+      "parent": "GltfReader",
+      "signature": "static isGltf(buffer: ArrayBuffer): boolean",
+      "description": "Checks if the provided buffer appears to be a UTF-8 encoded glTF 2.0 JSON document by inspecting its initial content for structural markers.",
+      "params": {
+        "buffer": "Raw file bytes to check"
+      },
+      "returns": "true if the buffer matches the expected JSON structure, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GltfReader.isGltfOrGlb",
+      "label": "Method",
+      "name": "GltfReader.isGltfOrGlb",
+      "parent": "GltfReader",
+      "signature": "static isGltfOrGlb(buffer: ArrayBuffer): boolean",
+      "description": "Determines if the input buffer is either a GLB binary container or a glTF 2.0 JSON file by calling the respective detection methods.",
+      "params": {
+        "buffer": "Raw file bytes to check"
+      },
+      "returns": "true if the buffer is either GLB or glTF, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GltfReader.isGlb",
+        "GltfReader.isGltf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GltfReader.read",
+      "label": "Method",
+      "name": "GltfReader.read",
+      "parent": "GltfReader",
+      "signature": "static read(buffer: ArrayBuffer): GltfReadResult",
+      "description": "Reads and detects the payload type from the buffer, either parsing it as a GLB binary container or a standalone glTF JSON file. If GLB, it calls readGlb; otherwise, it decodes the buffer as UTF-8 and parses it as JSON, subsequently validating the version.",
+      "params": {
+        "buffer": "Raw bytes of the glTF or GLB file"
+      },
+      "returns": "An object containing the parsed GltfDocument and optionally the binary data",
+      "raises": [
+        "Error if the GLB file is missing its JSON chunk (via readGlb)",
+        "Error if the glTF version is unsupported (via validateVersion)"
+      ],
+      "side_effects": "",
+      "calls": [
+        "GltfReader.isGlb",
+        "GltfReader.readGlb",
+        "JSON.parse",
+        "GltfReader.validateVersion"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GltfReader.decodeDataUri",
+      "label": "Method",
+      "name": "GltfReader.decodeDataUri",
+      "parent": "GltfReader",
+      "signature": "static decodeDataUri(uri: string): DecodedDataUri | null",
+      "description": "Decodes a data URI string into its raw byte representation and MIME type. It checks for the 'data:' prefix; if the header indicates base64 encoding, it uses atob; otherwise, it decodes using decodeURIComponent.",
+      "params": {
+        "uri": "The data URI string to decode"
+      },
+      "returns": "An object containing bytes and mimeType, or null if the URI does not start with 'data:'",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GltfReader.readGlb",
+      "label": "Method",
+      "name": "GltfReader.readGlb",
+      "parent": "GltfReader",
+      "signature": "private static readGlb(buffer: ArrayBuffer): GltfReadResult",
+      "description": "Parses a GLB binary container by iterating through its chunks. It reads the version, then loops through chunks, extracting JSON data into the document and binary data into a Uint8Array based on chunk type.",
+      "params": {
+        "buffer": "The raw ArrayBuffer of the GLB file"
+      },
+      "returns": "An object containing the parsed GltfDocument and the extracted binary data",
+      "raises": [
+        "Error if the GLB version is not 2",
+        "Error if the GLB file is missing its JSON chunk"
+      ],
+      "side_effects": "",
+      "calls": [
+        "GltfReader.validateVersion",
+        "JSON.parse"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/parsers/gltf/gltf-reader.ts#GltfReader.validateVersion",
+      "label": "Method",
+      "name": "GltfReader.validateVersion",
+      "parent": "GltfReader",
+      "signature": "private static validateVersion(doc: GltfDocument): void",
+      "description": "Validates that the glTF document's asset version starts with '2.' to ensure compatibility with the expected format.",
+      "params": {
+        "doc": "The GltfDocument object to validate"
+      },
+      "returns": "",
+      "raises": [
+        "Error if the version is missing or does not start with '2.'"
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

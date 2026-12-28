@@ -1,0 +1,137 @@
+{
+  "source_path": "/ui/loading-progress-behaviour.ts",
+  "symbols": [
+    {
+      "id": "ui/loading-progress-behaviour.ts#TRIAL",
+      "label": "Constant",
+      "name": "TRIAL",
+      "parent": "",
+      "signature": "const TRIAL = 4;",
+      "description": "Defines the default duration in seconds that the progress bar takes to fill when no active loading process is occurring.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/loading-progress-behaviour.ts#LoadingProgressBehaviour",
+      "label": "Class",
+      "name": "LoadingProgressBehaviour",
+      "parent": "",
+      "signature": "export class LoadingProgressBehaviour extends UiBehaviour {",
+      "description": "Service that controls the visual representation of loading progress (bar, text, image fill) specifically for the game's loading screen. It manages the internal time and updates dependent UI behaviours based on the current loading state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/loading-progress-behaviour.ts#LoadingProgressBehaviour.instanciate",
+      "label": "Method",
+      "name": "LoadingProgressBehaviour.instanciate",
+      "parent": "LoadingProgressBehaviour",
+      "signature": "static override instanciate(): LoadingProgressBehaviour",
+      "description": "Constructs and returns a new instance of LoadingProgressBehaviour.",
+      "params": {},
+      "returns": "a new LoadingProgressBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/loading-progress-behaviour.ts#LoadingProgressBehaviour._className",
+      "label": "Property",
+      "name": "LoadingProgressBehaviour._className",
+      "parent": "LoadingProgressBehaviour",
+      "signature": "protected override _className = 'LoadingProgressBehaviour';",
+      "description": "Sets the internal class name identifier for the behaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/loading-progress-behaviour.ts#LoadingProgressBehaviour.text",
+      "label": "Property",
+      "name": "LoadingProgressBehaviour.text",
+      "parent": "LoadingProgressBehaviour",
+      "signature": "text = '{percent}%';",
+      "description": "Stores the string template used for displaying progress text, containing placeholders for percentage and scene name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/loading-progress-behaviour.ts#LoadingProgressBehaviour._time",
+      "label": "Property",
+      "name": "LoadingProgressBehaviour._time",
+      "parent": "LoadingProgressBehaviour",
+      "signature": "private _time = 0;",
+      "description": "Maintains the internal elapsed time counter for tracking progress over time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/loading-progress-behaviour.ts#LoadingProgressBehaviour.savedFields",
+      "label": "Method",
+      "name": "LoadingProgressBehaviour.savedFields",
+      "parent": "LoadingProgressBehaviour",
+      "signature": "override get savedFields(): readonly string[]",
+      "description": "Returns an array listing the fields of the behaviour that need to be saved.",
+      "params": {},
+      "returns": "an array of strings containing field names to save",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/loading-progress-behaviour.ts#LoadingProgressBehaviour.update",
+      "label": "Method",
+      "name": "LoadingProgressBehaviour.update",
+      "parent": "LoadingProgressBehaviour",
+      "signature": "override update(elapsed: number): void",
+      "description": "Increments the internal time counter by the elapsed time and then calls show() with the calculated progress value. The progress is derived from Scenes.progress if loading is active, or calculated based on TRIAL if loading is null.",
+      "params": {
+        "elapsed": "the time elapsed since the last update"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal _time state",
+      "calls": [
+        "LoadingProgressBehaviour.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "ui/loading-progress-behaviour.ts#LoadingProgressBehaviour.show",
+      "label": "Method",
+      "name": "LoadingProgressBehaviour.show",
+      "parent": "LoadingProgressBehaviour",
+      "signature": "show(part: number): void",
+      "description": "Constructs the display string by replacing placeholders in the text template using the provided progress part and the current scene loading state. It then iterates over parent behaviours and updates the appropriate property (value, amount, or text) based on the behaviour type.",
+      "params": {
+        "part": "the progress value, from 0 to 1"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the properties of child behaviours in parent.behaviours",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

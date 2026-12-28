@@ -1,103 +1,60 @@
 {
   "component": {
-    "name": "terrain-vegetation.ts",
+    "name": "TerrainVegetationBehaviour",
     "source_path": "/terrain/terrain-vegetation.ts",
     "doc_path": "/terrain/terrain-vegetation.json",
-    "type": "script"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the scattering, rendering, and lifecycle of vegetation across terrain chunks, integrating with terrain data and rendering systems. It handles the calculation of plant instances based on density, cell size, and terrain state, managing both scattered species and baked props. Key functions include refreshing chunk data, collision checking against plant trunks, and dynamically generating rendering 'looks' based on configuration changes."
+    "semantic_summary": "This component manages the scattering, rendering, and lifecycle of vegetation (trees and props) across terrain chunks. It integrates with terrain data to determine where plants should be placed, calculating unique keys based on terrain and configuration to manage chunk rebuilding. It handles rendering preparation by converting scattered items into packed instances, supporting both mesh parts and baked props."
   },
   "graph_edges": [
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/behaviours/entity-behaviour.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/core/mesh.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/core/render/engine-quality.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/core/render/instancing.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/interfaces/json-serialized-data.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/materials/lit-material.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/shaders/lit-shader.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/terrain-behaviour.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/terrain-data.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/terrain-scatter.ts",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/terrain/terrain-vegetation.ts",
       "target": "/props/prop-set.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/terrain-prop-entries.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/builtin-trees.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/prop-draws.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/plants.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/prop-entries.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/terrain/terrain-vegetation.ts",
-      "target": "/terrain/terrain-biomes.ts",
-      "relation": "imports"
+      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
     "has_side_effects": true
   }
 }

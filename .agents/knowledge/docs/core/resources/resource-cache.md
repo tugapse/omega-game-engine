@@ -1,52 +1,54 @@
 # ResourceCache (`src/core/resources/resource-cache.ts`)
 
-This file implements `ResourceCache`, a keyed cache that manages the loading and lifecycle of resources using reference counting to ensure resources are loaded only once and disposed when no longer in use.
+This file implements `ResourceCache`, a keyed cache that manages the loading and lifecycle of resources using reference counting to ensure resources are only loaded once and disposed of when no handles reference them.
 
 ## Look here to
-- How do I acquire a resource while ensuring it's only loaded once across multiple requests?
-- Where is the logic to automatically free resources when their reference count drops to zero?
-- How can I manually force the cleanup of unused resources in the cache?
-- What happens if the underlying `load` function fails during resource acquisition?
-- How do I check the current usage statistics (e.g., how many resources are loading)?
+- How do I initiate loading for a resource key and get a reference handle?
+- Where is the logic to automatically free resources when their reference count hits zero?
+- How can I force the cache to release all resources, even if they are currently referenced?
+- What is the difference between `trim()` and `clear()` regarding resource disposal?
+- How can I check the current usage statistics of the `ResourceCache`?
 
 ## Not here
-- The specific implementation of how a resource is loaded: this is provided by the `load` function in `ResourceCacheOptions` (e.g., a texture loader).
-- The specific implementation of how a resource is cleaned up: this is provided by the optional `dispose` function in `ResourceCacheOptions`.
+- The specific asynchronous loading implementation: defined by the `load` function provided in `ResourceCacheOptions` (e.g., in a dedicated loader module).
+- The definition of `LoadingWork` tracking: handled by `LoadingWork.track` from `../loading/loading-work`.
 
 ## How it works
-### Acquiring a Resource
-1. The caller invokes `acquire(key)`.
-2. The cache checks `this.entries` for `key`. If absent, `startLoad(key)` is called to initiate loading and create a new `Entry`.
-3. The entry's reference count (`entry.refs`) is incremented.
-4. The system awaits `entry.promise`.
-5. Upon successful resolution, `createHandle` wraps the value, returning a `ResourceHandle` which increments the reference count upon acquisition.
-6. If the promise rejects, the reference count is decremented, and the error is thrown.
+### Acquiring a Resource Handle
+1. Check `this.entries` for the `key`.
+2. If no entry exists, call `this.startLoad(key)` to create a new entry and initiate the asynchronous load via `this.options.load(key)`.
+3. Increment the entry's reference count (`entry.refs++`).
+4. Await the promise from the entry.
+5. If successful, create and return a `ResourceHandle` via `this.createHandle(key, entry, value)`.
+6. If the load fails, decrement the reference count and re-throw the error.
 
-### Resource Disposal (Trimming)
-1. The caller invokes `trim()`.
-2. The cache iterates over all entries.
-3. If an entry is loaded (`entry.loaded`) and its reference count is zero (`entry.refs === 0`), the entry is deleted from `this.entries`, and `disposeValue` is called on its value.
+### Resource Cleanup Flow
+1. `trim()` iterates over all entries.
+2. For an entry, it checks if `entry.loaded` is true AND `entry.refs === 0`.
+3. If both conditions are met, the entry is deleted from `this.entries`, and `this.disposeValue(entry.value)` is called.
+4. `clear()` iterates over all current entries, calls `this.disposeValue` on their values, and then clears the `this.entries` map.
 
-### Resource Clearing
-1. The caller invokes `clear()`.
-2. All entries are iterated over, and if loaded, `disposeValue` is called on their values.
-3. The internal `this.entries` map is completely cleared.
+### Loading Initiation Flow
+1. `startLoad(key)` creates a new `Entry` with `refs: 0` and `loaded: false`.
+2. It wraps `this.options.load(key)` using `LoadingWork.track()`.
+3. Upon successful load, the entry's `value` and `loaded` flag are set, provided the entry still exists in the map (to handle race conditions).
+4. Upon failure, the entry is deleted from `this.entries`.
 
 ## Changing it
-### Changing the resource loading mechanism
-1. Modify the `load` function provided in the `ResourceCacheOptions` passed to the constructor.
-2. Ensure the returned `Promise<V>` resolves with the correct resource type `V`.
-3. If the resource requires specific cleanup, implement the `dispose` function in `ResourceCacheOptions`.
+### Modifying Resource Loading Behavior
+1. Update the `load` function provided in `ResourceCacheOptions<V>` to implement the desired asynchronous loading logic.
+2. If the loading process requires specific cleanup upon failure, ensure the error handler inside `startLoad` correctly manages the entry state.
 
-### Modifying cache eviction logic
-1. Change the condition inside `trim()`: `if (entry.loaded && entry.refs === 0)` to alter when resources are eligible for freeing.
-2. If changing eviction criteria, ensure that the `ResourceHandle.release()` logic still correctly decrements `entry.refs` when used.
+### Changing Disposal Logic
+1. Modify the `dispose` function provided in `ResourceCacheOptions<V>` to implement custom cleanup logic for the resource type `V`.
+2. If disposal needs to be conditional (e.g., only dispose if the resource is not actively used), modify the logic within `trim()` to check reference counts before calling `this.disposeValue`.
 
 ## Contracts & pitfalls
-- A failed load attempt does not cache the result; the next call to `acquire` for that key will re-attempt the load.
-- If `clear()` is called, any handles still held externally will retain their value but will no longer be tracked by the cache's reference count.
-- `ResourceHandle.release()` only decrements the count if the handle still points to the original entry in the cache.
-- If `disposeValue` throws an error, it is caught and logged via `console.error` within `ResourceCache`, preventing the cache operation from failing.
+- A failed load in `acquire` does not cache the failure; the next request will attempt to load again.
+- `ResourceHandle.release()` only decrements the reference count if the handle still points to the original entry in the cache.
+- `trim()` only disposes resources where `refs === 0`; actively referenced resources remain cached.
+- `clear()` disposes all resources immediately, regardless of their current reference count, but external handles will retain the value.
+- If `dispose` throws an error, it is logged via `console.error` but does not halt cache operations.
 
 ## Configuration
 No configuration.

@@ -1,59 +1,57 @@
 # DependencyManager (`src/managers/dependency-manager.ts`)
 
-This file is responsible for initializing the global `ObjectInstanciator` by registering every core class, entity, behaviour, and material available in the system.
+This file is responsible for registering all core classes, entities, behaviours, and materials into the global `ObjectInstanciator` system for dependency injection.
 
 ## Look here to
-- How do I register a new custom behaviour type with the system?
-- Where are all the predefined entities (like Camera, Light) registered for injection?
-- What is the correct way to register a class that requires no arguments for instantiation?
-- Which specific shaders are available for dependency injection?
-- How are UI elements registered into the dependency system?
+- How do I register a new custom entity or behaviour type with the system?
+- Where are all the available rendering behaviours (e.g., `MeshRendererBehaviour`, `SkinnedMeshRendererBehaviour`) defined for injection?
+- What are the specific instantiation methods used for core components like `Camera` or `Transform`?
+- How can I ensure all audio filters are registered upon system initialization?
+- Which materials are available for use with different shader types (e.g., `LitMaterial` vs `UnlitMaterial`)?
 
 ## Not here
-- The actual logic for how `SceneEntity` or `Camera` operates is defined in their respective files ([entities/entity.ts](/entities/entity.md), [entities/camera.ts](/entities/camera.md)).
-- The implementation details of how a `LitMaterial` calculates lighting are in [materials/lit-material.ts](/materials/lit-material.md).
-- The runtime flow of terrain generation is detailed in [terrain/terrain-behaviour.ts](/terrain/terrain-behaviour.md).
+- The detailed logic of any specific entity or behaviour (e.g., how `TerrainBehaviour` calculates height).
+- The implementation details of the `ObjectInstanciator` itself ([core/object-instanciator.md](/core/object-instanciator.md)).
+- The specific rendering pipeline steps (e.g., how `PostProcessVolume` applies effects).
+- The definition of the `ClassType` enum values ([enums/class-type.enum.md](/enums/class-type.enum.md)).
 
 ## How it works
 ### Registering Core Entities and Transforms
 1. `ObjectInstanciator.addDependency` is called for `SceneEntity`, providing a factory function to instantiate it with a name and optional `Transform`.
-2. Dependencies for `Camera`, `Light`, `PointLight`, `SpotLight`, and `DirectionalLight` are registered using their respective `instanciate` methods.
-3. Core types like `Color` and `Transform` are registered, with `Transform` receiving a factory function to ensure a new instance is created.
+2. `ObjectInstanciator.addDependency` is called for `Camera`, using `Camera.instanciate` as the factory.
+3. Dependencies for various lights (`Light`, `PointLight`, `SpotLight`, `DirectionalLight`) are registered using their respective `instanciate` methods.
+4. `Color` and `Transform` are registered, with `Transform` receiving metadata about its role in 3D space.
 
 ### Registering Geometry Primitives
-1. `ObjectInstanciator.addDependency` is used for primitives (`CubePrimitive`, `PlanePrimitive`, etc.), registering their `instanciate` methods.
+1. `ObjectInstanciator.addDependency` is called for each primitive (`CubePrimitive`, `PlanePrimitive`, etc.) using its `instanciate` method, registering it as a `Mesh` type.
 
 ### Registering Shaders
-1. All shader types (`Shader`, `LitShader`, `SpriteShader`, etc.) are registered using their `instanciate` methods.
-2. After all shader dependencies are registered, `Shader.preFetchFunctionsGlsl()` is called to prepare GLSL functions.
+1. `ObjectInstanciator.addDependency` registers all shader types (`Shader`, `LitShader`, `SpriteShader`, etc.) using their `instanciate` methods, defining their purpose within the rendering system.
+2. `Shader.preFetchFunctionsGlsl()` is called at the end to prepare GLSL functions.
 
 ### Registering Behaviours
-1. Base behaviours (`EntityBehaviour`, `RendererBehaviour`) are registered first.
-2. Specific behaviours (e.g., `TerrainBehaviour`, `RigidBodyBehaviour`, `CameraFlyBehaviour`) are registered using their `instanciate` methods.
-3. UI behaviours are registered via a loop iterating over a predefined array (`ui`).
-4. Audio filters are initialized by calling `AudioFilterRegistry.registerAll()`.
+1. Behaviours are registered in groups (e.g., Physics, Terrain, UI).
+2. For UI elements, an array `ui` is iterated over, and `ObjectInstanciator.addDependency` is called for each, using its `instanciate` method.
+3. `AudioFilterRegistry.registerAll()` is called to initialize all audio filters.
 
 ### Registering Materials
-1. Materials (`ColorMaterial`, `LitMaterial`, `CubemapMaterial`, etc.) are registered, some using `instanciate` and one (`SkyboxMaterial`) using a factory function.
+1. Materials (`ColorMaterial`, `LitMaterial`, etc.) are registered, specifying their type and path.
 
 ## Changing it
-### Adding a new Entity Type
-1. Create the new entity class and ensure it has an `instanciate` method or a suitable factory function.
-2. Call `ObjectInstanciator.addDependency` within `registerDependencies()` using the new class/factory, providing the correct `ClassType` and path.
+### Adding a new Behaviour Type
+1. Create the new behaviour class and ensure it has an `instanciate` method.
+2. Add a new `ObjectInstanciator.addDependency` call within `registerDependencies()` for the new behaviour, specifying its `ClassType` and path.
+3. If the behaviour relies on specific systems (e.g., physics), ensure those dependencies are also registered or available.
 
-### Adding a new Behaviour
-1. Ensure the new behaviour class implements `EntityBehaviour` or `RendererBehaviour`.
-2. Add a corresponding entry to the `ObjectInstanciator.addDependency` calls, specifying its path and description.
-
-### Adding a new Material Type
-1. Implement the new material class and its `instanciate` method.
-2. Add a new `ObjectInstanciator.addDependency` call under the "Materials" section, assigning the correct `ClassType.Material`.
+### Registering a new Primitive Mesh
+1. Create the new primitive class and ensure it has an `instanciate` method.
+2. Add a new `ObjectInstanciator.addDependency` call for the new primitive under the "Geometry" section, setting its `ClassType` to `ClassType.Mesh`.
 
 ## Contracts & pitfalls
-- The `ObjectInstanciator` relies on the provided `ClassType` enum values being correct for each registered component.
-- The `Transform` dependency is registered as a factory, meaning every request for `Transform` will receive a fresh instance.
-- The `AudioFilterRegistry.registerAll()` call must be placed before any audio components rely on the registered filters.
-- `Shader.preFetchFunctionsGlsl()` must be called at the end of `registerDependencies` to ensure shaders are ready for use.
+- The system relies on the `ObjectInstanciator` being the single source of truth for component creation; all components must be registered here if they are to be injected.
+- Factory functions provided to `addDependency` must correctly handle input parameters (e.g., `Transform` for `SceneEntity`).
+- The `AudioFilterRegistry.registerAll()` call must execute before any audio system attempts to use filters.
+- `Shader.preFetchFunctionsGlsl()` must be called to ensure shaders are ready for runtime use.
 
 ## Configuration
 No configuration.

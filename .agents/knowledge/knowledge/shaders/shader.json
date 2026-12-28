@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component is a core class responsible for managing the entire lifecycle of WebGL shader programs, including loading, compilation, and linking of vertex and fragment shaders. It handles the application of preprocessor defines, manages shared program instances for performance, and orchestrates the binding of vertex attributes and buffers for rendering batches. It provides methods for setting uniforms and updating GPU data, acting as the primary interface between high-level rendering logic and low-level WebGL context operations."
+    "semantic_summary": "This component is the core manager for WebGL shader programs, handling the entire lifecycle from source loading to rendering execution. It manages compilation, linking, and resource sharing across multiple instances to optimize GPU usage. It provides methods for setting vertex attributes, uniforms, and managing buffer data for rendering batches."
   },
   "graph_edges": [
     {
@@ -16,52 +16,22 @@
     },
     {
       "source": "/shaders/shader.ts",
-      "target": "/core/mesh.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/shaders/shader.ts",
-      "target": "/enums/shader-uniforms.enum.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/shaders/shader.ts",
       "target": "/core/json-serializable.json",
       "relation": "imports"
     },
     {
       "source": "/shaders/shader.ts",
-      "target": "/interfaces/json-serialized-data.json",
+      "target": "/core/loading/loading-work.json",
       "relation": "imports"
     },
     {
       "source": "/shaders/shader.ts",
-      "target": "/materials/color-material.json",
+      "target": "/core/loading/program-queue.json",
       "relation": "imports"
     },
     {
       "source": "/shaders/shader.ts",
-      "target": "/textures/texture.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/shaders/shader.ts",
-      "target": "/core/render/instancing.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/shaders/shader.ts",
-      "target": "/core/render/program-state.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/shaders/shader.ts",
-      "target": "/shaders/shader-sources.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/shaders/shader.ts",
-      "target": "/shaders/shader-includes.json",
+      "target": "/core/mesh.json",
       "relation": "imports"
     },
     {
@@ -76,7 +46,32 @@
     },
     {
       "source": "/shaders/shader.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
       "target": "/core/render/mesh-buffers.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/core/render/program-state.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/enums/shader-uniforms.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/materials/color-material.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shaders/shader.ts",
+      "target": "/textures/texture.json",
       "relation": "imports"
     }
   ],

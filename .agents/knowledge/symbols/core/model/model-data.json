@@ -2,12 +2,12 @@
   "source_path": "/core/model/model-data.ts",
   "symbols": [
     {
-      "id": "/core/model/model-data.ts#SkinnedMeshData",
+      "id": "src/core/model/model-data.ts#SkinnedMeshData",
       "label": "Class",
       "name": "SkinnedMeshData",
       "parent": "MeshData",
       "signature": "export class SkinnedMeshData extends MeshData {",
-      "description": "Extends MeshData to represent mesh data that includes skinning information. It stores arrays of joint indices and corresponding weights for each vertex.",
+      "description": "Represents mesh data that includes skinning information. It extends MeshData and adds arrays to store joint indices and corresponding skinning weights for each vertex.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/model/model-data.ts#ModelNode",
+      "id": "src/core/model/model-data.ts#ModelNode",
       "label": "Interface",
       "name": "ModelNode",
       "parent": "",
       "signature": "export interface ModelNode {",
-      "description": "Defines a single entity within the scene hierarchy of an imported model. It holds transformation data and optional indices linking it to mesh, skin, or material data.",
+      "description": "Describes a point within the scene hierarchy of an imported model. It holds transformation data (translation, rotation, scale) and optional indices referencing associated meshes, skins, or materials.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/model/model-data.ts#ModelSkin",
+      "id": "src/core/model/model-data.ts#ModelSkin",
       "label": "Interface",
       "name": "ModelSkin",
       "parent": "",
       "signature": "export interface ModelSkin {",
-      "description": "Describes the bones of a skinned mesh and their bind pose. It contains an array of node indices representing the bones and an array of inverse bind matrices.",
+      "description": "Defines the bone structure and bind pose for a skinned mesh. It contains an array of node indices representing the bones and an array of inverse bind matrices for each joint.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/model/model-data.ts#ModelMaterial",
+      "id": "src/core/model/model-data.ts#ModelMaterial",
       "label": "Interface",
       "name": "ModelMaterial",
       "parent": "",
       "signature": "export interface ModelMaterial {",
-      "description": "Defines the rendering properties for a model part. It specifies the material's name, base color, and optional indices pointing to various image maps within ModelData.",
+      "description": "Defines the rendering properties for a model part. It specifies the material's name, base color, and optional texture map indices for properties like albedo, normal, and roughness.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/model/model-data.ts#ModelImage",
+      "id": "src/core/model/model-data.ts#ModelImage",
       "label": "Interface",
       "name": "ModelImage",
       "parent": "",
       "signature": "export interface ModelImage {",
-      "description": "Describes an image asset used by the model's materials. It can either contain embedded binary data or reference an external file path.",
+      "description": "Represents an image asset used by model materials. It can hold binary data if embedded within the model file or a relative path if it is an external file.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/model/model-data.ts#ModelData",
+      "id": "src/core/model/model-data.ts#ModelData",
       "label": "Interface",
       "name": "ModelData",
       "parent": "",
       "signature": "export interface ModelData {",
-      "description": "Aggregates all components parsed from a model file, such as nodes, meshes, skins, clips, materials, and images. It also stores a unitScale factor for unit conversion.",
+      "description": "Serves as the comprehensive container for all data read from a 3D model file. It holds arrays for scene nodes, meshes, skins, animation clips, materials, and image assets, along with a unit scale factor.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/core/model/model-data.ts#ModelPartKind",
+      "id": "src/core/model/model-data.ts#ModelPartKind",
       "label": "Type",
       "name": "ModelPartKind",
       "parent": "",
       "signature": "export type ModelPartKind = 'mesh' | 'skin' | 'anim' | 'image';",
-      "description": "Defines the possible kinds of model parts that can be referenced using URI fragments.",
+      "description": "Defines the possible kinds of model parts that can be referenced using URI fragments (e.g., '#mesh/0').",
       "params": {},
       "returns": "",
       "raises": [],
