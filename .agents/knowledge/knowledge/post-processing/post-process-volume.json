@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "PostProcessVolume",
+    "source_path": "/post-processing/post-process-volume.ts",
+    "doc_path": "/post-processing/post-process-volume.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, PostProcessVolume, implements EntityBehaviour to apply visual effects like bloom and depth of field within a defined spatial volume or globally. It manages the accumulation of effects based on priority and calculates influence using spatial transformations and blending distances. Serialization is handled by gathering core state and iterating over defined post-effects to ensure state persistence."
+  },
+  "graph_edges": [
+    {
+      "source": "/post-processing/post-process-volume.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/post-process-volume.ts",
+      "target": "/core/color.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/post-process-volume.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/post-process-volume.ts",
+      "target": "/post-processing/post-process-volume.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

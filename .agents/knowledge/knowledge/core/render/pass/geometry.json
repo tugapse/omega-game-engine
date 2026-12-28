@@ -6,17 +6,27 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the IRenderPass responsible for orchestrating the rendering of all scene entities. It manages the drawing sequence—opaque, skybox, and transparent—ensuring correct rendering order. It updates the CameraUBO with view and projection matrices before iterating through entity lists to execute their draw methods. It also handles a conditional scene copy capture during the transparent pass if required by entity behaviors."
+    "semantic_summary": "GeometryPass is a core rendering component responsible for executing the scene drawing process in three sequential phases: opaque, skybox, and transparent geometry. It manages the rendering pipeline by updating camera Uniform Buffer Objects (UBOs) and iterating over sorted entity lists provided by the RenderContext. Its primary logic involves handling scene copying during the transparent pass and applying specific rendering overlays based on entity behaviors."
   },
   "graph_edges": [
     {
       "source": "/core/render/pass/geometry.ts",
-      "target": "/core/render/pass/geometry.json",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/core/render/pass/geometry.ts",
-      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "target": "/core/render/pass/camera-ubo.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/pass/geometry.ts",
+      "target": "/core/entities.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/pass/geometry.ts",
+      "target": "/core/render-pass.interface.ts",
       "relation": "imports"
     }
   ],

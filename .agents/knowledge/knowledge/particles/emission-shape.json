@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "EmissionShape",
+    "source_path": "/particles/emission-shape.ts",
+    "doc_path": "/particles/emission-shape.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, EmissionShape, provides static methods for sampling particle positions and directions based on various defined ParticleShapes. It handles specific geometric sampling logic for shapes like Sphere, Cone, Box, and Circle. The core function, sample, uses a switch statement to delegate to specialized sampling routines, while also incorporating randomness adjustments via the anywhere method and face selection for Box surfaces."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/emission-shape.ts",
+      "target": "/particles/emission-shape.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

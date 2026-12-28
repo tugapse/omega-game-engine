@@ -1,0 +1,176 @@
+{
+  "source_path": "/particles/particle-emitter.ts",
+  "symbols": [
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter",
+      "label": "Class",
+      "name": "ParticleEmitter",
+      "parent": "",
+      "signature": "export class ParticleEmitter {",
+      "description": "Manages the lifecycle and emission rate of particles based on time progression and entity movement, handling bursts and continuous emission.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter.time",
+      "label": "Variable",
+      "name": "time",
+      "parent": "ParticleEmitter",
+      "signature": "time = 0;",
+      "description": "Stores the current time in the emission cycle, initialized to 0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter.done",
+      "label": "Variable",
+      "name": "done",
+      "parent": "ParticleEmitter",
+      "signature": "done = false;",
+      "description": "Indicates whether the particle emission has finished its duration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter._owed",
+      "label": "Variable",
+      "name": "_owed",
+      "parent": "ParticleEmitter",
+      "signature": "private _owed = 0;",
+      "description": "Tracks the remaining owed particles based on time progression.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter._owedByMetre",
+      "label": "Variable",
+      "name": "_owedByMetre",
+      "parent": "ParticleEmitter",
+      "signature": "private _owedByMetre = 0;",
+      "description": "Tracks the remaining owed particles based on distance moved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter.constructor",
+      "label": "Constructor",
+      "name": "ParticleEmitter",
+      "parent": "ParticleEmitter",
+      "signature": "constructor(private readonly _settings: ParticleSettings, private readonly _random: () => number)",
+      "description": "Constructs the emitter by accepting particle settings and a random number generator function. It initializes the internal time to a negative value based on the settings delay.",
+      "params": {
+        "_settings": "The configuration settings for particle emission",
+        "_random": "A function used to generate random numbers for particle calculations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter.progress",
+      "label": "Property",
+      "name": "progress",
+      "parent": "ParticleEmitter",
+      "signature": "get progress(): number",
+      "description": "Calculates the current progress ratio of the emission cycle, clamping the value between 0 and 1.",
+      "params": {},
+      "returns": "the clamped time ratio (0 to 1)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter.length",
+      "label": "Method",
+      "name": "length",
+      "parent": "ParticleEmitter",
+      "signature": "private get length(): number",
+      "description": "Returns the effective duration of the emission cycle, ensuring it is at least 0.01.",
+      "params": {},
+      "returns": "the duration (a number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter.step",
+      "label": "Method",
+      "name": "step",
+      "parent": "ParticleEmitter",
+      "signature": "step(seconds: number, moved: number): number",
+      "description": "Advances the emitter's state by a given time interval and distance moved. It calculates and returns the total number of particles born during this step, handling time progression, rate calculations, and looping.",
+      "params": {
+        "seconds": "The time elapsed since the last step",
+        "moved": "The distance the entity moved during the time interval"
+      },
+      "returns": "the total number of particles born in the step",
+      "raises": [],
+      "side_effects": "mutates this.time, this._owed, and this._owedByMetre",
+      "calls": [
+        "ParticleValues.at",
+        "ParticleEmitter.bursts"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter.density",
+      "label": "Method",
+      "name": "density",
+      "parent": "ParticleEmitter",
+      "signature": "private static get density(): number",
+      "description": "Retrieves the current particle density scale factor by querying the EngineQuality service for the 'particleDensity' setting.",
+      "params": {},
+      "returns": "the density scaling factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EngineQuality.scale"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-emitter.ts#ParticleEmitter.bursts",
+      "label": "Method",
+      "name": "bursts",
+      "parent": "ParticleEmitter",
+      "signature": "private bursts(emission: ParticleEmission, from: number, to: number): number",
+      "description": "Calculates the total number of particles born from defined bursts within a specified time range. It iterates through all defined bursts and checks if their scheduled time falls within the provided [from, to) interval.",
+      "params": {
+        "emission": "The particle emission configuration containing burst definitions",
+        "from": "The starting time boundary for checking bursts",
+        "to": "The ending time boundary for checking bursts"
+      },
+      "returns": "the total count of particles generated by bursts in the given interval",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticleValues.at"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

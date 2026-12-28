@@ -6,10 +6,10 @@
   <title>Cameras, lights and picture · Omega Game Engine guide</title>
   <meta name="description" content="A camera decides what is seen, lights decide how, and the settings of the scene give the picture its last touch.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%2382aaff'>Ω</text></svg>">
-  <link rel="stylesheet" href="guide.css?v=e959f4aee4">
-  <script src="guide.js?v=e959f4aee4" defer></script>
+  <link rel="stylesheet" href="guide.css?v=60f0ab07a2">
+  <script src="guide.js?v=60f0ab07a2" defer></script>
 </head>
-<body data-search="search.json?v=e959f4aee4">
+<body data-search="search.json?v=60f0ab07a2">
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
     <a class="brand" href="index.html">Ω <span>Engine guide</span></a>
@@ -33,6 +33,7 @@
         <li><a href="shapes-and-materials.html">Shapes and materials</a></li>
         <li><a href="models-and-animation.html">Models and animation</a></li>
         <li><a href="sky-water-and-reflections.html">Sky, water and reflections</a></li>
+        <li><a href="particles.html">Particles</a></li>
       </ul>
       <h2>How it plays</h2>
       <ul>
@@ -126,7 +127,7 @@
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">scene.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">addEntity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(torch);</span></span></code></pre>
 <p><a href="../classes/entities_lights_directional-light.DirectionalLight.html"><code>DirectionalLight</code></a> is the sun: only its turn matters. A plain <a href="../classes/entities_lights_light.Light.html"><code>Light</code></a> lights everything the same.</p>
 <h2 id="shadows"><a class="anchor" href="#shadows">Shadows</a></h2>
-<p>Set <code>castShadows</code> on the light. One directional, up to four spot and two point lights cast them, those nearest the camera first. If lit surfaces show stripes, raise <code>shadowDepthBias</code> a little; if shadows come away from things, lower it.</p>
+<p>Set <code>castShadows</code> on the light. One directional, up to ten spot and two point lights cast them, those nearest the camera first. A scene starts with four of the spot lights: raise <code>maxSpotShadows</code> in the settings below for more. If lit surfaces show stripes, raise <code>shadowDepthBias</code> a little; if shadows come away from things, lower it.</p>
 <h2 id="exposure-tone-and-fog"><a class="anchor" href="#exposure-tone-and-fog">Exposure, tone and fog</a></h2>
 <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { FogType, RenderQuality, ToneMapping } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'omega-game-engine'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"></span>
@@ -135,6 +136,7 @@
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">settings.exposure.value </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1.1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">settings.saturation.value </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1.05</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">settings.shadowDistance.value </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 80</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// less is sharper</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">settings.maxSpotShadows.value </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 10</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">scene.sceneFog.enabled </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">scene.sceneFog.fogType </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> FogType.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">EXPONENTIAL</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
@@ -143,6 +145,80 @@
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">scene.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">applyQuality</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(RenderQuality.High);</span></span></code></pre>
 <p>These settings are saved with the scene. For what the player chooses in a menu, see <a href="performance.html">Speed and quality</a>.</p>
+<h2 id="effects-over-the-picture"><a class="anchor" href="#effects-over-the-picture">Effects over the picture</a></h2>
+<p>A <a href="../classes/post-processing_post-process-volume.PostProcessVolume.html"><code>PostProcessVolume</code></a> gives the whole scene glow, colours of its own or a darker border. Only the effects you set are on.</p>
+<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { AntiAliasing, PostProcessVolume, SceneEntity } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'omega-game-engine'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> mood</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> SceneEntity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'Mood'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">), </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">look</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> PostProcessVolume</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">mood.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">addBehaviour</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(look);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">scene.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">addEntity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(mood);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">look.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setEffect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'bloom'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, { intensity: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.8</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, threshold: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }); </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// what is brighter than white glows</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">look.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setEffect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'grading'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, { temperature: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, saturation: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1.1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }); </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// a little warmer and more vivid</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">look.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setEffect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'vignette'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, { intensity: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> });</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">scene.renderPipeline.settings.antiAliasing </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> AntiAliasing.Fxaa; </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// smooth edges</span></span></code></pre>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bloom</code></td>
+<td>Bright things glow</td>
+</tr>
+<tr>
+<td><code>grading</code></td>
+<td>Exposure, temperature, contrast, saturation, and the shadows, midtones and highlights apart</td>
+</tr>
+<tr>
+<td><code>colorTable</code></td>
+<td>Colours from an image made in a photo editor</td>
+</tr>
+<tr>
+<td><code>autoExposure</code></td>
+<td>The picture gets used to the light: dark places brighten little by little</td>
+</tr>
+<tr>
+<td><code>occlusion</code></td>
+<td>Contact shadows: shade in corners and where things touch</td>
+</tr>
+<tr>
+<td><code>depthOfField</code></td>
+<td>Sharp at one distance, blurred before and beyond it</td>
+</tr>
+<tr>
+<td><code>vignette</code>, <code>aberration</code>, <code>grain</code></td>
+<td>A darker border, colours that come apart at the edges, the noise of a film</td>
+</tr>
+</tbody></table>
+<p>Edges have two ways to be smooth: <a href="../enums/core_render_engine-quality.AntiAliasing.html#fxaa"><code>AntiAliasing.Fxaa</code></a> is cheap and a little soft; <a href="../enums/core_render_engine-quality.AntiAliasing.html#msaa"><code>AntiAliasing.Msaa</code></a> is sharper and steadier as the camera moves, for more work.</p>
+<h3 id="out-of-focus"><a class="anchor" href="#out-of-focus">Out of focus</a></h3>
+<p><code>depthOfField</code> measures from the camera, in metres. To keep something sharp as it moves, set the distance from a script:</p>
+<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { vec3 } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'gl-matrix'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { Camera } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'omega-game-engine'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">look.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setEffect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'depthOfField'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, { intensity: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.6</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, range: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> });</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> hero</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> scene.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getEntitieByName</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'Hero'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// every frame, in a script's update:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">look.depthOfField.distance </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> vec3.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">distance</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(Camera.mainCamera.transform.worldPosition, hero.transform.worldPosition);</span></span></code></pre>
+<p>Glass and particles are blurred as what is behind them.</p>
+<h3 id="colours-from-an-image"><a class="anchor" href="#colours-from-an-image">Colours from an image</a></h3>
+<p>A colour table is a strip of squares (1024 x 32 or 256 x 16, as Unity and Unreal use). Take a neutral one, change its colours together with a screenshot of your game in any photo editor, and save it as PNG, never as JPEG:</p>
+<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">look.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setEffect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'colorTable'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, { texture: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'textures/evening.png'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, intensity: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> });</span></span></code></pre>
+<h3 id="in-one-place"><a class="anchor" href="#in-one-place">In one place</a></h3>
+<p>For one place only, turn <code>isGlobal</code> off: it counts inside the box of its entity, and fades over <code>blend</code> metres around it.</p>
+<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> cave</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> SceneEntity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'Cave mood'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">), </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">dark</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> PostProcessVolume</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">dark.isGlobal </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">dark.priority </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// over the one for the whole scene</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">dark.blend </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">dark.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setEffect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'grading'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, { exposure: </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, saturation: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.6</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> });</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">cave.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">addBehaviour</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(dark);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">cave.transform.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setLocalPosition</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">20</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">cave.transform.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setLocalScale</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">12</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">6</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">12</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">scene.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">addEntity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(cave);</span></span></code></pre>
+<p>A script can change any value as the game runs, or fade a whole volume with <code>weight</code>: a flash when the player is hit is a volume whose weight goes from 1 to 0. A camera that draws a map to a texture is better without effects: <code>camera.postProcessing = false</code>. The interface is drawn over them and does not change.</p>
 <h2 id="a-screen-inside-the-game"><a class="anchor" href="#a-screen-inside-the-game">A screen inside the game</a></h2>
 <p>A camera with a <code>targetTexture</code> draws there, and any material can show it: a mirror, a map, a security screen.</p>
 <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { Resources, QuadPrimitive, MeshRendererBehaviour, UnlitMaterial, UnlitShader } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'omega-game-engine'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
@@ -170,7 +246,7 @@
   </main>
   <aside>
     <h2>On this page</h2>
-    <ul><li><a href="#a-camera-that-follows">A camera that follows</a></li><li><a href="#lights">Lights</a></li><li><a href="#shadows">Shadows</a></li><li><a href="#exposure-tone-and-fog">Exposure, tone and fog</a></li><li><a href="#a-screen-inside-the-game">A screen inside the game</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+    <ul><li><a href="#a-camera-that-follows">A camera that follows</a></li><li><a href="#lights">Lights</a></li><li><a href="#shadows">Shadows</a></li><li><a href="#exposure-tone-and-fog">Exposure, tone and fog</a></li><li><a href="#effects-over-the-picture">Effects over the picture</a></li><li><a href="#a-screen-inside-the-game">A screen inside the game</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
   </aside>
 </body>
 </html>

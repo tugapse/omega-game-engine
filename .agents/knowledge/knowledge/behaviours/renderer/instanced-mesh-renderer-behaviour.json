@@ -6,27 +6,27 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements GPU instancing to render a single mesh geometry multiple times, allowing for per-instance customization like transformation, scaling, and tinting. It manages instance data loading via `setInstances` and synchronizes this data to the GPU buffer using a versioning system. The rendering flow utilizes instanced draw calls, while properties like `wind` and `tipShade` control specialized visual effects during the draw phase."
+    "semantic_summary": "This component manages the rendering of multiple instances of a single mesh within one draw call, handling complex instance data like position, scale, and tint. It controls specialized rendering features such as wind effects, tip shading, and baked prop modes. The behaviour calculates an effective draw count and manages the upload of instance data to the GPU buffer only when the data version changes."
   },
   "graph_edges": [
     {
       "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
-      "target": "/behaviours/renderer/mesh-renderer-behaviour.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
-      "target": "/core/render/instancing.ts",
+      "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
-      "target": "/core/render/culling.ts",
+      "target": "/core/render/instancing.json",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
-      "target": "/core/inspector/inspector-spec.ts",
+      "target": "/core/render/culling.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/behaviours/renderer/instanced-mesh-renderer-behaviour.ts",
+      "target": "/core/inspector/inspector-spec.json",
       "relation": "imports"
     }
   ],

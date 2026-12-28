@@ -1,51 +1,49 @@
 # ShadowPlanner (`src/core/render/shadows.ts`)
 
-This file defines the structure, planning logic, and packing mechanism for generating shadow maps across multiple lights into a single atlas texture for rendering.
+This file defines the structure, constants, and logic for planning which lights cast shadows, where their depth views are placed within a shadow atlas, and calculating the necessary matrices for rendering.
 
 ## Look here to
-- determine the maximum number of shadowed lights supported by the current configuration
-- find out how to adjust the shadow atlas size or light budget
-- understand how a `ShadowPlan` is generated from scene lights and camera position
-- see how the final `ShadowPlan` is converted into the `ShadowsBlock` data structure for the shader
-- modify the default tile layout used for directional, spot, or point lights
+- How to change the maximum number of directional, spot, or point lights that can cast shadows per frame?
+- Where is the logic to select the nearest lights to the camera for shadow casting?
+- How to adjust the size of the shadow atlas or the individual tiles?
+- What are the required inputs (`Light[]`, `vec3`, `ShadowPlanOptions`) for `ShadowPlanner.plan`?
+- How to pack the calculated `ShadowPlan` into the `ShadowsBlock` data structure for the shader?
 
 ## Not here
-- the definition of individual light types: see [entities/lights/directional-light.md](/entities/lights/directional-light.md), [entities/lights/light.md](/entities/lights/light.md), etc.
-- the definition of light entity types: see [enums/entity-type.enum.md](/enums/entity-type.enum.md).
-- the logic for drawing the shadow views into the atlas: this is handled by the `ShadowAtlasPass`.
+- The actual rendering pass that draws the views into the atlas is handled by the ShadowAtlasPass.
+- The specific implementation details of light matrices (e.g., `ShadowMatrices.directional`) are in related files like [entities/lights/directional-light.md](/entities/lights/directional-light.md).
+- The definition of `Light` properties like `shadowStrength` or `shadowDepthBias` are in [entities/lights/light.md](/entities/lights/light.md).
 
 ## How it works
-### Generating the Shadow Plan
-1. Filter all lights to select only those where `l.castShadows` is true.
-2. For each light type (Directional, Spot, Point), select the required number of lights (`SHADOW_BUDGET` or `options.budget`) by finding the nearest lights to the camera (`eye`).
-3. The selected lights are sorted by their original index in the scene list (`lights.indexOf(a.l)`) to ensure consistent tile placement, overriding distance sorting.
-4. For each selected light, calculate its required view matrices using `ShadowMatrices.directional`, `ShadowMatrices.spot`, or `ShadowMatrices.point`.
-5. Determine the appropriate `AtlasRect` for the light's views using `ATLAS_TILES` and scaling it if `options.atlasSize` differs from `SHADOW_ATLAS_SIZE`.
-6. The `addSlot` helper function populates the `ShadowPlan` by recording the light, its view count, the matrices, and the atlas coordinates.
-7. The final `ShadowPlan` is returned.
+### Planning Shadow Views
+1. `ShadowPlanner.plan` filters all lights to find those where `l.castShadows` is true.
+2. It uses `nearest` helper functions to select the top N lights for each type (Directional, Spot, Point) based on proximity to the `eye` vector, respecting the budget defined in `ShadowPlanOptions` or `SHADOW_BUDGET`.
+3. For each selected light, it calculates the required view matrices using `ShadowMatrices.directional`, `ShadowMatrices.spot`, or `ShadowMatrices.point`.
+4. It determines the appropriate `AtlasRect` for each view using `ATLAS_TILES` and scaling it if `options.atlasSize` differs from `SHADOW_ATLAS_SIZE` via `scaledTile`.
+5. It calls `addSlot` to populate the `ShadowPlan`, which records the view matrices, atlas rectangles, and slot metadata.
 
-### Packing the Shadow Plan
-1. Initialize a `Float32Array` buffer based on the `SHADOWS_LAYOUT` size.
-2. Iterate through all `ShadowView`s in the `ShadowPlan.views`, setting the matrix data and the normalized atlas coordinates (`x`, `y`, `size`) into the buffer.
-3. Iterate through all `ShadowSlot`s in the `ShadowPlan.slots`, setting the texel size, perspective flag, and the light's shadow strength/bias values into the buffer.
-4. Set global atlas parameters (inverse size, filter, enabled status) at the end of the buffer.
-5. The populated `Float32Array` is returned.
+### Packing Shadow Data
+1. `ShadowPlanner.pack` takes a `ShadowPlan` and converts it into a `Float32Array` matching the `SHADOWS_LAYOUT` structure.
+2. It iterates over `plan.views`, setting the light matrices (`mat4`) and atlas coordinates (`rect`) into the data buffer.
+3. It iterates over `plan.slots`, setting per-slot parameters like `texelSize`, `perspective`, and light-specific biases/strengths.
+4. Finally, it sets global atlas parameters (e.g., `1 / atlasSize`, `filter`, `enabled`) in the `atlas` section of the buffer.
 
 ## Changing it
-### Adjusting the Light Budget
-1. Modify `SHADOW_BUDGET` constants at the top of the file to change the default number of directional, spot, or point lights rendered.
-2. If changing the budget significantly, review `ATLAS_TILES` to ensure the hardcoded tile placements still accommodate the new maximum counts.
-3. If the new budget exceeds the physical capacity, consider increasing `SHADOW_ATLAS_SIZE` and updating the scaling logic in `scaledTile`.
+### Adjusting Light Budget
+1. Modify `SHADOW_BUDGET` constants at the top of the file to change the maximum number of lights per type.
+2. If the change affects the tile layout, update the corresponding entries in `ATLAS_TILES` to ensure the new budget fits the defined pixel space.
+3. If the change requires a different overall atlas size, update `SHADOW_ATLAS_SIZE` and potentially adjust tile scaling logic if necessary.
 
-### Changing the Tile Layout
-1. Modify the `ATLAS_TILES` object to change the pixel coordinates (`x`, `y`, `size`) for directional, spot, or point light slots.
-2. If changing the layout, ensure the new coordinates respect the `SHADOW_ATLAS_SIZE` and that the new tile positions do not overlap in a way that breaks the rendering pipeline's assumptions.
+### Changing Shadow Atlas Size
+1. Modify `SHADOW_ATLAS_SIZE`.
+2. If this value changes, the `scaledTile` function will automatically scale all defined `ATLAS_TILES` based on the new ratio.
+3. Ensure that the `ShadowsBlock` layout (`SHADOWS_LAYOUT`) accommodates the new size if the underlying structure depends on it (though the layout indices are based on counts, not size).
 
 ## Contracts & pitfalls
-- The `ATLAS_TILES` layout is fixed for the default budget; changing it requires careful verification that the new layout is compatible with the shader's expected indexing.
-- The `ShadowPlanner.plan` function sorts lights by scene index (`lights.indexOf(a.l)`) for tile placement, which must be respected if consistent tile layout across frames is required.
-- The `ShadowsBlock` layout (`SHADOWS_LAYOUT`) dictates the exact memory offsets; changes here require updating the packing logic in `ShadowPlanner.pack`.
-- The `texelSize` calculation in `addSlot` relies on the light's properties and the calculated `rect.size`; incorrect light parameters will lead to incorrect depth bias application in the shader.
+- The `ATLAS_TILES` layout is fixed and assumes a specific arrangement of light types (Directional first, then Spot, then Point). Changing the budget without updating this layout will cause rendering errors.
+- The `ShadowPlanner.plan` function sorts lights by scene index (`lights.indexOf(a.l)`) for slot assignment, not by distance, which is critical for cache coherence.
+- The `texelSize` calculation in `addSlot` relies on the relationship between the light's FOV/distance and the calculated `rect.size` in world units.
+- The `SHADOWS_LAYOUT` indices are tightly coupled to `MAX_SHADOW_VIEWS` and `MAX_SHADOW_SLOTS`; modifying the budget constants requires recalculating these indices.
 
 ## Configuration
 No configuration.

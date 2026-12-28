@@ -1,0 +1,155 @@
+{
+  "source_path": "/input/switch-mapper.ts",
+  "symbols": [
+    {
+      "id": "/input/switch-mapper.ts#mapImuToMotion",
+      "label": "Function",
+      "name": "mapImuToMotion",
+      "parent": "",
+      "signature": "function mapImuToMotion(raw: SwitchRawDeviceState, orientation: 'pro' | 'upright-left' | 'upright-right' | 'horizontal-left' | 'horizontal-right', gyroCalibration: GyroCalibration | undefined, out: ControllerMotionState): void",
+      "description": "Maps raw IMU accelerometer and gyroscope samples into a ControllerMotionState structure without allocating new objects. It applies axis transformations based on the provided orientation mode, such as mirroring or 90-degree rotations, before applying gyro calibration.",
+      "params": {
+        "raw": "The raw device state containing IMU data.",
+        "orientation": "The physical mounting orientation of the sensor ('pro', 'upright-left', etc.).",
+        "gyroCalibration": "Optional calibration data for gyroscope readings.",
+        "out": "The mutable ControllerMotionState object to populate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' object by setting its motion state, and calls resetMotionState if IMU data is unavailable.",
+      "calls": [
+        "resetMotionState",
+        "applyGyroCalibration"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/input/switch-mapper.ts#mapProToCanonical",
+      "label": "Function",
+      "name": "mapProToCanonical",
+      "parent": "",
+      "signature": "export function mapProToCanonical(raw: SwitchRawDeviceState, calibration: SwitchCalibrationProfile, out: CanonicalControllerState): void",
+      "description": "Transforms a raw Nintendo Switch Pro Controller state into the standardized CanonicalControllerState. It sets connection and grip type, maps buttons and sticks directly, and processes IMU data using the 'pro' orientation.",
+      "params": {
+        "raw": "The raw device state from the Pro Controller.",
+        "calibration": "The calibration profile containing stick and gyro settings.",
+        "out": "The mutable CanonicalControllerState object to populate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' object by setting all state fields, and calls applyStickCalibration and mapImuToMotion.",
+      "calls": [
+        "applyStickCalibration",
+        "mapImuToMotion",
+        "resetMotionState"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/input/switch-mapper.ts#mapDualToCanonical",
+      "label": "Function",
+      "name": "mapDualToCanonical",
+      "parent": "",
+      "signature": "export function mapDualToCanonical(leftRaw: SwitchRawDeviceState, rightRaw: SwitchRawDeviceState, calibration: SwitchCalibrationProfile, out: CanonicalControllerState): void",
+      "description": "Maps the combined state of a Joy-Con L and Joy-Con R pair into a single canonical state. It assigns inputs based on the dual-mode convention, using the right controller for primary motion and the left for secondary motion.",
+      "params": {
+        "leftRaw": "The raw device state from the left Joy-Con.",
+        "rightRaw": "The raw device state from the right Joy-Con.",
+        "calibration": "The calibration profile containing stick and gyro settings.",
+        "out": "The mutable CanonicalControllerState object to populate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' object by setting all state fields, and calls applyStickCalibration and mapImuToMotion.",
+      "calls": [
+        "applyStickCalibration",
+        "mapImuToMotion"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/input/switch-mapper.ts#mapSingleLeftToCanonical",
+      "label": "Function",
+      "name": "mapSingleLeftToCanonical",
+      "parent": "",
+      "signature": "export function mapSingleLeftToCanonical(raw: SwitchRawDeviceState, calibration: SwitchCalibrationProfile, out: CanonicalControllerState): void",
+      "description": "Maps a single Joy-Con L held horizontally to the canonical state. It applies a 90-degree counter-clockwise rotation to face buttons and rotates the stick inputs by 90 degrees CCW before calibration.",
+      "params": {
+        "raw": "The raw device state from the single left Joy-Con.",
+        "calibration": "The calibration profile containing stick and gyro settings.",
+        "out": "The mutable CanonicalControllerState object to populate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' object by setting all state fields, and calls applyStickCalibration and mapImuToMotion.",
+      "calls": [
+        "applyStickCalibration",
+        "mapImuToMotion"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/input/switch-mapper.ts#mapSingleRightToCanonical",
+      "label": "Function",
+      "name": "mapSingleRightToCanonical",
+      "parent": "",
+      "signature": "export function mapSingleRightToCanonical(raw: SwitchRawDeviceState, calibration: SwitchCalibrationProfile, out: CanonicalControllerState): void",
+      "description": "Maps a single Joy-Con R held horizontally to the canonical state. It applies a 90-degree clockwise rotation to face buttons and uses direct stick inputs before calibration.",
+      "params": {
+        "raw": "The raw device state from the single right Joy-Con.",
+        "calibration": "The calibration profile containing stick and gyro settings.",
+        "out": "The mutable CanonicalControllerState object to populate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' object by setting all state fields, and calls applyStickCalibration and mapImuToMotion.",
+      "calls": [
+        "applyStickCalibration",
+        "mapImuToMotion"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/input/switch-mapper.ts#mapVerticalLeftToCanonical",
+      "label": "Function",
+      "name": "mapVerticalLeftToCanonical",
+      "parent": "",
+      "signature": "export function mapVerticalLeftToCanonical(raw: SwitchRawDeviceState, calibration: SwitchCalibrationProfile, out: CanonicalControllerState): void",
+      "description": "Maps a single Joy-Con L held vertically to the canonical state. It maps face buttons according to a vertical orientation and applies standard Y-axis inversion to the left stick before calibration.",
+      "params": {
+        "raw": "The raw device state from the single left Joy-Con.",
+        "calibration": "The calibration profile containing stick and gyro settings.",
+        "out": "The mutable CanonicalControllerState object to populate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' object by setting all state fields, and calls applyStickCalibration and mapImuToMotion.",
+      "calls": [
+        "applyStickCalibration",
+        "mapImuToMotion"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/input/switch-mapper.ts#mapVerticalRightToCanonical",
+      "label": "Function",
+      "name": "mapVerticalRightToCanonical",
+      "parent": "",
+      "signature": "export function mapVerticalRightToCanonical(raw: SwitchRawDeviceState, calibration: SwitchCalibrationProfile, out: CanonicalControllerState): void",
+      "description": "Maps a single Joy-Con R held vertically to the canonical state. It maps face buttons according to a vertical orientation and applies standard Y-axis inversion to the right stick before calibration.",
+      "params": {
+        "raw": "The raw device state from the single right Joy-Con.",
+        "calibration": "The calibration profile containing stick and gyro settings.",
+        "out": "The mutable CanonicalControllerState object to populate."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' object by setting all state fields, and calls applyStickCalibration and mapImuToMotion.",
+      "calls": [
+        "applyStickCalibration",
+        "mapImuToMotion"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

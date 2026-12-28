@@ -1,0 +1,64 @@
+{
+  "source_path": "/particles/color-gradient.ts",
+  "symbols": [
+    {
+      "id": "src/particles/color-gradient.ts#STEPS",
+      "label": "Constant",
+      "name": "STEPS",
+      "parent": "",
+      "signature": "const STEPS = 64;",
+      "description": "Defines the fixed number of steps used when generating the RGBA color table for the gradient.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/color-gradient.ts#ColorGradient",
+      "label": "Class",
+      "name": "ColorGradient",
+      "parent": "",
+      "signature": "export class ColorGradient {",
+      "description": "Static utility class responsible for converting a set of color stops into a fixed-size RGBA color table optimized for particle rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/color-gradient.ts#ColorGradient.STEPS",
+      "label": "Property",
+      "name": "ColorGradient.STEPS",
+      "parent": "ColorGradient",
+      "signature": "static readonly STEPS = STEPS;",
+      "description": "The constant representing the fixed number of steps in the generated color table.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/color-gradient.ts#ColorGradient.table",
+      "label": "Method",
+      "name": "ColorGradient.table",
+      "parent": "ColorGradient",
+      "signature": "static table(stops: readonly number[], out: Float32Array = new Float32Array(STEPS * 4)): Float32Array",
+      "description": "Writes the gradient into a table of STEPS RGBA colours. It calculates the interpolation factor between adjacent color stops based on the input time 't' and fills the output array accordingly.",
+      "params": {
+        "stops": "The gradient, with its stops in order, structured as [stop_time, R1, G1, B1, A1, ...]",
+        "out": "The output Float32Array, initialized to size STEPS * 4, which receives the calculated colors."
+      },
+      "returns": "The resulting Float32Array containing the interpolated RGBA color values.",
+      "raises": [],
+      "side_effects": "Mutates the provided 'out' array if it is not a new instance, and performs calculations based on the input 'stops' array.",
+      "calls": [],
+      "docstring_drift": "The documentation mentions that if stops.length is less than 5, it returns an array filled with 1s, which is consistent with the code's behavior (count=0, returns out.fill(1))."
+    }
+  ]
+}

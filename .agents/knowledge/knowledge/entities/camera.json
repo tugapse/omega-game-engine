@@ -6,9 +6,14 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the Camera entity, responsible for managing the view and projection matrices required for 3D scene rendering. It supports both perspective and orthographic projection types, handling matrix updates based on viewport and camera parameters. Key functionalities include transforming world coordinates to 2D screen space and generating world-space rays from 2D screen coordinates for picking operations."
+    "semantic_summary": "This component defines the Camera entity, responsible for managing 3D scene view and projection matrices, supporting both perspective and orthographic modes. It handles complex geometric transformations, including converting world coordinates to screen pixels and generating world rays from screen coordinates for picking. The class manages state serialization and provides static methods to locate the main camera within a scene context."
   },
   "graph_edges": [
+    {
+      "source": "/entities/camera.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
     {
       "source": "/entities/camera.ts",
       "target": "/core/transform.json",

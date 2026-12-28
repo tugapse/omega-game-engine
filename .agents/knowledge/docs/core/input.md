@@ -4,53 +4,47 @@ This file provides static interfaces for querying the current state of mouse, ke
 
 ## Look here to
 - How do I check if a specific mouse button is currently held down?
-- Where is the current mouse position and movement delta stored?
-- How should I reset input state variables between frames?
+- Where is the current mouse position relative to the viewport?
 - How do I check if a key was pressed exactly once in the current frame?
-- What is the mechanism for updating the list of connected gamepads?
+- What function must be called at the start of every frame loop to reset input counters?
+- How do I get the current list of connected gamepads?
 
 ## Not here
-- Logic for processing or reacting to input events (e.g., game logic).
-- Detailed definitions of the `Gamepad` interface (it is assumed to be available globally).
+- Logic for handling the actual browser input events (e.g., `KeyboardEvent` processing).
+- Detailed definitions of the `Gamepad` object structure.
 
 ## How it works
-### Mouse Input Flow
-1. State is tracked internally in `Mouse.mouseButtonDown`, `Mouse.mousePosition`, `Mouse.mouseMovement`, `Mouse.wheelX`, and `Mouse.wheelY`.
-2. `getMousePosition()` returns a copy of `Mouse.mousePosition`.
-3. `getMouseMovement()` returns a copy of `Mouse.mouseMovement`.
-4. `isMouseButtonDown(button)` checks the `Mouse.mouseButtonDown` map for the specified button index.
-5. `getMouseWheelDelta()` returns a copy of the wheel deltas.
+### Frame Initialization Flow
+1. Call `InputFrame.clear()` to reset `Mouse.mouseMovement`, `Mouse.wheelX`, `Mouse.wheelY`, `Keybord.keyUp`, and `Keybord.keyPress` before processing new inputs for the frame.
 
-### Keyboard Input Flow
-1. State is tracked across three maps: `Keybord.keyDown` (currently held), `Keybord.keyUp` (released this frame), and `Keybord.keyPress` (pressed this frame).
-2. `isKeyDown(key)` checks `Keybord.keyDown` for the lowercased key.
-3. `isKeyPressed(key)` checks `Keybord.keyPress` for the lowercased key.
-4. `isKeyReleased(key)` checks `Keybord.keyUp` for the lowercased key.
+### Querying Mouse State
+1. Call `Mouse.getMousePosition()` to retrieve the current cursor coordinates.
+2. Call `Mouse.getMouseMovement()` to get the delta since the last frame.
+3. Call `Mouse.isMouseButtonDown(button)` to check the persistent state of a button.
 
-### Frame State Reset Flow
-1. `InputFrame.clear()` is the entry point for frame cleanup.
-2. It resets `Mouse.mouseMovement` and `Mouse.wheelX`/`Mouse.wheelY` to zero.
-3. It clears `Keybord.keyUp` and `Keybord.keyPress` maps to prepare for the next frame's state capture.
+### Querying Keyboard State
+1. Call `Keybord.isKeyDown(key)` to check if a key is currently held down.
+2. Call `Keybord.isKeyPressed(key)` to check for a single press event in the current frame.
+3. Call `Keybord.isKeyReleased(key)` to check for a key release event in the current frame.
 
-### Gamepad Update Flow
-1. `GamepadManager.update()` is the entry point for gamepad synchronization.
-2. It calls `navigator.getGamepads()` to fetch the current list of connected gamepads.
-3. The result is stored in the private `_gamepads` array, accessible via `GamepadManager.gamepads`.
+### Gamepad State Update Flow
+1. Call `GamepadManager.update()` to query the browser's gamepad API and refresh the internal list.
+2. Access the current gamepad array via `GamepadManager.gamepads`.
 
 ## Changing it
 ### Modifying Mouse Position Retrieval
-1. Change the implementation of `Mouse.getMousePosition()` if the returned coordinates need transformation (e.g., scaling).
-2. Ensure any code consuming this method is prepared to handle the returned object being a copy.
+1. Change the implementation of `Mouse.getMousePosition()` if the return value needs to be mutable or if a different coordinate system is required.
+2. Ensure that any consumer relying on the returned object is aware that a copy is returned to prevent external state corruption.
 
-### Changing Keyboard State Tracking
-1. Modify the logic within the event listeners (external to this file) that populate `Keybord.keyDown`, `Keybord.keyUp`, and `Keybord.keyPress`.
-2. If the definition of "pressed" needs to change (e.g., distinguishing between keydown and keyup events), update the logic that populates `Keybord.keyPress`.
+### Altering Keyboard Event Routing
+1. Modify the `Keybord.router` property to inject custom logic that intercepts keyboard events before they are processed by the game logic.
+2. Ensure the injected router function returns a boolean indicating whether the event was consumed.
 
 ## Contracts & pitfalls
-- `InputFrame.clear()` must be called exactly once per frame loop to ensure input state is correctly reset.
-- `Mouse.getMousePosition()` and `Mouse.getMouseMovement()` return copies; external modification of the returned object will not affect the internal state.
-- `Keybord.isKeyDown()` is case-insensitive; input keys must be provided in a format that matches the internal lowercasing logic.
-- `Keybord.router` is a callback that must be set externally; if it remains `null`, keyboard routing functionality is disabled.
+- `InputFrame.clear()` must be called exactly once per frame loop to ensure input deltas are accurate.
+- `Mouse.getMousePosition()` returns a copy of `mousePosition`; external modification of the returned object will not affect internal state.
+- Keyboard checks (`isKeyDown`, `isKeyPressed`, `isKeyReleased`) are case-insensitive due to internal conversion to lowercase keys.
+- `Keybord.router` is optional (`null` by default); if set, it dictates initial event handling.
 
 ## Configuration
 No configuration.

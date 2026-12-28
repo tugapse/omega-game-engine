@@ -1,0 +1,51 @@
+{
+  "component": {
+    "name": "SwitchControllerManager",
+    "source_path": "/input/switch-controller-manager.ts",
+    "doc_path": "/input/switch-controller-manager.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the lifecycle and state synchronization for multiple Nintendo Switch controllers, supporting both WebHID and Gamepad API fallback mechanisms. It handles complex assignment logic, including Pro, Dual, Single, and Vertical grip modes, and manages runtime state updates via a per-slot calibration profile. It emits events for connection changes and slot state modifications, acting as the primary input abstraction layer for the application."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/switch-controller-manager.ts",
+      "target": "/core/signal.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/switch-controller-manager.ts",
+      "target": "/input/switch-calibration.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/switch-controller-manager.ts",
+      "target": "/input/switch-gamepad-fallback.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/switch-controller-manager.ts",
+      "target": "/input/switch-mapper.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/switch-controller-manager.ts",
+      "target": "/input/switch-rumble.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/switch-controller-manager.ts",
+      "target": "/input/switch-types.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebHID",
+      "Gamepad API"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "switch-gamepad-fallback",
+    "source_path": "/input/switch-gamepad-fallback.ts",
+    "doc_path": "/input/switch-gamepad-fallback.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a specialized mapper, translating raw W3C Gamepad API snapshots into a standardized CanonicalControllerState, specifically tailored for Nintendo Switch controller emulation. It prioritizes zero per-frame memory allocation by mutating the output state in-place. Its core logic involves inferring the device grip mode based on the gamepad ID and mapping button/axis inputs according to predefined indices."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/switch-gamepad-fallback.ts",
+      "target": "/input/switch-gamepad-fallback.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "navigator"
+    ],
+    "has_side_effects": true
+  }
+}

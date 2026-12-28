@@ -1,0 +1,24 @@
+{
+  "component": {
+    "name": "ParticleValues",
+    "source_path": "/particles/particle-value.ts",
+    "doc_path": "/particles/particle-value.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides utility functions for defining and calculating numerical values associated with particle systems based on various modes. It supports constant, random range, time-based curve, and combined curve-range value determination. Core methods include `at` for finding a value at a specific time/chance, `reach` for determining the maximum possible magnitude, and `height` for interpolating values along a defined curve.",
+    "semantic_summary": "This component provides utility functions for defining and calculating numerical values associated with particle systems based on various modes. It supports constant, random range, time-based curve, and combined curve-range value determination. Core methods include `at` for finding a value at a specific time/chance, `reach` for determining the maximum possible magnitude, and `height` for interpolating values along a defined curve."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-value.ts",
+      "target": "/particles/particle-value.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "source_path": "/post-processing/post-targets.ts",
+  "symbols": [
+    {
+      "id": "/post-processing/post-targets.ts#Adaptation",
+      "label": "Class",
+      "name": "Adaptation",
+      "parent": "",
+      "signature": "export class Adaptation {",
+      "description": "Tracks the state of a view's automatic exposure. It records which of its two pictures holds the latest exposure value and when that value was calculated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-targets.ts#PostTargets",
+      "label": "Class",
+      "name": "PostTargets",
+      "parent": "",
+      "signature": "export class PostTargets {",
+      "description": "Manages and stores various RenderTarget objects required for post-processing effects, including pyramid levels, named buffers, and a dedicated depth buffer, while tracking exposure adaptation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-targets.ts#PostTargets.constructor",
+      "label": "Constructor",
+      "name": "PostTargets.constructor",
+      "parent": "PostTargets",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext)",
+      "description": "Initializes the PostTargets instance by accepting a WebGL2RenderingContext to be used for creating render targets.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-targets.ts#PostTargets.pyramid",
+      "label": "Method",
+      "name": "PostTargets.pyramid",
+      "parent": "PostTargets",
+      "signature": "pyramid(width: number, height: number, count: number, color: RenderTargetColor): RenderTarget[]",
+      "description": "Generates an array of progressively smaller RenderTarget objects forming a pyramid structure. It first checks if the existing smallest target's color differs from the input color, calling drop() if necessary, and then disposes of any existing targets exceeding the specified count before creating and resizing the required targets.",
+      "params": {
+        "width": "The initial width for the pyramid structure.",
+        "height": "The initial height for the pyramid structure.",
+        "count": "The number of targets in the pyramid.",
+        "color": "The color configuration for the render targets."
+      },
+      "returns": "An array of RenderTarget objects forming the pyramid.",
+      "raises": [],
+      "side_effects": "Mutates this.smaller by adding new targets and disposing of old ones.",
+      "calls": [
+        "RenderTarget.dispose",
+        "RenderTarget.resize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-targets.ts#PostTargets.picture",
+      "label": "Method",
+      "name": "PostTargets.picture",
+      "parent": "PostTargets",
+      "signature": "picture(name: string, width: number, height: number, color: RenderTargetColor): RenderTarget",
+      "description": "Retrieves or creates a named RenderTarget for an effect. It checks if a target exists for the given name and if its color matches the input color; if the color differs, the existing target is disposed of, and a new one is created and stored in the named map. Finally, the target is resized to the specified dimensions.",
+      "params": {
+        "name": "The unique name identifier for the picture target.",
+        "width": "The desired width of the target.",
+        "height": "The desired height of the target.",
+        "color": "The color configuration for the render target."
+      },
+      "returns": "The RenderTarget associated with the given name.",
+      "raises": [],
+      "side_effects": "Mutates this.named by potentially replacing or adding a RenderTarget.",
+      "calls": [
+        "RenderTarget.dispose",
+        "RenderTarget.resize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-targets.ts#PostTargets.smallDepth",
+      "label": "Method",
+      "name": "PostTargets.smallDepth",
+      "parent": "PostTargets",
+      "signature": "smallDepth(width: number, height: number): RenderTarget",
+      "description": "Obtains or creates the dedicated depth buffer for the view. If no depth buffer exists, a new RenderTarget is created specifically for depth (with null color). The existing depth target is then resized to the provided dimensions and returned.",
+      "params": {
+        "width": "The desired width for the depth buffer.",
+        "height": "The desired height for the depth buffer."
+      },
+      "returns": "The dedicated depth RenderTarget.",
+      "raises": [],
+      "side_effects": "Mutates this.depth by creating it if it is null.",
+      "calls": [
+        "RenderTarget.dispose",
+        "RenderTarget.resize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-targets.ts#PostTargets.dispose",
+      "label": "Method",
+      "name": "PostTargets.dispose",
+      "parent": "PostTargets",
+      "signature": "dispose(): void",
+      "description": "Cleans up all resources held by the PostTargets instance. It disposes of the depth buffer, calls drop() to dispose of all pyramid targets, and iterates over all named targets, disposing of each one before clearing the named map.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disposes of all managed RenderTarget resources.",
+      "calls": [
+        "RenderTarget.dispose",
+        "PostTargets.drop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/post-targets.ts#PostTargets._drop",
+      "label": "Method",
+      "name": "PostTargets._drop",
+      "parent": "PostTargets",
+      "signature": "private drop(): void",
+      "description": "Disposes of all targets currently held within the smaller array. It iterates over every target in this.smaller and calls dispose() on it, then resets this.smaller to an empty array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disposes of all targets in this.smaller and clears the array.",
+      "calls": [
+        "RenderTarget.dispose"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

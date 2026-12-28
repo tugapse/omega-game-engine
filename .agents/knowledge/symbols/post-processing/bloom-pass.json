@@ -1,0 +1,105 @@
+{
+  "source_path": "/post-processing/bloom-pass.ts",
+  "symbols": [
+    {
+      "id": "/post-processing/bloom-pass.ts#MAX_LEVELS",
+      "label": "Constant",
+      "name": "MAX_LEVELS",
+      "parent": "",
+      "signature": "const MAX_LEVELS = 7;",
+      "description": "Defines the maximum number of downsampling levels allowed for the bloom effect pyramid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/bloom-pass.ts#BloomPass",
+      "label": "Class",
+      "name": "BloomPass",
+      "parent": "",
+      "signature": "export class BloomPass {",
+      "description": "Manages the bloom effect by iteratively downsampling bright areas and then upsampling them to create a glowing effect, returning the final result as a RenderTarget.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/bloom-pass.ts#BloomPass.constructor",
+      "label": "Constructor",
+      "name": "BloomPass.constructor",
+      "parent": "BloomPass",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the BloomPass instance by accepting the WebGL2RenderingContext required for rendering operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for all rendering calls."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/bloom-pass.ts#BloomPass.levels",
+      "label": "Method",
+      "name": "BloomPass.levels",
+      "parent": "BloomPass",
+      "signature": "static levels(width: number, height: number): number",
+      "description": "Calculates the appropriate number of downsampling levels for the bloom effect based on the provided screen dimensions, capping the result at MAX_LEVELS.",
+      "params": {
+        "width": "The width of the source render target.",
+        "height": "The height of the source render target."
+      },
+      "returns": "The calculated number of levels, constrained between 1 and MAX_LEVELS.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/bloom-pass.ts#BloomPass.render",
+      "label": "Method",
+      "name": "BloomPass.render",
+      "parent": "BloomPass",
+      "signature": "render(source: RenderTarget, look: BloomLook, targets: PostTargets, light: boolean): RenderTarget",
+      "description": "Executes the full bloom process: first, it downsamples the source render target into a pyramid of smaller targets using the downsampling program; second, it upsamples this pyramid back into a final result using the upsampling program. It returns the smallest target in the pyramid, which contains the combined bloom effect.",
+      "params": {
+        "source": "The initial render target containing linear light data.",
+        "look": "The BloomLook configuration object containing thresholds and scattering values.",
+        "targets": "The PostTargets instance managing the pyramid structure.",
+        "light": "A boolean flag determining the initial downsampling factor (4 if true, 2 otherwise)."
+      },
+      "returns": "The final RenderTarget containing the combined bloom result.",
+      "raises": [],
+      "side_effects": "Mutates the internal state of the BloomPass by lazily initializing 'down' and 'up' FullscreenProgram instances; performs multiple draw calls to the GPU.",
+      "calls": [
+        "PostTargets.pyramid",
+        "FullscreenProgram.new",
+        "RenderTarget.supportsFloatColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/bloom-pass.ts#BloomPass.dispose",
+      "label": "Method",
+      "name": "BloomPass.dispose",
+      "parent": "BloomPass",
+      "signature": "dispose(): void",
+      "description": "Releases the GPU resources held by the internal downsampling and upsampling programs by calling their respective dispose methods and resetting the internal program references to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disposes of the GPU resources managed by the 'down' and 'up' FullscreenProgram instances.",
+      "calls": [
+        "FullscreenProgram.dispose"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

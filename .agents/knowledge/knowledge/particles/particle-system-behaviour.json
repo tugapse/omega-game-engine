@@ -1,0 +1,170 @@
+{
+  "component": {
+    "name": "ParticleSystemBehaviour",
+    "source_path": "/particles/particle-system-behaviour.ts",
+    "doc_path": "/particles/particle-system-behaviour.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the core logic for a particle system, managing the lifecycle, simulation, and rendering of particles, which can be either 2D images or 3D models. It handles initialization by loading default settings and setting up physics interactions via raycasting. The system updates its state based on elapsed time, managing particle emission, sorting, and rendering pipelines specific to its particle kind."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/behaviours/renderer/mesh-renderer-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/behaviours/renderer/renderer-behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/core/mesh.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/core/render/culling.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/core/render/engine-quality.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/core/saved-fields.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/core/signal.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/enums/gl/blend.enum.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/materials/lit-material.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/materials/unlit-material.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/physics/physics-world.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/primitives/cube-primitive.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/shaders/shader.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/sprites/sorting-layers.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/sprites/sprite-mesh.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/textures/texture.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-collision.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-instances.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-settings.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-shader.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-simulation.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-sorter.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-step.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-sub-emitters.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-trail-look.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-system-behaviour.ts",
+      "target": "/particles/particle-variants.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

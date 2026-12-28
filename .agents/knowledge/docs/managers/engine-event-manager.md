@@ -1,51 +1,53 @@
 # EngineEventManager (`src/managers/engine-event-manager.ts`)
 
-This file is responsible for initializing, managing, and dispatching all input events (mouse, keyboard, pointer, gamepad) captured from the HTML canvas and global document listeners to the game engine.
+This file is responsible for setting up, managing, and dispatching all raw input events (mouse, keyboard, pointer, gamepad) from the HTML canvas and global document listeners into the engine's state.
 
 ## Look here to
-- How to hook into the canvas event listeners (e.g., `pointerdown`, `keydown`)?
-- Where is the input state reset for the current frame?
-- How to prevent the browser context menu when right-clicking on the canvas?
-- How to ensure input events are processed correctly when the canvas loses focus?
-- How to read pointer coordinates relative to the canvas boundaries?
+- How to register or unregister all input event listeners on the canvas and document.
+- Where to find the logic for calculating event coordinates relative to the canvas.
+- How to reset transient input states like mouse movement or key presses for a new frame.
+- What conditions prevent mouse button presses from being registered (e.g., UI overlay).
 
 ## Not here
 - The core game loop or rendering logic: handled by the main engine instance ([engine.md](/engine.md)).
-- The definition of input types (Mouse, Keybord, GamepadManager, Pointer): these are imported from `../core`.
+- The specific logic for how input events are consumed by game logic: handled by input managers like Mouse or Keyboard.
 
 ## How it works
 ### Initialization Flow
-1. `EngineEventManager` is constructed with an `Engine` instance and an `HTMLCanvasElement`.
-2. `initialize()` is called, which sets `canvas.tabIndex = 0`.
-3. Various event listeners are attached to `this.canvas` (e.g., `pointerdown`, `keydown`, `mousemove`) and global listeners are attached to `document` and `window` (e.g., `visibilitychange`, `focus`).
+1. `EngineEventManager` is instantiated with an `Engine` and `HTMLCanvasElement`.
+2. `initialize()` is called:
+    a. The canvas is made focusable (`tabIndex = 0`).
+    b. Numerous event listeners (e.g., `contextmenu`, `keydown`, `pointerdown`, `visibilitychange`) are attached to the `canvas`, `document`, and `window`.
+    c. The canvas style is set to prevent browser scrolling/zooming (`touchAction = 'none'`).
 
-### Pointer Event Flow
-1. `onPointerDown` is triggered: `this.canvas.setPointerCapture` is called, and `Pointer._down` is invoked with calculated canvas coordinates.
-2. `onPointerMove` is triggered: If the pointer is active, it checks for coalesced events; otherwise, it checks if `Pointer.router` exists to call `hover()` if the type is 'mouse'. `Pointer._move` is called for each event.
-3. `onPointerUp` is triggered: `Pointer._up` is invoked, noting if the event was a cancel.
+### Input Update Flow
+1. `update()` is called every frame.
+2. Transient states in `Mouse`, `Keybord`, and `GamepadManager` are reset (e.g., `Mouse.mouseMovement.x = 0`, `Keybord.keyUp = {}`).
+3. `GamepadManager.update()` is called to process gamepad state.
 
-### Input State Update Flow
-1. `update()` is called: Transient input states are reset (e.g., `Mouse.mouseMovement.x = 0`, `Keybord.keyUp = {}`).
-2. `GamepadManager.update()` is called to refresh gamepad states.
+### Pointer Interaction Flow
+1. `onPointerDown()` captures the pointer ID on the canvas and calls `Pointer._down()`.
+2. `onPointerMove()` checks if the pointer is active; if so, it iterates through coalesced events and calls `Pointer._move()`. If not active, it calls `Pointer.router.hover()` for mouse events.
+3. `onPointerUp()` calls `Pointer._up()`, passing a flag indicating if the event was a cancel.
 
-### Keyboard Event Flow
-1. `onEngineKeyDown` is triggered: If `Keybord.router?.(event)` returns true, `event.preventDefault()` is called and the function returns. Otherwise, `Keybord.keyPress[key]` is set to true only if it wasn't already down, and `Keybord.keyDown[key]` is set to true.
-2. `onEngineKeyUp` is triggered: If `Keybord.keyDown[key]` is true, `Keybord.keyUp[key]` is set to true, and `Keybord.keyDown[key]` is set to false.
+### Mouse Event Flow
+1. `onEngineMouseDown()` checks `engine.isFocused` and `Pointer.overUi`; if valid, it sets `Mouse.mouseButtonDown[event.button] = true`.
+2. `onEngineMouseUp()` sets `Mouse.mouseButtonDown[event.button] = false`.
+3. `onEngineMouseLeave()` iterates over `Mouse.mouseButtonDown` and sets all buttons to false.
 
 ## Changing it
 ### Modifying Pointer Event Handling
-1. Modify `onPointerMove` to change the condition under which `Pointer.router.hover()` is called (e.g., changing the check for `Pointer.active.has(event.pointerId)`).
-2. If changing how coalesced events are handled, ensure the loop structure in `onPointerMove` correctly iterates over `event.getCoalescedEvents?.()`.
+1. Modify `onPointerMove` to change how `Pointer.router.hover()` is called when the pointer is not active.
+2. Ensure any changes to pointer state logic are reflected in the `Pointer` module's internal state management.
 
-### Adjusting Input State Reset
-1. Modify `update()` to include new input state variables (e.g., `NewInput.state = 0`).
-2. Ensure the corresponding input manager (e.g., `Mouse`, `Keybord`) has the necessary structure to receive the reset value.
+### Changing Input State Reset
+1. Modify `update()` to include resetting other input managers or state variables besides those currently reset (e.g., adding a reset for `GamepadManager` state if necessary).
 
 ## Contracts & pitfalls
-- `onEngineMouseDown` checks `this.engine.isFocused` before preventing default, meaning input is blocked if the engine is not focused.
-- `onEngineMouseScroll` relies on `this.engine.isFocused` to allow `Mouse.wheelY/X` to be updated; otherwise, the router handles it.
-- `onEngineMouseMove` uses `Math.max(..., 0)` to clamp coordinates to the canvas boundaries.
-- `onEngineKeyDown` relies on `Keybord.router?.(event)` to determine if the event should be consumed by the browser/OS.
+- The `EngineEventManager` relies on the `Engine` instance having a mutable `isFocused` property that accurately reflects canvas focus.
+- `onEngineMouseDown` will skip registration if `Pointer.overUi` is true, meaning UI overlays take precedence over input capture.
+- `onPointerMove` relies on `event.getCoalescedEvents()` for accurate swipe tracking; if this is unavailable, it falls back to processing only the single event.
+- `onEngineKeyDown` prevents default browser scrolling/tab navigation if `Keybord.router?.(event)` returns true.
 
 ## Configuration
 No configuration.

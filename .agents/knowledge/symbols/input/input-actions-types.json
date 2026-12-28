@@ -1,0 +1,388 @@
+{
+  "source_path": "/input/input-actions-types.ts",
+  "symbols": [
+    {
+      "id": "src/input/input-actions-types.ts#CanonicalButtonName",
+      "label": "Type",
+      "name": "CanonicalButtonName",
+      "parent": "",
+      "signature": "export type CanonicalButtonName = | 'south' | 'east' | 'west' | 'north' | 'shoulderL' | 'shoulderR' | 'triggerL' | 'triggerR' | 'start' | 'select' | 'home' | 'capture' | 'stickL' | 'stickR' | 'dpadUp' | 'dpadDown' | 'dpadLeft' | 'dpadRight';",
+      "description": "Defines the exhaustive set of canonical digital button names supported across controller bindings, ensuring consistency when mapping physical controller inputs to logical actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#CanonicalAxisName",
+      "label": "Type",
+      "name": "CanonicalAxisName",
+      "parent": "",
+      "signature": "export type CanonicalAxisName = | 'leftStickX' | 'leftStickY' | 'rightStickX' | 'rightStickY';",
+      "description": "Defines the exhaustive set of canonical analog axis names supported specifically for controller 1D axis bindings, standardizing axis identification.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#CanonicalStickName",
+      "label": "Type",
+      "name": "CanonicalStickName",
+      "parent": "",
+      "signature": "export type CanonicalStickName = 'leftStick' | 'rightStick';",
+      "description": "Defines the canonical names used to identify the left or right analog stick when configuring 2D vector actions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#KeyboardButtonBinding",
+      "label": "Interface",
+      "name": "KeyboardButtonBinding",
+      "parent": "",
+      "signature": "export interface KeyboardButtonBinding { device: 'keyboard'; key: string; slot?: number; }",
+      "description": "Represents a binding for a digital button action using a keyboard key. It specifies the device type, the key identifier, and optionally overrides the default player slot.",
+      "params": {
+        "key": "The string name of the keyboard key (case-insensitive)",
+        "slot": "Optional player slot override"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#MouseButtonBinding",
+      "label": "Interface",
+      "name": "MouseButtonBinding",
+      "parent": "",
+      "signature": "export interface MouseButtonBinding { device: 'mouse'; button: number; slot?: number; }",
+      "description": "Represents a binding for a digital button action using a mouse button. It specifies the device type, the button index (0=left, 1=middle, 2=right), and optionally overrides the default player slot.",
+      "params": {
+        "button": "The index of the mouse button (0, 1, or 2)",
+        "slot": "Optional player slot override"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#ControllerButtonBinding",
+      "label": "Interface",
+      "name": "ControllerButtonBinding",
+      "parent": "",
+      "signature": "export interface ControllerButtonBinding { device: 'controller'; button: CanonicalButtonName; slot?: number; }",
+      "description": "Represents a binding for a digital button action using a controller input. It requires a canonical button name and optionally filters the binding to a specific player slot.",
+      "params": {
+        "button": "The canonical name of the controller button",
+        "slot": "Optional player slot filter"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#ButtonBinding",
+      "label": "Type",
+      "name": "ButtonBinding",
+      "parent": "",
+      "signature": "export type ButtonBinding = | KeyboardButtonBinding | MouseButtonBinding | ControllerButtonBinding;",
+      "description": "A union type that encompasses all possible physical bindings for a digital button action, allowing an action to be mapped to keyboard, mouse, or controller inputs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#KeyboardAxisBinding",
+      "label": "Interface",
+      "name": "KeyboardAxisBinding",
+      "parent": "",
+      "signature": "export interface KeyboardAxisBinding { device: 'keyboard'; negative: string; positive: string; slot?: number; }",
+      "description": "Defines a 1D axis action binding using a keyboard. It specifies two key strings, one for the negative direction and one for the positive direction, along with an optional slot override.",
+      "params": {
+        "negative": "The key string representing the negative direction",
+        "positive": "The key string representing the positive direction",
+        "slot": "Optional player slot override"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#ControllerAxisBinding",
+      "label": "Interface",
+      "name": "ControllerAxisBinding",
+      "parent": "",
+      "signature": "export interface ControllerAxisBinding { device: 'controller'; axis: CanonicalAxisName; invert?: boolean; scale?: number; slot?: number; }",
+      "description": "Defines a 1D axis action binding using a controller's analog stick or axis. It specifies the canonical axis, and optionally allows inversion or scaling of the input value.",
+      "params": {
+        "axis": "The canonical name of the controller axis",
+        "invert": "Optional boolean to invert the axis input",
+        "scale": "Optional number to scale the axis input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#ControllerButtonAxisBinding",
+      "label": "Interface",
+      "name": "ControllerButtonAxisBinding",
+      "parent": "",
+      "signature": "export interface ControllerButtonAxisBinding { device: 'controller'; negativeButton?: CanonicalButtonName; positiveButton?: CanonicalButtonName; slot?: number; }",
+      "description": "Defines a 1D axis action binding using two opposing controller buttons (e.g., triggers). It specifies optional canonical button names for the negative and positive directions, and an optional slot override.",
+      "params": {
+        "negativeButton": "Optional canonical button name for the negative direction",
+        "positiveButton": "Optional canonical button name for the positive direction",
+        "slot": "Optional player slot override"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#MouseAxisBinding",
+      "label": "Interface",
+      "name": "MouseAxisBinding",
+      "parent": "",
+      "signature": "export interface MouseAxisBinding { device: 'mouse'; axis: 'moveX' | 'moveY' | 'wheelX' | 'wheelY'; sensitivity?: number; invert?: boolean; slot?: number; }",
+      "description": "Defines a 1D axis action binding using mouse movement or wheel input. It specifies the type of axis movement, and optionally allows setting sensitivity or inverting the input.",
+      "params": {
+        "axis": "The type of mouse axis ('moveX', 'moveY', 'wheelX', or 'wheelY')",
+        "sensitivity": "Optional number to adjust input sensitivity",
+        "invert": "Optional boolean to invert the axis input",
+        "slot": "Optional player slot override"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#AxisBinding",
+      "label": "Type",
+      "name": "AxisBinding",
+      "parent": "",
+      "signature": "export type AxisBinding = | KeyboardAxisBinding | ControllerAxisBinding | ControllerButtonAxisBinding | MouseAxisBinding;",
+      "description": "A union type that encompasses all possible physical bindings for a 1D axis action, allowing an action to be mapped to keyboard, controller, or mouse inputs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#KeyboardVector2Binding",
+      "label": "Interface",
+      "name": "KeyboardVector2Binding",
+      "parent": "",
+      "signature": "export interface KeyboardVector2Binding { device: 'keyboard'; up: string; down: string; left: string; right: string; slot?: number; }",
+      "description": "Defines a 2D vector action binding using a keyboard. It requires four key strings corresponding to up, down, left, and right directions, and optionally allows slot overriding.",
+      "params": {
+        "up": "The key string for the up direction",
+        "down": "The key string for the down direction",
+        "left": "The key string for the left direction",
+        "right": "The key string for the right direction",
+        "slot": "Optional player slot override"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#ControllerStickBinding",
+      "label": "Interface",
+      "name": "ControllerStickBinding",
+      "parent": "",
+      "signature": "export interface ControllerStickBinding { device: 'controller'; stick: CanonicalStickName; invertX?: boolean; invertY?: boolean; slot?: number; }",
+      "description": "Defines a 2D vector action binding using a controller's analog stick. It specifies which stick is used and allows optional inversion of the X or Y axis inputs.",
+      "params": {
+        "stick": "The canonical name of the controller stick ('leftStick' or 'rightStick')",
+        "invertX": "Optional boolean to invert the X axis",
+        "invertY": "Optional boolean to invert the Y axis",
+        "slot": "Optional player slot override"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#ControllerDpadBinding",
+      "label": "Interface",
+      "name": "ControllerDpadBinding",
+      "parent": "",
+      "signature": "export interface ControllerDpadBinding { device: 'controller'; dpad: true; slot?: number; }",
+      "description": "Defines a 2D vector action binding using a controller's D-pad. It simply asserts the device type and optionally allows slot overriding.",
+      "params": {
+        "slot": "Optional player slot override"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#MouseDeltaBinding",
+      "label": "Interface",
+      "name": "MouseDeltaBinding",
+      "parent": "",
+      "signature": "export interface MouseDeltaBinding { device: 'mouse'; delta: true; sensitivity?: number; invertX?: boolean; invertY?: boolean; slot?: number; }",
+      "description": "Defines a 2D vector action binding using mouse movement deltas. It allows optional configuration of sensitivity and axis inversion.",
+      "params": {
+        "sensitivity": "Optional number to adjust input sensitivity",
+        "invertX": "Optional boolean to invert the X axis",
+        "invertY": "Optional boolean to invert the Y axis",
+        "slot": "Optional player slot override"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#Vector2Binding",
+      "label": "Type",
+      "name": "Vector2Binding",
+      "parent": "",
+      "signature": "export type Vector2Binding = | KeyboardVector2Binding | ControllerStickBinding | ControllerDpadBinding | MouseDeltaBinding;",
+      "description": "A union type that encompasses all possible physical bindings for a 2D vector action, allowing an action to be mapped to keyboard, controller stick, D-pad, or mouse movement.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#ButtonActionDefinition",
+      "label": "Interface",
+      "name": "ButtonActionDefinition",
+      "parent": "",
+      "signature": "export interface ButtonActionDefinition { name: string; type: 'button'; bindings: ButtonBinding[]; }",
+      "description": "Defines a logical action that is triggered by a digital button press. It requires a unique name, specifies its type as 'button', and contains an array of physical bindings that can trigger it.",
+      "params": {
+        "name": "The unique name of the action",
+        "bindings": "An array of physical bindings that trigger this action"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#AxisActionDefinition",
+      "label": "Interface",
+      "name": "AxisActionDefinition",
+      "parent": "",
+      "signature": "export interface AxisActionDefinition { name: string; type: 'axis'; bindings: AxisBinding[]; }",
+      "description": "Defines a logical action that responds to continuous analog input (1D axis). It requires a unique name, specifies its type as 'axis', and contains an array of physical bindings that map to this axis.",
+      "params": {
+        "name": "The unique name of the action",
+        "bindings": "An array of physical bindings that map to this axis"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#Vector2ActionDefinition",
+      "label": "Interface",
+      "name": "Vector2ActionDefinition",
+      "parent": "",
+      "signature": "export interface Vector2ActionDefinition { name: string; type: 'vector2'; bindings: Vector2Binding[]; }",
+      "description": "Defines a logical action that responds to continuous 2D directional input. It requires a unique name, specifies its type as 'vector2', and contains an array of physical bindings that define the directional inputs.",
+      "params": {
+        "name": "The unique name of the action",
+        "bindings": "An array of physical bindings that define the 2D vector input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#InputActionDefinition",
+      "label": "Type",
+      "name": "InputActionDefinition",
+      "parent": "",
+      "signature": "export type InputActionDefinition = | ButtonActionDefinition | AxisActionDefinition | Vector2ActionDefinition;",
+      "description": "A union type representing any single logical input action, which can be a button press, a 1D axis movement, or a 2D vector movement.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#InputActionMapConfig",
+      "label": "Interface",
+      "name": "InputActionMapConfig",
+      "parent": "",
+      "signature": "export interface InputActionMapConfig { enabled?: boolean; actions: InputActionDefinition[]; }",
+      "description": "Represents a named collection or context of related actions (like 'gameplay' or 'ui'). This map can be enabled or disabled at runtime and contains a list of all associated action definitions.",
+      "params": {
+        "enabled": "Optional boolean indicating if the map is active upon loading",
+        "actions": "The list of all logical actions contained within this specific map"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-actions-types.ts#InputMapConfig",
+      "label": "Interface",
+      "name": "InputMapConfig",
+      "parent": "",
+      "signature": "export interface InputMapConfig { version: 1; keyboardSlot?: number; defaultJoyConMode?: DefaultJoyConMode; maps: Record<string, InputActionMapConfig>; calibration?: SwitchCalibrationConfig; }",
+      "description": "Serves as the root, versioned configuration object for the entire input system. It holds global settings like default slot and JoyCon mode, aggregates all named action maps, and optionally includes calibration data.",
+      "params": {
+        "keyboardSlot": "Optional default slot for keyboard/mouse bindings",
+        "defaultJoyConMode": "Optional default mode for Joy-Cons",
+        "maps": "A record mapping map names (strings) to their respective InputActionMapConfig",
+        "calibration": "Optional calibration configuration for switches or gamepads"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

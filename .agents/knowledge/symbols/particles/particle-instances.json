@@ -1,0 +1,123 @@
+{
+  "source_path": "/particles/particle-instances.ts",
+  "symbols": [
+    {
+      "id": "/src/particles/particle-instances.ts#ParticleStretch",
+      "label": "Interface",
+      "name": "ParticleStretch",
+      "parent": "",
+      "signature": "export interface ParticleStretch { images: boolean; scale: readonly [number, number, number]; stretch: number; follows: boolean; }",
+      "description": "Defines parameters controlling how particles are rendered, including whether images turn towards the camera, their scaling factors along axes, how much their images stretch over time, and if they follow their path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-instances.ts#ParticleInstances",
+      "label": "Class",
+      "name": "ParticleInstances",
+      "parent": "",
+      "signature": "export class ParticleInstances { data = new Float32Array(0); private readonly _colors = new Float32Array(ColorGradient.STEPS * 4); }",
+      "description": "Manages the transformation and serialization of active particle data into GPU-readable instance buffers for rendering. It holds internal state for color gradients.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-instances.ts#ParticleInstances.write",
+      "label": "Method",
+      "name": "ParticleInstances.write",
+      "parent": "ParticleInstances",
+      "signature": "write(b: ParticleBuffer, s: ParticleSettings, look: ParticleStretch, ahead: number, order: Uint32Array | null, n = b.count): void",
+      "description": "Writes all active particles into the instance buffer format required by the shader. It calculates world positions, applies scaling and rotation, and determines the color based on the particle's life cycle, potentially pre-calculating color gradients if fading is enabled.",
+      "params": {
+        "b": "The particle buffer containing particle data",
+        "s": "The particle settings defining visual properties",
+        "look": "The particle stretch parameters",
+        "ahead": "Seconds the particles are drawn ahead of their last step",
+        "order": "An optional array specifying the drawing order of particles",
+        "n": "The number of particles to write"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `this.data` buffer, potentially resizing it if necessary.",
+      "calls": [
+        "ColorGradient.table",
+        "ParticleSheet.count",
+        "ParticleSheet.frame",
+        "ParticleInstances.turn",
+        "ParticleInstances.follow",
+        "ParticleValues.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-instances.ts#ParticleInstances.bounds",
+      "label": "Method",
+      "name": "ParticleInstances.bounds",
+      "parent": "ParticleInstances",
+      "signature": "static bounds(out: Sphere, b: ParticleBuffer, s: ParticleSettings, look: ParticleStretch, reach: number): boolean",
+      "description": "Calculates the bounding sphere that encloses all particles in the system for culling purposes. It iterates over all particles to find the minimum/maximum coordinates, maximum size, and maximum speed, then computes the sphere's center and radius.",
+      "params": {
+        "out": "The Sphere object to populate with bounding data",
+        "b": "The particle buffer containing particle data",
+        "s": "The particle settings defining visual properties",
+        "look": "The particle stretch parameters",
+        "reach": "How far the mesh goes from its origin, at a size of 1"
+      },
+      "returns": "true if particles exist and bounds were calculated, false otherwise",
+      "raises": [],
+      "side_effects": "Mutates the `out` Sphere object by setting its center and radius.",
+      "calls": [
+        "ParticleValues.reach"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-instances.ts#ParticleInstances.follow",
+      "label": "Method",
+      "name": "ParticleInstances.follow",
+      "parent": "ParticleInstances",
+      "signature": "private static follow(q: Float32Array, k: number, vx: number, vy: number, vz: number): void",
+      "description": "Updates a quaternion to align its orientation with the particle's velocity vector. It calculates yaw and pitch based on velocity components and applies quaternion multiplication to modify the input quaternion in place.",
+      "params": {
+        "q": "The quaternion array to modify",
+        "k": "The starting index in the quaternion array",
+        "vx": "The velocity component along X",
+        "vy": "The velocity component along Y",
+        "vz": "The velocity component along Z"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input quaternion array `q`.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-instances.ts#ParticleInstances.turn",
+      "label": "Method",
+      "name": "ParticleInstances.turn",
+      "parent": "ParticleInstances",
+      "signature": "private static turn(out: Float32Array, k: number, x: number, y: number, z: number): void",
+      "description": "Creates a quaternion representing a rotation around the X, Y, and Z axes sequentially. It calculates the necessary sine and cosine values for half-angles and populates the output quaternion array.",
+      "params": {
+        "out": "The output quaternion array to populate",
+        "k": "The starting index in the quaternion array",
+        "x": "Rotation angle around X",
+        "y": "Rotation angle around Y",
+        "z": "Rotation angle around Z"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input array `out`.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,61 +1,59 @@
 # DependencyManager (`src/managers/dependency-manager.ts`)
 
-This file is responsible for registering all core classes, entities, behaviours, and materials into the global `ObjectInstanciator` system for dependency injection.
+This file is responsible for initializing the global `ObjectInstanciator` by registering every core class, entity, behaviour, and material available in the system.
 
 ## Look here to
-- How do I register a new custom entity or behaviour type with the system?
-- Where are all the pre-defined materials (e.g., `LitMaterial`, `ColorMaterial`) registered?
-- Which behaviours are responsible for terrain generation and modification?
-- How is the `ObjectInstanciator` populated with all scene components?
-- What specific shaders are available for registration?
+- How do I register a new custom behaviour type with the system?
+- Where are all the predefined entities (like Camera, Light) registered for injection?
+- What is the correct way to register a class that requires no arguments for instantiation?
+- Which specific shaders are available for dependency injection?
+- How are UI elements registered into the dependency system?
 
 ## Not here
-- The implementation details of any registered class (e.g., how `SceneEntity` works).
-- The specific logic for terrain generation (e.g., `TerrainBehaviour` logic, found in [terrain/terrain-behaviour.md](/terrain/terrain-behaviour.md)).
-- The rendering pipeline execution order (handled by other systems).
-- The definition of the `Transform` structure itself ([core/transform.md](/core/transform.md) - *Note: Transform definition is implied by usage, not explicitly shown in manifest*).
+- The actual logic for how `SceneEntity` or `Camera` operates is defined in their respective files ([entities/entity.ts](/entities/entity.md), [entities/camera.ts](/entities/camera.md)).
+- The implementation details of how a `LitMaterial` calculates lighting are in [materials/lit-material.ts](/materials/lit-material.md).
+- The runtime flow of terrain generation is detailed in [terrain/terrain-behaviour.ts](/terrain/terrain-behaviour.md).
 
 ## How it works
 ### Registering Core Entities and Transforms
-1. `ObjectInstanciator.addDependency` is called for `SceneEntity`, providing a factory function `(name: string, transform?: Transform) => new SceneEntity(name, transform)`.
+1. `ObjectInstanciator.addDependency` is called for `SceneEntity`, providing a factory function to instantiate it with a name and optional `Transform`.
 2. Dependencies for `Camera`, `Light`, `PointLight`, `SpotLight`, and `DirectionalLight` are registered using their respective `instanciate` methods.
-3. `Color` and `Transform` are registered with simple factory functions.
+3. Core types like `Color` and `Transform` are registered, with `Transform` receiving a factory function to ensure a new instance is created.
 
 ### Registering Geometry Primitives
-1. `ObjectInstanciator.addDependency` is called for each primitive (`CubePrimitive`, `PlanePrimitive`, etc.), using their `instanciate` method.
+1. `ObjectInstanciator.addDependency` is used for primitives (`CubePrimitive`, `PlanePrimitive`, etc.), registering their `instanciate` methods.
 
 ### Registering Shaders
-1. `ObjectInstanciator.addDependency` is called for base and specialized shaders (`Shader`, `SkyboxShader`, `LitShader`, etc.), using their `instanciate` method.
-2. After all shader registrations, `Shader.preFetchFunctionsGlsl()` is called to prepare shaders.
+1. All shader types (`Shader`, `LitShader`, `SpriteShader`, etc.) are registered using their `instanciate` methods.
+2. After all shader dependencies are registered, `Shader.preFetchFunctionsGlsl()` is called to prepare GLSL functions.
 
 ### Registering Behaviours
-1. Base behaviours (`EntityBehaviour`, `RendererBehaviour`) are registered.
-2. Specific behaviours (e.g., `TerrainBehaviour`, `WaterBehaviour`, `CameraFlyBehaviour`) are registered using their `instanciate` method.
-3. UI behaviours are registered in a loop over a predefined list, using `UiCanvas.instanciate` and similar methods.
-4. Physics behaviours (`RigidBodyBehaviour`, `ColliderBehaviour`) are registered.
-5. Audio filters are registered via `AudioFilterRegistry.registerAll()`.
+1. Base behaviours (`EntityBehaviour`, `RendererBehaviour`) are registered first.
+2. Specific behaviours (e.g., `TerrainBehaviour`, `RigidBodyBehaviour`, `CameraFlyBehaviour`) are registered using their `instanciate` methods.
+3. UI behaviours are registered via a loop iterating over a predefined array (`ui`).
+4. Audio filters are initialized by calling `AudioFilterRegistry.registerAll()`.
 
 ### Registering Materials
-1. Materials (`ColorMaterial`, `LitMaterial`, `GraphMaterial`, etc.) are registered using their `instanciate` method or a simple constructor call.
+1. Materials (`ColorMaterial`, `LitMaterial`, `CubemapMaterial`, etc.) are registered, some using `instanciate` and one (`SkyboxMaterial`) using a factory function.
 
 ## Changing it
 ### Adding a new Entity Type
-1. Define the new entity class and its instantiation method.
-2. Call `ObjectInstanciator.addDependency` within `registerDependencies()` using the new class's `instanciate` method and providing the necessary metadata (`name`, `type`, `path`, `description`).
+1. Create the new entity class and ensure it has an `instanciate` method or a suitable factory function.
+2. Call `ObjectInstanciator.addDependency` within `registerDependencies()` using the new class/factory, providing the correct `ClassType` and path.
 
-### Adding a new Behaviour Type
-1. Define the new behaviour class and its instantiation method.
-2. Call `ObjectInstanciator.addDependency` within `registerDependencies()` using the new class's `instanciate` method and providing the correct `ClassType` from [enums/class-type.enum.md](/enums/class-type.enum.md).
+### Adding a new Behaviour
+1. Ensure the new behaviour class implements `EntityBehaviour` or `RendererBehaviour`.
+2. Add a corresponding entry to the `ObjectInstanciator.addDependency` calls, specifying its path and description.
 
-### Registering a new Material
-1. Define the new material class and its instantiation method.
-2. Call `ObjectInstanciator.addDependency` within `registerDependencies()` using the new material's `instanciate` method and setting `type` to `ClassType.Material`.
+### Adding a new Material Type
+1. Implement the new material class and its `instanciate` method.
+2. Add a new `ObjectInstanciator.addDependency` call under the "Materials" section, assigning the correct `ClassType.Material`.
 
 ## Contracts & pitfalls
-- All registered dependencies rely on the `ObjectInstanciator` being available and functional when `registerDependencies()` is called.
-- The `ClassType` enum must accurately reflect the role of the registered component for downstream systems to function correctly.
-- `Shader.preFetchFunctionsGlsl()` must be called after all shader dependencies are registered to ensure all shaders are known to the system.
-- The UI registration relies on a hardcoded array (`ui`), so adding new UI elements requires modifying this array.
+- The `ObjectInstanciator` relies on the provided `ClassType` enum values being correct for each registered component.
+- The `Transform` dependency is registered as a factory, meaning every request for `Transform` will receive a fresh instance.
+- The `AudioFilterRegistry.registerAll()` call must be placed before any audio components rely on the registered filters.
+- `Shader.preFetchFunctionsGlsl()` must be called at the end of `registerDependencies` to ensure shaders are ready for use.
 
 ## Configuration
 No configuration.

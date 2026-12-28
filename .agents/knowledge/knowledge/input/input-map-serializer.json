@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "input-map-serializer",
+    "source_path": "/input/input-map-serializer.ts",
+    "doc_path": "/input/input-map-serializer.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the serialization and deserialization of InputMapConfig objects, serving as the primary interface for configuration persistence. It provides functions to generate default input map presets, parse configurations from raw JSON strings or objects, and serialize the resulting structure back into a standardized, formatted JSON string. Its core responsibility is ensuring configuration integrity by validating raw action definitions during parsing."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/input-map-serializer.ts",
+      "target": "/input/input-map-serializer.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "JSON"
+    ],
+    "has_side_effects": false
+  }
+}

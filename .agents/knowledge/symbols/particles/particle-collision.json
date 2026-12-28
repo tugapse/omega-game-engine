@@ -1,0 +1,207 @@
+{
+  "source_path": "/particles/particle-collision.ts",
+  "symbols": [
+    {
+      "id": "/src/particles/particle-collision.ts#ParticleRayHit",
+      "label": "Interface",
+      "name": "ParticleRayHit",
+      "parent": "",
+      "signature": "export interface ParticleRayHit { distance: number; normal: ArrayLike<number>; }",
+      "description": "Represents the result of a ray intersection, containing the distance to the hit point and the surface normal at that point.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#ParticleRay",
+      "label": "Type",
+      "name": "ParticleRay",
+      "parent": "",
+      "signature": "export type ParticleRay = (from: vec3, way: vec3, most: number) => ParticleRayHit | null;",
+      "description": "Defines a function signature used to perform a raycast in world space, taking a starting point, direction, and maximum distance, and returning a hit result or null.",
+      "params": {
+        "from": "The starting point of the ray (vec3)",
+        "way": "The direction vector of the ray (vec3)",
+        "most": "The maximum distance to check for a hit"
+      },
+      "returns": "A ParticleRayHit object if an intersection occurs, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#ParticleSurroundings",
+      "label": "Interface",
+      "name": "ParticleSurroundings",
+      "parent": "",
+      "signature": "export interface ParticleSurroundings { place: mat4; turn: mat3; pull: ArrayLike<number>; ray: ParticleRay | null; }",
+      "description": "Holds contextual data for particles, including transformation matrices (place and turn), external forces (pull), and the raycasting function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#LOOK",
+      "label": "Constant",
+      "name": "LOOK",
+      "parent": "",
+      "signature": "const LOOK = 0.15;",
+      "description": "A constant defining the lookahead distance (0.15 meters) used when particles search for scene colliders.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#REST",
+      "label": "Constant",
+      "name": "REST",
+      "parent": "",
+      "signature": "const REST = 0.35;",
+      "description": "A constant defining the minimum speed (0.35 m/s) required for a particle to bounce off the floor; particles moving slower than this remain stationary.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#LEAST",
+      "label": "Constant",
+      "name": "LEAST",
+      "parent": "",
+      "signature": "const LEAST = 0.005;",
+      "description": "A constant representing the minimum distance (0.005 meters) used to prevent raycasts from starting inside a surface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#ParticleCollision",
+      "label": "Class",
+      "name": "ParticleCollision",
+      "parent": "",
+      "signature": "export class ParticleCollision {",
+      "description": "Manages the physical simulation of particle interactions, handling collisions with the ground or scene colliders, and determining particle trajectories via raycasting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#ParticleCollision._next",
+      "label": "Property",
+      "name": "ParticleCollision._next",
+      "parent": "ParticleCollision",
+      "signature": "private _next = 0;",
+      "description": "Tracks which particle is next in the turn-based system for collision checking, ensuring only a subset of particles check per frame for performance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#ParticleCollision.step",
+      "label": "Method",
+      "name": "ParticleCollision.step",
+      "parent": "ParticleCollision",
+      "signature": "step(b: ParticleBuffer, s: ParticleSettings, around: ParticleSurroundings, seconds: number, bounced: ((i: number) => void) | null): void",
+      "description": "Determines particle collision by checking for ground contact or performing raycasts against scene colliders. It adjusts particle positions to prevent sinking and modifies velocities based on collision impulse and friction.",
+      "params": {
+        "b": "The ParticleBuffer containing particle state data",
+        "s": "The ParticleSettings defining collision parameters like friction and bounce",
+        "around": "The ParticleSurroundings providing world/particle space context",
+        "seconds": "The time step duration",
+        "bounced": "An optional callback function executed for each particle that experiences a bounce"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the ParticleBuffer (b) by adjusting positions (x, y, z) and velocities (vx, vy, vz), and advances particle age.",
+      "calls": [
+        "ParticleCollision.enter",
+        "this.look"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#ParticleCollision.look",
+      "label": "Method",
+      "name": "ParticleCollision.look",
+      "parent": "ParticleCollision",
+      "signature": "private look(b: ParticleBuffer, s: ParticleSettings, around: ParticleSurroundings, seconds: number, inWorld: boolean): void",
+      "description": "Iterates over particles in a turn-based fashion to perform raycasting against scene colliders. If a hit is detected, it calculates the collision plane and updates the particle's plane parameters.",
+      "params": {
+        "b": "The ParticleBuffer containing particle state data",
+        "s": "The ParticleSettings defining collision parameters",
+        "around": "The ParticleSurroundings providing world/particle space context",
+        "seconds": "The time step duration",
+        "inWorld": "Boolean indicating if the simulation is currently in world space"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the ParticleBuffer (b) by updating plane parameters (planeX, planeY, planeZ, planeAt) for particles that hit a collider.",
+      "calls": [
+        "ParticleCollision.enter",
+        "ray!"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#ParticleCollision.enter",
+      "label": "Method",
+      "name": "ParticleCollision.enter",
+      "parent": "ParticleCollision",
+      "signature": "private static enter(out: Float32Array, nx: number, ny: number, nz: number, at: number, m: mat4, inWorld: boolean): void",
+      "description": "Transforms a collision normal and distance (at) from world space into particle space using a provided transformation matrix (m). If the simulation is already in world space, it copies the values directly.",
+      "params": {
+        "out": "The Float32Array to store the resulting plane parameters",
+        "nx": "The normal vector component in world space",
+        "ny": "The normal vector component in world space",
+        "nz": "The normal vector component in world space",
+        "at": "The distance component in world space",
+        "m": "The transformation matrix (mat4)",
+        "inWorld": "Boolean indicating if the input plane parameters are already in world space"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' array with the transformed plane parameters.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-collision.ts#ParticleCollision.slowSpin",
+      "label": "Method",
+      "name": "ParticleCollision.slowSpin",
+      "parent": "ParticleCollision",
+      "signature": "private static slowSpin(b: ParticleBuffer, i: number, keep: number): void",
+      "description": "Updates the particle's rotational state (turnX, turnY, turnZ) based on how much rotational energy is lost during a collision, applying damping based on the 'keep' factor.",
+      "params": {
+        "b": "The ParticleBuffer containing particle state data",
+        "i": "The index of the particle being processed",
+        "keep": "The factor determining how much spin is retained after the collision"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the ParticleBuffer (b) by updating spin and turn components.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

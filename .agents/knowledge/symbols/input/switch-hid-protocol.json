@@ -1,0 +1,399 @@
+{
+  "source_path": "/input/switch-hid-protocol.ts",
+  "symbols": [
+    {
+      "id": "/src/input/switch-hid-protocol.ts#SWITCH_REPORT_IDS",
+      "label": "Constant",
+      "name": "SWITCH_REPORT_IDS",
+      "parent": "",
+      "signature": "export const SWITCH_REPORT_IDS = { ... } as const;",
+      "description": "Holds constants representing the various HID report IDs used by the Nintendo Switch device.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#SWITCH_SUBCOMMANDS",
+      "label": "Constant",
+      "name": "SWITCH_SUBCOMMANDS",
+      "parent": "",
+      "signature": "export const SWITCH_SUBCOMMANDS = { ... } as const;",
+      "description": "Defines constants for various HID subcommand IDs used when sending output reports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#SWITCH_ACCEL_G_PER_LSB",
+      "label": "Constant",
+      "name": "SWITCH_ACCEL_G_PER_LSB",
+      "parent": "",
+      "signature": "export const SWITCH_ACCEL_G_PER_LSB = 0.000244;",
+      "description": "Provides the scaling factor to convert raw accelerometer LSB values into units of G.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#SWITCH_GYRO_DPS_PER_LSB",
+      "label": "Constant",
+      "name": "SWITCH_GYRO_DPS_PER_LSB",
+      "parent": "",
+      "signature": "export const SWITCH_GYRO_DPS_PER_LSB = 0.070;",
+      "description": "Provides the scaling factor to convert raw gyroscope LSB values into units of degrees per second.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#NEUTRAL_RUMBLE",
+      "label": "Constant",
+      "name": "NEUTRAL_RUMBLE",
+      "parent": "",
+      "signature": "const NEUTRAL_RUMBLE = [0x00, 0x01, 0x40, 0x40, 0x00, 0x01, 0x40, 0x40] as const;",
+      "description": "Defines the fixed byte sequence required for the rumble header in output report 0x01.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#STICK_CENTER",
+      "label": "Constant",
+      "name": "STICK_CENTER",
+      "parent": "",
+      "signature": "const STICK_CENTER = 2048;",
+      "description": "Defines the default center value (2048) for a 12-bit analog stick input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#JOYCON_STICK_HALF_RANGE",
+      "label": "Constant",
+      "name": "JOYCON_STICK_HALF_RANGE",
+      "parent": "",
+      "signature": "const JOYCON_STICK_HALF_RANGE = 1400;",
+      "description": "Defines the typical 12-bit half-range value for Joy-Con controller sticks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#PRO_STICK_HALF_RANGE",
+      "label": "Constant",
+      "name": "PRO_STICK_HALF_RANGE",
+      "parent": "",
+      "signature": "const PRO_STICK_HALF_RANGE = 1600;",
+      "description": "Defines the typical 12-bit half-range value for Pro Controller sticks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#SIMPLE_HAT_X",
+      "label": "Constant",
+      "name": "SIMPLE_HAT_X",
+      "parent": "",
+      "signature": "const SIMPLE_HAT_X = [0, 0.7071, 1, 0.7071, 0, -0.7071, -1, -0.7071] as const;",
+      "description": "Maps simple hat switch directions (0-7) to normalized X-axis values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#SIMPLE_HAT_Y",
+      "label": "Constant",
+      "name": "SIMPLE_HAT_Y",
+      "parent": "",
+      "signature": "const SIMPLE_HAT_Y = [1, 0.7071, 0, -0.7071, -1, -0.7071, 0, 0.7071] as const;",
+      "description": "Maps simple hat switch directions (0-7) to normalized Y-axis values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#SLOT_LED_MASKS",
+      "label": "Constant",
+      "name": "SLOT_LED_MASKS",
+      "parent": "",
+      "signature": "const SLOT_LED_MASKS = [0x01, 0x03, 0x07, 0x0f, 0x09, 0x05, 0x0d, 0x06] as const;",
+      "description": "Defines bitmasks corresponding to player slots 0 through 7 for LED control.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#clampUnit",
+      "label": "Function",
+      "name": "clampUnit",
+      "parent": "",
+      "signature": "function clampUnit(value: number): number",
+      "description": "Restricts a given numerical value to the range of [-1, 1].",
+      "params": {
+        "value": "The numerical value to be clamped"
+      },
+      "returns": "The clamped value within the range [-1, 1]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#normalizeSwitchStickAxis",
+      "label": "Function",
+      "name": "normalizeSwitchStickAxis",
+      "parent": "",
+      "signature": "export function normalizeSwitchStickAxis(raw12Bit: number, kind: SwitchDeviceKind): number",
+      "description": "Normalizes a raw 12-bit stick axis reading to a standard [-1, 1] range, adjusting the scaling based on the controller type (Joy-Con or Pro).",
+      "params": {
+        "raw12Bit": "The raw 12-bit value read from the stick",
+        "kind": "The type of the controller device (e.g., 'joycon-l', 'pro')"
+      },
+      "returns": "The normalized axis value between -1 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#decode12BitStick",
+      "label": "Function",
+      "name": "decode12BitStick",
+      "parent": "",
+      "signature": "export function decode12BitStick(b0: number, b1: number, b2: number, kind: SwitchDeviceKind): [number, number]",
+      "description": "Decodes three packed bytes (b0, b1, b2) representing a 12-bit stick reading into separate X and Y axis values, which are then normalized.",
+      "params": {
+        "b0": "The first byte of the stick data",
+        "b1": "The second byte of the stick data",
+        "b2": "The third byte of the stick data",
+        "kind": "The type of the controller device"
+      },
+      "returns": "A tuple containing the normalized X and Y axis values",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "normalizeSwitchStickAxis"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#parseInputReport30",
+      "label": "Function",
+      "name": "parseInputReport30",
+      "parent": "",
+      "signature": "export function parseInputReport30(data: DataView, out: SwitchRawDeviceState, kind: SwitchDeviceKind, timestamp = 0): boolean",
+      "description": "Parses a Standard Full Mode (0x30) HID report payload into the provided state object. It extracts button states, calculates stick positions by calling normalizeSwitchStickAxis, and aggregates IMU data if available.",
+      "params": {
+        "data": "A DataView containing the raw report data",
+        "out": "The SwitchRawDeviceState object to populate with parsed data",
+        "kind": "The type of the controller device",
+        "timestamp": "The timestamp of the report (default 0)"
+      },
+      "returns": "True if the report was successfully parsed, false otherwise",
+      "raises": [],
+      "side_effects": "Mutates the `out` object with parsed state data",
+      "calls": [
+        "normalizeSwitchStickAxis"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#parseInputReport3f",
+      "label": "Function",
+      "name": "parseInputReport3f",
+      "parent": "",
+      "signature": "export function parseInputReport3f(data: DataView, out: SwitchRawDeviceState, kind: SwitchDeviceKind, timestamp = 0): boolean",
+      "description": "Parses a Simple HID Mode (0x3f) report payload into the provided state object. It extracts button states and converts hat switch values into axis readings, applying specific rotations based on the device kind.",
+      "params": {
+        "data": "A DataView containing the raw report data",
+        "out": "The SwitchRawDeviceState object to populate with parsed data",
+        "kind": "The type of the controller device",
+        "timestamp": "The timestamp of the report (default 0)"
+      },
+      "returns": "True if the report was successfully parsed, false otherwise",
+      "raises": [],
+      "side_effects": "Mutates the `out` object with parsed state data",
+      "calls": [
+        "SIMPLE_HAT_X",
+        "SIMPLE_HAT_Y"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#parseSwitchInputReport",
+      "label": "Function",
+      "name": "parseSwitchInputReport",
+      "parent": "",
+      "signature": "export function parseSwitchInputReport(reportId: number, data: DataView, out: SwitchRawDeviceState, kind: SwitchDeviceKind, timestamp = 0): boolean",
+      "description": "Dispatches an incoming HID report by checking its reportId against known types (0x30 or 0x3f) and delegates parsing to the appropriate function.",
+      "params": {
+        "reportId": "The ID of the received HID report",
+        "data": "A DataView containing the raw report data",
+        "out": "The SwitchRawDeviceState object to populate",
+        "kind": "The type of the controller device",
+        "timestamp": "The timestamp of the report (default 0)"
+      },
+      "returns": "True if the report ID matched and parsing was successful, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "parseInputReport30",
+        "parseInputReport3f"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#playerSlotToLedMask",
+      "label": "Function",
+      "name": "playerSlotToLedMask",
+      "parent": "",
+      "signature": "export function playerSlotToLedMask(slotIndex: number, flashing = false): number",
+      "description": "Converts a zero-based player slot index into a specific bitmask representing the LED state. If the slot index is negative, it returns 0, turning all LEDs off.",
+      "params": {
+        "slotIndex": "The 0-based index of the player slot",
+        "flashing": "A boolean indicating if the LED should be set in a flashing state (default false)"
+      },
+      "returns": "A bitmask number representing the LED configuration",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SLOT_LED_MASKS"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#buildSubcommandReport",
+      "label": "Function",
+      "name": "buildSubcommandReport",
+      "parent": "",
+      "signature": "export function buildSubcommandReport(packetCounter: number, subcommandId: number, args: ReadonlyArray<number> = []): Uint8Array<ArrayBuffer>",
+      "description": "Constructs the raw byte array payload for output report 0x01. It prepends the packet counter and the fixed neutral rumble bytes, followed by the subcommand ID and any provided arguments.",
+      "params": {
+        "packetCounter": "The current packet counter value",
+        "subcommandId": "The ID of the subcommand being sent",
+        "args": "An array of arguments (each expected to fit within a single byte) to include in the payload (default empty)"
+      },
+      "returns": "A Uint8Array containing the complete report payload",
+      "raises": [],
+      "side_effects": "Creates a new Uint8Array buffer",
+      "calls": [
+        "NEUTRAL_RUMBLE"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#buildSetInputReportModeCommand",
+      "label": "Function",
+      "name": "buildSetInputReportModeCommand",
+      "parent": "",
+      "signature": "export function buildSetInputReportModeCommand(packetCounter: number, mode: number = SWITCH_REPORT_IDS.standardFull): Uint8Array<ArrayBuffer>",
+      "description": "Generates the specific payload for output report 0x01 used to set the device's input report mode, defaulting to Standard Full Mode (0x30).",
+      "params": {
+        "packetCounter": "The current packet counter",
+        "mode": "The report ID mode to set (defaults to SWITCH_REPORT_IDS.standardFull)"
+      },
+      "returns": "A Uint8Array containing the command payload",
+      "raises": [],
+      "side_effects": "Creates a new Uint8Array buffer",
+      "calls": [
+        "buildSubcommandReport",
+        "SWITCH_REPORT_IDS"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#buildSetPlayerLightsCommand",
+      "label": "Function",
+      "name": "buildSetPlayerLightsCommand",
+      "parent": "",
+      "signature": "export function buildSetPlayerLightsCommand(packetCounter: number, slotIndex: number, flashing = false): Uint8Array<ArrayBuffer>",
+      "description": "Constructs the payload for output report 0x01 specifically for setting the player LED lights. It uses playerSlotToLedMask to determine the required LED bitmask.",
+      "params": {
+        "packetCounter": "The current packet counter",
+        "slotIndex": "The index of the player slot to control",
+        "flashing": "A boolean indicating if the lights should be set in a flashing state (default false)"
+      },
+      "returns": "A Uint8Array containing the command payload",
+      "raises": [],
+      "side_effects": "Creates a new Uint8Array buffer",
+      "calls": [
+        "buildSubcommandReport",
+        "playerSlotToLedMask"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#buildEnableImuCommand",
+      "label": "Function",
+      "name": "buildEnableImuCommand",
+      "parent": "",
+      "signature": "export function buildEnableImuCommand(packetCounter: number, enabled: boolean): Uint8Array<ArrayBuffer>",
+      "description": "Generates the payload for output report 0x01 to enable or disable the 6-axis Inertial Measurement Unit (IMU).",
+      "params": {
+        "packetCounter": "The current packet counter",
+        "enabled": "A boolean indicating whether the IMU should be enabled (true) or disabled (false)"
+      },
+      "returns": "A Uint8Array containing the command payload",
+      "raises": [],
+      "side_effects": "Creates a new Uint8Array buffer",
+      "calls": [
+        "buildSubcommandReport",
+        "SWITCH_SUBCOMMANDS"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-hid-protocol.ts#buildEnableVibrationCommand",
+      "label": "Function",
+      "name": "buildEnableVibrationCommand",
+      "parent": "",
+      "signature": "export function buildEnableVibrationCommand(packetCounter: number, enabled: boolean): Uint8Array<ArrayBuffer>",
+      "description": "Constructs the payload for output report 0x01 used to enable or disable the HD Rumble vibration feature.",
+      "params": {
+        "packetCounter": "The current packet counter",
+        "enabled": "A boolean indicating whether vibration should be enabled (true) or disabled (false)"
+      },
+      "returns": "A Uint8Array containing the command payload",
+      "raises": [],
+      "side_effects": "Creates a new Uint8Array buffer",
+      "calls": [
+        "buildSubcommandReport",
+        "SWITCH_SUBCOMMANDS"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

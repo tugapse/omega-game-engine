@@ -6,17 +6,12 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module manages the inclusion of various GLSL functions into a base shader source string. It maintains a map, SHADER_INCLUDES, which links specific string markers (e.g., '@INCLUDE_FOG_FUNC') to function definitions sourced from ShaderSources. It provides the withIncludes function to iterate over this map and perform string replacement, substituting markers with the actual GLSL code embedded in EMBEDDED_SHADERS."
+    "semantic_summary": "This utility module serves as a central registry for mapping symbolic shader include names to their actual GLSL function source code strings. It facilitates the dynamic substitution of shared shader functions into base shader source code strings. The core logic involves iterating over defined includes and replacing symbolic markers within the input source using the corresponding embedded GLSL code. This component manages the dependency mapping between symbolic references and concrete shader implementations."
   },
   "graph_edges": [
     {
       "source": "/shaders/shader-includes.ts",
-      "target": "/shaders/shader-sources.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/shaders/shader-includes.ts",
-      "target": "/shaders/embedded-shaders.ts",
+      "target": "/shaders/shader-includes.json",
       "relation": "imports"
     }
   ],

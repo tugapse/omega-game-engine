@@ -1,0 +1,620 @@
+{
+  "source_path": "/input/switch-calibration.ts",
+  "symbols": [
+    {
+      "id": "src/input/switch-calibration.ts#GyroCalibration",
+      "label": "Interface",
+      "name": "GyroCalibration",
+      "parent": "",
+      "signature": "interface GyroCalibration { deadzone: number; offsetX: number; offsetY: number; offsetZ: number; }",
+      "description": "Defines the calibration settings for the gyroscope, including noise deadzone and resting bias offsets for X, Y, and Z axes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#StickCalibration",
+      "label": "Interface",
+      "name": "StickCalibration",
+      "parent": "",
+      "signature": "interface StickCalibration { deadzone: number; offsetX: number; offsetY: number; invertX: boolean; invertY: boolean; }",
+      "description": "Defines the calibration settings for a single analog stick, including radial deadzone, drift offsets, and axis inversion flags.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#SwitchCalibrationProfile",
+      "label": "Interface",
+      "name": "SwitchCalibrationProfile",
+      "parent": "",
+      "signature": "interface SwitchCalibrationProfile { leftStick: StickCalibration; rightStick: StickCalibration; gyro?: GyroCalibration; }",
+      "description": "Represents a complete calibration profile containing settings for both left and right analog sticks, and optionally, gyroscope bias.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#SwitchCalibrationProfileOverride",
+      "label": "Interface",
+      "name": "SwitchCalibrationProfileOverride",
+      "parent": "",
+      "signature": "interface SwitchCalibrationProfileOverride { leftStick?: Partial<StickCalibration>; rightStick?: Partial<StickCalibration>; gyro?: Partial<GyroCalibration>; }",
+      "description": "Defines a partial override structure for a calibration profile, allowing specific fields to be updated without redefining the entire profile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#SwitchCalibrationConfig",
+      "label": "Interface",
+      "name": "SwitchCalibrationConfig",
+      "parent": "",
+      "signature": "interface SwitchCalibrationConfig { version: 1; defaultProfile: SwitchCalibrationProfile; byKind?: Partial<Record<SwitchDeviceKind, SwitchCalibrationProfileOverride>>; bySlot?: Record<string, SwitchCalibrationProfileOverride>; byDeviceId?: Record<string, SwitchCalibrationProfileOverride>; }",
+      "description": "A versioned configuration object that holds the default calibration profile and maps for overrides based on device kind, slot index, or device ID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#CalibrationLookup",
+      "label": "Interface",
+      "name": "CalibrationLookup",
+      "parent": "",
+      "signature": "interface CalibrationLookup { deviceId?: string; deviceKind?: SwitchDeviceKind; slotIndex?: number; }",
+      "description": "A structure used to specify lookup criteria (device ID, kind, or slot index) to resolve the most specific calibration profile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#DEFAULT_STICK_CALIBRATION",
+      "label": "Constant",
+      "name": "DEFAULT_STICK_CALIBRATION",
+      "parent": "",
+      "signature": "export const DEFAULT_STICK_CALIBRATION: Readonly<StickCalibration> = Object.freeze({ deadzone: 0.12, offsetX: 0, offsetY: 0, invertX: false, invertY: false, });",
+      "description": "Provides the default, neutral calibration settings for an analog stick, used as a baseline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#cloneStickCalibration",
+      "label": "Function",
+      "name": "cloneStickCalibration",
+      "parent": "",
+      "signature": "export function cloneStickCalibration(source: StickCalibration = DEFAULT_STICK_CALIBRATION): StickCalibration",
+      "description": "Creates a new, mutable copy of a given StickCalibration object, ensuring that the deadzone is clamped to the valid [0, 0.95] range and offsets are finite.",
+      "params": {
+        "source": "The StickCalibration object to copy, defaults to DEFAULT_STICK_CALIBRATION"
+      },
+      "returns": "A new StickCalibration object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "clampDeadzone",
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#DEFAULT_GYRO_CALIBRATION",
+      "label": "Constant",
+      "name": "DEFAULT_GYRO_CALIBRATION",
+      "parent": "",
+      "signature": "export const DEFAULT_GYRO_CALIBRATION: Readonly<GyroCalibration> = Object.freeze({ deadzone: 0.5, offsetX: 0, offsetY: 0, offsetZ: 0, });",
+      "description": "Provides the default, neutral calibration settings for a gyroscope, used as a baseline.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#cloneGyroCalibration",
+      "label": "Function",
+      "name": "cloneGyroCalibration",
+      "parent": "",
+      "signature": "export function cloneGyroCalibration(source: GyroCalibration = DEFAULT_GYRO_CALIBRATION): GyroCalibration",
+      "description": "Creates a new, mutable copy of a given GyroCalibration object, ensuring the deadzone is non-negative and offsets are finite.",
+      "params": {
+        "source": "The GyroCalibration object to copy, defaults to DEFAULT_GYRO_CALIBRATION"
+      },
+      "returns": "A new GyroCalibration object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#createDefaultCalibrationProfile",
+      "label": "Function",
+      "name": "createDefaultCalibrationProfile",
+      "parent": "",
+      "signature": "export function createDefaultCalibrationProfile(): SwitchCalibrationProfile",
+      "description": "Constructs and returns a default SwitchCalibrationProfile by cloning the default stick and gyro calibrations.",
+      "params": {},
+      "returns": "A SwitchCalibrationProfile object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "cloneStickCalibration",
+        "cloneGyroCalibration"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#createDefaultCalibrationConfig",
+      "label": "Function",
+      "name": "createDefaultCalibrationConfig",
+      "parent": "",
+      "signature": "export function createDefaultCalibrationConfig(): SwitchCalibrationConfig",
+      "description": "Initializes and returns a default SwitchCalibrationConfig object, setting up empty maps for kind, slot, and device ID overrides.",
+      "params": {},
+      "returns": "A SwitchCalibrationConfig object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#finiteOr",
+      "label": "Function",
+      "name": "finiteOr",
+      "parent": "",
+      "signature": "function finiteOr(value: unknown, fallback: number): number",
+      "description": "Returns the provided value if it is a finite number; otherwise, it returns the specified fallback number.",
+      "params": {
+        "value": "The value to check",
+        "fallback": "The number to return if the value is not a finite number"
+      },
+      "returns": "A number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#clampDeadzone",
+      "label": "Function",
+      "name": "clampDeadzone",
+      "parent": "",
+      "signature": "function clampDeadzone(value: unknown): number",
+      "description": "Clamps a given value to ensure it is between 0 and 0.95. It uses finiteOr to provide a default value if the input is invalid.",
+      "params": {
+        "value": "The value to clamp"
+      },
+      "returns": "The clamped number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#clampAxis",
+      "label": "Function",
+      "name": "clampAxis",
+      "parent": "",
+      "signature": "function clampAxis(value: number): number",
+      "description": "Limits a numerical value to the range of -1 to 1.",
+      "params": {
+        "value": "The value to clamp"
+      },
+      "returns": "The clamped number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#sanitizeStickOverride",
+      "label": "Function",
+      "name": "sanitizeStickOverride",
+      "parent": "",
+      "signature": "function sanitizeStickOverride(raw: unknown): Partial<StickCalibration> | undefined",
+      "description": "Validates and sanitizes raw input data intended for a StickCalibration override. It applies deadzone clamping and ensures all numeric fields are finite.",
+      "params": {
+        "raw": "The raw input object for the stick calibration override"
+      },
+      "returns": "A partial StickCalibration object, or undefined if the input is invalid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "clampDeadzone",
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#sanitizeGyroOverride",
+      "label": "Function",
+      "name": "sanitizeGyroOverride",
+      "parent": "",
+      "signature": "function sanitizeGyroOverride(raw: unknown): Partial<GyroCalibration> | undefined",
+      "description": "Validates and sanitizes raw input data intended for a GyroCalibration override. It ensures the deadzone is non-negative and all offsets are finite.",
+      "params": {
+        "raw": "The raw input object for the gyro calibration override"
+      },
+      "returns": "A partial GyroCalibration object, or undefined if the input is invalid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#sanitizeProfileOverride",
+      "label": "Function",
+      "name": "sanitizeProfileOverride",
+      "parent": "",
+      "signature": "function sanitizeProfileOverride(raw: unknown): SwitchCalibrationProfileOverride | undefined",
+      "description": "Validates and sanitizes a raw input object intended to be a full profile override. It delegates validation to stick and gyro sanitizers.",
+      "params": {
+        "raw": "The raw input object for the profile override"
+      },
+      "returns": "A SwitchCalibrationProfileOverride object containing valid overrides, or undefined if no valid overrides are present",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "sanitizeStickOverride",
+        "sanitizeGyroOverride"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#mergeStick",
+      "label": "Function",
+      "name": "mergeStick",
+      "parent": "",
+      "signature": "function mergeStick(base: StickCalibration, override?: Partial<StickCalibration>): StickCalibration",
+      "description": "Merges an override into a base StickCalibration object. If an override value is present, it is used; otherwise, the base value is retained, applying clamping where necessary.",
+      "params": {
+        "base": "The base StickCalibration object",
+        "override": "Optional partial StickCalibration override"
+      },
+      "returns": "A merged StickCalibration object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "clampDeadzone",
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#mergeGyro",
+      "label": "Function",
+      "name": "mergeGyro",
+      "parent": "",
+      "signature": "function mergeGyro(base: GyroCalibration, override?: Partial<GyroCalibration>): GyroCalibration",
+      "description": "Merges an override into a base GyroCalibration object. If an override value is present, it is used; otherwise, the base value is retained, applying constraints like non-negative deadzone.",
+      "params": {
+        "base": "The base GyroCalibration object",
+        "override": "Optional partial GyroCalibration override"
+      },
+      "returns": "A merged GyroCalibration object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#mergeProfile",
+      "label": "Function",
+      "name": "mergeProfile",
+      "parent": "",
+      "signature": "function mergeProfile(base: SwitchCalibrationProfile, override?: SwitchCalibrationProfileOverride): SwitchCalibrationProfile",
+      "description": "Merges an override into a base SwitchCalibrationProfile. If no override is provided, it returns a deep clone of the base profile.",
+      "params": {
+        "base": "The base SwitchCalibrationProfile object",
+        "override": "Optional SwitchCalibrationProfileOverride"
+      },
+      "returns": "A merged SwitchCalibrationProfile object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "cloneStickCalibration",
+        "cloneGyroCalibration",
+        "mergeStick",
+        "mergeGyro"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#parseCalibrationConfig",
+      "label": "Function",
+      "name": "parseCalibrationConfig",
+      "parent": "",
+      "signature": "export function parseCalibrationConfig(input: string | Record<string, unknown>): SwitchCalibrationConfig",
+      "description": "Parses and validates a calibration configuration from either a JSON string or a plain object. It initializes a default configuration and then merges overrides from defaultProfile, byKind, bySlot, and byDeviceId in order.",
+      "params": {
+        "input": "The input data, which can be a JSON string or a configuration object"
+      },
+      "returns": "The fully merged and validated SwitchCalibrationConfig",
+      "raises": [
+        "Runtime error if input string is malformed JSON"
+      ],
+      "side_effects": "",
+      "calls": [
+        "createDefaultCalibrationConfig",
+        "sanitizeProfileOverride",
+        "mergeProfile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#serializeCalibrationConfig",
+      "label": "Function",
+      "name": "serializeCalibrationConfig",
+      "parent": "",
+      "signature": "export function serializeCalibrationConfig(config: SwitchCalibrationConfig): string",
+      "description": "Converts a SwitchCalibrationConfig object into a formatted JSON string suitable for saving to a project file.",
+      "params": {
+        "config": "The SwitchCalibrationConfig object to serialize"
+      },
+      "returns": "A formatted JSON string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#resolveCalibrationProfile",
+      "label": "Function",
+      "name": "resolveCalibrationProfile",
+      "parent": "",
+      "signature": "export function resolveCalibrationProfile(config: SwitchCalibrationConfig, lookup: CalibrationLookup = {}): SwitchCalibrationProfile",
+      "description": "Resolves the final, most specific calibration profile by sequentially merging overrides based on the provided lookup criteria: defaultProfile -> byKind -> bySlot -> byDeviceId.",
+      "params": {
+        "config": "The complete SwitchCalibrationConfig",
+        "lookup": "An optional CalibrationLookup object specifying device context"
+      },
+      "returns": "The effective SwitchCalibrationProfile",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mergeProfile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#applyStickCalibration",
+      "label": "Function",
+      "name": "applyStickCalibration",
+      "parent": "",
+      "signature": "export function applyStickCalibration(rawX: number, rawY: number, calibration: StickCalibration, out: StickAxes): void",
+      "description": "Applies stick calibration logic to raw X/Y inputs. It first subtracts offsets, inverts axes if necessary, and then checks if the resulting magnitude falls within the deadzone. If outside, it rescales the coordinates based on the deadzone threshold before clamping the final output.",
+      "params": {
+        "rawX": "The raw X input value",
+        "rawY": "The raw Y input value",
+        "calibration": "The StickCalibration profile to apply",
+        "out": "The output StickAxes object to store calibrated values"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "clampDeadzone",
+        "clampAxis"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#applyGyroCalibration",
+      "label": "Function",
+      "name": "applyGyroCalibration",
+      "parent": "",
+      "signature": "export function applyGyroCalibration(rawX: number, rawY: number, rawZ: number, calibration: GyroCalibration | undefined, out: Vec3Like): void",
+      "description": "Applies gyroscope calibration by subtracting resting bias offsets from raw inputs. For each axis, it checks if the absolute value is within the specified deadzone; if so, the output is zero, otherwise, the offset-subtracted value is used.",
+      "params": {
+        "rawX": "The raw X gyro input value",
+        "rawY": "The raw Y gyro input value",
+        "rawZ": "The raw Z gyro input value",
+        "calibration": "Optional GyroCalibration profile",
+        "out": "The output Vec3Like object to store calibrated values"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#finiteOr",
+      "label": "Function",
+      "name": "finiteOr",
+      "parent": "",
+      "signature": "function finiteOr(value: unknown, fallback: number): number",
+      "description": "Returns the provided value if it is a finite number; otherwise, it returns the specified fallback number.",
+      "params": {
+        "value": "The value to check",
+        "fallback": "The number to return if the value is not a finite number"
+      },
+      "returns": "A number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#clampDeadzone",
+      "label": "Function",
+      "name": "clampDeadzone",
+      "parent": "",
+      "signature": "function clampDeadzone(value: unknown): number",
+      "description": "Clamps a given value to ensure it is between 0 and 0.95. It uses finiteOr to provide a default value if the input is invalid.",
+      "params": {
+        "value": "The value to clamp"
+      },
+      "returns": "The clamped number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#clampAxis",
+      "label": "Function",
+      "name": "clampAxis",
+      "parent": "",
+      "signature": "function clampAxis(value: number): number",
+      "description": "Limits a numerical value to the range of -1 to 1.",
+      "params": {
+        "value": "The value to clamp"
+      },
+      "returns": "The clamped number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#sanitizeStickOverride",
+      "label": "Function",
+      "name": "sanitizeStickOverride",
+      "parent": "",
+      "signature": "function sanitizeStickOverride(raw: unknown): Partial<StickCalibration> | undefined",
+      "description": "Validates and sanitizes raw input data intended for a StickCalibration override. It applies deadzone clamping and ensures all numeric fields are finite.",
+      "params": {
+        "raw": "The raw input object for the stick calibration override"
+      },
+      "returns": "A partial StickCalibration object, or undefined if the input is invalid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "clampDeadzone",
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#sanitizeGyroOverride",
+      "label": "Function",
+      "name": "sanitizeGyroOverride",
+      "parent": "",
+      "signature": "function sanitizeGyroOverride(raw: unknown): Partial<GyroCalibration> | undefined",
+      "description": "Validates and sanitizes raw input data intended for a GyroCalibration override. It ensures the deadzone is non-negative and all offsets are finite.",
+      "params": {
+        "raw": "The raw input object for the gyro calibration override"
+      },
+      "returns": "A partial GyroCalibration object, or undefined if the input is invalid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#sanitizeProfileOverride",
+      "label": "Function",
+      "name": "sanitizeProfileOverride",
+      "parent": "",
+      "signature": "function sanitizeProfileOverride(raw: unknown): SwitchCalibrationProfileOverride | undefined",
+      "description": "Validates and sanitizes a raw input object intended to be a full profile override. It delegates validation to stick and gyro sanitizers.",
+      "params": {
+        "raw": "The raw input object for the profile override"
+      },
+      "returns": "A SwitchCalibrationProfileOverride object containing valid overrides, or undefined if no valid overrides are present",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "sanitizeStickOverride",
+        "sanitizeGyroOverride"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#mergeStick",
+      "label": "Function",
+      "name": "mergeStick",
+      "parent": "",
+      "signature": "function mergeStick(base: StickCalibration, override?: Partial<StickCalibration>): StickCalibration",
+      "description": "Merges an override into a base StickCalibration object. If an override value is present, it is used; otherwise, the base value is retained, applying clamping where necessary.",
+      "params": {
+        "base": "The base StickCalibration object",
+        "override": "Optional partial StickCalibration override"
+      },
+      "returns": "A merged StickCalibration object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "clampDeadzone",
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#mergeGyro",
+      "label": "Function",
+      "name": "mergeGyro",
+      "parent": "",
+      "signature": "function mergeGyro(base: GyroCalibration, override?: Partial<GyroCalibration>): GyroCalibration",
+      "description": "Merges an override into a base GyroCalibration object. If an override value is present, it is used; otherwise, the base value is retained, applying constraints like non-negative deadzone.",
+      "params": {
+        "base": "The base GyroCalibration object",
+        "override": "Optional partial GyroCalibration override"
+      },
+      "returns": "A merged GyroCalibration object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "finiteOr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/switch-calibration.ts#mergeProfile",
+      "label": "Function",
+      "name": "mergeProfile",
+      "parent": "",
+      "signature": "function mergeProfile(base: SwitchCalibrationProfile, override?: SwitchCalibrationProfileOverride): SwitchCalibrationProfile",
+      "description": "Merges an override into a base SwitchCalibrationProfile. If no override is provided, it returns a deep clone of the base profile.",
+      "params": {
+        "base": "The base SwitchCalibrationProfile object",
+        "override": "Optional SwitchCalibrationProfileOverride"
+      },
+      "returns": "A merged SwitchCalibrationProfile object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "cloneStickCalibration",
+        "cloneGyroCalibration",
+        "mergeStick",
+        "mergeGyro"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "post-look",
+    "source_path": "/post-processing/post-look.ts",
+    "doc_path": "/post-processing/post-look.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the data structures and logic for managing visual post-processing effects applied to rendered images. It provides mechanisms to create neutral effect states, blend multiple effect profiles together, and specifically handles the mixing of color tables. Its primary role is parameter definition and blending arithmetic, not the application of effects to a volume."
+  },
+  "graph_edges": [
+    {
+      "source": "/post-processing/post-look.ts",
+      "target": "/core/color.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

@@ -3,10 +3,10 @@
     "name": "input",
     "source_path": "/core/input.ts",
     "doc_path": "/core/input.json",
-    "type": "module"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module serves as the central state management interface for all user inputs, including mouse, keyboard, and gamepads. It provides static methods and classes to query the current state of these inputs within an application loop. It enforces a strict frame-based lifecycle, requiring explicit state clearing to maintain accurate input detection across frames. The component abstracts raw input events into queryable states like 'is held down' or 'pressed this frame'."
+    "semantic_summary": "This module provides static interfaces for querying the real-time state of various user inputs, including mouse, keyboard, and gamepad data. It abstracts the underlying event handling, allowing consumers to check persistent states (e.g., is a key held down) or transient events (e.g., a single key press in the current frame). It mandates a frame clear operation to ensure accurate delta calculations for movement and input changes."
   },
   "graph_edges": [
     {

@@ -3,66 +3,69 @@
 This file manages the entire terrain system, controlling chunk rendering, heightmap manipulation, biome generation, cave carving, and physics collision for a terrain entity.
 
 ## Look here to
-- How do I modify the LOD distances or bias for terrain chunks?
-- Where should I change the logic for refreshing biome maps based on `relief` settings?
-- How do I add a new cave type or modify the cave generation process (pit/tunnel)?
+- How do I change the LOD distances or bias for terrain chunks?
+- Where do I modify the logic for calculating biome weights based on relief settings?
+- How can I add a new cave shape or modify existing ones?
 - What is the correct flow for updating physics colliders after terrain edits?
-- How can I implement a new terrain shaping tool (e.g., a new stamp shape)?
+- How should I implement a custom terrain editing tool (e.g., sculpting, painting)?
 - Where is the logic to load terrain data from a saved JSON structure?
 
 ## Not here
-- The definition of a single chunk's data structure: `SavedTerrainChunk` is defined here, but its contents are managed by `TerrainChunkData` (in `./terrain-data`).
-- The implementation of specific brush functions like `TerrainBrush.sculpt` or `TerrainShaping.ramp`: these are imported from `./terrain-brush` and `./terrain-shapes`.
-- The core physics simulation loop: managed by `PhysicsWorld` ([physics/physics-world.ts]).
-- The entity lifecycle management: handled by `EntityBehaviour` ([behaviours/entity-behaviour.md]).
+- The specific implementation of chunk rendering is in [terrain/terrain-chunk-renderer.md](/src/terrain/terrain-chunk-renderer.md).
+- The definition of terrain data structures like `TerrainGrid` is in [terrain/terrain-data.md](/src/terrain/terrain-data.md).
+- The physics world integration is handled by [physics/physics-world.ts](/src/physics/physics-world.ts).
+- The core entity structure is defined in [entities/entity.ts](/src/entities/entity.ts).
 
 ## How it works
 ### Initialization Flow
-1. `TerrainBehaviour.instanciate` is called, creating the instance with a `WebGL2RenderingContext`.
-2. The `constructor` initializes `this.grid` using `DEFAULT_TERRAIN_SETTINGS` and sets up `this.material`.
-3. `initialize()` checks if `this.pending` is null and `this.grid.count` is 0; if so, it adds a flat chunk at (0, 0).
-4. `sync()` is called, which checks for pending data (`this.pending`) and loads it via `loadChunks` if present.
-5. `sync()` iterates over `this.grid.all()`, creating a `SceneEntity` for each chunk if one doesn't exist, and adds the `TerrainChunkRenderer` behaviour.
+1. `TerrainBehaviour.instanciate(gl)` creates the instance, initializing `this.grid` and `this.material`.
+2. `initialize()` checks if `this.pending` is null and `this.grid.count` is 0; if so, it adds a flat chunk at (0, 0).
+3. `sync()` is called, which handles loading pending chunks if available, and then iterates over `this.grid.all()` to create or update `SceneEntity`s and `TerrainChunkRenderer`s.
+4. `update(elapsed)` calls `sync()`, then `refreshBiomes()`, `refreshCaves()`, and `refreshColliders()` sequentially to update state.
 
-### Per-Frame Update Flow
-1. `update(elapsed)` calls `sync()` to ensure entities match the grid state.
-2. `refreshBiomes()` is called to recalculate biome maps if the signature has changed or `force` is true.
-3. `refreshCaves()` is called to check for cave state changes, recalculate holes, generate meshes, and update entity representations.
-4. `refreshColliders()` is called to rebuild or update `ColliderBehaviour` instances for chunks whose height versions have changed.
+### Biome Refresh Flow
+1. `refreshBiomes(force)` calculates a signature (`sig`) based on `this.biomeStamp`, material layers, and chunk biome data.
+2. If the signature matches `this.biomeSeen` (and `force` is false), the function returns early.
+3. `this.biomeSeen` and `this.biomeRelief` are updated.
+4. `TerrainRelief.field` calculates weights across the terrain area using `Heightmaps.areaOf(this.grid)` and `this.grid.biomeOverrides()`.
+5. The function iterates over `this.grid.all()`, calculates the biome map for each chunk using the weights, and updates `c.biomeMap`.
 
-### Terrain Editing Flow (e.g., Sculpting)
-1. An editing function like `sculptAt` is called, which first calls `this.history.saveAround()` to save the local state around the operation point.
-2. The core modification logic (e.g., `TerrainBrush.sculpt`) is executed on `this.grid`.
-3. If the stroke is initiated, `beginStroke` is called, and `endStroke` finalizes the history step.
-4. After modification, `sync()` or `refreshColliders()` is typically called to reflect the changes in rendering or physics.
+### Cave Refresh Flow
+1. `refreshCaves(force)` checks if the state signature (`caveSignature`) matches `this.caveSeen`.
+2. It identifies caves that need processing by comparing `this.caves` against `this.caveStates`.
+3. For each cave, it calculates a shape signature and checks if the ground versions (`versions`) have changed.
+4. If dirty, it calculates `CaveShape.bounds(cave)` and updates `this.caveStates`.
+5. It iterates over chunks, calling `CaveMesher.holes` to update `c.holes` if the cave regions intersect the chunk.
+6. `applyCaveShapes()` updates the `TerrainShader` on affected chunks with cave shapes.
+7. For dirty caves, it calls `makeCaveEntity()` to create/update the `SceneEntity` and updates the chunk versions again.
 
-### Saving/Loading Flow
-1. `saveChunks()` iterates over `this.grid.all()`, serializing chunk data (heights, splats, holes, plants, biome) into `SavedTerrainChunk` objects.
-2. `toJsonObject()` aggregates the grid chunks, material, caves, and relief into a `JsonSerializedData` object.
-3. `fromJson()` deserializes the data: it loads caves, sets the `relief`, and populates `this.pending` with the chunk data, which is then processed by `sync()` on the next frame.
+### Terrain Editing Flow (e.g., `sculptAt`)
+1. `sculptAt` first calls `this.history.saveAround(this.grid, ...)` to save the local area state.
+2. It then calls `TerrainBrush.sculpt(this.grid, ...)` to apply the modification.
+3. The result is returned, indicating if any change occurred.
 
 ## Changing it
 ### Modifying Biome Calculation Logic
-1. Adjust the biome calculation by modifying the logic inside `refreshBiomes()`, specifically where `TerrainRelief.field` is called or how `w` is used to populate `c.biomeMap`.
-2. If the biome calculation depends on new external data, ensure the signature check (`sig`) is updated to include that data source.
-3. If the biome calculation is triggered by an external event, ensure `biomesChanged()` is called when the underlying `relief` data changes.
+1. Modify the logic inside `refreshBiomes()` where `TerrainRelief.field` is called to alter how weights are derived.
+2. If the calculation relies on specific chunk data, ensure `this.grid.biomeOverrides()` is correctly populated before calling `refreshBiomes()`.
+3. If the biome stamp needs to be manually advanced outside of data changes, call `this.biomesChanged()`.
 
 ### Implementing a New Terrain Shaping Tool
-1. Define the new shape logic in a new function within `./terrain-shapes` (or similar).
-2. Implement a wrapper method in `TerrainBehaviour` (e.g., `newToolAt`) that calls `this.oneStep()` around the new shaping function.
-3. Ensure the new tool logic correctly interacts with `this.history.saveAround()` to track changes to `this.grid`.
+1. Define the new shaping logic (e.g., a new function in `TerrainShaping`) that accepts `TerrainGrid` and local coordinates.
+2. Implement a new public method in `TerrainBehaviour` that wraps this logic, similar to `stampAt` or `terraceAt`.
+3. Ensure the new method correctly calls `this.history.saveAround()` before execution and returns a boolean indicating modification.
 
-### Changing Cave Generation Parameters
-1. Modify `addPit()` or `addTunnel()` to accept new parameters or use different internal calculation methods.
-2. If the change affects how the cave is represented, update the `CaveShape.pit` or `CaveShape.pit` calls.
-3. Ensure that if the cave structure changes, `refreshCaves()` correctly detects the change via `caveSignature()` to trigger mesh regeneration.
+### Adjusting Cave Mesh Generation Parameters
+1. Modify the `CaveMesher.create` call within `makeCaveEntity()` to change the default spacing or size calculation.
+2. Adjust the `caveSpacing` property or the logic within `CaveShape.bounds(cave)` if the spatial relationship between caves and chunks needs changing.
+3. If the entity creation fails, the fallback is `null`, so check the return value of `makeCaveEntity()` in `refreshCaves()`.
 
 ## Contracts & pitfalls
-- **History Dependency:** All editing functions (`sculptAt`, `paintAt`, `stampAt`, etc.) rely on `this.history` being correctly managed via `beginStroke`/`endStroke` or `oneStep`. Failure to wrap edits will result in un-undoable changes.
-- **World vs. Local Space:** All editing functions must correctly convert world coordinates (input) to local coordinates using `this.toLocal()` before interacting with `this.grid`.
-- **Cave State Tracking:** `refreshCaves()` relies heavily on `caveSignature()` matching the previous state (`this.caveSeen`) to avoid redundant, expensive mesh/collider updates.
-- **Serialization Fidelity:** Loading chunks requires matching the expected structure of `SavedTerrainChunk` and correctly handling the potential shift between `OLD_PLANT_CHANNELS` and `PLANT_CHANNELS` during deserialization in `loadChunks`.
-- **Collider Dependency:** `refreshColliders()` requires `c.heightVersion` to be accurate; if terrain modification bypasses height updates, colliders will be stale.
+- The `caveSignature` relies on `this.caves` and `this.grid.all()` state; any change to these without updating the signature will cause unnecessary recalculations.
+- `refreshCaves` relies on `CaveShape.boxesMeet` for determining which chunks are affected by a cave; ensure this geometry check is robust.
+- When using `toLocal()`, the transformation matrix `this.transform.modelMatrix` must be valid and invertible for accurate coordinate conversion.
+- `heightAt` returns `undefined` if `throughHoles` is false and the point is inside a hole, which is the expected behavior for collision/raycasting.
+- `layerWeightsAt` assumes the terrain is not inside a hole; if it is, it returns zeroed weights.
 
 ## Configuration
 No configuration.

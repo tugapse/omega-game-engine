@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "PostTargets",
+    "source_path": "/post-processing/post-targets.ts",
+    "doc_path": "/post-processing/post-targets.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages and maintains various RenderTarget objects essential for post-processing pipelines, including pyramid levels, named buffers, and a dedicated depth buffer. It encapsulates resource management, providing methods to generate progressively smaller render targets, store named targets, and handle depth buffers. Furthermore, it integrates an Adaptation object to track automatic exposure state across frames, ensuring proper resource lifecycle management via a dedicated dispose method."
+  },
+  "graph_edges": [
+    {
+      "source": "/post-processing/post-targets.ts",
+      "target": "/core/render/render-target.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

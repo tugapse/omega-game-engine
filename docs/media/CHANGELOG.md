@@ -1,5 +1,68 @@
 # Changelog
 
+## 9.10.1 (2026-12-27)
+
+### Changed
+
+- The playground works on phones: the scenes and the controls are sheets that open from the bottom, and two fingers move and zoom.
+
+## 9.10.0 (2026-12-27)
+
+### Added
+
+- **Post-processing** (`src/post-processing/`): `PostProcessVolume`, for the whole scene or for the cameras in its entity's box, with priority, weight and a distance to blend over. Its effects: `occlusion` (contact shadows in corners and where things touch, not in the fog), `depthOfField`, `autoExposure` (an eye that gets used to the light, all on the GPU), `colorTable` (colours from an image: a strip as Unity's or Unreal's, or squares in rows), `bloom`, `grading` (exposure, temperature, tint, saturation, contrast, and shadows, midtones and highlights), `vignette`, `aberration` and `grain`. Scenes without a volume are drawn exactly as before.
+- **Particles** (`src/particles/`): `ParticleSystemBehaviour`, for smoke, fire, sparks, rain or coins. Each particle is an image that faces the camera (over what is behind it, or adding light) or a **3D model** with any material, lit and with a shadow. Values that are constant, by chance or along a curve; births by time, by distance and in bursts; seven shapes; gravity, push and drag; size and colour along the life. The same seed gives the same particles at any frame rate. From scripts: `play`, `pause`, `stop`, `restart`, `seek`, `emit`, `count`, `isAlive`, `onFinished`.
+- How particles look: images that face the way they go and grow with their speed (`facing`, `stretch`), lie flat on the ground or stay upright; the pictures of a sheet along the life, so many a second or by chance, blending into each other (`frames`); `lit` by the scene's lights and shadows; under its fog (`foggy`); fading into what is behind them, in place of being cut by it (`softness`); and which are over which (`sorting`). Models can point the way they go (`followsMotion`) and be several meshes by chance (`variants`). A wind that turns from place to place (`noise`).
+- Particles that bounce (`collision`), on a level floor or on the scene's colliders, with friction, wear and a limit of rays a step; that leave a ribbon behind them (`trails`), which fades by itself when they die; and that make others (`subEmitters`) when they are born, die or bounce, or all along their life, in a system of an entity under theirs. `ParticleEmitOptions` gains `origin`, `push` and `tint`.
+- `RendererBehaviour.hasOverlay` and `drawOverlay`: an opaque renderer that also draws something transparent, in its turn. `PhysicsWorld.raycast` can pass through sensors (`sensors`).
+- `EngineQuality.particleDensity` and `softParticles`, also in the quality profiles: fewer particles, and without the fading, for weaker devices.
+- `FULL_INSTANCES`: instances with any turn, three scales and a colour, for the lit, unlit and shader graph materials (`INSTANCED_FULL`) and their shadows. `RendererBehaviour.instancing` may name its layout, and `RendererBehaviour.drawMatrix` says where what it draws is.
+- Terrain, for editors: `TerrainHistory.onRecorded`, `cancelStroke` (gives up a stroke, with nothing to redo), `keepRelief` (a stroke undoes the relief too), `replaceGrid`, `TerrainGrid.put` and `takeOver` (a terrain made anew goes on with the strokes of the one it was).
+- `npm run bench:particles`: 10 000 images, plain, with every look on and bouncing, 1 000 trails and 2 000 models.
+- `RenderPipelineSettings.antiAliasing` (`AntiAliasing.Fxaa`, or `AntiAliasing.Msaa` with four samples of each edge): smooth edges. Off unless a scene sets it.
+- `RenderTargetOptions.samples`, with `RenderTarget.resolve` and `bindColor`; `RenderContext.afterSolid`, between what is solid and what is transparent.
+- `RenderPipelineSettings.postEffects` (`PostQuality`), also in the quality presets and, with `antiAliasing`, in `QualityOverrides`: Low and Medium draw bloom from a smaller picture and contact shadows and depth of field with fewer samples, without aberration or grain.
+- `Camera.postProcessing`: off for a camera that draws a map or a mirror to a texture.
+
+### Changed
+
+- Up to 10 spot lights with a shadow per frame, in place of 4 (`RenderPipelineSettings.maxSpotShadows`, `QualityOverrides.maxSpotShadows`). Scenes keep the number they have, 4 unless they changed it, and the Ultra preset asks for 10. The first 8 have the resolution they had; the ninth and tenth half of it.
+
+### Fixed
+
+- Transparent objects (glass, water, sprites) no longer make the canvas itself transparent: the page's background showed through them, so they were lighter or darker than their colour in a game on a page.
+
+## 9.9.0 (2026-12-26)
+
+### Added
+
+- Soft 2D cloud edges (`SkyboxShader.clouds.edgeSoftness`, 0..1, default `0.6`, persisted by `SkySettings`): decouples 2D cloud opacity from optical depth, adds smooth edge erosion (`eatenSoft`), wispy edge breakup, overhead mipmap fix without horizon aliasing, and plain-sky edge softening (`clouds.glsl`).
+
+### Fixed
+
+- Clouds of a sky with an atmosphere, flat and with a volume: no more straight seams across the sky where their picture repeats, seen in Firefox on Intel (OpenGL).
+
+## 9.8.0 (2026-12-26)
+
+### Added
+
+- Unified static, action-based **`Input`** system (`src/input/input-system.ts`, `InputMapConfig`, `createDefaultInputMap`):
+  - Abstracts input sources (keyboard, mouse, WebHID Switch controllers, Gamepad API) behind logical `button`, `axis`, and `vector2` actions (`Input.isActionPressed/Down/Released`, `Input.getAxis`, `Input.getVector2`, `Input.getMotion`, `Input.rumble`).
+  - Supports activatable **Action Maps** (`enableMap`, `disableMap`, `setActiveMap`, e.g. `gameplay` vs `ui`), per-slot multiplayer (`Input.setKeyboardSlot(slot)` and per-binding `slot` overrides), `defaultJoyConMode` (`'horizontal' | 'vertical' | 'dual'` for auto-assignment/auto-pairing), direct controller helpers (`Input.pairControllers`, `Input.setSlotGripMode`, `Input.getSlots`), and JSON persistence (`loadMapJson` / `exportMapJson`).
+  - `Engine.autoUpdateInput` (defaults to `true`) automatically calls `Input.update()` and `InputFrame.clear()` inside `Engine.update()`, and `Engine.destroy()` now cleans up `EngineEventManager` listeners.
+  - Added `Keyboard` as a correctly-spelled alias of `Keybord`.
+- Nintendo Switch controller support (`src/input/`, `SwitchControllerManager`) via **WebHID** with per-slot **Gamepad API** fallback, decoupled from WebGL2 and editor UI:
+  - Supports Pro Controller (`pro`), combined Dual Joy-Con (`dual`), horizontal single Joy-Con (`single-l`, `single-r`) with 90° stick rotation and remapped face buttons, and upright single Joy-Con (`vertical-l`, `vertical-r`).
+  - Canonical input contract (`south`/`east`/`west`/`north`, `shoulderL/R`, `triggerL/R`, `start`/`select`/`home`/`capture`, Y-down `leftStick`/`rightStick`, `activeGrip` telemetry).
+  - Project-persisted JSON calibration (`SwitchCalibrationConfig`) with radial deadzone, axis inversion, and drift offsets resolved by default/kind/slot/device precedence.
+  - Runtime grip switching (`dual` / `single` / `vertical`), player slot LED control (subcommand `0x30`), clean Bluetooth disconnect/reconnect handling, and Linux udev helper script (`scripts/setup-switch-webhid-linux.sh`).
+  - 6-axis IMU support (accelerometer in G and gyroscope in deg/s via report `0x30` + subcommand `0x40`, aligned per grip mode, with primary/secondary motion in `dual` mode and gyro bias/deadzone calibration).
+  - HD Rumble support (`src/input/switch-rumble.ts`, subcommand `0x48` + report `0x10`, `SWITCH_RUMBLE_PRESETS`, `rumbleSlot` / `stopRumble` with auto-stop duration and Gamepad API `vibrationActuator` fallback).
+
+### Changed
+
+- The guide has a site of its own, https://tugapse.github.io/omega-game-engine/guide/, with a search and coloured code, made by `npm run build-guide` without TypeDoc. It is published from `master`, and does not need a new version.
+
 ## 9.7.2 (2026-12-24)
 
 ### Fixed

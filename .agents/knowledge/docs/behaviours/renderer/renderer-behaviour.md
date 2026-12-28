@@ -1,56 +1,62 @@
-# RendererBehaviour (`behaviours/renderer/renderer-behaviour.ts`)
+# RendererBehaviour (`src/behaviours/renderer/renderer-behaviour.ts`)
 
-This file defines the base class for all renderer behaviours, managing the core WebGL drawing pipeline, state configuration, and mesh rendering logic for entities.
+This class is the base implementation for rendering entities, managing WebGL state, shaders, and the drawing of meshes to the canvas or off-screen targets.
 
 ## Look here to
-- How to configure rendering properties like `renderLayer`, `enableBlend`, or `cullFace` for a mesh.
-- Where to modify the WebGL state setup (`setGlSettings`) based on rendering flags.
-- How to implement custom drawing logic for points or lines using `drawPoint` or `drawLine`.
-- How to manage the lifecycle of the rendering state when saving or loading an entity (`toJsonObject`/`fromJson`).
-- How to set up off-screen rendering targets using `setRenderTarget` and `startPass`.
+- How to change the default WebGL rendering states (depth testing, blending, culling) for a renderer.
+- Where to modify the properties exposed in the editor inspector for rendering control.
+- How to implement custom drawing logic for points or lines using the current shader.
+- How to set up rendering to a specific off-screen texture using `setRenderTarget`.
+- How to load and use a specific material asset (`.mat`) to drive the renderer's shader.
+- Where to override the rendering order or define shadow-only rendering behavior.
 
 ## Not here
-- The definition of the mesh geometry itself: managed by [core/mesh.md].
-- The logic for acquiring or managing material assets: handled by [materials/material-assets.ts].
-- The definition of shader uniforms and attributes: found in [enums/shader-uniforms.enum.md].
-- The core entity transformation logic: managed by the parent `EntityBehaviour`.
+- The definition of the `Mesh` data structure itself: see [core/mesh.md](/core/mesh.md).
+- The logic for loading raw resource files: see [core/resources/resources.md](/core/resources/resources.md).
+- The definition of the camera matrices: see [entities/camera.md](/entities/camera.md) (inferred from usage).
+- The full implementation of the `Shader` class: see [shaders/shader.md](/shaders/shader.md).
 
 ## How it works
 ### Initialization Flow
-1. `RendererBehaviour.instanciate(gl)` creates the instance, setting the WebGL context (`_gl`).
-2. `initialize()` calls `setGlSettings()`, `syncAlphaCut()`, and `initializeShader()` to set up WebGL states and buffers.
-3. `setGlSettings()` configures WebGL state based on properties like `enableDephTest`, `enableBlend`, and `enableCullFace`.
+1. `instanciate(gl)` creates a new `RendererBehaviour` instance, initializing the base `Mesh`.
+2. `initialize()` calls `setGlSettings()`, `syncAlphaCut()`, and `initializeShader()` to prepare the renderer.
+3. `setGlSettings()` configures WebGL states (DEPTH_TEST, BLEND, CULL_FACE) based on instance properties.
 4. `initializeShader()` creates necessary buffers if the mesh does not share them.
 
-### Rendering Pass Flow (Off-screen)
-1. `startPass(texture, width, height, clearColor)` calls `setRenderTarget()`.
-2. `setRenderTarget()` creates/binds the `_framebuffer` and `_depthRenderbuffer`, attaching the target texture and setting the viewport.
-3. The rendering logic (e.g., `draw()`) executes drawing commands to the bound framebuffer.
-4. `endPass()` calls `clearRenderTarget()`, unbinding the framebuffer and restoring the main canvas viewport.
+### Rendering Pass Flow
+1. To render to a texture, call `startPass(texture, width, height, clearColor)`, which calls `setRenderTarget()`.
+2. `setRenderTarget()` creates/reuses the FBO (`_framebuffer`) and depth buffer (`_depthRenderbuffer`), attaching the target texture and setting the viewport.
+3. The rendering logic calls `draw()`, which uses the current `shader` to bind vertex arrays, calls `issueDraw()` (which executes `gl.drawElements`), and unbinds.
+4. To return to the main canvas, call `endPass()`, which calls `clearRenderTarget()`.
 
-### Mesh Drawing Flow
-1. `draw()` is called, first checking for `mesh` and `shader`.
-2. `shader.use()` is called, followed by binding the vertex array (`this.instancing?.buffer`).
-3. `issueDraw()` executes `this._gl.drawElements` using the configured `drawPrimitiveType` and `indexCount`.
-4. The shader is unbound and released.
+### Material Loading Flow
+1. Call `useMaterialAsset(uri, settings)` to acquire a material handle from `Resources`.
+2. `MaterialAssets.shaderFor()` creates the appropriate `Shader` using the material.
+3. `useShader(shader)` sets the shader, potentially releasing the old material handle if the material changes.
+4. The material handle is stored in `materialHandle` for subsequent draws.
 
 ## Changing it
-### Modifying rendering flags (e.g., enabling/disabling depth testing)
-1. Change the boolean property (e.g., `this.enableDephTest = false`).
-2. The change will be reflected automatically on the next draw cycle because `setGlSettings()` is called within `setShaderVariables()`.
-3. If you need to force an immediate update, call `setShaderVariables()` manually.
+### Changing Default Rendering States
+1. Modify the properties `enableBlend`, `enableCullFace`, `enableDephTest`, `cullFace`, `dephMode`, etc., on the instance.
+2. These changes are reflected automatically on the next call to `setGlSettings()` (which runs during `initialize()` or `setShaderVariables()`).
 
-### Implementing a custom draw primitive (e.g., drawing a custom shape)
-1. Override `draw()` or use `drawPoint`/`drawLine` if the shape is simple.
-2. If drawing a complex mesh, ensure `this.mesh` is set and that `this.drawPrimitiveType` is correctly set before calling `draw()`.
-3. If the mesh data is not shared, ensure `initializeShader()` has run to create buffers.
+### Implementing Custom Drawing Primitives (Points/Lines)
+1. Implement the desired logic within `drawPoint(point, pointSize, shader)` or `drawLine(start, end)`.
+2. Ensure the `drawPrimitiveType` is set correctly (`GLPrimitiveType.POINTS` or `GLPrimitiveType.LINES`).
+3. The methods rely on the `shader` being set and initialized; ensure `setShaderVariables()` has run.
+
+### Customizing Serialization/Deserialization
+1. To save a new renderer property, add it to `RendererBehaviour.DRAW_SETTINGS`.
+2. Update `drawSettingsOf()` to include the new property.
+3. Update `readDrawSettings()` to correctly assign the property from `jsonObject`.
 
 ## Contracts & pitfalls
-- The `materialHandle` must be explicitly released via `this.materialHandle?.release()` in `destroy()` to prevent resource leaks.
-- When deserializing (`fromJson`), if `material.assetUri` exists, the scene relies on the asynchronous `useMaterialAsset` call to load the correct shader, falling back to the scene's copy if loading fails.
-- `setCameraMatrices()` relies on `Camera.mainCamera` being available and updated before calling.
-- `worldBounds()` assumes the parent entity has a valid transform if it returns `true`.
-- `drawPoint` and `drawLine` require the shader to be fully initialized and bound; otherwise, they warn and exit.
+- `mesh` must be set before `draw()` is called, otherwise rendering will silently fail.
+- `shader` must be set via `useMaterialAsset()` before `draw()` is called.
+- `setRenderTarget` requires a valid `WebGL2RenderingContext` (`_gl`) to be set on the instance first.
+- `drawPoint` and `drawLine` require the shader to have buffers initialized (`shader.buffers.position`).
+- `drawMatrix` relies on `this.parent.transform.modelMatrix` being correctly updated by the entity system.
+- `materialHandle` must be explicitly released via `release()` when the renderer is destroyed or when switching materials to prevent resource leaks.
 
 ## Configuration
 No configuration.

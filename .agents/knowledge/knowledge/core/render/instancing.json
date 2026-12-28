@@ -1,17 +1,22 @@
 {
   "component": {
-    "name": "Instancing",
+    "name": "instancing",
     "source_path": "/core/render/instancing.ts",
     "doc_path": "/core/render/instancing.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the complex logic for rendering multiple instances of a single mesh efficiently using WebGL instancing techniques. It handles packing instance-specific data (position, scale, tint, phase) into a buffer, calculating the combined bounding sphere for all instances, and configuring the WebGL program to correctly read these instance attributes. It provides methods to bind and unbind these attributes to ensure proper rendering state management."
+    "semantic_summary": "This component provides static methods and data structures for managing GPU instancing, allowing multiple copies of a mesh to be rendered efficiently. It defines layouts for compact and full instance data, handles packing instance attributes, and manages the binding and unbinding of these attributes to WebGL programs. Its primary role is to abstract the complex state management required for instanced rendering pipelines."
   },
   "graph_edges": [
     {
       "source": "/core/render/instancing.ts",
       "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/render/instancing.ts",
+      "target": "/shaders/vertex-array.json",
       "relation": "imports"
     }
   ],
