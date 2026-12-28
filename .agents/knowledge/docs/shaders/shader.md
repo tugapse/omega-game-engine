@@ -1,69 +1,72 @@
 # Shader (`src/shaders/shader.ts`)
 
-This file manages the lifecycle of WebGL shader programs, handling source loading, compilation, linking, buffer binding, and uniform setting for rendering geometry.
+This file manages the lifecycle, compilation, and runtime usage of WebGL shader programs, handling vertex attribute binding, uniform setting, and resource sharing.
 
 ## Look here to
-- How to load and compile a shader program using `Shader.instanciate`?
-- What defines the structure of the GPU buffers associated with a shader (`WebGLBuffers`)?
-- How to ensure reusable shader functions are pre-loaded by the resource manager?
-- How to change the shader's behavior based on preprocessor defines (e.g., enabling skinning)?
-- How to bind vertex attributes for standard or packed mesh data?
-- What is the process for sharing a compiled program across multiple `Shader` instances?
+- How to load and compile a shader program from specific vertex and fragment URIs?
+- Where to modify the GLSL source code using preprocessor defines (e.g., `SKINNED`)?
+- How to ensure a shader program is shared across multiple instances for performance?
+- What steps are required to initialize the GPU buffers for a given `MeshData` object?
+- How to bind vertex attributes, including handling interleaved layouts?
+- How to force a shader to recompile when its defines change?
 
 ## Not here
-- The definition of `WebGLBuffer` or `WebGLProgram`: These are native WebGL types.
-- The logic for calculating mesh normals or tangents: Handled within `MeshData` methods (e.g., `mesh.calculateNormals()`).
-- The structure of instance data: Defined in `core/render/instancing.ts` ([core/render/instancing.md]).
-- The specific uniform locations: Managed by `ProgramState` ([core/render/program-state.md]).
+- The definition of `WebGLBuffers` structure: defined in this file.
+- The implementation of `MeshData` or `PackedMeshData`: see [core/mesh.md] and [core/packed-mesh.md].
+- The specific uniform values for rendering: these are set via methods like `setMat4` and rely on [enums/shader-uniforms.enum.md].
+- The logic for creating the `VertexArray`: see [./vertex-array.md].
 
 ## How it works
-### Initializing Shader Program
+### Initializing a Shader Program
 1. Call `Shader.instanciate(gl, material)` to create a new `Shader` instance.
-2. Call `shader.initialize()`:
+2. Call `initialize()`:
     a. Load vertex (`this.vertexUri`) and fragment (`this.fragUri`) sources using `Resources.for().getShader()`.
-    b. Iterate through `Shader.SHADER_FUNCTIONS` to replace placeholders in the sources with actual GLSL code.
-    c. Apply `this.defines` using `Shader.withDefines()`.
-    d. If `this.shareProgram` is true, check `Shader.sharedPrograms` for an existing program; if found, use it and exit initialization.
-    e. If not shared, compile vertex and fragment shaders using `compileShader()`.
-    f. Link shaders into a `WebGLProgram` using `createProgram()`.
+    b. Iterate over `Shader.SHADER_FUNCTIONS` to replace placeholders in the sources with actual GLSL code.
+    c. Apply `this.defines` to both sources using `Shader.withDefines()`.
+    d. Check `this.shareProgram` or `this.isBuiltIn` to see if a shared program exists in `Shader.sharedPrograms`. If found, use it and set `this.usesSharedProgram = true`.
+    e. If no shared program, compile the vertex and fragment shaders using `compileShader()`.
+    f. Link the shaders into a `WebGLProgram` using `createProgram()`.
     g. If sharing is enabled, register the new program in `Shader.sharedPrograms`.
+    h. Set `this._initialized = true`.
 
-### Rendering a Batch of Instances
-1. Call `shader.drawBatch(batch, layout, mode)`:
-    a. Temporarily set `this._buffers` to `batch.mesh` and `this.vertexArray` to `batch.array`.
-    b. Call `this.bindVertexArray(batch.buffer, layout)` to set up the VAO and bind buffers.
-    c. Execute `this.gl.drawElementsInstanced()` using batch data.
-    d. Restore `this._buffers` and `this.vertexArray` to their previous state.
+### Binding Buffers for Drawing
+1. Call `bindVertexArray(instances, layout)`:
+    a. Creates or retrieves the `VertexArray` instance.
+    b. Binds the program and sets up the vertex array callback.
+    c. The callback executes `bindBuffers()` and conditionally calls `Instancing.bind()` if instances are provided.
+2. `bindBuffers()`:
+    a. Binds the necessary buffers (`position`, `normal`, `uv`, etc.) using `bindAttribute()`.
+    b. Calls `bindSkinAttributes()` if the mesh is skinned.
+    c. Binds the index buffer to `gl.ELEMENT_ARRAY_BUFFER`.
 
-### Uploading Mesh Data to GPU
-1. Call `shader.initBuffers(gl, mesh)`:
-    a. Check `mesh.sharesBuffers`. If true, use `SharedMeshes.buffers` to get shared buffers.
-    b. Otherwise, call `this.uploadMesh(gl, mesh)` to create and populate buffers for the instance.
-    c. Store the resulting buffers in `this._buffers` and set `this.indexType`.
+### Drawing an Instance Batch
+1. Call `drawBatch(batch, layout, mode)`:
+    a. Overwrites `this._buffers` and `this.vertexArray` with the batch's data.
+    b. Calls `bindVertexArray(batch.buffer, layout)` to set up the drawing state.
+    c. Executes `gl.drawElementsInstanced()` using the batch's count.
+    d. Restores `this._buffers` and `this.vertexArray` to their previous state.
 
 ## Changing it
-### Modifying Shader Source Includes
-1. Update the GLSL code referenced in `Shader.SHADER_FUNCTIONS` (which points to files in `SHADER_INCLUDES`).
-2. Ensure the corresponding URI in the `Shader` constructor (`fragUri` or `vertexUri`) is correct.
-3. Call `shader.recompile()` to force reloading and recompilation of the program.
+### Changing the Shader Source Includes
+1. Modify the URIs in the `ShaderSources` object (referenced by `this.fragUri` and `this.vertexUri`) if you want to change the default sources.
+2. If you want to add a new reusable function, update the `SHADER_FUNCTIONS` map in `Shader.SHADER_FUNCTIONS` (which points to `SHADER_INCLUDES`).
+3. Ensure `Shader.preFetchFunctionsGlsl()` is called early in the application startup to load the new resource.
 
-### Enabling/Disabling Skinning Support
-1. Set `mesh.sharesBuffers = true` on the `MeshData` instance being rendered.
-2. Ensure the `MeshData` instance is an instance of `SkinnedMeshData` if joint/weight buffers are required.
-3. Call `shader.initBuffers()` on the mesh.
-4. The `bindBuffers()` method will automatically handle binding `joints` and `weights` if they exist in `this._buffers`.
+### Adding a New Preprocessor Define
+1. Call `setDefine(name, true)` on the `Shader` instance before calling `initialize()`.
+2. If the shader is already initialized, call `setDefine(name, true)` which triggers `recompile()`.
+3. If the shader is shared, the new program will be registered in `Shader.sharedPrograms` under a new key derived from the updated source strings.
 
-### Changing Index Buffer Type for Large Meshes
-1. Modify the condition in `uploadMesh()`: `const wide = mesh.vertices.length > 0xffff;`.
-2. If the threshold needs changing, update `0xffff` to the new vertex count limit.
-3. This affects the `indexType` property set on the `Shader` instance.
+### Modifying Buffer Upload Logic
+1. To change how mesh data is uploaded, modify `uploadMesh()` or `SharedMeshes.buffers()` within `initBuffers()`.
+2. If you need to support a new mesh type, update the conditional logic within `uploadMesh()` to handle the new type's data structure.
 
 ## Contracts & pitfalls
-- If `shareProgram` is true, the program is never deleted by `destroy()` unless the context is destroyed, as it is managed statically via `Shader.sharedPrograms`.
-- Calling `bindBuffers()` without first calling `initBuffers()` will result in null buffers being bound, potentially causing rendering failure.
-- If `mesh.sharesBuffers` is true, `destroy()` will not delete the buffers; they must be managed externally by `SharedMeshes`.
-- `recompile()` is asynchronous; subsequent calls to `use()` before initialization completes might use the old program state or fail.
-- `bindAttribute` relies on `ProgramState.of(this.gl, this._shaderProgram)` being valid; do not call it before `initialize()` succeeds.
+- If `shareProgram` is true, the program is shared across all shaders with the same sources/defines; modifying one instance's uniforms does not affect others unless explicitly managed via `ownUniforms`.
+- If `shareProgram` is true, calling `destroy()` on an instance will *not* delete the shared program.
+- `initBuffers()` relies on `mesh.calculateNormals()` and `mesh.calculateTangentsAndBitangents()` being available on `MeshData` instances if normals/tangents are missing.
+- The `indexType` defaults to `UNSIGNED_SHORT` (0x1403) unless `mesh.vertices.length > 0xffff`, in which case it switches to `UNSIGNED_INT`.
+- If `initialize()` fails, `this._initialized` remains false, and `use()` will do nothing until successful initialization or recompilation.
 
 ## Configuration
 No configuration.

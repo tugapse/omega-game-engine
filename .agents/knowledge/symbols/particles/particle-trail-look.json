@@ -2,12 +2,12 @@
   "source_path": "/particles/particle-trail-look.ts",
   "symbols": [
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailShader",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailShader",
       "label": "Class",
       "name": "ParticleTrailShader",
       "parent": "",
       "signature": "export class ParticleTrailShader extends ParticleShader {",
-      "description": "Shader class that extends ParticleShader and is specifically configured for particle trails. It sets the vertex URI to the particle trail specific shader source.",
+      "description": "Shader class that extends ParticleShader, specifically configured for particle trails. It sets its vertex URI to the particle trail specific source and overrides data loading to set a 'u_dot' uniform based on material presence.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,15 +16,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailShader.constructor",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailShader.constructor",
       "label": "Constructor",
       "name": "ParticleTrailShader.constructor",
       "parent": "ParticleTrailShader",
       "signature": "constructor(gl: WebGL2RenderingContext, material: UnlitMaterial)",
-      "description": "Constructs a ParticleTrailShader instance, setting up the necessary WebGL context and material.",
+      "description": "Constructs a ParticleTrailShader instance, initializing it with a WebGL2RenderingContext and an UnlitMaterial. It sets the vertexUri to the particle_trail shader source.",
       "params": {
-        "gl": "The WebGL2RenderingContext used for rendering.",
-        "material": "The UnlitMaterial associated with the shader."
+        "gl": "The WebGL2RenderingContext used for rendering",
+        "material": "The UnlitMaterial associated with the shader"
       },
       "returns": "",
       "raises": [],
@@ -33,12 +33,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailShader.loadDataIntoShader",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailShader.isBuiltIn",
+      "label": "Method",
+      "name": "ParticleTrailShader.isBuiltIn",
+      "parent": "ParticleTrailShader",
+      "signature": "protected override get isBuiltIn(): boolean",
+      "description": "Determines if this instance is considered a built-in shader by checking its class, fragment URI, and vertex URI against specific constants.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailShader.loadDataIntoShader",
       "label": "Method",
       "name": "ParticleTrailShader.loadDataIntoShader",
       "parent": "ParticleTrailShader",
       "signature": "override loadDataIntoShader(): void",
-      "description": "Loads data into the shader, specifically setting the 'u_dot' uniform. It sets this uniform to 0 if the material has a main texture, otherwise it defaults to 2.",
+      "description": "Loads necessary data into the shader. It first calls the parent implementation and then sets the 'u_dot' uniform to 0 if the material has a mainTex, otherwise it sets it to 2.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -47,12 +61,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailLook",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailLook",
       "label": "Class",
       "name": "ParticleTrailLook",
       "parent": "",
       "signature": "export class ParticleTrailLook {",
-      "description": "Manages the rendering pipeline for particle trails. It handles shader initialization, texture loading, and uploading particle point data to the GPU buffers for drawing ribbon-like structures.",
+      "description": "Manages the rendering pipeline for particle trails. It handles shader initialization, texture loading, and GPU buffer uploads required to draw ribbon-like segments based on particle data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -61,14 +75,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailLook.constructor",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailLook.constructor",
       "label": "Constructor",
       "name": "ParticleTrailLook.constructor",
       "parent": "ParticleTrailLook",
       "signature": "constructor(private readonly _gl: WebGL2RenderingContext)",
-      "description": "Creates a ParticleTrailLook instance, requiring a WebGL2RenderingContext to manage rendering resources.",
+      "description": "Initializes the ParticleTrailLook instance by storing the provided WebGL2RenderingContext for use in rendering operations.",
       "params": {
-        "_gl": "The WebGL2RenderingContext."
+        "_gl": "The WebGL2RenderingContext"
       },
       "returns": "",
       "raises": [],
@@ -77,100 +91,100 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailLook.shader",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailLook.shader",
       "label": "Method",
       "name": "ParticleTrailLook.shader",
       "parent": "ParticleTrailLook",
       "signature": "shader(settings: ParticleTrailSettings, look: Pick<ParticleImageLook, 'fadeDistance' | 'frames'>): ParticleTrailShader",
-      "description": "Initializes or reuses the particle trail shader. If no shader exists, it instantiates a new ParticleTrailShader, initializes its buffers (position, uv, normal, tangent, bitangent, indices), and configures the look object with provided settings. It then asynchronously loads the required texture.",
+      "description": "Initializes or retrieves the ParticleTrailShader. If the shader is not yet initialized, it creates a new ParticleTrailShader, initializes its buffers, and sets up the initial buffer structure using a SpriteMesh. It then configures the shader's look properties using settings and look parameters, and asynchronously loads the required texture.",
       "params": {
-        "settings": "Settings object containing rendering parameters, including texture URI.",
-        "look": "Object containing visual parameters like fadeDistance and frames."
+        "settings": "ParticleTrailSettings containing rendering settings",
+        "look": "A subset of ParticleImageLook containing fadeDistance and frames"
       },
-      "returns": "The initialized or reused ParticleTrailShader instance.",
+      "returns": "ParticleTrailShader",
       "raises": [],
-      "side_effects": "Creates and initializes WebGL buffers and a ParticleTrailShader instance if one does not exist; initiates asynchronous texture loading.",
+      "side_effects": "creates a ParticleTrailShader and its associated GPU buffers if not present; initiates asynchronous texture loading",
       "calls": [
         "ParticleTrailShader.initialize",
-        "gl.createBuffer",
-        "shader.initBuffers"
+        "SpriteMesh.new",
+        "Resources.for(this._gl).getTexture"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailLook.upload",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailLook.upload",
       "label": "Method",
       "name": "ParticleTrailLook.upload",
       "parent": "ParticleTrailLook",
       "signature": "upload(trails: ParticleTrails): void",
-      "description": "Sends particle point data to the GPU buffer for rendering. It calculates the effective count of points, ensures a buffer exists, and uploads a subarray of the provided trail data to the GPU using dynamic drawing.",
+      "description": "Updates the GPU data for the particle trails. It calculates the effective count of points from the input ParticleTrails data. If the count is positive, it ensures a GPU buffer exists, binds it, and uploads the relevant subarray of trail data to the GPU using DYNAMIC_DRAW.",
       "params": {
-        "trails": "The ParticleTrails object containing point data."
+        "trails": "The ParticleTrails data containing points and data arrays"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal _buffer state; performs GPU buffer data upload.",
+      "side_effects": "mutates the internal _buffer state and uploads data to the GPU",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailLook.pieces",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailLook.pieces",
       "label": "Property",
       "name": "ParticleTrailLook.pieces",
       "parent": "ParticleTrailLook",
       "signature": "get pieces(): InstanceSource | null",
-      "description": "Returns an InstanceSource object containing the GPU buffer and the calculated count if data is available; otherwise, it returns null.",
+      "description": "Returns the necessary data structure for rendering the trail pieces. It returns an InstanceSource object containing the buffer and count if the buffer exists and the count is positive; otherwise, it returns null.",
       "params": {},
-      "returns": "An InstanceSource object containing buffer and count, or null if no data is uploaded.",
+      "returns": "InstanceSource | null",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailLook.triangles",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailLook.triangles",
       "label": "Property",
       "name": "ParticleTrailLook.triangles",
       "parent": "ParticleTrailLook",
       "signature": "get triangles(): number",
-      "description": "Calculates and returns the total number of triangles required for rendering based on the current point count.",
+      "description": "Calculates and returns the total number of triangles required to render the current trail data, which is twice the calculated point count.",
       "params": {},
-      "returns": "The total number of triangles.",
+      "returns": "number",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailLook.load",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailLook.load",
       "label": "Method",
       "name": "ParticleTrailLook.load",
       "parent": "ParticleTrailLook",
       "signature": "private load(uri: string, material: UnlitMaterial): void",
-      "description": "Asynchronously fetches a texture specified by a URI and assigns it to the material's main texture slot. It prevents redundant loading if the URI has already been processed.",
+      "description": "Asynchronously loads a texture specified by URI into the provided material. It prevents reloading if the URI is the same as the last loaded one. If the URI is provided, it attempts to fetch the texture using Resources.for(this._gl).getTexture(uri) and updates the material's mainTex upon successful retrieval, while logging an error on failure.",
       "params": {
-        "uri": "The URI of the texture to load.",
-        "material": "The UnlitMaterial instance to receive the texture."
+        "uri": "The texture URI to load",
+        "material": "The UnlitMaterial instance to receive the texture"
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal _loadedUri state; initiates asynchronous network/resource loading via Resources.for().getTexture().",
+      "side_effects": "mutates the material's mainTex property; calls console.error on failure",
       "calls": [
-        "Resources.for.getTexture"
+        "Resources.for(this._gl).getTexture"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/particles/particle-trail-look.ts#ParticleTrailLook.destroy",
+      "id": "/src/particles/particle-trail-look.ts#ParticleTrailLook.destroy",
       "label": "Method",
       "name": "ParticleTrailLook.destroy",
       "parent": "ParticleTrailLook",
       "signature": "destroy(): void",
-      "description": "Cleans up all associated resources, including deleting the WebGL buffer and destroying the internal shader instance to prevent memory leaks.",
+      "description": "Cleans up all resources associated with the ParticleTrailLook instance. It deletes the GPU buffer, destroys the associated shader, and resets internal state variables like the loaded URI and point count to prevent memory leaks.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Deletes WebGL buffer; calls destroy on the internal shader; resets internal state variables.",
+      "side_effects": "deletes GPU buffers and destroys shader resources",
       "calls": [],
       "docstring_drift": ""
     }

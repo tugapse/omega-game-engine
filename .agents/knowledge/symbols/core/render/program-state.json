@@ -7,7 +7,21 @@
       "name": "UniformValue",
       "parent": "",
       "signature": "type UniformValue = number | ArrayLike<number>;",
-      "description": "Defines the possible types for a uniform value, which can be a single number or an array-like structure of numbers.",
+      "description": "Represents the possible types for a uniform value, which can be a single number or an array-like structure of numbers (like a vector or matrix).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#UniformKind",
+      "label": "Type",
+      "name": "UniformKind",
+      "parent": "",
+      "signature": "export type UniformKind = 'float' | 'int' | 'vec2' | 'vec3' | 'vec4' | 'mat3' | 'mat4';",
+      "description": "Defines the specific type of a uniform being sent to the GPU, covering scalars, vectors, and matrices.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +35,7 @@
       "name": "states",
       "parent": "",
       "signature": "const states = new WeakMap<WebGLProgram, ProgramState>();",
-      "description": "A WeakMap used to store and retrieve ProgramState instances, keyed by the associated WebGLProgram object, ensuring only one state exists per program.",
+      "description": "A WeakMap used to store and retrieve singleton instances of ProgramState, keyed by their associated WebGLProgram object.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,28 +49,11 @@
       "name": "ProgramState",
       "parent": "",
       "signature": "export class ProgramState {",
-      "description": "Manages and caches the locations of uniforms and attributes for a linked WebGL program, tracking the last set values to prevent redundant state changes during rendering.",
+      "description": "Manages the state of a linked WebGL program, tracking uniform locations, last known values, and which user is currently claiming the program state for rendering.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/core/render/program-state.ts#ProgramState.constructor",
-      "label": "Constructor",
-      "name": "ProgramState.constructor",
-      "parent": "ProgramState",
-      "signature": "private constructor(private readonly gl: WebGL2RenderingContext, private readonly program: WebGLProgram) {}",
-      "description": "Initializes a new ProgramState instance, requiring the rendering context and the specific WebGL program it tracks.",
-      "params": {
-        "gl": "The WebGL2RenderingContext used for querying locations.",
-        "program": "The linked WebGLProgram whose state is being tracked."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates internal maps tracking uniform locations and values",
       "calls": [],
       "docstring_drift": ""
     },
@@ -66,14 +63,14 @@
       "name": "ProgramState.of",
       "parent": "ProgramState",
       "signature": "static of(gl: WebGL2RenderingContext, program: WebGLProgram): ProgramState",
-      "description": "Retrieves an existing ProgramState object associated with a given WebGLProgram or creates a new one if none exists. It uses the static 'states' WeakMap for lookup and storage.",
+      "description": "Retrieves or creates the singleton ProgramState object associated with a specific WebGLProgram. It checks the global 'states' map first before instantiating a new state.",
       "params": {
-        "gl": "The rendering context.",
-        "program": "The linked program for which the state is requested."
+        "gl": "The WebGL2RenderingContext associated with the program.",
+        "program": "The linked WebGLProgram instance."
       },
       "returns": "the existing or newly created ProgramState instance",
       "raises": [],
-      "side_effects": "modifies the global 'states' WeakMap",
+      "side_effects": "updates the global 'states' WeakMap",
       "calls": [],
       "docstring_drift": ""
     },
@@ -83,16 +80,14 @@
       "name": "ProgramState.uniform",
       "parent": "ProgramState",
       "signature": "uniform(name: string): WebGLUniformLocation | null",
-      "description": "Retrieves the location ID for a specified uniform name on the linked program. If the location has not been queried before, it queries the WebGL context and stores the result for future calls.",
+      "description": "Retrieves the WebGLUniformLocation for a given uniform name. If the location is not cached in the internal map, it queries the WebGL context and stores the result before returning it.",
       "params": {
-        "name": "The name of the uniform."
+        "name": "The uniform's name."
       },
-      "returns": "the WebGLUniformLocation object, or null if the uniform is not used by the program",
+      "returns": "the WebGLUniformLocation, or null if the program does not use the uniform",
       "raises": [],
-      "side_effects": "mutates the internal 'uniforms' Map by calling gl.getUniformLocation",
-      "calls": [
-        "gl.getUniformLocation"
-      ],
+      "side_effects": "mutates the internal 'uniforms' map",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -101,16 +96,14 @@
       "name": "ProgramState.attribute",
       "parent": "ProgramState",
       "signature": "attribute(name: string): number",
-      "description": "Retrieves the location ID for a specified attribute name on the linked program. If the location has not been queried before, it queries the WebGL context and stores the result for future calls.",
+      "description": "Retrieves the location index for a specified attribute name. If the location is not cached, it queries the WebGL context and stores the result before returning it.",
       "params": {
-        "name": "The name of the attribute."
+        "name": "The attribute's name."
       },
-      "returns": "the attribute location ID, or -1 if the attribute is not used by the program",
+      "returns": "the attribute location index, or -1 if the program does not use the attribute",
       "raises": [],
-      "side_effects": "mutates the internal 'attributes' Map by calling gl.getAttribLocation",
-      "calls": [
-        "gl.getAttribLocation"
-      ],
+      "side_effects": "mutates the internal 'attributes' map",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -119,14 +112,135 @@
       "name": "ProgramState.changes",
       "parent": "ProgramState",
       "signature": "changes(name: string, value: UniformValue): boolean",
-      "description": "Checks if a uniform value needs to be updated on the GPU by comparing the provided value against the last remembered value. If the value has changed, it updates the internal state and returns true; otherwise, it returns false.",
+      "description": "Determines if a uniform's value has changed since the last recorded state. If the value is a number, it checks for strict equality. If it is an ArrayLike, it performs an element-wise comparison using Math.fround(). If it's a new type, it stores a copy of the input value. Returns true if a change was detected and the state was updated.",
       "params": {
         "name": "The uniform's name.",
-        "value": "The value about to be sent to the uniform."
+        "value": "The value about to be sent, which can be a number or an array-like structure."
       },
-      "returns": "true if the value has changed and needs updating, false otherwise",
+      "returns": "true if the value has changed and the state was updated, false otherwise",
       "raises": [],
-      "side_effects": "mutates the internal 'values' Map, potentially modifying a stored Float32Array in place",
+      "side_effects": "mutates the internal 'values' map by storing the new value or a copy",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#ProgramState.send",
+      "label": "Method",
+      "name": "ProgramState.send",
+      "parent": "ProgramState",
+      "signature": "send(name: string, kind: UniformKind, value: UniformValue, use: () => void): void",
+      "description": "Sends a uniform's value to the GPU only if the value has changed according to 'changes()'. It records the uniform's kind, executes a provided 'use' callback, and then calls the private 'upload' method to perform the actual GL call.",
+      "params": {
+        "name": "The uniform's name.",
+        "kind": "The type of the uniform (e.g., 'float', 'vec3').",
+        "value": "The value to be sent.",
+        "use": "A callback function that puts the program in use."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls the provided 'use' callback, mutates internal 'kinds' map",
+      "calls": [
+        "ProgramState.uniform",
+        "ProgramState.changes",
+        "ProgramState.upload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#ProgramState.upload",
+      "label": "Method",
+      "name": "ProgramState.upload",
+      "parent": "ProgramState",
+      "signature": "private upload(location: WebGLUniformLocation, kind: UniformKind, value: UniformValue): void",
+      "description": "Performs the actual WebGL call to upload the uniform value to the GPU. It uses a switch statement based on the 'UniformKind' to dispatch to the correct WebGL function (e.g., gl.uniform1f, gl.uniform4fv).",
+      "params": {
+        "location": "The WebGLUniformLocation retrieved for the uniform.",
+        "kind": "The type of the uniform.",
+        "value": "The value to upload."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "performs a WebGL state change via the context 'gl'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#ProgramState.claim",
+      "label": "Method",
+      "name": "ProgramState.claim",
+      "parent": "ProgramState",
+      "signature": "claim(user: object, own: UniformNames, use: () => void): void",
+      "description": "Handles state takeover when a new user begins rendering. If the current user is different, it updates the internal user state. It then iterates over uniforms the new user has set but which are missing from the current state's recorded kinds, sending their last known value (or zero if scalar) to reset them.",
+      "params": {
+        "user": "The object representing the user taking control.",
+        "own": "An instance of UniformNames detailing the uniforms the user has set.",
+        "use": "A callback function that puts the program in use."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates 'user' state, calls 'send' for missing uniforms",
+      "calls": [
+        "ProgramState.send"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#UniformNames",
+      "label": "Class",
+      "name": "UniformNames",
+      "parent": "",
+      "signature": "export class UniformNames {",
+      "description": "Tracks the set of uniforms that a specific user has set for a program. It provides methods to check which uniforms are known to the user but not recorded in the program's state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal sets and arrays tracking known uniforms",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#UniformNames.add",
+      "label": "Method",
+      "name": "UniformNames.add",
+      "parent": "UniformNames",
+      "signature": "add(name: string): void",
+      "description": "Adds a uniform name to the set of uniforms known by this instance. It prevents duplicates and resets the 'known' counter if the name was already present.",
+      "params": {
+        "name": "The name of the uniform to add."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'names' Set",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#UniformNames.missingFrom",
+      "label": "Method",
+      "name": "UniformNames.missingFrom",
+      "parent": "UniformNames",
+      "signature": "missingFrom(kinds: ReadonlyMap<string, unknown>): readonly string[]",
+      "description": "Calculates and returns an array of uniform names that are present in the provided 'kinds' map but are not present in this instance's set of known names. It caches this result if the size of the 'kinds' map has not changed.",
+      "params": {
+        "kinds": "A read-only map containing the kinds of uniforms recorded in the program state."
+      },
+      "returns": "an array of uniform names that are missing from this instance's set",
+      "raises": [],
+      "side_effects": "mutates the internal 'missing' array if the cache needs recalculation",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/program-state.ts#UniformNames.clear",
+      "label": "Method",
+      "name": "UniformNames.clear",
+      "parent": "UniformNames",
+      "signature": "clear(): void",
+      "description": "Resets the state of the UniformNames tracker by clearing all known names and resetting the internal 'known' counter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears the internal 'names' Set and resets 'known'",
       "calls": [],
       "docstring_drift": ""
     }

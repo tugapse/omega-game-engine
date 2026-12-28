@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 9.10.2 (2026-12-28)
 
 ### Fixed
 

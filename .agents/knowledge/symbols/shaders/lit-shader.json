@@ -2,12 +2,12 @@
   "source_path": "/shaders/lit-shader.ts",
   "symbols": [
     {
-      "id": "src/shaders/lit-shader.ts#LitMapKey",
+      "id": "/src/shaders/lit-shader.ts#LitMapKey",
       "label": "Type",
       "name": "LitMapKey",
       "parent": "",
       "signature": "type LitMapKey = 'mainTex' | 'normalTex' | 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex';",
-      "description": "Defines the possible keys for texture maps used in the lit material, specifying which PBR map type is being referenced.",
+      "description": "Defines the set of keys used to identify specific texture maps associated with a lit material.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitMap",
+      "id": "/src/shaders/lit-shader.ts#LitMap",
       "label": "Interface",
       "name": "LitMap",
       "parent": "",
       "signature": "interface LitMap { key: LitMapKey; uniform: string; unit: number; builtin: string; fallback: FallbackTexture; }",
-      "description": "Describes the structure for a single texture map used in the lit shader, including its key, uniform name, texture unit, built-in fallback, and fallback identifier.",
+      "description": "Describes a single texture map configuration for the lit shader, specifying its key, uniform name, texture unit, built-in fallback, and fallback texture reference.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LIT_MAPS",
+      "id": "/src/shaders/lit-shader.ts#LIT_MAPS",
       "label": "Constant",
       "name": "LIT_MAPS",
       "parent": "",
       "signature": "const LIT_MAPS: readonly LitMap[] = [...]",
-      "description": "A constant array defining the fixed texture units and properties for all standard PBR maps used by the LitShader, such as mainTex, normalTex, etc.",
+      "description": "A constant array defining the fixed texture units (0, 1, 3, 4, 5, 6) and associated uniforms for standard PBR maps.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader",
+      "id": "/src/shaders/lit-shader.ts#LitShader",
       "label": "Class",
       "name": "LitShader",
       "parent": "Shader",
-      "signature": "export class LitShader extends Shader {",
-      "description": "Service that manages the rendering logic for materials using a standard Physically Based Rendering (PBR) lighting model, handling various texture maps and material properties.",
+      "signature": "export class LitShader extends Shader { ... }",
+      "description": "Implements the shader logic for materials using standard physically-based rendering (PBR) lighting, managing the binding and loading of multiple texture maps.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,26 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader._className",
-      "label": "Property",
-      "name": "LitShader._className",
-      "parent": "LitShader",
-      "signature": "protected override _className = \"LitShader\"",
-      "description": "Internal property used to identify this class within the rendering pipeline.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/shaders/lit-shader.ts#LitShader.askedDefaults",
+      "id": "/src/shaders/lit-shader.ts#LitShader.askedDefaults",
       "label": "Property",
       "name": "LitShader.askedDefaults",
       "parent": "LitShader",
       "signature": "private readonly askedDefaults = new Set<LitMap>();",
-      "description": "Stores a set of LitMap entries for which the built-in texture has already been requested to prevent redundant asynchronous loading.",
+      "description": "Tracks which LitMap configurations have already been requested to load their built-in fallback texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.instanciate",
+      "id": "/src/shaders/lit-shader.ts#LitShader.instanciate",
       "label": "Method",
       "name": "LitShader.instanciate",
       "parent": "LitShader",
       "signature": "public static override instanciate(gl: WebGL2RenderingContext, material: LitMaterial): LitShader",
-      "description": "Factory method that creates and returns a new instance of LitShader, requiring a WebGL 2 context and an associated LitMaterial.",
+      "description": "Factory method that creates and returns a new instance of LitShader, initializing it with the provided rendering context and material.",
       "params": {
         "gl": "The WebGL 2 rendering context.",
         "material": "The material instance associated with this shader."
@@ -103,12 +89,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.constructor",
+      "id": "/src/shaders/lit-shader.ts#LitShader.constructor",
       "label": "Constructor",
       "name": "LitShader.constructor",
       "parent": "LitShader",
       "signature": "constructor(override gl: WebGL2RenderingContext, override material: LitMaterial)",
-      "description": "Initializes the LitShader by calling the parent constructor, setting up the shader program using default fragment and vertex sources.",
+      "description": "Initializes the LitShader by calling the parent constructor, setting up the shader program using default vertex and fragment sources.",
       "params": {
         "gl": "The WebGL 2 rendering context.",
         "material": "The material instance to be used by this shader."
@@ -120,155 +106,156 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.cutsAlpha",
+      "id": "/src/shaders/lit-shader.ts#LitShader.isBuiltIn",
       "label": "Property",
-      "name": "LitShader.cutsAlpha",
+      "name": "LitShader.isBuiltIn",
       "parent": "LitShader",
-      "signature": "public override get cutsAlpha(): boolean",
-      "description": "Determines if this shader instance is the primary lit shader by checking if its fragment URI matches the default lit shader source.",
+      "signature": "protected override get isBuiltIn(): boolean",
+      "description": "Determines if the current shader instance is the default lit shader configuration by checking its URI and class type.",
       "params": {},
-      "returns": "A boolean indicating if the shader is the primary lit shader.",
+      "returns": "A boolean indicating if the shader is the default lit configuration.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.loadDataIntoShader",
+      "id": "/src/shaders/lit-shader.ts#LitShader.cutsAlpha",
+      "label": "Property",
+      "name": "LitShader.cutsAlpha",
+      "parent": "LitShader",
+      "signature": "public override get cutsAlpha(): boolean",
+      "description": "Checks if the shader's fragment URI matches the default lit shader fragment source, indicating it supports alpha cutting.",
+      "params": {},
+      "returns": "A boolean indicating if the shader supports alpha cutting.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/lit-shader.ts#LitShader.loadDataIntoShader",
       "label": "Method",
       "name": "LitShader.loadDataIntoShader",
       "parent": "LitShader",
       "signature": "public override loadDataIntoShader(): void",
-      "description": "Loads all necessary material properties, including color, UV scale/offset, and camera position, from the associated LitMaterial into the shader uniforms.",
+      "description": "Loads all necessary material properties, such as color, UV scale/offset, and texture uniforms, from the associated LitMaterial into the shader uniforms. It first ensures all required textures are bound.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
         "LitShader.bindMaps",
-        "setVec4",
-        "setVec2",
-        "setFloat",
-        "setInt",
+        "this.setVec4",
+        "this.setVec2",
+        "this.setFloat",
+        "this.setInt",
         "Camera.mainCamera.transform.worldPosition"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.bindMaps",
+      "id": "/src/shaders/lit-shader.ts#LitShader.bindMaps",
       "label": "Method",
       "name": "LitShader.bindMaps",
       "parent": "LitShader",
       "signature": "protected bindMaps(): void",
-      "description": "Binds the material's texture maps for the current draw call. It iterates over LIT_MAPS, binds the texture if loaded, or binds a fallback texture if the texture is still loading.",
+      "description": "Binds the material's texture maps for the current draw call. It iterates over LIT_MAPS, binds the texture if loaded, or binds a fallback texture if the texture is null or not loaded.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Activates and binds textures to specific GL texture units.",
+      "side_effects": "Mutates the WebGL state by activating and binding textures to specific units.",
       "calls": [
-        "LitShader.mapTexture",
-        "FallbackTextures.get",
-        "setInt"
+        "this.mapTexture",
+        "FallbackTextures.get"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.mapTexture",
+      "id": "/src/shaders/lit-shader.ts#LitShader.mapTexture",
       "label": "Method",
       "name": "LitShader.mapTexture",
       "parent": "LitShader",
       "signature": "private mapTexture(map: LitMap): Texture | null",
-      "description": "Retrieves the texture associated with a map key. If the texture is not present, it triggers a default texture request and returns null; otherwise, it returns the texture instance.",
+      "description": "Retrieves the texture associated with a map key from the material. If the texture is missing, it triggers an asynchronous request for the default texture; otherwise, it returns the texture or null if loading is in progress.",
       "params": {
-        "map": "The LitMap definition containing texture information."
+        "map": "The LitMap configuration object."
       },
-      "returns": "The Texture instance if loaded, or null if it is currently loading.",
+      "returns": "The Texture object if loaded, or null if the texture is not yet ready.",
       "raises": [],
-      "side_effects": "May initiate asynchronous texture loading via texture.load().",
+      "side_effects": "",
       "calls": [
-        "LitShader.askDefault"
+        "this.askDefault"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.askDefault",
+      "id": "/src/shaders/lit-shader.ts#LitShader.askDefault",
       "label": "Method",
       "name": "LitShader.askDefault",
       "parent": "LitShader",
       "signature": "private askDefault(map: LitMap): void",
-      "description": "Requests the built-in texture for an empty map slot. It adds the map to the askedDefaults set to prevent duplicates and asynchronously fetches the texture using Resources.",
+      "description": "Requests the built-in fallback texture for a map if it hasn't been requested before. It adds the map to the askedDefaults set and asynchronously fetches the texture from Resources.",
       "params": {
-        "map": "The LitMap definition for which the default texture is needed."
+        "map": "The LitMap configuration object whose default texture needs to be requested."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initiates an asynchronous resource request for a built-in texture.",
+      "side_effects": "Mutates the material by assigning the fetched texture to the corresponding map key.",
       "calls": [
-        "Resources.for",
-        "Resources.getTexture"
+        "Resources.for"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.release",
+      "id": "/src/shaders/lit-shader.ts#LitShader.release",
       "label": "Method",
       "name": "LitShader.release",
       "parent": "LitShader",
-      "signature": "override release(): void",
-      "description": "Releases resources associated with the shader by explicitly unbinding all associated texture maps held by the material.",
+      "signature": "public override release(): void",
+      "description": "Releases resources associated with the shader by explicitly unbinding all associated textures (mainTex, normalTex, etc.) from the material.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Unbinds textures from the GL context.",
-      "calls": [
-        "LitMaterial.mainTex.unBind",
-        "LitMaterial.normalTex.unBind",
-        "LitMaterial.specularTex.unBind",
-        "LitMaterial.roughnessTex.unBind",
-        "LitMaterial.aoTex.unBind",
-        "LitMaterial.emissiveTex.unBind"
-      ],
+      "side_effects": "Unbinds textures from the material.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.toJsonObject",
+      "id": "/src/shaders/lit-shader.ts#LitShader.toJsonObject",
       "label": "Method",
       "name": "LitShader.toJsonObject",
       "parent": "LitShader",
-      "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the current state of the shader into a JSON object, including serialized data for the main and normal textures.",
+      "signature": "public override toJsonObject(): JsonSerializedData",
+      "description": "Serializes the shader's current state into a JSON object, including serialized references for the main and normal textures from the material.",
       "params": {},
-      "returns": "The serialized data structure.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "super.toJsonObject",
-        "LitMaterial.mainTex.toJsonObject",
-        "LitMaterial.normalTex.toJsonObject"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/shaders/lit-shader.ts#LitShader.EXTRA_MAP_DEFAULTS",
-      "label": "Constant",
-      "name": "LitShader.EXTRA_MAP_DEFAULTS",
-      "parent": "LitShader",
-      "signature": "static get EXTRA_MAP_DEFAULTS(): Record<ExtraMap, string>",
-      "description": "A static getter that provides access to the built-in texture defaults used for extra map slots, mirroring LitMaterial's defaults.",
-      "params": {},
-      "returns": "A record mapping ExtraMap keys to string identifiers.",
+      "returns": "The serialized data structure conforming to JsonSerializedData.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.fromJson",
+      "id": "/src/shaders/lit-shader.ts#LitShader.EXTRA_MAP_DEFAULTS",
+      "label": "Constant",
+      "name": "LitShader.EXTRA_MAP_DEFAULTS",
+      "parent": "LitShader",
+      "signature": "static get EXTRA_MAP_DEFAULTS(): Record<ExtraMap, string>",
+      "description": "Provides read-only access to the built-in textures used as defaults for extra map slots, mirroring the configuration in LitMaterial.",
+      "params": {},
+      "returns": "A record mapping ExtraMap keys to their corresponding built-in texture strings.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shaders/lit-shader.ts#LitShader.fromJson",
       "label": "Method",
       "name": "LitShader.fromJson",
       "parent": "LitShader",
-      "signature": "override async fromJson(jsonObject: JsonSerializedData): Promise<void>",
-      "description": "Deserializes the shader state from a JSON object. It first calls the parent deserialization, then loads the material state, and finally handles older file formats containing extra maps.",
+      "signature": "public override async fromJson(jsonObject: JsonSerializedData): Promise<void>",
+      "description": "Deserializes the shader state from a JSON object. It first calls the parent's deserialization, then delegates material deserialization and extra map deserialization.",
       "params": {
         "jsonObject": "The data structure containing serialized shader information."
       },
@@ -277,40 +264,32 @@
       "side_effects": "",
       "calls": [
         "super.fromJson",
-        "LitMaterial.fromJson",
-        "LitMaterial.extraMapsFromJson"
+        "this.material.fromJson",
+        "this.material.extraMapsFromJson"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#LitShader.destroy",
+      "id": "/src/shaders/lit-shader.ts#LitShader.destroy",
       "label": "Method",
       "name": "LitShader.destroy",
       "parent": "LitShader",
       "signature": "public override destroy(): void",
-      "description": "Destroys the shader instance and ensures all associated texture resources held by the material are explicitly destroyed.",
+      "description": "Destroys the shader instance and ensures all associated texture resources (mainTex, normalTex, etc.) are properly released and destroyed.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Destroys texture resources.",
-      "calls": [
-        "super.destroy",
-        "LitMaterial.mainTex.destroy",
-        "LitMaterial.normalTex.destroy",
-        "LitMaterial.specularTex.destroy",
-        "LitMaterial.roughnessTex.destroy",
-        "LitMaterial.aoTex.destroy",
-        "LitMaterial.emissiveTex.destroy"
-      ],
+      "side_effects": "Destroys associated texture resources.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/shaders/lit-shader.ts#ExtraMap",
+      "id": "/src/shaders/lit-shader.ts#ExtraMap",
       "label": "Type",
       "name": "ExtraMap",
       "parent": "",
       "signature": "type ExtraMap = 'specularTex' | 'roughnessTex' | 'aoTex' | 'emissiveTex';",
-      "description": "A type alias defining the specific keys that can be used to represent extra texture maps.",
+      "description": "A type alias defining the keys for extra texture maps that can be stored alongside the main material properties.",
       "params": {},
       "returns": "",
       "raises": [],

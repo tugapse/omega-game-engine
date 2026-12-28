@@ -2,12 +2,12 @@
   "source_path": "/particles/particle-shader.ts",
   "symbols": [
     {
-      "id": "/src/particles/particle-shader.ts#ParticleImageLook",
-      "label": "Interface",
+      "id": "src/particles/particle-shader.ts#ParticleImageLook",
+      "label": "Type",
       "name": "ParticleImageLook",
       "parent": "",
       "signature": "export interface ParticleImageLook { facing: number; stretch: number; frames: ParticleFrames; brightness: number; fadeDistance: number; adds: boolean; }",
-      "description": "Defines the visual characteristics of how a particle system's images are rendered from the shader's perspective. It encapsulates parameters like facing direction, stretch factor, frame data, brightness, fading distance, and additive blending.",
+      "description": "Defines the visual characteristics of a particle system as perceived by its shader. It encapsulates properties like orientation, scaling, frame sequence, and fading behavior.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/particles/particle-shader.ts#ParticleShader",
+      "id": "src/particles/particle-shader.ts#ParticleShader",
       "label": "Class",
       "name": "ParticleShader",
       "parent": "",
       "signature": "export class ParticleShader extends UnlitShader {",
-      "description": "A shader class specialized for rendering particle systems that do not utilize a traditional 3D model. It extends UnlitShader and configures specific uniforms based on particle system look data.",
+      "description": "A specialized shader designed for rendering particle systems that do not rely on traditional 3D models. It inherits from UnlitShader and configures itself to handle particle-specific rendering logic.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/particles/particle-shader.ts#ParticleShader.look",
+      "id": "src/particles/particle-shader.ts#ParticleShader.look",
       "label": "Property",
       "name": "ParticleShader.look",
       "parent": "ParticleShader",
       "signature": "look: ParticleImageLook | null = null;",
-      "description": "Stores the rendering parameters for the particle system, which is set by the system drawing the particles. If null, default values are used during shader data loading.",
+      "description": "Holds the visual configuration data for the particle system, set by the system drawing the shader. It can be null if no specific look data is provided.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,29 +44,29 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/particles/particle-shader.ts#ParticleShader.instanciate",
+      "id": "src/particles/particle-shader.ts#ParticleShader.instanciate",
       "label": "Method",
       "name": "ParticleShader.instanciate",
       "parent": "ParticleShader",
       "signature": "static override instanciate(gl: WebGL2RenderingContext, material: UnlitMaterial): ParticleShader",
-      "description": "Creates and returns a new instance of ParticleShader, initializing it with the provided WebGL2RenderingContext and UnlitMaterial.",
+      "description": "Creates and returns a new instance of ParticleShader. This static method is the designated way to instantiate the shader.",
       "params": {
-        "gl": "The WebGL2RenderingContext used for rendering.",
+        "gl": "The WebGL2RenderingContext required for shader initialization.",
         "material": "The UnlitMaterial associated with the shader."
       },
-      "returns": "a new ParticleShader instance",
+      "returns": "A new ParticleShader instance.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/particles/particle-shader.ts#ParticleShader.constructor",
+      "id": "src/particles/particle-shader.ts#ParticleShader.constructor",
       "label": "Constructor",
       "name": "ParticleShader.constructor",
       "parent": "ParticleShader",
       "signature": "constructor(gl: WebGL2RenderingContext, material: UnlitMaterial)",
-      "description": "Initializes the ParticleShader by calling the parent constructor and setting the specific fragment and vertex shader URIs to particle-specific sources. It also ensures the 'look' property is excluded from serialization.",
+      "description": "Initializes the ParticleShader instance. It sets the fragment and vertex shader URIs to the particle-specific sources and registers 'look' as a key to ignore during serialization.",
       "params": {
         "gl": "The WebGL2RenderingContext.",
         "material": "The UnlitMaterial."
@@ -78,21 +78,38 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/particles/particle-shader.ts#ParticleShader.loadDataIntoShader",
+      "id": "src/particles/particle-shader.ts#ParticleShader.isBuiltIn",
+      "label": "Method",
+      "name": "ParticleShader.isBuiltIn",
+      "parent": "ParticleShader",
+      "signature": "protected override get isBuiltIn(): boolean",
+      "description": "Determines if the current instance is a built-in ParticleShader instance by checking its class, fragment URI, and vertex URI against expected values.",
+      "params": {},
+      "returns": "A boolean indicating if the shader is built-in.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-shader.ts#ParticleShader.loadDataIntoShader",
       "label": "Method",
       "name": "ParticleShader.loadDataIntoShader",
       "parent": "ParticleShader",
       "signature": "override loadDataIntoShader(): void",
-      "description": "Loads rendering data into the shader uniforms. It first calls the parent's loading method, then sets uniforms like u_dot, u_brightness, u_facing, u_stretch, u_sheet, u_softness, and u_adds based on the instance's 'look' property or defaults. It also sets fixed uniforms for scene depth and shadow atlas mapping, and sets the camera's world position as u_eye.",
+      "description": "Populates shader uniforms with data derived from the instance's configuration and the current rendering context. It first calls the parent's implementation, then sets uniforms like u_dot, u_brightness, u_facing, u_stretch, u_sheet, u_softness, and u_adds based on the 'look' property. It also sets u_eye using Camera.mainCamera.transform.worldPosition and configures scene depth and shadow atlas map units.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "reads Camera.mainCamera.transform.worldPosition; sets rendering context uniforms.",
       "calls": [
         "UnlitShader.loadDataIntoShader",
         "this.setInt",
         "this.setFloat",
-        "this.setVec3"
+        "this.setVec3",
+        "Camera.mainCamera.transform.worldPosition",
+        "this.setInt",
+        "this.setInt"
       ],
       "docstring_drift": ""
     }

@@ -6,27 +6,12 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the ParticleShader class, which inherits from UnlitShader to manage rendering logic for particle systems lacking traditional models. It is responsible for injecting particle-specific uniforms like brightness, facing, and stretch into the shader based on configuration data. It relies on external systems to provide the necessary 'look' data and camera position for correct rendering context."
+    "semantic_summary": "ParticleShader is a specialized UnlitShader designed to render particle systems that lack traditional geometry. It manages rendering parameters like facing, stretch, brightness, and fading by setting uniforms based on a ParticleImageLook configuration. It integrates camera world position and specific rendering pass data (depth, shadow atlas) into its shader uniforms for accurate particle visualization."
   },
   "graph_edges": [
     {
       "source": "/particles/particle-shader.ts",
       "target": "/shaders/unlit-shader.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/particles/particle-shader.ts",
-      "target": "/core/render/pass/shadow-atlas-pass.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/particles/particle-shader.ts",
-      "target": "/core/render/scene-copy.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/particles/particle-shader.ts",
-      "target": "/entities/camera.ts",
       "relation": "depends_on"
     },
     {
@@ -37,6 +22,21 @@
     {
       "source": "/particles/particle-shader.ts",
       "target": "/shaders/shader-sources.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-shader.ts",
+      "target": "/entities/camera.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-shader.ts",
+      "target": "/core/render/scene-copy.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/particles/particle-shader.ts",
+      "target": "/core/render/pass/shadow-atlas-pass.ts",
       "relation": "depends_on"
     }
   ],
