@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The Engine class acts as the primary orchestrator for the application lifecycle, managing state, scene transitions, and core dependencies. It initializes the DependencyManager and EngineEventManager upon construction. Its main responsibilities include driving the runtime loop via update and render methods, handling focus state changes, and coordinating scene lifecycle events like initialization and destruction."
+    "semantic_summary": "The Engine class serves as the central orchestrator for the application lifecycle, managing state, scene transitions, and core system initialization. It coordinates the DependencyManager, EventManager, and the active Scene instance. Its primary responsibilities include handling the update/render loop, managing input state based on the `autoUpdateInput` flag, and managing application focus events."
   },
   "graph_edges": [
     {
@@ -21,13 +21,33 @@
     },
     {
       "source": "/engine.ts",
-      "target": "/core/resources/resources.json",
+      "target": "/engine.json",
       "relation": "imports"
     },
     {
       "source": "/engine.ts",
-      "target": "/core/resources/resource-manager.json",
+      "target": "/engine.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/engine.ts",
+      "target": "/engine.json",
       "relation": "imports"
+    },
+    {
+      "source": "/engine.ts",
+      "target": "/engine.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/engine.ts",
+      "target": "/engine.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/engine.ts",
+      "target": "/engine.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

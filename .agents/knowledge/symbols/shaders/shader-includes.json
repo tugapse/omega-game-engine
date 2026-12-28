@@ -6,8 +6,8 @@
       "label": "Constant",
       "name": "SHADER_INCLUDES",
       "parent": "",
-      "signature": "export const SHADER_INCLUDES: { [key: string]: string } =",
-      "description": "A map that holds key strings representing shader include directives and maps them to the actual GLSL function source code strings.",
+      "signature": "export const SHADER_INCLUDES: { [key: string]: string } = { ... }",
+      "description": "A registry mapping symbolic include names used in shaders to their actual GLSL function source code strings. It is used by `withIncludes` to substitute placeholders in a base shader source string.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,15 +21,17 @@
       "name": "withIncludes",
       "parent": "",
       "signature": "export function withIncludes(source: string): string",
-      "description": "Processes a shader source string by iterating over the SHADER_INCLUDES map. For every directive found in the source, it replaces the directive string with the corresponding embedded GLSL function code.",
+      "description": "Processes a shader source string by iterating over all defined symbolic includes. If the input source contains a symbolic include string, it replaces that string with the corresponding GLSL code retrieved from `EMBEDDED_SHADERS` using the mapping in `SHADER_INCLUDES`. It returns the fully substituted source string.",
       "params": {
         "source": "The raw shader source string to process"
       },
-      "returns": "The modified shader source string with all included functions substituted",
+      "returns": "The shader source string with all symbolic includes replaced by their actual GLSL code",
       "raises": [],
-      "side_effects": "mutates the local 'source' variable during iteration",
+      "side_effects": "",
       "calls": [
-        "Object.entries"
+        "Object.entries",
+        "source.includes",
+        "source.replaceAll"
       ],
       "docstring_drift": ""
     }

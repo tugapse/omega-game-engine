@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "Input",
+    "source_path": "/input/input-system.ts",
+    "doc_path": "/input/input-system.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the static, unified facade for the Omega Engine's input system, abstracting physical inputs (keyboard, mouse, Gamepad API, Switch WebHID) into logical, slot-aware actions. It manages configuration, map loading, and the per-frame update cycle by coordinating with the SwitchControllerManager. It allows gameplay code to query action states (pressed, down, vector) without needing to know the underlying hardware source."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/input-system.ts",
+      "target": "/core/input.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/input-system.ts",
+      "target": "/input/input-action-evaluator.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/input-system.ts",
+      "target": "/input/input-actions-types.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/input-system.ts",
+      "target": "/input/input-map-serializer.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/input-system.ts",
+      "target": "/input/switch-controller-manager.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

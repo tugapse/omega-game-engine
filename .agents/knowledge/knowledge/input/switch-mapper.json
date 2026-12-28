@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "switch-mapper",
+    "source_path": "/input/switch-mapper.ts",
+    "doc_path": "/input/switch-mapper.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the core logic mapper, translating raw input states from various Nintendo Switch controller configurations (Pro, Dual, Single Left/Right, Vertical) into a standardized CanonicalControllerState. It handles complex transformations, including axis inversion, rotation adjustments based on physical grip orientation, and IMU data processing. The functions mutate the output state in-place to maintain high performance for real-time input handling."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/switch-mapper.ts",
+      "target": "/input/switch-mapper.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "switch-calibration",
+      "switch-types"
+    ],
+    "has_side_effects": true
+  }
+}

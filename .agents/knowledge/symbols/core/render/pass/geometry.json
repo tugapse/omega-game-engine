@@ -7,7 +7,7 @@
       "name": "GeometryPass",
       "parent": "",
       "signature": "export class GeometryPass extends JsonSerializable implements IRenderPass",
-      "description": "Service that draws the frame's entities into the bound target, handling opaque, skybox, and transparent geometry in specific drawing orders. It manages the WebGL context and camera uniform buffer object.",
+      "description": "Service that implements the core rendering logic for drawing scene entities in three distinct phases: opaque, skybox, and transparent geometry. It manages the rendering pipeline by updating camera uniforms and iterating over sorted entity lists.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,13 +21,13 @@
       "name": "GeometryPass.constructor",
       "parent": "GeometryPass",
       "signature": "constructor(gl: WebGL2RenderingContext)",
-      "description": "Creates a new instance of GeometryPass, initializing the internal WebGL context and creating a CameraUBO.",
+      "description": "Creates a new instance of GeometryPass, initializing internal WebGL context and the CameraUBO.",
       "params": {
         "gl": "The WebGL2RenderingContext to use for rendering operations."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "initializes internal state (this.gl, this.ubo)",
+      "side_effects": "Initializes internal state (gl, ubo)",
       "calls": [
         "CameraUBO.new"
       ],
@@ -39,7 +39,7 @@
       "name": "GeometryPass.initialize",
       "parent": "GeometryPass",
       "signature": "public initialize(): void",
-      "description": "Initializes the render pass. This method currently performs no operations.",
+      "description": "Initializes the render pass, performing no specific actions in this implementation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -53,18 +53,21 @@
       "name": "GeometryPass.execute",
       "parent": "GeometryPass",
       "signature": "public execute(_scene: Scene, ctx?: RenderContext): void",
-      "description": "Executes the geometry rendering pass by updating the camera UBO, then sequentially drawing opaque, skybox, and transparent entities. It conditionally captures the scene if a transparent entity requires it.",
+      "description": "Executes the geometry rendering pass by first updating the CameraUBO with view and projection matrices. It then iterates over opaque, skybox, and transparent entities, calling draw() on each. For transparent entities, it conditionally captures a scene copy if the renderer supports it and the copy hasn't been made.",
       "params": {
         "_scene": "The scene containing the entities to render.",
         "ctx": "The render context containing frame data and camera information."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates ctx.sceneCopy if capture is called",
+      "side_effects": "Mutates the state managed by RenderContext (e.g., calling ctx.sceneCopy?.capture)",
       "calls": [
         "CameraUBO.update",
         "entity.draw",
-        "ctx.sceneCopy.capture"
+        "ctx.afterSolid?.()",
+        "entity.getBehaviour",
+        "renderer.drawOverlay",
+        "ctx.sceneCopy?.capture"
       ],
       "docstring_drift": ""
     },
@@ -74,7 +77,7 @@
       "name": "GeometryPass.cleanup",
       "parent": "GeometryPass",
       "signature": "public cleanup(): void",
-      "description": "Cleans up resources associated with the render pass. This method currently performs no operations.",
+      "description": "Cleans up resources associated with the render pass, performing no specific actions in this implementation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -88,7 +91,7 @@
       "name": "GeometryPass.resize",
       "parent": "GeometryPass",
       "signature": "public resize(_width: number, _height: number): void",
-      "description": "Handles resizing of the rendering viewport. This method currently performs no operations.",
+      "description": "Handles resizing of the rendering viewport, performing no specific actions in this implementation.",
       "params": {
         "_width": "The new width of the viewport.",
         "_height": "The new height of the viewport."
@@ -105,13 +108,13 @@
       "name": "GeometryPass.setGl",
       "parent": "GeometryPass",
       "signature": "public setGl(gl: WebGL2RenderingContext): void",
-      "description": "Sets or updates the WebGL2RenderingContext and reinitializes the CameraUBO, allowing the pass to adapt to a new rendering context.",
+      "description": "Sets or updates the WebGL2RenderingContext and reinitializes the CameraUBO using the provided context.",
       "params": {
         "gl": "The new WebGL2RenderingContext."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.gl and re-instantiates this.ubo",
+      "side_effects": "Mutates internal state (gl, ubo)",
       "calls": [
         "CameraUBO.new"
       ],
@@ -123,7 +126,7 @@
       "name": "GeometryPass.toJsonObject",
       "parent": "GeometryPass",
       "signature": "public override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the current instance of GeometryPass into a JSON structure using the base class implementation.",
+      "description": "Serializes the current instance into a JSON structure by calling getBaseJsonInfo.",
       "params": {},
       "returns": "The serialized data.",
       "raises": [],
@@ -139,7 +142,7 @@
       "name": "GeometryPass.fromJson",
       "parent": "GeometryPass",
       "signature": "public override fromJson(jsonObject: JsonSerializedData): void",
-      "description": "Deserializes the instance from a JSON structure by calling the base class deserialization method.",
+      "description": "Deserializes the instance from a JSON structure by calling the parent's fromJson method.",
       "params": {
         "jsonObject": "The JSON data to load from."
       },

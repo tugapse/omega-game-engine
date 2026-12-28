@@ -1,0 +1,55 @@
+{
+  "source_path": "/particles/particle-frames.ts",
+  "symbols": [
+    {
+      "id": "/particles/particle-frames.ts#ParticleSheet",
+      "label": "Class",
+      "name": "ParticleSheet",
+      "parent": "",
+      "signature": "export class ParticleSheet {",
+      "description": "A utility class that provides static methods for calculating the total number of frames within a particle sheet and determining the specific frame index based on particle lifecycle parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/particles/particle-frames.ts#ParticleSheet.count",
+      "label": "Method",
+      "name": "ParticleSheet.count",
+      "parent": "ParticleSheet",
+      "signature": "static count(f: ParticleFrames): number",
+      "description": "Calculates the total number of frames available in a particle sheet by multiplying the floored maximum of its columns by the floored maximum of its rows.",
+      "params": {
+        "f": "The ParticleFrames object containing sheet dimensions"
+      },
+      "returns": "The total number of frames (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/particles/particle-frames.ts#ParticleSheet.frame",
+      "label": "Method",
+      "name": "ParticleSheet.frame",
+      "parent": "ParticleSheet",
+      "signature": "static frame(f: ParticleFrames, count: number, age: number, part: number, pick: number): number",
+      "description": "Determines the specific frame index a particle should display based on its age, lifecycle progress, and playback mode. It handles Chance, Rate, and cyclical playback modes differently.",
+      "params": {
+        "f": "The ParticleFrames object defining playback rules",
+        "count": "The total number of frames in the sheet",
+        "age": "Seconds since the particle was born",
+        "part": "The particle's progress through its life, from 0 to 1",
+        "pick": "The particle's unique identifier, from 0 to 1"
+      },
+      "returns": "The calculated frame index (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

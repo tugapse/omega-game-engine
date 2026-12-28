@@ -1,38 +1,42 @@
 # ShaderSources (`src/shaders/shader-sources.ts`)
 
-This file centralizes static mappings that link abstract shader names (like 'entity' or 'skybox') to their specific relative asset file paths for fragment and vertex shaders.
+This file centralizes static mappings for relative asset paths to various fragment and vertex shader files used throughout the engine.
 
 ## Look here to
-- find the asset path for the 'entity' fragment shader
-- determine the correct vertex shader path for the 'handle' component
-- see all available fragment shader types for post-processing effects
-- locate the file path for the 'skybox' vertex shader
-- check the path for the 'default_lit' fragment shader
+- find the path for the 'entity_picker' fragment shader
+- determine the correct vertex shader path for a 'handle'
+- see which shader is used for 'default_lit' rendering
+- locate the path for the 'bloom_down' post-processing shader
+- check the asset path for the 'sky_atmosphere' shader
+- identify the shader used for 'water' rendering
 
 ## Not here
-- Shader compilation or loading logic: Handled elsewhere in the engine.
-- Shader uniform or attribute definitions: These are defined within the shader files themselves.
-- Runtime shader selection logic: This file only provides the paths; selection logic is external.
+- Shader loading or compilation logic: Handled elsewhere in the engine.
+- Shader program execution: Managed by the rendering pipeline.
+- Specific shader uniform definitions: These are defined within the individual shader files referenced here.
 
 ## How it works
-### Static Path Definition
-The class defines two static read-only objects: `frag` and `vertex`. These objects map string keys (shader identifiers) to string values (relative file paths). Accessing these properties directly provides the required path for a specific shader type.
+### Accessing Fragment Shader Paths
+1. Access the static `ShaderSources.frag` object.
+2. Use a string key (e.g., 'entity_picker') to retrieve the corresponding relative asset path string.
+
+### Accessing Vertex Shader Paths
+1. Access the static `ShaderSources.vertex` object.
+2. Use a string key (e.g., 'handle') to retrieve the corresponding relative asset path string.
 
 ## Changing it
 ### Adding a new fragment shader type
-1. Add a new key-value pair to the `ShaderSources.frag` object.
-2. Ensure the corresponding shader file exists at the specified relative path in the assets directory.
-3. Update any code that consumes this map to use the new identifier.
+1. Add a new key-value pair to `ShaderSources.frag`.
+2. Ensure the provided path points to a valid `.frag` or `.glsl` file in the assets directory.
 
 ### Adding a new vertex shader type
-1. Add a new key-value pair to the `ShaderSources.vertex` object.
-2. Ensure the corresponding shader file exists at the specified relative path in the assets directory.
-3. Update any code that consumes this map to use the new identifier.
+1. Add a new key-value pair to `ShaderSources.vertex`.
+2. Ensure the provided path points to a valid `.vert` or `.glsl` file in the assets directory.
 
 ## Contracts & pitfalls
-- The paths listed in `frag` and `vertex` are relative to the asset root and must be correct for the engine to load the shaders.
-- The keys used in these maps are the canonical identifiers expected by the rendering pipeline.
-- Modification of these paths requires corresponding asset files to exist in the specified locations.
+- The keys used in `ShaderSources.frag` and `ShaderSources.vertex` must match the identifiers used by rendering components.
+- All paths are relative to the asset root and must be correct for the engine to load the shaders.
+- The file uses `/* eslint-disable */` and `@ts-nocheck`, indicating that static analysis checks are intentionally bypassed for this file.
 
 ## Configuration
 No configuration.

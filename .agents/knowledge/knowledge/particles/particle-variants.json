@@ -1,0 +1,55 @@
+{
+  "component": {
+    "name": "ParticleVariants",
+    "source_path": "/particles/particle-variants.ts",
+    "doc_path": "/particles/particle-variants.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the collection and state of various mesh variants utilized within a particle system. It is responsible for synchronizing the internal set of variants with an external list, calculating geometric properties like reach and triangle count, and handling the complex logic of splitting particles into system-owned versus external mesh variants. Furthermore, it manages the GPU lifecycle by uploading instance data for each loaded variant to WebGL buffers."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-variants.ts",
+      "target": "/core/mesh.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-variants.ts",
+      "target": "/core/model/model-part-uri.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-variants.ts",
+      "target": "/core/render/culling.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-variants.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-variants.ts",
+      "target": "/core/resources/resources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-variants.ts",
+      "target": "/shaders/shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-variants.ts",
+      "target": "/shaders/vertex-array.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

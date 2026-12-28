@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "switch-rumble",
+    "source_path": "/input/switch-rumble.ts",
+    "doc_path": "/input/switch-rumble.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a utility module dedicated to encoding the specific 4-byte and 9-byte data structures required for controlling Nintendo Switch HD Rumble motors via report 0x10. It handles the complex mathematical mapping of desired low and high frequencies, along with normalized amplitude [0, 1], into hardware-specific byte sequences. The primary functions, `encodeHdRumble` and `buildRumbleReport`, are responsible solely for payload construction, abstracting away the actual transmission logic. It utilizes predefined presets for common feedback patterns."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/switch-rumble.ts",
+      "target": "/input/switch-rumble.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

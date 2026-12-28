@@ -1,0 +1,744 @@
+{
+  "source_path": "/particles/particle-system-behaviour.ts",
+  "symbols": [
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleKind",
+      "label": "Enum",
+      "name": "ParticleKind",
+      "parent": "",
+      "signature": "export enum ParticleKind { Image = 0, Model = 1 }",
+      "description": "Defines the type of particle entity. It can be an image that faces the camera or a 3D model using a material.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleBlending",
+      "label": "Enum",
+      "name": "ParticleBlending",
+      "parent": "",
+      "signature": "export enum ParticleBlending { Alpha = 0, Additive = 1 }",
+      "description": "Specifies how particle visuals mix with the background elements. It can be standard alpha blending or additive blending for effects like fire.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleFacing",
+      "label": "Enum",
+      "name": "ParticleFacing",
+      "parent": "",
+      "signature": "export enum ParticleFacing { Camera = 0, Motion = 1, Ground = 2, Upright = 3 }",
+      "description": "Determines the orientation of image particles relative to the camera or world axes. Options include facing the camera, following motion, lying flat on the ground, or remaining upright.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSorting",
+      "label": "Enum",
+      "name": "ParticleSorting",
+      "parent": "",
+      "signature": "export enum ParticleSorting { Distance = 0, NewestOnTop = 1, OldestOnTop = 2 }",
+      "description": "Controls the order in which overlapping particles are rendered. It supports sorting by distance (nearest first), newest particle first, or oldest particle first.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#SETTINGS",
+      "label": "Constant",
+      "name": "SETTINGS",
+      "parent": "",
+      "signature": "const SETTINGS = ['duration', 'loop', 'prewarm', 'delay', 'maxParticles', 'space', 'seed', 'emission', 'shape', 'forces', 'sizeOverLife', 'colorOverLife', 'noise', 'frames', 'collision', 'trails', 'subEmitters'] as const satisfies readonly (keyof ParticleSettings)[]",
+      "description": "A list of configuration fields that are serialized and deserialized for the particle system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#OWN",
+      "label": "Constant",
+      "name": "OWN",
+      "parent": "",
+      "signature": "const OWN = ['playOnStart', 'speed', 'destroyWhenFinished', 'textureUri', 'brightness', 'scale', 'sortingLayer', 'orderInLayer', 'facing', 'stretch', 'sorting', 'softness', 'lit', 'foggy', 'followsMotion', 'variants'] as const",
+      "description": "A list of properties on ParticleSystemBehaviour that are considered user-defined and should be saved/loaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#COLLIDERS",
+      "label": "Constant",
+      "name": "COLLIDERS",
+      "parent": "",
+      "signature": "const COLLIDERS: ParticleRay = (from, way, most) => PhysicsWorld.main?.raycast(from, way, most, true, null, false) ?? null",
+      "description": "A function that finds the scene's colliders by calling PhysicsWorld.main.raycast, specifically filtering for colliders and not sensors.",
+      "params": {
+        "from": "Starting point of the ray",
+        "way": "Direction vector of the ray",
+        "most": "Maximum distance for the ray"
+      },
+      "returns": "The result of the raycast, or null if no collider is found",
+      "raises": [],
+      "side_effects": "reads the physics world state",
+      "calls": [
+        "PhysicsWorld.main.raycast"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour",
+      "label": "Class",
+      "name": "ParticleSystemBehaviour",
+      "parent": "",
+      "signature": "export class ParticleSystemBehaviour extends MeshRendererBehaviour implements ParticleSettings, ParticleReceiver",
+      "description": "Service that manages the entire lifecycle of a particle system, handling emission, simulation, rendering, and state changes. It adapts its rendering pipeline based on whether particles are images or 3D models.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state, reads physics world state, performs rendering operations",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.instanciate",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.instanciate",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "static override instanciate(gl: WebGL2RenderingContext): ParticleSystemBehaviour",
+      "description": "Factory method that creates and returns a new instance of ParticleSystemBehaviour, ensuring it is initialized with the provided WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext required for initialization"
+      },
+      "returns": "A new ParticleSystemBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.constructor",
+      "label": "Constructor",
+      "name": "ParticleSystemBehaviour",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Constructs the particle system behaviour by initializing default settings, setting up the particle simulation, trail rendering, and sub-emitter communication. It then calls dress() to set up the initial mesh and shader based on the default particle kind (Image).",
+      "params": {
+        "gl": "The WebGL2RenderingContext"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initializes internal simulation, ribbon, and variant managers; calls dress()",
+      "calls": [
+        "ParticleDefaults.settings",
+        "ParticleSimulation",
+        "ParticleTrailLook",
+        "ParticleSubEmitters",
+        "ParticleVariants",
+        "this.dress"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.play",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.play",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "play(): void",
+      "description": "Starts the particle system if it has not started, or resumes it if it was paused. It ensures the system is marked as playing and unpaused.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets internal playing and paused state flags",
+      "calls": [
+        "this.restart"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.pause",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.pause",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "pause(): void",
+      "description": "Stops the particle system's active simulation by setting the paused state flag, while allowing the system to remain initialized.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets the internal paused state flag",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.stop",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.stop",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "stop(options: { clear?: boolean } = {}): void",
+      "description": "Halts the particle simulation. If the 'clear' option is true, it also resets the particle buffer count and clears the trails.",
+      "params": {
+        "options": "An object containing a boolean 'clear' flag to reset particle data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "stops the simulation, potentially clears particle and trail data",
+      "calls": [
+        "this._simulation.stop",
+        "this.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.restart",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.restart",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "restart(): void",
+      "description": "Resets the system's state to a starting point. It synchronizes sub-emitters, restarts the simulation, and sets the started flag, ensuring it only emits if it is not being asked for by another system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "resets internal state flags, restarts simulation, triggers change notification",
+      "calls": [
+        "this.sync",
+        "this._subs.restart",
+        "this._simulation.restart",
+        "this._subs.settle",
+        "this.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.seek",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.seek",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "seek(seconds: number): void",
+      "description": "Jumps the particle system to a specific point in time, restarting the system and advancing the simulation to the given number of seconds.",
+      "params": {
+        "seconds": "The time in seconds to seek to"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "restarts the system and advances simulation time",
+      "calls": [
+        "this.restart",
+        "this._simulation.skip",
+        "this._subs.settle",
+        "this.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.isSubEmitter",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.isSubEmitter",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "get isSubEmitter(): boolean",
+      "description": "Checks if any system higher up in the hierarchy is emitting particles into this system. It traverses up the parent chain and checks if any ancestor sub-emitter asks for this system.",
+      "params": {},
+      "returns": "True if any ancestor system is emitting into this one, false otherwise",
+      "raises": [],
+      "side_effects": "reads parent hierarchy state",
+      "calls": [
+        "e.getBehaviour",
+        "above._subs.asks"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.sync",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.sync",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private sync(): void",
+      "description": "Synchronizes the sub-emitter system with the current state of the particle system and sets the simulation listener to the sub-emitter manager if it has active listeners.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this._subs.sync",
+        "this._simulation.listener = this._subs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.others",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.others",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private get others(): (() => void) | undefined",
+      "description": "Returns a function that represents the collective action of all sub-emitters if they are active. This function is used by the simulation to advance time when multiple systems are running concurrently.",
+      "params": {},
+      "returns": "A function to execute for sub-emitter advancement, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this._subs.follow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.receive",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.receive",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "receive(count: number, options: ParticleEmitOptions): void",
+      "description": "Receives a request to emit particles from an ancestor system. It ensures the system is started, sets itself to playing, emits the specified count of particles, and marks itself as unsettled to trigger a change notification.",
+      "params": {
+        "count": "The number of particles to emit",
+        "options": "Options governing particle emission"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets internal playing state, emits particles via simulation, sets unsettled flag",
+      "calls": [
+        "this.restart",
+        "this._simulation.emit",
+        "this.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.settle",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.settle",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "settle(): void",
+      "description": "Finalizes the state of the sub-emitter system. If the system was unsettled, it triggers a change notification, and it settles the sub-emitter manager.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "triggers change notification if unsettled, settles sub-emitter state",
+      "calls": [
+        "this.changed",
+        "this._subs.settle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.follow",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.follow",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "follow(): void",
+      "description": "Advances the simulation by a fixed step amount when the system is being driven by a collective step from an ancestor system. It marks the system as unsettled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "advances simulation time, sets unsettled flag",
+      "calls": [
+        "this._simulation.skip",
+        "this.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.emit",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.emit",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "emit(count: number, options?: ParticleEmitOptions): number",
+      "description": "Forces the system to emit particles immediately, even if it is not currently playing. It restarts the system if it hasn't started, sets playing state, emits the requested count, and notifies changes.",
+      "params": {
+        "count": "The number of particles to emit",
+        "options": "Optional emission parameters"
+      },
+      "returns": "The number of particles successfully made",
+      "raises": [],
+      "side_effects": "sets playing state, emits particles, triggers change notification",
+      "calls": [
+        "this.restart",
+        "this._simulation.emit",
+        "this.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.count",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.count",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "get count(): number",
+      "description": "Returns the current number of active particles in the system's buffer.",
+      "params": {},
+      "returns": "The count of active particles",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.isPlaying",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.isPlaying",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "get isPlaying(): boolean",
+      "description": "Checks if the particle system is currently in an active playing state.",
+      "params": {},
+      "returns": "True if the system is playing, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.isAlive",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.isAlive",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "get isAlive(): boolean",
+      "description": "Determines if the system has any active particles, any active trails, or if the simulation is currently emitting particles.",
+      "params": {},
+      "returns": "True if any particle or trail is active, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.playTime",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.playTime",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "get playTime(): number",
+      "description": "Returns the current elapsed time of the particle system simulation.",
+      "params": {},
+      "returns": "The current simulation time in seconds",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.previewing",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.previewing",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "get previewing(): boolean",
+      "description": "Indicates whether the system is currently being previewed in the editor, which affects simulation speed and state.",
+      "params": {},
+      "returns": "True if previewing is active, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.previewing",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.previewing",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "set previewing(on: boolean)",
+      "description": "Sets the previewing state of the system. If turning on, it restarts the system and sets playing state; if turning off, it stops the system and resets the started state.",
+      "params": {
+        "on": "The boolean value to set the previewing state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "changes internal state flags, potentially calls restart or stop",
+      "calls": [
+        "this.restart",
+        "this.stop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.previewSpeed",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.previewSpeed",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "get previewSpeed(): number",
+      "description": "Retrieves the speed multiplier used during editor previewing, relative to the system's base speed.",
+      "params": {},
+      "returns": "The preview speed multiplier",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.previewSpeed",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.previewSpeed",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "set previewSpeed(speed: number)",
+      "description": "Sets the speed multiplier for editor previewing, ensuring the value is never negative.",
+      "params": {
+        "speed": "The desired preview speed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates internal preview speed state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.updatesInEditor",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.updatesInEditor",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "override get updatesInEditor(): boolean",
+      "description": "Returns true if the system is currently in preview mode, indicating it should be updated during editor rendering.",
+      "params": {},
+      "returns": "True if previewing, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.update",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.update",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "override update(elapsed: number): void",
+      "description": "Updates the particle system state based on the elapsed time. It checks if the system should start automatically, advances the simulation if playing, synchronizes sub-emitters, and calls finish() if the system is not finished, not asked for, and has no living particles.",
+      "params": {
+        "elapsed": "The time elapsed since the last frame"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "advances simulation time, updates internal state, triggers change notification",
+      "calls": [
+        "this.play",
+        "this.sync",
+        "this._simulation.advance",
+        "this._subs.settle",
+        "this.finish"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.finish",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.finish",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private finish(): void",
+      "description": "Marks the system as finished. It emits a 'onFinished' signal and, if configured, removes the system from its parent scene tree.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets finished flag, emits signal, potentially removes entity from scene",
+      "calls": [
+        "this.onFinished.emit",
+        "this.parent?.scene?.removeTree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.place",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.place",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private place(): mat4",
+      "description": "Calculates and returns the world transformation matrix (model matrix) of the particle system's parent entity.",
+      "params": {},
+      "returns": "The parent entity's model matrix",
+      "raises": [],
+      "side_effects": "reads parent transform state",
+      "calls": [
+        "this.parent.transform.updateMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.changed",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.changed",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private changed(): void",
+      "description": "Updates the system's internal version and state flags. It calculates the bounding sphere based on the mesh and variants, determines if the system is bounded, and calls unroll() to update trail data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "increments version, updates bounding sphere, calls unroll()",
+      "calls": [
+        "Culling.localSphere",
+        "ParticleInstances.bounds",
+        "this.unroll"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.unroll",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.unroll",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private unroll(): void",
+      "description": "Processes the particle trails to update the system's bounding sphere. It writes the current trail data to the buffer and then calculates the minimum and maximum extents of the trails within the bounds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal bounds state, updates trail data",
+      "calls": [
+        "this._simulation.trails.write",
+        "this.bounds.hold"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.drawnAs",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.drawnAs",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private get drawnAs(): ParticleStretch",
+      "description": "Calculates and returns a ParticleStretch object describing how the particles should be drawn, including whether they are images, their scale, and if they follow motion or have stretch.",
+      "params": {},
+      "returns": "A ParticleStretch object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.kind",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.kind",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "get kind(): ParticleKind",
+      "description": "Gets the current particle kind (Image or Model) of the system.",
+      "params": {},
+      "returns": "The current ParticleKind",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.kind",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.kind",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "set kind(kind: ParticleKind)",
+      "description": "Sets the particle kind of the system. Changing this triggers a re-initialization of the mesh and shader via dress() and updates the system's state.",
+      "params": {
+        "kind": "The new ParticleKind"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "changes internal kind state, calls dress() and changed()",
+      "calls": [
+        "this.dress",
+        "this.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.blending",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.blending",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "get blending(): ParticleBlending",
+      "description": "Gets the current blending mode of the particle system.",
+      "params": {},
+      "returns": "The current ParticleBlending",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.blending",
+      "label": "Property",
+      "name": "ParticleSystemBehaviour.blending",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "set blending(blending: ParticleBlending)",
+      "description": "Sets the particle blending mode. If the system is an Image type, this change triggers a blend mode update.",
+      "params": {
+        "blending": "The new ParticleBlending mode"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates internal blending state, potentially calls blend()",
+      "calls": [
+        "this.blend"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.dress",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.dress",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private dress(): void",
+      "description": "Configures the rendering assets based on the current particle kind. It sets the mesh (SpriteMesh or CubePrimitive) and selects the appropriate shader (ParticleShader or LitShader), destroying the old shader if one exists.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "replaces mesh and shader, updates render layer and lighting flags",
+      "calls": [
+        "new Mesh",
+        "new SpriteMesh",
+        "new CubePrimitive",
+        "new ParticleShader",
+        "new UnlitMaterial",
+        "new LitShader",
+        "new LitMaterial",
+        "this.useShader"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.blend",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.blend",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private blend(): void",
+      "description": "Sets the system's blend mode based on the particle kind and whether additive blending is enabled. It uses a static helper to determine the correct source and destination factors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates internal blend mode state",
+      "calls": [
+        "ParticleSystemBehaviour.mixing"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.mixing",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.mixing",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private static mixing(adds: boolean): RendererBehaviour['blendMode']",
+      "description": "A static helper that returns the appropriate blend mode configuration. If 'adds' is true, it configures additive blending (ONE, ONE); otherwise, it uses standard alpha blending (SRC_ALPHA, ONE_MINUS_SRC_ALPHA).",
+      "params": {
+        "adds": "Boolean indicating if additive blending should be used"
+      },
+      "returns": "The blend mode configuration",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-system-behaviour.ts#ParticleSystemBehaviour.loadTexture",
+      "label": "Method",
+      "name": "ParticleSystemBehaviour.loadTexture",
+      "parent": "ParticleSystemBehaviour",
+      "signature": "private loadTexture(): void",
+      "description": "Loads the texture specified by textureUri into the particle shader material. It only initiates the asynchronous load if the URI has changed since the last load attempt.",
+      "params": {}
+    }
+  ]
+}

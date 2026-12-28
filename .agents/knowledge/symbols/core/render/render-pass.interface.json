@@ -6,8 +6,8 @@
       "label": "Interface",
       "name": "RenderContext",
       "parent": "",
-      "signature": "interface RenderContext { gl: WebGL2RenderingContext; frame: FrameData; target: RenderTarget; source?: RenderTarget; sceneCopy?: SceneCopy; skyLight?: Float32Array | null; depth?: WebGLTexture | null; }",
-      "description": "Context that provides necessary state for a rendering pass during execution. It contains the WebGL context, frame data, primary rendering target, and optional inputs like previous frame results or scene copies.",
+      "signature": "export interface RenderContext { gl: WebGL2RenderingContext; frame: FrameData; target: RenderTarget; source?: RenderTarget; sceneCopy?: SceneCopy; afterSolid?: () => void; skyLight?: Float32Array | null; depth?: WebGLTexture | null; }",
+      "description": "Defines the execution environment passed to a rendering pass, providing access to the WebGL2 context, current frame data, and rendering targets. It includes optional inputs like previous render results or scene copy data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Interface",
       "name": "IRenderPass",
       "parent": "",
-      "signature": "interface IRenderPass { name: string; initialize(gl: WebGL2RenderingContext): void; execute(scene: Scene, ctx?: RenderContext): void; cleanup(): void; resize(width: number, height: number): void; setGl(gl: WebGL2RenderingContext): void; }",
-      "description": "Defines the contract that any rendering pass must adhere to when executing within the rendering pipeline. It mandates methods for initialization, execution, cleanup, and handling viewport changes.",
+      "signature": "export interface IRenderPass { name: string; initialize(gl: WebGL2RenderingContext): void; execute(scene: Scene, ctx?: RenderContext): void; cleanup(): void; resize(width: number, height: number): void; setGl(gl: WebGL2RenderingContext): void; }",
+      "description": "Defines the contract for any rendering pass, dictating its lifecycle methods such as initialization, execution, cleanup, and handling viewport changes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,9 +35,9 @@
       "name": "IRenderPass.initialize",
       "parent": "IRenderPass",
       "signature": "initialize(gl: WebGL2RenderingContext): void",
-      "description": "Initializes the rendering pass by setting up its necessary WebGL resources using the provided rendering context.",
+      "description": "Initializes the rendering pass by configuring it using the provided WebGL rendering context. This method sets up the pass for rendering operations.",
       "params": {
-        "gl": "The WebGL context to use."
+        "gl": "The WebGL context to use"
       },
       "returns": "",
       "raises": [],
@@ -51,10 +51,10 @@
       "name": "IRenderPass.execute",
       "parent": "IRenderPass",
       "signature": "execute(scene: Scene, ctx?: RenderContext): void",
-      "description": "Executes the core rendering logic for the pass, using the provided scene data. It handles the rendering process, optionally utilizing the state provided by the RenderContext.",
+      "description": "Executes the core rendering logic for the pass using the provided scene data and rendering context. The behavior depends on the specific pass implementation.",
       "params": {
-        "scene": "The scene data to render from.",
-        "ctx": "The context containing frame data and targets, optional for some passes."
+        "scene": "The scene data to render from",
+        "ctx": "The context containing frame data and targets, optional for some passes"
       },
       "returns": "",
       "raises": [],
@@ -68,7 +68,7 @@
       "name": "IRenderPass.cleanup",
       "parent": "IRenderPass",
       "signature": "cleanup(): void",
-      "description": "Releases all resources held by the rendering pass to prevent memory leaks upon completion of the rendering cycle.",
+      "description": "Releases any resources that the rendering pass has allocated during its lifecycle to prevent memory leaks.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -82,10 +82,10 @@
       "name": "IRenderPass.resize",
       "parent": "IRenderPass",
       "signature": "resize(width: number, height: number): void",
-      "description": "Adjusts the rendering pass's internal dimensions when the viewport size changes, ensuring rendering output matches the new screen dimensions.",
+      "description": "Adjusts the rendering pass's internal dimensions when the viewport size changes. This ensures the pass renders correctly for the new area.",
       "params": {
-        "width": "The new width of the rendering area.",
-        "height": "The new height of the rendering area."
+        "width": "The new width of the rendering area",
+        "height": "The new height of the rendering area"
       },
       "returns": "",
       "raises": [],
@@ -99,9 +99,9 @@
       "name": "IRenderPass.setGl",
       "parent": "IRenderPass",
       "signature": "setGl(gl: WebGL2RenderingContext): void",
-      "description": "Sets the underlying WebGL context that the rendering pass will use for all its operations.",
+      "description": "Allows the rendering pass to explicitly set or swap its underlying WebGL rendering context.",
       "params": {
-        "gl": "The WebGL context."
+        "gl": "The WebGL context"
       },
       "returns": "",
       "raises": [],

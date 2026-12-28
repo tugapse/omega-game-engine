@@ -6,7 +6,7 @@
     "type": "interface"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the abstract contract, PhysicsBackend, which decouples the core simulation logic from any specific physics engine implementation. It dictates the necessary methods for creating, stepping, and querying a physics simulation world. It provides standardized interfaces like BackendBodyDesc and BackendColliderDesc for defining simulation entities and interactions, ensuring engine agnosticism within the system architecture."
+    "semantic_summary": "This component defines the abstract contract, PhysicsBackend, serving as the decoupling layer between high-level application logic and any specific physics engine implementation. It mandates methods for creating, stepping, and querying a physics simulation world, managing bodies, and handling collision events. It abstracts core physics operations like raycasting, force application, and state retrieval, allowing for engine swapping without altering core application code."
   },
   "graph_edges": [
     {

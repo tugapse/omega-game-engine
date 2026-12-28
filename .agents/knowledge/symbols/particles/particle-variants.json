@@ -1,0 +1,249 @@
+{
+  "source_path": "/particles/particle-variants.ts",
+  "symbols": [
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariant",
+      "label": "Interface",
+      "name": "ParticleVariant",
+      "parent": "",
+      "signature": "export interface ParticleVariant { mesh: string; weight: number; }",
+      "description": "Represents a specific mesh variant for particles within a system. It holds the URI identifying the mesh and a weight determining its relative importance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#Loaded",
+      "label": "Interface",
+      "name": "Loaded",
+      "parent": "",
+      "signature": "interface Loaded { uri: string; mesh: MeshData | null; weight: number; instances: ParticleInstances; buffer: WebGLBuffer | null; array: VertexArray; order: Uint32Array; count: number; }",
+      "description": "Represents a particle variant that has been loaded and is ready for rendering. It contains references to the mesh data, instance information, and GPU buffers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants",
+      "label": "Class",
+      "name": "ParticleVariants",
+      "parent": "",
+      "signature": "export class ParticleVariants {",
+      "description": "Manages the collection and state of different mesh variants used by particle systems. It handles loading, synchronization, and rendering preparation for non-system meshes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants.constructor",
+      "label": "Constructor",
+      "name": "ParticleVariants.constructor",
+      "parent": "ParticleVariants",
+      "signature": "constructor(private readonly _gl: WebGL2RenderingContext, private readonly _loaded: () => void) {}",
+      "description": "Initializes the ParticleVariants instance with a WebGL rendering context and a callback function to signal when loading is complete.",
+      "params": {
+        "_gl": "The WebGL2RenderingContext used for GPU operations",
+        "_loaded": "A callback function invoked when a variant finishes loading"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants.any",
+      "label": "Property",
+      "name": "ParticleVariants.any",
+      "parent": "ParticleVariants",
+      "signature": "get any(): boolean",
+      "description": "Returns true if any loaded variant has associated mesh data and a positive weight, indicating that there are other meshes ready to be drawn.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants.reach",
+      "label": "Property",
+      "name": "ParticleVariants.reach",
+      "parent": "ParticleVariants",
+      "signature": "get reach(): number",
+      "description": "Calculates the maximum distance any loaded mesh variant extends from the origin, assuming a unit size. It finds the maximum distance between the sphere center and its radius across all variants.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Culling.localSphere"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants.triangles",
+      "label": "Property",
+      "name": "ParticleVariants.triangles",
+      "parent": "ParticleVariants",
+      "signature": "get triangles(): number",
+      "description": "Computes the total number of triangles across all non-system-owned mesh variants. It sums up (indexCount / 3) multiplied by the variant's count for each loaded mesh.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants.sync",
+      "label": "Method",
+      "name": "ParticleVariants.sync",
+      "parent": "ParticleVariants",
+      "signature": "sync(list: readonly ParticleVariant[]): void",
+      "description": "Synchronizes the internal state of particle variants with an external list. It checks if the incoming list matches the current state by length and URI. If they differ, it cleans up old variants and rebuilds the internal list using the provided list.",
+      "params": {
+        "list": "The external array of ParticleVariant objects to synchronize against"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this._all by freeing old variants and replacing them with new ones",
+      "calls": [
+        "ParticleVariants.free"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants.split",
+      "label": "Method",
+      "name": "ParticleVariants.split",
+      "parent": "ParticleVariants",
+      "signature": "split(b: ParticleBuffer): Uint32Array",
+      "description": "Determines which particles belong to the system's own mesh versus external variants. It filters ready meshes, calculates a total weight, and then iterates through particle indices to assign them to either the own mesh or a specific variant's order array.",
+      "params": {
+        "b": "The ParticleBuffer containing particle data, including pick indices and capacity"
+      },
+      "returns": "Uint32Array containing indices of particles belonging to the system's own mesh",
+      "raises": [],
+      "side_effects": "mutates this._own and updates count/order arrays on all variants in this._all",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants.upload",
+      "label": "Method",
+      "name": "ParticleVariants.upload",
+      "parent": "ParticleVariants",
+      "signature": "upload(write: (to: ParticleInstances, order: Uint32Array, count: number) => void): void",
+      "description": "Sends the instance data for each mesh variant to the GPU buffers. It iterates through all variants, calls the provided write function, and ensures each variant has a corresponding WebGLBuffer, uploading instance data if necessary.",
+      "params": {
+        "write": "A function responsible for writing instance data to ParticleInstances"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates v.buffer by creating and binding WebGLBuffers, uploads data to GPU",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants.batches",
+      "label": "Method",
+      "name": "ParticleVariants.batches",
+      "parent": "ParticleVariants",
+      "signature": "batches(shader: Shader): InstanceBatch[]",
+      "description": "Generates an array of InstanceBatch objects, representing the draw calls for all ready mesh variants. It filters for variants that have a mesh, count, and buffer, then maps them to the required batch structure.",
+      "params": {
+        "shader": "The Shader object used to retrieve shared buffers information"
+      },
+      "returns": "InstanceBatch[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Shader.sharedBuffersOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants.destroy",
+      "label": "Method",
+      "name": "ParticleVariants.destroy",
+      "parent": "ParticleVariants",
+      "signature": "destroy(): void",
+      "description": "Cleans up all resources held by the ParticleVariants instance. It iterates over all loaded variants and calls free on each, then resets the internal _all array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "releases WebGLBuffers and destroys VertexArrays",
+      "calls": [
+        "ParticleVariants.free"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants._start",
+      "label": "Method",
+      "name": "ParticleVariants._start",
+      "parent": "ParticleVariants",
+      "signature": "private start(uri: string, weight: number): Loaded",
+      "description": "Creates a new Loaded object for a given URI and weight. It initializes the object with default values and immediately attempts to load the mesh if a URI is provided, catching any loading errors and logging them.",
+      "params": {
+        "uri": "The URI of the mesh variant",
+        "weight": "The weight associated with this variant"
+      },
+      "returns": "Loaded",
+      "raises": [],
+      "side_effects": "calls ParticleVariants.load if uri is present",
+      "calls": [
+        "ParticleVariants.load"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants._load",
+      "label": "Method",
+      "name": "ParticleVariants._load",
+      "parent": "ParticleVariants",
+      "signature": "private async load(v: Loaded): Promise<void>",
+      "description": "Asynchronously loads mesh data for a specific Loaded variant. It parses the URI to ensure it is a mesh type, fetches the model and mesh data from resources, and updates the variant's mesh property upon success. It notifies the system that loading is complete via the internal _loaded callback.",
+      "params": {
+        "v": "The Loaded object to be populated with mesh data"
+      },
+      "returns": "Promise<void>",
+      "raises": [
+        "Error if the URI does not parse as a mesh type",
+        "Error if the model does not contain the specified mesh index"
+      ],
+      "side_effects": "mutates v.mesh, calls this._loaded()",
+      "calls": [
+        "ModelPartUri.parse",
+        "Resources.for"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-variants.ts#ParticleVariants._free",
+      "label": "Method",
+      "name": "ParticleVariants._free",
+      "parent": "ParticleVariants",
+      "signature": "private free(v: Loaded): void",
+      "description": "Releases GPU and internal resources associated with a Loaded variant. It deletes the associated WebGLBuffer and destroys the VertexArray.",
+      "params": {
+        "v": "The Loaded variant to be freed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls _gl.deleteBuffer and v.array.destroy",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

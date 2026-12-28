@@ -1,49 +1,58 @@
 # PhysicsBackend (`src/physics/physics-backend.ts`)
 
-This file defines the abstract interface (`PhysicsBackend`) that decouples the core simulation logic from the specific physics engine implementation (e.g., Rapier). It provides the contract for creating, manipulating, and querying a physics simulation world.
+This file defines the abstract interface (`PhysicsBackend`) that acts as the contract between the application logic and any specific physics engine implementation (like Rapier).
 
 ## Look here to
-- How do I swap out the underlying physics engine (e.g., from Rapier to another engine)?
-- What are the exact data structures required to define a rigid body or collider for the backend?
-- Where do I find the methods to advance the simulation or query raycasts?
-- How should I handle the creation and destruction of a physics world?
+- How do I swap out the underlying physics engine implementation?
+- What are the exact data structures required to define a rigid body or collider?
+- Where do I find the methods to advance the simulation step and query body poses?
+- How do I perform raycasts against the physics world?
+- What are the constraints on `ColliderShape` types for terrain or meshes?
 
 ## Not here
-- The concrete implementation of the physics engine logic (e.g., Rapier-specific calls): This is handled by concrete backend implementations that implement `PhysicsBackend`.
-- The high-level orchestration of physics simulation: This is managed by components like `engine.ts` ([engine.md](/engine.md)).
+- The concrete implementation details of the physics engine (e.g., Rapier-specific calls).
+- The high-level logic for deciding *when* to call `createWorld` or `step`. This is handled elsewhere, likely in [engine.md](/engine.md).
 
 ## How it works
-### Creating a Physics World
-1. Call `PhysicsBackend.createWorld(gravity: vec3)` on an implementation of `PhysicsBackend`.
-2. This returns a `PhysicsBackendWorld` instance, which represents the active simulation environment.
+### Creating a Simulation World
+1. Call `PhysicsBackend.createWorld(gravity: vec3)` on the backend implementation.
+2. This returns a `PhysicsBackendWorld` instance, which manages the simulation state.
+3. The world can be configured via `setGravity(gravity: vec3)`.
+4. The simulation advances by calling `step(dt: number)`.
 
-### Simulation Step
-1. Call `PhysicsBackendWorld.setGravity(gravity: vec3)` to configure global gravity.
-2. Call `PhysicsBackendWorld.step(dt: number)` to advance the simulation by the specified time step.
+### Body and Collider Management
+1. To create a body, call `PhysicsBackendWorld.createBody(desc: BackendBodyDesc)`, receiving a numeric handle.
+2. To create a collider, call `PhysicsBackendWorld.createCollider(desc: BackendColliderDesc, body: number | null)`, receiving a numeric handle.
+3. Bodies and colliders can be removed using `removeBody(body: number)` and `removeCollider(collider: number)`.
 
-### Body/Collider Lifecycle
-1. To create a body, call `PhysicsBackendWorld.createBody(desc: BackendBodyDesc)`, which returns a numeric body handle.
-2. To create a collider, call `PhysicsBackendWorld.createCollider(desc: BackendColliderDesc, body: number | null)`, which returns a numeric collider handle.
-3. To remove, call `PhysicsBackendWorld.removeBody(body: number)` or `PhysicsBackendWorld.removeCollider(collider: number)`.
+### State Query and Manipulation
+1. Body pose is retrieved using `getBodyPose(body: number, position: vec3, rotation: quat)`.
+2. Velocities can be queried (`getLinearVelocity`, `getAngularVelocity`) or set (`setLinearVelocity`, `setAngularVelocity`).
+3. Kinematic bodies can have their target pose set via `setKinematicTarget(body: number, position: vec3, rotation: quat)`.
+4. Forces and impulses can be applied using `addForce(body: number, force: vec3)` or `applyImpulse(body: number, impulse: vec3, point?: vec3)`.
+5. The simulation state can be queried for activity using `isSleeping(body: number)`.
 
-### Querying and Interaction
-1. To check for collisions, call `PhysicsBackendWorld.raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean, ignore?: readonly number[])`.
-2. To process events, call `PhysicsBackendWorld.drainEvents(...)`, providing callbacks for contact start/end and contact force magnitude.
+### Event Handling
+1. Contact events are processed by calling `PhysicsBackendWorld.drainEvents(...)`, providing callbacks for contact start/end and contact force magnitude.
+2. Raycasting is performed via `PhysicsBackendWorld.raycast(origin: vec3, direction: vec3, maxDistance: number, solid: boolean, ignore?: readonly number[], sensors?: boolean)`.
 
 ## Changing it
-### Swapping Physics Engines
-1. Implement the `PhysicsBackend` interface in a new file, ensuring it adheres to all methods defined in `PhysicsBackend`.
-2. Update the system that instantiates the backend (likely in `engine.ts` or a configuration layer) to use the new implementation instead of the current one.
+### Changing the Physics Engine Backend
+1. Implement the `PhysicsBackend` interface in a new file (e.g., `RapierBackend.ts`).
+2. Ensure the implementation correctly translates `BackendBodyDesc` and `BackendColliderDesc` into the underlying engine's types.
+3. Update the system that selects the backend (likely in [engine.md](/engine.md)) to instantiate the new backend.
 
 ### Modifying Body Creation Parameters
-1. Modify the `BackendBodyDesc` interface definition if new properties are required for body creation.
-2. Update any code that constructs `BackendBodyDesc` objects to include the new fields.
+1. Modify the `BackendBodyDesc` structure if new properties are needed for body creation.
+2. Update the corresponding implementation in the concrete backend to handle the new property.
+3. Update any calling code that constructs `BackendBodyDesc`.
 
 ## Contracts & pitfalls
-- The physics engine implementation must adhere strictly to the numeric handle system for bodies and colliders.
-- `BackendBodyDesc.freezePosition` and `BackendBodyDesc.freezeRotation` must correctly map to the underlying engine's constraints.
-- `ColliderShape` types must be correctly interpreted by the underlying engine; specifically, `trimesh` is noted as being for fixed bodies only.
-- `PhysicsBackendWorld.drainEvents` requires providing callbacks for both contact start/end and contact force magnitude.
+- The engine code relies strictly on the numeric handles returned by `createBody` and `createCollider` to reference entities.
+- `ColliderShape` definitions must adhere to the specific geometric requirements (e.g., `trimesh` is for fixed bodies only).
+- `BackendColliderDesc.mass` overrides mass derived from `density` when positive.
+- `raycast` returns `null` if no collision occurs within `maxDistance`.
+- `drainEvents` must be called after simulation steps to process contacts.
 
 ## Configuration
 No configuration.

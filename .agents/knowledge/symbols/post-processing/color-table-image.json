@@ -1,0 +1,70 @@
+{
+  "source_path": "/post-processing/color-table-image.ts",
+  "symbols": [
+    {
+      "id": "/post-processing/color-table-image.ts#ColorTableData",
+      "label": "Type",
+      "name": "ColorTableData",
+      "parent": "",
+      "signature": "export interface ColorTableData { size: number; data: Uint8Array; }",
+      "description": "A structure holding the extracted color table data from an image. It contains the size of the table and a Uint8Array buffer containing the RGBA components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/color-table-image.ts#ColorTableImage",
+      "label": "Class",
+      "name": "ColorTableImage",
+      "parent": "",
+      "signature": "export class ColorTableImage {",
+      "description": "A utility class providing static methods to read and validate color table data embedded within raw image pixel arrays.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/color-table-image.ts#ColorTableImage.sizeOf",
+      "label": "Method",
+      "name": "ColorTableImage.sizeOf",
+      "parent": "ColorTableImage",
+      "signature": "static sizeOf(width: number, height: number): number",
+      "description": "Calculates the potential size (S) of a color table based on image dimensions. It returns S only if S is 2 or greater, S cubed exactly equals width times height, and both width and height are divisible by S; otherwise, it returns 0.",
+      "params": {
+        "width": "The width of the image.",
+        "height": "The height of the image."
+      },
+      "returns": "The calculated size S, or 0 if the dimensions do not conform to a valid cubic table structure.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/color-table-image.ts#ColorTableImage.read",
+      "label": "Method",
+      "name": "ColorTableImage.read",
+      "parent": "ColorTableImage",
+      "signature": "static read(pixels: ArrayLike<number>, width: number, height: number): ColorTableData | null",
+      "description": "Reads the color table from the provided pixel data. It first checks if a valid table size exists using sizeOf. If a size is found, it determines the 'upwards' orientation by comparing R values between the top and bottom rows. It then iterates through the dimensions to extract 4 RGBA components for each table entry and returns the structured data, or null if no table is found.",
+      "params": {
+        "pixels": "The pixel data array, expected to be in RGBA sequential format starting from the top-left corner.",
+        "width": "The width of the image.",
+        "height": "The height of the image."
+      },
+      "returns": "The ColorTableData object containing the size and extracted data, or null if the dimensions do not form a valid color table.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ColorTableImage.sizeOf"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

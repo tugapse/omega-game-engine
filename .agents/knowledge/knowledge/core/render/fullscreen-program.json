@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the FullscreenProgram class, responsible for managing WebGL programs designed for pixel-level operations like tone mapping or copying. It initializes by compiling and linking vertex and fragment shaders, creating a Vertex Array Object (VAO) for drawing a full-screen triangle. Its core methods handle program activation, texture binding via sampler uniforms, drawing the triangle, and proper resource disposal."
+    "semantic_summary": "This component implements the FullscreenProgram class, responsible for managing WebGL rendering pipelines specifically designed for full-screen post-processing effects. It handles the synchronous creation, compilation, and linking of vertex and fragment shaders using embedded sources. Key responsibilities include setting up the necessary Vertex Array Object (VAO) and providing methods to activate the program, bind textures, and execute the final draw call for the full-screen triangle."
   },
   "graph_edges": [
     {

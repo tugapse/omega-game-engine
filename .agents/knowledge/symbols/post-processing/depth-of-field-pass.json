@@ -1,0 +1,142 @@
+{
+  "source_path": "/post-processing/depth-of-field-pass.ts",
+  "symbols": [
+    {
+      "id": "/post-processing/depth-of-field-pass.ts#POINTS",
+      "label": "Constant",
+      "name": "POINTS",
+      "parent": "",
+      "signature": "const POINTS = { full: 48, light: 20 };",
+      "description": "Defines the number of sampling points used for the depth of field blur effect, distinguishing between full and light quality settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/depth-of-field-pass.ts#WIDEST",
+      "label": "Constant",
+      "name": "WIDEST",
+      "parent": "",
+      "signature": "const WIDEST = 0.03;",
+      "description": "Sets the base radius for the widest blur effect, expressed as a fraction of the picture's height.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/depth-of-field-pass.ts#DepthOfFieldPass",
+      "label": "Class",
+      "name": "DepthOfFieldPass",
+      "parent": "",
+      "signature": "export class DepthOfFieldPass {",
+      "description": "Manages the entire depth of field rendering pipeline, calculating and applying blur effects based on scene depth and camera focus parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/depth-of-field-pass.ts#DepthOfFieldPass.sharp",
+      "label": "Method",
+      "name": "DepthOfFieldPass.sharp",
+      "parent": "DepthOfFieldPass",
+      "signature": "static sharp(look: DepthOfFieldLook): [number, number]",
+      "description": "Calculates the start and stop points for the sharp focus range in meters from the camera based on the provided look parameters.",
+      "params": {
+        "look": "DepthOfFieldLook object containing range and distance."
+      },
+      "returns": "A tuple containing the start and end distances of the sharp focus range.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/depth-of-field-pass.ts#DepthOfFieldPass.constructor",
+      "label": "Constructor",
+      "name": "DepthOfFieldPass",
+      "parent": "DepthOfFieldPass",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the DepthOfFieldPass by accepting a WebGL2RenderingContext for graphics operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/depth-of-field-pass.ts#DepthOfFieldPass.render",
+      "label": "Method",
+      "name": "DepthOfFieldPass.render",
+      "parent": "DepthOfFieldPass",
+      "signature": "render(source: RenderTarget, depth: WebGLTexture | null, look: DepthOfFieldLook, camera: Camera, targets: PostTargets, quality: PostQuality): RenderTarget",
+      "description": "Executes the full depth of field rendering pipeline. It calculates blur intensity, initializes necessary programs and render targets, and sequentially runs small, near, blur, and mix passes to produce the final focused image.",
+      "params": {
+        "source": "The initial picture rendered as a RenderTarget.",
+        "depth": "The depth texture, which may be null if depth information is unavailable.",
+        "look": "DepthOfFieldLook object defining focus parameters like range and intensity.",
+        "camera": "The Camera entity providing projection and view matrices.",
+        "targets": "PostTargets object managing intermediate render targets.",
+        "quality": "PostQuality enum determining the sampling density for the blur."
+      },
+      "returns": "The final RenderTarget containing the depth-of-field processed image.",
+      "raises": [],
+      "side_effects": "Creates and uses multiple RenderTarget instances and FullscreenProgram instances.",
+      "calls": [
+        "RenderTarget.supportsFloatColor",
+        "DepthOfFieldPass.sharp",
+        "this.start"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/depth-of-field-pass.ts#DepthOfFieldPass.dispose",
+      "label": "Method",
+      "name": "DepthOfFieldPass.dispose",
+      "parent": "DepthOfFieldPass",
+      "signature": "dispose(): void",
+      "description": "Releases all GPU resources held by the DepthOfFieldPass, specifically disposing of all associated FullscreenProgram instances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Releases GPU resources associated with FullscreenProgram instances.",
+      "calls": [
+        "FullscreenProgram.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/depth-of-field-pass.ts#DepthOfFieldPass.start",
+      "label": "Method",
+      "name": "DepthOfFieldPass.start",
+      "parent": "DepthOfFieldPass",
+      "signature": "private start(program: FullscreenProgram, to: RenderTarget, source: RenderTarget, depth: WebGLTexture | null, look: DepthOfFieldLook): void",
+      "description": "Binds the target RenderTarget, sets up the specified FullscreenProgram, and configures necessary uniforms. It binds the source color and depth textures, sets the inverse clip matrix, screen dimensions, and the sharp focus range.",
+      "params": {
+        "program": "The FullscreenProgram to execute the pass.",
+        "to": "The target RenderTarget where the output will be drawn.",
+        "source": "The source RenderTarget containing the input color.",
+        "depth": "The depth texture, if available.",
+        "look": "DepthOfFieldLook object containing focus parameters."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the target RenderTarget and the bound program.",
+      "calls": [
+        "DepthOfFieldPass.sharp"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

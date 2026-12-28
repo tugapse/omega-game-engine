@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "particle-settings",
+    "source_path": "/particles/particle-settings.ts",
+    "doc_path": "/particles/particle-settings.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the comprehensive data structures and default configurations for a particle system, managing all aspects from emission rates and shapes to physical forces and visual evolution over time. It encapsulates parameters for particle lifecycle, including size and color changes, collision detection, and the spawning of subsequent particles via sub-emitters. The primary role is to serve as a centralized, configurable blueprint for particle simulation behavior."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-settings.ts",
+      "target": "/core/color.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-settings.ts",
+      "target": "/particles/particle-value.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

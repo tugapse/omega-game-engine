@@ -1,0 +1,97 @@
+{
+  "source_path": "/post-processing/auto-exposure-pass.ts",
+  "symbols": [
+    {
+      "id": "/post-processing/auto-exposure-pass.ts#SIDES",
+      "label": "Constant",
+      "name": "SIDES",
+      "parent": "",
+      "signature": "const SIDES = [64, 16, 4];",
+      "description": "Defines the sequence of downsampling resolutions used when averaging light across multiple passes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/auto-exposure-pass.ts#AutoExposurePass",
+      "label": "Class",
+      "name": "AutoExposurePass",
+      "parent": "",
+      "signature": "export class AutoExposurePass {",
+      "description": "Service that manages the automatic exposure adjustment pass by simulating light shrinking and eye adaptation across rendering steps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/auto-exposure-pass.ts#AutoExposurePass.part",
+      "label": "Method",
+      "name": "AutoExposurePass.part",
+      "parent": "AutoExposurePass",
+      "signature": "static part(seconds: number | null, speed: number): number",
+      "description": "Calculates the progress of the eye adaptation curve based on the time elapsed since the last frame. Returns 1 if no time has passed (first call).",
+      "params": {
+        "seconds": "Time elapsed since the last frame, or null for the initial state",
+        "speed": "The rate at which the eye adapts"
+      },
+      "returns": "A value between 0 and 1 representing the adaptation progress",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/auto-exposure-pass.ts#AutoExposurePass.render",
+      "label": "Method",
+      "name": "AutoExposurePass.render",
+      "parent": "AutoExposurePass",
+      "signature": "render(source: RenderTarget, look: AutoExposureLook, targets: PostTargets, time: number): RenderTarget | null",
+      "description": "Executes the full auto-exposure pass, first shrinking the light exposure across several downsampling steps, and then adapting the result based on the eye state. Returns null if the rendering context does not support float color targets.",
+      "params": {
+        "source": "The initial source RenderTarget containing the scene data",
+        "look": "Configuration defining how much brighter or darker the view must be",
+        "targets": "The collection of targets used for intermediate and final results",
+        "time": "The current time in seconds"
+      },
+      "returns": "The final RenderTarget containing the exposure value, or null if float color targets are unsupported",
+      "raises": [],
+      "side_effects": "Mutates the eye state (eye.latest and eye.at) within the targets object",
+      "calls": [
+        "RenderTarget.supportsFloatColor",
+        "new FullscreenProgram",
+        "targets.picture",
+        "shrink.bindTexture",
+        "gl.uniform2f",
+        "gl.uniform1i",
+        "shrink.draw",
+        "adapt.bindTexture",
+        "gl.uniform1f",
+        "adapt.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/auto-exposure-pass.ts#AutoExposurePass.dispose",
+      "label": "Method",
+      "name": "AutoExposurePass.dispose",
+      "parent": "AutoExposurePass",
+      "signature": "dispose(): void",
+      "description": "Releases GPU resources held by the internal fullscreen programs (shrink and adapt) by calling their respective dispose methods and resetting internal pointers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Releases GPU resources",
+      "calls": [
+        "this.shrink?.dispose",
+        "this.adapt?.dispose"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

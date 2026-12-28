@@ -1,0 +1,166 @@
+{
+  "source_path": "/particles/particle-value.ts",
+  "symbols": [
+    {
+      "id": "src/particles/particle-value.ts#ParticleValueMode",
+      "label": "Enum",
+      "name": "ParticleValueMode",
+      "parent": "",
+      "signature": "export enum ParticleValueMode { Constant = 0, Range = 1, Curve = 2, CurveRange = 3 }",
+      "description": "Defines how a particle's numerical value is determined. Modes include constant, random range, curve modulation, and a combination of both.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-value.ts#ParticleCurvePoint",
+      "label": "Type",
+      "name": "ParticleCurvePoint",
+      "parent": "",
+      "signature": "export type ParticleCurvePoint = [number, number];",
+      "description": "Represents a single point on a curve, defined by an x-coordinate (0 to 1) and a y-coordinate.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-value.ts#ParticleValue",
+      "label": "Interface",
+      "name": "ParticleValue",
+      "parent": "",
+      "signature": "export interface ParticleValue { mode: ParticleValueMode; value: number; min: number; curve: ParticleCurvePoint[]; curveMin: ParticleCurvePoint[]; }",
+      "description": "Defines the structure for a particle value, encapsulating the mode of determination, a base value, and optional curve data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-value.ts#ParticleValues",
+      "label": "Class",
+      "name": "ParticleValues",
+      "parent": "",
+      "signature": "export class ParticleValues { ... }",
+      "description": "Provides static methods for creating and calculating particle values based on various modes like constant, random range, or time-based curves.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-value.ts#ParticleValues.constant",
+      "label": "Method",
+      "name": "ParticleValues.constant",
+      "parent": "ParticleValues",
+      "signature": "static constant(value: number): ParticleValue",
+      "description": "Constructs a ParticleValue where the mode is Constant, setting the value to the provided input. It initializes default curve structures for constant mode.",
+      "params": {
+        "value": "The constant numerical value for the particle."
+      },
+      "returns": "A ParticleValue object set to Constant mode.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-value.ts#ParticleValues.range",
+      "label": "Method",
+      "name": "ParticleValues.range",
+      "parent": "ParticleValues",
+      "signature": "static range(min: number, max: number): ParticleValue",
+      "description": "Constructs a ParticleValue with Range mode, allowing the value to be chosen randomly between min and max. It builds upon the constant method to set the max value.",
+      "params": {
+        "min": "The minimum value for the random range.",
+        "max": "The maximum value for the random range."
+      },
+      "returns": "A ParticleValue object set to Range mode.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-value.ts#ParticleValues.curve",
+      "label": "Method",
+      "name": "ParticleValues.curve",
+      "parent": "ParticleValues",
+      "signature": "static curve(curve: ParticleCurvePoint[], scale = 1): ParticleValue",
+      "description": "Constructs a ParticleValue using Curve mode, where the value is modulated by a provided curve over time. It initializes the base value using the scale parameter.",
+      "params": {
+        "curve": "An array of ParticleCurvePoint defining the modulation curve.",
+        "scale": "The factor by which the curve height is multiplied (default is 1)."
+      },
+      "returns": "A ParticleValue object set to Curve mode.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-value.ts#ParticleValues.at",
+      "label": "Method",
+      "name": "ParticleValues.at",
+      "parent": "ParticleValues",
+      "signature": "static at(v: ParticleValue, time: number, chance: number): number",
+      "description": "Calculates the particle's numerical value at a specific time and chance. It switches based on the ParticleValueMode: Range uses linear interpolation based on chance; Curve uses height interpolation; CurveRange combines both curve heights and chance.",
+      "params": {
+        "v": "The ParticleValue configuration object.",
+        "time": "The time parameter, expected to be between 0 and 1 for curve calculations.",
+        "chance": "The chance parameter, expected to be between 0 and 1 for modes that choose by chance."
+      },
+      "returns": "The calculated numerical value for the particle.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticleValues.height"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-value.ts#ParticleValues.reach",
+      "label": "Method",
+      "name": "ParticleValues.reach",
+      "parent": "ParticleValues",
+      "signature": "static reach(v: ParticleValue): number",
+      "description": "Determines the maximum possible absolute value a particle can reach based on its configuration mode. For Range mode, it compares absolute min and value; for Curve modes, it uses the tallest point found in the respective curve(s).",
+      "params": {
+        "v": "The ParticleValue configuration object."
+      },
+      "returns": "The maximum absolute value the particle can reach.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticleValues.height"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-value.ts#ParticleValues.height",
+      "label": "Method",
+      "name": "ParticleValues.height",
+      "parent": "ParticleValues",
+      "signature": "static height(curve: readonly ParticleCurvePoint[], x: number): number",
+      "description": "Calculates the height (Y-value) of a given curve at a specific input coordinate X. If the curve is empty, it returns 0. It performs linear interpolation between adjacent points if X falls between them, otherwise, it clamps to the first or last point's Y-value.",
+      "params": {
+        "curve": "The curve array to evaluate.",
+        "x": "The input coordinate (time) for the curve."
+      },
+      "returns": "The interpolated Y-value of the curve at X.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

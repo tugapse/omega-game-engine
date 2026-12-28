@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "SwitchWebHidTransport",
+    "source_path": "/input/switch-webhid-transport.ts",
+    "doc_path": "/input/switch-webhid-transport.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the transport layer for Nintendo Switch controllers using the WebHID API. It manages the entire connection lifecycle, including user-prompted requests and automatic reconnection of authorized devices. Its core responsibility is decoding incoming input reports into raw state buffers and sending control subcommands for features like IMU and vibration."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/switch-webhid-transport.ts",
+      "target": "/core/signal.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "navigator.hid",
+      "globalThis"
+    ],
+    "has_side_effects": true
+  }
+}

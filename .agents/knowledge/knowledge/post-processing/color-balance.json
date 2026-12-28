@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "ColorBalance",
+    "source_path": "/post-processing/color-balance.ts",
+    "doc_path": "/post-processing/color-balance.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides static utility methods for advanced color space manipulation, specifically handling white balance adjustments via matrix transformations and applying zone-based color scaling. The `matrix` method calculates a linear color transformation matrix based on temperature and tint parameters, utilizing cone-based color models. The `zone` method scales color components based on the color's average intensity and a provided level, ensuring proper handling for dark inputs."
+  },
+  "graph_edges": [
+    {
+      "source": "/post-processing/color-balance.ts",
+      "target": "/core/color.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": false
+  }
+}

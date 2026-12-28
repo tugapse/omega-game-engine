@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "input-action-evaluator",
+    "source_path": "/input/input-action-evaluator.ts",
+    "doc_path": "/input/input-action-evaluator.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides pure, zero-allocation functions for evaluating input bindings across multiple devices: keyboard, mouse, and canonical controllers. It handles three distinct evaluation types: button activation (logical OR), 1D axis value determination (highest magnitude wins), and 2D vector calculation (highest magnitude wins). The logic normalizes key names and interfaces with external input state structures to determine the resulting action state for a given slot index."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/input-action-evaluator.ts",
+      "target": "/core/input.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "CanonicalControllerState",
+      "StickAxes"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "source_path": "/particles/particle-noise.ts",
+  "symbols": [
+    {
+      "id": "src/particles/particle-noise.ts#SIDE",
+      "label": "Constant",
+      "name": "SIDE",
+      "parent": "",
+      "signature": "const SIDE = 256",
+      "description": "Defines the size of the noise grid, which is 256. This constant dictates the periodicity of the noise function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-noise.ts#MASK",
+      "label": "Constant",
+      "name": "MASK",
+      "parent": "",
+      "signature": "const MASK = SIDE - 1",
+      "description": "Calculates the mask value (255) used for wrapping coordinates within the noise grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-noise.ts#turns",
+      "label": "Variable",
+      "name": "turns",
+      "parent": "",
+      "signature": "const turns = new Uint8Array(SIDE * 2)",
+      "description": "Stores the permuted indices of the noise grid, duplicated to allow for easy wrapping calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-noise.ts#windX",
+      "label": "Variable",
+      "name": "windX",
+      "parent": "",
+      "signature": "const windX = new Float32Array(SIDE)",
+      "description": "Stores the pre-calculated X-component of the wind vector for each index in the noise grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-noise.ts#windY",
+      "label": "Variable",
+      "name": "windY",
+      "parent": "",
+      "signature": "const windY = new Float32Array(SIDE)",
+      "description": "Stores the pre-calculated Y-component of the wind vector for each index in the noise grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-noise.ts#windZ",
+      "label": "Variable",
+      "name": "windZ",
+      "parent": "",
+      "signature": "const windZ = new Float32Array(SIDE)",
+      "description": "Stores the pre-calculated Z-component of the wind vector for each index in the noise grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-noise.ts#<anonymous>",
+      "label": "Function",
+      "name": "<anonymous>",
+      "parent": "",
+      "signature": "{}",
+      "description": "Initializes the noise data structures by creating a seeded random generator, shuffling an order array, and populating the turns and wind arrays with deterministic random values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates turns, windX, windY, and windZ arrays based on a fixed seed (20261)",
+      "calls": [
+        "SeededRandom.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-noise.ts#ParticleNoise",
+      "label": "Class",
+      "name": "ParticleNoise",
+      "parent": "",
+      "signature": "export class ParticleNoise {",
+      "description": "A class that provides a static method to calculate deterministic, repeating noise values, simulating smooth wind fields at specified 3D coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/particles/particle-noise.ts#ParticleNoise.at",
+      "label": "Method",
+      "name": "ParticleNoise.at",
+      "parent": "ParticleNoise",
+      "signature": "static at(x: number, y: number, z: number, out: { [n: number]: number }): void",
+      "description": "Calculates the wind vector (X, Y, Z) at a given coordinate (x, y, z) by interpolating between surrounding grid points. It applies smoothstep functions to fractional coordinates and wraps coordinates using the MASK.",
+      "params": {
+        "x": "The X coordinate input",
+        "y": "The Y coordinate input",
+        "z": "The Z coordinate input",
+        "out": "An object provided by the caller to receive the calculated wind components (keys 0, 1, 2)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'out' object passed as an argument",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

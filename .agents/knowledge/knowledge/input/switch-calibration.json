@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "switch-calibration",
+    "source_path": "/input/switch-calibration.ts",
+    "doc_path": "/input/switch-calibration.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module manages the persistence, parsing, and application of calibration settings for analog sticks and gyroscopes. It defines schemas for configuration overrides, allowing profiles to be resolved based on device kind, slot, or ID, adhering to a strict precedence order. Core functions handle applying deadzones, offsets, and axis inversions for both stick and gyro inputs, ensuring zero-allocation output where possible."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/switch-calibration.ts",
+      "target": "/input/switch-types.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

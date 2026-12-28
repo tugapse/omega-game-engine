@@ -2,12 +2,12 @@
   "source_path": "/entities/camera.ts",
   "symbols": [
     {
-      "id": "src/entities/camera.ts#CameraType",
+      "id": "/entities/camera.ts#CameraType",
       "label": "Enum",
       "name": "CameraType",
       "parent": "",
-      "signature": "export enum CameraType { PERSPECTIVE = 0, ORTHOGRAPHIC = 1, }",
-      "description": "Defines the type of projection the camera uses, distinguishing between perspective and orthographic views.",
+      "signature": "export enum CameraType { PERSPECTIVE = 0, ORTHOGRAPHIC = 1 }",
+      "description": "Defines the type of projection that a camera utilizes, allowing the scene to render using either perspective or orthographic projection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera",
+      "id": "/entities/camera.ts#Camera",
       "label": "Class",
       "name": "Camera",
       "parent": "",
       "signature": "export class Camera extends SceneEntity {",
-      "description": "Represents a camera entity in the 3D scene, responsible for generating the view and projection matrices necessary for rendering. It supports both perspective and orthographic projections.",
+      "description": "Represents a camera entity within the 3D scene, responsible for calculating and managing the necessary view and projection matrices for rendering. It supports both perspective and orthographic projection modes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera._mainCamera",
+      "id": "/entities/camera.ts#Camera._mainCamera",
       "label": "Variable",
-      "name": "Camera._mainCamera",
+      "name": "_mainCamera",
       "parent": "Camera",
       "signature": "private static _mainCamera: Camera;",
-      "description": "Stores the globally accessible main camera instance for the scene.",
+      "description": "Stores the statically designated main camera instance for the entire scene, allowing global access to the primary viewing camera.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.mainCamera",
+      "id": "/entities/camera.ts#Camera.mainCamera",
       "label": "Property",
-      "name": "Camera.mainCamera",
+      "name": "mainCamera",
       "parent": "Camera",
       "signature": "public static get mainCamera(): Camera {",
-      "description": "Retrieves the currently set main camera instance for static access across the application.",
+      "description": "Provides read-only access to the statically set main camera instance for the scene.",
       "params": {},
       "returns": "the main Camera instance",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.cameraType",
+      "id": "/entities/camera.ts#Camera.cameraType",
       "label": "Property",
-      "name": "Camera.cameraType",
+      "name": "cameraType",
       "parent": "Camera",
       "signature": "public cameraType: CameraType = CameraType.PERSPECTIVE;",
-      "description": "Determines the projection type used by the camera, defaulting to PERSPECTIVE.",
+      "description": "Determines the projection method used by the camera, defaulting to PERSPECTIVE.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.orthoSize",
+      "id": "/entities/camera.ts#Camera.orthoSize",
       "label": "Property",
-      "name": "Camera.orthoSize",
+      "name": "orthoSize",
       "parent": "Camera",
       "signature": "public orthoSize: number = 10.0;",
-      "description": "Sets the size parameter for the orthographic projection, representing half the vertical size of the viewing volume.",
+      "description": "Specifies the size parameter for orthographic projection, representing half the vertical size of the viewing volume.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.fieldOfView",
+      "id": "/entities/camera.ts#Camera.fieldOfView",
       "label": "Property",
-      "name": "Camera.fieldOfView",
+      "name": "fieldOfView",
       "parent": "Camera",
       "signature": "public fieldOfView: number = 45;",
-      "description": "Configures the camera's field of view in degrees, relevant for perspective projections.",
+      "description": "Sets the camera's field of view angle in degrees, relevant when using perspective projection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,9 +100,9 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.nearPlane",
+      "id": "/entities/camera.ts#Camera.nearPlane",
       "label": "Property",
-      "name": "Camera.nearPlane",
+      "name": "nearPlane",
       "parent": "Camera",
       "signature": "public nearPlane: number = 0.01;",
       "description": "Defines the distance to the near clipping plane, controlling the closest objects visible to the camera.",
@@ -114,12 +114,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.farPlane",
+      "id": "/entities/camera.ts#Camera.farPlane",
       "label": "Property",
-      "name": "Camera.farPlane",
+      "name": "farPlane",
       "parent": "Camera",
       "signature": "public farPlane: number = 2000.0;",
-      "description": "Sets the distance to the far clipping plane, limiting the maximum visible distance from the camera.",
+      "description": "Sets the distance to the far clipping plane, determining the maximum distance objects can be rendered.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -128,12 +128,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.aspectRatio",
+      "id": "/entities/camera.ts#Camera.aspectRatio",
       "label": "Property",
-      "name": "Camera.aspectRatio",
+      "name": "aspectRatio",
       "parent": "Camera",
       "signature": "public aspectRatio: number = 1;",
-      "description": "Stores the aspect ratio of the viewport, used in both perspective and orthographic matrix calculations.",
+      "description": "Stores the aspect ratio of the viewport, used in both perspective and orthographic projection calculations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -142,12 +142,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.targetTexture",
+      "id": "/entities/camera.ts#Camera.targetTexture",
       "label": "Property",
-      "name": "Camera.targetTexture",
+      "name": "targetTexture",
       "parent": "Camera",
       "signature": "public targetTexture: string = '';",
-      "description": "Specifies the name of the render texture this camera draws into; an empty string means it is excluded from the texture pass.",
+      "description": "Specifies the name of the render texture this camera renders into; an empty string indicates rendering directly to the screen.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -156,9 +156,9 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.targetWidth",
+      "id": "/entities/camera.ts#Camera.targetWidth",
       "label": "Property",
-      "name": "Camera.targetWidth",
+      "name": "targetWidth",
       "parent": "Camera",
       "signature": "public targetWidth: number = 512;",
       "description": "Holds the width in pixels for the camera's target render texture.",
@@ -170,9 +170,9 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.targetHeight",
+      "id": "/entities/camera.ts#Camera.targetHeight",
       "label": "Property",
-      "name": "Camera.targetHeight",
+      "name": "targetHeight",
       "parent": "Camera",
       "signature": "public targetHeight: number = 512;",
       "description": "Holds the height in pixels for the camera's target render texture.",
@@ -184,9 +184,9 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.isMain",
+      "id": "/entities/camera.ts#Camera.isMain",
       "label": "Property",
-      "name": "Camera.isMain",
+      "name": "isMain",
       "parent": "Camera",
       "signature": "public isMain: boolean = false;",
       "description": "A flag indicating whether this camera is designated as the primary camera for the scene.",
@@ -198,12 +198,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.drawSkybox",
+      "id": "/entities/camera.ts#Camera.drawSkybox",
       "label": "Property",
-      "name": "Camera.drawSkybox",
+      "name": "drawSkybox",
       "parent": "Camera",
       "signature": "public drawSkybox: boolean = true;",
-      "description": "Controls whether the skybox should be rendered behind the scene content viewed by this camera.",
+      "description": "Controls whether the skybox rendering is included in the camera's view.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -212,12 +212,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.background",
+      "id": "/entities/camera.ts#Camera.postProcessing",
       "label": "Property",
-      "name": "Camera.background",
+      "name": "postProcessing",
+      "parent": "Camera",
+      "signature": "public postProcessing: boolean = true;",
+      "description": "Determines if the camera's view is affected by scene post-processing volumes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/entities/camera.ts#Camera.background",
+      "label": "Property",
+      "name": "background",
       "parent": "Camera",
       "signature": "public background: [number, number, number, number] | null = null;",
-      "description": "Sets the color to clear the rendering buffer to, overriding the canvas default; null retains the canvas default.",
+      "description": "Sets the color the camera clears to, allowing custom background colors instead of using the canvas default.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -226,12 +240,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera._projectionMatrix",
+      "id": "/entities/camera.ts#Camera._projectionMatrix",
       "label": "Property",
-      "name": "Camera._projectionMatrix",
+      "name": "_projectionMatrix",
       "parent": "Camera",
       "signature": "private _projectionMatrix!: mat4;",
-      "description": "Stores the camera's calculated projection matrix.",
+      "description": "Stores the calculated projection matrix for the camera, which is updated based on projection type and viewport settings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -240,12 +254,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera._viewMatrix",
+      "id": "/entities/camera.ts#Camera._viewMatrix",
       "label": "Property",
-      "name": "Camera._viewMatrix",
+      "name": "_viewMatrix",
       "parent": "Camera",
       "signature": "private _viewMatrix!: mat4;",
-      "description": "Stores the camera's calculated view matrix.",
+      "description": "Stores the calculated view matrix for the camera, which transforms world coordinates relative to the camera's position and orientation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -254,12 +268,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.tag",
+      "id": "/entities/camera.ts#Camera.tag",
       "label": "Property",
-      "name": "Camera.tag",
+      "name": "tag",
       "parent": "Camera",
       "signature": "public override tag: string = 'Camera';",
-      "description": "Overrides the base class tag to identify this entity as a Camera.",
+      "description": "Overridden tag property identifying this entity as a Camera.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -268,12 +282,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.projectionMatrix",
+      "id": "/entities/camera.ts#Camera.projectionMatrix",
       "label": "Property",
-      "name": "Camera.projectionMatrix",
+      "name": "projectionMatrix",
       "parent": "Camera",
       "signature": "public get projectionMatrix(): mat4 {",
-      "description": "Provides read-only access to the camera's current projection matrix.",
+      "description": "Retrieves the camera's current projection matrix.",
       "params": {},
       "returns": "the projection matrix (mat4)",
       "raises": [],
@@ -282,12 +296,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.viewMatrix",
+      "id": "/entities/camera.ts#Camera.viewMatrix",
       "label": "Property",
-      "name": "Camera.viewMatrix",
+      "name": "viewMatrix",
       "parent": "Camera",
       "signature": "public get viewMatrix(): mat4 {",
-      "description": "Provides read-only access to the camera's current view matrix.",
+      "description": "Retrieves the camera's current view matrix.",
       "params": {},
       "returns": "the view matrix (mat4)",
       "raises": [],
@@ -296,12 +310,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera",
+      "id": "/entities/camera.ts#Camera.constructor",
       "label": "Constructor",
-      "name": "Camera",
+      "name": "constructor",
       "parent": "Camera",
       "signature": "constructor() {",
-      "description": "Creates a new Camera instance, initializing its internal projection and view matrices to empty mat4 structures and setting its entity type.",
+      "description": "Initializes a new Camera instance by setting its entity type and creating default empty matrices for projection and view.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -310,14 +324,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.setMainCamera",
+      "id": "/entities/camera.ts#Camera.setMainCamera",
       "label": "Method",
-      "name": "Camera.setMainCamera",
+      "name": "setMainCamera",
       "parent": "Camera",
       "signature": "public static setMainCamera(camera: Camera): void {",
-      "description": "Sets a specific camera instance as the main camera for the scene, allowing static access to it.",
+      "description": "Sets a specific Camera instance to be recognized as the main camera for the scene, allowing static retrieval later.",
       "params": {
-        "camera": "The camera object to be designated as the main camera"
+        "camera": "The Camera instance to designate as the main camera"
       },
       "returns": "",
       "raises": [],
@@ -326,14 +340,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.findMain",
+      "id": "/entities/camera.ts#Camera.findMain",
       "label": "Method",
-      "name": "Camera.findMain",
+      "name": "findMain",
       "parent": "Camera",
       "signature": "public static findMain(entities: Iterable<SceneEntity>): Camera | null {",
-      "description": "Searches the provided collection of entities to find the main camera. It prioritizes an entity explicitly marked as main, otherwise it selects the first active camera that does not draw to a render texture.",
+      "description": "Searches a collection of scene entities to find the primary camera. It first looks for a camera explicitly marked as main; if none is found, it returns the first active camera that is not rendering to a texture; otherwise, it returns null.",
       "params": {
-        "entities": "An iterable collection of scene entities"
+        "entities": "The iterable collection of SceneEntity objects in the scene"
       },
       "returns": "the main Camera instance, or null if none is found",
       "raises": [],
@@ -342,16 +356,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.initialize",
+      "id": "/entities/camera.ts#Camera.initialize",
       "label": "Method",
-      "name": "Camera.initialize",
+      "name": "initialize",
       "parent": "Camera",
       "signature": "override initialize(): void {",
-      "description": "Initializes the camera state by first updating both the projection and view matrices, and then calling the base class initialization method.",
+      "description": "Performs the initial setup of the camera by calling methods to calculate and set both the projection and view matrices, then calls the parent's initialization.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls updateProjectionMatrix and updateViewMatrix",
+      "side_effects": "calculates and sets internal matrices",
       "calls": [
         "Camera.updateProjectionMatrix",
         "Camera.updateViewMatrix"
@@ -359,12 +373,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.updateProjectionMatrix",
+      "id": "/entities/camera.ts#Camera.updateProjectionMatrix",
       "label": "Method",
-      "name": "Camera.updateProjectionMatrix",
+      "name": "updateProjectionMatrix",
       "parent": "Camera",
       "signature": "public updateProjectionMatrix(): void {",
-      "description": "Calculates and sets the camera's projection matrix. If the camera type is PERSPECTIVE, it uses mat4.perspective with FOV, aspect ratio, and clipping planes. If it is ORTHOGRAPHIC, it calculates ortho bounds based on orthoSize and aspect ratio.",
+      "description": "Calculates the camera's projection matrix. If the cameraType is PERSPECTIVE, it uses mat4.perspective with FOV, aspect ratio, near, and far planes. If it is ORTHOGRAPHIC, it calculates ortho bounds based on orthoSize and aspect ratio and uses mat4.ortho.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -376,16 +390,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.refreshMatrices",
+      "id": "/entities/camera.ts#Camera.refreshMatrices",
       "label": "Method",
-      "name": "Camera.refreshMatrices",
+      "name": "refreshMatrices",
       "parent": "Camera",
       "signature": "public refreshMatrices(): void {",
-      "description": "Recomputes both the projection and view matrices. This method is specifically intended for cameras that render to a texture, as only the main camera updates automatically during the standard frame update cycle.",
+      "description": "Recomputes both the projection and view matrices. This method is intended for cameras that render to textures, as only the main camera updates every frame automatically.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls updateProjectionMatrix and updateViewMatrix",
+      "side_effects": "mutates _projectionMatrix and _viewMatrix",
       "calls": [
         "Camera.updateProjectionMatrix",
         "Camera.updateViewMatrix"
@@ -393,12 +407,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera._updateViewMatrix",
+      "id": "/entities/camera.ts#Camera._updateViewMatrix",
       "label": "Method",
-      "name": "Camera._updateViewMatrix",
+      "name": "updateViewMatrix",
       "parent": "Camera",
       "signature": "private updateViewMatrix(): void {",
-      "description": "Computes the camera's view matrix by taking the camera's current world position and forward direction. It calculates the look-at target by adding the forward vector to the position and uses mat4.lookAt with the position, target, and up vector.",
+      "description": "Recalculates the view matrix by using mat4.lookAt. It derives the camera's position from its transform's worldPosition and calculates the target point using the transform's forward vector.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -410,54 +424,55 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.update",
+      "id": "/entities/camera.ts#Camera.update",
       "label": "Method",
-      "name": "Camera.update",
+      "name": "update",
       "parent": "Camera",
       "signature": "override update(ellapsed: number): void {",
-      "description": "Updates the camera's view matrix based on its current transform, and then calls the base class update method with the elapsed time.",
+      "description": "Updates the camera state each frame by recalculating the view matrix based on the elapsed time, and then calls the parent's update method.",
       "params": {
         "ellapsed": "The time elapsed since the previous update"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "calls updateViewMatrix and super.update",
+      "side_effects": "mutates _viewMatrix",
       "calls": [
-        "Camera._updateViewMatrix",
-        "super.update"
+        "Camera.updateViewMatrix",
+        "SceneEntity.update"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.worldToScreenPosition",
+      "id": "/entities/camera.ts#Camera.worldToScreenPosition",
       "label": "Method",
-      "name": "Camera.worldToScreenPosition",
+      "name": "worldToScreenPosition",
       "parent": "Camera",
       "signature": "public worldToScreenPosition(worldPosition: vec3, viewportWidth: number, viewportHeight: number): vec2 {",
-      "description": "Transforms a 3D world position into a 2D screen coordinate. It first combines the projection and view matrices, transforms the world position into clip space (with w=1.0), performs perspective division, and finally converts the resulting Normalized Device Coordinates (NDC) to pixel coordinates, applying a Y-axis inversion.",
+      "description": "Converts a 3D world position into a 2D pixel coordinate on the screen. It first combines the view and projection matrices, transforms the world position to clip space, performs perspective division, and finally scales the result to fit the viewport dimensions.",
       "params": {
         "worldPosition": "The 3D world position vector to convert",
         "viewportWidth": "The width of the viewport in pixels",
         "viewportHeight": "The height of the viewport in pixels"
       },
-      "returns": "the 2D screen position in pixels (vec2)",
+      "returns": "the 2D screen position vector (vec2)",
       "raises": [],
       "side_effects": "",
       "calls": [
         "mat4.multiply",
         "vec4.fromValues",
         "vec4.transformMat4",
-        "vec3.fromValues"
+        "vec3.fromValues",
+        "vec2.fromValues"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.screenToWorldRay",
+      "id": "/entities/camera.ts#Camera.screenToWorldRay",
       "label": "Method",
-      "name": "Camera.screenToWorldRay",
+      "name": "screenToWorldRay",
       "parent": "Camera",
       "signature": "public screenToWorldRay(screenPosition: vec2, viewportWidth: number, viewportHeight: number): { origin: vec3; direction: vec3 } {",
-      "description": "Converts a 2D screen coordinate into a 3D ray in world space, suitable for picking. It converts screen coordinates to NDC, calculates the inverse of the view-projection matrix, transforms the near (Z=-1) and far (Z=1) NDC points into world space, performs perspective division, and derives the ray origin and normalized direction vector.",
+      "description": "Generates a 3D ray in world space corresponding to a given 2D screen coordinate. It converts screen coordinates to NDC, calculates the inverse of the view-projection matrix, and transforms the near and far plane NDC points back into world space to define the ray's origin and direction.",
       "params": {
         "screenPosition": "The 2D screen position in pixels",
         "viewportWidth": "The width of the viewport in pixels",
@@ -478,19 +493,19 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.screenToWorldPosition",
+      "id": "/entities/camera.ts#Camera.screenToWorldPosition",
       "label": "Method",
-      "name": "Camera.screenToWorldPosition",
+      "name": "screenToWorldPosition",
       "parent": "Camera",
       "signature": "public screenToWorldPosition(screenPosition: vec2, distance: number, viewportWidth: number, viewportHeight: number): vec3 {",
-      "description": "Unprojects a 2D screen coordinate to a specific 3D world position at a given distance from the camera. It first generates a ray using screenToWorldRay and then scales the ray's origin by the specified distance along its direction vector.",
+      "description": "Calculates a specific 3D world position by projecting a 2D screen coordinate along a ray at a specified distance. It first calls screenToWorldRay to get the ray's origin and direction, and then scales the direction vector by the provided distance and adds it to the origin.",
       "params": {
         "screenPosition": "The 2D screen position in pixels",
         "distance": "The distance from the camera along the ray",
         "viewportWidth": "The width of the viewport in pixels",
         "viewportHeight": "The height of the viewport in pixels"
       },
-      "returns": "the resulting 3D world position (vec3)",
+      "returns": "the resulting 3D world position vector (vec3)",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -501,12 +516,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.worldToClipPosition",
+      "id": "/entities/camera.ts#Camera.worldToClipPosition",
       "label": "Method",
-      "name": "Camera.worldToClipPosition",
+      "name": "worldToClipPosition",
       "parent": "Camera",
       "signature": "public worldToClipPosition(worldPosition: vec3): vec4 {",
-      "description": "Converts a 3D world position into a 4D clip-space position. This is achieved by multiplying the projection and view matrices and then transforming the world position vector (with w=1.0) by the resulting view-projection matrix.",
+      "description": "Transforms a 3D world position into a 4D clip-space position. This is achieved by multiplying the projection and view matrices and then transforming the world position vector.",
       "params": {
         "worldPosition": "The 3D world position vector to convert"
       },
@@ -521,53 +536,53 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.toJsonObject",
+      "id": "/entities/camera.ts#Camera.toJsonObject",
       "label": "Method",
-      "name": "Camera.toJsonObject",
+      "name": "toJsonObject",
       "parent": "Camera",
       "signature": "override toJsonObject(): JsonSerializedData {",
-      "description": "Serializes the current state of the camera into a JSON object. It includes all relevant parameters such as projection type, FOV, clipping planes, and texture targets.",
+      "description": "Serializes the camera's current state into a JSON object structure. It includes all relevant parameters like projection type, FOV, and texture settings, while inheriting and augmenting the base serialization.",
       "params": {},
       "returns": "the JsonSerializedData object",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "super.toJsonObject"
+        "SceneEntity.toJsonObject"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.fromJson",
+      "id": "/entities/camera.ts#Camera.fromJson",
       "label": "Method",
-      "name": "Camera.fromJson",
+      "name": "fromJson",
       "parent": "Camera",
       "signature": "override fromJson(jsonObject: JsonSerializedData): void {",
-      "description": "Deserializes the camera's state from a provided JSON object. It updates internal properties like cameraType, orthoSize, and clipping planes based on the input object's values.",
+      "description": "Deserializes the camera's state from a provided JSON object. It selectively updates properties like cameraType, orthoSize, and background based on the presence and validity of keys in the input object.",
       "params": {
-        "jsonObject": "The JSON object containing the camera state"
+        "jsonObject": "The JsonSerializedData object containing serialized state"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the camera instance properties",
+      "side_effects": "mutates the camera's state properties",
       "calls": [
-        "super.fromJson"
+        "SceneEntity.fromJson"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/entities/camera.ts#Camera.instanciate",
+      "id": "/entities/camera.ts#Camera.instanciate",
       "label": "Method",
-      "name": "Camera.instanciate",
+      "name": "instanciate",
       "parent": "Camera",
       "signature": "static override instanciate(name?: string, transform?: Transform): Camera {",
-      "description": "Creates and returns a new Camera instance. It allows optionally setting the camera's name and transform upon creation.",
+      "description": "Creates and returns a new Camera instance. It allows optional setting of a name and an associated Transform component upon creation.",
       "params": {
         "name": "Optional name for the camera",
-        "transform": "Optional Transform object for the camera"
+        "transform": "Optional Transform component to assign to the camera"
       },
       "returns": "the newly created Camera instance",
       "raises": [],
-      "side_effects": "creates a new Camera object",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     }

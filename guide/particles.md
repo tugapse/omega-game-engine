@@ -35,7 +35,7 @@ Every value is made with `ParticleValues`: `constant(3)`, `range(2, 4)` for a nu
 
 ## Fire and sparks
 
-Images that add light look like fire. With `brightness` above 1 they glow, if the scene has [bloom](./cameras-and-light.md).
+Images that add light look like fire. With `brightness` above 1 they glow, if the scene has [bloom](cameras-and-light.md).
 
 ```ts
 import { ParticleBlending } from 'omega-game-engine';

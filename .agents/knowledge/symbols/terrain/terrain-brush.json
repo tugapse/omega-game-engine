@@ -7,7 +7,7 @@
       "name": "SculptTool",
       "parent": "",
       "signature": "export type SculptTool = 'raise' | 'lower' | 'smooth' | 'flatten' | 'noise';",
-      "description": "Defines the types of sculpting tools available for terrain modification.",
+      "description": "Defines the possible types of tools that can be used for sculpting terrain modifications.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "BrushSettings",
       "parent": "",
       "signature": "export interface BrushSettings { radius: number; strength: number; hardness: number; }",
-      "description": "Configuration settings for the terrain brush, defining its physical properties like radius, strength, and hardness.",
+      "description": "Configuration settings that define the physical parameters of the terrain brush, including its radius, strength, and hardness.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "DEFAULT_BRUSH",
       "parent": "",
       "signature": "export const DEFAULT_BRUSH: BrushSettings = { radius: 12, strength: 0.6, hardness: 0.3 };",
-      "description": "Provides default configuration settings for the terrain brush.",
+      "description": "Provides a set of default configuration values for the terrain brush.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "TerrainBrush",
       "parent": "",
       "signature": "export class TerrainBrush {",
-      "description": "Manages terrain modification operations such as sculpting heights, painting layers, and cutting holes. It provides static methods for these operations.",
+      "description": "A utility class containing static methods for performing various terrain modifications, such as sculpting heights, painting layers, and cutting holes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,12 +63,12 @@
       "name": "TerrainBrush.falloff",
       "parent": "TerrainBrush",
       "signature": "static falloff(t: number, hardness: number): number",
-      "description": "Calculates the brush's weight (0 to 1) at a normalized distance `t` relative to the brush radius, considering the specified hardness. It returns 0 if the normalized distance is 1 or greater.",
+      "description": "Calculates the brush's weight (falloff) based on a normalized distance 't' and the brush's hardness factor. It returns 0 if the distance is at or beyond the radius.",
       "params": {
         "t": "The normalized distance (distance / radius).",
         "hardness": "The hardness factor (0 to 1)."
       },
-      "returns": "The falloff weight.",
+      "returns": "The falloff weight (a number between 0 and 1).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -80,7 +80,7 @@
       "name": "TerrainBrush.sculpt",
       "parent": "TerrainBrush",
       "signature": "static sculpt(grid: TerrainGrid, tool: SculptTool, x: number, z: number, brush: BrushSettings, dt: number, target = 0): VertexRect | null",
-      "description": "Performs one step of a sculpting tool at terrain-space (x, z) over a time step `dt`. It reads all current vertex heights into a temporary array before modification to ensure calculations are based on pre-modification data. It calculates the new height based on the tool type ('raise', 'lower', 'flatten', 'smooth', 'noise') and returns a VertexRect describing the changed area, or null if no changes occurred.",
+      "description": "Applies a single step of a sculpting tool at global coordinates (x, z) over a time step (dt). It reads all initial heights before writing to prevent smoothing from reading its own changes. It returns a VertexRect describing the changed area, or null if no vertices were modified.",
       "params": {
         "grid": "The terrain grid to modify.",
         "tool": "The sculpting tool to use ('raise', 'lower', 'smooth', 'flatten', 'noise').",
@@ -90,11 +90,12 @@
         "dt": "The time step duration.",
         "target": "The target height for flattening (defaults to 0)."
       },
-      "returns": "A VertexRect describing the changed area, or null.",
+      "returns": "A VertexRect describing the changed area, or null if no changes occurred.",
       "raises": [],
-      "side_effects": "Mutates the terrain grid by setting vertex heights.",
+      "side_effects": "Mutates the terrain grid by calling grid.setVertexHeight for affected cells; calls TerrainBrush.touchAround to mark affected chunks.",
       "calls": [
         "TerrainBrush.falloff",
+        "grid.vertexHeight",
         "grid.setVertexHeight",
         "TerrainBrush.touchAround"
       ],
@@ -106,14 +107,14 @@
       "name": "TerrainBrush.touchAround",
       "parent": "TerrainBrush",
       "signature": "static touchAround(grid: TerrainGrid, rect: VertexRect): void",
-      "description": "Marks every chunk within a vertex of a changed area as changed. This is done to ensure that normals along the chunk borders are recalculated, as these normals depend on neighboring vertices.",
+      "description": "Marks every chunk that overlaps with the given rectangular area of changed vertices as changed. This ensures that normal calculations along chunk borders are performed again.",
       "params": {
         "grid": "The terrain grid.",
         "rect": "The rectangle of changed vertices."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the heightVersion of affected chunks in the terrain grid.",
+      "side_effects": "Mutates the state of affected chunks by incrementing their heightVersion.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -123,7 +124,7 @@
       "name": "TerrainBrush.paint",
       "parent": "TerrainBrush",
       "signature": "static paint(grid: TerrainGrid, layer: number, x: number, z: number, brush: BrushSettings, dt: number, erase = false): TerrainChunkData[]",
-      "description": "Performs one step of painting a specific terrain layer at terrain-space (x, z). If `erase` is true, it fades all painting weights towards 0; otherwise, the target layer weight increases towards 255 while other layers fade towards 0. It returns an array of chunks that were modified.",
+      "description": "Applies a painting effect to a specific terrain layer across the grid. If 'erase' is true, weights fade towards 0; otherwise, the target layer grows towards 255 while others fade towards 0. It returns an array of chunks whose splat weights were modified.",
       "params": {
         "grid": "The terrain grid.",
         "layer": "The layer index to paint.",
@@ -135,7 +136,7 @@
       },
       "returns": "An array of chunks that were modified.",
       "raises": [],
-      "side_effects": "Mutates the splat weights of affected chunks in the terrain grid.",
+      "side_effects": "Mutates the splat weights within affected chunks.",
       "calls": [
         "TerrainBrush.falloff"
       ],
@@ -147,14 +148,14 @@
       "name": "TerrainBrush.fillSplat",
       "parent": "TerrainBrush",
       "signature": "static fillSplat(grid: TerrainGrid, weightsAt: (x: number, z: number, out: Float32Array) => Float32Array): void",
-      "description": "Writes weights into every splat texel of every chunk by calling the provided `weightsAt` function for terrain-space coordinates (x, z). It converts the returned 8 weights (summing to 1) to bytes (0-255) and enforces a correction step to ensure the final byte sum equals 255 for each texel. It increments the splatVersion of every affected chunk.",
+      "description": "Populates the splat weights for every texel in every chunk by calling the provided 'weightsAt' function. It then normalizes the 8 weights for each texel to ensure their sum equals 255, adjusting the largest weight if necessary.",
       "params": {
         "grid": "The terrain grid.",
         "weightsAt": "A function that takes terrain-space coordinates (x, z) and returns the 8 weights as a Float32Array."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the splat data and increments the splatVersion of every chunk in the terrain grid.",
+      "side_effects": "Mutates the splat weights and increments the splatVersion for every chunk.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -164,7 +165,7 @@
       "name": "TerrainBrush.paintPlants",
       "parent": "TerrainBrush",
       "signature": "static paintPlants(grid: TerrainGrid, channel: number, x: number, z: number, brush: BrushSettings, dt: number, mode: PlantPaintMode): TerrainChunkData[]",
-      "description": "Performs one step of painting plants at terrain-space (x, z) for a specified channel. Based on the `mode` ('draw', 'erase', or 'restore'), it adjusts the plant mask weight towards a target value (255, 0, or PLANTS_NEUTRAL). It returns an array of chunks that were modified.",
+      "description": "Applies a painting effect to a specific plant channel across the grid. Based on the 'mode' ('draw', 'erase', or 'restore'), it moves the mask weight towards a target value (255, 0, or PLANTS_NEUTRAL). It returns an array of modified chunks.",
       "params": {
         "grid": "The terrain grid.",
         "channel": "The plant channel index (e.g., 0 for trees, 1 for grass).",
@@ -176,7 +177,7 @@
       },
       "returns": "An array of chunks that were modified.",
       "raises": [],
-      "side_effects": "Mutates the plant mask of affected chunks in the terrain grid.",
+      "side_effects": "Mutates the plant mask within affected chunks, potentially calling c.setPlants() or updating c.plantsVersion.",
       "calls": [
         "TerrainBrush.falloff"
       ],
@@ -188,13 +189,13 @@
       "name": "TerrainBrush.clearSplat",
       "parent": "TerrainBrush",
       "signature": "static clearSplat(grid: TerrainGrid): void",
-      "description": "Clears all painting weights across all chunks in the grid by setting the first two splat layers to zero and incrementing the splatVersion for every chunk.",
+      "description": "Resets all splat weights across all chunks in the grid to zero, effectively clearing all layer paintings.",
       "params": {
         "grid": "The terrain grid."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the splat data and increments the splatVersion of all chunks in the terrain grid.",
+      "side_effects": "Mutates the splat data of every chunk and increments its splatVersion.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -204,7 +205,7 @@
       "name": "TerrainBrush.cutHoles",
       "parent": "TerrainBrush",
       "signature": "static cutHoles(grid: TerrainGrid, x: number, z: number, radius: number, hole = true): TerrainChunkData[]",
-      "description": "Marks every cell whose center is within a specified radius of terrain-space (x, z) as a hole, or fills it back to ground if `hole` is false. It returns an array of chunks that were modified.",
+      "description": "Modifies the hole state for all chunks whose centers fall within a specified radius of the given coordinates (x, z). If 'hole' is true, it creates a hole; otherwise, it fills it back to ground.",
       "params": {
         "grid": "The terrain grid.",
         "x": "The global X coordinate of the center of the cut.",
@@ -214,7 +215,7 @@
       },
       "returns": "An array of chunks that were modified.",
       "raises": [],
-      "side_effects": "Mutates the hole masks of affected chunks in the terrain grid.",
+      "side_effects": "Mutates the hole state of affected chunks via c.setHole() and returns modified chunks.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -224,7 +225,21 @@
       "name": "VertexRect",
       "parent": "",
       "signature": "export interface VertexRect { i0: number; j0: number; i1: number; j1: number }",
-      "description": "Represents a rectangular area of global vertices, defined by inclusive starting (i0, j0) and ending (i1, j1) coordinates.",
+      "description": "Represents a rectangular area defined by inclusive vertex indices (i0, j0) to (i1, j1) in the terrain grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-brush.ts#noise",
+      "label": "Variable",
+      "name": "noise",
+      "parent": "",
+      "signature": "const noise = new Noise2D(1234);",
+      "description": "An initialized instance of Noise2D used for generating random height variations during terrain sculpting.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -238,7 +253,7 @@
       "name": "PlantPaintMode",
       "parent": "",
       "signature": "export type PlantPaintMode = 'draw' | 'erase' | 'restore';",
-      "description": "Defines how plant painting should interact with existing plant data.",
+      "description": "Defines the operational mode for painting plants, specifying whether to increase, decrease, or revert the mask weights.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -252,7 +267,7 @@
       "name": "StrokeKind",
       "parent": "",
       "signature": "export type StrokeKind = 'heights' | 'splat' | 'holes' | 'plants';",
-      "description": "Defines what a stroke modifies: heights, splat layers, holes, or painted plants.",
+      "description": "Defines the type of modification a stroke is performing, which dictates how the state should be saved and restored in the history.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -265,8 +280,8 @@
       "label": "Interface",
       "name": "HistoryValue",
       "parent": "",
-      "signature": "export interface HistoryValue<T = unknown> { get(): T; set(value: T): void; }",
-      "description": "A generic interface that allows retrieving the current value and setting it to a saved copy, used for tracking state changes in history.",
+      "signature": "export interface HistoryValue<T = unknown> { get(owner?: unknown): T; set(value: T, owner?: unknown): void; }",
+      "description": "An interface representing a value whose state can be tracked and restored across history steps. It provides methods to retrieve and set its state.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -280,7 +295,7 @@
       "name": "Step",
       "parent": "",
       "signature": "interface Step { chunks: Map<TerrainChunkData, ChunkCopy>; values: Map<HistoryValue, unknown>; }",
-      "description": "Represents a single step in the terrain history, containing maps of affected chunks and values that were modified.",
+      "description": "Represents a single recorded step in the terrain history, containing maps of chunks and values that were modified during that stroke.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -294,7 +309,7 @@
       "name": "ChunkCopy",
       "parent": "",
       "signature": "interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array]; holes?: { mask: Uint8Array | null }; plants?: { mask: Uint8Array | null } }",
-      "description": "An internal structure used to copy the state of a TerrainChunkData for history saving, holding optional slices of heights, splat data, holes, or plants.",
+      "description": "An internal structure used to hold copies of the state of a TerrainChunkData when saving it for history tracking.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -308,7 +323,7 @@
       "name": "TerrainHistory",
       "parent": "",
       "signature": "export class TerrainHistory {",
-      "description": "Manages the undo and redo functionality for terrain modifications. It tracks changes across chunks for heights, splat layers, holes, and plants, allowing strokes to be finalized and reverted.",
+      "description": "Manages the undo and redo functionality for terrain modifications by tracking changes to heights, splat layers, holes, and plants across chunks.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -322,7 +337,7 @@
       "name": "TerrainHistory.isOpen",
       "parent": "TerrainHistory",
       "signature": "get isOpen(): boolean",
-      "description": "Checks if a stroke is currently in progress by determining if the internal `open` step object is set.",
+      "description": "Checks if a stroke is currently in progress, meaning the history tracking is actively recording changes.",
       "params": {},
       "returns": "True if a stroke is open, false otherwise.",
       "raises": [],
@@ -336,9 +351,9 @@
       "name": "TerrainHistory.canUndo",
       "parent": "TerrainHistory",
       "signature": "get canUndo(): boolean",
-      "description": "Checks if the undo operation is possible by verifying if the undo stack contains any entries.",
+      "description": "Determines if the undo operation is currently possible by checking if the undo stack contains any entries.",
       "params": {},
-      "returns": "True if there are entries in the undo stack.",
+      "returns": "True if there are entries in the undo stack, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -350,9 +365,9 @@
       "name": "TerrainHistory.canRedo",
       "parent": "TerrainHistory",
       "signature": "get canRedo(): boolean",
-      "description": "Checks if the redo operation is possible by verifying if the redo stack contains any entries.",
+      "description": "Determines if the redo operation is currently possible by checking if the redo stack contains any entries.",
       "params": {},
-      "returns": "True if there are entries in the redo stack.",
+      "returns": "True if there are entries in the redo stack, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -364,13 +379,13 @@
       "name": "TerrainHistory.begin",
       "parent": "TerrainHistory",
       "signature": "begin(kind: StrokeKind): void",
-      "description": "Begins tracking a new stroke by initializing the `open` step object and setting the `kind` of change that will be tracked.",
+      "description": "Initiates the tracking of a new terrain modification stroke, setting the specific type of change (kind) that will be recorded.",
       "params": {
         "kind": "The type of stroke being performed ('heights', 'splat', 'holes', or 'plants')."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Sets the internal `open` state and `kind`.",
+      "side_effects": "Sets the internal 'open' state to track changes for the new stroke.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -380,13 +395,13 @@
       "name": "TerrainHistory.save",
       "parent": "TerrainHistory",
       "signature": "save(chunk: TerrainChunkData): void",
-      "description": "Saves a copy of a chunk's state the first time the stroke touches it. If the chunk is already in the open stroke's chunk map, no action is taken.",
+      "description": "Saves a snapshot of a chunk's current state the first time the active stroke touches it. This snapshot is stored in the current stroke's 'open' state.",
       "params": {
-        "chunk": "The chunk to save the state of."
+        "chunk": "The chunk whose state needs to be saved."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal `open` step by adding a chunk copy.",
+      "side_effects": "Mutates the 'open' state by adding the chunk and its copy.",
       "calls": [
         "TerrainHistory.copyOf"
       ],
@@ -397,14 +412,15 @@
       "label": "Method",
       "name": "TerrainHistory.saveValue",
       "parent": "TerrainHistory",
-      "signature": "saveValue(value: HistoryValue): void",
-      "description": "Saves a copy of a specific value the first time the stroke modifies it. If the value is already tracked in the open stroke, no action is taken.",
+      "signature": "saveValue(value: HistoryValue, owner?: unknown): void",
+      "description": "Saves a copy of a specific value's state the first time the active stroke modifies it. The value's current state is retrieved using its 'get' method.",
       "params": {
-        "value": "The history value object whose state should be saved."
+        "value": "The history value object whose state should be saved.",
+        "owner": "Whose history it is."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal `open` step by adding a value copy.",
+      "side_effects": "Mutates the 'open' state by adding the value and its retrieved state copy.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -414,19 +430,17 @@
       "name": "TerrainHistory.saveAround",
       "parent": "TerrainHistory",
       "signature": "saveAround(grid: TerrainGrid, x: number, z: number, radius: number): void",
-      "description": "Saves a copy of all chunks overlapping a terrain-space circle around (x, z) within the specified radius. This method should be called before a modification step begins.",
+      "description": "Saves the state of all chunks that overlap a circular area defined by (x, z) and radius. This must be called before a modification step to capture the pre-modification state.",
       "params": {
         "grid": "The terrain grid.",
-        "x": "The center X coordinate.",
-        "z": "The center Z coordinate.",
+        "x": "The center X coordinate of the area to save.",
+        "z": "The center Z coordinate of the area to save.",
         "radius": "The radius of the area to save."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal `open` step by adding chunk copies.",
-      "calls": [
-        "TerrainHistory.save"
-      ],
+      "side_effects": "Mutates the 'open' state by saving copies of overlapping chunks.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -435,11 +449,28 @@
       "name": "TerrainHistory.end",
       "parent": "TerrainHistory",
       "signature": "end(): void",
-      "description": "Finalizes the current stroke by pushing the recorded state onto the undo stack. If the stroke was empty (no chunks or values were touched), nothing is pushed to the stack.",
+      "description": "Finalizes the current stroke by pushing the recorded state onto the undo stack. If the stroke was empty, no entry is pushed. It also clears the redo stack and calls any registered 'onRecorded' callback.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the `undoStack` and resets the `open` state.",
+      "side_effects": "Mutates the undoStack and resets the open state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/terrain/terrain-brush.ts#TerrainHistory.cancel",
+      "label": "Method",
+      "name": "TerrainHistory.cancel",
+      "parent": "TerrainHistory",
+      "signature": "cancel(grid?: TerrainGrid, owner?: unknown): void",
+      "description": "Aborts the current stroke by setting the 'open' state to null. If a stroke was active, it swaps the current state back into the undo stack and clears the redo stack.",
+      "params": {
+        "grid": "Optional terrain grid to apply boundary updates to.",
+        "owner": "Whose history it is."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the open state and potentially the undo/redo stacks.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -448,17 +479,17 @@
       "label": "Method",
       "name": "TerrainHistory.undo",
       "parent": "TerrainHistory",
-      "signature": "undo(grid?: TerrainGrid): boolean",
-      "description": "Undoes the last recorded stroke by swapping the state from the undo stack to the redo stack. It applies the necessary boundary updates to the grid if a grid object is provided.",
+      "signature": "undo(grid?: TerrainGrid, owner?: unknown): boolean",
+      "description": "Reverts the terrain state by popping the last step from the undo stack and applying its inverse changes to the grid. It pushes the popped step onto the redo stack.",
       "params": {
-        "grid": "Optional terrain grid to apply boundary updates to."
+        "grid": "Optional terrain grid to apply boundary updates to.",
+        "owner": "Whose history it is."
       },
       "returns": "True if an undo operation was successful, false otherwise.",
       "raises": [],
-      "side_effects": "Mutates the `undoStack` and `redoStack`.",
+      "side_effects": "Mutates the undoStack and redoStack, and modifies the terrain grid if provided.",
       "calls": [
-        "TerrainHistory.swap",
-        "TerrainBrush.touchAround"
+        "TerrainHistory.swap"
       ],
       "docstring_drift": ""
     },
@@ -467,17 +498,17 @@
       "label": "Method",
       "name": "TerrainHistory.redo",
       "parent": "TerrainHistory",
-      "signature": "redo(grid?: TerrainGrid): boolean",
-      "description": "Redoes the last undone stroke by swapping the state from the redo stack back to the undo stack. It applies the necessary boundary updates to the grid if a grid object is provided.",
+      "signature": "redo(grid?: TerrainGrid, owner?: unknown): boolean",
+      "description": "Reapplies the last undone stroke by popping the step from the redo stack and applying its changes to the grid. It pushes the popped step onto the undo stack.",
       "params": {
-        "grid": "Optional terrain grid to apply boundary updates to."
+        "grid": "Optional terrain grid to apply boundary updates to.",
+        "owner": "Whose history it is."
       },
       "returns": "True if a redo operation was successful, false otherwise.",
       "raises": [],
-      "side_effects": "Mutates the `undoStack` and `redoStack`.",
+      "side_effects": "Mutates the undoStack and redoStack, and modifies the terrain grid if provided.",
       "calls": [
-        "TerrainHistory.swap",
-        "TerrainBrush.touchAround"
+        "TerrainHistory.swap"
       ],
       "docstring_drift": ""
     },
@@ -487,11 +518,11 @@
       "name": "TerrainHistory.clear",
       "parent": "TerrainHistory",
       "signature": "clear(): void",
-      "description": "Resets the entire history system by clearing both the undo and redo stacks and closing any currently open stroke.",
+      "description": "Resets the entire history system by emptying both the undo and redo stacks and closing any active stroke.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Resets `undoStack`, `redoStack`, and `open` state.",
+      "side_effects": "Resets internal state variables.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -500,16 +531,17 @@
       "label": "Method",
       "name": "TerrainHistory.swap",
       "parent": "TerrainHistory",
-      "signature": "private swap(from: Step[], to: Step[], grid?: TerrainGrid): boolean",
-      "description": "Helper function that swaps states between the undo and redo stacks. It pops a step from the source stack, creates a reverse state, applies it to the target stack, and applies the changes to the provided grid if necessary.",
+      "signature": "private swap(from: Step[], to: Step[], grid?: TerrainGrid, owner?: unknown): boolean",
+      "description": "A private helper method that swaps the state between the undo and redo stacks. It pops a step from the 'from' stack, creates a reverse state, applies the changes to the grid/values, and pushes the reversed state onto the 'to' stack.",
       "params": {
         "from": "The stack to pop from (e.g., undoStack).",
         "to": "The stack to push onto (e.g., redoStack).",
-        "grid": "Optional terrain grid for applying boundary updates during swap."
+        "grid": "Optional terrain grid for applying boundary updates during swap.",
+        "owner": "Whose history it is."
       },
       "returns": "True if a state was successfully swapped and applied, false otherwise.",
       "raises": [],
-      "side_effects": "Mutates the `from` and `to` stacks.",
+      "side_effects": "Mutates the 'to' stack and modifies the terrain grid/values if provided.",
       "calls": [
         "TerrainBrush.touchAround"
       ],
@@ -521,7 +553,7 @@
       "name": "TerrainHistory.copyOf",
       "parent": "TerrainHistory",
       "signature": "private static copyOf(c: TerrainChunkData, kind: StrokeKind): ChunkCopy",
-      "description": "Creates a copy of a TerrainChunkData based on the kind of stroke being tracked. It selectively copies heights, splat data, holes, or plants depending on the `kind` parameter.",
+      "description": "Creates a shallow copy of a TerrainChunkData based on the specified stroke kind. It selectively copies heights, splat data, holes, or plant masks depending on the 'kind' parameter.",
       "params": {
         "c": "The chunk to copy.",
         "kind": "The type of stroke ('heights', 'splat', 'holes', or 'plants')."

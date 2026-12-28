@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ColorTableImage",
+    "source_path": "/post-processing/color-table-image.ts",
+    "doc_path": "/post-processing/color-table-image.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component, ColorTableImage, is responsible for parsing and extracting structured color table data embedded within raw image pixel arrays. It validates the image dimensions against a specific cubic relationship ($width \\times height = S^3$) to determine a valid table size $S$. The core logic involves reading RGBA components based on complex indexing derived from the table's orientation (Unity vs. Unreal), which is inferred by comparing top and bottom row R values."
+  },
+  "graph_edges": [
+    {
+      "source": "/post-processing/color-table-image.ts",
+      "target": "/post-processing/color-table-image.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

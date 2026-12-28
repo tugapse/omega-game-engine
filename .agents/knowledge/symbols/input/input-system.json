@@ -1,0 +1,748 @@
+{
+  "source_path": "/input/input-system.ts",
+  "symbols": [
+    {
+      "id": "/src/input/input-system.ts#SlotButtonRuntime",
+      "label": "Interface",
+      "name": "SlotButtonRuntime",
+      "parent": "",
+      "signature": "interface SlotButtonRuntime { down: boolean; pressed: boolean; released: boolean; }",
+      "description": "Represents the state of a single button binding for a specific player slot, tracking whether the button is currently held down, was pressed this frame, or was released this frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#ActionRuntime",
+      "label": "Interface",
+      "name": "ActionRuntime",
+      "parent": "",
+      "signature": "interface ActionRuntime { definition: InputActionDefinition; buttons: SlotButtonRuntime[]; axes: number[]; vectors: StickAxes[]; }",
+      "description": "Holds the runtime state for a single defined action across all player slots, including its definition, button states, axis values, and vector states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#ActionMapRuntime",
+      "label": "Interface",
+      "name": "ActionMapRuntime",
+      "parent": "",
+      "signature": "interface ActionMapRuntime { name: string; enabled: boolean; actions: Map<string, ActionRuntime>; }",
+      "description": "Manages a collection of actions under a specific name, tracking whether the entire map is active for input processing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#ZERO_VEC2",
+      "label": "Constant",
+      "name": "ZERO_VEC2",
+      "parent": "",
+      "signature": "const ZERO_VEC2: Readonly<StickAxes> = Object.freeze({ x: 0, y: 0 });",
+      "description": "A constant representing a neutral 2D vector state (X=0, Y=0), used as a fallback when no action or slot is valid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input",
+      "label": "Class",
+      "name": "Input",
+      "parent": "",
+      "signature": "export class Input {",
+      "description": "Static facade that abstracts all physical input sources (keyboard, mouse, Gamepad API, Switch WebHID) into logical, slot-aware actions for the Omega Engine. It manages configuration, state updates, and action retrieval.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.controllers",
+      "label": "Property",
+      "name": "Input.controllers",
+      "parent": "Input",
+      "signature": "public static get controllers(): SwitchControllerManager {",
+      "description": "Provides lazy access to the shared controller manager instance, which handles all physical device interactions.",
+      "params": {},
+      "returns": "SwitchControllerManager",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.configureControllers",
+      "label": "Method",
+      "name": "Input.configureControllers",
+      "parent": "Input",
+      "signature": "public static configureControllers(options: SwitchControllerManagerOptions = {}): SwitchControllerManager {",
+      "description": "Replaces the existing controller manager instance with a new one configured by the provided options, ensuring existing action runtime buffers are resized to match the new slot count.",
+      "params": {
+        "options": "Configuration options for the new controller manager, defaults to empty."
+      },
+      "returns": "SwitchControllerManager",
+      "raises": [],
+      "side_effects": "disposes the previous controller manager instance and mutates internal action runtime buffers.",
+      "calls": [
+        "SwitchControllerManager.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.keyboardSlot",
+      "label": "Property",
+      "name": "Input.keyboardSlot",
+      "parent": "Input",
+      "signature": "public static get keyboardSlot(): number {",
+      "description": "Returns the index of the player slot designated to receive keyboard and mouse input by default.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.setKeyboardSlot",
+      "label": "Method",
+      "name": "Input.setKeyboardSlot",
+      "parent": "Input",
+      "signature": "public static setKeyboardSlot(slotIndex: number): void {",
+      "description": "Sets the default player slot index that will receive keyboard and mouse bindings, ensuring the index is non-negative.",
+      "params": {
+        "slotIndex": "The desired player slot index."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal keyboard slot index.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.defaultJoyConMode",
+      "label": "Property",
+      "name": "Input.defaultJoyConMode",
+      "parent": "Input",
+      "signature": "public static get defaultJoyConMode(): DefaultJoyConMode {",
+      "description": "Retrieves the default grip mode currently set for newly connected Joy-Cons via the controller manager.",
+      "params": {},
+      "returns": "DefaultJoyConMode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchControllerManager.getDefaultJoyConMode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.setDefaultJoyConMode",
+      "label": "Method",
+      "name": "Input.setDefaultJoyConMode",
+      "parent": "Input",
+      "signature": "public static setDefaultJoyConMode(mode: DefaultJoyConMode): void {",
+      "description": "Sets the default grip mode that will be applied to Joy-Cons upon connection.",
+      "params": {
+        "mode": "The target default grip mode ('horizontal' | 'vertical' | 'dual')."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller manager's default grip mode.",
+      "calls": [
+        "SwitchControllerManager.setDefaultJoyConMode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.pairControllers",
+      "label": "Method",
+      "name": "Input.pairControllers",
+      "parent": "Input",
+      "signature": "public static pairControllers(): Promise<SwitchDeviceInfo[]> {",
+      "description": "Initiates the process to prompt the user to pair Nintendo Switch controllers using WebHID.",
+      "params": {},
+      "returns": "Promise<SwitchDeviceInfo[]>",
+      "raises": [],
+      "side_effects": "triggers a user gesture prompt for device selection.",
+      "calls": [
+        "SwitchControllerManager.requestDevices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.reconnectControllers",
+      "label": "Method",
+      "name": "Input.reconnectControllers",
+      "parent": "Input",
+      "signature": "public static reconnectControllers(): Promise<SwitchDeviceInfo[]> {",
+      "description": "Attempts to reconnect previously authorized WebHID Switch controllers without requiring the user to interact with a device picker.",
+      "params": {},
+      "returns": "Promise<SwitchDeviceInfo[]>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchControllerManager.connectAuthorizedDevices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.setSlotGripMode",
+      "label": "Method",
+      "name": "Input.setSlotGripMode",
+      "parent": "Input",
+      "signature": "public static setSlotGripMode(slotIndex: number, targetMode: 'dual' | 'single' | 'vertical', options?: GripSwitchOptions): boolean {",
+      "description": "Changes the grip mode for a specific player slot between 'dual', 'single' (horizontal), and 'vertical', optionally applying specific configuration options.",
+      "params": {
+        "slotIndex": "The index of the player slot to modify.",
+        "targetMode": "The desired grip mode ('dual', 'single', or 'vertical').",
+        "options": "Optional grip switch configuration parameters."
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "mutates the grip mode state of the specified controller slot.",
+      "calls": [
+        "SwitchControllerManager.setSlotGripMode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.getSlots",
+      "label": "Method",
+      "name": "Input.getSlots",
+      "parent": "Input",
+      "signature": "public static getSlots(): SwitchSlotInfo[] {",
+      "description": "Retrieves metadata detailing the current slot assignments and grip status for all available player slots.",
+      "params": {},
+      "returns": "SwitchSlotInfo[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchControllerManager.getAllSlots"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.defineMap",
+      "label": "Method",
+      "name": "Input.defineMap",
+      "parent": "Input",
+      "signature": "public static defineMap(mapName: string, actions: ReadonlyArray<InputActionDefinition>, enabled = true): void {",
+      "description": "Defines or completely replaces an existing named Action Map by registering a list of actions, which are then initialized for all available slots.",
+      "params": {
+        "mapName": "The unique name identifier for the action map (e.g., 'gameplay').",
+        "actions": "An array of action definitions to be included in this map.",
+        "enabled": "A boolean indicating whether this map should be active immediately upon definition."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal map of registered action maps.",
+      "calls": [
+        "Input.createActionRuntime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.defineAction",
+      "label": "Method",
+      "name": "Input.defineAction",
+      "parent": "Input",
+      "signature": "public static defineAction(action: InputActionDefinition, mapName = 'default'): void {",
+      "description": "Adds or overwrites a single action within a specified Action Map; if the map does not exist, it is created first.",
+      "params": {
+        "action": "The single action definition to register.",
+        "mapName": "The name of the map to place the action into, defaults to 'default'."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal map of registered action maps.",
+      "calls": [
+        "Input.createActionRuntime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.removeAction",
+      "label": "Method",
+      "name": "Input.removeAction",
+      "parent": "Input",
+      "signature": "public static removeAction(actionName: string, mapName?: string): void {",
+      "description": "Removes a specified action from a map; if no map name is provided, the action is removed from every registered map.",
+      "params": {
+        "actionName": "The name of the action to remove.",
+        "mapName": "Optional. The specific map name from which to remove the action."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal map of registered action maps.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.clearMaps",
+      "label": "Method",
+      "name": "Input.clearMaps",
+      "parent": "Input",
+      "signature": "public static clearMaps(): void {",
+      "description": "Clears all previously registered Action Maps from the input system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears the internal map of action maps.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.loadMap",
+      "label": "Method",
+      "name": "Input.loadMap",
+      "parent": "Input",
+      "signature": "public static loadMap(config: InputMapConfig): void {",
+      "description": "Loads a complete set of input configurations from an InputMapConfig object, which replaces all existing maps, sets the keyboard slot, and configures default Joy-Con modes.",
+      "params": {
+        "config": "The complete configuration object containing map definitions and settings."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears existing maps, updates internal state variables like keyboardSlot and defaultJoyConMode, and potentially calls controller calibration.",
+      "calls": [
+        "Input.defineMap",
+        "SwitchControllerManager.setCalibration"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.loadMapJson",
+      "label": "Method",
+      "name": "Input.loadMapJson",
+      "parent": "Input",
+      "signature": "public static loadMapJson(json: string): InputMapConfig {",
+      "description": "Parses a JSON string containing input map configurations, loads the resulting configuration, and returns the parsed configuration object.",
+      "params": {
+        "json": "A string containing the input map configuration in JSON format."
+      },
+      "returns": "InputMapConfig",
+      "raises": [],
+      "side_effects": "loads the configuration into the system state.",
+      "calls": [
+        "parseInputMapConfig"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.getMapConfig",
+      "label": "Method",
+      "name": "Input.getMapConfig",
+      "parent": "Input",
+      "signature": "public static getMapConfig(): InputMapConfig {",
+      "description": "Generates and returns the current state of all registered action maps and system settings as a serializable InputMapConfig object.",
+      "params": {},
+      "returns": "InputMapConfig",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchControllerManager.getDefaultJoyConMode",
+        "SwitchControllerManager.getCalibration"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.exportMapJson",
+      "label": "Method",
+      "name": "Input.exportMapJson",
+      "parent": "Input",
+      "signature": "public static exportMapJson(): string {",
+      "description": "Serializes the current internal configuration of action maps and controller calibration into a JSON string suitable for saving.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "serializeInputMapConfig"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.enableMap",
+      "label": "Method",
+      "name": "Input.enableMap",
+      "parent": "Input",
+      "signature": "public static enableMap(mapName: string): void {",
+      "description": "Sets a specific named Action Map to be active, ensuring its actions are evaluated during the next input update cycle.",
+      "params": {
+        "mapName": "The name of the map to enable."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the enabled state of the specified action map.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.disableMap",
+      "label": "Method",
+      "name": "Input.disableMap",
+      "parent": "Input",
+      "signature": "public static disableMap(mapName: string): void {",
+      "description": "Deactivates a named Action Map and resets the transient runtime states (down, pressed, released) for all actions within that map.",
+      "params": {
+        "mapName": "The name of the map to disable."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the enabled state of the map and resets its action runtime states.",
+      "calls": [
+        "Input.resetMapRuntime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.setActiveMap",
+      "label": "Method",
+      "name": "Input.setActiveMap",
+      "parent": "Input",
+      "signature": "public static setActiveMap(mapName: string): void {",
+      "description": "Sets a single Action Map as the active map, enabling it while disabling all other maps and resetting their respective runtime states.",
+      "params": {
+        "mapName": "The name of the map to set as active."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the enabled state of all maps and resets the runtime state of all disabled maps.",
+      "calls": [
+        "Input.resetMapRuntime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.isMapEnabled",
+      "label": "Method",
+      "name": "Input.isMapEnabled",
+      "parent": "Input",
+      "signature": "public static isMapEnabled(mapName: string): boolean {",
+      "description": "Checks if a specific named Action Map exists and is currently set to an enabled state.",
+      "params": {
+        "mapName": "The name of the map to check."
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.getActiveMaps",
+      "label": "Method",
+      "name": "Input.getActiveMaps",
+      "parent": "Input",
+      "signature": "public static getActiveMaps(): string[] {",
+      "description": "Returns an array containing the names of all Action Maps that are currently enabled for input processing.",
+      "params": {},
+      "returns": "string[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.update",
+      "label": "Method",
+      "name": "Input.update",
+      "parent": "Input",
+      "signature": "public static update(): void {",
+      "description": "Refreshes the state of all connected physical controllers and then iterates through all enabled Action Maps to evaluate the current state of every action for every player slot.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "reads controller states and mutates the runtime state (down, pressed, released, axis values, vectors) of all active actions.",
+      "calls": [
+        "SwitchControllerManager.update",
+        "Input.ensureSlotCapacity",
+        "evaluateButtonBindings",
+        "evaluateAxisBindings",
+        "evaluateVector2Bindings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.endFrame",
+      "label": "Method",
+      "name": "Input.endFrame",
+      "parent": "Input",
+      "signature": "public static endFrame(): void {",
+      "description": "Clears transient per-frame flags (like press/release) after the input update cycle is complete, ensuring flags do not persist into the next frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global input frame state via InputFrame.clear().",
+      "calls": [
+        "InputFrame.clear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.isActionDown",
+      "label": "Method",
+      "name": "Input.isActionDown",
+      "parent": "Input",
+      "signature": "public static isActionDown(name: string, slot = 0): boolean {",
+      "description": "Checks if a specified action is currently being held down for a given player slot; defaults to slot 0 if none is provided.",
+      "params": {
+        "name": "The logical name of the action.",
+        "slot": "The player slot index to check against (defaults to 0)."
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Input.findActiveAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.isActionPressed",
+      "label": "Method",
+      "name": "Input.isActionPressed",
+      "parent": "Input",
+      "signature": "public static isActionPressed(name: string, slot = 0): boolean {",
+      "description": "Checks if a specified action transitioned from an unpressed state to a pressed state during the current frame for the given slot; defaults to slot 0.",
+      "params": {
+        "name": "The logical name of the action.",
+        "slot": "The player slot index to check against (defaults to 0)."
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Input.findActiveAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.isActionReleased",
+      "label": "Method",
+      "name": "Input.isActionReleased",
+      "parent": "Input",
+      "signature": "public static isActionReleased(name: string, slot = 0): boolean {",
+      "description": "Checks if a specified action transitioned from a held state to an unheld state during the current frame for the given slot; defaults to slot 0.",
+      "params": {
+        "name": "The logical name of the action.",
+        "slot": "The player slot index to check against (defaults to 0)."
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Input.findActiveAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.getAxis",
+      "label": "Method",
+      "name": "Input.getAxis",
+      "parent": "Input",
+      "signature": "public static getAxis(name: string, slot = 0): number {",
+      "description": "Retrieves the current 1D value for an axis action, or returns 1 or 0 if the action is a button type; defaults to 0 if the action or slot is invalid.",
+      "params": {
+        "name": "The logical name of the action.",
+        "slot": "The player slot index to query (defaults to 0)."
+      },
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Input.findActiveAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.getVector2",
+      "label": "Method",
+      "name": "Input.getVector2",
+      "parent": "Input",
+      "signature": "public static getVector2(name: string, slot = 0): Readonly<StickAxes> {",
+      "description": "Returns the current 2D movement vector (X-right, Y-down) for a vector2 action, falling back to ZERO_VEC2 if the action or slot is not found.",
+      "params": {
+        "name": "The logical name of the action.",
+        "slot": "The player slot index to query (defaults to 0)."
+      },
+      "returns": "Readonly<StickAxes>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Input.findActiveAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.getController",
+      "label": "Method",
+      "name": "Input.getController",
+      "parent": "Input",
+      "signature": "public static getController(slot = 0): Readonly<CanonicalControllerState> {",
+      "description": "Provides direct access to the canonical state data for a specified player slot from the controller manager.",
+      "params": {
+        "slot": "The player slot index to retrieve state for (defaults to 0)."
+      },
+      "returns": "Readonly<CanonicalControllerState>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchControllerManager.getSlotState"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.getMotion",
+      "label": "Method",
+      "name": "Input.getMotion",
+      "parent": "Input",
+      "signature": "public static getMotion(slot = 0): Readonly<ControllerMotionState> {",
+      "description": "Retrieves the 6-axis IMU motion state (accelerometer and gyroscope readings) for a specified player slot.",
+      "params": {
+        "slot": "The player slot index to retrieve motion data for (defaults to 0)."
+      },
+      "returns": "Readonly<ControllerMotionState>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SwitchControllerManager.getSlotState"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.rumble",
+      "label": "Method",
+      "name": "Input.rumble",
+      "parent": "Input",
+      "signature": "public static rumble(slot: number, params: SwitchRumbleParams): Promise<boolean> {",
+      "description": "Triggers vibration feedback (HD Rumble or Gamepad API equivalent) on a specified player slot using the provided parameters.",
+      "params": {
+        "slot": "The player slot index to vibrate.",
+        "params": "Parameters defining the rumble effect."
+      },
+      "returns": "Promise<boolean>",
+      "raises": [],
+      "side_effects": "causes physical vibration on the specified controller.",
+      "calls": [
+        "SwitchControllerManager.rumbleSlot"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.stopRumble",
+      "label": "Method",
+      "name": "Input.stopRumble",
+      "parent": "Input",
+      "signature": "public static stopRumble(slot: number): Promise<boolean> {",
+      "description": "Stops any active vibration feedback on a specified player slot.",
+      "params": {
+        "slot": "The player slot index whose vibration should be stopped."
+      },
+      "returns": "Promise<boolean>",
+      "raises": [],
+      "side_effects": "stops physical vibration on the specified controller.",
+      "calls": [
+        "SwitchControllerManager.stopRumble"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.reset",
+      "label": "Method",
+      "name": "Input.reset",
+      "parent": "Input",
+      "signature": "public static reset(): void {",
+      "description": "Resets the entire input system state by clearing all registered maps, resetting the keyboard slot to 0, and disposing of the current controller manager instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "clears internal maps and disposes the controller manager.",
+      "calls": [
+        "SwitchControllerManager.dispose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.findActiveAction",
+      "label": "Method",
+      "name": "Input.findActiveAction",
+      "parent": "Input",
+      "signature": "private static findActiveAction(name: string, expectedType: InputActionDefinition['type']): ActionRuntime | null {",
+      "description": "Searches through all enabled action maps to find an ActionRuntime matching the given name and expected type. It first checks for map-qualified names (e.g., 'map/action') before searching all maps.",
+      "params": {
+        "name": "The name of the action to find (may include map prefix).",
+        "expectedType": "The expected type of the action definition ('button', 'axis', or 'vector2')."
+      },
+      "returns": "ActionRuntime | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.createActionRuntime",
+      "label": "Method",
+      "name": "Input.createActionRuntime",
+      "parent": "Input",
+      "signature": "private static createActionRuntime(definition: InputActionDefinition, slotCount: number): ActionRuntime {",
+      "description": "Constructs a new ActionRuntime object for a given action definition, initializing its runtime arrays (buttons, axes, vectors) to match the total number of available controller slots.",
+      "params": {
+        "definition": "The definition of the action.",
+        "slotCount": "The total number of controller slots available."
+      },
+      "returns": "ActionRuntime",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.ensureSlotCapacity",
+      "label": "Method",
+      "name": "Input.ensureSlotCapacity",
+      "parent": "Input",
+      "signature": "private static ensureSlotCapacity(action: ActionRuntime, slotCount: number): void {",
+      "description": "Ensures that the runtime arrays within an ActionRuntime (buttons, axes, vectors) are large enough to accommodate the specified number of controller slots, padding with default zero/false values if necessary.",
+      "params": {
+        "action": "The ActionRuntime instance whose capacities need checking.",
+        "slotCount": "The total number of slots required."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the action's internal runtime arrays by padding them.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/input-system.ts#Input.resetMapRuntime",
+      "label": "Method",
+      "name": "Input.resetMapRuntime",
+      "parent": "Input",
+      "signature": "private static resetMapRuntime(map: ActionMapRuntime): void {",
+      "description": "Resets all transient state variables (down, pressed, released, axis values, vectors) for every action within a given ActionMapRuntime to their initial neutral state.",
+      "params": {
+        "map": "The ActionMapRuntime whose states need clearing."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the runtime state of all actions within the provided map.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

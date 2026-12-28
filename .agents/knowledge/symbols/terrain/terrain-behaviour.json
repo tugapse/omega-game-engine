@@ -2,12 +2,12 @@
   "source_path": "/terrain/terrain-behaviour.ts",
   "symbols": [
     {
-      "id": "/src/terrain/terrain-behaviour.ts#SavedTerrainChunk",
+      "id": "/terrain/terrain-behaviour.ts#SavedTerrainChunk",
       "label": "Type",
       "name": "SavedTerrainChunk",
       "parent": "",
-      "signature": "export interface SavedTerrainChunk { cx: number; cz: number; heights: string; splat?: [string, string]; holes?: string; plants?: string; biome?: number; }",
-      "description": "Represents a chunk as saved, containing its cell coordinates, height data encoded in base64, and optional data like splats, holes, plants, and biome ID.",
+      "signature": "interface SavedTerrainChunk { cx: number; cz: number; heights: string; splat?: [string, string]; holes?: string; plants?: string; biome?: number; }",
+      "description": "Represents a chunk as it is saved to persistent storage. It contains coordinates, height data encoded in base64, and optional data like splats, holes, plants, and biome ID.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour",
       "label": "Class",
       "name": "TerrainBehaviour",
       "parent": "EntityBehaviour",
       "signature": "export class TerrainBehaviour extends EntityBehaviour { ... }",
-      "description": "Manages the entire terrain system, controlling chunk rendering, heightmap manipulation, biome generation, cave carving, and physics collision. It handles the lifecycle of terrain data, allowing for complex world editing operations like sculpting, painting, and digging.",
+      "description": "Manages the entire terrain system, controlling chunk rendering, heightmap manipulation, biome generation, cave carving, and physics collision. It handles the lifecycle of terrain data, allowing for complex world editing operations like sculpting, painting, and brush strokes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.instanciate",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.instanciate",
       "label": "Method",
       "name": "TerrainBehaviour.instanciate",
       "parent": "TerrainBehaviour",
       "signature": "static override instanciate(gl: WebGL2RenderingContext): TerrainBehaviour",
-      "description": "Creates a new instance of TerrainBehaviour, requiring a WebGL2 rendering context to initialize the terrain system.",
+      "description": "Creates a new instance of TerrainBehaviour, initializing it with the provided WebGL2 rendering context.",
       "params": {
         "gl": "The WebGL2 rendering context."
       },
@@ -46,12 +46,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.settings",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.settings",
       "label": "Property",
       "name": "TerrainBehaviour.settings",
       "parent": "TerrainBehaviour",
       "signature": "get settings(): TerrainSettings",
-      "description": "Retrieves the current terrain settings object which governs the grid's behavior and properties.",
+      "description": "Retrieves the current terrain settings object which governs grid properties like resolution and size.",
       "params": {},
       "returns": "The TerrainSettings object.",
       "raises": [],
@@ -60,12 +60,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.initialize",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.initialize",
       "label": "Method",
       "name": "TerrainBehaviour.initialize",
       "parent": "TerrainBehaviour",
       "signature": "override initialize(): boolean",
-      "description": "Initializes the terrain behaviour. If no chunks are pending from loading, it adds a single flat chunk at coordinates (0, 0) to start the terrain.",
+      "description": "Initializes the terrain behaviour. If no chunks are pending, it initializes with one flat chunk. It then calls sync() to set up entities.",
       "params": {},
       "returns": "True if initialization was successful.",
       "raises": [],
@@ -74,12 +74,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.update",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.update",
       "label": "Method",
       "name": "TerrainBehaviour.update",
       "parent": "TerrainBehaviour",
       "signature": "override update(elapsed: number): void",
-      "description": "Updates the terrain state every frame by calling sync, refreshing biome maps, recalculating cave meshes, and updating physics colliders.",
+      "description": "Updates the terrain state every frame. This involves syncing entities, refreshing biome maps, cave meshes, and physics colliders sequentially.",
       "params": {
         "elapsed": "The time elapsed since the last update in seconds."
       },
@@ -90,12 +90,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.biomesChanged",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.biomesChanged",
       "label": "Method",
       "name": "TerrainBehaviour.biomesChanged",
       "parent": "TerrainBehaviour",
       "signature": "biomesChanged(): void",
-      "description": "Increments the biome stamp when the relief's biome data is changed in place, which forces a biome recalculation on the next update cycle.",
+      "description": "Increments the biome stamp when the relief's biome data is changed in place, forcing a biome recalculation on the next update.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -104,28 +104,31 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.refreshBiomes",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.refreshBiomes",
       "label": "Method",
       "name": "TerrainBehaviour.refreshBiomes",
       "parent": "TerrainBehaviour",
       "signature": "refreshBiomes(force = false): void",
-      "description": "Recalculates the biome maps for all chunks based on current relief settings. This is skipped if the state signature matches the last seen signature and force is false.",
+      "description": "Recalculates the biome maps for all chunks based on the current relief settings and chunk biomes. It skips recalculation if the state signature matches the last seen signature and force is false.",
       "params": {
         "force": "If true, recalculation occurs regardless of signature match."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainRelief.field",
+        "Heightmaps.areaOf"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.hasBiomes",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.hasBiomes",
       "label": "Property",
       "name": "TerrainBehaviour.hasBiomes",
       "parent": "TerrainBehaviour",
       "signature": "get hasBiomes(): boolean",
-      "description": "Checks if the terrain has any biome data defined within the current relief settings.",
+      "description": "Checks if the terrain has any biome data defined in the relief settings.",
       "params": {},
       "returns": "True if biomes are present.",
       "raises": [],
@@ -134,12 +137,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.setChunkBiome",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.setChunkBiome",
       "label": "Method",
       "name": "TerrainBehaviour.setChunkBiome",
       "parent": "TerrainBehaviour",
       "signature": "setChunkBiome(cx: number, cz: number, biome: number): void",
-      "description": "Sets the biome ID for a specific chunk cell, defaulting to -1 if the provided biome ID is out of the valid range.",
+      "description": "Sets the biome for a specific chunk cell, ensuring the biome ID is within the valid range [0, MAX_BIOMES-1] or setting it to -1 if invalid.",
       "params": {
         "cx": "The chunk X coordinate.",
         "cz": "The chunk Z coordinate.",
@@ -152,12 +155,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.biomeWeightsAt",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.biomeWeightsAt",
       "label": "Method",
       "name": "TerrainBehaviour.biomeWeightsAt",
       "parent": "TerrainBehaviour",
       "signature": "biomeWeightsAt(x: number, z: number, out: Float32Array = new Float32Array(MAX_BIOMES)): Float32Array | null",
-      "description": "Retrieves the biome weights at a specific world point (x, z) by performing bilinear interpolation across the chunk's biome map. Returns null if no biome map is available for the cell.",
+      "description": "Retrieves the biome weights at a specific world point (x, z) by interpolating across the chunk's biome map. It returns null if no biome map is available for the cell.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate.",
@@ -170,12 +173,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.plantDensityAt",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.plantDensityAt",
       "label": "Method",
       "name": "TerrainBehaviour.plantDensityAt",
       "parent": "TerrainBehaviour",
       "signature": "plantDensityAt(x: number, z: number, channel: PlantChannel): number",
-      "description": "Calculates the density of plant growth at a world point by summing the weighted biome contributions for the specified plant channel.",
+      "description": "Calculates the density of plant growth at a world point by weighting the biome's plant density across all biomes based on the biome weights at that location. It returns 1 if no biome data is defined.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate.",
@@ -184,32 +187,36 @@
       "returns": "The density value (0 to 1).",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainBehaviour.biomeWeightsAt"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.addCave",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.addCave",
       "label": "Method",
       "name": "TerrainBehaviour.addCave",
       "parent": "TerrainBehaviour",
       "signature": "addCave(cave: TerrainCave): void",
-      "description": "Adds a new cave to the terrain list, ensuring that this operation is tracked within the terrain's history for potential undo operations.",
+      "description": "Adds a new cave to the terrain list. This operation is tracked in the history.",
       "params": {
         "cave": "The TerrainCave object to add."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainBehaviour.changeCaves"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.addPit",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.addPit",
       "label": "Method",
       "name": "TerrainBehaviour.addPit",
       "parent": "TerrainBehaviour",
       "signature": "addPit(point: vec3, radius: number, depth: number, rough = 0.5, seed = 1): TerrainCave",
-      "description": "Digs a pit at a specified world point by generating a new TerrainCave. It calculates the pit's top boundary based on surrounding terrain heights and adds the resulting cave to the terrain.",
+      "description": "Digs a pit at a specified world point by calculating the maximum ground height around the center point. It creates a new TerrainCave object and adds it to the terrain list.",
       "params": {
         "point": "The world coordinates of the pit center.",
         "radius": "The world radius of the pit.",
@@ -220,16 +227,21 @@
       "returns": "The newly created TerrainCave object.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainBehaviour.toLocal",
+        "TerrainGrid.heightAt",
+        "CaveShape.pit",
+        "TerrainBehaviour.addCave"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.addTunnel",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.addTunnel",
       "label": "Method",
       "name": "TerrainBehaviour.addTunnel",
       "parent": "TerrainBehaviour",
       "signature": "addTunnel(from: vec3, to: vec3, radius: number, rough = 0.5, seed = 1): TerrainCave",
-      "description": "Digs a tunnel between two world points by creating a TerrainCave. It calculates the tunnel geometry based on the start and end points and adds the resulting cave to the terrain.",
+      "description": "Digs a tunnel between two world points by creating a cave defined by two nodes and an edge connecting them. It adds this new cave to the terrain list.",
       "params": {
         "from": "The starting world point.",
         "to": "The ending world point.",
@@ -240,16 +252,20 @@
       "returns": "The newly created TerrainCave object.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainBehaviour.toLocal",
+        "CaveShape.pit",
+        "TerrainBehaviour.addCave"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.extendCave",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.extendCave",
       "label": "Method",
       "name": "TerrainBehaviour.extendCave",
       "parent": "TerrainBehaviour",
       "signature": "extendCave(cave: TerrainCave, node: number, to: vec3, radius: number): TerrainCave",
-      "description": "Extends an existing cave by adding a new node and a tunnel segment originating from a specified node on the original cave. It replaces the original cave in the terrain's list with the extended version.",
+      "description": "Extends an existing cave by adding a new node and a tunnel segment originating from a specified node on the original cave. It replaces the original cave in the list with the extended version.",
       "params": {
         "cave": "The original cave to extend.",
         "node": "The index of the node on the original cave to extend from.",
@@ -259,16 +275,20 @@
       "returns": "The new TerrainCave object that replaces the original in the list.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainBehaviour.toLocal",
+        "TerrainBehaviour.cloneCaves",
+        "TerrainBehaviour.changeCaves"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.caveEndAt",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.caveEndAt",
       "label": "Method",
       "name": "TerrainBehaviour.caveEndAt",
       "parent": "TerrainBehaviour",
       "signature": "caveEndAt(x: number, z: number): { cave: TerrainCave; node: number; point: vec3 } | undefined",
-      "description": "Finds the nearest cave end point suitable for extending a tunnel from a given world point (x, z). It scores potential nodes based on distance and connectivity to determine the best candidate.",
+      "description": "Finds the nearest cave end point suitable for extending a tunnel from a given world point (x, z). It scores nodes based on distance and connectivity, returning the best candidate or undefined.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate."
@@ -280,12 +300,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.applyCave",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.applyCave",
       "label": "Method",
       "name": "TerrainBehaviour.applyCave",
       "parent": "TerrainBehaviour",
       "signature": "applyCave(next: TerrainCave, replaces: TerrainCave[] = []): void",
-      "description": "Replaces a set of existing caves with a new cave, or merges caves. It updates the internal cave list based on the provided replacement and next cave objects.",
+      "description": "Replaces a set of existing caves with a new cave, or merges caves by removing specified caves and inserting the new one into the list.",
       "params": {
         "next": "The new TerrainCave object to apply.",
         "replaces": "An array of TerrainCave objects to remove/replace."
@@ -293,32 +313,36 @@
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainBehaviour.changeCaves"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.removeCave",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.removeCave",
       "label": "Method",
       "name": "TerrainBehaviour.removeCave",
       "parent": "TerrainBehaviour",
       "signature": "removeCave(cave: TerrainCave): void",
-      "description": "Removes a specific TerrainCave object from the terrain's list, ensuring the change is tracked by the history system.",
+      "description": "Removes a specific cave from the terrain list by filtering it out of the current list.",
       "params": {
         "cave": "The TerrainCave object to remove."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainBehaviour.changeCaves"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.caveAt",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.caveAt",
       "label": "Method",
       "name": "TerrainBehaviour.caveAt",
       "parent": "TerrainBehaviour",
       "signature": "caveAt(x: number, z: number): TerrainCave | undefined",
-      "description": "Finds the nearest cave shape at a given world point (x, z) by iterating over all cave edges and nodes to determine the closest intersection.",
+      "description": "Finds the nearest cave shape at a given world point (x, z) by checking proximity to cave nodes and edges. It returns the nearest TerrainCave object or undefined.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate."
@@ -330,44 +354,55 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.changeCaves",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.changeCaves",
       "label": "Method",
       "name": "TerrainBehaviour.changeCaves",
       "parent": "TerrainBehaviour",
       "signature": "private changeCaves(change: (list: TerrainCave[]) => TerrainCave[]): void",
-      "description": "Executes a function that modifies the cave list, ensuring that the operation is wrapped in the terrain's history tracking mechanism (begin/end).",
+      "description": "Executes a function that modifies the cave list while ensuring that history tracking is active. It begins and ends the history scope if it wasn't already open.",
       "params": {
         "change": "A function that takes the current list of caves and returns the modified list."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainBehaviour.history.begin",
+        "TerrainBehaviour.history.saveValue",
+        "TerrainBehaviour.history.end"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.refreshCaves",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.refreshCaves",
       "label": "Method",
       "name": "TerrainBehaviour.refreshCaves",
       "parent": "TerrainBehaviour",
       "signature": "refreshCaves(force = false): void",
-      "description": "Refreshes the state of all caves. It checks for state changes (signature) to skip expensive recalculations, recalculates holes in intersecting chunks, generates cave meshes, and updates entity representations for dirty caves.",
+      "description": "Refreshes the state of all caves. It checks if the state signature has changed; if not, it skips work. If dirty, it calculates cave bounds, updates chunk holes, generates cave meshes, and updates scene entities.",
       "params": {
         "force": "If true, forces a complete recalculation regardless of state checks."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "CaveShape.bounds",
+        "CaveMesher.holes",
+        "CaveMesher.groundChecksum",
+        "TerrainBehaviour.applyCaveShapes",
+        "TerrainBehaviour.makeCaveEntity",
+        "TerrainBehaviour.caveSignature"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.caveSignature",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.caveSignature",
       "label": "Method",
       "name": "TerrainBehaviour.caveSignature",
       "parent": "TerrainBehaviour",
       "signature": "private caveSignature(inScene: boolean): number",
-      "description": "Generates a unique numerical signature based on the current state of caves (nodes, edges, parameters), grid heights/holes, and whether the terrain is in a scene.",
+      "description": "Generates a unique numerical signature based on the current state of caves, including node/edge data, grid height versions, and hole versions, to determine if a recalculation is necessary.",
       "params": {
         "inScene": "Whether the terrain is currently attached to a scene."
       },
@@ -378,28 +413,30 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.applyCaveShapes",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.applyCaveShapes",
       "label": "Method",
       "name": "TerrainBehaviour.applyCaveShapes",
       "parent": "TerrainBehaviour",
       "signature": "private applyCaveShapes(only?: TerrainChunkData): void",
-      "description": "Updates the shader for all relevant chunks to include the necessary cave shapes for rendering. It iterates over all chunks or a specified chunk, packing the cave shapes into the shader.",
+      "description": "Updates the shader for all affected chunks to include the necessary cave shapes for rendering. It iterates over chunks and packs the relevant cave shapes into the terrain shader.",
       "params": {
         "only": "Optional TerrainChunkData to apply shapes to (e.g., when only one chunk is being modified)."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "CaveShape.pack"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.makeCaveEntity",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.makeCaveEntity",
       "label": "Method",
       "name": "TerrainBehaviour.makeCaveEntity",
       "parent": "TerrainBehaviour",
       "signature": "private makeCaveEntity(cave: TerrainCave): SceneEntity | null",
-      "description": "Creates the SceneEntity responsible for rendering and colliding with a cave mesh. It generates the mesh using CaveMesher, sets up the MeshRendererBehaviour and ColliderBehaviour, and adds the entity to the scene.",
+      "description": "Creates the SceneEntity responsible for rendering and colliding with a cave mesh. It generates the mesh using CaveMesher, sets up the renderer and collider behaviours, and adds the entity to the scene.",
       "params": {
         "cave": "The TerrainCave defining the shape."
       },
@@ -408,35 +445,37 @@
       "side_effects": "",
       "calls": [
         "CaveMesher.create",
-        "MeshRendererBehaviour.new",
-        "Mesh.new",
-        "ColliderBehaviour.new"
+        "SceneEntity.addEntity",
+        "TerrainShader",
+        "ColliderBehaviour"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.dropCaveEntity",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.dropCaveEntity",
       "label": "Method",
       "name": "TerrainBehaviour.dropCaveEntity",
       "parent": "TerrainBehaviour",
       "signature": "private dropCaveEntity(e: SceneEntity | null): void",
-      "description": "Removes a cave entity from the scene if it exists, detaching it from its parent and nullifying its reference.",
+      "description": "Removes a cave entity from the scene if it exists, detaching it from the scene and resetting its parent.",
       "params": {
         "e": "The SceneEntity representing the cave."
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "SceneEntity.removeEntity"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.saveCaves",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.saveCaves",
       "label": "Method",
       "name": "TerrainBehaviour.saveCaves",
       "parent": "TerrainBehaviour",
       "signature": "saveCaves(): TerrainCave[]",
-      "description": "Returns the current list of caves as plain data, suitable for serialization into the saved terrain structure.",
+      "description": "Returns a deep clone of the current array of TerrainCave objects, suitable for serialization.",
       "params": {},
       "returns": "An array of TerrainCave objects.",
       "raises": [],
@@ -447,12 +486,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.loadCaves",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.loadCaves",
       "label": "Method",
       "name": "TerrainBehaviour.loadCaves",
       "parent": "TerrainBehaviour",
       "signature": "loadCaves(caves: TerrainCave[] | undefined): void",
-      "description": "Loads caves from serialized data, replacing the current list with a deep clone of the provided cave array.",
+      "description": "Loads caves from serialized data, replacing the current list with a deep clone of the provided array or an empty array if undefined.",
       "params": {
         "caves": "The array of TerrainCave objects to load, or undefined."
       },
@@ -465,12 +504,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.refreshColliders",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.refreshColliders",
       "label": "Method",
       "name": "TerrainBehaviour.refreshColliders",
       "parent": "TerrainBehaviour",
       "signature": "refreshColliders(force = false): void",
-      "description": "Recalculates the physics colliders for all chunks whose heights have changed. It removes old colliders and adds new ones (heightfield or trimesh) based on the chunk's current state.",
+      "description": "Recalculates the physics colliders for all chunks whose heights have changed. It checks the chunk's height version against the stored version to determine if an update is necessary.",
       "params": {
         "force": "If true, forces recalculation even if versions match."
       },
@@ -478,18 +517,20 @@
       "raises": [],
       "side_effects": "",
       "calls": [
+        "PhysicsWorld.main",
         "ChunkMesh.collision",
-        "ColliderBehaviour.new"
+        "ColliderBehaviour.removeBehaviour",
+        "SceneEntity.addBehaviour"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.createShader",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.createShader",
       "label": "Method",
       "name": "TerrainBehaviour.createShader",
       "parent": "TerrainBehaviour",
       "signature": "protected createShader(chunk: TerrainChunkData): Shader",
-      "description": "Creates and returns a new TerrainShader instance, passing the necessary chunk data to configure the shader.",
+      "description": "Creates a new TerrainShader instance for a specific chunk, passing the chunk's data to initialize it.",
       "params": {
         "chunk": "The TerrainChunkData for the chunk."
       },
@@ -497,31 +538,33 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "TerrainShader.new"
+        "TerrainShader"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.recompile",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.recompile",
       "label": "Method",
       "name": "TerrainBehaviour.recompile",
       "parent": "TerrainBehaviour",
       "signature": "recompile(): void",
-      "description": "Forces a re-compilation of shaders across all currently managed chunk entities, typically triggered when material properties change.",
+      "description": "Forces a re-compilation of shaders across all chunks, which is typically necessary after material properties have changed.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainChunkRenderer.recompile"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.addChunk",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.addChunk",
       "label": "Method",
       "name": "TerrainBehaviour.addChunk",
       "parent": "TerrainBehaviour",
       "signature": "addChunk(cx: number, cz: number, height = 0): TerrainChunkData",
-      "description": "Adds a new chunk to the grid at the specified cell, initializing it with a given height. It then triggers a sync to update rendering and physics.",
+      "description": "Adds a new chunk to the grid at the specified cell, initializing it with a given height. It then calls sync() to update entities.",
       "params": {
         "cx": "The chunk X coordinate.",
         "cz": "The chunk Z coordinate.",
@@ -537,12 +580,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.growChunk",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.growChunk",
       "label": "Method",
       "name": "TerrainBehaviour.growChunk",
       "parent": "TerrainBehaviour",
       "signature": "growChunk(cx: number, cz: number, height: (x: number, z: number) => number, blend = 32): TerrainChunkData",
-      "description": "Expands the terrain by adding a new chunk at a specified cell. It fills the new chunk using a provided height function and applies blending near the borders to ensure a smooth transition. Throws an error if a chunk already exists at the target cell.",
+      "description": "Grows the terrain by adding a new chunk at a free cell, filling it based on a provided height function. It applies blending near the borders and calls sync() to update entities.",
       "params": {
         "cx": "The chunk X coordinate to grow into.",
         "cz": "The chunk Z coordinate to grow into.",
@@ -551,7 +594,7 @@
       },
       "returns": "The newly created TerrainChunkData object.",
       "raises": [
-        "Error if a chunk already exists at the target cell."
+        "Error when a chunk already exists at the target cell"
       ],
       "side_effects": "",
       "calls": [
@@ -563,12 +606,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.removeChunk",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.removeChunk",
       "label": "Method",
       "name": "TerrainBehaviour.removeChunk",
       "parent": "TerrainBehaviour",
       "signature": "removeChunk(cx: number, cz: number): void",
-      "description": "Removes a chunk from the grid at the specified cell and triggers a synchronization to update rendering and physics.",
+      "description": "Removes a chunk from the grid at the specified cell and calls sync() to update the scene entities.",
       "params": {
         "cx": "The chunk X coordinate to remove.",
         "cz": "The chunk Z coordinate to remove."
@@ -583,12 +626,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.rendererOf",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.rendererOf",
       "label": "Method",
       "name": "TerrainBehaviour.rendererOf",
       "parent": "TerrainBehaviour",
       "signature": "rendererOf(cx: number, cz: number): TerrainChunkRenderer | undefined",
-      "description": "Retrieves the TerrainChunkRenderer instance associated with a specific chunk, if one has been created and is managed by the terrain behaviour.",
+      "description": "Retrieves the TerrainChunkRenderer instance associated with a specific chunk by looking up the chunk's key in the internal map.",
       "params": {
         "cx": "The chunk X coordinate.",
         "cz": "The chunk Z coordinate."
@@ -600,26 +643,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.refreshAll",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.refreshAll",
       "label": "Method",
       "name": "TerrainBehaviour.refreshAll",
       "parent": "TerrainBehaviour",
       "signature": "refreshAll(): void",
-      "description": "Forces a complete redraw of every chunk currently in the grid by calling the refresh method on its associated TerrainChunkRenderer.",
+      "description": "Forces a complete redraw of every chunk currently in the grid by calling the refresh method on all associated TerrainChunkRenderer instances.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "TerrainChunkRenderer.refresh"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.toLocal",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.toLocal",
       "label": "Method",
       "name": "TerrainBehaviour.toLocal",
       "parent": "TerrainBehaviour",
       "signature": "toLocal(point: vec3, out = vec3.create()): vec3",
-      "description": "Transforms a given world point into the terrain's local coordinate system by inverting the terrain's model matrix.",
+      "description": "Transforms a world point into the terrain's local coordinate system by inverting the terrain's model matrix and applying the transformation.",
       "params": {
         "point": "The world coordinates.",
         "out": "The output vector for the local coordinates."
@@ -634,12 +679,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.heightAt",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.heightAt",
       "label": "Method",
       "name": "TerrainBehaviour.heightAt",
       "parent": "TerrainBehaviour",
       "signature": "heightAt(x: number, z: number, throughHoles = false): number | undefined",
-      "description": "Calculates the world height of the ground at a given world (x, z) coordinate. If `throughHoles` is true, it returns the height even if the point falls within a hole.",
+      "description": "Calculates the world height of the ground at a given world (x, z) coordinate. It checks for holes if `throughHoles` is false, and transforms the local height into world space.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate.",
@@ -657,12 +702,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.normalAt",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.normalAt",
       "label": "Method",
       "name": "TerrainBehaviour.normalAt",
       "parent": "TerrainBehaviour",
       "signature": "normalAt(x: number, z: number, out = vec3.create()): vec3 | undefined",
-      "description": "Calculates the world-space normal vector at a given world (x, z) coordinate. It transforms the local normal vector using the inverse transpose of the terrain's model matrix.",
+      "description": "Calculates the world-space normal vector at a given world (x, z) coordinate. It first finds the local normal and then transforms it into world space using the inverse transpose of the model matrix.",
       "params": {
         "x": "The world X coordinate.",
         "z": "The world Z coordinate.",
@@ -674,55 +719,23 @@
       "calls": [
         "TerrainBehaviour.toLocal",
         "TerrainGrid.normalAt",
-        "mat4.transpose",
         "mat4.invert",
+        "mat4.transpose",
         "vec3.transformMat4",
         "vec3.normalize"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.raycast",
+      "id": "/terrain/terrain-behaviour.ts#TerrainBehaviour.raycast",
       "label": "Method",
       "name": "TerrainBehaviour.raycast",
       "parent": "TerrainBehaviour",
       "signature": "raycast(origin: vec3, direction: vec3, maxDistance = 2000, overHoles = false): vec3 | undefined",
-      "description": "Performs a raycast starting from an origin point in a given direction, stepping through the terrain. It uses binary search to find the precise intersection point with the ground, respecting hole boundaries if necessary.",
+      "description": "Performs a raycast from an origin point in a given direction. It steps along the ray, checking the height at each point, and uses binary search to find the precise intersection point with the ground.",
       "params": {
         "origin": "The starting world point.",
         "direction": "The direction vector of the ray.",
         "maxDistance": "The maximum distance to check.",
         "overHoles": "If true, the ray will pass through holes to find ground underneath."
-      },
-      "returns": "The world point where the ray first intersects the ground, or undefined if it misses.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "TerrainBehaviour.heightAt",
-        "vec3.normalize",
-        "vec3.scaleAndAdd"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/terrain/terrain-behaviour.ts#TerrainBehaviour.holeAt",
-      "label": "Method",
-      "name": "TerrainBehaviour.holeAt",
-      "parent": "TerrainBehaviour",
-      "signature": "holeAt(x: number, z: number): boolean",
-      "description": "Checks if a hole exists directly under a given world (x, z) coordinate by first transforming the point to local space and querying the grid.",
-      "params": {
-        "x": "The world X coordinate.",
-        "z": "The world Z coordinate."
-      },
-      "returns": "True if a hole is present, false otherwise.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "TerrainBehaviour.toLocal",
-        "TerrainGrid.holeAt"
-      ],
-      "docstring_drift": ""
-    }
-  ]
-}
+      }}]}

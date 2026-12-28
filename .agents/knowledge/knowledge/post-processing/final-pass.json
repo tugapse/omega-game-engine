@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "FinalPass",
+    "source_path": "/post-processing/final-pass.ts",
+    "doc_path": "/post-processing/final-pass.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The FinalPass class orchestrates the entire post-processing pipeline, applying sequential visual effects such as bloom, color grading, tone mapping, and anti-aliasing to a rendered frame. It manages the rendering sequence by conditionally executing passes like DepthOfFieldPass and AutoExposurePass. The class handles the final composite draw, binding necessary textures and setting complex shader uniforms derived from the frame state and look settings."
+  },
+  "graph_edges": [
+    {
+      "source": "/post-processing/final-pass.ts",
+      "target": "/core/render/engine-quality.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/final-pass.ts",
+      "target": "/core/render/fullscreen-program.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/final-pass.ts",
+      "target": "/core/render/render-target.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/final-pass.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/final-pass.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

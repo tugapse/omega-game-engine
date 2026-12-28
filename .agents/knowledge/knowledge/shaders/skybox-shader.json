@@ -6,7 +6,8 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements SkyboxShader, a specialized shader class responsible for rendering complex sky environments using cubemap textures. It manages atmospheric effects, including sun, moon, and cloud rendering, by loading various textures and uniforms based on material properties. The shader dynamically handles features like volumetric clouds and panorama rendering, recalculating uniforms upon feature changes. It integrates multiple sub-systems such as Atmosphere, CloudDome, and SunPath to achieve realistic sky simulation."
+    "semantic_summary": "This component implements the SkyboxShader, responsible for rendering complex sky environments including atmosphere, clouds, sun, moon, and stars. It manages the loading and uniform setting of various sky data sources, conditionally recompiling based on enabled features like atmosphere or volumetric clouds. Its primary role is to translate material properties and environmental state into shader uniforms for rendering the sky dome or cubemap.",
+    "semantic_summary": "This component implements the SkyboxShader, responsible for rendering complex sky environments including atmosphere, clouds, sun, moon, and stars. It manages the loading and uniform setting of various sky data sources, conditionally recompiling based on enabled features like atmosphere or volumetric clouds. Its primary role is to translate material properties and environmental state into shader uniforms for rendering the sky dome or cubemap."
   },
   "graph_edges": [
     {
@@ -88,6 +89,6 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

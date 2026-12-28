@@ -3,10 +3,10 @@
     "name": "RapierBackend",
     "source_path": "/physics/rapier-backend.ts",
     "doc_path": "/physics/rapier-backend.json",
-    "type": "script"
+    "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary interface layer for integrating the Rapier 3D physics engine into the application. It manages the lifecycle of the physics simulation, including initialization, world creation, and simulation stepping. It abstracts complex Rapier API calls into higher-level methods for creating rigid bodies, colliders, and performing raycasts, ensuring clean separation of concerns from the core physics logic."
+    "semantic_summary": "This component serves as the primary interface layer for integrating the Rapier 3D physics engine into the application. It implements the PhysicsBackend interface, handling the asynchronous loading of the underlying WebAssembly module. It manages the creation of physics worlds, rigid bodies, and colliders, abstracting complex Rapier module interactions into defined methods. Its core responsibility is to provide a stable, high-level API for simulation control, including stepping the simulation and handling physics events."
   },
   "graph_edges": [
     {

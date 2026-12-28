@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ParticleCollision",
+    "source_path": "/particles/particle-collision.ts",
+    "doc_path": "/particles/particle-collision.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the physics simulation for particles, specifically handling ground and scene collider interactions. It implements a step function that checks for collisions, adjusts particle positions based on collision planes, and modifies velocities using friction and bounce impulses. It also contains a raycasting mechanism to detect collisions against scene geometry, transforming world-space results into particle space for simulation consistency."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-collision.ts",
+      "target": "/particles/particle-buffer.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-collision.ts",
+      "target": "/particles/particle-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/particles/particle-collision.ts",
+      "target": "/particles/particle-value.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix"
+    ],
+    "has_side_effects": true
+  }
+}

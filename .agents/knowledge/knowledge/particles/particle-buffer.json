@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "ParticleBuffer",
+    "source_path": "/particles/particle-buffer.ts",
+    "doc_path": "/particles/particle-buffer.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the ParticleBuffer class, which serves as a high-performance data container for managing the state of simulated particles. It utilizes typed arrays (Float32Array) to store various physical and visual properties, such as position, velocity, and color, indexed by a defined set of fields. Core functionalities include adding new particle slots, removing existing ones by overwriting with the last active particle, and resizing the buffer while preserving active data."
+  },
+  "graph_edges": [
+    {
+      "source": "/particles/particle-buffer.ts",
+      "target": "/particles/particle-buffer.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

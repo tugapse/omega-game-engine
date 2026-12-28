@@ -6,17 +6,17 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the base class for all renderer behaviours, centralizing the WebGL drawing pipeline logic. It manages the configuration of rendering states, such as blending, depth testing, and face culling, before executing draw calls for meshes. It handles complex rendering passes, including off-screen rendering via framebuffers, and manages the lifecycle of associated shaders and materials. The class provides methods for serialization and deserialization of rendering state."
+    "semantic_summary": "This component serves as the foundational class for rendering entities, encapsulating all logic related to drawing meshes onto a canvas or off-screen targets using WebGL. It manages the configuration of WebGL states such as depth testing, blending, and face culling based on instance properties. It handles the lifecycle of rendering passes, including setting up Framebuffer Objects (FBOs) and managing shader assets via material URIs for drawing operations."
   },
   "graph_edges": [
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/core/canvas-viewport.json",
+      "target": "/core/mesh.json",
       "relation": "imports"
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/core/mesh.json",
+      "target": "/core/canvas-viewport.json",
       "relation": "imports"
     },
     {
@@ -26,7 +26,7 @@
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/entities/entities.json",
+      "target": "/entities/camera.json",
       "relation": "imports"
     },
     {
@@ -96,15 +96,13 @@
     },
     {
       "source": "/behaviours/renderer/renderer-behaviour.ts",
-      "target": "/../entity-behaviour.json",
+      "target": "/core/render/instancing.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "gl-matrix"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

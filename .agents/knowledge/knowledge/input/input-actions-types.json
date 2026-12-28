@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "input-actions-types",
+    "source_path": "/input/input-actions-types.ts",
+    "doc_path": "/input/input-actions-types.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the central type definition hub for the entire input system, abstracting physical hardware inputs into logical, configurable actions. It defines structures for button, axis (1D), and vector (2D) actions, allowing configurations to be grouped into named 'InputMapConfig' contexts. It dictates the canonical names for controller inputs and manages the overall structure for persistent input mapping configurations."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/input-actions-types.ts",
+      "target": "/input/switch-calibration.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/input/input-actions-types.ts",
+      "target": "/input/switch-types.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

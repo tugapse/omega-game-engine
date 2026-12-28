@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "auto-exposure-pass",
+    "source_path": "/post-processing/auto-exposure-pass.ts",
+    "doc_path": "/post-processing/auto-exposure-pass.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the automatic exposure adjustment pass, managing light shrinking and eye adaptation logic for rendering pipelines. It iteratively downsamples scene light data using a fullscreen program to calculate average brightness, followed by an adaptation pass that simulates the eye's response to the calculated light level. The core functionality relies on managing GPU resources like RenderTargets and FullscreenPrograms to execute these sequential image processing steps."
+  },
+  "graph_edges": [
+    {
+      "source": "/post-processing/auto-exposure-pass.ts",
+      "target": "/core/render/fullscreen-program.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/auto-exposure-pass.ts",
+      "target": "/core/render/render-target.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/auto-exposure-pass.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/auto-exposure-pass.ts",
+      "target": "/post-processing/post-look.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/auto-exposure-pass.ts",
+      "target": "/post-processing/post-targets.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "WebGL2RenderingContext"
+    ],
+    "has_side_effects": true
+  }
+}

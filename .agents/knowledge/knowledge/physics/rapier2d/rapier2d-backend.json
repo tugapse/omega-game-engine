@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary interface implementation for 2D physics simulation, wrapping the external @dimforge/rapier2d-compat library. It handles the asynchronous loading of the underlying WebAssembly module and provides methods to create, step, and manipulate physics worlds. It translates high-level physics descriptions into Rapier2D structures, managing body creation, collider setup, and raycasting operations within the 2D plane."
+    "semantic_summary": "This component implements the PhysicsBackend interface, serving as the bridge between high-level physics descriptions and the underlying @dimforge/rapier2d-compat WebAssembly module. It manages the initialization of the physics engine and provides methods to create, step, and interact with 2D physics worlds. It handles the translation of custom body and collider descriptions into Rapier2D structures, ensuring physics simulations occur within the XY plane while maintaining depth context for external systems."
   },
   "graph_edges": [
     {

@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "index",
+    "source_path": "/input/index.ts",
+    "doc_path": "/input/index.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module acts as the unified entry point and barrel export for the entire input system within the Omega Engine. It aggregates core logic, types, and specific implementations for handling input from various sources, including Nintendo Switch controllers. Its primary role is to expose a single, cohesive public API surface by re-exporting functionality from numerous submodules related to input actions, serialization, and device transport layers."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/index.ts",
+      "target": "/input/index.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

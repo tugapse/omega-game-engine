@@ -1,0 +1,72 @@
+{
+  "source_path": "/input/input-map-serializer.ts",
+  "symbols": [
+    {
+      "id": "src/input/input-map-serializer.ts#createDefaultInputMap",
+      "label": "Function",
+      "name": "createDefaultInputMap",
+      "parent": "",
+      "signature": "export function createDefaultInputMap(): InputMapConfig",
+      "description": "Creates a ready-to-use default input map structure, initializing it with 'gameplay' enabled and 'ui' disabled contexts. This structure contains hardcoded default bindings for various actions like 'move' and 'jump'.",
+      "params": {},
+      "returns": "An InputMapConfig object containing default settings.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "parseCalibrationConfig"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-map-serializer.ts#cloneAction",
+      "label": "Function",
+      "name": "cloneAction",
+      "parent": "",
+      "signature": "function cloneAction(raw: unknown): InputActionDefinition | null",
+      "description": "Validates a raw input action object and transforms it into a structured InputActionDefinition. It checks if the raw object is valid, has a non-empty name, and ensures that bindings contain a device string based on the action type ('button', 'axis', or 'vector2').",
+      "params": {
+        "raw": "The raw, untyped object representing an action."
+      },
+      "returns": "The validated InputActionDefinition, or null if validation fails.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-map-serializer.ts#parseInputMapConfig",
+      "label": "Function",
+      "name": "parseInputMapConfig",
+      "parent": "",
+      "signature": "export function parseInputMapConfig(input: string | Record<string, unknown>): InputMapConfig",
+      "description": "Parses an input configuration, which can be provided as a JSON string or a plain object. It initializes a default InputMapConfig and then selectively overrides fields like keyboardSlot and defaultJoyConMode. It iterates over provided maps, validates and clones actions using cloneAction, and optionally parses calibration data.",
+      "params": {
+        "input": "The input configuration, either a JSON string or a record."
+      },
+      "returns": "A fully constructed InputMapConfig object, or a default configuration if the input is null or not an object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "cloneAction",
+        "parseCalibrationConfig"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/input/input-map-serializer.ts#serializeInputMapConfig",
+      "label": "Function",
+      "name": "serializeInputMapConfig",
+      "parent": "",
+      "signature": "export function serializeInputMapConfig(config: InputMapConfig): string",
+      "description": "Serializes a given InputMapConfig object into a JSON string. The serialization process formats the output string with an indentation of 2 spaces, making it suitable for versioned project files.",
+      "params": {
+        "config": "The InputMapConfig object to serialize."
+      },
+      "returns": "A formatted JSON string representation of the configuration.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

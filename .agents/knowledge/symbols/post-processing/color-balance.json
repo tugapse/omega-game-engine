@@ -1,0 +1,87 @@
+{
+  "source_path": "/post-processing/color-balance.ts",
+  "symbols": [
+    {
+      "id": "/post-processing/color-balance.ts#TO_CONES",
+      "label": "Constant",
+      "name": "TO_CONES",
+      "parent": "",
+      "signature": "const TO_CONES = [0.390405, 0.549941, 0.00892632, 0.0708416, 0.963172, 0.00135775, 0.0231082, 0.128021, 0.936245];",
+      "description": "Defines the cone response values used to map between linear RGB and the eye's three kinds of cones (CAT02), organized by rows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/color-balance.ts#WHITE",
+      "label": "Constant",
+      "name": "WHITE",
+      "parent": "",
+      "signature": "const WHITE = [0.949237, 1.03542, 1.08728];",
+      "description": "Stores the reference white values (D65) for the cone system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/color-balance.ts#ColorBalance",
+      "label": "Class",
+      "name": "ColorBalance",
+      "parent": "",
+      "signature": "export class ColorBalance {",
+      "description": "Provides static methods for manipulating color spaces, specifically for adjusting white balance and applying zone-based color scaling for post-processing effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/color-balance.ts#ColorBalance.matrix",
+      "label": "Method",
+      "name": "ColorBalance.matrix",
+      "parent": "ColorBalance",
+      "signature": "static matrix(temperature: number, tint: number): mat3",
+      "description": "Calculates the linear color transformation matrix required to adjust white balance based on specified temperature and tint values. It returns an identity matrix if both temperature and tint are falsy.",
+      "params": {
+        "temperature": "Temperature value, ranging from colder (-1) to warmer (1).",
+        "tint": "Tint value, ranging from greener (-1) to more magenta (1)."
+      },
+      "returns": "The 3x3 transformation matrix (mat3).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat3.create",
+        "mat3.transpose",
+        "mat3.invert",
+        "mat3.fromValues",
+        "mat3.multiply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/post-processing/color-balance.ts#ColorBalance.zone",
+      "label": "Method",
+      "name": "ColorBalance.zone",
+      "parent": "ColorBalance",
+      "signature": "static zone(color: Color, level: number): [number, number, number]",
+      "description": "Applies zone-based color scaling to a given color object based on a specified level. It calculates a scaling factor k using the color's mean intensity and returns scaled RGB values, or a uniform color if the sum of RGB components is non-positive.",
+      "params": {
+        "color": "The Color object whose components are to be scaled.",
+        "level": "The scaling level applied to the color."
+      },
+      "returns": "A tuple containing the scaled [r, g, b] color components.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

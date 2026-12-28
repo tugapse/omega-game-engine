@@ -1,0 +1,433 @@
+{
+  "source_path": "/input/switch-webhid-transport.ts",
+  "symbols": [
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransportOptions",
+      "label": "Type",
+      "name": "SwitchWebHidTransportOptions",
+      "parent": "",
+      "signature": "interface SwitchWebHidTransportOptions { hid?: HidLike | null; isSecureContext?: () => boolean; }",
+      "description": "Options used when constructing SwitchWebHidTransport, primarily for dependency injection during testing.",
+      "params": {
+        "hid": "Custom HID implementation object, or null.",
+        "isSecureContext": "Custom function to check if the runtime is in a secure context."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#ManagedHidDevice",
+      "label": "Interface",
+      "name": "ManagedHidDevice",
+      "parent": "",
+      "signature": "interface ManagedHidDevice { id: string; device: HidDeviceLike; kind: SwitchDeviceKind; rawState: SwitchRawDeviceState; packetCounter: number; connected: boolean; onInputReport: (event: HidInputReportEventLike) => void; }",
+      "description": "Represents a device managed by the transport layer, holding its state, connection details, and input report handler.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SWITCH_WEBHID_FILTERS",
+      "label": "Constant",
+      "name": "SWITCH_WEBHID_FILTERS",
+      "parent": "",
+      "signature": "export const SWITCH_WEBHID_FILTERS: ReadonlyArray<{ vendorId: number; productId: number }> = Object.freeze([{ vendorId: NINTENDO_VENDOR_ID, productId: SWITCH_PRODUCT_IDS.joyConL }, { vendorId: NINTENDO_VENDOR_ID, productId: SWITCH_PRODUCT_IDS.joyConR }, { vendorId: NINTENDO_VENDOR_ID, productId: SWITCH_PRODUCT_IDS.proController }]);",
+      "description": "A frozen array defining the vendor and product IDs of Nintendo Switch controllers that this transport layer supports for WebHID connection requests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#getDefaultHid",
+      "label": "Function",
+      "name": "getDefaultHid",
+      "parent": "",
+      "signature": "function getDefaultHid(): HidLike | null",
+      "description": "Retrieves the native WebHID interface from the navigator object if it exists; otherwise, it returns null.",
+      "params": {},
+      "returns": "The navigator's HID interface, or null if not available.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#defaultIsSecureContext",
+      "label": "Function",
+      "name": "defaultIsSecureContext",
+      "parent": "",
+      "signature": "function defaultIsSecureContext(): boolean",
+      "description": "Determines if the current execution environment is in a secure context (HTTPS or localhost) by checking global properties.",
+      "params": {},
+      "returns": "A boolean indicating if the context is secure.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#isWebHidSupported",
+      "label": "Function",
+      "name": "isWebHidSupported",
+      "parent": "",
+      "signature": "export function isWebHidSupported(hidOverride?: HidLike | null): boolean",
+      "description": "Checks if the WebHID API is available in the current environment, optionally using a provided HID implementation for testing.",
+      "params": {
+        "hidOverride": "An optional custom HidLike object to use for testing."
+      },
+      "returns": "True if the HID interface exists and has the required methods (`requestDevice` and `getDevices`).",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport",
+      "label": "Class",
+      "name": "SwitchWebHidTransport",
+      "parent": "",
+      "signature": "export class SwitchWebHidTransport { public readonly onDeviceConnected = new Signal<SwitchDeviceInfo>(); public readonly onDeviceDisconnected = new Signal<SwitchDeviceInfo>(); private readonly hid: HidLike | null; private readonly checkSecureContext: () => boolean; private readonly devices = new Map<string, ManagedHidDevice>(); private readonly deviceIds = new WeakMap<HidDeviceLike, string>(); private nextId = 1; private disposed = false; constructor(options: SwitchWebHidTransportOptions = {}) { this.hid = options.hid !== undefined ? options.hid : getDefaultHid(); this.checkSecureContext = options.isSecureContext ?? defaultIsSecureContext; if (this.hid) { this.hid.addEventListener('connect', this.handleHidConnect); this.hid.addEventListener('disconnect', this.handleHidDisconnect); } } public get supported(): boolean { return isWebHidSupported(this.hid); } public get secureContext(): boolean { return this.checkSecureContext(); } }",
+      "description": "Manages the entire lifecycle for Nintendo Switch controllers via WebHID, handling connection requests, input report decoding, and sending control subcommands.",
+      "params": {
+        "options": "Configuration options for the transport layer."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to 'connect' and 'disconnect' events on the HID interface if available.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.supported",
+      "label": "Property",
+      "name": "SwitchWebHidTransport.supported",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public get supported(): boolean",
+      "description": "Returns a boolean indicating whether the WebHID API is supported in the current runtime environment.",
+      "params": {},
+      "returns": "True if WebHID is supported.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.secureContext",
+      "label": "Property",
+      "name": "SwitchWebHidTransport.secureContext",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public get secureContext(): boolean",
+      "description": "Returns a boolean indicating if the current runtime environment is operating within a secure context (HTTPS or localhost), which is required by WebHID.",
+      "params": {},
+      "returns": "True if the context is secure.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.requestDevices",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.requestDevices",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public async requestDevices(): Promise<SwitchDeviceInfo[]>",
+      "description": "Initiates a user-prompted request to the user to select Nintendo Switch controllers via the WebHID picker. It throws if the context is not secure or if WebHID is unavailable.",
+      "params": {},
+      "returns": "A promise resolving to an array of connected SwitchDeviceInfo objects.",
+      "raises": [
+        "Error when WebHID requires a secure context (HTTPS or localhost) but is not present.",
+        "Error when WebHID is not supported in the browser."
+      ],
+      "side_effects": "Calls `this.hid.requestDevice()` to prompt the user for device selection.",
+      "calls": [
+        "this.attachDevice"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.connectAuthorizedDevices",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.connectAuthorizedDevices",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public async connectAuthorizedDevices(): Promise<SwitchDeviceInfo[]>",
+      "description": "Retrieves and connects to all Nintendo Switch controllers that were previously authorized by the user, bypassing the device picker.",
+      "params": {},
+      "returns": "A promise resolving to an array of connected SwitchDeviceInfo objects.",
+      "raises": [],
+      "side_effects": "Calls `this.hid.getDevices()` to retrieve previously authorized devices.",
+      "calls": [
+        "this.attachDevice"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.attachDevice",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.attachDevice",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public async attachDevice(device: HidDeviceLike): Promise<SwitchDeviceInfo | null>",
+      "description": "Opens a specific HID device, configures it to Standard Full Mode (0x30), enables IMU and vibration, sets up the input report listener, and registers it internally.",
+      "params": {
+        "device": "The HidDeviceLike object to attach."
+      },
+      "returns": "A promise resolving to the SwitchDeviceInfo for the attached device, or null if attachment fails.",
+      "raises": [],
+      "side_effects": "Opens the device, adds an 'inputreport' listener, and sends configuration subcommands.",
+      "calls": [
+        "this.sendSubcommandSafe",
+        "getSwitchDeviceKind",
+        "createEmptyRawDeviceState",
+        "resetRawDeviceState"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.detachDevice",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.detachDevice",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public detachDevice(deviceId: string): void",
+      "description": "Removes a device from the managed list, stops listening for input reports, and resets its internal raw state.",
+      "params": {
+        "deviceId": "The unique ID of the device to detach."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes the 'inputreport' listener from the device and resets its state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.getRawState",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.getRawState",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public getRawState(deviceId: string): SwitchRawDeviceState | null",
+      "description": "Retrieves the current, pre-allocated raw state buffer associated with a specific managed device.",
+      "params": {
+        "deviceId": "The unique ID of the device."
+      },
+      "returns": "The SwitchRawDeviceState buffer, or null if the device is not found or is disconnected.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.getDeviceInfo",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.getDeviceInfo",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public getDeviceInfo(deviceId: string): SwitchDeviceInfo | null",
+      "description": "Retrieves the metadata (ID, kind, product info) for a specific managed device.",
+      "params": {
+        "deviceId": "The unique ID of the device."
+      },
+      "returns": "The SwitchDeviceInfo object, or null if the device is not found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.getConnectedDevices",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.getConnectedDevices",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public getConnectedDevices(): SwitchDeviceInfo[]",
+      "description": "Iterates over all managed devices and returns an array containing the metadata for every device currently marked as connected.",
+      "params": {},
+      "returns": "An array of SwitchDeviceInfo objects for all active connections.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.setPlayerLights",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.setPlayerLights",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public async setPlayerLights(deviceId: string, slotIndex: number, flashing = false): Promise<boolean>",
+      "description": "Sends a subcommand to set the indicator LEDs on a connected controller. Passing a negative slotIndex turns the LEDs off.",
+      "params": {
+        "deviceId": "The ID of the target device.",
+        "slotIndex": "The slot index for the LEDs to control.",
+        "flashing": "A boolean indicating if the LEDs should flash."
+      },
+      "returns": "A promise resolving to true if the command was successfully sent, false otherwise.",
+      "raises": [],
+      "side_effects": "Sends a subcommand report to the device.",
+      "calls": [
+        "this.sendSubcommandSafe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.setImuEnabled",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.setImuEnabled",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public async setImuEnabled(deviceId: string, enabled: boolean): Promise<boolean>",
+      "description": "Sends a subcommand to enable or disable the 6-axis IMU (accelerometer and gyroscope) functionality on the specified device.",
+      "params": {
+        "deviceId": "The ID of the target device.",
+        "enabled": "A boolean indicating whether the IMU should be enabled."
+      },
+      "returns": "A promise resolving to true if the command was successfully sent, false otherwise.",
+      "raises": [],
+      "side_effects": "Sends a subcommand report to the device.",
+      "calls": [
+        "this.sendSubcommandSafe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.setVibrationEnabled",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.setVibrationEnabled",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public async setVibrationEnabled(deviceId: string, enabled: boolean): Promise<boolean>",
+      "description": "Sends a subcommand to enable or disable the HD Rumble vibration hardware on the connected device.",
+      "params": {
+        "deviceId": "The ID of the target device.",
+        "enabled": "A boolean indicating whether vibration should be enabled."
+      },
+      "returns": "A promise resolving to true if the command was successfully sent, false otherwise.",
+      "raises": [],
+      "side_effects": "Sends a subcommand report to the device.",
+      "calls": [
+        "this.sendSubcommandSafe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.sendRumble",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.sendRumble",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public async sendRumble(deviceId: string, left: SwitchRumbleParams | null, right: SwitchRumbleParams | null = left): Promise<boolean>",
+      "description": "Sends a rumble-only report (0x10) to the device. It increments the packet counter and attempts to send the report, returning false if the device is not connected or opened.",
+      "params": {
+        "deviceId": "The ID of the target device.",
+        "left": "Parameters for the left motor rumble.",
+        "right": "Parameters for the right motor rumble (defaults to left)."
+      },
+      "returns": "A promise resolving to true if the report was successfully sent, false otherwise.",
+      "raises": [],
+      "side_effects": "Mutates the device's packetCounter and sends a report via `device.sendReport`.",
+      "calls": [
+        "buildRumbleReport"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.dispose",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.dispose",
+      "parent": "SwitchWebHidTransport",
+      "signature": "public dispose(): void",
+      "description": "Releases all resources associated with the transport layer, including removing event listeners from the HID interface and detaching all managed devices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes listeners from `this.hid` and iterates over all managed devices to detach them.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.handleHidConnect",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.handleHidConnect",
+      "parent": "SwitchWebHidTransport",
+      "signature": "private handleHidConnect = (event: HidConnectionEventLike): void => { void this.attachDevice(event.device).catch(() => { // Ignore transient open errors during Bluetooth wake-up }); };",
+      "description": "Handles the 'connect' event from the HID interface by attempting to attach the newly connected device.",
+      "params": {
+        "event": "The connection event containing the device."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `this.attachDevice` for the connected device.",
+      "calls": [
+        "this.attachDevice"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.handleHidDisconnect",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.handleHidDisconnect",
+      "parent": "SwitchWebHidTransport",
+      "signature": "private handleHidDisconnect = (event: HidConnectionEventLike): void => { const id = this.deviceIds.get(event.device); if (id) { this.detachDevice(id); } };",
+      "description": "Handles the 'disconnect' event from the HID interface by finding the device's ID and calling `detachDevice` to clean up resources.",
+      "params": {
+        "event": "The disconnection event containing the device."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `this.detachDevice` if the device ID is known.",
+      "calls": [
+        "this.detachDevice"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.sendSubcommandSafe",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.sendSubcommandSafe",
+      "parent": "SwitchWebHidTransport",
+      "signature": "private async sendSubcommandSafe(entry: ManagedHidDevice, buildPayload: (counter: number) => Uint8Array<ArrayBuffer>): Promise<boolean>",
+      "description": "Safely sends a subcommand report to a device, ensuring the device is connected and open. It increments the packet counter before sending.",
+      "params": {
+        "entry": "The managed device entry.",
+        "buildPayload": "A function that constructs the payload buffer based on the current packet counter."
+      },
+      "returns": "A promise resolving to true if the report was sent successfully, false otherwise.",
+      "raises": [],
+      "side_effects": "Mutates the device's packetCounter and sends a report via `device.sendReport`.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.getOrCreateDeviceId",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.getOrCreateDeviceId",
+      "parent": "SwitchWebHidTransport",
+      "signature": "private getOrCreateDeviceId(device: HidDeviceLike): string",
+      "description": "Generates a unique string ID for a given HID device, either retrieving an existing ID from the WeakMap or creating a new one.",
+      "params": {
+        "device": "The HID device object."
+      },
+      "returns": "A unique string identifier for the device.",
+      "raises": [],
+      "side_effects": "Updates the internal `deviceIds` WeakMap.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/input/switch-webhid-transport.ts#SwitchWebHidTransport.toDeviceInfo",
+      "label": "Method",
+      "name": "SwitchWebHidTransport.toDeviceInfo",
+      "parent": "SwitchWebHidTransport",
+      "signature": "private toDeviceInfo(entry: ManagedHidDevice): SwitchDeviceInfo",
+      "description": "Converts the internal ManagedHidDevice structure into the public SwitchDeviceInfo format.",
+      "params": {
+        "entry": "The managed device entry."
+      },
+      "returns": "A SwitchDeviceInfo object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

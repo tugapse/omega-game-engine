@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "BloomPass",
+    "source_path": "/post-processing/bloom-pass.ts",
+    "doc_path": "/post-processing/bloom-pass.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the bloom post-processing effect by creating a pyramid of render targets. It iteratively downsamples bright areas using a dedicated shader program and then reconstructs the glow by upsampling the pyramid layers using a second shader program. It manages the lifecycle of the rendering programs and handles the necessary blending operations for the final composite result."
+  },
+  "graph_edges": [
+    {
+      "source": "/post-processing/bloom-pass.ts",
+      "target": "/core/render/fullscreen-program.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/bloom-pass.ts",
+      "target": "/core/render/render-target.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/bloom-pass.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/bloom-pass.ts",
+      "target": "/post-processing/post-look.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/post-processing/bloom-pass.ts",
+      "target": "/post-processing/post-targets.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

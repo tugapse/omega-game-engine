@@ -1,44 +1,53 @@
 # Engine (`src/engine.ts`)
 
-This file defines the `Engine` class, which serves as the central orchestrator for initializing, managing, updating, and rendering the application's state, including scene management and dependency resolution.
+This file is responsible for managing the lifecycle, state, and core components of the application engine, including scene management, dependency resolution, and input handling integration.
 
 ## Look here to
-- How do I initialize the engine, providing the necessary canvas element?
-- Where do I register all the core services and dependencies for the application?
-- How should I swap out the currently active scene in the engine?
-- What is the lifecycle method for updating the scene based on time elapsed?
-- How is the engine notified when the application window loses or gains focus?
+- How to initialize the engine with a specific canvas element
+- Where to set the `autoUpdateInput` flag to control input updating timing
+- How to swap out the active scene in the running application
+- What methods are available to stop and clean up the engine resources
+- How to react to changes in the browser window or tab focus state
 
 ## Not here
-- The specific implementation details of resource loading are in the resource manager ([core/resources/resource-manager.md](/core/resources/resource-manager.md)).
-- The definition of core resource types is in ([core/resources/resources.md](/core/resources/resources.md)).
-- The specific logic for event handling is managed by `EngineEventManager` (not detailed here).
+- The definition of a `Scene` object itself ([./entities.ts](/src/entities.md)).
+- The implementation details of dependency resolution ([./managers/DependencyManager.ts](/src/managers/dependency-manager.md)).
+- The specific input handling logic ([./input/input-system.ts](/src/input/input-system.md)).
 
 ## How it works
 ### Engine Initialization Flow
-1. An instance of `Engine` is created, initializing the `DependencyManager`.
-2. `initialize(canvas: HTMLCanvasElement)` is called, creating `EngineEventManager` using the engine instance and the provided canvas.
+1. An `Engine` instance is created, initializing the `DependencyManager`.
+2. `initialize(canvas)` is called, creating an `EngineEventManager` using the provided `canvas` and setting up the event manager.
 3. `eventManager.initialize()` is called to set up event listeners.
 4. `registerDependencies()` is called to populate the `DependencyManager`.
 
-### Main Runtime Loop Flow
-1. The engine's state is updated by calling `update(deltaTime: number)`, which delegates the call to the current scene's `update(deltaTime)`.
-2. The engine's rendering is triggered by calling `render()`, which delegates the call to the current scene's `draw()`.
-3. The engine's state is cleaned up by calling `destroy()`, which delegates the call to the current scene's `destroy()`.
+### Update and Render Flow
+1. `update(deltaTime)` is called.
+2. If `autoUpdateInput` is true, `Input.update()` is called.
+3. The current scene's `update(deltaTime)` method is called (if a scene is loaded).
+4. If `autoUpdateInput` is true, `InputFrame.clear()` is called.
+5. `render()` is called, which executes `this.scene?.draw()`.
+
+### Shutdown Flow
+1. `destroy()` is called.
+2. `eventManager?.destroy()` is called.
+3. `scene?.destroy()` is called.
 
 ## Changing it
-### Changing the Scene Lifecycle
-1. Modify the `loadScene(scene: Scene)` method to incorporate pre-loading checks or validation before setting `this.scene`.
-2. Ensure that the new `Scene` instance correctly implements `initialize()`, `update(deltaTime: number)`, `draw()`, and `destroy()`.
+### Modifying Input Update Behavior
+1. Change the `autoUpdateInput` property on the `Engine` instance to `false`.
+2. Ensure that the external game loop is modified to call `Input.update()` manually before calling `engine.update(deltaTime)`.
+3. Ensure the external game loop calls `InputFrame.clear()` after calling `engine.update(deltaTime)` if `autoUpdateInput` is false.
 
-### Modifying Focus State Handling
-1. Adjust `handleFocusChange(isFocused: boolean)` to change how `this.isTabActive` is determined, potentially reading from a different global state source instead of `document.visibilityState`.
+### Implementing Scene Lifecycle Hooks
+1. Modify the `loadScene(scene)` method to execute custom logic before or after calling `scene.initialize()`.
+2. Ensure that the `Scene` object passed to `loadScene` adheres to the expected interface, specifically having `initialize()`, `update(deltaTime)`, `draw()`, and `destroy()` methods.
 
 ## Contracts & pitfalls
-- The `Engine` relies on the provided `canvas: HTMLCanvasElement` during `initialize` to correctly set up the `EngineEventManager`.
-- The `update` and `render` methods rely on `this.scene` being non-null; calling them before `loadScene` will execute no-op logic due to optional chaining (`?.`).
-- `handleFocusChange` sets `this.isTabActive` based on `document.visibilityState`, which is an external browser contract.
-- The `DependencyManager` must be fully populated via `registerDependencies()` before any component attempts to resolve dependencies.
+- The `autoUpdateInput` flag dictates whether `Input.update()` and `InputFrame.clear()` run automatically within `update()`. If set to false, external code *must* manage these calls.
+- `loadScene` assumes the provided `Scene` instance has already been fully constructed and is ready to be initialized.
+- The `currentScene` getter relies on `this.scene` being set via `loadScene` or remaining undefined.
+- `handleFocusChange` automatically updates `isTabActive` based on `document.visibilityState`.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "switch-hid-protocol",
+    "source_path": "/input/switch-hid-protocol.ts",
+    "doc_path": "/input/switch-hid-protocol.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides comprehensive parsing utilities for Nintendo Switch HID input reports, handling both Standard Full Mode (0x30) and Simple Mode (0x3f). It is responsible for decoding raw button states, stick positions, and aggregating multi-sample IMU data into normalized device states. Furthermore, it contains builders to construct specific output reports (0x01) for controlling device features like player LEDs and IMU status."
+  },
+  "graph_edges": [
+    {
+      "source": "/input/switch-hid-protocol.ts",
+      "target": "/input/switch-hid-protocol.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,427 @@
+{
+  "source_path": "/particles/particle-simulation.ts",
+  "symbols": [
+    {
+      "id": "/src/particles/particle-simulation.ts#MOST_STEPS",
+      "label": "Constant",
+      "name": "MOST_STEPS",
+      "parent": "",
+      "signature": "const MOST_STEPS = 15;",
+      "description": "Defines the maximum number of simulation steps that can occur in a single frame update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#EARTH",
+      "label": "Constant",
+      "name": "EARTH",
+      "parent": "",
+      "signature": "const EARTH = 9.81, RADIANS = Math.PI / 180;",
+      "description": "Represents the gravitational acceleration constant (9.81 m/s^2).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#RADIANS",
+      "label": "Constant",
+      "name": "RADIANS",
+      "parent": "",
+      "signature": "const MOST_STEPS = 15;",
+      "description": "Defines the conversion factor from degrees to radians (Math.PI / 180).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleEmitOptions",
+      "label": "Type",
+      "name": "ParticleEmitOptions",
+      "parent": "",
+      "signature": "export interface ParticleEmitOptions { ... }",
+      "description": "Defines optional parameters used when emitting a particle, such as initial position, velocity, color, and life.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleListener",
+      "label": "Interface",
+      "name": "ParticleListener",
+      "parent": "",
+      "signature": "export interface ParticleListener { ... }",
+      "description": "Defines an interface for objects that wish to be notified of specific moments occurring during particle simulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation",
+      "label": "Class",
+      "name": "ParticleSimulation",
+      "parent": "",
+      "signature": "export class ParticleSimulation { ... }",
+      "description": "Manages the entire lifecycle of a particle system, handling simulation steps, emission, collision detection, and visual state updates over time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.emitting",
+      "label": "Property",
+      "name": "ParticleSimulation.emitting",
+      "parent": "ParticleSimulation",
+      "signature": "get emitting(): boolean { ... }",
+      "description": "Returns true if the simulation is not stopped and the particle emitter has not finished generating particles.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.time",
+      "label": "Property",
+      "name": "ParticleSimulation.time",
+      "parent": "ParticleSimulation",
+      "signature": "get time(): number { ... }",
+      "description": "Returns the current time tracked by the particle emitter.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.chance",
+      "label": "Method",
+      "name": "ParticleSimulation.chance",
+      "parent": "ParticleSimulation",
+      "signature": "chance(): number { ... }",
+      "description": "Returns a random number between 0 and 1 by calling the internal random function.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.restart",
+      "label": "Method",
+      "name": "ParticleSimulation.restart",
+      "parent": "ParticleSimulation",
+      "signature": "restart(matrix: mat4, each?: () => void): void",
+      "description": "Resets the simulation state completely, reinitializing the buffer, random seed, and emitter. If prewarm and loop are enabled in settings, it skips time to cover the duration.",
+      "params": {
+        "matrix": "The transformation matrix for the restart.",
+        "each": "An optional callback executed after each step of a prewarm."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "resets internal state including random seed and emitter",
+      "calls": [
+        "ParticleSimulation.room",
+        "SeededRandom.create",
+        "ParticleEmitter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.stop",
+      "label": "Method",
+      "name": "ParticleSimulation.stop",
+      "parent": "ParticleSimulation",
+      "signature": "stop(): void",
+      "description": "Stops the simulation by setting the internal stopped flag to true, preventing further particle emission.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.advance",
+      "label": "Method",
+      "name": "ParticleSimulation.advance",
+      "parent": "ParticleSimulation",
+      "signature": "advance(seconds: number, matrix: mat4): boolean",
+      "description": "Advances the simulation by a specified number of seconds. It calculates the necessary steps, caps them at MOST_STEPS, updates the internal time ahead, and runs the simulation steps.",
+      "params": {
+        "seconds": "The time duration to advance.",
+        "matrix": "The transformation matrix for the current frame."
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticleSimulation.run"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.skip",
+      "label": "Method",
+      "name": "ParticleSimulation.skip",
+      "parent": "ParticleSimulation",
+      "signature": "skip(seconds: number, matrix: mat4, each?: () => void): void",
+      "description": "Advances the simulation by a specified duration by calculating the required number of steps and running the simulation for that duration.",
+      "params": {
+        "seconds": "The total time duration to skip.",
+        "matrix": "The transformation matrix for the current frame.",
+        "each": "An optional callback executed after each simulation step."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticleSimulation.run"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.toWorld",
+      "label": "Method",
+      "name": "ParticleSimulation.toWorld",
+      "parent": "ParticleSimulation",
+      "signature": "toWorld(i: number, position: vec3, velocity: vec3): void",
+      "description": "Transforms a particle's position and velocity from particle space to world space using the current simulation matrices.",
+      "params": {
+        "i": "The index of the particle.",
+        "position": "The particle's position vector in particle space.",
+        "velocity": "The particle's velocity vector in particle space."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates position and velocity vectors",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.emit",
+      "label": "Method",
+      "name": "ParticleSimulation.emit",
+      "parent": "ParticleSimulation",
+      "signature": "emit(count: number, matrix: mat4, options: ParticleEmitOptions = {}): number",
+      "description": "Attempts to emit a specified number of particles. It first ensures buffer capacity, updates transformation matrices, and then iteratively calls the internal bear method until the requested count is reached or capacity is exhausted.",
+      "params": {
+        "count": "The number of particles to attempt to emit.",
+        "matrix": "The transformation matrix for the emission.",
+        "options": "Optional parameters defining the initial state of the emitted particles."
+      },
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticleSimulation.fit",
+        "ParticleSimulation.stand",
+        "ParticleSimulation.bear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.stand",
+      "label": "Method",
+      "name": "ParticleSimulation.stand",
+      "parent": "ParticleSimulation",
+      "signature": "private stand(matrix: mat4): void",
+      "description": "Updates the internal transformation matrices (_place and _turn) based on the provided world matrix. It copies the matrix to _place and extracts the rotation component into _turn, then unscales _turn.",
+      "params": {
+        "matrix": "The world transformation matrix."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_place, _turn)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.run",
+      "label": "Method",
+      "name": "ParticleSimulation.run",
+      "parent": "ParticleSimulation",
+      "signature": "private run(steps: number, matrix: mat4, each?: () => void): void",
+      "description": "Executes the simulation for a given number of steps. It first ensures buffer capacity, calculates the movement vector between frames, updates transformations, finds forces, and then loops through each step, calling live(), emitting particles, and executing the optional callback.",
+      "params": {
+        "steps": "The number of simulation steps to execute.",
+        "matrix": "The transformation matrix for the current frame.",
+        "each": "An optional callback executed after each step."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_last, _place, _turn)",
+      "calls": [
+        "ParticleSimulation.fit",
+        "ParticleSimulation.stand",
+        "ParticleSimulation.findPull",
+        "ParticleSimulation.live",
+        "ParticleEmitter.step",
+        "ParticleSimulation.bear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.live",
+      "label": "Method",
+      "name": "ParticleSimulation.live",
+      "parent": "ParticleSimulation",
+      "signature": "private live(): void",
+      "description": "Updates the state of all existing particles for a single time step. It checks for particle death based on age, updates positions by applying gravitational and drag forces, performs collision detection if enabled, triggers life events, and updates particle trails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates particle buffer state (position, age, etc.)",
+      "calls": [
+        "ParticleTrails.end",
+        "ParticleCollision.step",
+        "ParticleListener.happened",
+        "ParticleTrails.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.blow",
+      "label": "Method",
+      "name": "ParticleSimulation.blow",
+      "parent": "ParticleSimulation",
+      "signature": "private blow(): void",
+      "description": "Applies environmental noise (wind) to all particles if noise is enabled in the settings. It calculates noise based on particle position and simulation clock, updating wind vectors for each particle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates particle wind vectors in the buffer",
+      "calls": [
+        "ParticleNoise.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.bear",
+      "label": "Method",
+      "name": "ParticleSimulation.bear",
+      "parent": "ParticleSimulation",
+      "signature": "private bear(age: number, options: ParticleEmitOptions = {}): boolean",
+      "description": "Attempts to add a new particle to the buffer. It samples initial properties using EmissionShape, transforms initial position and velocity based on the simulation space, applies optional emission options (like origin or push), and initializes the particle's state in the buffer.",
+      "params": {
+        "age": "The age of the particle being emitted.",
+        "options": "Optional parameters overriding default emission values."
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "mutates particle buffer state by adding a new particle",
+      "calls": [
+        "ParticleBuffer.add",
+        "EmissionShape.sample",
+        "ParticleValue.at",
+        "ParticleSimulation.enter",
+        "ParticleEmitter.step",
+        "ParticleTrails.begin",
+        "ParticleListener.happened"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.enter",
+      "label": "Method",
+      "name": "ParticleSimulation.enter",
+      "parent": "ParticleSimulation",
+      "signature": "private enter(from: ArrayLike<number>, out: vec3, inWorld: boolean, direction: boolean): void",
+      "description": "Transforms a position vector from the source space (from) into the particle's internal space (out). If the simulation is not in world space, it applies inverse transformations based on the current simulation matrices.",
+      "params": {
+        "from": "The position vector in the source space.",
+        "out": "The resulting position vector in particle space.",
+        "inWorld": "A boolean indicating if the source space is world space.",
+        "direction": "A boolean indicating the direction of transformation."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'out' vector",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.findPull",
+      "label": "Method",
+      "name": "ParticleSimulation.findPull",
+      "parent": "ParticleSimulation",
+      "signature": "private findPull(): void",
+      "description": "Calculates the net gravitational and external push forces acting on the particles. It initializes the pull vector with Earth's gravity and then adds the configured push vector, transforming the result into particle space if the simulation is local.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_pull)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.fit",
+      "label": "Method",
+      "name": "ParticleSimulation.fit",
+      "parent": "ParticleSimulation",
+      "signature": "private fit(): void",
+      "description": "Checks if the current particle buffer capacity matches the required capacity based on the current settings. If they differ, it resizes the buffer and clears the particle trails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal buffer instance",
+      "calls": [
+        "ParticleSimulation.room"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.room",
+      "label": "Method",
+      "name": "ParticleSimulation.room",
+      "parent": "ParticleSimulation",
+      "signature": "private static room(settings: ParticleSettings): number",
+      "description": "Calculates the maximum number of particles the simulation should support, ensuring it is at least 1 and capped at 100,000.",
+      "params": {
+        "settings": "The ParticleSettings object."
+      },
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/particles/particle-simulation.ts#ParticleSimulation.unscale",
+      "label": "Method",
+      "name": "ParticleSimulation.unscale",
+      "parent": "ParticleSimulation",
+      "signature": "private static unscale(m: mat3): void",
+      "description": "Normalizes the rotation matrix (mat3) by dividing each column by its magnitude (hypotenuse) to ensure it represents a pure rotation without scaling.",
+      "params": {
+        "m": "The matrix to unscale."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the input matrix m",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}
