@@ -23,6 +23,7 @@ export * from './scene-fog';
 export * from './transform';
 export * from './vector';
 export * from './render';
+export * from './loading';
 export * from './resources/resource-cache';
 export * from './resources/resource-loader';
 export * from './resources/resource-manager';

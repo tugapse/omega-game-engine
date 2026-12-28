@@ -1,5 +1,6 @@
 // Takes the reflection probes' photographs: one face a frame, then a blurred
 // level a frame, so that no frame pays for a whole probe.
+import { LoadingWork } from '../core/loading/loading-work';
 import { vec3 } from 'gl-matrix';
 import { RenderTarget } from '../core/render/render-target';
 import type { Scene } from '../entities/scene';
@@ -55,6 +56,8 @@ export class ProbeRenderer {
     }
     const step = this.steps.shift();
     step?.();
+    // The first photograph of each; later ones only bring it up to date.
+    if (probes.some((p) => !p.cube)) LoadingWork.goesOn();
     return !!step;
   }
 

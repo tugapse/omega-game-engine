@@ -148,7 +148,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     super();
     this.species = species ?? BuiltinTrees.species();
     this.library = new PropLibrary(gl);
-    this._serializationIgnoreKeys.push('gl', 'species', 'chunks', 'speciesVersion', 'cover', 'library', 'scattered', 'entries', 'wind', 'field', 'looks', 'looksKey', 'generation');
+    this._serializationIgnoreKeys.push('madeNow', 'gl', 'species', 'chunks', 'speciesVersion', 'cover', 'library', 'scattered', 'entries', 'wind', 'field', 'looks', 'looksKey', 'generation');
   }
 
   /**
@@ -207,6 +207,15 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     this.speciesVersion++;
   }
 
+  /** Tiles made by the last refresh. */
+  private madeNow = 0;
+
+  /** Behind a loading screen: tiles until none is missing. */
+  override prepareToShow(): boolean {
+    this.refresh();
+    return !this.madeNow;
+  }
+
   /**
    * Updates the entity state, triggering a refresh of vegetation if necessary.
    * @param elapsed The time elapsed since the last update.
@@ -222,6 +231,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
    * @param limit The maximum number of chunks to build in this call (defaults to perFrame).
    */
   refresh(limit = this.perFrame): void {
+    this.madeNow = 0;
     const terrain = this.terrain, scene = this.parent?.scene;
     if (!terrain || !scene) return;
     if (this.holdDuringStrokes && terrain.history.isOpen) return;
@@ -242,6 +252,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
       const old = this.chunks.get(id);
       if (old?.key === key || built >= limit) continue;
       built++;
+        this.madeNow++;
       const items = TerrainScatter.place(terrain.grid, c, species, (x, z, out) => Biomes.cover(terrain, x, z, out, 'trees'), options);
       this.chunks.set(id, { key, items });
       field.set(id, PlantCells.cut(this.pack(items)));

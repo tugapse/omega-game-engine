@@ -176,6 +176,17 @@ export class EntityBehaviour extends JsonSerializable {
   }
 
   /**
+   * Behind a loading screen, a step of the work without which its entity would
+   * be seen half made: tiles, a level made by a script. Called several times a
+   * frame, before the scene is shown and before `onStart`, until it returns true.
+   * Files and shaders asked for are waited for without it.
+   * @returns {boolean} True when there is nothing left to do.
+   */
+  public prepareToShow(): boolean {
+    return true;
+  }
+
+  /**
    * Updates the behaviour specifically for editor mode.
    * This method is called on every frame when the engine is in editor mode.
    * @param {number} elapsed - The time elapsed since the last frame in seconds.

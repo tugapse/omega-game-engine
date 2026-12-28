@@ -107,7 +107,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
   constructor(public gl: WebGL2RenderingContext) {
     super();
     this.library = new PropLibrary(gl);
-    this._serializationIgnoreKeys.push('gl', 'tiles', 'meshes', 'material', 'looks', 'version', 'library', 'entries');
+    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tiles', 'meshes', 'material', 'looks', 'version', 'library', 'entries');
   }
 
   /**
@@ -167,6 +167,15 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
     this.version++;
   }
 
+  /** Tiles made by the last refresh. */
+  private madeNow = 0;
+
+  /** Behind a loading screen: tiles until none is missing. */
+  override prepareToShow(): boolean {
+    this.refresh();
+    return !this.madeNow;
+  }
+
   /**
    * @method update
    * @description Updates the behaviour, triggering a refresh of the pebble tiles based on camera position.
@@ -182,6 +191,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
    * @description Determines which tiles should be visible, generates new ones if necessary, and drops old ones outside the view radius.
    */
   refresh(): void {
+    this.madeNow = 0;
     const terrain = this.terrain, scene = this.parent?.scene;
     if (!terrain || !scene) return;
     const eye = Camera.mainCamera?.transform.worldPosition;
@@ -219,6 +229,7 @@ export class TerrainPebblesBehaviour extends EntityBehaviour {
         let tile = this.tiles.get(id);
         if ((!tile || tile.key !== key) && !hold && made < this.perFrame) {
           made++;
+        this.madeNow++;
           if (tile) this.drop(tile);
           tile = this.make(terrain, tx, tz, key, density);
           this.tiles.set(id, tile);

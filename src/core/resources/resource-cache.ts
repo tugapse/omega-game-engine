@@ -1,3 +1,5 @@
+import { LoadingWork } from '../loading/loading-work';
+
 /**
  * A keyed cache of loaded resources with reference counting.
  *
@@ -195,7 +197,7 @@ export class ResourceCache<V> {
    */
   private startLoad(key: string): Entry<V> {
     const entry: Entry<V> = { refs: 0, loaded: false, promise: undefined as unknown as Promise<V> };
-    entry.promise = this.options.load(key).then(
+    entry.promise = LoadingWork.track(this.options.load(key)).then(
       (value) => {
         if (this.entries.get(key) === entry) {
           entry.value = value;

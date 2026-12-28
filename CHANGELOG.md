@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Loading screens**: a scene shown while another gets ready. The host names it (`SceneHost.loadingScreen`), and `Scenes.load` shows it, prepares the new scene behind it (files, shaders, terrain, plants, reflections, the first draw) and changes when that can be seen whole. `Scenes.load(name, { loadingScreen: false })` goes without it, or names another. `Scenes.progress` and `Scenes.loading` say how far it is and what is loading.
+- `LoadingProgressBehaviour`: shows the progress on the bar, text or image beside it.
+- `EntityBehaviour.prepareToShow()`: a script does its slow work behind the loading screen, a step at a time.
+- `SceneReadiness`, `LoadingWork` and `ProgramQueue` (shader programs linked one a frame while a loading screen is up).
+
+### Fixed
+
+- Firefox waited for the graphics card in every frame that redrew shadows (`getParameter(CULL_FACE_MODE)`).
+- A scene's textures are asked for all at once, no longer one after the other.
+
 ## 9.10.2 (2026-12-28)
 
 ### Fixed

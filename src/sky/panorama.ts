@@ -1,5 +1,6 @@
 // A picture of a whole sky, twice as wide as high: an .hdr, or any image the
 // browser reads.
+import { LoadingWork } from '../core/loading/loading-work';
 import { Resources } from '../core/resources/resources';
 import { HdrImage, HdrPicture } from './hdr-image';
 
@@ -30,7 +31,7 @@ export class Panorama {
     if (uri === this.uri) return;
     this.uri = uri;
     if (!uri) return this.show(null, 0);
-    this.load(uri).catch((error) => console.error(`The sky's panorama ${uri} could not be loaded.`, error));
+    LoadingWork.track(this.load(uri)).catch((error) => console.error(`The sky's panorama ${uri} could not be loaded.`, error));
   }
 
   /** Binds it to PANORAMA_UNIT. Leaves unit 0 active. */

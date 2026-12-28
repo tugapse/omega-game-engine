@@ -1,6 +1,7 @@
 // A font: a file of the project or one the device has. Its characters are drawn
 // into the shared atlas the first time they are needed. Lengths are in ems: 1 is
 // the size of the text.
+import { LoadingWork } from '../core/loading/loading-work';
 import { Resources } from '../core/resources/resources';
 import { DistanceField } from './distance-field';
 import { GlyphAtlas, GlyphSlot } from './glyph-atlas';
@@ -57,7 +58,7 @@ export class Font {
   private readonly loading: Promise<void>;
 
   private constructor(readonly choice: FontChoice) {
-    this.loading = this.load();
+    this.loading = LoadingWork.track(this.load());
   }
 
   /** The font of a choice, the same object every time. */
@@ -97,7 +98,10 @@ export class Font {
   glyph(character: string): Glyph | undefined {
     const known = this.glyphs.get(character);
     if (known) return known;
-    if (Font.spent > FRAME_BUDGET) return undefined;
+    if (Font.spent > FRAME_BUDGET) {
+      LoadingWork.goesOn();
+      return undefined;
+    }
     const start = performance.now();
     const advance = Font.source.advance(this.css, character) / GLYPH_SIZE;
     const image = Font.source.draw(this.css, character);
