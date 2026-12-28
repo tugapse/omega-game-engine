@@ -100,6 +100,7 @@ export class LitShader extends Shader {
 
     this.setFloat('u_reflection', this.material.reflection);
     this.setFloat('u_metallic', this.material.metallic);
+    this.setInt('u_metallicRoughnessPacked', this.hasPackedMetallicRoughness() ? 1 : 0);
     // Always: cubemaps and plain textures must not share a unit, used or not.
     this.setInt('u_skyMap', REFLECTION_UNITS.sky);
     this.setInt('u_probeMap', REFLECTION_UNITS.probe);
@@ -126,9 +127,18 @@ export class LitShader extends Shader {
     gl.activeTexture(gl.TEXTURE0);
   }
 
+  /** Whether the material supplies a glTF-packed metallic-roughness texture (G=roughness, B=metallic). */
+  private hasPackedMetallicRoughness(): boolean {
+    const tex = this.material.metallicRoughnessTex;
+    return !!tex && tex.textureUri !== BuiltinTextures.white;
+  }
+
   /** The texture a map is drawn with, or null while there is none ready (it starts to load). */
   private mapTexture(map: LitMap): Texture | null {
-    const texture = this.material[map.key];
+    const texture =
+      map.key === 'roughnessTex' && this.hasPackedMetallicRoughness()
+        ? this.material.metallicRoughnessTex
+        : this.material[map.key];
     if (!texture) {
       this.askDefault(map);
       return null;
@@ -158,6 +168,7 @@ export class LitShader extends Shader {
     if (this.material.normalTex) this.material.normalTex.unBind();
     if (this.material.specularTex) this.material.specularTex.unBind();
     if (this.material.roughnessTex) this.material.roughnessTex.unBind();
+    if (this.material.metallicRoughnessTex) this.material.metallicRoughnessTex.unBind();
     if (this.material.aoTex) this.material.aoTex.unBind();
     if (this.material.emissiveTex) this.material.emissiveTex.unBind();
   }

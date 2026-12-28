@@ -55,7 +55,7 @@ export interface IMeshData extends JsonSerializable {
    * Calculates smooth normals for the mesh based on its vertices and indices.
    * @returns {void}
    */
-  calculateNormals(): void;
+  calculateNormals(flat?: boolean): void;
 
   /**
    * Inverts the direction of all normal vectors in the mesh.

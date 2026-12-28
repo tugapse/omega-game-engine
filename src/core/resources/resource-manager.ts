@@ -19,6 +19,7 @@ import { FbxReader } from '../../parsers/fbx/fbx-reader';
 import { FbxParser } from '../../parsers/fbx/fbx-parser';
 import { ColladaParser } from '../../parsers/collada/collada-parser';
 import { ObjModelParser } from '../../parsers/obj/obj-model-parser';
+import { GltfParser } from '../../parsers/gltf/gltf-parser';
 import { ModelPartUri } from '../model/model-part-uri';
 
 /**
@@ -109,10 +110,11 @@ export class ResourceManager {
     this.models = new ResourceCache<ModelData>({
       load: async (uri) => {
         const buffer = await this.loadBinary(uri);
+        if (GltfParser.isGltfOrGlb(buffer)) return GltfParser.parse(buffer);
         if (FbxReader.isFbx(buffer)) return FbxParser.parse(buffer);
         if (ColladaParser.isCollada(buffer)) return ColladaParser.parse(new TextDecoder('utf-8').decode(buffer));
         if (ObjModelParser.isObj(buffer)) return ObjModelParser.parse(new TextDecoder('utf-8').decode(buffer));
-        throw new Error(`${uri} is not a model format the engine reads (FBX 7.x, COLLADA, OBJ).`);
+        throw new Error(`${uri} is not a model format the engine reads (glTF/GLB, FBX 7.x, COLLADA, OBJ).`);
       },
     });
     this.props = new ResourceCache<PropSet>({
