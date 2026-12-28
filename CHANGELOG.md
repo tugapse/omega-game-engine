@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.12.1 (2026-12-28)
+
+### Fixed
+
+- `CameraOrbitBehaviour`: horizontal pan now drags the viewed object in the same direction as the mouse cursor instead of inverted.
+
 ## 9.12.0 (2026-12-28)
 
 ### Added

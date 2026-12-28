@@ -146,7 +146,9 @@ export class CameraOrbitBehaviour extends EntityBehaviour {
       const scale = this.distance * this.panSpeed;
       const right = this.transform.right;
       const up = this.transform.up;
-      vec3.scaleAndAdd(this._desiredTarget, this._desiredTarget, right, -Mouse.mouseMovement.x * scale);
+      // In omega-engine's +Z-forward lookAt basis, transform.right points to screen-left,
+      // so adding +mouseMovement.x moves the target left and drags the object right with the cursor.
+      vec3.scaleAndAdd(this._desiredTarget, this._desiredTarget, right, Mouse.mouseMovement.x * scale);
       vec3.scaleAndAdd(this._desiredTarget, this._desiredTarget, up, Mouse.mouseMovement.y * scale);
     }
 
