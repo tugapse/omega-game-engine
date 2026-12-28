@@ -5,6 +5,7 @@ import { betweenFrames } from '../../core/loading/between-frames';
 import { LoadingCount, LoadingWork } from '../../core/loading/loading-work';
 import { Camera } from '../../entities/camera';
 import type { Scene } from '../../entities/scene';
+import { TextPreparation } from '../../text/text-preparation';
 
 /** Time (ms) spent a frame on what behaviours prepare. */
 const FRAME_BUDGET = 12;
@@ -78,7 +79,8 @@ export class SceneReadiness {
       }
       draws++;
       settled = SceneReadiness.step(scene) && LoadingWork.pending === 0 ? settled + 1 : 0;
-      this.report(settled / SETTLED);
+      // How many it takes is not known: each goes part of the way left.
+      this.report(settled === SETTLED ? 1 : 1 - 0.85 ** draws);
     }
     return true;
   }
@@ -92,7 +94,7 @@ export class SceneReadiness {
     camera.refreshMatrices();
     Camera.setMainCamera(camera);
     try {
-      const prepared = SceneReadiness.prepare(scene);
+      const prepared = SceneReadiness.prepare(scene) && TextPreparation.step(scene.objects);
       scene.draw();
       return prepared && LoadingWork.unfinished === before;
     } catch (error) {

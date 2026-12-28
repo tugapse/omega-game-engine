@@ -5,8 +5,9 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import {
-  Camera, EntityBehaviour, LoadingProgressBehaviour, LoadingWork, ProgramQueue, Scene, SceneEntity, SceneHost, SceneReadiness, Scenes, UiProgress, UiText,
+  Camera, EntityBehaviour, Font, LoadingProgressBehaviour, LoadingWork, ProgramQueue, Scene, SceneEntity, SceneHost, SceneReadiness, Scenes, UiProgress, UiText,
 } from '../src';
+import { TextPreparation } from '../src/text/text-preparation';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -55,13 +56,15 @@ describe('Scenes.load with a loading screen', () => {
     expect(ProgramQueue.spread).toBe(false);
   });
 
-  it('goes without it when asked, for scenes that do, and for itself', async () => {
+  it('goes without it when asked, for scenes that do, for itself and to start again', async () => {
     const log = fakeHost({ loadsPlainly: (name) => name === 'Level' });
-    await Scenes.load('Menu', { loadingScreen: false });
+    await Scenes.load('Menu');
     await Scenes.load('Level');
     await Scenes.load('Loading');
     expect(log).toEqual(['prepare Menu', 'show Menu', 'prepare Level', 'show Level', 'prepare Loading', 'show Loading']);
     log.length = 0;
+    await Scenes.load('Level', { loadingScreen: false });
+    expect(log).toEqual(['prepare Level', 'show Level']);
     await Scenes.load('Level', { loadingScreen: true });
     expect(log).toContain('show Loading');
     await expect(Scenes.load('Level', { loadingScreen: 'Nothing' })).rejects.toThrow("no scene called 'Nothing'");
@@ -154,5 +157,25 @@ describe('LoadingProgressBehaviour', () => {
     const copy = new LoadingProgressBehaviour();
     copy.fromJson(JSON.parse(JSON.stringify(loading.toJsonObject())));
     expect(copy.text).toBe('Loading {percent}%');
+  });
+});
+
+describe('TextPreparation', () => {
+  it('draws the characters of hidden texts too, accents whole, and says when some are left', () => {
+    const drawn: string[] = [];
+    let font = { ready: true, glyph: (c: string) => { drawn.push(c); return c === 'z' ? null : {}; } };
+    const get = vi.spyOn(Font, 'get').mockImplementation(() => font as unknown as Font);
+    const { scene } = fakeScene('Texts'), hidden = new SceneEntity('Hidden'), text = new UiText();
+    hidden.show = false;
+    text.text = 'ae\u0301\n';
+    hidden.addBehaviour(text);
+    scene.addEntity(hidden);
+    expect(TextPreparation.step(scene.objects)).toBe(true);
+    expect(drawn).toEqual(['a', 'e\u0301', ...'0123456789']);
+    text.text = 'z';
+    expect(TextPreparation.step(scene.objects)).toBe(false);
+    font = { ...font, ready: false };
+    expect(TextPreparation.step(scene.objects)).toBe(true);
+    get.mockRestore();
   });
 });

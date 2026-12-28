@@ -1,6 +1,5 @@
 // Shows how far the next scene is, on what its entity has: a bar, a text, an
 // image filled in part. For the scene that is the game's loading screen.
-import { defineInspector } from '../core/inspector/inspector-spec';
 import { Scenes } from '../managers/scenes';
 import { TextBehaviour } from '../text/text-behaviour';
 import { UiBehaviour } from './ui-behaviour';
@@ -17,13 +16,6 @@ export class LoadingProgressBehaviour extends UiBehaviour {
   }
 
   protected override _className = 'LoadingProgressBehaviour';
-
-  static readonly inspector = defineInspector<LoadingProgressBehaviour>({
-    namespace: 'ui',
-    fields: {
-      text: { label: 'Text', tooltip: 'What a text on this entity says: {percent} is how much is loaded (0 to 100) and {scene} the name of the scene' },
-    },
-  });
 
   /** What a text on the entity says, with `{percent}` and `{scene}`. */
   text = '{percent}%';

@@ -2,6 +2,7 @@
 // into the shared atlas the first time they are needed. Lengths are in ems: 1 is
 // the size of the text.
 import { LoadingWork } from '../core/loading/loading-work';
+import { ProgramQueue } from '../core/loading/program-queue';
 import { Resources } from '../core/resources/resources';
 import { DistanceField } from './distance-field';
 import { GlyphAtlas, GlyphSlot } from './glyph-atlas';
@@ -31,6 +32,8 @@ export interface FontChoice {
 
 /** Characters drawn per frame take at most this long (ms): more wait for the next ones. */
 const FRAME_BUDGET = 6;
+/** The same behind a loading screen, where nobody plays. */
+const LOADING_BUDGET = 40;
 
 let files = 0;
 
@@ -98,7 +101,7 @@ export class Font {
   glyph(character: string): Glyph | undefined {
     const known = this.glyphs.get(character);
     if (known) return known;
-    if (Font.spent > FRAME_BUDGET) {
+    if (Font.spent > (ProgramQueue.spread ? LOADING_BUDGET : FRAME_BUDGET)) {
       LoadingWork.goesOn();
       return undefined;
     }

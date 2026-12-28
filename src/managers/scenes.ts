@@ -11,7 +11,8 @@ export interface PrepareOptions {
 export interface SceneLoadOptions {
   /**
    * False: without the loading screen. True: with it, also for a scene that
-   * does without. A name: with that scene as the loading screen.
+   * does without, or that is starting again (which goes without it). A name:
+   * with that scene as the loading screen.
    */
   loadingScreen?: boolean | string;
 }
@@ -151,7 +152,9 @@ export class Scenes {
     }
     const screen = host.loadingScreen ?? null;
     if (!screen || screen === name || !host.names.includes(screen)) return null;
-    return loadingScreen || !host.loadsPlainly?.(name) ? screen : null;
+    if (loadingScreen) return screen;
+    // Starting again is quick: everything is here already.
+    return name === Scenes.currentName || host.loadsPlainly?.(name) ? null : screen;
   }
 
   /** Prepares and activates one scene, unless a newer request came. */
