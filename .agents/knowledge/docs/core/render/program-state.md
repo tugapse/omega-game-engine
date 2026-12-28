@@ -1,42 +1,65 @@
 # ProgramState (`src/core/render/program-state.ts`)
 
-This file manages and caches the locations of uniforms and attributes for a linked WebGL program, tracking the last set values to avoid redundant state changes during rendering.
+This file manages the state of a linked WebGL program, tracking uniform locations, last known values, and which user is currently "claiming" the program state for rendering.
 
 ## Look here to
-- How do I get the cached state object for a specific `WebGLProgram`?
-- Where should I check to see if a uniform value has changed before sending it to the GPU?
-- How do I retrieve the location ID for a specific attribute name on a program?
-- What is the mechanism for ensuring only one `ProgramState` object exists per `WebGLProgram`?
+- How do I check if a specific uniform value has changed before sending it to the GPU?
+- Where is the mechanism to ensure uniforms not set by the current user are reset to zero?
+- How do I retrieve the WebGLUniformLocation for a specific uniform name on a program?
+- What is the difference between `changes()` and `send()` when updating uniform values?
 
 ## Not here
-- The actual rendering loop or draw calls: this class only tracks state.
-- The definition of `WebGLProgram` or `WebGL2RenderingContext`: these are assumed external types.
+- The actual WebGL context or program linking logic is external to this state management class.
+- The definition of `UniformKind` is used here but its specific implementation details are not detailed.
 
 ## How it works
-### Retrieving ProgramState
-1. Call `ProgramState.of(gl, program)` to retrieve or create the state object.
-2. The static `states` WeakMap checks if a state exists for the `program`.
-3. If absent, a new `ProgramState` instance is created using the provided `gl` and `program` and stored in `states`.
-4. The existing or new state object is returned.
+### ProgramState Initialization and Retrieval
+1. Access `ProgramState.of(gl, program)` to retrieve or create the singleton state object associated with a specific `WebGLProgram` using a `WeakMap` (`states`).
+2. `ProgramState` is instantiated with the `WebGL2RenderingContext` (`gl`) and the `WebGLProgram`.
 
-### Checking Uniform Changes
-1. Call `programState.changes(name, value)` to check if the value needs updating.
-2. The method retrieves the `last` stored value for `name` from `this.values`.
-3. If `value` is a number, it compares directly to `last`. If different, it updates `this.values` and returns `true`.
-4. If `value` is an `ArrayLike<number>` and `last` is a `Float32Array` of matching length, it performs an element-wise comparison. If all elements match, it returns `false`; otherwise, it updates `last` in place and returns `true`.
-5. If the types do not match the array comparison, it converts `value` to a new `Float32Array` and stores it, returning `true`.
+### Uniform Location Retrieval
+1. Call `uniform(name)`: Checks `this.uniforms`. If the location is missing, it calls `this.gl.getUniformLocation(this.program, name)` and stores it before returning it.
+2. Call `attribute(name)`: Checks `this.attributes`. If the location is missing, it calls `this.gl.getAttribLocation(this.program, name)` and stores it before returning it.
+
+### Uniform Value Tracking (`changes`)
+1. Call `changes(name, value)`: Checks `this.values` for the last known value.
+2. If `value` is a number, it compares it directly to the last value. If different, it updates `this.values` and returns `true`.
+3. If `value` is an `ArrayLike<number>` (e.g., a vector/matrix), it checks if the stored `Float32Array` matches the new value element-wise. If different, it updates the array (using `last.set(value)`) and returns `true`.
+4. Otherwise, it stores a new `Float32Array` copy of the input value and returns `true`.
+
+### Sending Uniforms (`send`)
+1. Call `send(name, kind, value, use)`: First, it checks if the uniform location exists via `this.uniform(name)`.
+2. It then calls `this.changes(name, value)`. If `changes` returns `false`, the function exits immediately.
+3. If changes are detected, it records the `kind` in `this.kinds`.
+4. It executes the provided `use()` callback.
+5. Finally, it calls the private `upload` method to perform the actual GL call.
+
+### Uploading Uniforms (`upload`)
+1. The private `upload` method uses a `switch` statement based on `UniformKind`.
+2. It dispatches to the appropriate WebGL function (`gl.uniform1f`, `gl.uniform2fv`, etc.) using the retrieved location and value.
+
+### Claiming State (`claim`)
+1. Call `claim(user, own, use)`: This is called when a new user takes control of rendering.
+2. If the current `this.user` is the same as the input `user`, it returns immediately.
+3. It sets `this.user` to the provided `user`.
+4. It iterates over uniforms in `own` that are missing from `this.kinds`.
+5. For each missing uniform, it retrieves the last known value from `this.values` and calls `this.send` to upload that value, using `0` if the value was a scalar.
 
 ## Changing it
 ### Modifying Uniform Value Comparison Logic
-1. Locate the `changes` method in `ProgramState`.
-2. Adjust the logic within the `if (typeof value === 'number')` block to change the comparison criteria.
-3. If changing array comparison, modify the loop condition and comparison within the `if (last instanceof Float32Array ...)` block.
+1. Locate `ProgramState.changes`.
+2. Adjust the comparison logic within the `if (typeof value === 'number')` block or the `if (last instanceof Float32Array ...)` block to change how equality is determined.
+3. No other files appear to need modification based on this component's internal logic.
+
+### Changing the Default Value for Unclaimed Uniforms
+1. Locate `ProgramState.claim`.
+2. Modify the line `this.send(name, this.kinds.get(name)!, typeof last === 'number' ? 0 : new Float32Array(last.length), use);` to change the default value sent when a user claims the program and a uniform hasn't been set by them.
 
 ## Contracts & pitfalls
-- The `ProgramState` relies on the `WeakMap<WebGLProgram, ProgramState>` to manage state lifetime; ensure the `WebGLProgram` object remains valid while the state is needed.
-- The `changes` method assumes that if a uniform is queried, it *must* be set through this method, or its remembered value will become stale.
-- When comparing array values, the implementation relies on `Math.fround(value[i])` for comparison against the stored `Float32Array`.
-- The constructor requires a valid `WebGL2RenderingContext` (`gl`) and a linked `WebGLProgram`.
+- Uniform values *must* be set through `changes()` before they are sent via `send()`, otherwise the value will be stale or incorrect.
+- The `claim()` method relies on `this.kinds` being accurate; if a uniform is set but not recorded in `this.kinds`, `claim()` will incorrectly reset it to zero.
+- The `WeakMap` (`states`) relies on the `WebGLProgram` object being garbage collected when the program is no longer in use to prevent memory leaks.
+- The `changes` method for arrays relies on `Math.fround()` for comparison; this is a specific implementation detail for float precision that must be respected.
 
 ## Configuration
 No configuration.

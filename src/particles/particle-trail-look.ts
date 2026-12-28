@@ -18,6 +18,10 @@ export class ParticleTrailShader extends ParticleShader {
     this.vertexUri = ShaderSources.vertex.particle_trail;
   }
 
+  protected override get isBuiltIn(): boolean {
+    return this.constructor === ParticleTrailShader && this.fragUri === ShaderSources.frag.particle && this.vertexUri === ShaderSources.vertex.particle_trail;
+  }
+
   override loadDataIntoShader(): void {
     super.loadDataIntoShader();
     this.setInt('u_dot', this.material?.mainTex ? 0 : 2);

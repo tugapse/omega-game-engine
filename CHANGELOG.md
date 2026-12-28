@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.10.2 (2026-12-28)
+
+### Fixed
+
+- Scenes and models held up the page while they started, in Firefox for half a minute or more: every object linked a shader program of its own, however many had the same one. The engine's own shaders (`LitShader`, `UnlitShader`, `SpriteShader` and those of the particles), when not changed, now share one program per variant, and so do the shadow passes of a context. A uniform that a shader never sets is still zero for it, whatever others set. Shaders of your own, and classes made from the engine's, are as before: `shareProgram` shares theirs.
+
 ## 9.10.1 (2026-12-27)
 
 ### Changed

@@ -325,13 +325,6 @@ export class ShadowAtlasPass {
    */
   dispose(): void {
     this.atlas.dispose();
-    this.gl.deleteProgram(this.plain.program);
-    this.gl.deleteProgram(this.skinned.program);
-    this.gl.deleteProgram(this.instanced.program);
-    this.gl.deleteProgram(this.instancedCut.program);
-    this.gl.deleteProgram(this.plainCut.program);
-    this.gl.deleteProgram(this.skinnedCut.program);
-    for (const { program } of this.full) this.gl.deleteProgram(program);
     this.gl.deleteBuffer(this.ubo);
   }
 
@@ -434,6 +427,18 @@ export class ShadowAtlasPass {
    * @returns A configured CasterProgram object.
    */
   private static casterProgram(gl: WebGL2RenderingContext, defines: string[]): CasterProgram {
+    let made = ShadowAtlasPass.casters.get(gl);
+    if (!made) ShadowAtlasPass.casters.set(gl, (made = new Map()));
+    const key = defines.join();
+    let caster = made.get(key);
+    if (!caster) made.set(key, (caster = ShadowAtlasPass.makeCaster(gl, defines)));
+    return caster;
+  }
+
+  /** Every pass of a context uses the same programs, which are never deleted: each scene has a pass, and linking is slow. */
+  private static readonly casters = new WeakMap<WebGL2RenderingContext, Map<string, CasterProgram>>();
+
+  private static makeCaster(gl: WebGL2RenderingContext, defines: string[]): CasterProgram {
     const program = ShadowAtlasPass.link(
       gl,
       Shader.withDefines(EMBEDDED_SHADERS[ShaderSources.vertex.shadow_caster], defines),

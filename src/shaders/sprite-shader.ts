@@ -29,6 +29,10 @@ export class SpriteShader extends UnlitShader {
     this._serializationIgnoreKeys.push('lit', 'edgeTex');
   }
 
+  protected override get isBuiltIn(): boolean {
+    return this.constructor === SpriteShader && this.fragUri === ShaderSources.frag.sprite && this.vertexUri === ShaderSources.vertex.default;
+  }
+
   public override loadDataIntoShader(): void {
     if (!this.material) return;
     super.loadDataIntoShader();
