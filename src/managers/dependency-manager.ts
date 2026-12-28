@@ -15,7 +15,7 @@ import { ReflectionProbe } from '../reflections/reflection-probe';
 import { WaterBehaviour } from '../water/water-behaviour';
 import { WaterVolumeBehaviour } from '../water/water-volume-behaviour';
 import { TextBehaviour } from '../text/text-behaviour';
-import { UiCanvas, UiRect, UiPanel, UiImage, UiText, UiProgress, UiButton, UiToggle, UiSlider, UiInput, UiLayout, UiScroll, UiAppear } from '../ui';
+import { LoadingProgressBehaviour, UiCanvas, UiRect, UiPanel, UiImage, UiText, UiProgress, UiButton, UiToggle, UiSlider, UiInput, UiLayout, UiScroll, UiAppear } from '../ui';
 import { AudioEmitterBehaviour } from '../audio/audio-emitter-behaviour';
 import { AudioListenerBehaviour } from '../audio/audio-listener-behaviour';
 import { SkinnedMeshRendererBehaviour } from '../behaviours/renderer/skinned-mesh-renderer-behaviour';
@@ -397,6 +397,7 @@ export class DependencyManager {
       ['UiLayout', UiLayout.instanciate, 'Puts the children in a row, a column or a grid.'],
       ['UiScroll', UiScroll.instanciate, 'Its children are seen through it and slide.'],
       ['UiAppear', UiAppear.instanciate, 'How the element comes in when it is shown: fading, sliding or growing.'],
+      ['LoadingProgressBehaviour', LoadingProgressBehaviour.instanciate, 'In a loading screen: the bar, text or image beside it shows how much of the next scene is loaded.'],
     ];
     for (const [name, make, description] of ui) {
       ObjectInstanciator.addDependency(name, make, { name, type: ClassType.EntityBehaviour, path: 'Behaviours/UI', description });

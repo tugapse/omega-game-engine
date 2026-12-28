@@ -13,6 +13,8 @@ import { SHADER_INCLUDES } from './shader-includes';
 import { SkinnedMeshData } from '../core/model/model-data';
 import { PackedMeshData } from '../core/packed-mesh';
 import { InstanceBatch, InstanceLayout, Instancing } from '../core/render/instancing';
+import { LoadingWork } from '../core/loading/loading-work';
+import { ProgramQueue } from '../core/loading/program-queue';
 import { ProgramState, UniformKind, UniformNames } from '../core/render/program-state';
 import { VertexArray } from './vertex-array';
 import { InterleavedLayout, SharedMeshBuffers, SharedMeshes } from '../core/render/mesh-buffers';
@@ -189,6 +191,11 @@ export class Shader extends JsonSerializable {
     if (this._initialized) {
       return true;
     }
+    return LoadingWork.track(this.build());
+  }
+
+  /** Reads the sources and makes the program, or takes the one there is with the same sources. */
+  private async build(): Promise<boolean> {
     const keys: string[] = Object.keys(Shader.SHADER_FUNCTIONS);
 
     let vsSource = await Resources.for().getShader(this.vertexUri);
@@ -215,6 +222,11 @@ export class Shader extends JsonSerializable {
     vsSource = Shader.withDefines(vsSource, this.defines);
     fsSource = Shader.withDefines(fsSource, this.defines);
 
+    const link = () => this.link(vsSource, fsSource);
+    return ProgramQueue.spread ? ProgramQueue.run(link) : link();
+  }
+
+  private link(vsSource: string, fsSource: string): boolean {
     const share = this.shareProgram || this.isBuiltIn;
     const shareKey = share ? `${vsSource}\u0000${fsSource}` : '';
     if (share) {

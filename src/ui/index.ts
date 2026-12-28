@@ -1,3 +1,4 @@
+export * from './loading-progress-behaviour';
 export * from './safe-area';
 export * from './ui-appear';
 export * from './ui-behaviour';

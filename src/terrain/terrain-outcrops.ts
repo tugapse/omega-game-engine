@@ -111,7 +111,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
   constructor(public gl: WebGL2RenderingContext) {
     super();
     this.library = new PropLibrary(gl);
-    this._serializationIgnoreKeys.push('gl', 'tiles', 'meshes', 'renderers', 'looks', 'dirty', 'version', 'library', 'entries', 'field', 'propLooks', 'looksMade', 'propsKey');
+    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tiles', 'meshes', 'renderers', 'looks', 'dirty', 'version', 'library', 'entries', 'field', 'propLooks', 'looksMade', 'propsKey');
   }
 
   /**
@@ -176,6 +176,15 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
     this.version++;
   }
 
+  /** Tiles made by the last refresh. */
+  private madeNow = 0;
+
+  /** Behind a loading screen: tiles until none is missing. */
+  override prepareToShow(): boolean {
+    this.refresh();
+    return !this.madeNow;
+  }
+
   /**
    * @override update
    * @description Updates the behaviour, primarily by calling refresh to manage tile visibility and generation.
@@ -191,6 +200,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
    * @description Determines which tiles should be visible around the camera, generates new ones if necessary, and cleans up old ones.
    */
   refresh(): void {
+    this.madeNow = 0;
     const terrain = this.terrain, scene = this.parent?.scene;
     if (!terrain || !scene) return;
     const eye = Camera.mainCamera?.transform.worldPosition;
@@ -235,6 +245,7 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
         const old = this.tiles.get(id);
         if (old?.key === key || hold || made >= this.perFrame) continue;
         made++;
+        this.madeNow++;
         this.tiles.set(id, this.make(terrain, { x: tx * size, z: tz * size, size }, key));
         this.field?.set(id, this.propCells(this.tiles.get(id)!));
         if (old?.rocks || this.tiles.get(id)!.rocks || old?.props.size || this.tiles.get(id)!.props.size) this.dirty = true;

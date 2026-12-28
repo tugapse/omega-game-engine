@@ -198,7 +198,6 @@ export class ShadowAtlasPass {
 
     if (dirty.some((d) => d)) {
       const cull = gl.isEnabled(gl.CULL_FACE);
-      const cullMode = gl.getParameter(gl.CULL_FACE_MODE) as number;
       this.atlas.bind();
       gl.enable(gl.SCISSOR_TEST);
       gl.enable(gl.DEPTH_TEST);
@@ -226,7 +225,8 @@ export class ShadowAtlasPass {
 
       gl.disable(gl.SCISSOR_TEST);
       for (const p of [this.plain, this.skinned, this.instanced, this.instancedCut, this.plainCut, this.skinnedCut, ...this.full]) if (p.position >= 0) gl.disableVertexAttribArray(p.position);
-      gl.cullFace(cullMode);
+      // Not what it was before: asking makes Firefox wait for the whole frame. Every renderer sets its own.
+      gl.cullFace(gl.BACK);
       if (!cull) gl.disable(gl.CULL_FACE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }

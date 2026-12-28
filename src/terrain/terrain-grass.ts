@@ -120,7 +120,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     this.material.roughness = 0.9;
     this.mesh = GrassTiles.tuft();
     this.library = new PropLibrary(gl);
-    this._serializationIgnoreKeys.push('gl', 'tiles', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey', 'library', 'entries');
+    this._serializationIgnoreKeys.push('madeNow', 'gl', 'tiles', 'version', 'material', 'mesh', 'center', 'drawnKinds', 'kindsKey', 'library', 'entries');
   }
 
   /**
@@ -188,6 +188,15 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
     this.version++;
   }
 
+  /** Tiles made by the last refresh. */
+  private madeNow = 0;
+
+  /** Behind a loading screen: tiles until none is missing. */
+  override prepareToShow(): boolean {
+    this.refresh();
+    return !this.madeNow;
+  }
+
   /**
    * Updates the behaviour, refreshing the grass rendering based on current state.
    * @param elapsed The time elapsed since the last frame.
@@ -201,6 +210,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
    * Manages the lifecycle of grass tiles: creating new ones near the camera, thinning existing ones, and dropping those outside the view.
    */
   refresh(): void {
+    this.madeNow = 0;
     const terrain = this.terrain, scene = this.parent?.scene;
     if (!terrain || !scene) return;
     const eye = this.center ?? Camera.mainCamera?.transform.worldPosition;
@@ -240,6 +250,7 @@ export class TerrainGrassBehaviour extends EntityBehaviour {
         let tile = this.tiles.get(id);
         if ((!tile || tile.key !== key) && !hold && made < this.perFrame) {
           made++;
+        this.madeNow++;
           if (tile) this.drop(tile);
           tile = this.make(terrain, tx, tz, key, density);
           this.tiles.set(id, tile);

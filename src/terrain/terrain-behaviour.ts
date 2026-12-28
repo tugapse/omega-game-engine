@@ -161,6 +161,12 @@ export class TerrainBehaviour extends EntityBehaviour {
     return ok;
   }
 
+  /** Behind a loading screen: its chunks, biomes, caves and colliders. */
+  override prepareToShow(): boolean {
+    this.catchUp();
+    return true;
+  }
+
   /**
    * Updates the terrain state every frame. This includes syncing entities,
    * refreshing biome maps, cave meshes, and physics colliders.
@@ -168,6 +174,11 @@ export class TerrainBehaviour extends EntityBehaviour {
    */
   override update(elapsed: number): void {
     super.update(elapsed);
+    this.catchUp();
+  }
+
+  /** Brings what is made from the terrain up to date. */
+  private catchUp(): void {
     this.sync();
     this.refreshBiomes();
     this.refreshCaves();
