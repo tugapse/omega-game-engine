@@ -9,6 +9,7 @@ import { Texture, TextureFilterMode } from '../textures/texture';
 import { SortingLayers } from './sorting-layers';
 import { SpriteMesh } from './sprite-mesh';
 import { SpriteSheet } from './sprite-sheet';
+import { defineInspector } from '../core/inspector/inspector-spec';
 
 /** The fields a sprite saves, besides its colour. */
 const SPRITE_FIELDS = ['textureUri', 'pixelsPerUnit', 'columns', 'rows', 'frame', 'flipX', 'flipY', 'pixelArt', 'lit', 'castShadows2D', 'sortingLayer', 'orderInLayer'] as const;
@@ -19,6 +20,9 @@ const SPRITE_FIELDS = ['textureUri', 'pixelsPerUnit', 'columns', 'rows', 'frame'
  * `pixelsPerUnit`, drawn with transparency in its sorting layer and order.
  */
 export class SpriteRendererBehaviour extends MeshRendererBehaviour {
+  /** Its sorting layer says when it is drawn. */
+  static readonly inspector = defineInspector<SpriteRendererBehaviour>({ namespace: 'renderer', fields: { sortOrder: { hidden: true } } });
+
   static override instanciate(gl: WebGL2RenderingContext): SpriteRendererBehaviour {
     return new SpriteRendererBehaviour(gl);
   }

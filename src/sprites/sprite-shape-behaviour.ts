@@ -12,6 +12,7 @@ import { Texture, TextureFilterMode } from '../textures/texture';
 import { Point2, ShapePath } from './shape-path';
 import { SortingLayers } from './sorting-layers';
 import { SpriteShapeMesh } from './sprite-shape-mesh';
+import { defineInspector } from '../core/inspector/inspector-spec';
 
 /** The fields a sprite shape saves, besides its colour and points. */
 const SHAPE_FIELDS = ['fillUri', 'edgeUri', 'closed', 'fill', 'smooth', 'smoothSteps', 'fillScale', 'edgeWidth',
@@ -24,6 +25,9 @@ const SHAPE_FIELDS = ['fillUri', 'edgeUri', 'closed', 'fill', 'smooth', 'smoothS
  * while the game runs: its inside, or a strip along an open line.
  */
 export class SpriteShapeBehaviour extends MeshRendererBehaviour {
+  /** Its sorting layer says when it is drawn. */
+  static readonly inspector = defineInspector<SpriteShapeBehaviour>({ namespace: 'renderer', fields: { sortOrder: { hidden: true } } });
+
   static override instanciate(gl: WebGL2RenderingContext): SpriteShapeBehaviour {
     return new SpriteShapeBehaviour(gl);
   }

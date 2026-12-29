@@ -130,6 +130,18 @@ For a value that every such shader reads, such as the wind, use `ShaderGlobals.s
 
 A `Shader` written whole, from `#version` to `main`, has to give its colour in linear light: the engine draws the scene in it, and only the last copy to the screen makes it sRGB. Turn the colours you pick into linear ones at the end, `fragColor = vec4(pow(color, vec3(2.2)), alpha);`, or they come out washed out. In a `CompiledShaderGraph` this is done for you.
 
+## Several layers in one place
+
+An effect such as a hologram is the same mesh drawn a few times: its depth first, then a see-through body, then its lines. The renderer says how each one is drawn:
+
+| Field of `MeshRendererBehaviour` | What it does |
+| :--- | :--- |
+| `drawPrimitiveType` | `TRIANGLES`, or `LINES` and `POINTS` for a mesh whose indices are pairs or single corners. Set it before the renderer starts |
+| `writeColor` | Off, it is not seen but still hides what is behind it |
+| `writeToDephBuffer` | Off, it does not hide what is behind it, as light should not |
+| `depthOffsetFactor`, `depthOffsetUnits` | Push its faces back a little, so that lines on them do not flicker |
+| `sortOrder` | Among transparent layers, the lower is drawn first |
+
 ## Good to know
 
 - `CubePrimitive` and `SpherePrimitive` take a size: without it they are 2 m across.
