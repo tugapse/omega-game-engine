@@ -132,7 +132,7 @@ async function start(atmosphere = false, panorama = '', volumetric = false, sunR
   engine.initialize(canvas);
   engine.loadScene(scene);
   scene.isRunning = true;
-  for (let i = 0; i < 100 && !(sky.shader?._shaderProgram && sky.material?.mainTex); i++) await new Promise((r) => setTimeout(r, 50));
+  for (let i = 0; i < 100 && !(sky.shader?.shaderProgram && sky.material?.mainTex); i++) await new Promise((r) => setTimeout(r, 50));
   (sky.material as unknown as { atmosphere: boolean }).atmosphere = atmosphere;
   if (panorama) sky.material!.panorama = await madePanorama(panorama === 'hdr');
   look({ hour: 12 });

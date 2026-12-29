@@ -440,7 +440,7 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     old?.destroy();
     this._loadedUri = '';
     this.renderLayer = image ? RenderLayer.TRANSPARENT : RenderLayer.OPAQUE;
-    this.enableCullFace = this.writeToDephBuffer = this.castShadows = this.receiveShadows = this.inReflections = !image;
+    this.enableCullFace = this.writeToDepthBuffer = this.castShadows = this.receiveShadows = this.inReflections = !image;
     this.blend();
   }
 
@@ -597,11 +597,11 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
 
   protected override setGlSettings(): void {
     if (!this._ribboning) return super.setGlSettings();
-    const { enableCullFace, writeToDephBuffer, blendMode } = this;
-    this.enableCullFace = this.writeToDephBuffer = false;
+    const { enableCullFace, writeToDepthBuffer, blendMode } = this;
+    this.enableCullFace = this.writeToDepthBuffer = false;
     this.blendMode = ParticleSystemBehaviour.mixing(this.trails.additive);
     super.setGlSettings();
-    Object.assign(this, { enableCullFace, writeToDephBuffer, blendMode });
+    Object.assign(this, { enableCullFace, writeToDepthBuffer, blendMode });
   }
 
   protected override issueDraw(): void {

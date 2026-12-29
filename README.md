@@ -374,7 +374,7 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 
 **Instancing.** An `InstancedMeshRendererBehaviour` draws one mesh many times in a single call.
 - **Instances.** Each instance (`Instancing.pack`) has a place, a turn about y, width and height scales, a tint and a phase. `drawCount` draws only the first ones.
-- **Shader defines.**
+- **Shader variants.** A renderer asks its shader for what it needs (`ShaderVariant`), so one shader serves plain, skinned and instanced meshes.
   - `INSTANCED` reads the instances, in lit shaders and shadow casters.
   - `WIND` sways a mesh by its uv's v.
   - `GRASS` darkens it towards the foot and turns its tips to `tipColor`.

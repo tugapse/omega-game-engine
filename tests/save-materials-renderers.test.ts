@@ -87,7 +87,7 @@ describe('Renderer saved', () => {
     const r = new MeshRendererBehaviour(gl);
     r.renderLayer = RenderLayer.TRANSPARENT;
     r.castShadows = false;
-    r.writeToDephBuffer = false;
+    r.writeToDepthBuffer = false;
     r.enableBlend = false;
     r.enableCullFace = false;
     r.blendMode = { sourcefactor: 7, destfactor: 9 } as any;
@@ -95,7 +95,7 @@ describe('Renderer saved', () => {
     back.fromJson(saved(r));
     expect(back.renderLayer).toBe(RenderLayer.TRANSPARENT);
     expect(back.castShadows).toBe(false);
-    expect(back.writeToDephBuffer).toBe(false);
+    expect(back.writeToDepthBuffer).toBe(false);
     expect(back.enableBlend).toBe(false);
     expect(back.enableCullFace).toBe(false);
     expect(back.blendMode).toEqual({ sourcefactor: 7, destfactor: 9 });

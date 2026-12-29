@@ -28,3 +28,5 @@ export * from "./gpu-mesh";
 export * from './shadow-matrices'
 export * from './shadow-units';
 export * from './scene-uniforms';
+export * from './draw-tools';
+export * from './offscreen-pass';

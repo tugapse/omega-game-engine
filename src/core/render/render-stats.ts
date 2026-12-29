@@ -1,5 +1,5 @@
 // What a frame draws, by kind: which part of a scene to look at when it is slow.
-import { RendererBehaviour } from '../../behaviours/renderer/renderer-behaviour';
+import { DrawableBehaviour } from '../../behaviours/renderer/drawable-behaviour';
 import { SceneEntity } from '../../entities/entity';
 
 /** Draw calls and triangles of one kind. */
@@ -20,7 +20,7 @@ export class RenderStats {
   /** Counts a view's entities, each with its kind or all as `group`. */
   addEntities(entities: readonly SceneEntity[], group?: string): void {
     for (const e of entities) {
-      const r = e.getBehaviour(RendererBehaviour);
+      const r = e.getBehaviour(DrawableBehaviour);
       if (r && !r.isEmpty) this.add(group ?? r.statsGroup, 1, r.trianglesDrawn);
     }
   }

@@ -3,6 +3,7 @@
  * It aggregates and re-exports specific behaviour implementations for rendering, entities, cameras, and environmental effects.
  * @module index
  */
+export * from './renderer/drawable-behaviour';
 export * from './renderer/renderer-behaviour'
 export * from './renderer/mesh-renderer-behaviour'
 export * from './renderer/instanced-mesh-renderer-behaviour'

@@ -5,6 +5,13 @@
 ### Changed
 
 - **Breaking**: a mesh on the GPU belongs to its renderer (`RendererBehaviour.gpuMesh`, a `GpuMesh`), no longer to its shader. `Shader.buffers`, `indexType`, `initBuffers`, `bindBuffers`, `bindVertexArray`, `unbindVertexArray`, `sharedBuffersOf`, `drawBatch`, `bindSkinAttributes`, `setBuffer` and `setIndices` are gone: use `gpuMesh.buffers`, `fill`, `bind` and `unbind`. Renderers of the same kind can share a shader, each with its own mesh.
+- **Breaking**: one shader serves renderers of every kind. What depends on the renderer (`SKINNED`, `INSTANCED`, `ALPHA_CUT`, `WIND`…) is no longer added to `Shader.defines`: each renderer asks for its `variant` (a `ShaderVariant`), and the shader has a program for each one, compiled the first time it is asked for. `Shader.initialize(variant)`, `select(variant)`, `isReady(variant)`; `ShadowShader.begin` takes the variant first.
+- **Breaking**: `Shader._shaderProgram` is `shaderProgram`, to read only. A subclass gets ready in `prepare()` instead of overriding `initialize()`. `Shader.SHADER_FUNCTIONS`, `preFetchFunctionsGlsl` and `withDefines` are `ShaderCode.includes`, `prefetch` and `withDefines`.
+- **Breaking**: `TextBehaviour` and `UiCanvas` have no mesh, shader or drawing settings: they are `DrawableBehaviour`s, the new base of `RendererBehaviour` with what the pipeline asks of anything it draws. `TextBehaviour.box` is the rectangle a text takes.
+- **Breaking**: `drawPoint`, `drawLine`, `setRenderTarget`, `clearRenderTarget`, `startPass` and `endPass` left the renderers: `DrawTools` draws points and lines with a renderer's shader, and `OffscreenPass` draws into a texture.
+- **Breaking**: `enableDephTest`, `dephMode`, `writeToDephBuffer` and `DephFunction` are spelt `enableDepthTest`, `depthMode`, `writeToDepthBuffer` and `DepthFunction`. Scenes, prefabs and animations saved with the old names open as before.
+- Fog, cloud shadows, received shadows and reflection probes reach any shader that has their uniforms, not only those made from `LitShader` (`SceneUniforms`).
+- The wind, the darker foot, the fade and the other parts of an `InstancedMeshRendererBehaviour` may change after it started.
 
 ### Added
 
@@ -13,6 +20,8 @@
 ### Fixed
 
 - Renderers free their buffers when they are destroyed or get another mesh.
+- Destroying a `LitShader` destroyed the textures of its material, also those that others were drawing with, such as the built-in white.
+- A shader that does not compile after a change goes on drawing with the program it had.
 - Meshes of lines and points (`drawPrimitiveType`): starting one whose indices were not a multiple of three threw an error, as its tangents, and its normals when it had none, were worked out as if it were made of triangles. They cast no shadow now (it was drawn as triangles), are saved as what they are, and `trianglesDrawn` counts lines and points (`Primitives`, `RendererBehaviour.hasShadow`).
 
 ## 9.13.1 (2026-12-29)

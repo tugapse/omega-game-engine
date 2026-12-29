@@ -2,7 +2,7 @@
  * @description Defines the depth comparison functions used in WebGL rendering contexts.
  * This enum maps standard WebGL depth testing constants to an accessible TypeScript enumeration.
  */
-export enum DephFunction {
+export enum DepthFunction {
     /**
      * The fragment passes if its depth value is less than the stored value.
      * This is the default and most common setting for 3D rendering.

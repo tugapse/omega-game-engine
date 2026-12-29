@@ -7,6 +7,7 @@ import { JsonSerializable } from "../json-serializable";
 import { ObjectInstanciator } from "../object-instanciator";
 import { NumberRange } from "../range";
 import { RendererBehaviour } from "../../behaviours/renderer/renderer-behaviour";
+import { DrawableBehaviour } from '../../behaviours/renderer/drawable-behaviour';
 import { LightsUBO } from "./lights-ubo";
 import { FullscreenProgram } from "./fullscreen-program";
 import { GeometryPass, ShadowAtlasPass } from "./pass";
@@ -604,7 +605,7 @@ export class RenderPipeline extends JsonSerializable {
     if (index.enabled) frame.shadowCasters = ShadowCasters.among(index.queryLights(views));
     const casters = ShadowCasters.reaching(frame.shadowCasters, views, camera.transform.worldPosition);
     for (const entity of new Set([...frame.opaque, ...frame.transparent, ...casters])) {
-      entity.getBehaviour(RendererBehaviour)?.beforeRender();
+      entity.getBehaviour(DrawableBehaviour)?.beforeRender();
     }
     const { draws, triangles } = this._shadowmapPass.stats;
     this._shadowmapPass.render(shadows, casters);

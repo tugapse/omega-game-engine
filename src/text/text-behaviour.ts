@@ -1,20 +1,15 @@
 // Text in the world: signs, names over characters. The entity's place is the
 // point the text is aligned to, and the text can always face the camera.
 import { mat4, vec3 } from 'gl-matrix';
-import { EntityBehaviour } from '../behaviours/entity-behaviour';
-import { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
+import { DrawableBehaviour } from '../behaviours/renderer/drawable-behaviour';
 import { Color } from '../core/color';
-import { MeshData } from '../core/mesh';
 import { QuadBatch } from '../core/quads/quad-batch';
 import { QuadRenderer } from '../core/quads/quad-renderer';
 import type { Sphere } from '../core/render/culling';
 import { SavedFields } from '../core/saved-fields';
 import { Camera } from '../entities/camera';
-import { GLPrimitiveType } from '../enums/gl-primitive-type.enum';
 import { RenderLayer } from '../enums/render-layer.enum';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
-import { ColorMaterial } from '../materials/color-material';
-import { Shader } from '../shaders/shader';
 import { TextBlock } from './text-block';
 import type { TextAlign, TextVerticalAlign } from './text-layout';
 import { TEXT_STYLE_FIELDS, TextStyle } from './text-style';
@@ -24,7 +19,7 @@ const SAVED = [...TEXT_STYLE_FIELDS, 'verticalAlign', 'maxWidth', 'faceCamera'] 
 const FLIP: mat4 = mat4.fromScaling(mat4.create(), [1, -1, 1]);
 const matrix = mat4.create(), model = mat4.create();
 
-export class TextBehaviour extends RendererBehaviour implements TextStyle {
+export class TextBehaviour extends DrawableBehaviour implements TextStyle {
   static override instanciate(gl: WebGL2RenderingContext): TextBehaviour {
     return new TextBehaviour(gl);
   }
@@ -66,26 +61,15 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
     this.renderLayer = RenderLayer.TRANSPARENT;
-    this.castShadows = false;
-    this.drawPrimitiveType = GLPrimitiveType.TRIANGLES;
-    // A plain rectangle stands for the text where a mesh is needed: to pick it
-    // in the editor, and to know how big it is.
-    this.mesh.meshData = new MeshData(TextBehaviour.corners([0, 0, 0, 0]), [], [[0, 0], [1, 0], [1, 1], [0, 1]], [0, 1, 2, 0, 2, 3]);
-    this.shader = new Shader(gl, new ColorMaterial());
-    this.shader.shareProgram = true;
-  }
-
-  override get serializesMesh(): boolean {
-    return false;
   }
 
   override get trianglesDrawn(): number {
     return this._batch.count * 2;
   }
 
-  protected override initializeShader(): void {
-    super.initializeShader();
-    this.gpuMesh.fill(this.mesh.meshData);
+  /** The rectangle it takes around its entity, as last laid out: left, bottom, right and top (m). */
+  get box(): readonly [number, number, number, number] {
+    return this._box;
   }
 
   override beforeRender(): void {
@@ -151,21 +135,14 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
     // Characters still to be drawn: again in the next frame.
     this._painted = complete ? look : '';
     this._box = [x, -y - layout.height, x + width, -y];
-    this.mesh.meshData.vertices = TextBehaviour.corners(this._box);
-    if (this.gpuMesh.ready) this.gpuMesh.fill(this.mesh.meshData);
   }
 
-  private static corners([left, bottom, right, top]: [number, number, number, number]): vec3[] {
-    return [[left, bottom, 0], [right, bottom, 0], [right, top, 0], [left, top, 0]];
-  }
-
-  // Not the renderers' own: its mesh and its shader are always the same.
   override toJsonObject(): JsonSerializedData {
-    return SavedFields.write(this, SAVED, EntityBehaviour.prototype.toJsonObject.call(this));
+    return SavedFields.write(this, SAVED, super.toJsonObject());
   }
 
   override fromJson(json: JsonSerializedData): void {
-    EntityBehaviour.prototype.fromJson.call(this, json);
+    super.fromJson(json);
     SavedFields.read(this, SAVED, json);
   }
 }

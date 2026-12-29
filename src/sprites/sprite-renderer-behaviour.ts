@@ -59,7 +59,7 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
     super(gl);
     this.renderLayer = RenderLayer.TRANSPARENT;
     this.enableCullFace = false;
-    this.writeToDephBuffer = false;
+    this.writeToDepthBuffer = false;
     this.castShadows = false;
     this.receiveShadows = false;
     this.inReflections = false;

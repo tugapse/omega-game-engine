@@ -1,6 +1,6 @@
 import { JsonSerializable } from "../../json-serializable";
 import { CameraUBO } from "../../camera-ubo";
-import { RendererBehaviour } from "../../../behaviours/renderer/renderer-behaviour";
+import { DrawableBehaviour } from "../../../behaviours/renderer/drawable-behaviour";
 import { Scene } from "../../../entities";
 import { JsonSerializedData } from "../../../interfaces";
 import { RenderLayer } from "../../../enums";
@@ -48,7 +48,7 @@ export class GeometryPass extends JsonSerializable implements IRenderPass {
     ctx.afterSolid?.();
     let copied = false;
     for (const entity of frame.transparent) {
-      const renderer = entity.getBehaviour(RendererBehaviour);
+      const renderer = entity.getBehaviour(DrawableBehaviour);
       if (renderer?.renderLayer === RenderLayer.OPAQUE) {
         // It was drawn already, with the solid ones.
         renderer.drawOverlay();
