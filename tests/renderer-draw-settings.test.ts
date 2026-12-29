@@ -22,7 +22,7 @@ describe('Drawing', () => {
     }) as unknown as WebGL2RenderingContext;
     const r = new RendererBehaviour(gl);
     r.mesh = Object.assign(new Mesh(), { meshData: new MeshData([], [], [], [0, 1, 2]) });
-    r.shader = { _shaderProgram: {}, use() {}, release() {} } as any;
+    r.shader = { shaderProgram: {}, select: () => true, use() {}, release() {} } as any;
     r.gpuMesh.use(MeshUpload.none());
     set(r);
     calls.length = 0;

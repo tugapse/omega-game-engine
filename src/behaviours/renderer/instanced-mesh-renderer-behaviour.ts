@@ -3,6 +3,10 @@ import { INSTANCE_FLOATS, InstanceSource, Instancing } from '../../core/render/i
 import { Sphere, Culling } from '../../core/render/culling';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
 import { defineInspector } from '../../core/inspector/inspector-spec';
+import { ShaderVariant } from '../../shaders/shader-variant';
+
+/** What instances may ask of a shader, in the order of `variant`. */
+const PARTS = ['INSTANCED', 'WIND', 'GRASS', 'PROP', 'PROP_NORMAL', 'ALPHA_CUT', 'IMPOSTOR', 'FADE', 'ROUND_LIGHT'] as const;
 
 /**
  * A mesh drawn many times in one call: each instance has a place, a turn
@@ -78,7 +82,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    */
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
-    this._serializationIgnoreKeys.push('data', 'buffer', 'uploaded', 'localBounds');
+    this._serializationIgnoreKeys.push('data', 'buffer', 'uploaded', 'localBounds', 'parts', 'instancedVariant');
   }
 
   /**
@@ -155,30 +159,26 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     return true;
   }
 
-  /**
-   * Initializes shader defines based on the behaviour's properties (wind, tipShade).
-   */
-  protected override initializeShader(): void {
-    if (this.shader) {
-      const add = (d: string) => { if (!this.shader!.defines.includes(d)) this.shader!.defines.push(d); };
-      add('INSTANCED');
-      if (this.wind) add('WIND');
-      if (this.tipShade > 0) add('GRASS');
-      if (this.prop) add('PROP');
-      if (this.prop && this.propNormalMap) add('PROP_NORMAL');
-      if (this.alphaThreshold > 0) add('ALPHA_CUT');
-      if (this.impostor) add('IMPOSTOR');
-      if (this.fade) add('FADE');
-      if (this.roundLight) add('ROUND_LIGHT');
+  /** The parts of its shader it uses now. */
+  override get variant(): ShaderVariant {
+    const on = [true, !!this.wind, this.tipShade > 0, this.prop, this.prop && this.propNormalMap, this.alphaThreshold > 0, this.impostor, !!this.fade, !!this.roundLight];
+    let parts = 0;
+    for (let i = 0; i < on.length; i++) if (on[i]) parts |= 1 << i;
+    // Asked for on every draw: put together only when it changes.
+    if (parts !== this.parts) {
+      this.parts = parts;
+      this.instancedVariant = ShaderVariant.of(...PARTS.filter((_, i) => on[i]));
     }
-    super.initializeShader();
+    return this.instancedVariant;
   }
+  private parts = 0;
+  private instancedVariant = ShaderVariant.plain;
 
   /**
    * Issues the draw call for the instanced mesh.
    */
   protected override issueDraw(): void {
-    const shader = this.shader, count = this.instancesDrawn, buffer = this.upload(), program = shader?._shaderProgram;
+    const shader = this.shader, count = this.instancesDrawn, buffer = this.upload(), program = shader?.shaderProgram;
     if (!shader || !count || !buffer || !program) return;
     if (this.wind) shader.setVec4('u_wind', this.wind);
     if (this.roundLight) shader.setVec3('u_round', [this.roundLight.center, this.roundLight.radius, this.roundLight.height]);

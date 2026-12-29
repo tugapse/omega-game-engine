@@ -15,6 +15,7 @@ import { JsonSerializedData } from "../../interfaces/json-serialized-data";
 import { IRendererBehaviour } from "../../interfaces/renderer-behaviour";
 import { ColorMaterial as Material } from "../../materials";
 import { Shader } from "../../shaders/shader";
+import { ShaderVariant } from "../../shaders/shader-variant";
 import { Resources } from "../../core/resources/resources";
 import type { ResourceHandle } from "../../core/resources/resource-cache";
 import { MaterialAssets } from "../../materials/material-assets";
@@ -30,6 +31,8 @@ import { defineInspector } from "../../core/inspector/inspector-spec";
 const inverseTranspose = mat4.create();
 const modelViewProjection = mat4.create();
 const normalMatrix = mat3.create();
+
+const CUT = ShaderVariant.of('ALPHA_CUT');
 
 /**
  * The base class for all renderer behaviours, responsible for drawing meshes to the canvas.
@@ -210,7 +213,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     super();
     this.mesh = new Mesh();
     this.gpuMesh = new GpuMesh(_gl);
-    this._serializationIgnoreKeys.push('gpuMesh');
+    this._serializationIgnoreKeys.push('gpuMesh', 'drawnVariant');
   }
 
   /**
@@ -221,7 +224,6 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   override initialize(): boolean {
     if (this._initialized || !this._gl) return false;
     this.setGlSettings();
-    this.syncAlphaCut();
     this.initializeShader();
     return super.initialize();
   }
@@ -272,7 +274,6 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       this.materialHandle.release();
       this.materialHandle = null;
     }
-    this.syncAlphaCut();
     if (this._initialized) this.initializeShader();
   }
 
@@ -313,7 +314,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   }
 
   protected initializeShader(): void {
-    void this.shader?.initialize();
+    void this.shader?.initialize(this.variant);
   }
 
   /**
@@ -363,7 +364,6 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       this.shader.setVec2(ShaderUniformsEnum.U_SCREEN_RESOLUTION, [CanvasViewport.rendererWidth, CanvasViewport.rendererHeight]);
       this.shader.loadDataIntoShader();
       this.shader.describeMesh(this.drawnMesh.buffers);
-      this.syncAlphaCut();
       if (this.alphaThreshold > 0) this.shader.setFloat('u_alphaCutoff', this.alphaThreshold);
     }
   }
@@ -544,7 +544,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @param {Shader} [shader=this.shader] - The shader to use for drawing.
    */
   public drawPoint(point: Vector3, pointSize: number = 10.0, shader: Shader = this.shader!): void {
-    if (!this._gl || !shader?._shaderProgram) {
+    if (!this._gl || !shader?.shaderProgram) {
       console.warn("Renderer is not fully initialized. Cannot draw point.");
       return;
     }
@@ -561,7 +561,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     this._gl.bufferData(this._gl.ARRAY_BUFFER, new Float32Array(point.vector), this._gl.STATIC_DRAW);
 
     // Get the position attribute location and enable it
-    const positionAttributeLocation = this._gl.getAttribLocation(shader._shaderProgram, ShaderUniformsEnum.A_POSITION);
+    const positionAttributeLocation = this._gl.getAttribLocation(shader.shaderProgram, ShaderUniformsEnum.A_POSITION);
     this._gl.enableVertexAttribArray(positionAttributeLocation);
 
     // Point the attribute to the buffer
@@ -584,7 +584,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {void}
    */
   public drawLine(start: Vector3, end: Vector3): void {
-    if (!this._gl || !this.shader?._shaderProgram) {
+    if (!this._gl || !this.shader?.shaderProgram) {
       console.warn("Renderer is not fully initialized. Cannot draw line.");
       return;
     }
@@ -604,7 +604,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     this._gl.bufferData(this._gl.ARRAY_BUFFER, new Float32Array(lineVertices), this._gl.STATIC_DRAW);
 
     // Get the position attribute location and enable it
-    const positionAttributeLocation = this._gl.getAttribLocation(this.shader._shaderProgram!, ShaderUniformsEnum.A_POSITION);
+    const positionAttributeLocation = this._gl.getAttribLocation(this.shader.shaderProgram!, ShaderUniformsEnum.A_POSITION);
     this._gl.enableVertexAttribArray(positionAttributeLocation);
 
     // Point the attribute to the buffer
@@ -626,15 +626,15 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {void}
    */
   override draw(): void {
-    if (!this.shader?._shaderProgram || !this.drawnMesh.ready) return;
-    this.shader.use();
-    const mesh = this.drawnMesh;
-    mesh.bind(this.shader._shaderProgram, this.instancing);
+    const mesh = this.drawnMesh, shader = this.readyShader();
+    if (!shader || !mesh.ready) return;
+    shader.use();
+    mesh.bind(shader.shaderProgram!, this.instancing);
     this.beginDrawState();
     this.issueDraw();
     this.endDrawState();
     mesh.unbind();
-    this.shader.release();
+    shader.release();
   }
 
   /** The mesh a draw binds: its own, unless it draws something else beside it. */
@@ -775,9 +775,27 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     return this.shader?.cutsAlpha ? (this.shader.material as { alphaCutoff?: number } | undefined)?.alphaCutoff ?? 0 : 0;
   }
 
-  /** Compiles the cut into the shader only while it is used: a discard anywhere costs the early depth test. */
-  private syncAlphaCut(): void {
-    if (this.shader?.cutsAlpha) this.shader.setDefine('ALPHA_CUT', this.alphaThreshold > 0);
+  /**
+   * What it needs its shader compiled with. It may change at any time: until
+   * the new variant is ready it goes on with the one it had. The cut is there
+   * only while it is used: a discard anywhere costs the early depth test.
+   */
+  public get variant(): ShaderVariant {
+    return this.alphaThreshold > 0 ? CUT : ShaderVariant.plain;
+  }
+
+  /** The last variant it drew with. */
+  private drawnVariant: ShaderVariant | null = null;
+
+  /** Its shader, with the program for this renderer selected; null while there is none ready. */
+  protected readyShader(): Shader | null {
+    const { shader, variant, drawnVariant } = this;
+    if (!shader) return null;
+    if (shader.select(variant)) {
+      this.drawnVariant = variant;
+      return shader;
+    }
+    return drawnVariant && shader.isReady(drawnVariant) && shader.select(drawnVariant) ? shader : null;
   }
 
   /**

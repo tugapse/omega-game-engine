@@ -1,3 +1,4 @@
+import { ShaderCode } from '../shaders/shader-code';
 import { GraphMaterial, GraphShader, GraphUnlitShader } from '../shader-graph';
 import { TerrainBehaviour } from '../terrain/terrain-behaviour';
 import { ColliderBehaviour } from '../physics/collider-behaviour';
@@ -551,6 +552,6 @@ export class DependencyManager {
       },
     );
 
-    Shader.preFetchFunctionsGlsl();
+    ShaderCode.prefetch();
   }
 }

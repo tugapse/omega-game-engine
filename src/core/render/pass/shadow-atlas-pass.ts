@@ -1,3 +1,4 @@
+import { ShaderCode } from '../../../shaders/shader-code';
 import { JOINT_TEXTURE_UNIT, SHADOW_ATLAS_UNIT } from '../shadow-units';
 import { GpuMesh } from '../gpu-mesh';
 import { VertexAttributes } from '../vertex-attributes';
@@ -360,7 +361,7 @@ export class ShadowAtlasPass {
     if (instances && !instanceCount && !instances.others?.length) return;
     const cut = buffers.uv ? renderer.alphaCut : null;
     const skinned = !instances && !!jointTexture && !!buffers.joints;
-    const own = shader.shadowShader?.begin(mesh, renderer.drawMatrix, lightMatrix, skinned ? jointTexture : null, instances ?? null);
+    const own = shader.shadowShader?.begin(renderer.variant, mesh, renderer.drawMatrix, lightMatrix, skinned ? jointTexture : null, instances ?? null);
     if (own) {
       this.drawOwn(own, mesh, count, instances ?? null, instanceCount);
       return;
@@ -421,7 +422,7 @@ export class ShadowAtlasPass {
     if (!instances) gl.drawElements(gl.TRIANGLES, count, mesh.indexType, 0);
     else if (instanceCount) gl.drawElementsInstanced(gl.TRIANGLES, count, mesh.indexType, 0, instanceCount);
     for (const batch of instances?.others ?? []) {
-      GpuMesh.drawBatch(gl, own._shaderProgram, batch, instances!.layout, gl.TRIANGLES);
+      GpuMesh.drawBatch(gl, own.shaderProgram!, batch, instances!.layout, gl.TRIANGLES);
       this.stats.draws++;
       this.stats.triangles += (batch.indexCount / 3) * batch.count;
     }
@@ -465,8 +466,8 @@ export class ShadowAtlasPass {
   private static makeCaster(gl: WebGL2RenderingContext, defines: string[]): CasterProgram {
     const program = ShadowAtlasPass.link(
       gl,
-      Shader.withDefines(EMBEDDED_SHADERS[ShaderSources.vertex.shadow_caster], defines),
-      Shader.withDefines(EMBEDDED_SHADERS[ShaderSources.frag.depth_only], defines),
+      ShaderCode.withDefines(EMBEDDED_SHADERS[ShaderSources.vertex.shadow_caster], defines),
+      ShaderCode.withDefines(EMBEDDED_SHADERS[ShaderSources.frag.depth_only], defines),
     );
     return {
       program,

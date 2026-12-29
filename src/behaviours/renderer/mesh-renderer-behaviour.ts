@@ -91,17 +91,16 @@ export class MeshRendererBehaviour extends RendererBehaviour {
    */
   override draw(): void {
     // A mesh from a model file may still be loading.
-    if (!this.mesh?.meshData || !this.shader?._shaderProgram) {
-      return;
-    }
-    this.shader.use();
+    const shader = this.mesh?.meshData ? this.readyShader() : null;
+    if (!shader) return;
+    shader.use();
 
     this.getWorldMatrixLocations();
 
     const viewMatrix = Camera.mainCamera.viewMatrix;
-    this.shader.setMat4(ShaderUniformsEnum.U_VIEW_MATRIX, viewMatrix);
+    shader.setMat4(ShaderUniformsEnum.U_VIEW_MATRIX, viewMatrix);
 
-    SceneUniforms.send(this._gl, this.shader, this);
+    SceneUniforms.send(this._gl, shader, this);
     this.setShaderVariables();
     super.draw();
   }
@@ -188,7 +187,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
    * This is typically used by non-Lit shaders.
    */
   protected getWorldMatrixLocations(): void {
-    if (!this.shader?._shaderProgram) return;
+    if (!this.shader?.shaderProgram) return;
     const state = this.shader.programState;
     this._worldMatrixUniformLocation = state.uniform(ShaderUniformsEnum.U_WORLD_MATRIX);
     this._worldInverseTransposeMatrixUniformLocation = state.uniform(ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX);

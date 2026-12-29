@@ -9,9 +9,9 @@ import { EMBEDDED_SHADERS } from '../src/shaders/embedded-shaders';
 import { ShaderSources } from '../src/shaders/shader-sources';
 import { fakeGl } from './fake-gl';
 
-/** A shader stand-in: records its defines, compiles nothing. */
+/** A shader stand-in, with a texture or none. */
 function stubShader(mainTex: object | null = null) {
-  return { defines: [] as string[], buffers: {}, material: { mainTex: mainTex ? { glTexture: mainTex } : undefined }, initialize() {}, initBuffers() {} };
+  return { material: { mainTex: mainTex ? { glTexture: mainTex } : undefined } };
 }
 
 describe('prop renderers', () => {
@@ -21,26 +21,22 @@ describe('prop renderers', () => {
     r.alphaCutoff = 0.5;
     r.wind = [1, 0, 0.2, 1];
     r.shader = stubShader() as never;
-    (r as unknown as { initializeShader(): void }).initializeShader();
-    expect(r.shader!.defines).toEqual(['INSTANCED', 'WIND', 'PROP', 'ALPHA_CUT']);
+    expect(r.variant.defines).toEqual(['INSTANCED', 'WIND', 'PROP', 'ALPHA_CUT']);
   });
 
   it('compile with PROP_NORMAL for props with a normal map only', () => {
     const r = new InstancedMeshRendererBehaviour(fakeGl().gl);
     r.propNormalMap = true;
     r.shader = stubShader() as never;
-    (r as unknown as { initializeShader(): void }).initializeShader();
-    expect(r.shader!.defines).toEqual(['INSTANCED']);
+    expect(r.variant.defines).toEqual(['INSTANCED']);
     r.prop = true;
-    (r as unknown as { initializeShader(): void }).initializeShader();
-    expect(r.shader!.defines).toEqual(['INSTANCED', 'PROP', 'PROP_NORMAL']);
+    expect(r.variant.defines).toEqual(['INSTANCED', 'PROP', 'PROP_NORMAL']);
   });
 
   it('plain instances get neither', () => {
     const r = new InstancedMeshRendererBehaviour(fakeGl().gl);
     r.shader = stubShader() as never;
-    (r as unknown as { initializeShader(): void }).initializeShader();
-    expect(r.shader!.defines).toEqual(['INSTANCED']);
+    expect(r.variant.defines).toEqual(['INSTANCED']);
   });
 
   it('give the shadow pass their texture once it is loaded', () => {

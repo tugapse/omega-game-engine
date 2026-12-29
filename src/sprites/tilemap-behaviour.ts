@@ -162,7 +162,7 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
   private rebuildMesh(key: string): void {
     this.builtKey = key;
     this.mesh.meshData = this.grid.mesh(this.tileSize, this.columns, this.rows);
-    if (!this._initialized || !this.shader?._shaderProgram) return;
+    if (!this._initialized) return;
     this.gpuMesh.fill(this.mesh.meshData);
   }
 

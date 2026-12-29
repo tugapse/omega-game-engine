@@ -1,5 +1,5 @@
 // The shader of one terrain chunk: terrain.frag over the default vertex
-// shader. Every chunk has its own (a shader holds its mesh's buffers), but
+// shader. Every chunk has its own (its splat textures and caves), but
 // they share one compiled program per context and set of defines. It binds
 // the material's texture arrays and the chunk's own splat textures. With
 // `cave`, it draws a cave's walls instead (no chunk, no painting): the
@@ -20,8 +20,6 @@ const NO_BIOME_MASKS = new Float32Array(8 * 4).fill(1);
 
 /** The caves near a chunk, as terrain.frag takes them. */
 export interface CaveShapeUniforms { a: Float32Array; b: Float32Array; group: Float32Array; noise: Float32Array; count: number }
-
-const programs = new Map<WebGL2RenderingContext, Map<string, Promise<WebGLProgram | null>>>();
 
 /**
  * Represents the shader program used for rendering a single terrain chunk.
@@ -59,24 +57,16 @@ export class TerrainShader extends LitShader {
    */
   public get caveShapes(): CaveShapeUniforms | null { return this._caveShapes; }
   /**
-   * Sets the cave shape uniforms and triggers a recompile if the presence of caves changes.
+   * Sets the cave shape uniforms. The cut (and its discard) is compiled only where there are caves.
    * @param {CaveShapeUniforms | null} shapes The cave shape data.
    */
   public set caveShapes(shapes: CaveShapeUniforms | null) {
-    const had = !!this._caveShapes?.count, has = !!shapes?.count;
     this._caveShapes = shapes;
-    // The cut (and its discard) is a variant of the program, compiled only where there are caves.
-    if (had !== has && this._initialized) this.recompile();
   }
   private _caveShapes: CaveShapeUniforms | null = null;
 
   /** The terrain's model matrix (for CaveShape.pack, in terrain space). */
   public terrainMatrix: ArrayLike<number> | null = null;
-
-  /** Whether the program in use has the TRIPLANAR define. */
-  private compiledTriplanar = false;
-  /** The number of layers the program in use was compiled for. */
-  private compiledLayers = 0;
 
   private get layerCount(): number {
     return Math.min(Math.max(this.material.layers.length, 1), 8);
@@ -99,46 +89,22 @@ export class TerrainShader extends LitShader {
     super(gl, material);
     this.fragUri = ShaderSources.frag.terrain;
     this.vertexUri = ShaderSources.vertex.default;
+    this.shareProgram = true;
   }
 
-  /**
-   * Initializes the shader program, compiling it based on the current set of defines
-   * (INSTANCED, TRIPLANAR, CAVE, CAVE_CUT). It uses a shared program mechanism across chunks
-   * sharing the same variant.
-   * @returns {Promise<boolean>} True if initialization succeeded, false otherwise.
-   */
-  override async initialize(): Promise<boolean> {
-    if (this._initialized) return true;
-    this.compiledTriplanar = this.triplanar;
-    this.compiledLayers = this.layerCount;
-    // Drawn instanced (InstancedMeshRendererBehaviour adds it before initialising): kept.
-    const instanced = this.defines.includes('INSTANCED');
-    this.defines = [
-      `LAYERS ${this.compiledLayers}`,
-      ...(instanced ? ['INSTANCED'] : []),
-      ...(this.compiledTriplanar ? ['TRIPLANAR'] : []),
+  protected override prepare(): boolean {
+    this.defines = this.parts;
+    return true;
+  }
+
+  /** What this chunk is drawn with now, as its program's defines. */
+  private get parts(): string[] {
+    return [
+      `LAYERS ${this.layerCount}`,
+      ...(this.triplanar ? ['TRIPLANAR'] : []),
       ...(this.cave ? ['CAVE'] : []),
       ...(!this.cave && this._caveShapes?.count ? ['CAVE_CUT'] : []),
     ];
-    const key = this.defines.join(',');
-    let byKey = programs.get(this.gl);
-    if (!byKey) { byKey = new Map(); programs.set(this.gl, byKey); }
-    let pending = byKey.get(key);
-    if (!pending) {
-      // The program in use (on a recompile) is shared by every chunk of its variant: compiling the new one must not delete it.
-      this.usesSharedProgram = true;
-      pending = super.initialize().then((ok) => {
-        this.usesSharedProgram = true;
-        return ok ? this._shaderProgram : null;
-      });
-      byKey.set(key, pending);
-      return !!(await pending);
-    }
-    const program = await pending;
-    if (!program) return false;
-    this._shaderProgram = program;
-    this._initialized = true;
-    return true;
   }
 
   /**
@@ -149,29 +115,13 @@ export class TerrainShader extends LitShader {
   }
 
   /**
-   * Forces a recompile of the shader program if the material properties (like triplanar) have changed.
-   */
-  override recompile(): void {
-    this._initialized = false;
-    void this.initialize();
-  }
-
-  /**
-   * Activates the shader program for use. If a variant is compiling, this uses the currently
-   * bound program to ensure rendering continuity.
-   */
-  override use(): void {
-    if (this._shaderProgram) this.gl.useProgram(this._shaderProgram);
-  }
-
-  /**
    * Uploads all necessary data (material uniforms, texture bindings, chunk-specific data)
    * to the active shader program for the current frame.
    */
   override loadDataIntoShader(): void {
-    if (!this.material || !this._shaderProgram) return;
-    // The host's triplanar or the number of layers changed: one recompile (programs are shared per defines), this frame drawn as before.
-    if (this._initialized && (this.triplanar !== this.compiledTriplanar || this.layerCount !== this.compiledLayers)) this.recompile();
+    if (!this.material || !this.shaderProgram) return;
+    // The host's triplanar, the number of layers or the caves changed: this frame is drawn as before.
+    this.useDefines(this.parts);
     Shader.prototype.loadDataIntoShader.call(this);
     const gl = this.gl;
     const m = this.material;
@@ -295,15 +245,13 @@ export class TerrainShader extends LitShader {
   override release(): void {}
 
   /**
-   * Cleans up all GPU resources (textures) and resets the shader program reference.
+   * Frees the chunk's own textures.
    */
   override destroy(): void {
     for (const t of this.splatTextures) if (t) this.gl.deleteTexture(t);
     this.splatTextures = [null, null];
     if (this.biomeTexture) this.gl.deleteTexture(this.biomeTexture);
     this.biomeTexture = null;
-    // The program is shared: only the buffers go.
-    this._shaderProgram = undefined as unknown as WebGLProgram;
     super.destroy();
   }
 

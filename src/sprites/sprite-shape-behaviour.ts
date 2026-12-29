@@ -204,7 +204,7 @@ export class SpriteShapeBehaviour extends MeshRendererBehaviour {
   private rebuildMesh(key: string): void {
     this.builtKey = key;
     this.mesh.meshData = this.buildMesh();
-    if (!this._initialized || !this.shader?._shaderProgram) return;
+    if (!this._initialized) return;
     if (this.mesh.meshData.indices.length) this.gpuMesh.fill(this.mesh.meshData);
     else this.gpuMesh.destroy();
   }

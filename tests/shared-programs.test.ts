@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { LitMaterial, LitShader, ParticleShader, Shader, SpriteShader, UnlitMaterial, UnlitShader } from '../src';
+import { LitMaterial, LitShader, ParticleShader, Shader, ShaderVariant, SpriteShader, UnlitMaterial, UnlitShader } from '../src';
 
 /** A context that links anything and keeps the uniforms of each program. */
 function recordingGl() {
@@ -20,7 +20,7 @@ function recordingGl() {
     getUniformLocation: (_p: object, name: string) => ({ name }),
     uniform1f: set, uniform1i: set, uniform2fv: list, uniform3fv: list, uniform4fv: list,
   } as Record<string, unknown>, { get: (t, k: string) => (k in t ? t[k] : /^[A-Z_0-9]+$/.test(k) ? 1 : () => null) });
-  return { gl: gl as unknown as WebGL2RenderingContext, linked, deleted, of: (s: Shader) => values.get(s.shaderProgram)! };
+  return { gl: gl as unknown as WebGL2RenderingContext, linked, deleted, of: (s: Shader) => values.get(s.shaderProgram!)! };
 }
 
 const lit = (gl: WebGL2RenderingContext) => new LitShader(gl, new LitMaterial());
@@ -39,7 +39,7 @@ describe('programs of the engine\'s own shaders', () => {
     const { gl, linked } = recordingGl(), other = recordingGl();
     class Mine extends LitShader {}
     const skinned = lit(gl), changed = lit(gl);
-    skinned.defines.push('SKINNED');
+    skinned.setDefine('SKINNED', true);
     changed.fragUri = new UnlitShader(gl, new UnlitMaterial()).fragUri;
     await Promise.all([lit(gl), skinned, changed, new Mine(gl, new LitMaterial()), new Mine(gl, new LitMaterial()), lit(other.gl)].map((s) => s.initialize()));
     expect(linked).toHaveLength(5);
@@ -80,5 +80,64 @@ describe('uniforms in a shared program', () => {
     a.setFloat('u_metallic', 1);
     b.setFloat('u_roughness', 0.5);
     expect([of(b).get('u_metallic'), of(b).get('u_roughness')]).toEqual([0, 0.5]);
+  });
+});
+
+describe('one shader for renderers of every kind', () => {
+  const skinned = ShaderVariant.of('SKINNED');
+
+  it('has a program for each variant, and uniforms go to the one selected', async () => {
+    const { gl, linked, of } = recordingGl(), shader = lit(gl);
+    await Promise.all([shader.initialize(), shader.initialize(skinned), shader.initialize(skinned)]);
+    expect(linked).toHaveLength(2);
+    expect(shader.select(ShaderVariant.plain)).toBe(true);
+    shader.setFloat('u_metallic', 1);
+    const plain = of(shader);
+    expect(shader.select(skinned)).toBe(true);
+    shader.setFloat('u_metallic', 0.5);
+    expect([plain.get('u_metallic'), of(shader).get('u_metallic')]).toEqual([1, 0.5]);
+  });
+
+  it('compiles a variant the first time it is asked for, and stays with the one before meanwhile', async () => {
+    const { gl, linked } = recordingGl(), shader = lit(gl);
+    await shader.initialize();
+    const before = shader.shaderProgram;
+    expect([shader.select(skinned), shader.shaderProgram === before]).toEqual([false, true]);
+    await vi.waitFor(() => expect(shader.select(skinned)).toBe(true));
+    expect([linked.length, shader.shaderProgram !== before]).toEqual([2, true]);
+  });
+
+  it('compiles again every variant it has, and once more for a change made meanwhile', async () => {
+    const { gl, linked } = recordingGl(), shader = lit(gl);
+    shader.setDefine('A', true);
+    expect(linked).toHaveLength(0);
+    await Promise.all([shader.initialize(), shader.initialize(skinned)]);
+    const before = shader.shaderProgram;
+    shader.setDefine('A', false);
+    shader.setDefine('B', true);
+    expect(shader.shaderProgram).toBe(before);
+    await vi.waitFor(() => expect(shader.shaderProgram).not.toBe(before));
+    await shader.initialize(skinned);
+    expect([shader.defines, shader.isReady(skinned)]).toEqual([['B'], true]);
+  });
+
+  it('frees the programs that are only its own, and leaves the textures of its material', async () => {
+    class Mine extends LitShader {}
+    const { gl, deleted } = recordingGl(), shader = new Mine(gl, new LitMaterial()), destroy = vi.fn();
+    await Promise.all([shader.initialize(), shader.initialize(skinned)]);
+    shader.material.mainTex = { destroy } as never;
+    shader.destroy();
+    expect([deleted.length, destroy.mock.calls.length, shader.initialized]).toEqual([2, 0, false]);
+  });
+
+  it('that does not compile again goes on with the program it had', async () => {
+    class Mine extends LitShader {}
+    const { gl } = recordingGl(), shader = new Mine(gl, new LitMaterial());
+    await shader.initialize();
+    const before = shader.shaderProgram, error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    Object.assign(gl, { getShaderParameter: () => false });
+    expect(await (shader as any).rebuildPrograms()).toBe(false);
+    expect(shader.shaderProgram).toBe(before);
+    error.mockRestore();
   });
 });

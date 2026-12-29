@@ -1,4 +1,3 @@
-import { Resources } from '../core/resources/resources';
 import { mat4, mat3, vec4, vec3, vec2 } from 'gl-matrix';
 import { ShaderUniformsEnum } from '../enums/shader-uniforms.enum';
 import { JsonSerializable } from '../core/json-serializable';
@@ -6,13 +5,12 @@ import { JsonSerializedData } from '../interfaces/json-serialized-data';
 import { ColorMaterial } from '../materials/color-material';
 import { Texture } from '../textures/texture';
 import { v4 as uuidv4 } from 'uuid';
-import { ObjectInstanciator } from '../core';
 import { ShaderSources } from './shader-sources';
-import { SHADER_INCLUDES } from './shader-includes';
+import { ShaderCode, ShaderStages } from './shader-code';
+import { ShaderPrograms } from './shader-programs';
+import { ShaderVariant } from './shader-variant';
 import type { InstanceSource } from '../core/render/instancing';
-import { LoadingWork } from '../core/loading/loading-work';
-import { ProgramQueue } from '../core/loading/program-queue';
-import { ProgramState, UniformKind, UniformNames } from '../core/render/program-state';
+import { ProgramState, UniformKind } from '../core/render/program-state';
 import type { GpuMesh } from '../core/render/gpu-mesh';
 import type { MeshBuffers } from '../core/render/mesh-buffers';
 
@@ -22,6 +20,7 @@ export interface ShadowShader {
   readonly version: string;
   /**
    * Puts the shader in use for a draw, with the mesh's buffers bound.
+   * @param variant What the mesh's renderer asks of its own shader.
    * @param mesh The mesh on the GPU.
    * @param world The mesh's matrix.
    * @param light The shadow view's matrix (projection * view).
@@ -29,30 +28,16 @@ export interface ShadowShader {
    * @param instances The instances, or null for one copy.
    * @returns The shader, or null while it is not ready.
    */
-  begin(mesh: GpuMesh, world: mat4, light: mat4, skin: WebGLTexture | null, instances: InstanceSource | null): Shader | null;
+  begin(variant: ShaderVariant, mesh: GpuMesh, world: mat4, light: mat4, skin: WebGLTexture | null, instances: InstanceSource | null): Shader | null;
 }
 
 /**
-  A class that manages the creation, compilation, and usage of WebGL shader programs, including handling vertex attributes and uniforms.
+  Draws with a material: its code, its uniforms and the material's values in them. One shader serves renderers of every
+  kind; each selects the variant it needs (`ShaderVariant`), compiled the first time it is asked for.
  * @augments {JsonSerializable}
  */
 export class Shader extends JsonSerializable {
   protected override _className = 'Shader';
-
-  /**
-    A map of string keys to URLs for reusable shader function files.
-   * @type {{ [key: string]: string }}
-   */
-  public static SHADER_FUNCTIONS: { [key: string]: string } = SHADER_INCLUDES;
-
-  /**
-   * Pre-fetches all reusable shader functions defined in SHADER_FUNCTIONS to ensure they are loaded by the resource manager.
-   */
-  public static preFetchFunctionsGlsl(): void {
-    for (const a of Object.values(Shader.SHADER_FUNCTIONS)) {
-      Resources.for().getShader(a);
-    }
-  }
 
   /**
    * Instantiates a new Shader object.
@@ -67,14 +52,10 @@ export class Shader extends JsonSerializable {
     return new Shader(gl, material);
   }
 
-  /**
-   * Gets the compiled WebGLProgram associated with this shader.
-   * @returns {WebGLProgram} The shader program.
-   */
-  public get shaderProgram(): WebGLProgram {
-    return this._shaderProgram;
+  /** The program in use: the last variant selected, or the first one ready. Undefined until then. */
+  public get shaderProgram(): WebGLProgram | undefined {
+    return this.programs.current?.program ?? undefined;
   }
-  public _shaderProgram!: WebGLProgram;
 
   /**
    * How far (m) its vertex stage may move the mesh's vertices from where the
@@ -105,21 +86,15 @@ export class Shader extends JsonSerializable {
     return null;
   }
 
-  /**
-   * Checks if the shader has been successfully initialized.
-   * @returns {boolean} True if initialized, false otherwise.
-   */
-  public get initialized() {
-    return this._initialized;
+  /** Whether it has a program to draw with. */
+  public get initialized(): boolean {
+    return !!this.shaderProgram;
   }
-  protected _initialized: boolean = false;
-
-public fragmentSource: string | null = null;
-  public vertexSource: string | null = null;
 
   /**
-   * Preprocessor defines compiled into both stages (e.g. `SKINNED`), added
-   * right after `#version`. Set them before `initialize()`.
+   * Its own preprocessor defines, compiled into both stages of every variant.
+   * What depends on the mesh or on how it is drawn (`SKINNED`, `INSTANCED`)
+   * its renderer asks for (`ShaderVariant`). Change them with `setDefine`.
    * @type {string[]}
    */
   public defines: string[] = [];
@@ -144,13 +119,8 @@ public fragmentSource: string | null = null;
     return false;
   }
 
-  private static readonly sharedPrograms = new WeakMap<WebGL2RenderingContext, Map<string, WebGLProgram>>();
-  /**
-   * The program in use is shared with other shaders: compiling a new one or
-   * destroying this shader leaves it alone. Subclasses that share programs
-   * their own way (TerrainShader) set it.
-   */
-  protected usesSharedProgram = false;
+  /** Its programs, one for each variant its renderers ask for. */
+  private readonly programs: ShaderPrograms;
 
   /**
    * Creates an instance of the Shader.
@@ -166,96 +136,61 @@ public fragmentSource: string | null = null;
     public vertexUri: string = ShaderSources.vertex.default,
   ) {
     super('Shader');
-    this._serializationIgnoreKeys.push('recompiling', 'recompileAgain', 'ownUniforms', 'useOwn', 'useOwnProgram');
+    this._serializationIgnoreKeys.push('programs', 'useOwn', 'useOwnProgram');
+    const shader = this;
+    this.programs = new ShaderPrograms(gl, {
+      compose: (variant) => shader.compose(variant),
+      get uris() { return { vertex: shader.vertexUri, fragment: shader.fragUri }; },
+      get shares() { return shader.shareProgram || shader.isBuiltIn; },
+    });
     this._uuid = uuidv4();
   }
 
   /**
-   * Asynchronously initializes the shader program by loading, preprocessing, and compiling the vertex and fragment shaders.
-   * @returns {Promise<boolean>} True if initialization was successful, false otherwise.
+   * Gets its program ready for a kind of renderer.
+   * @param variant What the renderer needs it compiled with.
+   * @returns Whether it compiled.
    */
-  public async initialize(): Promise<boolean> {
-    if (this._initialized) {
-      return true;
-    }
-    return LoadingWork.track(this.build());
+  public initialize(variant: ShaderVariant = ShaderVariant.plain): Promise<boolean> {
+    return this.programs.build(variant);
   }
 
-  /** Reads the sources and makes the program, or takes the one there is with the same sources. */
-  private async build(): Promise<boolean> {
-    const keys: string[] = Object.keys(Shader.SHADER_FUNCTIONS);
-
-    let vsSource = await Resources.for().getShader(this.vertexUri);
-    let fsSource = await Resources.for().getShader(this.fragUri);
-
-    if (vsSource.trim().startsWith('<')) {
-      console.warn(`[Shader Warning] Vertex source from ${this.vertexUri} starts with '<'. It may be HTML.`);
-    }
-    if (fsSource.trim().startsWith('<')) {
-      console.warn(`[Shader Warning] Fragment source from ${this.fragUri} starts with '<'. It may be HTML.`);
-    }
-
-    for (const obkey of keys) {
-      if (fsSource.includes(obkey) || vsSource.includes(obkey)) {
-        const url: string = Shader.SHADER_FUNCTIONS[obkey] as string;
-        const text = await Resources.for().getShader(url);
-        fsSource = fsSource.replaceAll(obkey, text);
-        vsSource = vsSource.replaceAll(obkey, text);
-      }
-    }
-    
-    vsSource = this.editSource(vsSource, 'vertex');
-    fsSource = this.editSource(fsSource, 'fragment');
-    vsSource = Shader.withDefines(vsSource, this.defines);
-    fsSource = Shader.withDefines(fsSource, this.defines);
-
-    const link = () => this.link(vsSource, fsSource);
-    return ProgramQueue.spread ? ProgramQueue.run(link) : link();
+  /**
+   * Makes a variant the one in use from now on, for uniforms and draws. One
+   * that was never asked for starts to compile.
+   * @returns Whether it is ready; while it is not, the one before stays.
+   */
+  public select(variant: ShaderVariant): boolean {
+    return this.programs.select(variant);
   }
 
-  private link(vsSource: string, fsSource: string): boolean {
-    const share = this.shareProgram || this.isBuiltIn;
-    const shareKey = share ? `${vsSource}\u0000${fsSource}` : '';
-    if (share) {
-      const shared = Shader.sharedPrograms.get(this.gl)?.get(shareKey);
-      if (shared) {
-        this._shaderProgram = shared;
-        this.ownUniforms.clear();
-        this.usesSharedProgram = true;
-        this._initialized = true;
-        return true;
-      }
-    }
+  /** Whether a variant can be drawn now. */
+  public isReady(variant: ShaderVariant): boolean {
+    return this.programs.isReady(variant);
+  }
 
-    const vertexShader = this.compileShader(
-      this.gl,
-      this.gl.VERTEX_SHADER,
-      vsSource,
-      this.vertexUri
-    );
-    const fragmentShader = this.compileShader(
-      this.gl,
-      this.gl.FRAGMENT_SHADER,
-      fsSource,
-      this.fragUri
-    );
+  /** How many of its variants are ready. */
+  protected get programsReady(): number {
+    return this.programs.ready;
+  }
 
-    if (!vertexShader || !fragmentShader) {
-      return false;
-    }
-    this._shaderProgram = this.createProgram(
-      this.gl,
-      vertexShader,
-      fragmentShader,
-    ) as WebGLProgram;
-    this.ownUniforms.clear();
-    if (share && this._shaderProgram) {
-      let programs = Shader.sharedPrograms.get(this.gl);
-      if (!programs) Shader.sharedPrograms.set(this.gl, (programs = new Map()));
-      programs.set(shareKey, this._shaderProgram);
-      this.usesSharedProgram = true;
-    }
-    this._initialized = true;
+  /** The code of a variant, or null when it cannot be made. */
+  private async compose(variant: ShaderVariant): Promise<ShaderStages | null> {
+    if (!(await this.prepare(variant))) return null;
+    const { vertex, fragment } = await ShaderCode.read(this.vertexUri, this.fragUri), defines = [...this.defines, ...variant.defines];
+    return {
+      vertex: ShaderCode.withDefines(this.editSource(vertex, 'vertex'), defines),
+      fragment: ShaderCode.withDefines(this.editSource(fragment, 'fragment'), defines),
+    };
+  }
+
+  /**
+   * Called before its code is put together, each time: subclasses load what
+   * they need for it, or set their defines.
+   * @returns Whether it can go on.
+   */
+  protected prepare(variant: ShaderVariant): boolean | Promise<boolean> {
+    void variant;
     return true;
   }
 
@@ -272,19 +207,6 @@ public fragmentSource: string | null = null;
     return source;
   }
 
-  /**
-   * Inserts `#define` lines after the `#version` line of a GLSL source.
-   * @param source The original GLSL source code.
-   * @param defines An array of define strings (e.g., 'SKINNED').
-   * @returns The source code with defines prepended after the version directive.
-   */
-  public static withDefines(source: string, defines: string[]): string {
-    if (!defines.length) return source;
-    const lines = defines.map((d) => `#define ${d}`).join('\n') + '\n';
-    const version = /^\s*#version[^\n]*\n/.exec(source);
-    return version ? source.slice(0, version[0].length) + lines + source.slice(version[0].length) : lines + source;
-  }
-
   /** Tells the program what the mesh about to be drawn has, where it asks (shader graphs that read vertex colours or a second uv). */
   public describeMesh(buffers: Readonly<MeshBuffers>): void {
     const state = this.programState;
@@ -296,10 +218,9 @@ public fragmentSource: string | null = null;
    * Activates this shader program for rendering.
    */
   public use(): void {
-    if (!this._shaderProgram || !(this._initialized || this.recompiling)) {
-      return;
-    }
-    this.gl.useProgram(this._shaderProgram);
+    const program = this.shaderProgram;
+    if (!program) return;
+    this.gl.useProgram(program);
     if (this.isBuiltIn) this.claimProgram(this.programState);
   }
 
@@ -393,28 +314,28 @@ public fragmentSource: string | null = null;
 
   /** Sends a uniform's value, when the program has it and not that value already. */
   protected send(name: string, kind: UniformKind, value: number | ArrayLike<number>): void {
+    const slot = this.programs.current;
+    if (!slot) return;
     const state = this.programState;
     if (this.isBuiltIn) {
       this.claimProgram(state);
-      this.ownUniforms.add(name);
+      slot.uniforms.add(name);
     }
     state.send(name, kind, value, this.useOwn);
   }
 
-  /** The uniforms it has set, for the program it shares. */
-  private readonly ownUniforms = new UniformNames();
   private readonly useOwn = (): void => this.use();
 
   /** Before a draw with a program shared by default: what others set in it, and not this shader, is taken back. */
   private claimProgram(state: ProgramState): void {
-    state.claim(this, this.ownUniforms, this.useOwnProgram);
+    state.claim(this, this.programs.current!.uniforms, this.useOwnProgram);
   }
 
-  private readonly useOwnProgram = (): void => this.gl.useProgram(this._shaderProgram);
+  private readonly useOwnProgram = (): void => this.gl.useProgram(this.shaderProgram!);
 
   /** The program's locations and last uniform values. */
   public get programState(): ProgramState {
-    return ProgramState.of(this.gl, this._shaderProgram);
+    return ProgramState.of(this.gl, this.shaderProgram!);
   }
 
   /**
@@ -437,119 +358,31 @@ public fragmentSource: string | null = null;
     }
   }
 
-  /**
-   * Compiles a single shader (vertex or fragment).
-   * @param gl The WebGL2RenderingContext.
-   * @param type The shader type (gl.VERTEX_SHADER or gl.FRAGMENT_SHADER).
-   * @param source The GLSL source code string.
-   * @param uri The URI associated with the shader source for logging.
-   * @returns {WebGLShader | null} The compiled shader, or null on failure.
-   */
-  private compileShader(
-    gl: WebGL2RenderingContext,
-    type: number,
-    source: string,
-    uri: string
-  ): WebGLShader | null {
-    const shader = gl.createShader(type);
-    if (!shader) {
-      return null;
-    }
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      const shaderType = type === gl.VERTEX_SHADER ? 'Vertex' : 'Fragment';
-      const infoLog = gl.getShaderInfoLog(shader);
-      
-      const sourceLines = source.split('\n');
-      const sourcePreview = sourceLines.slice(0, 15).join('\n') + (sourceLines.length > 15 ? '\n...' : '');
-
-      console.error(`[Shader Compilation Error] ${shaderType} Shader failed: ${uri}`);
-      console.error(`Info Log:\n${infoLog}`);
-      console.error(`Source Preview:\n${sourcePreview}`);
-
-      gl.deleteShader(shader);
-      return null;
-    }
-    return shader;
-  }
-
-  /**
-   * Creates and links the final WebGLProgram from compiled shaders.
-   * @param gl The WebGL2RenderingContext.
-   * @param vertexShader The compiled vertex shader.
-   * @param fragmentShader The compiled fragment shader.
-   * @returns {WebGLProgram | null} The linked program, or null on failure.
-   */
-  private createProgram(
-    gl: WebGL2RenderingContext,
-    vertexShader: WebGLShader,
-    fragmentShader: WebGLShader,
-  ): WebGLProgram | null {
-    const shaderProgram = gl.createProgram();
-    if (!shaderProgram) {
-      return null;
-    }
-
-    if (this._shaderProgram && !this.usesSharedProgram)
-      this.gl.deleteProgram(this._shaderProgram);
-    this.usesSharedProgram = false;
-
-    gl.attachShader(shaderProgram, vertexShader);
-    gl.attachShader(shaderProgram, fragmentShader);
-    gl.linkProgram(shaderProgram);
-
-    if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
-      console.trace(
-        'Unable to initialize the shader program:',
-        gl.getProgramInfoLog(shaderProgram),
-      );
-      return null;
-    }
-
-    // Uniform blocks shared by every shader, filled once per frame by the pipeline.
-    const blocks: [string, number][] = [['CameraBlock', 0], ['LightsBlock', 1], ['ShadowsBlock', 2]];
-    for (const [name, binding] of blocks) {
-      const blockIndex = gl.getUniformBlockIndex(shaderProgram, name);
-      if (blockIndex !== gl.INVALID_INDEX) gl.uniformBlockBinding(shaderProgram, blockIndex, binding);
-    }
-
-    return shaderProgram;
-  }
-
-  /**
-   * Forces a re-initialization of the shader, recompiling and relinking the program.
-   */
+  /** Compiles every program it has again, after its code changed. Until each is ready the one before still draws. */
   public recompile(): void {
-    if (this.recompiling) {
-      this.recompileAgain = true;
-      return;
-    }
-    this.recompiling = true;
-    this._initialized = false;
-    void this.initialize().finally(() => {
-      this.recompiling = false;
-      if (!this.recompileAgain) return;
-      this.recompileAgain = false;
-      this.recompile();
-    });
+    void this.programs.rebuild();
   }
 
-  /** A new program is being made: until it is ready the one before still draws. */
-  private recompiling = false;
-  /** Something changed while it was being made. */
-  private recompileAgain = false;
+  /** The same, to wait for: whether they all compiled. */
+  protected rebuildPrograms(): Promise<boolean> {
+    return this.programs.rebuild();
+  }
 
   /**
-   * Adds or removes a preprocessor define; a shader already compiled is compiled again.
+   * Adds or removes one of its defines; what was compiled is compiled again.
    * @param name The define.
    * @param on Whether the shader has it.
    */
   public setDefine(name: string, on: boolean): void {
     if (this.defines.includes(name) === on) return;
-    this.defines = on ? [...this.defines, name] : this.defines.filter((d) => d !== name);
-    if (this._shaderProgram) this.recompile();
+    this.useDefines(on ? [...this.defines, name] : this.defines.filter((d) => d !== name));
+  }
+
+  /** Changes all its defines, when they are not those already. */
+  protected useDefines(defines: string[]): void {
+    if (defines.length === this.defines.length && defines.every((d, i) => d === this.defines[i])) return;
+    this.defines = defines;
+    this.recompile();
   }
 
   /** Whether it can cut its main texture out by its alpha (the `ALPHA_CUT` define and `u_alphaCutoff`). */
@@ -557,12 +390,9 @@ public fragmentSource: string | null = null;
     return false;
   }
 
-  /**
-   * Releases all associated WebGL resources (buffers and program).
-   */
+  /** Frees its programs, but those it shares. Its material and textures may be in use elsewhere and stay. */
   public destroy(): void {
-    if (this._shaderProgram && !this.usesSharedProgram) this.gl.deleteProgram(this._shaderProgram);
-    this._initialized = false;
+    this.programs.destroy();
   }
 
   /**

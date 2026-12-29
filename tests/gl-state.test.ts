@@ -6,6 +6,7 @@ vi.hoisted(() => {
 });
 import { Camera, FrameDataBuilder, LitMaterial, LitShader, ProgramState, RendererBehaviour, RenderLayer, Scene, SceneEntity, Sphere } from '../src';
 import { VertexArray } from '../src/core/render/vertex-array';
+import { giveProgram } from './give-program';
 
 describe('ProgramState', () => {
   it('asks the driver for each location once, also for the missing ones', () => {
@@ -58,7 +59,7 @@ describe('LitShader maps', () => {
     const loading = { isImageLoaded: false, setGL: () => {}, load: vi.fn(async () => {}) };
     Object.assign(material, { mainTex: { isImageLoaded: true, glTexture: ready }, normalTex: loading });
     const shader = new LitShader(gl as any, material);
-    shader._shaderProgram = {} as WebGLProgram;
+    giveProgram(shader);
     (shader as any).bindMaps();
     const last = new Map(bound);
     expect(last.get(0)).toBe(ready);

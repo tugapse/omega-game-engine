@@ -150,7 +150,7 @@ export class SpriteRendererBehaviour extends MeshRendererBehaviour {
   private rebuildMesh(width: number, height: number, key: string): void {
     this.meshKey = key;
     this.mesh.meshData = new SpriteMesh(width, height, this.pivot);
-    if (!this._initialized || !this.shader?._shaderProgram) return;
+    if (!this._initialized) return;
     this.gpuMesh.fill(this.mesh.meshData);
   }
 

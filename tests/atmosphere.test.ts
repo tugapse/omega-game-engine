@@ -7,6 +7,7 @@ vi.hoisted(() => {
 });
 import { Air, AIR_HEIGHT, AIR_WIDTH, Atmosphere, AtmosphereOptions, CloudColoring, Color, DirectionalLight, FogSkies, MeshRendererBehaviour, Scene, SceneEntity, SceneFog, SkyboxMaterial, SkyboxRenderer, SkyboxShader, SkyMotion, SunBehaviour } from '../src';
 import { fakeGl } from './fake-gl';
+import { giveProgram } from './give-program';
 
 const CLEAR: AtmosphereOptions = { turbidity: 2, density: 1, altitude: 200, ground: [0.2, 0.2, 0.2] };
 const at = (sunUp: number, options = CLEAR) => { const a = new Atmosphere(); a.update(sunUp, options); return a; };
@@ -210,7 +211,7 @@ describe('a sky with an atmosphere', () => {
 
   it('puts the sun where the directional light comes from when there is no SunBehaviour', () => {
     const { gl } = fakeGl(), shader = new SkyboxShader(gl, new SkyboxMaterial());
-    shader._shaderProgram = {} as WebGLProgram;
+    giveProgram(shader);
     shader.material.atmosphere = true;
     class PlainSky extends SkyboxRenderer {
       protected override async createDefaultSkybox(): Promise<void> { this.shader = shader; }

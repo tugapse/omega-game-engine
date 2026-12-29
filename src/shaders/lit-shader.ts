@@ -214,20 +214,6 @@ export class LitShader extends Shader {
     // Older files have the extra maps beside the material.
     await this.material.extraMapsFromJson(jsonObject);
   }
-
-  /**
-   * @method destroy
-   * @description Destroys the shader and releases all associated texture resources.
-   */
-  public override destroy(): void {
-    super.destroy();
-    if (this.material.mainTex) this.material.mainTex.destroy();
-    if (this.material.normalTex) this.material.normalTex.destroy(); 
-    if (this.material.specularTex) this.material.specularTex.destroy();
-    if (this.material.roughnessTex) this.material.roughnessTex.destroy();
-    if (this.material.aoTex) this.material.aoTex.destroy();
-    if (this.material.emissiveTex) this.material.emissiveTex.destroy();
-  }
 }
 
 /**

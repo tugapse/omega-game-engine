@@ -96,7 +96,7 @@ export class TerrainChunkRenderer extends MeshRendererBehaviour {
   protected override initializeShader(): void {
     if (!this.shader) return;
     const gl = this._gl;
-    void this.shader.initialize();
+    void this.shader.initialize(this.variant);
     this.dropLods();
     for (let l = 0; l < TERRAIN_LODS; l++) this.lodBuffers.push(gl.createBuffer());
     this.buffers = {
