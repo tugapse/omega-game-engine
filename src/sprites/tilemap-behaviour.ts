@@ -11,6 +11,7 @@ import { SpriteShader } from '../shaders/sprite-shader';
 import { Texture, TextureFilterMode } from '../textures/texture';
 import { SortingLayers } from './sorting-layers';
 import { TileGrid } from './tile-grid';
+import { defineInspector } from '../core/inspector/inspector-spec';
 
 const TILEMAP_FIELDS = ['tilesetUri', 'columns', 'rows', 'tileSize', 'pixelArt', 'lit', 'castShadows2D', 'solid', 'sortingLayer', 'orderInLayer'] as const;
 
@@ -20,6 +21,9 @@ const TILEMAP_FIELDS = ['tilesetUri', 'columns', 'rows', 'tileSize', 'pixelArt',
  * to the right. With `solid`, its filled cells collide while the game runs.
  */
 export class TilemapBehaviour extends MeshRendererBehaviour {
+  /** Its sorting layer says when it is drawn. */
+  static readonly inspector = defineInspector<TilemapBehaviour>({ namespace: 'renderer', fields: { sortOrder: { hidden: true } } });
+
   static override instanciate(gl: WebGL2RenderingContext): TilemapBehaviour {
     return new TilemapBehaviour(gl);
   }

@@ -32,6 +32,7 @@ import { PARTICLE_STEP } from './particle-step';
 import { ParticleReceiver, ParticleSubEmitters } from './particle-sub-emitters';
 import { ParticleTrailLook } from './particle-trail-look';
 import { ParticleVariant, ParticleVariants } from './particle-variants';
+import { defineInspector } from '../core/inspector/inspector-spec';
 
 /** What each particle is. */
 export enum ParticleKind {
@@ -82,6 +83,9 @@ const least = vec3.create(), most = vec3.create();
 const IDENTITY = mat4.create(), eyeInside = vec3.create(), toInside = mat4.create();
 
 export class ParticleSystemBehaviour extends MeshRendererBehaviour implements ParticleSettings, ParticleReceiver {
+  /** Its sorting layer says when it is drawn. */
+  static readonly inspector = defineInspector<ParticleSystemBehaviour>({ namespace: 'renderer', fields: { sortOrder: { hidden: true } } });
+
   static override instanciate(gl: WebGL2RenderingContext): ParticleSystemBehaviour {
     return new ParticleSystemBehaviour(gl);
   }

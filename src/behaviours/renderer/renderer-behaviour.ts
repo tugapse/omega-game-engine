@@ -80,6 +80,10 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       enableDephTest: { header: 'Drawing', order: 5, label: 'Hidden by what is in front' },
       dephMode: { header: 'Drawing', order: 6, enum: DephFunction, label: 'Drawn when its depth is' },
       writeToDephBuffer: { header: 'Drawing', order: 7, label: 'Hides what is behind' },
+      writeColor: { header: 'Drawing', order: 8, label: 'Shows its colour', tooltip: 'Off, it is not seen but still hides what is behind it' },
+      depthOffsetFactor: { header: 'Drawing', order: 9, label: 'Depth offset by slope', tooltip: 'Pushes its faces back (or forward, below 0), more the more they are seen from the side. Keeps faces in the same place from flickering' },
+      depthOffsetUnits: { header: 'Drawing', order: 10, label: 'Depth offset', tooltip: 'Pushes its faces back (or forward, below 0) by the same small step everywhere' },
+      sortOrder: { header: 'Drawing', order: 11, label: 'Order among transparent ones', tooltip: 'Lower is drawn first; the same number, the farthest first. Opaque objects do not use it' },
     },
   });
 
@@ -138,6 +142,18 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @type {boolean}
    */
   public writeToDephBuffer = true;
+
+  /** Whether it draws its colour. Without it only its depth is written: it hides what is behind, unseen. */
+  public writeColor = true;
+  /**
+   * How far its faces are pushed back in depth by their slope (`polygonOffset`'s factor), closer below 0.
+   * For triangles only.
+   */
+  public depthOffsetFactor = 0;
+  /** How far its faces are pushed back in depth, in the smallest steps the depth buffer has (`polygonOffset`'s units). */
+  public depthOffsetUnits = 0;
+  /** Where it is drawn among the transparent renderers: lower first. 2D renderers and particles have a sorting layer instead. */
+  public sortOrder = 0;
 
   /**
    * The face culling mode.
@@ -471,6 +487,10 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     'enableDephTest',
     'dephMode',
     'writeToDephBuffer',
+    'writeColor',
+    'depthOffsetFactor',
+    'depthOffsetUnits',
+    'sortOrder',
   ] as const;
 
   /** How a renderer draws: its layer, shadows, blending, culling and depth settings. */
@@ -615,9 +635,27 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     this.shader.use();
     const instances = this.instancing;
     this.shader.bindVertexArray(instances?.buffer ?? null, instances?.layout);
+    this.beginDrawState();
     this.issueDraw();
+    this.endDrawState();
     this.shader.unbindVertexArray();
     this.shader.release();
+  }
+
+  /** Sets what few renderers change, for its own draw only: the passes and the clears after it expect the usual. */
+  private beginDrawState(): void {
+    const gl = this._gl;
+    if (!this.writeColor) gl.colorMask(false, false, false, false);
+    if (!this.depthOffsetFactor && !this.depthOffsetUnits) return;
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(this.depthOffsetFactor, this.depthOffsetUnits);
+  }
+
+  /** Puts back what `beginDrawState` set. */
+  private endDrawState(): void {
+    const gl = this._gl;
+    if (!this.writeColor) gl.colorMask(true, true, true, true);
+    if (this.depthOffsetFactor || this.depthOffsetUnits) gl.disable(gl.POLYGON_OFFSET_FILL);
   }
 
   /** The draw call itself, with the shader in use and its buffers bound (instanced renderers draw many). */
@@ -629,10 +667,10 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
 
   /**
    * Where it is drawn among the transparent renderers: lower first, and those
-   * that tie farthest first. 2D renderers give their sorting layer and order.
+   * that tie farthest first. Its `sortOrder`; 2D renderers give their sorting layer and order.
    */
   public get drawOrder(): number {
-    return 0;
+    return this.sortOrder;
   }
 
   /** What its draws are counted as in the pipeline's `stats`. */
