@@ -36,6 +36,9 @@ const LAST_MIP = 4;
 /** Simpler meshes are drawn as they are. */
 const MIN_TRIANGLES = 24;
 
+/** Nearer than this (m) the crossed planes show, so finer levels of detail are drawn up to here. */
+const NEAREST = 30;
+
 /** How far past the start the dissolve ends. */
 const FADE = 0.15;
 
@@ -67,13 +70,22 @@ export class ImpostorBaker {
   }
 
   /**
+   * Where a prop's impostor takes over (m): where its last level of detail would
+   * start, but no farther than `NEAREST` unless its first one starts later.
+   * @param lod The distances where each next level starts.
+   */
+  static start(lod: readonly number[]): number {
+    return lod.length ? Math.max(lod[0], Math.min(lod[lod.length - 1], NEAREST)) : 0;
+  }
+
+  /**
    * A prop's impostor, or null when it needs none: it has no levels of detail
    * (nothing says from where it is far), or its meshes are simple already.
    * @param gl The context.
    * @param set The prop, its textures loaded.
    */
   static bake(gl: WebGL2RenderingContext, set: PropSet): PropImpostor | null {
-    const start = set.header.lod[0];
+    const start = ImpostorBaker.start(set.header.lod);
     if (!start || !set.lods.length || !set.lods.every((levels) => levels[0])) return null;
     const coarsest = set.lods[0].filter(Boolean).pop()!;
     if (coarsest.packedIndices.length / 3 < MIN_TRIANGLES) return null;

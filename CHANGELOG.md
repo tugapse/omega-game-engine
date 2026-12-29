@@ -22,6 +22,7 @@
 ### Performance
 
 - Trees take their level of detail in smaller groups (12 m, not 32), so far fewer are drawn with their finest mesh, and with an impostor their shadows use the next mesh, not the finest: about half the triangles in a wood of detailed trees.
+- A prop whose first level of detail starts nearer than 30 m is drawn with its coarser meshes before its impostor, which now starts where the last level would (30 m at most, or where the first one does if later). It used to take the place of all of them.
 
 ### Fixed
 
