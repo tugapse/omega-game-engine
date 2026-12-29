@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "CubePanorama",
+    "source_path": "/sky/cube-panorama.ts",
+    "doc_path": "/sky/cube-panorama.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, CubePanorama, is a utility class responsible for converting a 3D WebGL texture cube map into a 2D texture representation suitable for sky rendering. It achieves this by rendering the cubemap onto a new 2D texture using a fullscreen shader program and a framebuffer. The process involves careful management of WebGL state via a GlStateGuard to ensure rendering integrity and correct mipmap generation for the resulting texture."
+  },
+  "graph_edges": [
+    {
+      "source": "/sky/cube-panorama.ts",
+      "target": "/core/render/fullscreen-program.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cube-panorama.ts",
+      "target": "/props/impostor/gl-state-guard.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/cube-panorama.ts",
+      "target": "/shaders/shader-sources.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

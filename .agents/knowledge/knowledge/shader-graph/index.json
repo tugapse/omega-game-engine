@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module acts as the primary aggregation point for the shader graph system, serving as the main entry point for accessing various shader graph definitions. It re-exports core components related to the compiled representation, source definitions, binding structures, materials, and shader implementations. Its role is purely organizational, aggregating exports from several specialized sub-modules without containing runtime logic itself."
+    "semantic_summary": "This module acts as the primary public entry point for the entire shader graph subsystem. It aggregates and re-exports all core definitions related to shader graphs, including compiled representations, source definitions, binding structures, material definitions, and specific shader implementations like unlit and shadow variants. Its role is purely organizational, exposing the necessary interfaces for external consumption without containing runtime logic itself."
   },
   "graph_edges": [
     {
@@ -27,6 +27,11 @@
     {
       "source": "/shader-graph/index.ts",
       "target": "/shader-graph/graph-material.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/index.ts",
+      "target": "/shader-graph/graph-shadow-shader.ts",
       "relation": "imports"
     },
     {

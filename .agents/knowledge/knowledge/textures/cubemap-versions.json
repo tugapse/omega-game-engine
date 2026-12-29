@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "CubemapVersions",
+    "source_path": "/textures/cubemap-versions.ts",
+    "doc_path": "/textures/cubemap-versions.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, CubemapVersions, serves as a static registry for tracking the change history of specific cubemap URIs. It maintains an internal Map to store the version count for each registered URI. The primary functions allow querying the current version (defaulting to 0) and atomically incrementing the version count when a file change is detected. It is designed purely for version tracking and does not handle texture loading logic."
+  },
+  "graph_edges": [
+    {
+      "source": "/textures/cubemap-versions.ts",
+      "target": "/textures/cubemap-versions.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the lifecycle of sky panorama textures, handling the loading, scaling, and binding of both HDR and standard images for rendering. It utilizes external resource loaders and image processing utilities to ensure textures conform to a maximum width constraint (WIDEST). The class is responsible for updating internal texture state and providing a mechanism to bind the resulting texture to a specific texture unit for use in rendering pipelines."
+    "semantic_summary": "This component manages the lifecycle of sky panorama textures, handling loading, processing, and binding for both cubemap and HDR image formats. It orchestrates fetching binary data, determining the correct format (cubemap or HDR), and generating corresponding WebGLTextures. The class enforces a maximum texture width (`WIDEST`) during processing and manages texture state transitions to ensure rendering consistency."
   },
   "graph_edges": [
     {
@@ -18,17 +18,26 @@
       "source": "/sky/panorama.ts",
       "target": "/core/resources/resources.json",
       "relation": "imports"
+    },
+    {
+      "source": "/sky/panorama.ts",
+      "target": "/textures/cubemap-file.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/panorama.ts",
+      "target": "/textures/cubemap-versions.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/sky/panorama.ts",
+      "target": "/textures/file-cubemap.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext",
-      "WebGLTexture",
-      "ImageBitmap",
-      "Blob",
-      "Uint8Array"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

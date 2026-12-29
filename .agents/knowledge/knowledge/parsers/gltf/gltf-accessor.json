@@ -6,17 +6,12 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This class is the core component for decoding glTF 2.0 accessors, translating raw buffer data into usable numeric arrays and gl-matrix vectors. It handles various data types (scalar, vector, matrix) by reading from associated bufferViews. Key functionalities include reading raw Float32 data, applying sparse overrides, and correctly interpreting component types and normalization flags during data extraction."
+    "semantic_summary": "This class is the primary decoder for glTF 2.0 accessors, responsible for transforming raw buffer data into usable numeric arrays and gl-matrix vectors. It handles complex data retrieval, including reading flat Float32Arrays, extracting indices, and converting vector/matrix types (VEC2, VEC3, MAT4). The reader supports reading sparse data overrides and correctly manages component type conversions, such as reading indices or casting floats to Uint16Array for joints."
   },
   "graph_edges": [
     {
       "source": "/parsers/gltf/gltf-accessor.ts",
-      "target": "/parsers/gltf/gltf-types.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/parsers/gltf/gltf-accessor.ts",
-      "target": "/index.md",
+      "target": "/parsers/gltf/gltf-accessor.json",
       "relation": "imports"
     }
   ],

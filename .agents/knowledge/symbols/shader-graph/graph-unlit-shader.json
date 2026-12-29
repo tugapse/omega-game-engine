@@ -2,12 +2,12 @@
   "source_path": "/shader-graph/graph-unlit-shader.ts",
   "symbols": [
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader",
       "label": "Class",
       "name": "GraphUnlitShader",
       "parent": "",
       "signature": "export class GraphUnlitShader extends Shader {",
-      "description": "Shader that renders an unlit surface, processing only color, emission, and alpha, excluding light and fog calculations. It manages the binding to the material's graph data to modify shader sources and uniforms.",
+      "description": "Service that renders an unlit surface by processing only color, emission, and alpha, ignoring lighting and fog effects. It manages the binding to a shader graph and handles initialization and rebuilding based on material changes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,15 +16,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.instanciate",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.instanciate",
       "label": "Method",
       "name": "GraphUnlitShader.instanciate",
       "parent": "GraphUnlitShader",
       "signature": "public static override instanciate(gl: WebGL2RenderingContext, material: GraphMaterial): GraphUnlitShader",
-      "description": "Creates and returns a new instance of GraphUnlitShader, typically used to initialize the shader with a specific rendering context and material.",
+      "description": "Factory method that creates and returns a new instance of GraphUnlitShader, passing the necessary rendering context and material.",
       "params": {
-        "gl": "The WebGL2RenderingContext used for rendering.",
-        "material": "The GraphMaterial associated with this shader."
+        "gl": "WebGL2RenderingContext",
+        "material": "GraphMaterial"
       },
       "returns": "a new GraphUnlitShader instance",
       "raises": [],
@@ -33,94 +33,141 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader",
       "label": "Constructor",
       "name": "GraphUnlitShader",
       "parent": "GraphUnlitShader",
       "signature": "constructor(override gl: WebGL2RenderingContext, override material: GraphMaterial)",
-      "description": "Initializes the GraphUnlitShader by calling the base Shader constructor, setting the fragment and vertex shader sources to specific unlit graph definitions, and setting shareProgram to true.",
+      "description": "Initializes the shader by calling the parent Shader constructor, setting the base shader sources to the unlit fragment and default vertex sources, and enabling program sharing.",
       "params": {
-        "gl": "The WebGL2RenderingContext.",
-        "material": "The GraphMaterial."
+        "gl": "WebGL2RenderingContext",
+        "material": "GraphMaterial"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "sets this.shareProgram to true",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.initialize",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.initialize",
       "label": "Method",
       "name": "GraphUnlitShader.initialize",
       "parent": "GraphUnlitShader",
       "signature": "public override async initialize(): Promise<boolean>",
-      "description": "Initializes the shader by first checking if it is already initialized. If not, it attempts to load the material graph into a GraphBinding. If loading fails, it logs an error and returns false; otherwise, it calls the base class's initialize method.",
+      "description": "Performs the initialization sequence: it attempts to load the graph binding from the material, destroys any existing shadow shader, and then creates a new GraphShadowShader. It returns true if initialization succeeds, or false if any step fails.",
       "params": {},
-      "returns": "a boolean indicating successful initialization",
+      "returns": "a Promise resolving to boolean, indicating success",
       "raises": [],
-      "side_effects": "sets this.binding upon successful graph loading",
+      "side_effects": "reads material graph data, destroys existing shadow resources",
       "calls": [
-        "GraphMaterial.loadGraph"
+        "this.material.loadGraph",
+        "GraphShadowShader.for",
+        "super.initialize"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.boundsMargin",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.boundsMargin",
       "label": "Property",
       "name": "GraphUnlitShader.boundsMargin",
       "parent": "GraphUnlitShader",
       "signature": "public override get boundsMargin(): number",
-      "description": "Returns the vertex reach margin defined in the shader graph. It defaults to 0 if the binding or the graph structure is incomplete.",
+      "description": "Returns the vertex reach value from the loaded graph binding, defaulting to 0 if the binding or graph structure is incomplete.",
       "params": {},
-      "returns": "the vertex reach margin (number)",
+      "returns": "the calculated bounds margin (number)",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.readsScene",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.readsScene",
       "label": "Property",
       "name": "GraphUnlitShader.readsScene",
       "parent": "GraphUnlitShader",
       "signature": "public override get readsScene(): boolean",
-      "description": "Determines if the shader graph is configured to read the scene behind the object. It returns true if the graph data explicitly sets readsScene to true.",
+      "description": "Determines if the shader graph is configured to read scene data by checking the 'readsScene' flag within the loaded graph binding.",
       "params": {},
-      "returns": "a boolean indicating if the scene should be read",
+      "returns": "boolean indicating if scene reading is enabled",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.rebuild",
-      "label": "Method",
-      "name": "GraphUnlitShader.rebuild",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.shadowShader",
+      "label": "Property",
+      "name": "GraphUnlitShader.shadowShader",
       "parent": "GraphUnlitShader",
-      "signature": "public async rebuild(): Promise<boolean>",
-      "description": "Recompiles the material's graph by invalidating the current binding and initialization state. It sets this.binding to null and this._initialized to false, then calls initialize() to re-establish the graph binding.",
+      "signature": "public override get shadowShader(): ShadowShader | null",
+      "description": "Provides access to the associated shadow shader instance, which is managed by the class.",
       "params": {},
-      "returns": "a boolean indicating if the new program compiled",
+      "returns": "the ShadowShader instance, or null",
       "raises": [],
-      "side_effects": "mutates this.binding and this._initialized",
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.dropShadow",
+      "label": "Method",
+      "name": "GraphUnlitShader.dropShadow",
+      "parent": "GraphUnlitShader",
+      "signature": "private dropShadow(): void",
+      "description": "Destroys the current shadow shader instance if it exists and resets the internal shadow reference to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "destroys the shadow shader resource",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.destroy",
+      "label": "Method",
+      "name": "GraphUnlitShader.destroy",
+      "parent": "GraphUnlitShader",
+      "signature": "public override destroy(): void",
+      "description": "Ensures proper cleanup by first calling dropShadow to destroy the shadow shader, and then calling the parent class's destroy method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "destroys the shadow shader resource",
       "calls": [
-        "GraphUnlitShader.initialize"
+        "this.dropShadow",
+        "super.destroy"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.editSource",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.rebuild",
+      "label": "Method",
+      "name": "GraphUnlitShader.rebuild",
+      "parent": "GraphUnlitShader",
+      "signature": "public async rebuild(): Promise<boolean>",
+      "description": "Resets the internal binding and initialization state of the shader. It then re-runs the initialization process to rebuild the shader graph based on the current material state.",
+      "params": {},
+      "returns": "a Promise resolving to boolean, indicating if the rebuild succeeded",
+      "raises": [],
+      "side_effects": "resets internal state, potentially re-creating shadow resources",
+      "calls": [
+        "this.initialize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.editSource",
       "label": "Method",
       "name": "GraphUnlitShader.editSource",
       "parent": "GraphUnlitShader",
       "signature": "protected override editSource(source: string, stage: 'vertex' | 'fragment'): string",
-      "description": "Modifies the shader source code based on the material graph binding. If the binding exists, it calls either fillGraphTemplate for the fragment stage or fillGraphVertex for the vertex stage.",
+      "description": "Modifies the shader source code by injecting graph-specific logic. If a binding exists, it calls either fillGraphTemplate or fillGraphVertex based on the specified stage; otherwise, it returns the original source unmodified.",
       "params": {
-        "source": "The original shader source string.",
-        "stage": "The shader stage ('vertex' or 'fragment')."
+        "source": "the original shader source string",
+        "stage": "the stage to fill ('vertex' or 'fragment')"
       },
-      "returns": "the modified shader source string",
+      "returns": "the modified or original shader source string",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -130,39 +177,39 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.loadDataIntoShader",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.loadDataIntoShader",
       "label": "Method",
       "name": "GraphUnlitShader.loadDataIntoShader",
       "parent": "GraphUnlitShader",
       "signature": "public override loadDataIntoShader(): void",
-      "description": "Loads necessary data from the material graph into the shader uniforms. It first calls the base class method, then sets the camera position uniform using the main camera's world position, and finally applies the graph data to the shader.",
+      "description": "Loads dynamic data into the shader uniforms. It first calls the parent's loading method, then sets the camera position uniform using the main camera's world position, and finally applies the graph data to the shader using the binding.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "sets shader uniforms",
+      "side_effects": "mutates shader uniform state",
       "calls": [
         "this.setVec3",
         "Camera.mainCamera.transform.worldPosition",
-        "GraphBinding.apply"
+        "this.binding?.apply"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.fromJson",
+      "id": "/shader-graph/graph-unlit-shader.ts#GraphUnlitShader.fromJson",
       "label": "Method",
       "name": "GraphUnlitShader.fromJson",
       "parent": "GraphUnlitShader",
       "signature": "override async fromJson(jsonObject: JsonSerializedData): Promise<void>",
-      "description": "Deserializes the shader instance from a JSON object. It first calls the base class deserialization, then asynchronously deserializes the material component from the provided JSON object.",
+      "description": "Deserializes the shader instance from a JSON object. It first calls the parent's fromJson method, and then recursively calls fromJson on the material object contained within the JSON.",
       "params": {
-        "jsonObject": "The JSON serialized data structure."
+        "jsonObject": "the serialized JSON data structure"
       },
-      "returns": "void",
+      "returns": "a Promise that resolves when deserialization is complete",
       "raises": [],
       "side_effects": "",
       "calls": [
         "super.fromJson",
-        "GraphMaterial.fromJson"
+        "this.material.fromJson"
       ],
       "docstring_drift": ""
     }

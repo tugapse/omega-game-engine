@@ -1,0 +1,188 @@
+{
+  "source_path": "/textures/cubemap-file.ts",
+  "symbols": [
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapSide",
+      "label": "Type",
+      "name": "CubemapSide",
+      "parent": "",
+      "signature": "export type CubemapSide = 'front' | 'right' | 'back' | 'left' | 'top' | 'bottom';",
+      "description": "Defines the possible named sides for a cubemap, representing the six faces of the cube.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#Direction",
+      "label": "Type",
+      "name": "Direction",
+      "parent": "",
+      "signature": "type Direction = readonly [number, number, number];",
+      "description": "A type alias representing a 3D direction vector, typically used to define world axes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapSideInfo",
+      "label": "Interface",
+      "name": "CubemapSideInfo",
+      "parent": "",
+      "signature": "export interface CubemapSideInfo { id: CubemapSide; axis: string; forward: Direction; right: Direction; up: Direction; face: number; }",
+      "description": "Describes the geometric placement and orientation of a single side within a cubemap structure, mapping world axes to texture coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CUBEMAP_SIDES",
+      "label": "Constant",
+      "name": "CUBEMAP_SIDES",
+      "parent": "",
+      "signature": "export const CUBEMAP_SIDES: readonly CubemapSideInfo[] = [...]",
+      "description": "Provides a fixed, ordered array defining the six sides of the cubemap, including their corresponding world axes and face indices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapImages",
+      "label": "Type",
+      "name": "CubemapImages",
+      "parent": "",
+      "signature": "export type CubemapImages = Partial<Record<CubemapSide, string>>;",
+      "description": "A type alias representing the collection of image URIs for each cubemap side, where a side may optionally lack an image URI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapFile",
+      "label": "Class",
+      "name": "CubemapFile",
+      "parent": "",
+      "signature": "export class CubemapFile { ... }",
+      "description": "A utility class responsible for serializing and deserializing cubemap data structures to and from string representations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapFile.FORMAT",
+      "label": "Constant",
+      "name": "FORMAT",
+      "parent": "CubemapFile",
+      "signature": "static readonly FORMAT = 'omega.cubemap';",
+      "description": "A static constant defining the required format string identifier for a valid cubemap file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapFile.VERSION",
+      "label": "Constant",
+      "name": "VERSION",
+      "parent": "CubemapFile",
+      "signature": "static readonly VERSION = 1;",
+      "description": "A static constant specifying the current version number expected by this engine for cubemap files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapFile.write",
+      "label": "Method",
+      "name": "CubemapFile.write",
+      "parent": "CubemapFile",
+      "signature": "static write(images: CubemapImages): string",
+      "description": "Constructs a JSON string representation of a cubemap file from a provided set of image URIs; it embeds the required format and version.",
+      "params": {
+        "images": "The map of side IDs to their corresponding image URIs."
+      },
+      "returns": "A JSON string containing the cubemap data.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CubemapFile.known"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapFile.read",
+      "label": "Method",
+      "name": "CubemapFile.read",
+      "parent": "CubemapFile",
+      "signature": "static read(text: string): CubemapImages",
+      "description": "Parses a JSON string to reconstruct the cubemap image map; it validates the format and ensures the file version is not newer than the engine supports.",
+      "params": {
+        "text": "The string content of the cubemap file."
+      },
+      "returns": "The CubemapImages object containing the valid side URIs.",
+      "raises": [
+        "Error when the file format does not match CubemapFile.FORMAT",
+        "Error when the file version is greater than CubemapFile.VERSION"
+      ],
+      "side_effects": "",
+      "calls": [
+        "CubemapFile.known"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapFile.is",
+      "label": "Method",
+      "name": "CubemapFile.is",
+      "parent": "CubemapFile",
+      "signature": "static is(bytes: Uint8Array): boolean",
+      "description": "Checks if a given byte array contains the signature of a cubemap file by decoding the first 200 bytes and checking for specific structural markers.",
+      "params": {
+        "bytes": "A Uint8Array containing the data to check."
+      },
+      "returns": "True if the byte array appears to be a cubemap file, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/textures/cubemap-file.ts#CubemapFile.known",
+      "label": "Method",
+      "name": "CubemapFile.known",
+      "parent": "CubemapFile",
+      "signature": "private static known(sides: Record<string, unknown>): CubemapImages",
+      "description": "Filters an input record of side data, retaining only those entries where the value is a non-empty string, and maps them to the defined CubemapImages structure.",
+      "params": {
+        "sides": "A record where keys are side IDs and values are the side data."
+      },
+      "returns": "A CubemapImages object containing only valid, string-based side entries.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component provides and manages shared, one-texel fallback textures (white, black, normal) essential for WebGL2 rendering when material maps are absent or loading. It utilizes a WeakMap keyed by the WebGL2RenderingContext to ensure textures are created only once per context. The primary function initializes, binds, and uploads color data for these fallback textures upon first request, ensuring they are available for rendering operations."
+    "semantic_summary": "This module provides utility functions for generating and caching essential, one-texel fallback textures required in rendering pipelines when material maps are absent or loading. It manages two primary resources: a shared black cubemap and specific 2D fallback textures (white, black, normal). Caching is implemented using WeakMaps keyed by the WebGL2RenderingContext to ensure textures are created only once per context, optimizing resource usage during rendering operations."
   },
   "graph_edges": [
     {

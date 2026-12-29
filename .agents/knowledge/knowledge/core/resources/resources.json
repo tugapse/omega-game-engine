@@ -6,28 +6,22 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central registry and management facade for all engine resources, specifically textures, scoped per WebGL rendering context. It provides static methods to acquire context-specific resource managers, globally configure URI resolution, and manage the lifecycle (loading, trimming, clearing) of resources across all active contexts. It acts as the primary interface for resource access and global resource policy enforcement within the application.",
-    "semantic_summary": "This component serves as the central registry and management facade for all engine resources, specifically textures, scoped per WebGL rendering context. It provides static methods to acquire context-specific resource managers, globally configure URI resolution, and manage the lifecycle (loading, trimming, clearing) of resources across all active contexts. It acts as the primary interface for resource access and global resource policy enforcement within the application."
+    "semantic_summary": "This component serves as the global facade for managing engine resources across multiple WebGL contexts. It provides centralized methods for acquiring context-specific resource managers, resolving resource URIs (checking built-ins or custom resolvers), and performing global resource cleanup operations like trimming or releasing contexts. It manages the lifecycle of resource managers, ensuring that assets are correctly scoped to their originating WebGL context."
   },
   "graph_edges": [
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-manager.ts",
+      "target": "/core/resources/resources.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resources.ts",
-      "target": "/core/resources/resource-loader.ts",
-      "relation": "imports"
+      "target": "/core/resources/resources.json",
+      "relation": "depends_on"
     },
     {
       "source": "/core/resources/resources.ts",
-      "target": "/textures/texture.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resources.ts",
-      "target": "/core/resources/builtin-textures.ts",
+      "target": "/core/resources/resources.json",
       "relation": "imports"
     }
   ],

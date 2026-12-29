@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "FileCubemap",
+    "source_path": "/textures/file-cubemap.ts",
+    "doc_path": "/textures/file-cubemap.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "FileCubemap is a texture class designed to load and manage cubemap data from a specified .cubemap file URI. It orchestrates the loading of individual face images using a provided CubemapFileReader interface. The component calculates the final texture size based on the largest image dimension, capped by a defined constant, and then uses WebGL to construct the cube map texture, applying necessary face transformations during the process."
+  },
+  "graph_edges": [
+    {
+      "source": "/textures/file-cubemap.ts",
+      "target": "/core/resources/resource-loader.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

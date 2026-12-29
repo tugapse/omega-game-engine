@@ -1,49 +1,63 @@
-# Resources (`src/core/resources/resources.ts`)
+# Resources (`core/resources/resources.ts`)
 
-This file manages the lifecycle, loading, and caching of engine resources, primarily textures, scoped to specific WebGL rendering contexts.
+This file manages the lifecycle, loading, and caching of engine resources across multiple WebGL contexts, providing a global interface for resource acquisition and disposal.
 
 ## Look here to
-- How do I get the resource manager associated with a specific WebGL context?
-- Where can I change the global mechanism for how URIs are resolved before loading?
-- How do I globally replace the resource loader used by all active resource managers?
-- What is the correct way to dispose of all resources for a specific WebGL context?
-- How can I manually remove a texture from a manager's cache without freeing the underlying resource?
-- How do I check the current memory/resource usage across all active contexts?
+- How to get the resource manager for a specific WebGL context (`Resources.for(gl)`).
+- How to globally change the file loading mechanism used by all resource managers (`Resources.setLoader`).
+- Where to find the final URL for a given resource URI, considering built-in assets or custom resolvers (`Resources.resolveUri`).
+- How to force a reload of a specific cubemap asset across all active contexts (`Resources.reloadCubemap`).
+- How to explicitly remove a texture from a manager's cache without freeing the underlying asset (`Resources.forgetTexture`).
+- How to completely clean up all managed resources for a specific context (`Resources.releaseContext`).
 
 ## Not here
-- The definition of a `Texture` object: see [textures/texture.md](/textures/texture.md).
-- The implementation details of the `ResourceManager`: see [core/resources/resource-manager.md](/core/resources/resource-manager.md).
-- The implementation of the default resource loader: see [core/resources/resource-loader.md](/core/resources/resource-loader.md).
+- The definition of a single resource manager instance: handled by the `ResourceManager` class in `./resource-manager`.
+- The specific implementation of loading logic: handled by `DefaultResourceLoader` and `ResourceLoader` in `./resource-loader`.
+- The definition of a `Texture` object: found in [textures/texture.md](/textures/texture.md).
+- The logic for tracking cubemap version changes: found in [textures/cubemap-versions.md](/textures/cubemap-versions.md).
 
 ## How it works
-### Obtaining a Context-Specific Manager
-1. Call `Resources.for(gl)`: If `gl` is provided, it sets `Resources.currentGl` to `gl` and retrieves/creates a `ResourceManager` for that context. If `gl` is null/undefined, it uses `Resources.currentGl` to retrieve/create the manager.
-2. If the manager does not exist in `Resources.managers`, a new `ResourceManager` is instantiated using `Resources.loader`.
+### Acquiring a Context-Specific Manager
+1. Call `Resources.for(gl)`: Determines the context key (`gl` if provided, otherwise `Resources.currentGl`).
+2. Checks `Resources.managers` map for an existing `ResourceManager` associated with the key.
+3. If not found, a new `ResourceManager` is instantiated using the determined context and the active loader (`Resources.loader`).
+4. The manager is stored in `Resources.managers` and returned.
 
-### Resolving a URI
-1. Call `Resources.resolveUri(uri)`: First, it checks if the `uri` matches a built-in URL defined in `BuiltinTextureUrls`.
-2. If not built-in, it checks if `Resources.uriResolver` is set; if so, it awaits the resolver's transformation of the `uri`.
-3. If no resolver is set, the original `uri` is returned.
+### Resolving a Resource URI
+1. Call `Resources.resolveUri(uri)`: Checks `BuiltinTextureUrls.of(uri)` to see if the URI is a known built-in asset.
+2. If built-in, the built-in URL is returned immediately.
+3. If not built-in, it checks if `Resources.uriResolver` is set.
+4. If a resolver exists, `Resources.uriResolver(uri)` is awaited to get the final URL.
+5. Otherwise, the original `uri` is returned.
 
-### Global Resource Cleanup
-1. Call `Resources.trim()`: Iterates through all managers in `Resources.managers` and calls `manager.trim()` on each, summing the results to report total freed resources.
-2. Call `Resources.clear()`: Iterates through all managers, calling `manager.dispose()` on each, then clears `Resources.managers` and resets `Resources.currentGl`.
+### Context Cleanup
+1. Call `Resources.releaseContext(gl)`: Retrieves the manager for `gl` from `Resources.managers`.
+2. Calls `manager.dispose()` on the retrieved manager.
+3. Deletes the entry for `gl` from `Resources.managers`.
+4. If `gl` was the `Resources.currentGl`, it is reset to `null`.
+
+### Global Resource Trimming
+1. Call `Resources.trim()`: Initializes `freed` to 0.
+2. Iterates over all managers in `Resources.managers.values()`.
+3. Calls `manager.trim()` for each manager and accumulates the result in `freed`.
+4. Returns the total `freed` count.
 
 ## Changing it
-### Replacing the global resource loader
-1. Implement a custom `ResourceLoader` instance.
-2. Call `Resources.setLoader(customLoader)` to apply the new loader globally.
-3. Ensure any dependent systems that rely on the old loader are updated to use the new mechanism if necessary.
+### Modifying the Default Resource Loader Behavior
+1. To change how URIs are fetched, implement a new class conforming to `ResourceLoader`.
+2. Instantiate this new loader and pass it to `Resources.setLoader(newLoader)`.
+3. If you need to revert to the engine's default loading mechanism, call `Resources.setLoader(null)`.
 
-### Implementing custom URI rewriting
-1. Implement a `UriResolver` that accepts a URI and returns a Promise resolving to a new URI.
-2. Call `Resources.setUriResolver(resolverInstance)` to activate the custom resolver for all resource loading operations.
+### Implementing Custom URI Rewriting
+1. Implement a class conforming to `UriResolver`.
+2. Use `Resources.setUriResolver(newResolver)` to inject the custom logic.
+3. To disable custom URI rewriting and use the default path resolution, call `Resources.setUriResolver(null)`.
 
 ## Contracts & pitfalls
-- `Resources.for(gl)` relies on `Resources.currentGl` being correctly managed, especially during context switching.
-- `Resources.setLoader` requires iterating over all existing managers to apply the new loader configuration.
-- `Resources.forgetTexture` iterates over *all* active managers; if a texture is held by multiple contexts, this method will only remove the cache entry from the first manager it finds.
-- `Resources.releaseContext(gl)` must be called when a WebGL context is destroyed to prevent memory leaks in `Resources.managers`.
+- `Resources.for(gl)` relies on `Resources.currentGl` being correctly set or maintained if `gl` is omitted.
+- `Resources.setLoader` requires iterating over all existing managers to apply the new loader via `manager.setLoader(Resources.loader)`.
+- `Resources.forgetTexture` iterates over *all* active managers; if a texture is held in one context, it must be released or forgotten in that context for the cache entry to be removed.
+- `Resources.reloadCubemap` triggers a load attempt on *all* managers for the given URI, which might cause redundant loading if multiple contexts are active.
 
 ## Configuration
 No configuration.

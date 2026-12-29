@@ -1,18 +1,78 @@
 {
   "component": {
-    "name": "embedded-shaders.ts",
+    "name": "embedded-shaders",
     "source_path": "/shaders/embedded-shaders.ts",
     "doc_path": "/shaders/embedded-shaders.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component functions as a static registry, holding hardcoded GLSL source code strings keyed by their respective ShaderSources URIs. Its primary role is to provide the rendering pipeline with direct access to pre-compiled shader definitions without requiring runtime file loading. It is generated automatically from GLSL source files and should not be edited manually, ensuring consistency across the engine's rendering assets."
+    "semantic_summary": "This component acts as a static registry of GLSL shader source code, exporting the EMBEDDED_SHADERS dictionary. It maps engine asset URIs to their corresponding vertex or fragment shader strings, serving as the central hub for the rendering engine's shader library. It is a generated file that must be synchronized with local shader assets via build scripts to ensure consistent rendering logic across terrain, water, sky, and post-processing systems."
   },
   "graph_edges": [
     {
       "source": "/shaders/embedded-shaders.ts",
-      "target": "/shaders/embedded-shaders.json",
-      "relation": "imports"
+      "target": "/core/render/lights-ubo.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/core/render/shadows.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/reflections/ambient-harmonics.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/sky/air.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/sky/atmosphere.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/sky/cloud-dome.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/sky/cloud-map.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/sky/cloud-noise.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/sky/cloud-shadow-map.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/sky/panorama.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/terrain/terrain-cave.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/terrain/terrain-material.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shaders/embedded-shaders.ts",
+      "target": "/water/water-waves.ts",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

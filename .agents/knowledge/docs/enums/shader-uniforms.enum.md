@@ -1,37 +1,38 @@
-# ShaderUniformsEnum (`src/enums/shader-uniforms.enum.ts`)
+# ShaderUniformsEnum (`enums/shader-uniforms.enum.ts`)
 
-This file defines a comprehensive enumeration of string constants representing uniform variable names used to link JavaScript application data to GLSL shader programs.
+This file defines a comprehensive enumeration of string constants used to map JavaScript variables to specific uniform variables within GLSL shaders.
 
 ## Look here to
-- Find the exact string name for the MVP matrix uniform in shaders.
-- Determine the uniform names for all light properties (directional, point, spot).
-- Identify the specific attribute names used for vertex data like `a_position` or `a_normal`.
-- Check the uniform names controlling fog parameters like `u_fogDensity` or `u_fogColor`.
-- Locate the constants governing skybox features like `u_sunDirection` or `u_cloudSpeed`.
-- See the uniform names for shadow mapping controls, such as `u_useShadows`.
+- find the correct string name for the MVP matrix uniform in shaders
+- determine the uniform name for the screen resolution input
+- check the attribute name used for vertex positions (A_POSITION)
+- locate the uniform controlling shadow map strength (U_SHADOW_STRENGTH)
+- see the specific uniform names for directional light properties
+- find the uniform keys related to fog density and color
+- identify all available attribute names for vertex data like tangents or colors
 
 ## Not here
-- The logic for how these uniforms are actually passed to the GPU.
-- The GLSL shader code that consumes these uniform names.
-- The definition or usage of the matrices (e.g., how `U_MVP_MATRIX` is calculated).
+- shader compilation or rendering logic: handled by other components.
+- specific values or default states for these uniforms: these are just identifiers.
 
 ## How it works
-Definitions only: no runtime flow. This file defines a single enumeration, `ShaderUniformsEnum`, which maps descriptive keys (e.g., `U_TIME`) to concrete GLSL uniform string identifiers (e.g., `"u_time"`).
+Definitions only: no runtime flow. This file defines a static set of string constants (`ShaderUniformsEnum`) that act as keys to communicate data between the application logic and the shader programs.
 
 ## Changing it
 ### Adding a new shader uniform
-1. Add a new member to `ShaderUniformsEnum` with a descriptive key (e.g., `U_NEW_PARAM`).
-2. Assign the desired GLSL uniform string value to this new member.
-3. Update the corresponding GLSL shader file to declare and use this new uniform.
+1. Add a new entry to `ShaderUniformsEnum` with a descriptive name (e.g., `U_NEW_PARAM`).
+2. Assign the corresponding GLSL uniform string name (e.g., `"u_newParam"`) as its value.
+3. Update the shader code that consumes this uniform to expect the new variable.
 
-### Modifying an existing uniform name
-1. Change the string value associated with an existing member in `ShaderUniformsEnum`.
-2. Ensure all consuming GLSL shader files are updated to match the new string identifier.
+### Changing an existing uniform name
+1. Locate the existing enum member in `ShaderUniformsEnum`.
+2. Change the string value associated with the enum member to the new required GLSL name.
+3. Update all calling code that references this enum member to ensure consistency.
 
 ## Contracts & pitfalls
-- The string values defined here must exactly match the uniform names declared in the associated GLSL shader files.
-- Changes to these strings require corresponding updates in all shader code that reads them.
-- The enumeration mixes uniform names (prefixed with `U_`) and attribute names (prefixed with `A_`).
+- The string values defined here *must* exactly match the uniform names declared in the GLSL shader source code.
+- Attribute names (e.g., `A_POSITION`, `A_NORMAL`) must match the vertex buffer layout expected by the rendering pipeline.
+- Array uniforms (e.g., `U_DIRECTIONAL_LIGHT_DIRECTIONS`) rely on specific indexing (`[0]`) which implies the system expects at least one element to be present when accessing that specific key.
 
 ## Configuration
 No configuration.

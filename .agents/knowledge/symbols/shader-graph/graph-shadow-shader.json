@@ -1,0 +1,147 @@
+{
+  "source_path": "/shader-graph/graph-shadow-shader.ts",
+  "symbols": [
+    {
+      "id": "/src/shader-graph/graph-shadow-shader.ts#JOINT_UNIT",
+      "label": "Constant",
+      "name": "JOINT_UNIT",
+      "parent": "",
+      "signature": "const JOINT_UNIT = 7;",
+      "description": "Defines the texture unit index used for binding a skinned mesh's joint matrices during the shadow pass.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shadow-shader.ts#GraphShadowShader",
+      "label": "Class",
+      "name": "GraphShadowShader",
+      "parent": "",
+      "signature": "export class GraphShadowShader extends Shader implements ShadowShader {",
+      "description": "Shader that renders the depth of a mesh whose vertices are manipulated by a shader graph, specifically for shadow mapping purposes. It extends Shader and implements ShadowShader.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shadow-shader.ts#GraphShadowShader.constructor",
+      "label": "Constructor",
+      "name": "GraphShadowShader.constructor",
+      "parent": "GraphShadowShader",
+      "signature": "constructor(gl: WebGL2RenderingContext, private readonly graphMaterial: GraphMaterial, private readonly binding: GraphBinding, defines: readonly string[])",
+      "description": "Initializes the shadow shader instance. It sets up the shader program using depth_only fragment and default vertex sources, filters out 'ALPHA_CUT' from defines, and determines if vertex movement is active based on the presence of 'bi.time' in the vertex body.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for shader operations.",
+        "graphMaterial": "The GraphMaterial used to configure the shader.",
+        "binding": "The GraphBinding containing graph information.",
+        "defines": "An array of string defines for the mesh shader."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal state, sets up the shader program, and determines the 'moves' state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shadow-shader.ts#GraphShadowShader.for",
+      "label": "Method",
+      "name": "GraphShadowShader.for",
+      "parent": "GraphShadowShader",
+      "signature": "static for(gl: WebGL2RenderingContext, material: GraphMaterial, binding: GraphBinding, defines: readonly string[]): GraphShadowShader | null",
+      "description": "Checks if a graph's mesh requires a shadow shader by calling graphMovesVertices. If vertex movement is detected, it constructs and returns a new GraphShadowShader instance; otherwise, it returns null.",
+      "params": {
+        "gl": "The WebGL2RenderingContext.",
+        "material": "The GraphMaterial.",
+        "binding": "The GraphBinding.",
+        "defines": "The mesh shader's defines."
+      },
+      "returns": "A GraphShadowShader instance if vertex movement is active, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphMovesVertices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shadow-shader.ts#GraphShadowShader.version",
+      "label": "Property",
+      "name": "GraphShadowShader.version",
+      "parent": "GraphShadowShader",
+      "signature": "get version(): string",
+      "description": "Returns a version string composed of the initialization status, a time value if vertex movement is active, and the values key derived from the graph material.",
+      "params": {},
+      "returns": "A string representing the shader version.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphTime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shadow-shader.ts#GraphShadowShader.editSource",
+      "label": "Method",
+      "name": "GraphShadowShader.editSource",
+      "parent": "GraphShadowShader",
+      "signature": "protected override editSource(source: string, stage: 'vertex' | 'fragment'): string",
+      "description": "Modifies the shader source code based on the rendering stage. If the stage is 'vertex', it processes the source using fillGraphVertex; otherwise, it returns the source unmodified.",
+      "params": {
+        "source": "The raw shader source code.",
+        "stage": "The rendering stage ('vertex' or 'fragment')."
+      },
+      "returns": "The modified shader source string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "fillGraphVertex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shadow-shader.ts#GraphShadowShader.begin",
+      "label": "Method",
+      "name": "GraphShadowShader.begin",
+      "parent": "GraphShadowShader",
+      "signature": "begin(buffers: WebGLBuffers, world: mat4, light: mat4, skin: WebGLTexture | null, instances: InstanceSource | null): Shader | null",
+      "description": "Prepares the shader for the shadow pass by setting up uniforms and binding necessary resources. It activates the shader, sets light and world matrices, calculates and sets the inverse transpose matrix for normals, sets the camera position, applies the graph binding, binds the skin texture if present, and binds the vertex array based on instance data.",
+      "params": {
+        "buffers": "The mesh shader's buffers.",
+        "world": "The world transformation matrix (mat4).",
+        "light": "The light transformation matrix (mat4).",
+        "skin": "An optional WebGLTexture for skinning data.",
+        "instances": "Optional instance source data."
+      },
+      "returns": "The shader instance itself, or null if not initialized.",
+      "raises": [],
+      "side_effects": "Mutates internal state by setting buffers, and performs GL state changes (activating textures, binding VAO).",
+      "calls": [
+        "this.binding.apply",
+        "mat3.normalFromMat4",
+        "Camera.mainCamera.transform.worldPosition",
+        "this.bindVertexArray"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-shadow-shader.ts#GraphShadowShader.destroy",
+      "label": "Method",
+      "name": "GraphShadowShader.destroy",
+      "parent": "GraphShadowShader",
+      "signature": "override destroy(): void",
+      "description": "Resets internal buffer references to null for all standard mesh buffers, ensuring proper cleanup of resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal _buffers state by setting all buffer properties to null.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

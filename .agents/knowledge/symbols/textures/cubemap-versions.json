@@ -1,0 +1,67 @@
+{
+  "source_path": "/textures/cubemap-versions.ts",
+  "symbols": [
+    {
+      "id": "textures/cubemap-versions.ts#CubemapVersions",
+      "label": "Class",
+      "name": "CubemapVersions",
+      "parent": "",
+      "signature": "export class CubemapVersions {",
+      "description": "Class that maintains a static count of how many times specific cubemap URIs have been registered as changed. It uses a static Map to store and retrieve these version counts across all calls.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the static 'versions' Map upon calling 'changed'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "textures/cubemap-versions.ts#CubemapVersions.versions",
+      "label": "Variable",
+      "name": "versions",
+      "parent": "CubemapVersions",
+      "signature": "private static readonly versions = new Map<string, number>();",
+      "description": "A static, private Map used internally by CubemapVersions to store the version count (number) associated with each cubemap URI (string).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "textures/cubemap-versions.ts#CubemapVersions.of",
+      "label": "Method",
+      "name": "CubemapVersions.of",
+      "parent": "CubemapVersions",
+      "signature": "static of(uri: string): number",
+      "description": "Retrieves the current version count for a given cubemap URI. If the URI is not found in the internal versions Map, it defaults and returns 0.",
+      "params": {
+        "uri": "The URI of the cubemap to check"
+      },
+      "returns": "The current version count (number) for the URI, or 0 if unseen",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "textures/cubemap-versions.ts#CubemapVersions.changed",
+      "label": "Method",
+      "name": "CubemapVersions.changed",
+      "parent": "CubemapVersions",
+      "signature": "static changed(uri: string): void",
+      "description": "Marks a specific cubemap file as changed by incrementing its version count. It first retrieves the current count using 'of(uri)' and then sets the new count to be one greater.",
+      "params": {
+        "uri": "The URI of the cubemap that has changed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the static 'versions' Map by incrementing the count for the given URI",
+      "calls": [
+        "CubemapVersions.of"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

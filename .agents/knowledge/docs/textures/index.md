@@ -1,29 +1,27 @@
 # Textures Index (`src/textures/index.ts`)
 
-This file aggregates and re-exports various texture-related components from the omega-engine.
+This file aggregates and re-exports all texture-related components from the omega-engine, acting as a central entry point for texture types.
 
 ## Look here to
-- Export a specific texture type (e.g., `RenderTexture` or `CubemapTexture`) from the engine.
-- Change the set of available texture implementations exposed by the engine.
-- Find the primary entry point for texture definitions across the engine.
+- Find all available texture implementations to use in the engine.
+- See which specific texture types are available for export.
+- Determine the primary entry point for accessing texture utilities.
 
 ## Not here
-- The implementation details of a specific texture type (e.g., how `texture` works). Refer to the individual component files.
-- Engine initialization logic. See [engine.md](/engine.md).
+- Detailed implementation logic for any specific texture type (e.g., `texture`, `cubemap-texture`).
+- Engine initialization or core system setup ([engine.ts](/engine.md)).
+- General application entry points ([index.ts](/index.md)).
 
 ## How it works
-### Exporting Texture Components
-1. The module uses `export * from './texture'` to expose all symbols from the `./texture` module.
-2. It sequentially exports symbols from `./cubemap-texture`, `./render-texture`, `./texture-array`, and `./alpha-cutout`.
+Definitions only: no runtime flow. This file simply re-exports symbols from sibling modules: `texture`, `cubemap-texture`, `cubemap-file`, `file-cubemap`, `cubemap-versions`, `render-texture`, `texture-array`, and `alpha-cutout`.
 
 ## Changing it
-### Adding a new texture type
-1. Create the new texture implementation file (e.g., `./new-texture`).
+### Adding a new texture type export
+1. Create the new texture implementation file (e.g., `new-texture.ts`).
 2. Add `export * from './new-texture'` to `src/textures/index.ts`.
 
 ## Contracts & pitfalls
-- This file acts purely as an aggregation layer; it does not contain runtime logic or state.
-- Changes here affect the public API surface of the texture subsystem.
+No special contracts.
 
 ## Configuration
 No configuration.

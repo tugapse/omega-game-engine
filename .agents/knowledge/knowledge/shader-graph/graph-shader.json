@@ -6,32 +6,42 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "GraphShader extends LitShader to render surfaces whose appearance is dynamically defined by a shader graph. It manages the lifecycle of the shader binding, ensuring the graph data is correctly injected into the shader program during initialization and rendering. It handles shader recompilation when the underlying graph definition changes, allowing for dynamic material updates within a lit rendering pipeline."
+    "semantic_summary": "GraphShader extends LitShader to manage rendering surfaces defined by a complex shader graph structure. It is responsible for initializing the graph binding, managing the associated shadow shader, and dynamically injecting graph-specific data into the shader source during compilation. Its core role is bridging the declarative graph definition with the imperative rendering pipeline, ensuring correct data flow during rendering and handling shader recompilation upon graph changes."
   },
   "graph_edges": [
     {
       "source": "/shader-graph/graph-shader.ts",
-      "target": "/shaders/lit-shader.ts",
+      "target": "/shaders/lit-shader.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/shader-graph/graph-shader.ts",
+      "target": "/shaders/shader-sources.json",
       "relation": "imports"
     },
     {
       "source": "/shader-graph/graph-shader.ts",
-      "target": "/shaders/shader-sources.ts",
+      "target": "/shaders/shader.json",
       "relation": "imports"
     },
     {
       "source": "/shader-graph/graph-shader.ts",
-      "target": "/shader-graph/graph-binding.ts",
+      "target": "/shader-graph/graph-binding.json",
       "relation": "imports"
     },
     {
       "source": "/shader-graph/graph-shader.ts",
-      "target": "/shader-graph/graph-material.ts",
+      "target": "/shader-graph/graph-material.json",
       "relation": "imports"
     },
     {
       "source": "/shader-graph/graph-shader.ts",
-      "target": "/shader-graph/graph-source.ts",
+      "target": "/shader-graph/graph-shadow-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shader.ts",
+      "target": "/shader-graph/graph-source.json",
       "relation": "imports"
     }
   ],
