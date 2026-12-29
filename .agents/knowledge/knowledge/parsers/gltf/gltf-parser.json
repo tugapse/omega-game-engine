@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "GltfParser",
+    "name": "gltf-parser",
     "source_path": "/parsers/gltf/gltf-parser.ts",
     "doc_path": "/parsers/gltf/gltf-parser.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component, GltfParser, is the primary entry point for deserializing glTF 2.0 assets, supporting both JSON and binary (GLB) formats. It orchestrates the conversion process by utilizing GltfConverter to process images, materials, meshes, nodes, skins, and animations into a structured ModelData object. It handles complex tasks like buffer resolution, node hierarchy traversal, and transforming glTF data structures into engine-specific representations."
+    "semantic_summary": "This component, GltfParser, is the primary entry point for deserializing glTF 2.0 assets, supporting both JSON and binary GLB formats. It orchestrates the conversion process by utilizing GltfReader and GltfConverter to transform raw buffer data into a structured ModelData object. Its core responsibility is to build the scene hierarchy, parse meshes, materials, and animations by resolving complex internal references. It manages the pipeline sequence: images, materials, meshes, nodes, skins, and animations."
   },
   "graph_edges": [
     {

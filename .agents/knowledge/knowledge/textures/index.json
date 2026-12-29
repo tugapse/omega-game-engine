@@ -6,7 +6,7 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module functions as a central aggregation and re-export layer for all texture-related components within the omega-engine. Its primary role is to expose a unified public API surface by importing and re-exporting symbols from specific texture implementation files. It contains no runtime logic, acting purely as a dependency aggregator for the texture subsystem."
+    "semantic_summary": "This module functions as a central aggregation point for the omega-engine's texture components. Its primary role is to re-export all specific texture implementations from sibling modules. It serves as the main entry point for consumers needing access to various texture types within the engine architecture."
   },
   "graph_edges": [
     {

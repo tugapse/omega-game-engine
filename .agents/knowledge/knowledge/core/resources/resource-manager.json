@@ -6,107 +6,102 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the central asset management system for a WebGL engine, responsible for loading, caching, and lifecycle management of all core resources such as textures, models, materials, and animations. It coordinates various specialized loaders and parsers to handle diverse asset formats (glTF, FBX, OBJ). It enforces resource isolation per WebGL context and provides methods for acquiring and releasing shared resource handles."
+    "semantic_summary": "This component acts as the central asset management system for a WebGL context, responsible for loading, caching, and lifecycle management of all core game resources like textures, models, shaders, and materials. It orchestrates loading flows, including specialized paths for texture failure handling and sequential model format detection (glTF, FBX, COLLADA, OBJ). It ensures resource sharing across the application by using dedicated ResourceCache instances for different asset types."
   },
   "graph_edges": [
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/interfaces/cubemap.json",
+      "target": "/core/resources/resource-manager.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/obj-parser.json",
+      "target": "/interfaces/cubemap.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/textures/texture.json",
+      "target": "/parsers/obj-parser.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/textures/render-texture.json",
+      "target": "/textures/cubemap.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-cache.json",
+      "target": "/textures/texture.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/resource-loader.json",
+      "target": "/textures/render-texture.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/resources/builtin-textures.json",
+      "target": "/parsers/obj/obj-model-parser.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/shaders/embedded-shaders.json",
+      "target": "/core/resources/resource-manager.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/mesh.json",
+      "target": "/core/resources/resource-manager.json",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/core/model/model-data.json",
+      "target": "/parsers/fbx/fbx-reader.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/props/prop-set.json",
+      "target": "/parsers/fbx/fbx-parser.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/animation/animation-clip.json",
+      "target": "/parsers/collada/collada-parser.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/animation/tracks/animation-clip-file.json",
+      "target": "/parsers/gltf/gltf-parser.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/materials/color-material.json",
+      "target": "/props/prop-set.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/fbx/fbx-reader.json",
+      "target": "/materials/color-material.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/fbx/fbx-parser.json",
+      "target": "/animation/animation-clip.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/collada/collada-parser.json",
+      "target": "/animation/tracks/animation-clip-file.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/obj/obj-model-parser.json",
+      "target": "/materials/material-assets.ts",
       "relation": "imports"
     },
     {
       "source": "/core/resources/resource-manager.ts",
-      "target": "/parsers/gltf/gltf-parser.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/resources/resource-manager.ts",
-      "target": "/core/model/model-part-uri.json",
+      "target": "/shaders/embedded-shaders.ts",
       "relation": "imports"
     }
   ],

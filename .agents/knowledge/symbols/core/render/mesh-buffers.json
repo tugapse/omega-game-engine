@@ -7,7 +7,7 @@
       "name": "InterleavedLayout",
       "parent": "",
       "signature": "export interface InterleavedLayout { stride: number; position: number; normal: number; uv: number; extra: number; }",
-      "description": "Defines the byte offsets within an interleaved vertex structure. It dictates how attributes like position, normal, and UV are located within a single vertex buffer.",
+      "description": "Defines the byte offsets and stride for an interleaved vertex structure, used to interpret vertex data in a single buffer.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Interface",
       "name": "SharedMeshBuffers",
       "parent": "",
-      "signature": "export interface SharedMeshBuffers { position: WebGLBuffer | null; normal: WebGLBuffer | null; uv: WebGLBuffer | null; tangent: WebGLBuffer | null; bitangent: WebGLBuffer | null; indices: WebGLBuffer | null; interleaved?: InterleavedLayout; indexType: number; }",
-      "description": "Represents the collection of GPU buffers associated with a single mesh that are shared across multiple shaders. It holds references to vertex, normal, UV, tangent, bitangent, and index buffers.",
+      "signature": "export interface SharedMeshBuffers { position: WebGLBuffer | null; normal: WebGLBuffer | null; uv: WebGLBuffer | null; tangent: WebGLBuffer | null; bitangent: WebGLBuffer | null; indices: WebGLBuffer | null; color?: WebGLBuffer | null; uv2?: WebGLBuffer | null; interleaved?: InterleavedLayout; indexType: number; }",
+      "description": "Represents the set of GPU buffers associated with a single mesh, which can be shared across multiple renderers using the same WebGL context.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,11 +35,11 @@
       "name": "shared",
       "parent": "",
       "signature": "const shared = new WeakMap<WebGL2RenderingContext, WeakMap<MeshData, SharedMeshBuffers>>();",
-      "description": "A WeakMap used to cache SharedMeshBuffers, keyed first by the WebGL2RenderingContext and then by the MeshData object. This ensures buffers are uploaded only once per context for a given mesh.",
+      "description": "A WeakMap used to cache shared mesh buffers, keyed first by the WebGL context and then by the specific MeshData instance.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "maintains shared state across calls to SharedMeshes.buffers",
+      "side_effects": "maintains state across calls by storing buffers keyed by context and mesh instance.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -49,11 +49,11 @@
       "name": "sharedBufferStats",
       "parent": "",
       "signature": "export const sharedBufferStats = { uploads: 0 };",
-      "description": "An object used to track the total number of times the shared buffer cache has initiated a new buffer upload across all contexts.",
+      "description": "An object used to track metrics, specifically counting the total number of times shared buffers have been uploaded to the GPU across all contexts.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the 'uploads' count",
+      "side_effects": "mutates the 'uploads' counter upon buffer creation.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -63,11 +63,11 @@
       "name": "SharedMeshes",
       "parent": "",
       "signature": "export class SharedMeshes { ... }",
-      "description": "Manages the lifecycle and retrieval of GPU buffers for meshes, ensuring that mesh data is uploaded to the WebGL context only once per context, even if multiple shaders utilize it.",
+      "description": "Manages the lifecycle and sharing of GPU buffers for meshes within a WebGL context, ensuring meshes are uploaded only once per context.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "modifies the shared cache and increments upload statistics.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -77,15 +77,15 @@
       "name": "SharedMeshes.buffers",
       "parent": "SharedMeshes",
       "signature": "static buffers(gl: WebGL2RenderingContext, mesh: MeshData, create: () => SharedMeshBuffers): SharedMeshBuffers",
-      "description": "Retrieves the shared GPU buffers for a given mesh on a specific WebGL context. If the buffers do not exist for that context and mesh, it executes the provided 'create' function to generate them, increments the upload counter, and stores the result.",
+      "description": "Retrieves the shared GPU buffers for a given mesh on a specific context; if the buffers do not exist, it calls the provided 'create' function to generate them and caches the result.",
       "params": {
         "gl": "The WebGL rendering context.",
         "mesh": "The MeshData object whose buffers are being requested.",
         "create": "A function responsible for creating and uploading the mesh buffers."
       },
-      "returns": "The SharedMeshBuffers object for the mesh on the context.",
+      "returns": "The SharedMeshBuffers object containing the mesh's GPU resources.",
       "raises": [],
-      "side_effects": "mutates the 'shared' WeakMap and increments 'sharedBufferStats.uploads' if buffers are newly created.",
+      "side_effects": "updates the internal shared cache and increments sharedBufferStats.uploads if new buffers are created.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -95,12 +95,12 @@
       "name": "SharedMeshes.has",
       "parent": "SharedMeshes",
       "signature": "static has(gl: WebGL2RenderingContext, mesh: MeshData): boolean",
-      "description": "Checks whether the shared buffers for a specific mesh have already been created and cached for a given WebGL context.",
+      "description": "Checks if the shared buffer cache already contains an entry for a specific mesh within the provided WebGL context.",
       "params": {
         "gl": "The WebGL rendering context.",
-        "mesh": "The MeshData object to check."
+        "mesh": "The MeshData object to check for."
       },
-      "returns": "A boolean indicating if buffers exist.",
+      "returns": "True if buffers exist for the mesh on the context, otherwise false.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -112,14 +112,14 @@
       "name": "SharedMeshes.release",
       "parent": "SharedMeshes",
       "signature": "static release(gl: WebGL2RenderingContext, mesh: MeshData): void",
-      "description": "Deletes a mesh's associated shared buffers from the cache for a specific WebGL context and releases the underlying GPU resources. It iterates over all tracked buffers and calls gl.deleteBuffer() on them.",
+      "description": "Removes a mesh's associated buffers from the shared cache for a given context and explicitly deletes all associated GPU buffers from the context.",
       "params": {
         "gl": "The WebGL rendering context.",
-        "mesh": "The MeshData object whose buffers are being released."
+        "mesh": "The MeshData object whose buffers should be released."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "removes the mesh entry from the context's cache and calls gl.deleteBuffer() for all associated buffers.",
+      "side_effects": "removes the mesh entry from the cache and calls gl.deleteBuffer() for all associated buffers.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -129,14 +129,14 @@
       "name": "SharedMeshes.uploadPacked",
       "parent": "SharedMeshes",
       "signature": "static uploadPacked(gl: WebGL2RenderingContext, mesh: PackedMeshData): SharedMeshBuffers",
-      "description": "Uploads the vertex and index data from a PackedMeshData object directly to the GPU buffers. It creates and binds vertex and index buffers, uploads the packed data, and constructs the SharedMeshBuffers object, setting up interleaved layout information.",
+      "description": "Creates and uploads vertex and index buffers directly from the packed data of a mesh to the GPU, returning a new set of shared buffers.",
       "params": {
         "gl": "The WebGL rendering context.",
         "mesh": "The PackedMeshData object containing packed vertex and index data."
       },
-      "returns": "The newly created SharedMeshBuffers object.",
+      "returns": "A SharedMeshBuffers object containing the newly created GPU buffers.",
       "raises": [],
-      "side_effects": "creates and uploads buffers to the WebGL context (gl.createBuffer, gl.bufferData).",
+      "side_effects": "creates and populates WebGLBuffer objects on the GPU context.",
       "calls": [],
       "docstring_drift": ""
     }

@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the SkyboxMaterial class, which extends CubemapMaterial to specialize in rendering procedural skybox effects. It manages specific atmospheric parameters such as skyColor, horizonColor, turbidity, and airDensity. The class provides custom serialization and deserialization logic to correctly handle these procedural properties when interacting with JSON data structures."
+    "semantic_summary": "This component defines the SkyboxMaterial class, which extends CubemapMaterial to manage procedural rendering properties for skyboxes. It handles initialization, serialization, and deserialization of specific sky parameters such as skyColor, horizonColor, and atmospheric effects like turbidity and airDensity. Its primary role is to provide detailed, configurable visual characteristics for sky rendering within the engine context."
   },
   "graph_edges": [
     {

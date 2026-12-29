@@ -1,46 +1,48 @@
 # SkyboxMaterial (`src/materials/skybox-material.ts`)
 
-This file defines the `SkyboxMaterial` class, which extends `CubemapMaterial` to provide procedural parameters for rendering skybox effects, including colors and atmospheric properties.
+This file defines the `SkyboxMaterial` class, which extends `CubemapMaterial` to manage procedural sky properties like colors, atmospheric effects, and panorama settings for rendering skyboxes.
 
 ## Look here to
-- How do I modify the default sky color or horizon color for a skybox?
-- Where is the logic to load `SkyboxMaterial` properties from a saved JSON file?
-- What are the default values for `turbidity` or `airDensity` when a new `SkyboxMaterial` is instantiated?
-- How do I override the base `CubemapMaterial` serialization/deserialization process for skybox-specific fields?
+- How do I change the default sky color or horizon color for a new skybox setup?
+- Where is the logic to load `SkyboxMaterial` properties from a saved JSON object?
+- What are the default values for atmospheric parameters like `turbidity` or `airDensity`?
+- How can I override the default `exponent` when creating a `SkyboxMaterial` instance?
 
 ## Not here
-- The base implementation of material loading/saving is handled by `CubemapMaterial` (which is inherited).
-- Engine initialization or overall application flow is managed in `engine.ts`.
+- The base functionality of the material (e.g., texture mapping) is handled by `CubemapMaterial` ([./cubemap-material.md](/src/materials/cubemap-material.md)).
+- The overall engine lifecycle or material registration is handled by `engine.ts` ([./engine.md](/src/engine.ts.md)).
 
 ## How it works
-### Instantiating a new SkyboxMaterial
+### Instantiation and Property Setting
 1. An instance of `SkyboxMaterial` is created, inheriting from `CubemapMaterial`.
-2. Default procedural properties (`skyColor`, `horizonColor`, `groundColor`, `exponent`, `atmosphere`, `turbidity`, etc.) are initialized using their defined defaults.
+2. Default values are set for `skyColor`, `horizonColor`, `groundColor`, and `exponent`.
+3. Procedural properties like `atmosphere`, `turbidity`, `airDensity`, `airColor`, `skyBrightness`, `nightColor`, `altitude`, `panorama`, `panoramaRotation`, and `panoramaExposure` are initialized with default values or ranges.
 
-### Serializing SkyboxMaterial to JSON
-1. `toJsonObject()` is called, which first calls `super.toJsonObject()` to include base material data.
-2. It then explicitly merges all `SkyboxMaterial` specific properties (`horizonColor`, `skyColor`, `groundColor`, `exponent`, `atmosphere`, `turbidity`, etc.) into the resulting `JsonSerializedData`.
+### Serialization (`toJsonObject`)
+1. The method calls `super.toJsonObject()` to get base material data.
+2. It then merges the base data with serialized versions of all specific `SkyboxMaterial` properties (`horizonColor`, `skyColor`, `groundColor`, `exponent`, `atmosphere`, and all `NumberRange`/`Color` properties).
 
-### Deserializing SkyboxMaterial from JSON
-1. `fromJson(jsonObject)` is called, which first executes `super.fromJson(jsonObject)` to load base material data.
-2. It then explicitly reconstructs the skybox properties: `horizonColor`, `skyColor`, and `groundColor` are recreated using `Color.createFromJsonData`.
-3. Scalar properties like `exponent` and `atmosphere` are set, using fallbacks for `exponent` if the key is missing.
-4. All other range/color properties are iterated over, and `fromJson` is called on the respective property object if the key exists in `jsonObject`.
+### Deserialization (`fromJson`)
+1. The method calls `super.fromJson(jsonObject)` to handle base material loading.
+2. It then reconstructs specific properties: `horizonColor`, `skyColor`, and `groundColor` are created using `Color.createFromJsonData`.
+3. `exponent` is loaded from `jsonObject` or falls back to the instance default.
+4. `atmosphere` is set based on the boolean presence in `jsonObject`.
+5. All other complex properties (`turbidity`, `airDensity`, etc.) are iterated over, and their respective `fromJson` methods are called if the key exists in `jsonObject`.
 
 ## Changing it
-### Adjusting default atmospheric appearance
-1. Modify the initial values of `skyColor`, `horizonColor`, or `groundColor` in the class definition.
-2. If the change affects serialization, ensure the corresponding `toJsonObject` entry is correct (it currently is).
+### Adjusting Default Atmospheric Behavior
+1. Modify the default values for `turbidity`, `airDensity`, or `skyBrightness` directly on the properties within `SkyboxMaterial`.
+2. If the change needs to be globally configurable, update the relevant configuration source (not present in this file).
 
-### Changing how atmospheric properties are loaded from disk
-1. Modify the logic within `fromJson(jsonObject)` to change how properties like `exponent` are handled (e.g., changing the fallback from `this.exponent` to a hardcoded value).
-2. Ensure the corresponding property type (e.g., `NumberRange`) has a compatible `fromJson` method.
+### Implementing a Custom Sky Color Fallback
+1. Modify the default value of `skyColor` in `SkyboxMaterial`.
+2. If the change must be conditional based on runtime state, modify the `fromJson` logic to check for a specific flag before applying the default.
 
 ## Contracts & pitfalls
-- The `SkyboxMaterial` relies on `CubemapMaterial` correctly handling its base serialization/deserialization via `super.toJsonObject()` and `super.fromJson()`.
-- When deserializing, if `jsonObject['exponent']` is missing, the instance retains its default value of `0.6`.
-- The `atmosphere` flag defaults to `false` unless explicitly set in the JSON, and the deserialization uses `!!jsonObject['atmosphere']` to ensure a boolean result.
-- All properties that are `NumberRange` objects must have a functional `fromJson` method to correctly load their min/max/current values from the JSON structure.
+- `SkyboxMaterial` relies on `CubemapMaterial` for base serialization/deserialization.
+- When deserializing, if `jsonObject['exponent']` is missing, the instance default (`0.6`) is used.
+- The `atmosphere` property defaults to `false` unless explicitly set in the JSON data.
+- All `NumberRange` properties must be correctly serialized/deserialized via their own `toJsonObject`/`fromJson` methods for data integrity.
 
 ## Configuration
 No configuration.

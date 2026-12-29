@@ -1,0 +1,152 @@
+{
+  "source_path": "/textures/file-cubemap.ts",
+  "symbols": [
+    {
+      "id": "/src/textures/file-cubemap.ts#WIDEST",
+      "label": "Constant",
+      "name": "WIDEST",
+      "parent": "",
+      "signature": "const WIDEST = 2048;",
+      "description": "Defines the maximum allowed dimension for any cubemap face.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/file-cubemap.ts#CubemapFileReader",
+      "label": "Interface",
+      "name": "CubemapFileReader",
+      "parent": "",
+      "signature": "export interface CubemapFileReader { loadText(uri: string): Promise<string>; loadImage(uri: string): Promise<LoadedImage>; }",
+      "description": "Interface defining methods for reading cubemap files, specifically for loading raw text content and individual image resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/file-cubemap.ts#FileCubemap",
+      "label": "Class",
+      "name": "FileCubemap",
+      "parent": "CubemapTexture",
+      "signature": "export class FileCubemap extends CubemapTexture {",
+      "description": "A texture class responsible for loading and managing cubemap data from a specific .cubemap file URI using a provided file reader interface. It augments CubemapTexture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/file-cubemap.ts#FileCubemap.size",
+      "label": "Property",
+      "name": "FileCubemap.size",
+      "parent": "FileCubemap",
+      "signature": "get size(): number { return this._width; }",
+      "description": "Returns the width of the cubemap texture in texels, which is equivalent to its height.",
+      "params": {},
+      "returns": "the width of the cubemap texture",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/file-cubemap.ts#FileCubemap.constructor",
+      "label": "Constructor",
+      "name": "FileCubemap.constructor",
+      "parent": "FileCubemap",
+      "signature": "constructor(gl: WebGL2RenderingContext, readonly fileUri: string, private readonly files: CubemapFileReader)",
+      "description": "Constructs a FileCubemap instance, requiring a WebGL2RenderingContext, the URI of the cubemap file, and an implementation of the CubemapFileReader interface.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for texture operations",
+        "fileUri": "The relative URI pointing to the .cubemap file",
+        "files": "The object implementing CubemapFileReader to handle file I/O"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/file-cubemap.ts#FileCubemap.load",
+      "label": "Method",
+      "name": "FileCubemap.load",
+      "parent": "FileCubemap",
+      "signature": "override async load(): Promise<void>",
+      "description": "Initiates the texture loading process by first reading the cubemap file content, then concurrently loading all required face images. It calculates the final texture size, creates the WebGL texture using the loaded images, and replaces the old texture if one exists.",
+      "params": {},
+      "returns": "a Promise that resolves when loading is complete",
+      "raises": [],
+      "side_effects": "mutates this._glTexture, this._width, this._height, and sets this.isLoaded to true",
+      "calls": [
+        "this.files.loadText",
+        "CubemapFile.read",
+        "this.files.loadImage",
+        "FileCubemap.sizeFor",
+        "FileCubemap.send",
+        "FileCubemap.turned"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/file-cubemap.ts#FileCubemap.sizeFor",
+      "label": "Method",
+      "name": "FileCubemap.sizeFor",
+      "parent": "FileCubemap",
+      "signature": "static sizeFor(images: readonly (Pick<LoadedImage, 'width' | 'height'> | null)[]): number",
+      "description": "Determines the final texture size for the cubemap by finding the maximum dimension among all loaded images, ensuring the result is at least 1 and does not exceed the predefined WIDEST constant.",
+      "params": {
+        "images": "An array where each element is a loaded image or null, containing width and height properties"
+      },
+      "returns": "the calculated maximum side size",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/file-cubemap.ts#FileCubemap.turned",
+      "label": "Method",
+      "name": "FileCubemap.turned",
+      "parent": "FileCubemap",
+      "signature": "private static turned(image: LoadedImage | null, side: CubemapSideInfo, size: number): HTMLCanvasElement",
+      "description": "Creates an HTML canvas element representing a single cubemap face. If an image is provided, it draws the image onto the canvas after applying a specific transformation (mirroring or flipping) based on the side's forward vector; otherwise, it fills the canvas with a solid color.",
+      "params": {
+        "image": "The loaded image for the face, or null if loading failed",
+        "side": "Information about the specific cubemap side",
+        "size": "The uniform size for the cubemap faces"
+      },
+      "returns": "a canvas element containing the prepared face data",
+      "raises": [],
+      "side_effects": "creates a new HTML canvas element",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/textures/file-cubemap.ts#FileCubemap.send",
+      "label": "Method",
+      "name": "FileCubemap.send",
+      "parent": "FileCubemap",
+      "signature": "private static send(gl: WebGL2RenderingContext, size: number, faces: readonly HTMLCanvasElement[]): WebGLTexture",
+      "description": "Generates and configures a WebGL texture object for the cubemap. It sets up necessary pixel store states, binds the texture, uploads the data from each prepared canvas face using texSubImage2D, configures filtering and wrapping parameters, and generates mipmaps.",
+      "params": {
+        "gl": "The WebGL2RenderingContext",
+        "size": "The uniform size of the cubemap faces",
+        "faces": "An array of HTMLCanvasElement objects, one for each cubemap side"
+      },
+      "returns": "the newly created WebGLTexture object",
+      "raises": [],
+      "side_effects": "creates and configures a WebGLTexture object on the GPU",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

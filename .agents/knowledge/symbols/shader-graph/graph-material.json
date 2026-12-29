@@ -7,7 +7,7 @@
       "name": "GraphMaterial",
       "parent": "",
       "signature": "export class GraphMaterial extends LitMaterial {",
-      "description": "Material that is rendered using a compiled shader graph. It manages the reference to the compiled graph, allows overriding graph property defaults with custom values, and handles texture assignments.",
+      "description": "Material that is drawn using a compiled shader graph, allowing it to override default material properties with values defined in the graph. It inherits base material behavior from LitMaterial.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "graphUri",
       "parent": "GraphMaterial",
       "signature": "public graphUri = '';",
-      "description": "Stores the URI pointing to the compiled shader graph file. It is empty when the graph is embedded directly within the material instance.",
+      "description": "Stores the URI pointing to the compiled shader graph file. It is empty if the graph is kept internally within the material instance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "graph",
       "parent": "GraphMaterial",
       "signature": "public graph: CompiledShaderGraph | null = null;",
-      "description": "Holds the compiled shader graph object after it has been successfully loaded. This can be set directly to represent a graph without an external file.",
+      "description": "Holds the compiled shader graph object once it has been successfully loaded. It can be set directly to load a graph without referencing a file.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "values",
       "parent": "GraphMaterial",
       "signature": "public values: Record<string, number[]> = {};",
-      "description": "A record storing the material's custom numerical values, keyed by property name. These values override the defaults defined in the shader graph.",
+      "description": "A record storing the material's custom numeric values, keyed by property name. These values override the defaults provided by the shader graph.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "textures",
       "parent": "GraphMaterial",
       "signature": "public textures: Record<string, Texture> = {};",
-      "description": "A record holding the material's custom texture assignments, keyed by property name. These textures override the defaults defined in the shader graph.",
+      "description": "A record storing the material's custom textures, keyed by property name. These textures override the defaults defined in the shader graph.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/shader-graph/graph-material.ts#GraphMaterial.loading",
+      "id": "src/shader-graph/graph-material.ts#GraphMaterial.cubemaps",
+      "label": "Property",
+      "name": "cubemaps",
+      "parent": "GraphMaterial",
+      "signature": "public cubemaps: Record<string, string> = {};",
+      "description": "A record storing the material's custom cubemaps, keyed by property name. These URIs override the defaults specified in the shader graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/shader-graph/graph-material.ts#GraphMaterial._loading",
       "label": "Property",
       "name": "loading",
       "parent": "GraphMaterial",
       "signature": "private loading: Promise<CompiledShaderGraph> | null = null;",
-      "description": "A private promise tracker used to ensure that only one asynchronous graph loading operation is performed concurrently for a given graph URI.",
+      "description": "Holds a promise representing the ongoing process of loading a graph file, ensuring that the graph is fetched only once across multiple requests.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -105,13 +119,13 @@
       "name": "loadGraph",
       "parent": "GraphMaterial",
       "signature": "public loadGraph(): Promise<CompiledShaderGraph>",
-      "description": "Loads the compiled shader graph from the URI specified in `this.graphUri`. It checks for an existing graph first; if `graphUri` is empty, it rejects immediately. If loading is in progress, it returns the existing promise to prevent concurrent loading.",
+      "description": "Loads the compiled shader graph from the URI specified in graphUri. It caches the result in the 'loading' promise to prevent redundant fetches. If graphUri is empty, it rejects immediately. If the graph is already loaded, it returns the cached instance.",
       "params": {},
-      "returns": "a Promise that resolves with the loaded CompiledShaderGraph",
+      "returns": "a Promise resolving to the CompiledShaderGraph",
       "raises": [
-        "Error when no shader graph is set."
+        "Error when no shader graph is set"
       ],
-      "side_effects": "initiates an asynchronous resource fetch via Resources.for().getShader()",
+      "side_effects": "initiates network/resource fetching via Resources.for().getShader",
       "calls": [
         "Resources.for().getShader"
       ],
@@ -123,11 +137,11 @@
       "name": "numbersOf",
       "parent": "GraphMaterial",
       "signature": "public numbersOf(property: GraphProperty): number[]",
-      "description": "Returns the numerical values for a given graph property. It prioritizes the custom value stored in `this.values` if its length matches the property's default length; otherwise, it returns the graph's default value.",
+      "description": "Determines the numeric value for a specific graph property. It returns the material's own value if it exists and matches the expected length; otherwise, it returns the default value defined in the GraphProperty.",
       "params": {
         "property": "One of the graph's number properties"
       },
-      "returns": "the array of numbers for the property",
+      "returns": "the corresponding number array",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -139,7 +153,7 @@
       "name": "toJsonObject",
       "parent": "GraphMaterial",
       "signature": "override toJsonObject(): JsonSerializedData",
-      "description": "Serializes the material's state into a JSON structure. It includes the base material properties, the `graphUri`, and conditionally includes the `graph` object if it is set or if `graphUri` is present. It also includes deep clones of custom `values` and serialized `graphTextures`.",
+      "description": "Serializes the material instance into a JSON structure. It includes the graph URI, the graph object (if present), the material's custom values and textures, and conditionally includes cubemaps.",
       "params": {},
       "returns": "a JsonSerializedData object",
       "raises": [],
@@ -153,13 +167,13 @@
       "name": "fromJson",
       "parent": "GraphMaterial",
       "signature": "override async fromJson(jsonObject: JsonSerializedData): Promise<void>",
-      "description": "Deserializes the material from a JSON object. It reads `graphUri` and attempts to parse the graph if present. It clones custom values, calls the base class's `fromJson`, and then iterates over `graphTextures` to asynchronously fetch and deserialize each texture using Resources.for().getTexture().",
+      "description": "Deserializes the material from a JSON object. It reads the graph URI and attempts to parse the graph, clones values, and then iterates over graphTextures to fetch and deserialize each texture using Resources.for().getTexture.",
       "params": {
-        "jsonObject": "The JSON object containing serialized material data"
+        "jsonObject": "The serialized data object"
       },
       "returns": "a Promise that resolves when deserialization is complete",
       "raises": [],
-      "side_effects": "mutates `this.textures` by fetching resources from disk/network",
+      "side_effects": "fetches textures via Resources.for().getTexture",
       "calls": [
         "Resources.for().getTexture"
       ],
@@ -171,11 +185,11 @@
       "name": "destroy",
       "parent": "GraphMaterial",
       "signature": "public override destroy(): void",
-      "description": "Cleans up the material's resources. It first calls the base class's destroy method and then iterates over all textures held in `this.textures`, calling destroy on each one.",
+      "description": "Cleans up the material instance. It first calls the base class destroy method and then iterates over all stored textures, calling destroy on each one.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls destroy on all associated Texture objects",
+      "side_effects": "destroys all textures held in this.textures",
       "calls": [],
       "docstring_drift": ""
     }

@@ -7,9 +7,9 @@
       "name": "GltfParseOptions",
       "parent": "",
       "signature": "export interface GltfParseOptions { flatShading?: boolean; }",
-      "description": "Options controlling how a glTF / GLB model is parsed. Allows configuration of shading behavior for meshes.",
+      "description": "Options controlling how a glTF / GLB model is parsed. It allows configuration of shading behavior for meshes.",
       "params": {
-        "flatShading": "When true, meshes that do not provide vertex normals are flagged for flat shading instead of smooth shading. Defaults to `false` (smooth shading)."
+        "flatShading": "Flag to force flat shading for meshes lacking vertex normals, defaults to false (smooth shading)."
       },
       "returns": "",
       "raises": [],
@@ -23,7 +23,7 @@
       "name": "ParsedPrimitiveRef",
       "parent": "",
       "signature": "interface ParsedPrimitiveRef { meshIndex: number; materialIndex?: number; }",
-      "description": "A reference structure mapping a glTF mesh index to its corresponding parsed engine mesh and material indices.",
+      "description": "A reference structure used internally to map glTF mesh indices to parsed engine mesh and material entries.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -37,7 +37,7 @@
       "name": "GltfParser",
       "parent": "",
       "signature": "export class GltfParser {",
-      "description": "Service responsible for parsing glTF 2.0 files (both .glb binary and .gltf JSON) into a structured ModelData object containing scene hierarchy, meshes, materials, animations, and images.",
+      "description": "Service that parses glTF 2.0 files (both .glb binary and .gltf JSON) into a structured ModelData object containing scene hierarchy, meshes, materials, and animations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -51,7 +51,7 @@
       "name": "GltfParser.isGlb",
       "parent": "GltfParser",
       "signature": "static isGlb(buffer: ArrayBuffer): boolean",
-      "description": "Checks whether the provided buffer is a GLB binary file by calling GltfReader.isGlb.",
+      "description": "Checks whether the provided buffer is a GLB binary file by checking its magic bytes.",
       "params": {
         "buffer": "The raw file bytes to check."
       },
@@ -69,7 +69,7 @@
       "name": "GltfParser.isGltf",
       "parent": "GltfParser",
       "signature": "static isGltf(buffer: ArrayBuffer): boolean",
-      "description": "Checks whether the provided buffer is a UTF-8 glTF 2.0 JSON document by calling GltfReader.isGltf.",
+      "description": "Checks whether the provided buffer is a UTF-8 glTF 2.0 JSON document.",
       "params": {
         "buffer": "The raw file bytes to check."
       },
@@ -87,7 +87,7 @@
       "name": "GltfParser.isGltfOrGlb",
       "parent": "GltfParser",
       "signature": "static isGltfOrGlb(buffer: ArrayBuffer): boolean",
-      "description": "Checks whether the provided buffer is either a .glb or .gltf (2.0) file by calling GltfReader.isGltfOrGlb.",
+      "description": "Checks whether the provided buffer is either a .glb or .gltf (2.0) file.",
       "params": {
         "buffer": "The raw file bytes to check."
       },
@@ -105,17 +105,16 @@
       "name": "GltfParser.parse",
       "parent": "GltfParser",
       "signature": "static parse(buffer: ArrayBuffer, options: GltfParseOptions = {}): ModelData",
-      "description": "Parses a .glb or .gltf buffer into a ModelData object. It first uses GltfReader.read to separate the document and binary data, then initializes and runs the GltfConverter to perform the full conversion.",
+      "description": "Parses a .glb or .gltf buffer into a ModelData object. It first uses GltfReader to separate the document and binary data, then initializes and runs the GltfConverter to execute the full parsing pipeline.",
       "params": {
-        "buffer": "Raw file bytes.",
+        "buffer": "Raw file bytes to parse.",
         "options": "Optional parse settings, such as flatShading."
       },
       "returns": "The fully constructed ModelData object.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "GltfReader.read",
-        "GltfConverter.convert"
+        "GltfReader.read"
       ],
       "docstring_drift": ""
     },
@@ -125,7 +124,7 @@
       "name": "GltfConverter",
       "parent": "",
       "signature": "class GltfConverter {",
-      "description": "Converter class that takes parsed glTF document and binary data, resolves all necessary buffers, and executes the sequential parsing steps (images, materials, meshes, nodes, skins, animations) to build the final ModelData structure.",
+      "description": "Service responsible for executing the glTF parsing pipeline. It takes the parsed document and binary data, resolves external buffers, and sequentially reads images, materials, meshes, nodes, skins, and animations to build the final ModelData structure.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -139,15 +138,15 @@
       "name": "GltfConverter",
       "parent": "GltfConverter",
       "signature": "constructor(private readonly doc: GltfDocument, private readonly bin: Uint8Array | undefined, private readonly options: GltfParseOptions)",
-      "description": "Initializes the converter by resolving all external and embedded buffers referenced in the glTF document and setting up the accessor reader.",
+      "description": "Initializes the converter by resolving all necessary external buffers and creating the GltfAccessorReader instance.",
       "params": {
         "doc": "The parsed glTF document.",
-        "bin": "The binary data buffer, if present.",
+        "bin": "The main binary buffer, if present.",
         "options": "The parsing options."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Resolves buffers by potentially calling GltfReader.decodeDataUri for embedded URIs.",
+      "side_effects": "Resolves external buffers by checking doc.buffers and decoding data URIs.",
       "calls": [
         "GltfConverter.resolveBuffers"
       ],
@@ -159,9 +158,9 @@
       "name": "GltfConverter.convert",
       "parent": "GltfConverter",
       "signature": "convert(): ModelData",
-      "description": "Executes the full parsing pipeline by calling methods in sequence: readImages, readMaterials, readMeshes, readNodes, readSkins, and readAnimations, returning the populated ModelData instance.",
+      "description": "Executes the complete parsing pipeline by calling readImages, readMaterials, readMeshes, readNodes, readSkins, and readAnimations in sequence. It returns the fully populated ModelData instance.",
       "params": {},
-      "returns": "The ModelData object populated with all parsed assets.",
+      "returns": "The ModelData object containing all parsed scene data.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -180,11 +179,11 @@
       "name": "GltfConverter.resolveBuffers",
       "parent": "GltfConverter",
       "signature": "private resolveBuffers(): (Uint8Array | undefined)[]",
-      "description": "Iterates through the document's buffers. If a buffer has a URI, it attempts to decode it as a Data URI; otherwise, it uses the main binary buffer if it's the first buffer.",
+      "description": "Determines the actual byte arrays for all buffers referenced in the glTF document. It defaults to using the main binary buffer if a buffer entry lacks a URI, or decodes the data URI if one is present.",
       "params": {},
       "returns": "An array of Uint8Array or undefined representing the resolved buffer data.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Reads and decodes data URIs from the document.",
       "calls": [
         "GltfReader.decodeDataUri"
       ],
@@ -196,15 +195,13 @@
       "name": "GltfConverter.readImages",
       "parent": "GltfConverter",
       "signature": "private readImages(): void",
-      "description": "Iterates over all images in the document. If an image has a bufferView, it reads the binary data via the accessor reader. If it has a URI, it attempts Data URI decoding; if that fails, it falls back to using mimeFromPath to determine the MIME type for external URIs.",
+      "description": "Iterates over all images defined in the glTF document. It reads image data either from a buffer view (if available) or by decoding a data URI. If no data source is found, it records the image metadata without content.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "Mutates this.model.images by adding parsed image data.",
       "calls": [
-        "GltfReader.decodeDataUri",
-        "GltfAccessorReader.readBufferView",
-        "GltfConverter.mimeFromPath"
+        "GltfReader.decodeDataUri"
       ],
       "docstring_drift": ""
     },
@@ -214,11 +211,11 @@
       "name": "GltfConverter.imageIndexOfTexture",
       "parent": "GltfConverter",
       "signature": "private imageIndexOfTexture(textureIndex: number | undefined): number | undefined",
-      "description": "Looks up the index of the corresponding ModelImage within the ModelData structure based on a texture index provided in the glTF document.",
+      "description": "Looks up the index of the corresponding image within the ModelData.images array, given a texture index from the glTF document.",
       "params": {
         "textureIndex": "The index of the texture in the glTF document."
       },
-      "returns": "The index of the image in ModelData, or undefined if the texture index is invalid or missing.",
+      "returns": "The index of the image in the ModelData, or undefined if the texture index is invalid or missing.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -230,7 +227,7 @@
       "name": "GltfConverter.readMaterials",
       "parent": "GltfConverter",
       "signature": "private readMaterials(): void",
-      "description": "Iterates through all materials defined in the glTF document. For each material, it constructs a ModelMaterial, extracting base color factors, texture indices for albedo, metallic/roughness, normal, and occlusion, and setting properties like doubleSided and alphaCutoff if applicable.",
+      "description": "Processes all materials from the glTF document, creating a ModelMaterial for each. It extracts base color, metallic/roughness factors, and links texture indices for albedo, metallic/roughness, normal, occlusion, and emissive maps.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -246,7 +243,7 @@
       "name": "GltfConverter.readMeshes",
       "parent": "GltfConverter",
       "signature": "private readMeshes(): void",
-      "description": "Processes all meshes in the glTF document. It iterates over each mesh and its primitives, skipping non-triangle primitives. For each valid primitive, it calls parsePrimitive to extract geometry, creates a MeshData (or SkinnedMeshData if joints/weights are present), and stores the resulting data in ModelData.meshes, tracking references in meshPrimitives.",
+      "description": "Iterates through all meshes in the glTF document. For each mesh, it processes all associated primitives, skipping any that are not in triangle mode. It calls parsePrimitive for each valid primitive, adds the resulting MeshData to the model, and records the primitive's mesh and material references.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -262,11 +259,11 @@
       "name": "GltfConverter.parsePrimitive",
       "parent": "GltfConverter",
       "signature": "private parsePrimitive(prim: GltfPrimitive): MeshData | null",
-      "description": "Extracts geometry data (positions, normals, UVs, indices) from a single glTF primitive. It checks for the presence of POSITION attributes; if missing, it returns null. It reads vertex data using the accessor reader and conditionally creates a SkinnedMeshData if JOINTS_0 and WEIGHTS_0 attributes are present, otherwise it creates a standard MeshData. It applies flat shading if the option is set and normals are missing.",
+      "description": "Parses a single glTF primitive to construct either a MeshData or SkinnedMeshData object. It reads vertex positions, normals, UVs, and indices. It checks for joint and weight attributes to determine if the resulting data should be skinned or static.",
       "params": {
-        "prim": "The glTF primitive object."
+        "prim": "The glTFPrimitive object containing attribute definitions."
       },
-      "returns": "The resulting MeshData object, or null if the primitive cannot be parsed.",
+      "returns": "A MeshData or SkinnedMeshData object, or null if position data is missing.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -274,7 +271,8 @@
         "GltfAccessorReader.readVec2",
         "GltfAccessorReader.readIndices",
         "GltfAccessorReader.readJoints",
-        "GltfAccessorReader.readFloat32"
+        "GltfAccessorReader.readFloat32",
+        "GltfAccessorReader.readColors"
       ],
       "docstring_drift": ""
     },
@@ -284,7 +282,7 @@
       "name": "GltfConverter.readNodes",
       "parent": "GltfConverter",
       "signature": "private readNodes(): void",
-      "description": "Constructs the scene node hierarchy. It first calculates parent-child relationships. It then performs a depth-first traversal starting from scene roots (or all orphans) to generate an ordered list of nodes. For each source node, it creates a ModelNode, maps its index, and adds it to ModelData. If a node has multiple primitives, it creates identity child nodes to ensure each primitive retains its own material reference.",
+      "description": "Traverses the node hierarchy starting from scene roots to build the ModelData.nodes array. It first determines parent-child relationships, then performs a depth-first traversal to establish a topological order. It maps glTF node indices to internal ModelData indices and creates ModelNode instances, handling the decomposition of transformations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -300,7 +298,7 @@
       "name": "GltfConverter.readSkins",
       "parent": "GltfConverter",
       "signature": "private readSkins(): void",
-      "description": "Processes all skins in the glTF document. For each skin, it maps the glTF joint indices to the corresponding ModelData node indices using nodeMap. It reads the inverse bind matrices; if none are provided, it initializes them as identity matrices.",
+      "description": "Processes all skins defined in the glTF document. For each skin, it resolves the joint indices using the established nodeMap to find their corresponding ModelNode indices. It reads the inverse bind matrices, creating a ModelSkin entry for the model.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -316,7 +314,7 @@
       "name": "GltfConverter.readAnimations",
       "parent": "GltfConverter",
       "signature": "private readAnimations(): void",
-      "description": "Parses all animations. It iterates through animations and their channels, filtering for translation, rotation, or scale paths. It maps the target node's glTF index to the engine's ModelData node index. It reads the time and value arrays using the accessor reader and creates an AnimationClip for each valid animation.",
+      "description": "Parses all animations from the glTF document. For each animation, it iterates through its channels, maps target node names to internal ModelNode indices using nodeMap, and reads the time and value samplers. It constructs AnimationClip objects containing the relevant channels.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -332,9 +330,9 @@
       "name": "GltfConverter.decomposeNodeTransform",
       "parent": "GltfConverter",
       "signature": "private static decomposeNodeTransform(src: GltfNode): { translation: vec3; rotation: quat; scale: vec3 }",
-      "description": "Decomposes a node's transformation matrix (if present) into separate translation, rotation (quaternion), and scale vectors. If no matrix is present, it uses the explicit translation, rotation, and scale properties from the glTF node.",
+      "description": "Decomposes a glTF node's transformation matrix (if present) into separate translation, rotation, and scale vectors/quaternions. If no matrix is present, it uses the node's explicit translation, rotation, and scale properties.",
       "params": {
-        "src": "The glTF node containing transformation data."
+        "src": "The glTFNode object containing transformation data."
       },
       "returns": "An object containing the decomposed translation (vec3), rotation (quat), and scale (vec3).",
       "raises": [],
@@ -355,15 +353,11 @@
       "name": "GltfConverter.mimeFromPath",
       "parent": "GltfConverter",
       "signature": "private static mimeFromPath(path: string): string",
-      "description": "Determines the MIME type of a file based on its file extension by checking for common image extensions (.jpg, .jpeg, .webp). It defaults to 'image/png' if no match is found.",
+      "description": "Determines the MIME type of an image file based on its file extension. It checks for .jpg/.jpeg, .webp, and defaults to image/png.",
       "params": {
         "path": "The file path string."
       },
-      "returns": "The inferred MIME type string.",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
+      "returns": "The corresponding MIME type string."
     }
   ]
 }

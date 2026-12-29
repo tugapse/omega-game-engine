@@ -1,18 +1,23 @@
 # Shader Graph (`src/shader-graph/index.ts`)
 
-This file serves as the main entry point for the shader graph module, re-exporting core components related to shader graph definitions, compilation, and runtime usage.
+This file serves as the public entry point for the shader graph module, re-exporting core components related to shader definitions, compilation, and material representation.
 
 ## Look here to
-- Access the compiled representation of a shader graph.
-- Use the source definition or binding structure for a shader graph.
-- Find the definitions for shader materials or unlit shader implementations.
+- access the compiled representation of a shader graph
+- use the source definition of a shader graph
+- find the binding definitions for shader graphs
+- locate the material definition tied to a shader graph
+- find the specific implementation for shadow shaders
+- access the base shader graph class
+- use the unlit shader graph implementation
+- view the global shader constants
 
 ## Not here
-- The specific logic for compiling a shader graph is in [compiled-shader-graph](/src/shader-graph/compiled-shader-graph.md).
-- The definition of shader globals is in [shader-globals](/src/shader-graph/shader-globals.md).
+- The logic for compiling a shader graph: found in [compiled-shader-graph](/src/shader-graph/compiled-shader-graph.md).
+- The specific implementation details of the shader graph class: found in [graph-shader](/src/shader-graph/graph-shader.md).
 
 ## How it works
-Definitions only: no runtime flow. This file aggregates exports from several sub-modules: `compiled-shader-graph`, `graph-source`, `graph-binding`, `graph-material`, `graph-shader`, `graph-unlit-shader`, and `shader-globals`.
+Definitions only: no runtime flow. This file aggregates and exposes all related sub-modules for external consumption.
 
 ## Changing it
 No extension points: change the code directly.

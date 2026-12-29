@@ -7,11 +7,11 @@
       "name": "graphTime",
       "parent": "",
       "signature": "export function graphTime(): number",
-      "description": "Calculates the current time in seconds, wrapping the value every hour to maintain floating-point precision for shader use.",
+      "description": "Calculates the current time in seconds, wrapping the value every hour to maintain floating-point precision for time-based uniforms.",
       "params": {},
       "returns": "the current time in seconds (number)",
       "raises": [],
-      "side_effects": "reads the high-resolution time from performance.now()",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -21,9 +21,9 @@
       "name": "globalValue",
       "parent": "",
       "signature": "export function globalValue(global: GraphGlobal): number[]",
-      "description": "Determines the numerical value for a global variable, prioritizing a value retrieved from ShaderGlobals if available; otherwise, it uses the global's default value, substituting 1 for the fourth element if the default is not provided.",
+      "description": "Retrieves the value for a given graph global, first checking ShaderGlobals for a set value; if not found, it uses the global's default, substituting 1 for the third element if the default is not specified.",
       "params": {
-        "global": "The global variable definition containing name and default values"
+        "global": "The GraphGlobal object whose value is to be retrieved"
       },
       "returns": "an array of numbers representing the global's value",
       "raises": [],
@@ -39,7 +39,49 @@
       "name": "GraphBinding",
       "parent": "",
       "signature": "export class GraphBinding {",
-      "description": "Manages the process of binding properties, including numerical uniforms and textures, from a compiled shader graph to a specific shader instance during rendering.",
+      "description": "Manages the binding of properties, textures, and global values from a CompiledShaderGraph to a Shader during a draw call, handling asynchronous loading for textures and cubemaps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.units",
+      "label": "Property",
+      "name": "GraphBinding.units",
+      "parent": "GraphBinding",
+      "signature": "private readonly units: Map<string, number>",
+      "description": "Stores a map where keys are uniform names and values are the texture units assigned to those uniforms.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.defaults",
+      "label": "Property",
+      "name": "GraphBinding.defaults",
+      "parent": "GraphBinding",
+      "signature": "private readonly defaults = new Map<string, Texture | null>()",
+      "description": "Holds a map of default textures for graph properties, which are loaded once and are not stored within the material instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.cubes",
+      "label": "Property",
+      "name": "GraphBinding.cubes",
+      "parent": "GraphBinding",
+      "signature": "private readonly cubes = new Map<string, CubemapTexture | null>()",
+      "description": "Maintains a map tracking cubemaps that have been drawn, keyed by URI; it stores null while a cubemap is asynchronously loading.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -53,14 +95,14 @@
       "name": "GraphBinding.constructor",
       "parent": "GraphBinding",
       "signature": "constructor(private readonly gl: WebGL2RenderingContext, public readonly graph: CompiledShaderGraph)",
-      "description": "Initializes the binding mechanism by storing the WebGL context and the compiled shader graph, and pre-calculates the mapping of property uniforms to texture units.",
+      "description": "Initializes the GraphBinding instance by storing the WebGL context and the compiled shader graph, and calculates the texture units based on the graph's properties.",
       "params": {
-        "gl": "The WebGL2 rendering context",
-        "graph": "The compiled shader graph instance"
+        "gl": "The WebGL2RenderingContext object",
+        "graph": "The CompiledShaderGraph instance"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "initializes the internal units map based on graph properties",
+      "side_effects": "initializes internal state based on graph properties",
       "calls": [
         "graphTextureUnits"
       ],
@@ -72,18 +114,56 @@
       "name": "GraphBinding.apply",
       "parent": "GraphBinding",
       "signature": "public apply(shader: Shader, material: GraphMaterial): void",
-      "description": "Applies all properties from the graph to the provided shader and material for a single draw call. It first sets time and scene uniforms if scene reading is enabled, then iterates through properties to send numerical data or bind textures, and finally processes global variables.",
+      "description": "Applies all properties of the graph to the provided shader for a draw call. It first sets the time uniform, then iterates through inputs to set vertex color/UV2 flags. If scene reading is enabled, it sets scene-related uniforms; otherwise, it iterates through properties to bind textures, cubemaps, or send numerical uniforms, and finally sends global values before activating texture unit 0.",
       "params": {
-        "shader": "The shader program instance to configure",
-        "material": "The material instance containing texture and numerical data"
+        "shader": "The graph shader program in use",
+        "material": "The material instance being drawn"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the state of the provided Shader object by setting uniforms; calls gl.activeTexture",
+      "side_effects": "mutates the state of the Shader object by setting uniforms and activating texture units",
       "calls": [
         "graphTime",
         "this.bindTexture",
+        "this.bindCubemap",
         "this.sendNumbers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.valuesKey",
+      "label": "Method",
+      "name": "GraphBinding.valuesKey",
+      "parent": "GraphBinding",
+      "signature": "public valuesKey(material: GraphMaterial): string",
+      "description": "Generates a unique string key representing the material's state for caching purposes. It maps over graph properties, using the texture UUID for textures, calling cubemapKey for cubemaps, or joining numerical values for others. It then appends the joined values of all graph globals, joining all segments with a semicolon.",
+      "params": {
+        "material": "The GraphMaterial instance whose state is being keyed"
+      },
+      "returns": "a string representing the material's state key",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphBinding.cubemapKey",
+        "globalValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.cubemapKey",
+      "label": "Method",
+      "name": "GraphBinding.cubemapKey",
+      "parent": "GraphBinding",
+      "signature": "private static cubemapKey(uri: string): string",
+      "description": "Creates a unique key for a cubemap by appending the version derived from CubemapVersions to the URI.",
+      "params": {
+        "uri": "The URI of the cubemap"
+      },
+      "returns": "a string combining the URI and its version",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CubemapVersions.of"
       ],
       "docstring_drift": ""
     },
@@ -93,14 +173,15 @@
       "name": "GraphBinding.sendNumbers",
       "parent": "GraphBinding",
       "signature": "private sendNumbers(shader: Shader, property: Pick<GraphProperty, 'uniform' | 'type'>, n: number[]): void",
-      "description": "Transmits numerical data from a graph property to the corresponding shader uniform based on the property's type. It selects the correct setter method (setFloat, setVec2, setVec3, setVec4) on the shader object.",
+      "description": "Sends numerical data from a graph property to the shader using the appropriate setter based on the property's type (float, vec2, vec3, or vec4).",
       "params": {
-        "property": "The graph property containing uniform name and type",
+        "shader": "The Shader object to receive the uniform data",
+        "property": "The GraphProperty containing uniform information and type",
         "n": "An array of numbers representing the uniform value"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the state of the provided Shader object",
+      "side_effects": "mutates the Shader object by setting uniforms",
       "calls": [],
       "docstring_drift": ""
     },
@@ -110,18 +191,56 @@
       "name": "GraphBinding.bindTexture",
       "parent": "GraphBinding",
       "signature": "private bindTexture(shader: Shader, material: GraphMaterial, property: GraphProperty): void",
-      "description": "Handles the binding of a texture property to a specific texture unit. It attempts to retrieve the texture from the material, falls back to a cached default if necessary, and uses a fallback texture if no texture is available.",
+      "description": "Binds a texture to a specific texture unit for the shader. It first attempts to retrieve the texture from the material; if not loaded, it attempts to retrieve a default texture. It activates the correct texture unit, binds the texture (or a fallback), and sets the uniform sampler to the correct unit index.",
       "params": {
-        "shader": "The shader program instance",
-        "material": "The material instance"
+        "shader": "The Shader object",
+        "material": "The GraphMaterial instance",
+        "property": "The GraphProperty defining the texture"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the state of the WebGL context by binding textures; sets the uniform to the texture unit index",
+      "side_effects": "mutates the WebGL state by activating and binding textures",
       "calls": [
         "this.ready",
-        "this.defaultOf",
-        "FallbackTextures.get"
+        "this.defaultOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.bindCubemap",
+      "label": "Method",
+      "name": "GraphBinding.bindCubemap",
+      "parent": "GraphBinding",
+      "signature": "private bindCubemap(shader: Shader, material: GraphMaterial, property: GraphProperty): void",
+      "description": "Binds a cubemap texture to a specific texture unit for the shader. It retrieves the cubemap from the material or property default, ensuring it is loaded via cubeOf. It then activates the correct texture unit and binds the cubemap (or a fallback).",
+      "params": {
+        "shader": "The Shader object",
+        "material": "The GraphMaterial instance",
+        "property": "The GraphProperty defining the cubemap"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the WebGL state by activating and binding textures",
+      "calls": [
+        "this.cubeOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/shader-graph/graph-binding.ts#GraphBinding.cubeOf",
+      "label": "Method",
+      "name": "GraphBinding.cubeOf",
+      "parent": "GraphBinding",
+      "signature": "private cubeOf(uri: string): CubemapTexture | null",
+      "description": "Retrieves a cubemap texture for a given URI. If the cubemap has not been seen before, it sets the entry to null and initiates an asynchronous load using Resources.for(this.gl).getCubemapFile(uri). It returns the stored texture or null if loading is in progress.",
+      "params": {
+        "uri": "The URI of the cubemap"
+      },
+      "returns": "the CubemapTexture instance, or null if it is not available or loading",
+      "raises": [],
+      "side_effects": "initiates asynchronous resource loading via Resources.for(this.gl).getCubemapFile(uri)",
+      "calls": [
+        "Resources.for"
       ],
       "docstring_drift": ""
     },
@@ -131,13 +250,13 @@
       "name": "GraphBinding.ready",
       "parent": "GraphBinding",
       "signature": "private ready(texture: Texture | null | undefined): Texture | null",
-      "description": "Checks the load status of a texture. If the texture is not loaded, it initiates an asynchronous loading process and returns null immediately, allowing the rendering pipeline to handle the fallback.",
+      "description": "Checks if a texture is ready to be drawn. If the texture is null, it returns null. If it is not loaded, it sets the texture's GL context and initiates its loading process, immediately returning null. If it is already loaded, it returns the texture.",
       "params": {
-        "texture": "The texture object, which may be null or undefined"
+        "texture": "The Texture instance, which may be null or undefined"
       },
-      "returns": "the texture if it is loaded, or null if it is not",
+      "returns": "the Texture instance if loaded, or null if loading is in progress or texture is null",
       "raises": [],
-      "side_effects": "initiates an asynchronous load on the texture object",
+      "side_effects": "mutates the texture object by calling setGL and load()",
       "calls": [],
       "docstring_drift": ""
     },
@@ -147,13 +266,13 @@
       "name": "GraphBinding.defaultOf",
       "parent": "GraphBinding",
       "signature": "private defaultOf(property: GraphProperty): Texture | null",
-      "description": "Retrieves the default texture associated with a property uniform. If the texture is not cached, it initiates an asynchronous load using Resources.for(this.gl).getTexture(uri) and caches the result for future use.",
+      "description": "Retrieves a default texture for a given property uniform. If the default URI is provided and the texture has not been cached in defaults, it initiates an asynchronous load via Resources.for(this.gl).getTexture(uri) and caches the result. It returns the cached texture or null.",
       "params": {
-        "property": "The graph property defining the default texture URI"
+        "property": "The GraphProperty defining the default texture"
       },
-      "returns": "the cached or newly loaded default texture, or null",
+      "returns": "the default Texture instance, or null if no default is specified or loading fails",
       "raises": [],
-      "side_effects": "mutates the internal defaults map by scheduling an asynchronous texture load",
+      "side_effects": "initiates asynchronous resource loading via Resources.for(this.gl).getTexture(uri) and updates internal state",
       "calls": [
         "Resources.for"
       ],
@@ -165,11 +284,11 @@
       "name": "fallbackOf",
       "parent": "",
       "signature": "function fallbackOf(property: GraphProperty): FallbackTexture",
-      "description": "Determines which fallback texture to use based on the property's default value. It returns 'normal' if the default is BuiltinTextures.normal, 'black' if it is BuiltinTextures.black, and defaults to 'white' otherwise.",
+      "description": "Determines the appropriate fallback texture type based on the property's default value. It returns 'normal' if the default is BuiltinTextures.normal, 'black' if it is BuiltinTextures.black, otherwise it returns 'white'.",
       "params": {
-        "property": "The graph property whose default value dictates the fallback"
+        "property": "The GraphProperty whose default value is checked"
       },
-      "returns": "the name string of the appropriate fallback texture",
+      "returns": "a FallbackTexture string identifier",
       "raises": [],
       "side_effects": "",
       "calls": [],

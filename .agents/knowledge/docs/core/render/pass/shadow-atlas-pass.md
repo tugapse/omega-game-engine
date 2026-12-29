@@ -1,63 +1,53 @@
 # ShadowAtlasPass (`src/core/render/pass/shadow-atlas-pass.ts`)
 
-This file manages the rendering of depth maps for shadow casting, aggregating the depth of all relevant casters into a single shadow atlas texture.
+This file manages the rendering of depth maps for shadow casting by drawing the depth of all planned shadow views into a single texture atlas.
 
 ## Look here to
-- change the shadow filtering method used when sampling the atlas (e.g., from Softer to Harder)
-- modify the logic determining if a shadow view needs to be redrawn based on caster movement or light changes
-- adjust the size of the shadow atlas texture (SHADOW_ATLAS_SIZE)
-- implement a different caching strategy for shadow views (e.g., disabling `cacheViews`)
-- change how shadow data is packed into the Uniform Buffer Object (UBO)
-- alter the rendering pipeline setup for specific caster types (plain, skinned, instanced)
+- How to configure the shadow atlas size if it needs to change from the default `SHADOW_ATLAS_SIZE`.
+- Where to modify the shadow filtering method used when sampling the atlas (`ShadowFilter`).
+- How to force a complete redraw of all shadow views by invalidating the cache.
+- Where to check if a specific shadow view needs to be redrawn due to caster movement or change.
+- How to bind the shadow atlas texture for use in the lit shader.
 
 ## Not here
-- The definition of a light source: see [entities/lights/light.md](/entities/lights/light.md).
-- The structure of the shadow plan containing view data: see [../shadows.md](/../shadows.md).
-- The definition of scene entities and their transformation matrices: see [../../../entities.md](/../../../entities.md).
-- The specific shader source code used for depth rendering: see [shaders/embedded-shaders.ts](/shaders/embedded-shaders.ts).
+- The definition of the shadow plan or the individual light sources ([entities/lights/light.md]).
+- The specific logic for instancing meshes ([behaviours/renderer/instanced-mesh-renderer-behaviour.md]).
+- The structure of the shadow data uploaded to the GPU ([shaders/shader-sources.ts]).
 
 ## How it works
-### Initializing the Pass
-1. The `ShadowAtlasPass` constructor is called, creating a `RenderTarget` for the shadow atlas using `createAtlas(SHADOW_ATLAS_SIZE)`.
-2. Six different `CasterProgram` instances (`plain`, `skinned`, `instanced`, `instancedCut`, `plainCut`, `skinnedCut`) are initialized using `ShadowAtlasPass.casterProgram` for different rendering modes.
-3. A Uniform Buffer Object (`ubo`) is created and initialized to hold shadow uniform data.
+### Shadow Atlas Rendering Flow
+1. The `render` method is called with a `ShadowPlan` and an array of `casters`.
+2. It checks if the atlas size matches the plan's size; if not, it disposes and recreates the atlas, and calls `invalidate()`.
+3. It determines which views are dirty by calling `casterChanges(casters)` to update caster states and then iterating through views, calling `isDirty()` for each.
+4. If any view is dirty, the rendering pipeline is activated: `gl.enable(gl.SCISSOR_TEST)` and `gl.enable(gl.DEPTH_TEST)` are set up.
+5. For each dirty view, the viewport and scissor are set to the view's rectangle (`view.rect`).
+6. The depth buffer is cleared (`gl.clear(gl.DEPTH_BUFFER_BIT)`).
+7. Frustum planes are calculated using `Culling.frustumPlanes(view.matrix, this.planes)`.
+8. The code iterates through `casters`, checks if the caster's bounds intersect the view's frustum, and calls `drawDepth(entity, view.matrix)` if it does.
+9. The view's state (light and matrix) is cached in `this.cache[i]`.
+10. After drawing all dirty views, the atlas is unbound, and the shadow data is packed into the UBO using `ShadowPlanner.pack()`, which is then uploaded to the GPU via `gl.bufferSubData()`.
 
-### Rendering Shadow Depth
-1. The `render(plan, casters)` method is the entry point. It first checks if the atlas size needs updating based on `plan.atlasSize` and invalidates the cache if necessary.
-2. It determines which casters have changed state using `casterChanges(casters)`, which updates the internal `casters` map.
-3. It calculates which views are dirty using `isDirty(index, view.light, view.matrix, changes)`.
-4. If any views are dirty, the atlas is bound, and rendering begins:
-    a. Scissor and Depth testing are enabled, with `gl.cullFace(gl.FRONT)` set to reduce shadow acne.
-    b. For each dirty view, the viewport and scissor are set to the view's rectangle (`view.rect`).
-    c. Frustum planes are calculated for the view using `Culling.frustumPlanes`.
-    d. Each caster is iterated over; if it is within the view's frustum, `drawDepth(entity, view.matrix)` is called to render its depth.
-    e. The view's state is cached in `this.cache`.
-5. After drawing, the atlas is unbound, and the shadow data is packed into the UBO using `ShadowPlanner.pack` and uploaded to the GPU via `gl.bufferSubData`.
-
-### Drawing a Single Depth Map
-1. `drawDepth(entity, lightMatrix)` determines the correct `CasterProgram` based on the entity's renderer type (plain, skinned, instanced, etc.).
-2. The model matrix is calculated by multiplying the light matrix and the entity's draw matrix.
-3. Vertex attributes (position, UV, joint data) are bound and configured based on the caster type.
-4. If the caster is instanced, `Instancing.bind` is used to draw multiple instances; otherwise, `gl.drawElements` is used.
+### Caster State Tracking Flow
+1. `casterChanges(casters)` iterates over all provided `casters`.
+2. For each entity, it retrieves the renderer's state (matrix, version, buffers, etc.).
+3. It compares the current state against the stored state in `this.casters`.
+4. If the state has changed, or if the entity is new, the state is updated, and a change indicator (bounding sphere or `null`) is recorded.
+5. Entities in `this.casters` that were not seen this frame are removed, and their state is marked as changed.
 
 ## Changing it
-### Changing Shadow Filtering
-1. Modify the `filter` property in `ShadowAtlasPass` to a different `ShadowFilter` enum value (e.g., `ShadowFilter.Harder`).
-2. Update the call to `ShadowPlanner.pack` within `render` to reflect the new filter if necessary.
+### Modifying Shadow Filtering
+1. Change the `this.filter` property in `ShadowAtlasPass` to a different value from `ShadowFilter`.
+2. Ensure that the corresponding sampler logic in the lit shader correctly handles the new filter type.
 
-### Modifying Caster State Tracking
-1. Change the logic within `casterChanges(casters)` to include or exclude specific properties (e.g., `renderer?.deformationVersion`) when determining if a caster state is considered "the same."
-2. If you change what constitutes a "change," you must also update the logic in `isDirty` to correctly interpret the new state.
-
-### Adjusting Atlas Size
-1. Change the constant `SHADOW_ATLAS_SIZE` in `../shadows.ts` (or where it is defined).
-2. If the change is dynamic, modify the check in `render` to use a different source for the size, potentially requiring changes to how `plan.atlasSize` is populated upstream.
+### Changing Atlas Size
+1. Modify the `SHADOW_ATLAS_SIZE` constant or the logic within `render()` to accept a different size parameter.
+2. If the size changes, the `render` method automatically calls `this.atlas.dispose()` and recreates the atlas, which also calls `this.invalidate()`.
 
 ## Contracts & pitfalls
-- The `casterChanges` method assumes that `renderer?.deformationVersion` is the authoritative source for caster state versioning; if this source changes, the cache invalidation will break.
-- The rendering loop relies heavily on `gl.cullFace(gl.FRONT)` being active during depth rendering to minimize shadow acne; disabling this without adjusting depth testing will result in artifacts.
-- The `casterChanges` method deletes entities from `this.casters` if they are not seen in the current frame, meaning entities that stop casting shadows are removed from the state map.
-- The `ShadowAtlasPass.equal` static method assumes matrices are always 16-element `Float32Array`s; inputs must conform to this structure.
+- The `render` method relies on `ShadowPlanner.pack` to correctly map the view data into the `this.uboData` structure based on `SHADOWS_LAYOUT`.
+- `drawDepth` assumes that if an entity has a renderer, it has a `transform.modelMatrix` available for the draw matrix.
+- The `casterChanges` method relies on `RendererBehaviour` providing consistent `deformationVersion` and `alphaCut` properties for accurate state tracking.
+- The `isDirty` check relies on `Culling.sphereInFrustum` correctly determining intersection between the view frustum and the caster's bounding sphere.
 
 ## Configuration
 No configuration.

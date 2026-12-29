@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "GraphMaterial extends LitMaterial to manage materials driven by a compiled shader graph, linking the material instance to a specific shader graph file via `graphUri`. It handles the asynchronous loading of the compiled graph using `Resources.for().getShader()` and provides mechanisms for overriding graph defaults through custom `values` and `textures`. Serialization and deserialization methods ensure the graph URI, compiled graph data, and custom properties are correctly persisted across scene loads."
+    "semantic_summary": "GraphMaterial extends LitMaterial to implement materials driven by a compiled shader graph, allowing customization via graph-defined values and textures. It manages the loading of the shader graph from a URI using the Resources service, providing methods to retrieve material values, serialize its state, and deserialize from JSON. It ensures proper resource cleanup by calling destroy on associated textures."
   },
   "graph_edges": [
     {
@@ -27,6 +27,11 @@
     {
       "source": "/shader-graph/graph-material.ts",
       "target": "/textures/texture.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-material.ts",
+      "target": "/shader-graph/compiled-shader-graph.ts",
       "relation": "imports"
     }
   ],

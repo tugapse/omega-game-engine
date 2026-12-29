@@ -1,52 +1,52 @@
 # SharedMeshBuffers (`src/core/render/mesh-buffers.ts`)
 
-This file manages and caches GPU buffers for meshes, ensuring that meshes marked to share buffers upload their data to the WebGL context only once, even if multiple shaders use them.
+This file manages the caching and sharing of GPU buffers for meshes across different renderers within a single WebGL context to prevent redundant uploads.
 
 ## Look here to
-- How do I retrieve the GPU buffers for a `MeshData` object on a specific WebGL context?
-- Where is the logic to upload a `PackedMeshData` into shared GPU buffers?
-- How do I explicitly release the shared buffers for a mesh on a context?
-- What is the structure of the `InterleavedLayout` when using interleaved vertices?
+- How do I ensure a mesh's buffers are released from the WebGL context when it's no longer needed?
+- Where is the logic to upload a `PackedMeshData` into GPU buffers?
+- How can I check if a specific `MeshData` already has shared buffers for a given `WebGL2RenderingContext`?
+- What are the structure definitions for interleaved vertex data and shared buffers?
 
 ## Not here
-- The definition of `MeshData` or `PackedMeshData` objects themselves ([../mesh.md](/src/core/render/mesh.md) and [../packed-mesh.md](/src/core/render/packed-mesh.md)).
-- The overall rendering pipeline flow ([index.md](/index.md)).
+- The definition of `MeshData` itself: provided by `../mesh`.
+- The definition of `PackedMeshData`: provided by `../packed-mesh`.
+- The main entry points for rendering or context management: likely in `index.ts` ([index.md](/index.md)).
 
 ## How it works
-### Caching Shared Buffers
-1. Check the `shared` WeakMap for the given `WebGL2RenderingContext` (`gl`).
-2. If the context map does not exist, initialize it.
-3. Check the context's internal map (`byMesh`) for the specific `MeshData` object (`mesh`).
-4. If buffers are not found, execute the provided `create` function to generate `SharedMeshBuffers`, increment `sharedBufferStats.uploads`, and store the result in the map.
-5. Return the retrieved or newly created `SharedMeshBuffers`.
+### Caching Shared Buffers for `MeshData`
+1. The `SharedMeshes.buffers` method checks the `shared` WeakMap, keyed by the `WebGL2RenderingContext` (`gl`).
+2. It retrieves the inner WeakMap keyed by the `MeshData` object.
+3. If the buffers are not found for that `MeshData`, the provided `create` function is called to generate `SharedMeshBuffers`.
+4. The new buffers are stored in the cache, and `sharedBufferStats.uploads` is incremented.
+5. The stored buffers are returned.
 
-### Uploading Packed Mesh Buffers
-1. Create a vertex buffer (`vertices`) and bind it to `gl.ARRAY_BUFFER`.
-2. Upload `mesh.packedVertices` data to the vertex buffer using `gl.bufferData`.
-3. Create an index buffer (`indices`) and bind it to `gl.ELEMENT_ARRAY_BUFFER`.
-4. Upload `mesh.packedIndices` data to the index buffer using `gl.bufferData`.
-5. Construct and return `SharedMeshBuffers`, setting position, normal, and uv to the single `vertices` buffer, and calculating the `interleaved` layout based on `mesh.layout`.
+### Uploading `PackedMeshData`
+1. The `SharedMeshes.uploadPacked` method creates two new buffers: one for vertices (`gl.ARRAY_BUFFER`) and one for indices (`gl.ELEMENT_ARRAY_BUFFER`).
+2. `gl.bufferData` is called to upload `mesh.packedVertices` and `mesh.packedIndices` to the respective buffers.
+3. An `InterleavedLayout` is constructed based on `mesh.layout` to define the structure of the vertex buffer.
+4. The resulting `SharedMeshBuffers` object is returned, containing the newly created buffers.
 
 ### Releasing Shared Buffers
-1. Retrieve the buffers associated with the `mesh` for the given `gl` context from the `shared` map.
-2. If buffers exist, delete the mesh entry from the context's map.
-3. Iterate over all buffer handles in the returned buffers and call `gl.deleteBuffer()` for each non-null buffer.
+1. The `SharedMeshes.release` method retrieves the buffers associated with a `MeshData` from the cache for a given `gl`.
+2. If buffers exist, the entry is deleted from the cache.
+3. All associated buffers (position, normal, uv, etc.) are iterated over, and `gl.deleteBuffer(b)` is called for each non-null buffer.
 
 ## Changing it
-### Modifying Interleaved Vertex Calculation
-1. Locate `SharedMeshes.uploadPacked`.
-2. Adjust the calculation within the `interleaved` object construction, specifically for `stride`, `position`, `normal`, `uv`, or `extra`, based on new vertex data requirements.
-3. Ensure the corresponding `InterleavedLayout` interface is updated if the structure changes fundamentally.
+### Modifying the Interleaved Layout Calculation
+1. Update the `InterleavedLayout` interface definition if new vertex attributes are required.
+2. Modify the calculation within `SharedMeshes.uploadPacked` to reflect the new stride and attribute offsets based on the new layout structure.
+3. Ensure that any consuming shader code is updated to match the new stride/offset values.
 
-### Changing Buffer Deletion Logic
-1. Modify `SharedMeshes.release` to include or exclude specific buffer types (e.g., tangent, bitangent) from the `all` Set before calling `gl.deleteBuffer()`.
-2. Verify that the `SharedMeshBuffers` interface reflects any changes to the buffer types being tracked.
+### Changing Buffer Release Logic
+1. Modify `SharedMeshes.release` to include or exclude specific buffer types (e.g., only release position and indices).
+2. If modifying which buffers are released, ensure that the corresponding `SharedMeshBuffers` structure is updated to reflect the change in expected buffer fields.
 
 ## Contracts & pitfalls
-- The `shared` WeakMap relies on the `MeshData` object reference remaining stable for the lifetime of the buffers on a given context.
-- `SharedMeshes.release` must be called when a mesh is no longer drawn to prevent GPU memory leaks, as the cache does not automatically track usage counts.
-- `SharedMeshes.uploadPacked` assumes `mesh.packedVertices` and `mesh.packedIndices` are correctly typed arrays compatible with WebGL buffer data.
-- The `interleaved` layout calculation relies on `l.floats * 4` being the correct stride multiplier for the specific attribute layout.
+- The `MeshData` object must remain the same instance across calls to `SharedMeshes.buffers` for the cache to work correctly.
+- `SharedMeshes.release` must be called when a mesh is no longer drawn to prevent GPU memory leaks, as the cache does not automatically track usage count.
+- `SharedMeshes.uploadPacked` assumes `mesh.packedVertices` and `mesh.packedIndices` are valid typed arrays matching the expected structure.
+- The `InterleavedLayout` calculation in `uploadPacked` relies on `l.floats * 4` for stride, which assumes a specific packing convention.
 
 ## Configuration
 No configuration.

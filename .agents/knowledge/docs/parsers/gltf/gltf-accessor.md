@@ -3,67 +3,62 @@
 This class is responsible for decoding glTF 2.0 accessors and their associated bufferViews into usable numeric arrays and gl-matrix vectors.
 
 ## Look here to
-- How do I read a VEC3 accessor into a `vec3[]` array?
-- Where is the logic for applying sparse overrides to an accessor?
-- How should I read triangle indices from a SCALAR accessor?
-- What is the difference between `readFloat32` and `readIndices`?
-- How is the byte offset calculated when reading from a bufferView?
+- how to read a glTF accessor as a flat Float32Array, including sparse data
+- how to read triangle indices from a SCALAR accessor
+- how to convert VEC2, VEC3, or MAT4 accessors into their respective gl-matrix types
+- what the byte size mapping is for different glTF component types
+- how to read color data, ensuring alpha defaults to 1 if not present
+- how to handle sparse accessor data overrides
 
 ## Not here
-- The structure definitions for `GltfAccessor` or `GltfDocument` are in [parsers/gltf/gltf-types.md](/parsers/gltf/gltf-types.md).
-- The overall loading pipeline that instantiates `GltfAccessorReader` is likely in [index.md](/index.md).
+- The definition of glTF types like `GltfAccessor` or `GltfDocument` ([./gltf-types.md](/src/parsers/gltf/gltf-types.md)).
+- The core gl-matrix vector/matrix definitions (e.g., `vec2`, `mat4`).
+- The overall pipeline flow that uses these readers (e.g., in [index.md](/index.md)).
 
 ## How it works
-### Reading a Float32Accessor
-1. Check if `accessor` exists in `doc.accessors`.
-2. Calculate `total` elements based on `accessor.count` and `TYPE_COMPONENTS[accessor.type]`.
-3. Initialize output `Float32Array` (`out`).
-4. If `accessor.bufferView` is defined, call `fillFromBufferView` to populate `out` using bufferView data.
-5. If `accessor.sparse` exists, call `applySparse` to override values in `out`.
-6. Return `out`.
+### Reading a Float32Array from an Accessor
+1. `readFloat32(accessorIndex)` is called to get the raw data.
+2. It checks if the accessor has a `bufferView`. If so, `fillFromBufferView` is called to populate the output array from the buffer view.
+3. If the accessor has `sparse` data, `applySparse` is called to override values in the output array.
+4. The resulting `Float32Array` is returned.
 
 ### Reading Indices (SCALAR)
-1. Check if `accessor` exists and has a `bufferView`.
-2. Retrieve `view` from `doc.bufferViews`.
-3. Determine `compBytes` from `accessor.componentType`.
-4. Calculate `stride`, `baseOffset`, and initialize `DataView` (`dv`).
-5. Loop `accessor.count` times, calling `GltfAccessorReader.readComponent` for each element using calculated offsets and stride.
-6. Return the resulting array of numbers.
+1. `readIndices(accessorIndex)` is called.
+2. It verifies the accessor and its required `bufferView`.
+3. It calculates the stride based on `view.byteStride` or the component size.
+4. It iterates through the count, calling `GltfAccessorReader.readComponent` for each element to extract the integer value.
 
-### Reading Vector/Matrix Accessors (VEC2, VEC3, MAT4)
-1. Call `readFloat32(accessorIndex)` to get the raw data.
-2. Based on the accessor type (e.g., VEC3), calculate the expected count (`Math.floor(data.length / N)`).
-3. Loop through the data, using `vec2.fromValues` or `vec3.fromValues` (or manual assignment for MAT4) to construct and return the array of vectors/matrices.
+### Reading Vectors (VEC2, VEC3)
+1. `readVec2(accessorIndex)` or `readVec3(accessorIndex)` calls `readFloat32(accessorIndex)` to get the underlying float data.
+2. It then iterates over the flat array, grouping elements by the component size (2 or 3) and constructing the corresponding `vec2` or `vec3` using `vec2.fromValues` or `vec3.fromValues`.
 
-### Reading Joint Data (readJoints)
-1. Call `readFloat32(accessorIndex)` to get the raw data.
-2. Create a `Uint16Array` of the same length as the float data.
-3. Copy values from the float array into the `Uint16Array`.
+### Reading Colors
+1. `readColors(accessorIndex)` determines the expected size (3 or 4) based on the accessor's type.
+2. It calls `readFloat32(accessorIndex)` to get the data.
+3. It iterates, constructing a `vec4`, defaulting the alpha component to 1 if the accessor type was VEC3.
 
-### Applying Sparse Overrides
-1. Check if `accessor.sparse` exists and has entries.
-2. Retrieve index and value bufferViews.
-3. Calculate base offsets for index and value buffers.
-4. Loop through `sparse.count`:
-    a. Read the `targetIndex` from the index buffer using `GltfAccessorReader.readComponent`.
-    b. If `targetIndex` is valid, calculate the destination offset (`dst`).
-    c. Read the source values from the value buffer.
-    d. Copy the source values into the output array `out` at the destination offset `dst`.
+### Reading Matrices (MAT4)
+1. `readMat4(accessorIndex)` calls `readFloat32(accessorIndex)` to get the 16-component data.
+2. It iterates, creating a new `mat4` for each element and copying the 16 values from the flat array into the matrix structure.
+
+### Reading Joints (Uint16Array)
+1. `readJoints(accessorIndex)` calls `readFloat32(accessorIndex)` to get the float data.
+2. It then casts the resulting float array into a `Uint16Array`, effectively treating the floats as integers for storage.
 
 ## Changing it
-### Changing Component Type Handling
-1. Modify the `COMPONENT_BYTES` map if a new component type needs a different byte size.
-2. Update the `switch` statement inside `GltfAccessorReader.readComponent` to handle the new type's reading logic (e.g., `dv.getFloat64`).
+### Modifying how sparse data is applied
+1. Modify the logic inside `applySparse` to change how `targetIndex` is validated or how the source data is read from `valBuf`.
+2. Ensure that any changes to `applySparse` are tested against the expected behavior of `readFloat32` when sparse data is present.
 
-### Modifying Data Normalization Behavior
-1. Locate `GltfAccessorReader.readComponent` and adjust the logic within the `case` blocks (e.g., changing division factors like 255 or 65535).
-2. If the change affects how sparse data is read, also review `applySparse` to ensure the `normalized` flag is correctly passed.
+### Changing the default alpha for colors
+1. Adjust the condition in `readColors` to change the default alpha value (currently 1) when the accessor type is 'VEC3'.
+2. Verify that the resulting `vec4` structure is compatible with downstream consumers.
 
 ## Contracts & pitfalls
-- `readFloat32` assumes that if `accessor.bufferView` is present, the data is correctly laid out according to `accessor.type` and `accessor.count`.
-- `readIndices` relies on `view.byteStride` being correct; if it's zero or missing, it defaults to component size, which might be incorrect for complex layouts.
-- `readComponent` uses `true` for little-endian byte order by default for multi-byte reads (`getFloat32`, `getUint16`, etc.).
-- The `readJoints` method assumes that the data read via `readFloat32` (which is Float32) can be safely cast to `Uint16Array` without loss of precision, which is a potential data contract violation if the source data is not strictly integer-like.
+- `readFloat32` assumes that if `accessor.bufferView` is present, the buffer and view exist in `this.buffers` and `this.doc.bufferViews`.
+- `readIndices` relies on `accessor.componentType` mapping correctly to `COMPONENT_BYTES`. If an unknown type is present, it returns `[]`.
+- `readColors` assumes that if the type is VEC3, the data length is sufficient for 3 components per element; otherwise, it defaults alpha to 1.
+- `readJoints` converts float data to `Uint16Array`; this implicitly assumes the float values are within the valid range for 16-bit unsigned integers.
 
 ## Configuration
 No configuration.

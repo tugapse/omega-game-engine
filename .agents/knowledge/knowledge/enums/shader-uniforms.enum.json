@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines a comprehensive TypeScript enumeration, ShaderUniformsEnum, which serves as a centralized registry for string constants. These constants map descriptive keys to specific uniform variable names used in GLSL shaders. Its primary role is to enforce consistency between JavaScript application data and the shader program inputs, covering matrices, lighting properties, texture samplers, and environmental effects like fog and skyboxes."
+    "semantic_summary": "This component serves as a centralized enumeration defining static string constants that act as keys for mapping application-side JavaScript variables to specific uniform variables within GLSL shader programs. It encapsulates identifiers for matrices (MVP, World), lighting parameters (directional, point, spot), texture samplers, and environmental effects like fog and skybox properties. Its primary architectural role is to enforce strict consistency between the rendering engine's data structure and the shader code's expected inputs, preventing runtime errors due to naming mismatches."
   },
   "graph_edges": [
     {

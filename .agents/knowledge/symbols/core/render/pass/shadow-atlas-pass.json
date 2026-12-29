@@ -2,12 +2,12 @@
   "source_path": "/core/render/pass/shadow-atlas-pass.ts",
   "symbols": [
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#SHADOWS_BINDING_POINT",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#SHADOWS_BINDING_POINT",
       "label": "Constant",
       "name": "SHADOWS_BINDING_POINT",
       "parent": "",
       "signature": "export const SHADOWS_BINDING_POINT = 2;",
-      "description": "Defines the uniform block binding point for the ShadowsBlock.",
+      "description": "Defines the uniform block binding point for the 'ShadowsBlock' in the GPU.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#SHADOW_ATLAS_UNIT",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#SHADOW_ATLAS_UNIT",
       "label": "Constant",
       "name": "SHADOW_ATLAS_UNIT",
       "parent": "",
       "signature": "export const SHADOW_ATLAS_UNIT = 2;",
-      "description": "Specifies the texture unit used by the lit shader to sample the shadow atlas.",
+      "description": "Specifies the texture unit index used by the lit shader to sample the shadow atlas.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#JOINT_TEXTURE_UNIT",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#JOINT_TEXTURE_UNIT",
       "label": "Constant",
       "name": "JOINT_TEXTURE_UNIT",
       "parent": "",
       "signature": "export const JOINT_TEXTURE_UNIT = 7;",
-      "description": "Defines the texture unit index for a skinned mesh's joint matrices.",
+      "description": "Defines the texture unit index reserved for holding joint matrices of skinned meshes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#CasterState",
-      "label": "Type",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#CasterState",
+      "label": "Interface",
       "name": "CasterState",
       "parent": "",
-      "signature": "interface CasterState { matrix: Float32Array; version: number; buffer: WebGLBuffer | null; cutTexture: WebGLTexture | null; cutoff: number; bounds: Sphere; hasBounds: boolean; seen: number; }",
-      "description": "Holds the state information of a caster as it was when the shadow atlas was last drawn, used for caching.",
+      "signature": "interface CasterState { matrix: Float32Array; version: number; buffer: WebGLBuffer | null; cutTexture: WebGLTexture | null; cutoff: number; shape: string; bounds: Sphere; hasBounds: boolean; seen: number; }",
+      "description": "Stores the state of a caster as it was when the shadow atlas was last rendered, used for caching.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#CachedView",
-      "label": "Type",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#CachedView",
+      "label": "Interface",
       "name": "CachedView",
       "parent": "",
       "signature": "interface CachedView { light: Light; matrix: Float32Array; }",
-      "description": "Stores the light source and its view matrix for a specific cached shadow atlas view.",
+      "description": "Holds the light source and its view matrix for a specific cached atlas view.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowStats",
-      "label": "Type",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowStats",
+      "label": "Interface",
       "name": "ShadowStats",
       "parent": "",
       "signature": "export interface ShadowStats { views: number; redrawn: number; draws: number; triangles: number; }",
-      "description": "Provides statistics tracking for the shadow atlas pass, including views processed, redrawn, and draw calls made.",
+      "description": "Provides statistics about the shadow pass execution for profiling overlays, tracking views, redraws, draws, and triangles.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#CasterProgram",
-      "label": "Type",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#CasterProgram",
+      "label": "Interface",
       "name": "CasterProgram",
       "parent": "",
       "signature": "interface CasterProgram { program: WebGLProgram; position: number; matrix: WebGLUniformLocation | null; jointTexture: WebGLUniformLocation | null; uv: number; mainTex: WebGLUniformLocation | null; cutoff: WebGLUniformLocation | null; uvScale: WebGLUniformLocation | null; uvOffset: WebGLUniformLocation | null; }",
-      "description": "Represents a compiled WebGL program configured specifically for drawing shadow casters, holding references to various attribute and uniform locations.",
+      "description": "Defines the structure for a pre-configured WebGL program used specifically for drawing shadow casters.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,32 +100,21 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass",
       "label": "Class",
       "name": "ShadowAtlasPass",
       "parent": "",
       "signature": "export class ShadowAtlasPass {",
-      "description": "Manages the rendering of depth maps for shadow casting, aggregating the depth of all relevant casters into a single shadow atlas texture. It caches views to avoid redundant rendering.",
+      "description": "Manages the rendering of depth maps for shadow casting by drawing the depth of all planned shadow views into a single texture atlas. It caches view states to avoid redundant rendering.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal state (cache, casters map, stats) and performs WebGL rendering operations.",
-      "calls": [
-        "this.createAtlas",
-        "ShadowAtlasPass.casterProgram",
-        "this.casterChanges",
-        "this.isDirty",
-        "this.drawDepth",
-        "ShadowPlanner.pack",
-        "this.gl.bindTexture",
-        "this.gl.bindBuffer",
-        "this.gl.bufferSubData",
-        "this.gl.bindBufferBase"
-      ],
+      "side_effects": "Mutates internal state (cache, casters, stats) and interacts with the WebGL context.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.name",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.name",
       "label": "Property",
       "name": "ShadowAtlasPass.name",
       "parent": "ShadowAtlasPass",
@@ -139,12 +128,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.enabled",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.enabled",
       "label": "Property",
       "name": "ShadowAtlasPass.enabled",
       "parent": "ShadowAtlasPass",
       "signature": "public enabled = true;",
-      "description": "A boolean flag that controls whether the shadow atlas rendering pass is active.",
+      "description": "A boolean flag that controls whether the shadow atlas rendering process is active.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -153,12 +142,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.atlas",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.atlas",
       "label": "Property",
       "name": "ShadowAtlasPass.atlas",
       "parent": "ShadowAtlasPass",
       "signature": "private atlas: RenderTarget;",
-      "description": "The RenderTarget object used to store the depth map for the shadow atlas.",
+      "description": "The RenderTarget object responsible for holding the shadow depth atlas texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -167,12 +156,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.plain",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.plain",
       "label": "Property",
       "name": "ShadowAtlasPass.plain",
       "parent": "ShadowAtlasPass",
       "signature": "private plain: CasterProgram;",
-      "description": "The CasterProgram instance configured for rendering plain meshes.",
+      "description": "The pre-configured CasterProgram used for rendering plain meshes into the shadow atlas.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -181,12 +170,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.skinned",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.skinned",
       "label": "Property",
       "name": "ShadowAtlasPass.skinned",
       "parent": "ShadowAtlasPass",
       "signature": "private skinned: CasterProgram;",
-      "description": "The CasterProgram instance configured for rendering skinned meshes.",
+      "description": "The pre-configured CasterProgram used for rendering skinned meshes into the shadow atlas.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -195,12 +184,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.instanced",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.instanced",
       "label": "Property",
       "name": "ShadowAtlasPass.instanced",
       "parent": "ShadowAtlasPass",
       "signature": "private instanced: CasterProgram;",
-      "description": "The CasterProgram instance configured for rendering instanced meshes.",
+      "description": "The pre-configured CasterProgram used for rendering standard instanced meshes into the shadow atlas.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -209,12 +198,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.instancedCut",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.instancedCut",
       "label": "Property",
       "name": "ShadowAtlasPass.instancedCut",
       "parent": "ShadowAtlasPass",
       "signature": "private instancedCut: CasterProgram;",
-      "description": "The CasterProgram instance configured for rendering instanced meshes that are cut out by their texture's alpha.",
+      "description": "The pre-configured CasterProgram used for rendering instanced meshes that are cut out by their texture's alpha.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -223,12 +212,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.plainCut",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.plainCut",
       "label": "Property",
       "name": "ShadowAtlasPass.plainCut",
       "parent": "ShadowAtlasPass",
       "signature": "private plainCut: CasterProgram;",
-      "description": "The CasterProgram instance configured for rendering plain meshes that are cut out by their texture's alpha.",
+      "description": "The pre-configured CasterProgram used for rendering plain meshes that are cut out by their texture's alpha.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -237,12 +226,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.skinnedCut",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.skinnedCut",
       "label": "Property",
       "name": "ShadowAtlasPass.skinnedCut",
       "parent": "ShadowAtlasPass",
       "signature": "private skinnedCut: CasterProgram;",
-      "description": "The CasterProgram instance configured for rendering skinned meshes that are cut out by their texture's alpha.",
+      "description": "The pre-configured CasterProgram used for rendering skinned meshes that are cut out by their texture's alpha.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -251,12 +240,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.ubo",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.ubo",
       "label": "Property",
       "name": "ShadowAtlasPass.ubo",
       "parent": "ShadowAtlasPass",
       "signature": "private ubo: WebGLBuffer;",
-      "description": "The Uniform Buffer Object used to store shadow uniform data for the GPU.",
+      "description": "The Uniform Buffer Object used to store shadow data for the GPU.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -265,12 +254,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.uboData",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.uboData",
       "label": "Property",
       "name": "ShadowAtlasPass.uboData",
       "parent": "ShadowAtlasPass",
       "signature": "private uboData = new Float32Array(SHADOWS_LAYOUT.slots * 4);",
-      "description": "A Float32Array buffer used to hold the data that will be uploaded to the shadow uniform buffer object.",
+      "description": "A Float32Array buffer used to hold the data that will be uploaded to the shadow uniforms.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -279,12 +268,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.filter",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.filter",
       "label": "Property",
       "name": "ShadowAtlasPass.filter",
       "parent": "ShadowAtlasPass",
       "signature": "public filter = ShadowFilter.Softer;",
-      "description": "Determines the shadow filtering method used when sampling the atlas, defaulting to Softer.",
+      "description": "Determines the filtering method used when sampling the shadow atlas texture, defaulting to Softer.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -293,12 +282,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.cacheViews",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.cacheViews",
       "label": "Property",
       "name": "ShadowAtlasPass.cacheViews",
       "parent": "ShadowAtlasPass",
       "signature": "public cacheViews = true;",
-      "description": "A flag indicating whether shadow views should be cached; if false, every view is redrawn every frame.",
+      "description": "A flag indicating whether the shadow views should be cached, preventing redraws if the view state hasn't changed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -307,12 +296,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.stats",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.stats",
       "label": "Property",
       "name": "ShadowAtlasPass.stats",
       "parent": "ShadowAtlasPass",
       "signature": "public readonly stats: ShadowStats = { views: 0, redrawn: 0, draws: 0, triangles: 0 };",
-      "description": "An object containing statistics about the pass's performance, including the count of views, redrawn views, draw calls, and triangles.",
+      "description": "An immutable object tracking performance statistics for the shadow pass, including view counts, redraws, draw calls, and triangle counts.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -321,12 +310,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.cache",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.cache",
       "label": "Property",
       "name": "ShadowAtlasPass.cache",
       "parent": "ShadowAtlasPass",
       "signature": "private cache: (CachedView | null)[] = [];",
-      "description": "An array used to store the state of each shadow view from the previous frame, allowing for view caching.",
+      "description": "An array used to store the cached state of each shadow view from the previous frame.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -335,7 +324,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casters",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casters",
       "label": "Property",
       "name": "ShadowAtlasPass.casters",
       "parent": "ShadowAtlasPass",
@@ -349,12 +338,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.frame",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.frame",
       "label": "Property",
       "name": "ShadowAtlasPass.frame",
       "parent": "ShadowAtlasPass",
       "signature": "private frame = 0;",
-      "description": "An internal frame counter used to track when caster states were last seen.",
+      "description": "A counter that increments each frame to track the passage of time for state comparison.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -363,12 +352,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.planes",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.planes",
       "label": "Property",
       "name": "ShadowAtlasPass.planes",
       "parent": "ShadowAtlasPass",
       "signature": "private readonly planes = new Float32Array(24);",
-      "description": "A pre-allocated array used to store the frustum planes calculated for culling purposes.",
+      "description": "A fixed-size array holding the frustum planes calculated for culling purposes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -377,12 +366,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.bounds",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.bounds",
       "label": "Property",
       "name": "ShadowAtlasPass.bounds",
       "parent": "ShadowAtlasPass",
       "signature": "private readonly bounds = Culling.sphere();",
-      "description": "A default bounding sphere used by the pass for bounding checks.",
+      "description": "A default bounding sphere used as a reference for bounding checks.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -391,35 +380,31 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.constructor",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.constructor",
       "label": "Constructor",
-      "name": "ShadowAtlasPass",
-      "parent": "",
+      "name": "ShadowAtlasPass.constructor",
+      "parent": "ShadowAtlasPass",
       "signature": "constructor(private gl: WebGL2RenderingContext)",
-      "description": "Initializes the shadow atlas pass by creating the render target, initializing various caster programs, and setting up the uniform buffer object.",
+      "description": "Initializes the ShadowAtlasPass by creating the depth atlas, and setting up all necessary CasterProgram instances for different mesh types.",
       "params": {
-        "gl": "The WebGL2RenderingContext required for all rendering operations."
+        "gl": "The WebGL2RenderingContext used for all rendering operations."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Creates a RenderTarget, initializes multiple CasterProgram instances, and allocates/configures a WebGLBuffer (ubo).",
+      "side_effects": "Creates the RenderTarget atlas, initializes WebGL buffers (ubo), and pre-links multiple CasterProgram instances.",
       "calls": [
-        "this.createAtlas",
-        "ShadowAtlasPass.casterProgram",
-        "gl.createBuffer",
-        "gl.bindBuffer",
-        "gl.bufferData",
-        "gl.bindBuffer"
+        "ShadowAtlasPass.createAtlas",
+        "ShadowAtlasPass.casterProgram"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.atlasTexture",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.atlasTexture",
       "label": "Property",
       "name": "ShadowAtlasPass.atlasTexture",
       "parent": "ShadowAtlasPass",
       "signature": "get atlasTexture(): WebGLTexture | null",
-      "description": "Retrieves the WebGLTexture object representing the depth texture of the shadow atlas.",
+      "description": "Retrieves the WebGLTexture object representing the depth map of the shadow atlas.",
       "params": {},
       "returns": "The WebGLTexture of the atlas depth, or null.",
       "raises": [],
@@ -428,26 +413,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.atlasSize",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.atlasSize",
       "label": "Property",
       "name": "ShadowAtlasPass.atlasSize",
       "parent": "ShadowAtlasPass",
       "signature": "get atlasSize(): number",
-      "description": "Returns the side length of the shadow atlas texture in pixels.",
+      "description": "Returns the side length, in pixels, of the shadow atlas texture.",
       "params": {},
-      "returns": "The atlas size (width).",
+      "returns": "The atlas size (number).",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.resetStats",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.resetStats",
       "label": "Method",
       "name": "ShadowAtlasPass.resetStats",
       "parent": "ShadowAtlasPass",
       "signature": "resetStats(): void",
-      "description": "Resets all counters within the ShadowStats object to zero, typically called at the beginning of a new frame.",
+      "description": "Resets all counters within the internal statistics object to zero, typically called at the start of a new frame.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -456,12 +441,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.invalidate",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.invalidate",
       "label": "Method",
       "name": "ShadowAtlasPass.invalidate",
       "parent": "ShadowAtlasPass",
       "signature": "invalidate(): void",
-      "description": "Clears the entire view cache, forcing all shadow views to be redrawn in the next frame.",
+      "description": "Clears the entire view cache, forcing all shadow views to be redrawn on the next frame.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -470,161 +455,136 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.render",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.render",
       "label": "Method",
       "name": "ShadowAtlasPass.render",
       "parent": "ShadowAtlasPass",
       "signature": "render(plan: ShadowPlan, casters: SceneEntity[]): void",
-      "description": "Executes the main rendering logic for the shadow atlas. It first checks if the atlas size needs updating, determines which views are dirty based on caster state changes, and then renders only the necessary views.",
+      "description": "Executes the main shadow atlas rendering pipeline. It checks for atlas size mismatches, determines dirty views by comparing cached state against current caster states, and draws depth maps for dirty views before packing the results into the UBO.",
       "params": {
-        "plan": "The shadow plan object containing view data.",
-        "casters": "An array of scene entities that are potential shadow casters."
+        "plan": "The ShadowPlan object containing view data.",
+        "casters": "An array of SceneEntity objects that are potential shadow casters."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Performs multiple WebGL state changes (binding, enabling/disabling tests, viewport/scissor setting), updates the internal cache, and uploads data to the UBO.",
+      "side_effects": "Performs multiple WebGL state changes (viewport, scissor, depth testing), updates the shadow atlas texture, and uploads data to the UBO.",
       "calls": [
-        "this.casterChanges",
-        "this.isDirty",
-        "this.createAtlas",
-        "this.atlas.bind",
-        "gl.enable",
-        "gl.depthFunc",
-        "gl.cullFace",
+        "ShadowAtlasPass.casterChanges",
+        "ShadowAtlasPass.isDirty",
         "Culling.frustumPlanes",
         "this.drawDepth",
-        "this.cache[i] = { light: view.light, matrix: Float32Array.from(view.matrix) }",
         "ShadowPlanner.pack",
-        "gl.bindBuffer",
-        "gl.bufferSubData",
-        "gl.bindBufferBase"
+        "gl.bufferSubData"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.bindAtlas",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.bindAtlas",
       "label": "Method",
       "name": "ShadowAtlasPass.bindAtlas",
       "parent": "ShadowAtlasPass",
       "signature": "bindAtlas(): void",
-      "description": "Activates the shadow atlas texture on the GPU, binding it to the specified texture unit (SHADOW_ATLAS_UNIT) for use by the lit shader.",
+      "description": "Activates the shadow atlas texture on the specified texture unit (SHADOW_ATLAS_UNIT) so it can be sampled by the lit shader.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Changes the active texture unit and binds the atlas depth texture.",
-      "calls": [
-        "this.gl.activeTexture",
-        "this.gl.bindTexture"
-      ],
+      "side_effects": "Modifies the active texture unit bindings in the WebGL context.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casterChanges",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casterChanges",
       "label": "Method",
       "name": "ShadowAtlasPass.casterChanges",
       "parent": "ShadowAtlasPass",
       "signature": "private casterChanges(casters: SceneEntity[]): (Sphere | null)[]",
-      "description": "Compares the current state of all provided casters against the cached state. It updates the internal casters map, records state changes, and removes entities that have stopped casting shadows.",
+      "description": "Iterates over all provided casters to check if their rendering state (matrix, version, buffers, etc.) has changed since the last frame. It updates internal state and records changes, returning an array indicating which casters changed.",
       "params": {
-        "casters": "An array of scene entities to check for state changes."
+        "casters": "An array of SceneEntity objects to check for state changes."
       },
-      "returns": "An array where each element is a bounding sphere or null, indicating if a change occurred for the corresponding caster.",
+      "returns": "An array where each element is a bounding sphere indicating a change, or null if the state changed but bounds are unknown.",
       "raises": [],
-      "side_effects": "Mutates the internal `this.casters` map, increments `this.frame`, and modifies the returned array.",
-      "calls": [
-        "this.casters.get",
-        "ShadowAtlasPass.equal",
-        "this.casters.set",
-        "Culling.sphere()",
-        "this.casters.delete"
-      ],
+      "side_effects": "Mutates the internal `this.casters` map by updating or deleting entries, and increments `this.frame`.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.isDirty",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.isDirty",
       "label": "Method",
       "name": "ShadowAtlasPass.isDirty",
       "parent": "ShadowAtlasPass",
       "signature": "private isDirty(index: number, light: Light, matrix: mat4, changes: (Sphere | null)[]): boolean",
-      "description": "Determines if a specific shadow view requires a redraw. It returns true if the view is not cached, if the light or matrix has changed, or if any caster within the view's frustum has changed state.",
+      "description": "Determines if a specific shadow view needs to be redrawn. It checks if the view's light or matrix has changed from the cache, or if any caster within the view's frustum has reported a state change.",
       "params": {
         "index": "The index of the view in the plan.",
-        "light": "The light associated with the view.",
+        "light": "The Light object associated with the view.",
         "matrix": "The view matrix for the view.",
         "changes": "An array of bounding sphere changes from casters."
       },
-      "returns": "True if the view is dirty and needs redrawing, false otherwise.",
+      "returns": "True if the view is dirty and requires redrawing.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ShadowAtlasPass.equal",
         "Culling.frustumPlanes",
         "Culling.sphereInFrustum"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.createAtlas",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.createAtlas",
       "label": "Method",
       "name": "ShadowAtlasPass.createAtlas",
       "parent": "ShadowAtlasPass",
       "signature": "private createAtlas(size: number): RenderTarget",
-      "description": "Creates and configures a new RenderTarget for the shadow atlas. It sets specific texture parameters to enable hardware 2x2 PCF sampling.",
+      "description": "Creates and configures a new RenderTarget instance to serve as the shadow atlas. It sets specific texture parameters for comparison and linear filtering.",
       "params": {
-        "size": "The side length of the square atlas."
+        "size": "The desired side length of the square atlas."
       },
       "returns": "The configured RenderTarget.",
       "raises": [],
-      "side_effects": "Creates and configures a WebGL texture and RenderTarget.",
-      "calls": [
-        "new RenderTarget",
-        "gl.bindTexture",
-        "gl.texParameteri"
-      ],
+      "side_effects": "Creates and configures a WebGL texture within the RenderTarget.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.dispose",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.dispose",
       "label": "Method",
       "name": "ShadowAtlasPass.dispose",
       "parent": "ShadowAtlasPass",
       "signature": "dispose(): void",
-      "description": "Releases all GPU and internal resources associated with the shadow atlas pass, including the render target and the uniform buffer object.",
+      "description": "Releases all GPU and internal resources held by the pass, specifically disposing of the atlas and deleting the UBO.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Deletes the atlas render target and the UBO from the GPU.",
-      "calls": [
-        "this.atlas.dispose",
-        "this.gl.deleteBuffer"
-      ],
+      "side_effects": "Deletes WebGL buffers and disposes of the RenderTarget.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.fullCaster",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.fullCaster",
       "label": "Method",
       "name": "ShadowAtlasPass.fullCaster",
       "parent": "ShadowAtlasPass",
       "signature": "private fullCaster(cut: boolean): CasterProgram",
-      "description": "Selects the appropriate CasterProgram from the pre-initialized 'full' array based on whether the caster supports alpha cutting.",
+      "description": "Selects the appropriate CasterProgram from the internal 'full' array based on whether the caster supports alpha cutting.",
       "params": {
-        "cut": "Boolean indicating if the caster supports alpha cutting."
+        "cut": "Boolean indicating if the caster requires alpha cutting."
       },
       "returns": "The selected CasterProgram.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the internal `this.full` array if it is empty.",
       "calls": [
         "ShadowAtlasPass.casterProgram"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.modelLight",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.modelLight",
       "label": "Property",
       "name": "ShadowAtlasPass.modelLight",
       "parent": "ShadowAtlasPass",
       "signature": "private readonly modelLight = mat4.create();",
-      "description": "A reusable mat4 object created by gl-matrix to store the combined light view and entity draw matrix.",
+      "description": "A reusable mat4 object created by gl-matrix to store the combined light view and projection matrix.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -633,81 +593,94 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.drawDepth",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.drawDepth",
       "label": "Method",
       "name": "ShadowAtlasPass.drawDepth",
       "parent": "ShadowAtlasPass",
       "signature": "private drawDepth(entity: SceneEntity, lightMatrix: mat4): void",
-      "description": "Renders the depth map for a single entity from the perspective of a light view. It selects the correct CasterProgram based on the entity's renderer type and binds necessary vertex/texture attributes.",
+      "description": "Renders the depth map for a single entity from the perspective of a light view. It selects the correct CasterProgram based on the entity's rendering characteristics (plain, skinned, instanced, cut) and executes the draw call.",
       "params": {
         "entity": "The scene entity to render.",
         "lightMatrix": "The combined light view and projection matrix."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Performs multiple WebGL state changes, binds buffers, sets uniforms, and issues draw calls.",
+      "side_effects": "Performs multiple WebGL state changes, updates internal statistics, and draws geometry using the appropriate shader program.",
       "calls": [
-        "entity.getBehaviour",
-        "renderer.shader.bindSkinAttributes",
-        "Instancing.bind",
-        "Instancing.unbind",
-        "this.fullCaster"
+        "this.drawOwn",
+        "this.drawOther",
+        "ShadowAtlasPass.casterProgram",
+        "mat4.multiply"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.drawOther",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.drawOwn",
+      "label": "Method",
+      "name": "ShadowAtlasPass.drawOwn",
+      "parent": "ShadowAtlasPass",
+      "signature": "private drawOwn(own: Shader, count: number, indexType: number, instances: InstanceSource | null, instanceCount: number): void",
+      "description": "Draws geometry using a shader's dedicated shadow shader, ensuring its buffers are bound and its draw call is executed, including handling instanced batches.",
+      "params": {
+        "own": "The Shader object containing the entity's shadow shader.",
+        "count": "The number of indices in the mesh.",
+        "indexType": "The type of index used (e.g., gl.UNSIGNED_SHORT).",
+        "instances": "The instance source data, if applicable.",
+        "instanceCount": "The number of instances to draw."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates internal statistics and executes the draw call(s) for the entity's own shadow shader.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.drawOther",
       "label": "Method",
       "name": "ShadowAtlasPass.drawOther",
       "parent": "ShadowAtlasPass",
       "signature": "private drawOther(caster: CasterProgram, { mesh, buffer, count, indexCount }: InstanceBatch, instances: InstanceLayout | undefined, cut: boolean): void",
-      "description": "Draws instances of a mesh that are not managed by the primary renderer's instancing system, using the provided batch data and caster program.",
+      "description": "Draws instances of a mesh that are not the renderer's own, using a specified CasterProgram. It binds the necessary mesh data and executes an instanced draw call.",
       "params": {
         "caster": "The CasterProgram to use for drawing.",
         "mesh": "The mesh object containing geometry data.",
         "buffer": "The instance buffer data.",
-        "count": "The number of instances to draw.",
+        "count": "The number of instances in the batch.",
         "indexCount": "The total number of indices in the mesh.",
-        "instances": "The instance layout information, if available.",
-        "cut": "Boolean indicating if the mesh supports alpha cutting."
+        "instances": "The instance layout configuration."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Performs WebGL state changes and issues an instanced draw call.",
-      "calls": [
-        "Instancing.bind",
-        "Instancing.unbind"
-      ],
+      "side_effects": "Updates internal statistics and executes an instanced draw call.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casterProgram",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casterProgram",
       "label": "Method",
       "name": "ShadowAtlasPass.casterProgram",
       "parent": "ShadowAtlasPass",
       "signature": "private static casterProgram(gl: WebGL2RenderingContext, defines: string[]): CasterProgram",
-      "description": "Retrieves or creates a cached CasterProgram for a given WebGL context and set of preprocessor defines. It ensures that the same program is reused across different calls if the context and defines match.",
+      "description": "Retrieves or creates a cached CasterProgram for a given WebGL context and set of preprocessor defines. It ensures that the expensive linking process is only performed once per unique configuration.",
       "params": {
         "gl": "The WebGL2RenderingContext.",
         "defines": "An array of preprocessor defines to pass to the shaders."
       },
       "returns": "A configured CasterProgram object.",
       "raises": [],
-      "side_effects": "Mutates the static `casters` WeakMap.",
+      "side_effects": "Mutates the static `ShadowAtlasPass.casters` WeakMap.",
       "calls": [
-        "ShadowAtlasPass.casters.get",
-        "ShadowAtlasPass.casters.set",
         "ShadowAtlasPass.makeCaster"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casters",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.casters",
       "label": "Property",
       "name": "ShadowAtlasPass.casters",
       "parent": "ShadowAtlasPass",
       "signature": "private static readonly casters = new WeakMap<WebGL2RenderingContext, Map<string, CasterProgram>>();",
-      "description": "A static WeakMap used to cache CasterProgram instances, keyed by the WebGL context, preventing redundant shader compilation.",
+      "description": "A static WeakMap used to cache CasterProgram instances, keyed by the WebGL context, to prevent redundant shader compilation and linking.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -716,16 +689,23 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.makeCaster",
+      "id": "/core/render/pass/shadow-atlas-pass.ts#ShadowAtlasPass.makeCaster",
       "label": "Method",
       "name": "ShadowAtlasPass.makeCaster",
       "parent": "ShadowAtlasPass",
       "signature": "private static makeCaster(gl: WebGL2RenderingContext, defines: string[]): CasterProgram",
-      "description": "Creates a new CasterProgram by linking the shadow caster vertex and depth-only fragment shaders, and then queries the necessary attribute and uniform locations from the resulting program.",
+      "description": "Creates a new CasterProgram by linking the depth-only vertex and fragment shaders using the provided defines, and then queries the necessary uniform and attribute locations.",
       "params": {
         "gl": "The WebGL2RenderingContext.",
-        "defines": "An array of preprocessor defines to pass to the shaders."
-      }
-    }
-  ]
-}
+        "defines": "An array of preprocessor defines."
+      },
+      "returns": "A newly created CasterProgram object.",
+      "raises": [
+        "Error if shader compilation or program linking fails."
+      ],
+      "side_effects": "Creates and links WebGL programs and queries attribute/uniform locations.",
+      "calls": [
+        "ShadowAtlasPass.link"
+      ],
+      "docstring_drift": ""
+    }]}

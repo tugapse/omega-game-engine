@@ -2,12 +2,12 @@
   "source_path": "/core/render/fallback-textures.ts",
   "symbols": [
     {
-      "id": "core/render/fallback-textures.ts#FallbackTexture",
+      "id": "src/core/render/fallback-textures.ts#FallbackTexture",
       "label": "Type",
       "name": "FallbackTexture",
       "parent": "",
       "signature": "export type FallbackTexture = 'white' | 'black' | 'normal';",
-      "description": "Defines the possible kinds of one-texel fallback textures available for rendering contexts.",
+      "description": "Defines the possible kinds of one-texel fallback textures available: white, black, or normal.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "core/render/fallback-textures.ts#TEXELS",
+      "id": "src/core/render/fallback-textures.ts#TEXELS",
       "label": "Constant",
       "name": "TEXELS",
       "parent": "",
       "signature": "const TEXELS: Record<FallbackTexture, [number, number, number, number]> = { ... };",
-      "description": "Stores the RGBA color data for the predefined fallback textures ('white', 'black', 'normal').",
+      "description": "Stores the specific RGBA color values for the 'white', 'black', and 'normal' fallback textures.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,53 +30,78 @@
       "docstring_drift": ""
     },
     {
-      "id": "core/render/fallback-textures.ts#made",
+      "id": "src/core/render/fallback-textures.ts#cubes",
+      "label": "Variable",
+      "name": "cubes",
+      "parent": "",
+      "signature": "const cubes = new WeakMap<WebGL2RenderingContext, WebGLTexture>();",
+      "description": "A WeakMap used to cache the shared black cubemap texture associated with a specific WebGL2RenderingContext.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/fallback-textures.ts#made",
       "label": "Variable",
       "name": "made",
       "parent": "",
       "signature": "const made = new WeakMap<WebGL2RenderingContext, Partial<Record<FallbackTexture, WebGLTexture>>>();",
-      "description": "A WeakMap used to store and retrieve texture maps associated with specific WebGL2RenderingContext instances, ensuring textures are context-specific.",
+      "description": "A WeakMap used to cache the individual one-texel textures (white, black, normal) associated with a specific WebGL2RenderingContext.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "maintains state across calls based on the WebGL2RenderingContext instance",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "core/render/fallback-textures.ts#FallbackTextures",
+      "id": "src/core/render/fallback-textures.ts#FallbackTextures",
       "label": "Class",
       "name": "FallbackTextures",
       "parent": "",
       "signature": "export class FallbackTextures {",
-      "description": "Manages and provides shared, one-texel fallback textures for use when material maps are missing or loading within a WebGL2 rendering context. It ensures textures are created only once per context.",
+      "description": "Manages the creation and caching of shared, one-texel fallback textures (white, black, normal) and a black cubemap for rendering contexts.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "creates and binds WebGL textures to the active texture unit upon first request for a given context",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "core/render/fallback-textures.ts#FallbackTextures.get",
+      "id": "src/core/render/fallback-textures.ts#FallbackTextures.cube",
+      "label": "Method",
+      "name": "FallbackTextures.cube",
+      "parent": "FallbackTextures",
+      "signature": "static cube(gl: WebGL2RenderingContext): WebGLTexture",
+      "description": "Creates or retrieves the shared black cubemap texture for a given WebGL2RenderingContext. If not found, it creates a new WebGLTexture, binds it to TEXTURE_CUBE_MAP, and sets the data for all six faces using the black texel color.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for texture operations"
+      },
+      "returns": "The black cubemap WebGLTexture",
+      "raises": [],
+      "side_effects": "Creates and binds a WebGLTexture to the active texture unit if it does not exist in the cache.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/render/fallback-textures.ts#FallbackTextures.get",
       "label": "Method",
       "name": "FallbackTextures.get",
       "parent": "FallbackTextures",
       "signature": "static get(gl: WebGL2RenderingContext, kind: FallbackTexture): WebGLTexture",
-      "description": "Retrieves a specific one-texel texture for a given WebGL2 context and texture kind. If the texture does not exist for the context, it creates a new texture, uploads the corresponding color data, and binds it to the active texture unit before returning it.",
+      "description": "Creates or retrieves a specific one-texel fallback texture (white, black, or normal) for a given WebGL2RenderingContext. If the texture does not exist for the context and kind, it creates a new WebGLTexture, binds it to TEXTURE_2D, and sets its data using the color defined in TEXELS[kind].",
       "params": {
-        "gl": "The WebGL2RenderingContext instance used for texture operations",
-        "kind": "The specific texture type requested ('white', 'black', or 'normal')"
+        "gl": "The WebGL2RenderingContext",
+        "kind": "The specific type of fallback texture requested ('white', 'black', or 'normal')"
       },
-      "returns": "The WebGLTexture object corresponding to the requested kind",
+      "returns": "The requested one-texel WebGLTexture",
       "raises": [],
-      "side_effects": "creates a new WebGLTexture via gl.createTexture() if one does not exist for the context/kind, and binds it to the active texture unit",
-      "calls": [
-        "gl.createTexture",
-        "gl.bindTexture",
-        "gl.texImage2D",
-        "gl.texParameteri"
-      ],
+      "side_effects": "Creates and binds a WebGLTexture to the active texture unit if it does not exist in the cache.",
+      "calls": [],
       "docstring_drift": ""
     }
   ]
