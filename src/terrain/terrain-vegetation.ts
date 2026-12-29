@@ -18,7 +18,7 @@ import {
 } from './terrain-prop-entries';
 import { BuiltinTrees } from './builtin-trees';
 import { PropDraws } from './prop-draws';
-import { PackedPlant, PlantCells, PlantField, PlantGroup } from './plants';
+import { PackedPlant, PlantCells, PlantField, PlantGroup, TREE_CELL } from './plants';
 import { PropEntries } from './prop-entries';
 import { Biomes } from './terrain-biomes';
 
@@ -255,7 +255,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
         this.madeNow++;
       const items = TerrainScatter.place(terrain.grid, c, species, (x, z, out) => Biomes.cover(terrain, x, z, out, 'trees'), options);
       this.chunks.set(id, { key, items });
-      field.set(id, PlantCells.cut(this.pack(items)));
+      field.set(id, PlantCells.cut(this.pack(items), TREE_CELL));
     }
     for (const id of [...this.chunks.keys()]) {
       if (present.has(id)) continue;

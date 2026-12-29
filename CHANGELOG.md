@@ -19,6 +19,10 @@
 - Renderers: `sortOrder` (when it is drawn among the transparent ones), `writeColor` (off, only its depth is drawn: a depth prepass, or an unseen thing that hides others) and `depthOffsetFactor` / `depthOffsetUnits` (`polygonOffset`). They are saved and shown in the inspector, so effects made of several layers need no renderer of their own.
 - Baked props whose textures repeat past their top and bottom (`repeatsUp` in the header), as the bark of the editor's trees does.
 
+### Performance
+
+- Trees take their level of detail in smaller groups (12 m, not 32), so far fewer are drawn with their finest mesh, and with an impostor their shadows use the next mesh, not the finest: about half the triangles in a wood of detailed trees.
+
 ### Fixed
 
 - Renderers free their buffers when they are destroyed or get another mesh.

@@ -97,7 +97,8 @@ export class PropDraws {
     const h = set.header, levels: MeshData[] = [], distances: number[] = [], far = o.impostors ? ImpostorBaker.of(gl, set) : null;
     for (let l = 0; l < Math.max(h.levels, 1); l++) {
       const from = l ? h.lod[l - 1] ?? Infinity : 0;
-      if (far && from >= far.start) break;
+      // One mesh past the impostor's start: what is dissolving, and the shadows, can do with less than the finest.
+      if (far && l > 1 && h.lod[l - 2] >= far.start) break;
       const mesh = PropSets.mesh(set, variant, l);
       // A level the prop has no mesh for is drawn with the one before.
       if (!mesh || mesh === levels[levels.length - 1]) continue;

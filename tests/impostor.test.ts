@@ -5,7 +5,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import { vec3 } from 'gl-matrix';
-import { IMPOSTOR_SIDES, IMPOSTOR_VIEWS, ImpostorBaker, ImpostorPlanes, InstancedMeshRendererBehaviour, LitMaterial, PackedMeshData, PropDraws, TerrainVegetationBehaviour } from '../src';
+import { IMPOSTOR_SIDES, IMPOSTOR_VIEWS, ImpostorBaker, ImpostorPlanes, InstancedMeshRendererBehaviour, LitMaterial, PackedMeshData, PlantGroups, PropDraws, TerrainVegetationBehaviour } from '../src';
 
 function mesh(points: number[][]): PackedMeshData {
   const v = new Float32Array(points.length * 12);
@@ -58,6 +58,24 @@ describe('ImpostorBaker', () => {
     expect([ImpostorBaker.of({} as any, s), ImpostorBaker.of({} as any, s)]).toEqual([null, null]);
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+});
+
+describe('meshes beside an impostor', () => {
+  it('are the finest, and one coarser for the shadows and what is dissolving', () => {
+    const levels = [0, 1, 2].map(() => PackedMeshData.fromInterleaved(new Float32Array(3 * 12), new Uint16Array([0, 1, 2])));
+    const planes = PackedMeshData.fromInterleaved(new Float32Array(3 * 12), new Uint16Array([0, 1, 2]));
+    const set = {
+      uri: 'p', header: { lod: [30, 80], levels: 3, shadows: true, wind: 'none' }, lods: [levels], material: new LitMaterial(),
+      impostor: { start: 30, end: 34.5, meshes: [planes], material: new LitMaterial() },
+    } as any;
+    const g = PropDraws.group({} as any, 'k', set, 0, { wind: null, impostors: true, roundLight: false });
+    expect(g.levels).toEqual([levels[0], levels[1], planes]);
+    expect(PlantGroups.levels(g, 5, 10, [])).toEqual([0]);
+    expect(PlantGroups.levels(g, 31, 40, [])).toEqual([1, 2]);
+    expect(PlantGroups.levels(g, 50, 60, [])).toEqual([2]);
+    expect(PlantGroups.shadowLevel(g, 5, 1)).toBe(1);
+    expect(PlantGroups.shadowLevel(g, 40, 1)).toBe(2);
   });
 });
 
