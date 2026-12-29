@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
-  (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
+  (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: (_, name) => (name === 'REPEAT' ? 10497 : name === 'CLAMP_TO_EDGE' ? 33071 : 0) });
 });
 import {
   PROP_METRES,
@@ -23,7 +23,10 @@ import {
   OutcropRocks,
   PropSets,
   PropBinFile,
+  Texture,
+  TextureWrapMode,
 } from '../src';
+import type { PropBin, PropSet } from '../src';
 import { boxMesh, propBinBytes } from './prop-bin-fixture';
 
 const half = (x: number, _z: number, out: Float32Array) => { out.fill(0); out[x < 64 ? 0 : 2] = 1; return out; };
@@ -36,6 +39,24 @@ function flat(height = 5): TerrainGrid {
 }
 
 const tileOptions = { seed: 1, density: 1, water: null, shore: 0, fill: true, channel: 1, clusters: 0, smallMostly: false, tint: [0.4, 0.6] as [number, number], sinks: [0, 0] };
+
+describe('textures of a baked prop', () => {
+  const REPEAT = TextureWrapMode.REPEAT, CLAMP = TextureWrapMode.CLAMP_TO_EDGE;
+  afterEach(() => vi.restoreAllMocks());
+
+  it('end at their edges, or repeat up when the file says so', async () => {
+    const wraps: unknown[] = [];
+    vi.spyOn(Texture.prototype, 'load').mockImplementation(async function (this: Texture) { wraps.push([this.wrapS, this.wrapT]); return undefined as never; });
+    for (const repeatsUp of [undefined, true]) {
+      const bin = {
+        header: { repeatsUp, textures: { albedo: { mime: 'image/png' } } },
+        texture: (name: string) => (name === 'albedo' ? new Uint8Array(4) : null),
+      } as unknown as PropBin;
+      await PropSets.loadTexture(new Proxy({}, { get: () => () => null }) as WebGL2RenderingContext, { uri: 'x', material: {} } as PropSet, bin);
+    }
+    expect(wraps).toEqual([[CLAMP, CLAMP], [CLAMP, REPEAT]]);
+  });
+});
 
 describe('entries', () => {
   it('are read cleaned from saved data', () => {

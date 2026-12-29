@@ -52,6 +52,8 @@ export interface PropBinHeader {
   doubleSided: boolean;
   /** Texels with alpha below this are not drawn (leaf cards); 0 (or absent): opaque. */
   alphaCutoff?: number;
+  /** The uvs go past the top and bottom of the textures, which repeat there (bark up a tree); absent: they end at their edges. */
+  repeatsUp?: boolean;
   /** Start distance (metres) of levels of detail 1… */
   lod: number[];
   variants: number;
