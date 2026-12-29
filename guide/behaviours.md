@@ -108,6 +108,42 @@ balloon.addBehaviour(new Trophy());
 
 Give `this.own` whatever has to be undone at the end: listeners, timers, sounds.
 
+## Draw gizmos in the editor
+
+A gizmo is a drawing that helps whoever edits the scene, such as the range of a turret or the path of a patrol. It shows in the Scene view of the Omega Editor, never in the game.
+
+```ts
+import { ClassMetadata, ClassType, Color, GizmoHelper, ScriptBehaviour } from 'omega-game-engine';
+
+export class Turret extends ScriptBehaviour {
+  static metadata: ClassMetadata = { name: 'Turret', type: ClassType.EntityBehaviour, path: 'Scripts' };
+
+  range = 8;
+
+  override onDrawGizmos(gizmos: GizmoHelper): void {
+    gizmos.color = new Color(1, 0.8, 0.2);
+    gizmos.drawArrow(this.transform.worldPosition, [0, 0, 0]);
+  }
+
+  override onDrawGizmosSelected(gizmos: GizmoHelper): void {
+    gizmos.drawWireSphere(this.transform.worldPosition, this.range);
+  }
+}
+```
+
+`onDrawGizmos` draws all the time, and `onDrawGizmosSelected` only while the entity, or one it is inside of, is selected.
+
+| To draw | Call |
+| :--- | :--- |
+| Lines | `drawLine`, `drawRay`, `drawArrow`, `drawLineList`, `drawLineStrip` |
+| Outlines | `drawWireCircle`, `drawWireSphere`, `drawWireCube`, `drawWireCapsule`, `drawWireMesh`, `drawFrustum` |
+| Solids | `drawSphere`, `drawCube`, `drawMesh` |
+| A text | `drawLabel` |
+
+Places are in the world. To give them in the entity's own space, turned and scaled with it, set `gizmos.matrix = this.transform.modelMatrix` first.
+
+The game may not be running, so `onStart` may not have run: use the fields and the transform. A game built by the Omega Editor does not have the code of these two methods. What only they call is left out too when it is a function outside the class, but not when it is another method.
+
 ## Scenes that contain it
 
 A saved scene has only the names of its behaviours. Say once how each is made, before loading one:
