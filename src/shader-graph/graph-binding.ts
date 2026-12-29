@@ -46,10 +46,6 @@ export class GraphBinding {
    */
   public apply(shader: Shader, material: GraphMaterial): void {
     shader.setFloat('u_time', graphTime());
-    for (const input of this.graph.inputs ?? []) {
-      if (input === 'color') shader.setFloat('u_vertexColors', shader.buffers.color ? 1 : 0);
-      if (input === 'uv2') shader.setFloat('u_vertexUv2', shader.buffers.uv2 ? 1 : 0);
-    }
     if (this.graph.readsScene) {
       shader.setInt('u_sceneColor', SCENE_COPY_UNITS.color);
       shader.setInt('u_sceneDepth', SCENE_COPY_UNITS.depth);

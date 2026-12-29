@@ -167,12 +167,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
   protected override initializeShader(): void {
     super.initializeShader();
     if (!this.shader) return;
-    if (!this.mesh.meshData?.sharesBuffers) {
-      this.shader.buffers.normal = this._gl.createBuffer();
-      this.shader.buffers.tangent = this._gl.createBuffer();
-      this.shader.buffers.bitangent = this._gl.createBuffer();
-    }
-    if (this.mesh.meshData) this.shader.initBuffers(this._gl, this.mesh.meshData, this.drawPrimitiveType);
+    if (this.mesh.meshData) this.gpuMesh.fill(this.mesh.meshData, this.drawPrimitiveType);
     else if (this.meshUri) this._meshLoading = this.loadMesh().catch((error) => console.error(`MeshRenderer: cannot load ${this.meshUri}`, error));
   }
 
@@ -199,7 +194,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     // Another object: one read from a model file may be shared.
     this.mesh = new Mesh();
     this.mesh.meshData = meshData;
-    if (this.shader && this._initialized) this.shader.initBuffers(this._gl, meshData, this.drawPrimitiveType);
+    if (this.shader && this._initialized) this.gpuMesh.fill(meshData, this.drawPrimitiveType);
   }
 
   /**
@@ -215,7 +210,7 @@ export class MeshRendererBehaviour extends RendererBehaviour {
     if (!meshData) throw new Error(`${this.meshUri}: the model has no mesh ${part.index}`);
     this.mesh.meshData = meshData;
     // Before it starts, initialising fills the buffers.
-    if (this.shader && this._initialized) this.shader.initBuffers(this._gl, meshData, this.drawPrimitiveType);
+    if (this.shader && this._initialized) this.gpuMesh.fill(meshData, this.drawPrimitiveType);
   }
 
   /**

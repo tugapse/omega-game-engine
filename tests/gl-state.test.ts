@@ -5,7 +5,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import { Camera, FrameDataBuilder, LitMaterial, LitShader, ProgramState, RendererBehaviour, RenderLayer, Scene, SceneEntity, Sphere } from '../src';
-import { VertexArray } from '../src/shaders/vertex-array';
+import { VertexArray } from '../src/core/render/vertex-array';
 
 describe('ProgramState', () => {
   it('asks the driver for each location once, also for the missing ones', () => {
@@ -31,17 +31,17 @@ describe('ProgramState', () => {
 });
 
 describe('VertexArray', () => {
-  it('records again only when a buffer, the program or the instances change', () => {
+  it('records again only when a buffer or the instances change', () => {
     const gl = { createVertexArray: () => ({}), bindVertexArray: vi.fn(), deleteVertexArray: vi.fn() };
-    const array = new VertexArray(gl as any), record = vi.fn(), program = {}, instances = {};
-    const buffers = { position: {}, normal: null, uv: null, tangent: null, bitangent: null, indices: {} };
-    array.bind(program, buffers, instances, record);
-    array.bind(program, buffers, instances, record);
+    const array = new VertexArray(gl as any), record = vi.fn(), instances = {};
+    const buffers = { position: {}, normal: null, uv: null, tangent: null, bitangent: null, indices: {}, indexType: 0 };
+    array.bind(buffers, instances, record);
+    array.bind(buffers, instances, record);
     expect(record).toHaveBeenCalledTimes(1);
-    array.bind(program, { ...buffers, indices: {} }, instances, record);
+    array.bind({ ...buffers, indices: {} }, instances, record);
     expect(record).toHaveBeenCalledTimes(2);
     expect(gl.deleteVertexArray).toHaveBeenCalledTimes(1);
-    array.bind(program, buffers, null, record);
+    array.bind(buffers, null, record);
     expect(record).toHaveBeenCalledTimes(3);
   });
 });

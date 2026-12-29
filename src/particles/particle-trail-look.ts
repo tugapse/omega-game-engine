@@ -1,4 +1,5 @@
 // What draws the ribbons behind particles: their shader, their image and the points sent to the GPU.
+import { GpuMesh } from '../core/render/gpu-mesh';
 import { InstanceSource } from '../core/render/instancing';
 import { Resources } from '../core/resources/resources';
 import { UnlitMaterial } from '../materials/unlit-material';
@@ -34,15 +35,19 @@ export class ParticleTrailLook {
   private _loadedUri = '';
   private _count = 0;
 
-  constructor(private readonly _gl: WebGL2RenderingContext) {}
+  /** The flat piece every ribbon is made of. */
+  readonly mesh: GpuMesh;
+
+  constructor(private readonly _gl: WebGL2RenderingContext) {
+    this.mesh = new GpuMesh(_gl);
+  }
 
   /** The shader, made the first time it is asked for. */
   shader(settings: ParticleTrailSettings, look: Pick<ParticleImageLook, 'fadeDistance' | 'frames'>): ParticleTrailShader {
     if (!this._shader) {
-      const shader = (this._shader = new ParticleTrailShader(this._gl, new UnlitMaterial())), gl = this._gl;
+      const shader = (this._shader = new ParticleTrailShader(this._gl, new UnlitMaterial()));
       shader.initialize();
-      for (const name of ['position', 'uv', 'normal', 'tangent', 'bitangent', 'indices'] as const) shader.buffers[name] = gl.createBuffer();
-      shader.initBuffers(gl, new SpriteMesh());
+      this.mesh.fill(new SpriteMesh());
     }
     this._shader.look = { facing: 0, stretch: 0, frames: look.frames, brightness: settings.brightness, fadeDistance: look.fadeDistance, adds: settings.additive };
     this.load(settings.textureUri, this._shader.material);
@@ -80,6 +85,7 @@ export class ParticleTrailLook {
   destroy(): void {
     if (this._buffer) this._gl.deleteBuffer(this._buffer);
     this._buffer = null;
+    this.mesh.destroy();
     this._shader?.destroy();
     this._shader = null;
     this._loadedUri = '';

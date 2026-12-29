@@ -1,6 +1,5 @@
 import { Resources } from '../core/resources/resources';
 import { mat4, mat3, vec4, vec3, vec2 } from 'gl-matrix';
-import { MeshData } from '../core/mesh';
 import { ShaderUniformsEnum } from '../enums/shader-uniforms.enum';
 import { JsonSerializable } from '../core/json-serializable';
 import { JsonSerializedData } from '../interfaces/json-serialized-data';
@@ -10,38 +9,12 @@ import { v4 as uuidv4 } from 'uuid';
 import { ObjectInstanciator } from '../core';
 import { ShaderSources } from './shader-sources';
 import { SHADER_INCLUDES } from './shader-includes';
-import { SkinnedMeshData } from '../core/model/model-data';
-import { PackedMeshData } from '../core/packed-mesh';
-import { InstanceBatch, InstanceLayout, InstanceSource, Instancing } from '../core/render/instancing';
+import type { InstanceSource } from '../core/render/instancing';
 import { LoadingWork } from '../core/loading/loading-work';
 import { ProgramQueue } from '../core/loading/program-queue';
 import { ProgramState, UniformKind, UniformNames } from '../core/render/program-state';
-import { Primitives } from '../core/render/primitives';
-import { GLPrimitiveType } from '../enums/gl-primitive-type.enum';
-import { VertexArray } from './vertex-array';
-import { InterleavedLayout, SharedMeshBuffers, SharedMeshes } from '../core/render/mesh-buffers';
-
-/**
-  An interface defining the structure for WebGL buffers associated with a mesh.
- */
-export interface WebGLBuffers {
-  position: WebGLBuffer | null;
-  normal: WebGLBuffer | null;
-  uv: WebGLBuffer | null;
-  tangent: WebGLBuffer | null;
-  bitangent: WebGLBuffer | null;
-  indices: WebGLBuffer | null;
-  /** Skinned meshes: 4 joint indices per vertex (UNSIGNED_SHORT). */
-  joints?: WebGLBuffer | null;
-  /** Skinned meshes: 4 joint weights per vertex. */
-  weights?: WebGLBuffer | null;
-  /** Meshes with vertex colours: 4 floats per vertex. */
-  color?: WebGLBuffer | null;
-  /** Meshes with a second uv. */
-  uv2?: WebGLBuffer | null;
-  /** Interleaved vertices (packed meshes): every attribute reads `position` with these byte offsets. */
-  interleaved?: InterleavedLayout;
-}
+import type { GpuMesh } from '../core/render/gpu-mesh';
+import type { MeshBuffers } from '../core/render/mesh-buffers';
 
 /** Draws a mesh's depth with its own vertex stage (Shader.shadowShader). */
 export interface ShadowShader {
@@ -49,14 +22,14 @@ export interface ShadowShader {
   readonly version: string;
   /**
    * Puts the shader in use for a draw, with the mesh's buffers bound.
-   * @param buffers The mesh's buffers.
+   * @param mesh The mesh on the GPU.
    * @param world The mesh's matrix.
    * @param light The shadow view's matrix (projection * view).
    * @param skin The joint matrices' texture of a skinned mesh, or null.
    * @param instances The instances, or null for one copy.
    * @returns The shader, or null while it is not ready.
    */
-  begin(buffers: WebGLBuffers, world: mat4, light: mat4, skin: WebGLTexture | null, instances: InstanceSource | null): Shader | null;
+  begin(mesh: GpuMesh, world: mat4, light: mat4, skin: WebGLTexture | null, instances: InstanceSource | null): Shader | null;
 }
 
 /**
@@ -136,23 +109,7 @@ export class Shader extends JsonSerializable {
   }
   protected _initialized: boolean = false;
 
-  /**
-   * Gets the collection of WebGL buffers managed by this shader instance.
-   * @returns {WebGLBuffers} The buffer structure.
-   */
-  public get buffers(): WebGLBuffers {
-    return this._buffers;
-  }
-  protected _buffers: WebGLBuffers = {
-    position: null,
-    normal: null,
-    uv: null,
-    tangent: null,
-    bitangent: null,
-    indices: null,
-  };
-
-  public fragmentSource: string | null = null;
+public fragmentSource: string | null = null;
   public vertexSource: string | null = null;
 
   /**
@@ -190,11 +147,6 @@ export class Shader extends JsonSerializable {
    */
   protected usesSharedProgram = false;
 
-  /** Type of the index buffer: UNSIGNED_INT for meshes over 65 535 vertices. */
-  public indexType: number = 0x1403; // UNSIGNED_SHORT
-  /** The buffers are shared with other shaders (mesh-buffers.ts): `destroy()` leaves them. */
-  protected sharedBuffers = false;
-
   /**
    * Creates an instance of the Shader.
    * @param gl The WebGL2RenderingContext.
@@ -209,7 +161,7 @@ export class Shader extends JsonSerializable {
     public vertexUri: string = ShaderSources.vertex.default,
   ) {
     super('Shader');
-    this._serializationIgnoreKeys.push('vertexArray', 'recompiling', 'recompileAgain', 'ownUniforms', 'useOwn', 'useOwnProgram');
+    this._serializationIgnoreKeys.push('recompiling', 'recompileAgain', 'ownUniforms', 'useOwn', 'useOwnProgram');
     this._uuid = uuidv4();
   }
 
@@ -328,247 +280,11 @@ export class Shader extends JsonSerializable {
     return version ? source.slice(0, version[0].length) + lines + source.slice(version[0].length) : lines + source;
   }
 
-  /**
-   * Initializes the WebGL buffers for a given mesh data structure.
-   * Calculates normals and tangents if necessary, and populates buffers for positions, normals, UVs, tangents, bitangents, and indices.
-   * @param gl The WebGL2RenderingContext.
-   * @param mesh The MeshData object containing vertex data.
-   * @param primitive What the mesh's indices make: only triangles have normals and tangents to work out.
-   */
-  public initBuffers(gl: WebGL2RenderingContext, mesh: MeshData, primitive = GLPrimitiveType.TRIANGLES): void {
-    const buffers = mesh.sharesBuffers
-      ? SharedMeshes.buffers(gl, mesh, () => (mesh instanceof PackedMeshData ? SharedMeshes.uploadPacked(gl, mesh) : this.uploadMesh(gl, mesh)))
-      : this.uploadMesh(gl, mesh, primitive);
-    this.sharedBuffers = mesh.sharesBuffers;
-    const { indexType, ...rest } = buffers;
-    this._buffers = rest;
-    this.indexType = indexType;
-  }
-
-  /**
-   * Uploads a mesh made of vec3/vec2 arrays (normals and tangents worked out first when missing).
-   * @param gl The WebGL2RenderingContext.
-   * @param mesh The mesh.
-   * @param primitive What its indices make. Shared buffers are always filled as triangles, as any renderer may draw them.
-   * @returns Its buffers.
-   */
-  private uploadMesh(gl: WebGL2RenderingContext, mesh: MeshData, primitive = GLPrimitiveType.TRIANGLES): SharedMeshBuffers {
-    // Nothing in it yet, as in a tile map without tiles.
-    if (mesh.vertices.length) {
-      const surface = Primitives.areTriangles(primitive);
-      if (surface && (!mesh.providedNormals || mesh.normals.length !== mesh.vertices.length)) mesh.calculateNormals();
-      // Points and lines face nowhere: without normals of their own they are lit as the ground is.
-      else if (mesh.normals.length !== mesh.vertices.length) mesh.normals = mesh.vertices.map(() => vec3.fromValues(0, 1, 0));
-      if (surface) mesh.calculateTangentsAndBitangents();
-    }
-    const buffers: WebGLBuffers & { indexType?: number } = {
-      position: null,
-      normal: null,
-      uv: null,
-      tangent: null,
-      bitangent: null,
-      indices: null,
-    };
-
-    buffers.position = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
-    const positions: number[] = [];
-    for (const v of mesh.vertices) {
-      positions.push(v[0], v[1], v[2]);
-    }
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
-
-    buffers.normal = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.normal);
-    const normals: number[] = [];
-    for (const n of mesh.normals) {
-      normals.push(n[0], n[1], n[2]);
-    }
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
-
-    buffers.uv = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.uv);
-    const uvs: number[] = [];
-    for (const uv of mesh.uvs) {
-      uvs.push(uv[0], uv[1]);
-    }
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
-
-    if (mesh.tangents && mesh.tangents.length > 0) {
-      buffers.tangent = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.tangent);
-      const tangents: number[] = [];
-      for (const t of mesh.tangents) {
-        tangents.push(t[0], t[1], t[2]);
-      }
-      gl.bufferData(
-        gl.ARRAY_BUFFER,
-        new Float32Array(tangents),
-        gl.STATIC_DRAW,
-      );
-    }
-
-    if (mesh.bitangents && mesh.bitangents.length > 0) {
-      buffers.bitangent = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.bitangent);
-      const bitangents: number[] = [];
-      for (const b of mesh.bitangents) {
-        bitangents.push(b[0], b[1], b[2]);
-      }
-      gl.bufferData(
-        gl.ARRAY_BUFFER,
-        new Float32Array(bitangents),
-        gl.STATIC_DRAW,
-      );
-    }
-
-    if (mesh instanceof SkinnedMeshData && mesh.joints.length) {
-      buffers.joints = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.joints);
-      gl.bufferData(gl.ARRAY_BUFFER, mesh.joints, gl.STATIC_DRAW);
-      buffers.weights = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.weights);
-      gl.bufferData(gl.ARRAY_BUFFER, mesh.weights, gl.STATIC_DRAW);
-    }
-
-    const count = mesh.vertices.length;
-    if (count && mesh.colors?.length === count) buffers.color = Shader.upload(gl, mesh.colors, 4);
-    if (count && mesh.uvs2?.length === count) buffers.uv2 = Shader.upload(gl, mesh.uvs2, 2);
-
-    // 16-bit indices address 65 536 vertices; bigger meshes need 32-bit ones.
-    const wide = mesh.vertices.length > 0xffff;
-    buffers.indices = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
-    gl.bufferData(
-      gl.ELEMENT_ARRAY_BUFFER,
-      wide ? new Uint32Array(mesh.indices) : new Uint16Array(mesh.indices),
-      gl.STATIC_DRAW,
-    );
-
-    return { ...buffers, indexType: wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
-  }
-
-  /** A vertex buffer with some vectors in it. */
-  private static upload(gl: WebGL2RenderingContext, vectors: readonly ArrayLike<number>[], size: number): WebGLBuffer | null {
-    const data = new Float32Array(vectors.length * size);
-    vectors.forEach((v, i) => data.set(v, i * size));
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    return buffer;
-  }
-
-  /**
-   * Binds all necessary vertex attribute buffers (position, normal, UV, tangent, bitangent, and a packed mesh's extra values) to the active shader program.
-   */
-  public bindBuffers(): void {
-    if (!this.gl || !this._shaderProgram) return;
-    const b = this._buffers, l = b.interleaved;
-    this.bindAttribute(ShaderUniformsEnum.A_POSITION, b.position, 3, l?.stride ?? 0, l?.position ?? 0);
-    this.bindAttribute(ShaderUniformsEnum.A_NORMAL, b.normal, 3, l?.stride ?? 0, l?.normal ?? 0);
-    this.bindAttribute(ShaderUniformsEnum.A_UV, b.uv, 2, l?.stride ?? 0, l?.uv ?? 0);
-    this.bindAttribute(ShaderUniformsEnum.A_TANGENT, b.tangent, 3, 0, 0);
-    this.bindAttribute(ShaderUniformsEnum.A_BITANGENT, b.bitangent, 3, 0, 0);
-    this.bindAttribute(ShaderUniformsEnum.A_COLOR, b.color ?? null, 4, 0, 0);
-    this.bindAttribute(ShaderUniformsEnum.A_UV2, b.uv2 ?? null, 2, 0, 0);
-    this.bindAttribute(ShaderUniformsEnum.A_EXTRA, l && l.extra >= 0 ? b.position : null, 4, l?.stride ?? 0, l?.extra ?? 0);
-
-    this.bindSkinAttributes(this._shaderProgram);
-
-    if (b.indices) {
-      this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, b.indices);
-    }
-  }
-
-  /**
-   * Binds the vertex array of the buffers (and instances): what `bindBuffers`
-   * sets, recorded once. Call `unbindVertexArray` after drawing.
-   * @param instances The instances' buffer, read by the program's instance attributes.
-   * @param layout How the instances are laid out.
-   */
-  public bindVertexArray(instances: WebGLBuffer | null = null, layout?: InstanceLayout): void {
-    if (!this.gl || !this._shaderProgram) return;
-    this.vertexArray ??= new VertexArray(this.gl);
-    this.vertexArray.bind(this._shaderProgram, this._buffers, instances, () => {
-      this.bindBuffers();
-      if (instances) Instancing.bind(this.gl, this._shaderProgram, instances, layout);
-    });
-  }
-
-  /** Leaves the vertex array bound by `bindVertexArray`. */
-  public unbindVertexArray(): void {
-    this.vertexArray?.unbind();
-  }
-
-  private vertexArray: VertexArray | null = null;
-
-  /**
-   * The buffers of a mesh that is not its renderer's own, uploaded once for all who draw it.
-   * @param mesh The mesh.
-   */
-  public sharedBuffersOf(mesh: MeshData): SharedMeshBuffers {
-    return SharedMeshes.buffers(this.gl, mesh, () => (mesh instanceof PackedMeshData ? SharedMeshes.uploadPacked(this.gl, mesh) : this.uploadMesh(this.gl, mesh)));
-  }
-
-  /**
-   * Draws instances of another mesh with this shader, in use and with its uniforms set.
-   * @param batch The instances and their mesh.
-   * @param layout How the instances are laid out.
-   * @param mode What the indices make, such as gl.TRIANGLES.
-   */
-  public drawBatch(batch: InstanceBatch, layout: InstanceLayout | undefined, mode: number): void {
-    const { _buffers: buffers, vertexArray: array } = this;
-    this._buffers = batch.mesh;
-    this.vertexArray = batch.array;
-    this.bindVertexArray(batch.buffer, layout);
-    this.gl.drawElementsInstanced(mode, batch.indexCount, batch.mesh.indexType, 0, batch.count);
-    this._buffers = buffers;
-    this.vertexArray = array;
-  }
-
-  /**
-   * Points one float attribute of the program at a buffer, or turns it off (it then reads its default) without one.
-   * @param name The attribute.
-   * @param buffer The buffer, or null.
-   * @param size Floats per vertex.
-   * @param stride Bytes between vertices (0: tightly packed).
-   * @param offset Bytes to the first value.
-   */
-  private bindAttribute(name: string, buffer: WebGLBuffer | null, size: number, stride: number, offset: number): void {
-    const location = this.programState.attribute(name);
-    if (location === -1) return;
-    if (!buffer) {
-      this.gl.disableVertexAttribArray(location);
-      return;
-    }
-    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, buffer);
-    this.gl.vertexAttribPointer(location, size, this.gl.FLOAT, false, stride, offset);
-    this.gl.enableVertexAttribArray(location);
-  }
-
-  /**
-   * Points `a_joints` / `a_weights` of `program` at this mesh's skin buffers.
-   * @param program The WebGLProgram to bind skin attributes to.
-   */
-  public bindSkinAttributes(program: WebGLProgram): void {
-    const gl = this.gl;
-    const state = ProgramState.of(gl, program);
-    const joints = state.attribute(ShaderUniformsEnum.A_JOINTS);
-    const weights = state.attribute(ShaderUniformsEnum.A_WEIGHTS);
-    if (joints !== -1) {
-      if (this._buffers.joints) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, this._buffers.joints);
-        gl.vertexAttribIPointer(joints, 4, gl.UNSIGNED_SHORT, 0, 0);
-        gl.enableVertexAttribArray(joints);
-      } else gl.disableVertexAttribArray(joints);
-    }
-    if (weights !== -1) {
-      if (this._buffers.weights) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, this._buffers.weights);
-        gl.vertexAttribPointer(weights, 4, gl.FLOAT, false, 0, 0);
-        gl.enableVertexAttribArray(weights);
-      } else gl.disableVertexAttribArray(weights);
-    }
+  /** Tells the program what the mesh about to be drawn has, where it asks (shader graphs that read vertex colours or a second uv). */
+  public describeMesh(buffers: Readonly<MeshBuffers>): void {
+    const state = this.programState;
+    if (state.uniform('u_vertexColors')) this.setFloat('u_vertexColors', buffers.color ? 1 : 0);
+    if (state.uniform('u_vertexUv2')) this.setFloat('u_vertexUv2', buffers.uv2 ? 1 : 0);
   }
 
   /**
@@ -717,34 +433,6 @@ export class Shader extends JsonSerializable {
   }
 
   /**
-   * Updates a buffer on the GPU with new vertex data (e.g., for dynamic updates).
-   * @param buffer The WebGLBuffer to update.
-   * @param values An array of vec3 values to upload.
-   */
-  public setBuffer(buffer: WebGLBuffer, values: vec3[]): void {
-    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, buffer);
-    this.gl.bufferData(
-      this.gl.ARRAY_BUFFER,
-      new Float32Array(values.flat() as number[]),
-      this.gl.STATIC_DRAW,
-    );
-  }
-
-  /**
-   * Updates the index buffer on the GPU.
-   * @param values An array of index values.
-   */
-  public setIndices(values: number[]): void {
-    this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, this._buffers.indices);
-    const indicesArray = new Uint16Array(values);
-    this.gl.bufferData(
-      this.gl.ELEMENT_ARRAY_BUFFER,
-      indicesArray,
-      this.gl.STATIC_DRAW,
-    );
-  }
-  
-  /**
    * Compiles a single shader (vertex or fragment).
    * @param gl The WebGL2RenderingContext.
    * @param type The shader type (gl.VERTEX_SHADER or gl.FRAGMENT_SHADER).
@@ -868,24 +556,8 @@ export class Shader extends JsonSerializable {
    * Releases all associated WebGL resources (buffers and program).
    */
   public destroy(): void {
-    this.vertexArray?.destroy();
-    if (!this.sharedBuffers) this.deleteBuffers();
     if (this._shaderProgram && !this.usesSharedProgram) this.gl.deleteProgram(this._shaderProgram);
     this._initialized = false;
-  }
-
-  /** Deletes this shader's own vertex and index buffers. */
-  private deleteBuffers(): void {
-    if (this._buffers.position) this.gl.deleteBuffer(this._buffers.position);
-    if (this._buffers.normal) this.gl.deleteBuffer(this._buffers.normal);
-    if (this._buffers.uv) this.gl.deleteBuffer(this._buffers.uv);
-    if (this._buffers.tangent) this.gl.deleteBuffer(this._buffers.tangent);
-    if (this._buffers.bitangent) this.gl.deleteBuffer(this._buffers.bitangent);
-    if (this._buffers.indices) this.gl.deleteBuffer(this._buffers.indices);
-    if (this._buffers.color) this.gl.deleteBuffer(this._buffers.color);
-    if (this._buffers.uv2) this.gl.deleteBuffer(this._buffers.uv2);
-    if (this._buffers.joints) this.gl.deleteBuffer(this._buffers.joints);
-    if (this._buffers.weights) this.gl.deleteBuffer(this._buffers.weights);
   }
 
   /**

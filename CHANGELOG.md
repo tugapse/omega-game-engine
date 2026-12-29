@@ -2,12 +2,17 @@
 
 ## Unreleased
 
+### Changed
+
+- **Breaking**: a mesh on the GPU belongs to its renderer (`RendererBehaviour.gpuMesh`, a `GpuMesh`), no longer to its shader. `Shader.buffers`, `indexType`, `initBuffers`, `bindBuffers`, `bindVertexArray`, `unbindVertexArray`, `sharedBuffersOf`, `drawBatch`, `bindSkinAttributes`, `setBuffer` and `setIndices` are gone: use `gpuMesh.buffers`, `fill`, `bind` and `unbind`. Renderers of the same kind can share a shader, each with its own mesh.
+
 ### Added
 
 - Renderers: `sortOrder` (when it is drawn among the transparent ones), `writeColor` (off, only its depth is drawn: a depth prepass, or an unseen thing that hides others) and `depthOffsetFactor` / `depthOffsetUnits` (`polygonOffset`). They are saved and shown in the inspector, so effects made of several layers need no renderer of their own.
 
 ### Fixed
 
+- Renderers free their buffers when they are destroyed or get another mesh.
 - Meshes of lines and points (`drawPrimitiveType`): starting one whose indices were not a multiple of three threw an error, as its tangents, and its normals when it had none, were worked out as if it were made of triangles. They cast no shadow now (it was drawn as triangles), are saved as what they are, and `trianglesDrawn` counts lines and points (`Primitives`, `RendererBehaviour.hasShadow`).
 
 ## 9.13.1 (2026-12-29)

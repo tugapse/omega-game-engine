@@ -15,16 +15,16 @@ describe('PropDraws.setLod', () => {
     const set = PropSets.fromBin(PropBinFile.read(bytes), 'asset://tree');
     const draw = PropDraws.create(gl, new SceneEntity('Terrain'), set, 0, new Float32Array(INSTANCE_FLOATS), 1, { name: 'p', wind: null, shadows: false, lod: 0 });
     const shader = draw.renderer.shader!;
-    const near = shader.buffers.position;
+    const near = draw.renderer.gpuMesh.buffers.position;
     expect(near).toBeTruthy();
     expect(shader.initialized).toBe(false);
 
     expect(PropDraws.setLod(gl, draw, 100)).toBe(true);
     expect(draw.lod).toBe(1);
-    expect(shader.buffers.position).toBeTruthy();
-    expect(shader.buffers.position).not.toBe(near);
+    expect(draw.renderer.gpuMesh.buffers.position).toBeTruthy();
+    expect(draw.renderer.gpuMesh.buffers.position).not.toBe(near);
 
     expect(PropDraws.setLod(gl, draw, 0)).toBe(true);
-    expect(shader.buffers.position).toBe(near);
+    expect(draw.renderer.gpuMesh.buffers.position).toBe(near);
   });
 });

@@ -188,7 +188,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
       shader.setVec4('u_tipColor', this.tipColor ?? [0, 0, 0, 0]);
     }
     // The instances are in the vertex array the renderer bound.
-    this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, shader.indexType, 0, count);
+    this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, this.gpuMesh.indexType, 0, count);
   }
 
   /**

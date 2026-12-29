@@ -18,6 +18,8 @@ import { Shader } from "../../shaders/shader";
 import { Resources } from "../../core/resources/resources";
 import type { ResourceHandle } from "../../core/resources/resource-cache";
 import { MaterialAssets } from "../../materials/material-assets";
+import { GpuMesh } from "../../core/render/gpu-mesh";
+import { MeshUpload } from "../../core/render/mesh-upload";
 import { Primitives } from "../../core/render/primitives";
 import { Sphere, Culling } from "../../core/render/culling";
 import type { InstanceSource } from "../../core/render/instancing";
@@ -97,6 +99,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @type {Mesh}
    */
   public mesh!: Mesh;
+  /** Its mesh on the GPU, which goes with the renderer. */
+  public gpuMesh: GpuMesh;
   /**
    * The shader program used for rendering.
    * @type {Shader | undefined}
@@ -205,6 +209,8 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
   constructor(public _gl: WebGL2RenderingContext) {
     super();
     this.mesh = new Mesh();
+    this.gpuMesh = new GpuMesh(_gl);
+    this._serializationIgnoreKeys.push('gpuMesh');
   }
 
   /**
@@ -294,16 +300,6 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     }
   }
 
-  /** Deletes the buffers a shader no longer drawn got from this renderer. */
-  private dropBuffers(shader: Shader | undefined): void {
-    if (!shader || shader === this.shader || this.mesh?.meshData?.sharesBuffers) return;
-    for (const key of ['position', 'uv', 'indices'] as const) {
-      const buffer = shader.buffers[key];
-      if (buffer) this._gl.deleteBuffer(buffer);
-      shader.buffers[key] = null;
-    }
-  }
-
   /** The material file this renderer draws with, or ''. */
   public get materialAssetUri(): string {
     return this.materialHandle ? this.shader?.material?.assetUri ?? '' : '';
@@ -313,16 +309,11 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     super.destroy();
     this.materialHandle?.release();
     this.materialHandle = null;
+    this.gpuMesh.destroy();
   }
 
   protected initializeShader(): void {
-    if (!this.shader) return;
-    this.shader.initialize();
-    // Shared meshes bring their own buffers (mesh-buffers.ts).
-    if (this.mesh?.meshData?.sharesBuffers) return;
-    this.shader.buffers.position = this._gl.createBuffer();
-    this.shader.buffers.uv = this._gl.createBuffer();
-    this.shader.buffers.indices = this._gl.createBuffer();
+    void this.shader?.initialize();
   }
 
   /**
@@ -371,6 +362,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
       this.shader.setFloat(ShaderUniformsEnum.U_TIME, this._time);
       this.shader.setVec2(ShaderUniformsEnum.U_SCREEN_RESOLUTION, [CanvasViewport.rendererWidth, CanvasViewport.rendererHeight]);
       this.shader.loadDataIntoShader();
+      this.shader.describeMesh(this.drawnMesh.buffers);
       this.syncAlphaCut();
       if (this.alphaThreshold > 0) this.shader.setFloat('u_alphaCutoff', this.alphaThreshold);
     }
@@ -530,12 +522,17 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     // Drawn with the copy the scene keeps until the shared file is loaded.
     if (material?.assetUri && this._gl) {
       const uri = material.assetUri;
-      const copy = this.shader;
-      this.useMaterialAsset(uri, jsonObject["shader"]).then(() => this.dropBuffers(copy)).catch((error) =>
+      this.useMaterialAsset(uri, jsonObject["shader"]).catch((error) =>
         console.warn(`Material ${uri} could not be loaded; the scene's copy is drawn.`, error));
     }
     if (jsonObject["mesh"]) this.mesh.fromJson(jsonObject["mesh"]);
     this.readDrawSettings(jsonObject);
+  }
+
+  /** The one buffer `drawPoint` and `drawLine` write over. */
+  private get toolBuffer(): WebGLBuffer | null {
+    if (!this.gpuMesh.ready) this.gpuMesh.use({ ...MeshUpload.none(), position: this._gl.createBuffer() });
+    return this.gpuMesh.buffers.position;
   }
 
   /**
@@ -547,7 +544,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @param {Shader} [shader=this.shader] - The shader to use for drawing.
    */
   public drawPoint(point: Vector3, pointSize: number = 10.0, shader: Shader = this.shader!): void {
-    if (!this._gl || !shader || !shader.buffers.position || !shader._shaderProgram) {
+    if (!this._gl || !shader?._shaderProgram) {
       console.warn("Renderer is not fully initialized. Cannot draw point.");
       return;
     }
@@ -560,7 +557,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
 
     shader.setFloat('u_pointSize', pointSize);
     // Bind the vertex buffer and upload point data
-    this._gl.bindBuffer(this._gl.ARRAY_BUFFER, shader.buffers.position);
+    this._gl.bindBuffer(this._gl.ARRAY_BUFFER, this.toolBuffer);
     this._gl.bufferData(this._gl.ARRAY_BUFFER, new Float32Array(point.vector), this._gl.STATIC_DRAW);
 
     // Get the position attribute location and enable it
@@ -587,7 +584,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {void}
    */
   public drawLine(start: Vector3, end: Vector3): void {
-    if (!this._gl || !this.shader || !this.shader.buffers.position) {
+    if (!this._gl || !this.shader?._shaderProgram) {
       console.warn("Renderer is not fully initialized. Cannot draw line.");
       return;
     }
@@ -603,7 +600,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
     this.setShaderVariables();
 
     // Bind the vertex buffer and upload line data
-    this._gl.bindBuffer(this._gl.ARRAY_BUFFER, this.shader.buffers.position);
+    this._gl.bindBuffer(this._gl.ARRAY_BUFFER, this.toolBuffer);
     this._gl.bufferData(this._gl.ARRAY_BUFFER, new Float32Array(lineVertices), this._gl.STATIC_DRAW);
 
     // Get the position attribute location and enable it
@@ -629,17 +626,20 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {void}
    */
   override draw(): void {
-    if (!this.mesh || !this.shader?._shaderProgram) {
-      return;
-    }
+    if (!this.shader?._shaderProgram || !this.drawnMesh.ready) return;
     this.shader.use();
-    const instances = this.instancing;
-    this.shader.bindVertexArray(instances?.buffer ?? null, instances?.layout);
+    const mesh = this.drawnMesh;
+    mesh.bind(this.shader._shaderProgram, this.instancing);
     this.beginDrawState();
     this.issueDraw();
     this.endDrawState();
-    this.shader.unbindVertexArray();
+    mesh.unbind();
     this.shader.release();
+  }
+
+  /** The mesh a draw binds: its own, unless it draws something else beside it. */
+  protected get drawnMesh(): GpuMesh {
+    return this.gpuMesh;
   }
 
   /** Sets what few renderers change, for its own draw only: the passes and the clears after it expect the usual. */
@@ -660,8 +660,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
 
   /** The draw call itself, with the shader in use and its buffers bound (instanced renderers draw many). */
   protected issueDraw(): void {
-    if (!this.shader) return;
-    this._gl.drawElements(this.drawPrimitiveType, this.indexCount, this.shader.indexType, 0);
+    this._gl.drawElements(this.drawPrimitiveType, this.indexCount, this.drawnMesh.indexType, 0);
   }
 
 
@@ -849,7 +848,9 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * @returns {void}
    */
   public setGl(gl: WebGL2RenderingContext) {
+    if (gl === this._gl) return;
     this._gl = gl;
+    this.gpuMesh = new GpuMesh(gl);
   }
 
 }

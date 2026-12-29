@@ -5,7 +5,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import {
-  DependencyManager, GLPrimitiveType, Mesh, MeshData, MeshRendererBehaviour, Primitives, SceneEntity, Shader, ShadowCasters, UnlitMaterial, UnlitShader,
+  DependencyManager, GLPrimitiveType, GpuMesh, Mesh, MeshData, MeshRendererBehaviour, Primitives, SceneEntity, ShadowCasters, UnlitMaterial, UnlitShader,
 } from '../src';
 
 const gl = new Proxy({}, { get: (_t, k: string) => (/^[A-Z_0-9]+$/.test(k) ? 0 : () => null) }) as unknown as WebGL2RenderingContext;
@@ -14,7 +14,7 @@ new DependencyManager().registerDependencies();
 const { LINES, POINTS, TRIANGLES, LINE_STRIP, LINE_LOOP, TRIANGLE_STRIP } = GLPrimitiveType;
 const square = (indices: number[], normals: number[][] = []) =>
   new MeshData([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]] as any, normals as any, [[0, 0], [1, 0], [1, 1], [0, 1]] as any, indices);
-const upload = (mesh: MeshData, primitive?: GLPrimitiveType) => new Shader(gl, new UnlitMaterial() as any, '', '').initBuffers(gl, mesh, primitive);
+const upload = (mesh: MeshData, primitive?: GLPrimitiveType) => new GpuMesh(gl).fill(mesh, primitive);
 const rounded = (vectors: ArrayLike<number>[] | undefined) => vectors?.map((v) => Array.from(v, (n) => Math.round(n) + 0));
 
 describe('Uploading a mesh', () => {

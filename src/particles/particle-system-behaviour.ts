@@ -1,5 +1,6 @@
 // Many small things that are born, move and die: smoke, sparks, rain, coins.
 // Each is an image that faces the camera or a 3D model; the rest is the same.
+import { GpuMesh } from '../core/render/gpu-mesh';
 import { mat4, vec3 } from 'gl-matrix';
 import type { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
@@ -553,7 +554,7 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
       this._uploaded = this._version;
     }
     if (!this._instanceBuffer) return null;
-    const others = this._kind === ParticleKind.Model && this.shader && this._variants.any ? this._variants.batches(this.shader) : undefined;
+    const others = this._kind === ParticleKind.Model && this.shader && this._variants.any ? this._variants.batches() : undefined;
     return { buffer: this._instanceBuffer, count, layout: FULL_INSTANCES, others };
   }
 
@@ -587,6 +588,10 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     }
   }
 
+  protected override get drawnMesh(): GpuMesh {
+    return this._ribboning ? this._ribbons.mesh : super.drawnMesh;
+  }
+
   protected override setGlSettings(): void {
     if (!this._ribboning) return super.setGlSettings();
     const { enableCullFace, writeToDephBuffer, blendMode } = this;
@@ -601,14 +606,14 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     if (shader && this._ribboning) {
       const pieces = this._ribbons.pieces;
       if (!this.foggy) shader.setInt('u_fogEnabled', 0);
-      if (pieces) this._gl.drawElementsInstanced(this._gl.TRIANGLES, 6, shader.indexType, 0, pieces.count);
+      if (pieces) this._gl.drawElementsInstanced(this._gl.TRIANGLES, 6, this.drawnMesh.indexType, 0, pieces.count);
       return;
     }
     if (!shader || !this.count) return;
     if (shader instanceof ParticleShader && !this.foggy) shader.setInt('u_fogEnabled', 0);
-    if (this._ownCount) this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, shader.indexType, 0, this._ownCount);
+    if (this._ownCount) this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, this.drawnMesh.indexType, 0, this._ownCount);
     if (this._kind !== ParticleKind.Model || !this._variants.any) return;
-    for (const batch of this._variants.batches(shader)) shader.drawBatch(batch, FULL_INSTANCES, this.drawPrimitiveType);
+    for (const batch of this._variants.batches()) GpuMesh.drawBatch(this._gl, shader._shaderProgram, batch, FULL_INSTANCES, this.drawPrimitiveType);
   }
 
   override get trianglesDrawn(): number {

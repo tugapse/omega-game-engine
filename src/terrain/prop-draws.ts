@@ -134,7 +134,7 @@ export class PropDraws {
     draw.renderer.mesh.meshData = mesh;
     // The program may still be compiling, but the buffers are there since the
     // renderer was made: with the old ones the new count would cut the mesh.
-    if (draw.renderer.shader?.buffers.position) draw.renderer.shader.initBuffers(gl, mesh);
+    if (draw.renderer.gpuMesh.ready) draw.renderer.gpuMesh.fill(mesh);
     return true;
   }
 }

@@ -5,7 +5,7 @@ vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
 import {
-  Camera, DependencyManager, FrameDataBuilder, getInspectorSpec, Mesh, MeshData, MeshRendererBehaviour, ParticleSystemBehaviour, RendererBehaviour,
+  Camera, DependencyManager, FrameDataBuilder, getInspectorSpec, Mesh, MeshData, MeshRendererBehaviour, MeshUpload, ParticleSystemBehaviour, RendererBehaviour,
   RenderLayer, Scene, SceneEntity, SpriteRendererBehaviour, SpriteShapeBehaviour, TilemapBehaviour, UnlitMaterial, UnlitShader,
 } from '../src';
 
@@ -22,8 +22,10 @@ describe('Drawing', () => {
     }) as unknown as WebGL2RenderingContext;
     const r = new RendererBehaviour(gl);
     r.mesh = Object.assign(new Mesh(), { meshData: new MeshData([], [], [], [0, 1, 2]) });
-    r.shader = { _shaderProgram: {}, indexType: 0, use() {}, release() {}, bindVertexArray() {}, unbindVertexArray() {} } as any;
+    r.shader = { _shaderProgram: {}, use() {}, release() {} } as any;
+    r.gpuMesh.use(MeshUpload.none());
     set(r);
+    calls.length = 0;
     r.draw();
     return calls.map(([name, ...args]) => (name === 'drawElements' ? 'draw' : [name, ...args]));
   };

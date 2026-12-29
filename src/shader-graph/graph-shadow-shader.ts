@@ -3,11 +3,12 @@
  * same vertex shader as the mesh's own, seen from the light, writing depth only.
  */
 import { mat3, mat4 } from 'gl-matrix';
+import type { GpuMesh } from '../core/render/gpu-mesh';
 import type { InstanceSource } from '../core/render/instancing';
 import { Camera } from '../entities/camera';
 import { ShaderUniformsEnum } from '../enums/shader-uniforms.enum';
 import { ShaderSources } from '../shaders/shader-sources';
-import { Shader, ShadowShader, WebGLBuffers } from '../shaders/shader';
+import { Shader, ShadowShader } from '../shaders/shader';
 import { GraphBinding, graphTime } from './graph-binding';
 import { GraphMaterial } from './graph-material';
 import { fillGraphVertex, graphMovesVertices } from './graph-source';
@@ -45,28 +46,22 @@ export class GraphShadowShader extends Shader implements ShadowShader {
     return stage === 'vertex' ? fillGraphVertex(source, this.binding.graph) : source;
   }
 
-  begin(buffers: WebGLBuffers, world: mat4, light: mat4, skin: WebGLTexture | null, instances: InstanceSource | null): Shader | null {
+  begin(mesh: GpuMesh, world: mat4, light: mat4, skin: WebGLTexture | null, instances: InstanceSource | null): Shader | null {
     if (!this._initialized || !this._shaderProgram) return null;
-    this._buffers = buffers;
     this.use();
     this.setMat4('u_lightMatrix', light);
     this.setMat4(ShaderUniformsEnum.U_WORLD_MATRIX, world);
     this.setMat3(ShaderUniformsEnum.U_WORLD_INVERSE_TRANSPOSE_MATRIX, mat3.normalFromMat4(this.normalMatrix, world) ?? mat3.identity(this.normalMatrix));
     this.setVec3(ShaderUniformsEnum.U_CAMERA_POSITION, Camera.mainCamera.transform.worldPosition);
     this.binding.apply(this, this.graphMaterial);
+    this.describeMesh(mesh.buffers);
     if (skin) {
       this.gl.activeTexture(this.gl.TEXTURE0 + JOINT_UNIT);
       this.gl.bindTexture(this.gl.TEXTURE_2D, skin);
       this.gl.activeTexture(this.gl.TEXTURE0);
       this.setInt(ShaderUniformsEnum.U_JOINT_TEXTURE, JOINT_UNIT);
     }
-    this.bindVertexArray(instances?.buffer ?? null, instances?.layout);
+    mesh.bind(this._shaderProgram, instances);
     return this;
-  }
-
-  /** The buffers are the mesh shader's: only its own things go. */
-  override destroy(): void {
-    this._buffers = { position: null, normal: null, uv: null, tangent: null, bitangent: null, indices: null };
-    super.destroy();
   }
 }

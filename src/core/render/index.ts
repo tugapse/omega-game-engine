@@ -23,4 +23,6 @@ export * from "./render-stats";
 export * from "./primitives";
 export * from "./fallback-textures";
 export * from "./mesh-buffers";
+export * from "./mesh-upload";
+export * from "./gpu-mesh";
 export * from './shadow-matrices'

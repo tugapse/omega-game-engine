@@ -163,12 +163,7 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
     this.builtKey = key;
     this.mesh.meshData = this.grid.mesh(this.tileSize, this.columns, this.rows);
     if (!this._initialized || !this.shader?._shaderProgram) return;
-    const old = this.shader.buffers;
-    for (const name of ['position', 'normal', 'uv', 'tangent', 'bitangent', 'indices'] as const) {
-      const buffer = old[name];
-      if (buffer) this._gl.deleteBuffer(buffer);
-    }
-    this.shader.initBuffers(this._gl, this.mesh.meshData);
+    this.gpuMesh.fill(this.mesh.meshData);
   }
 
   override get isEmpty(): boolean {

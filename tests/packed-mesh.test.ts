@@ -4,9 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { ColorMaterial, MeshData, PackedMeshData, PROP_VERTEX_LAYOUT, Shader } from '../src';
+import { GpuMesh, MeshData, PackedMeshData, PROP_VERTEX_LAYOUT } from '../src';
 import { fakeGl } from './fake-gl';
 import { Culling } from '../src/core/render/culling';
+import { VertexAttributes } from '../src/core/render/vertex-attributes';
 import { SharedMeshes } from '../src/core/render/mesh-buffers';
 
 /** A quad of 4 props vertices, 2 m wide and 1 m tall. */
@@ -38,29 +39,28 @@ describe('PackedMeshData', () => {
 });
 
 describe('shared buffers', () => {
-  it('uploads a packed mesh once for every shader that draws it', () => {
+  it('uploads a packed mesh once for every renderer that draws it', () => {
     const f = fakeGl(), m = quad();
-    const a = new Shader(f.gl, new ColorMaterial()), b = new Shader(f.gl, new ColorMaterial());
-    a.initBuffers(f.gl, m);
-    b.initBuffers(f.gl, m);
+    const a = new GpuMesh(f.gl), b = new GpuMesh(f.gl);
+    a.fill(m);
+    b.fill(m);
     expect(f.uploads).toEqual([{ target: 34962, bytes: 4 * 12 * 4 }, { target: 34963, bytes: 12 }]);
     expect(a.buffers.position).toBe(b.buffers.position);
     expect(a.indexType).toBe(5123);
     expect(SharedMeshes.has(f.gl, m)).toBe(true);
   });
 
-  it('destroying a shader leaves the shared buffers to the others', () => {
-    const f = fakeGl(), m = quad(), a = new Shader(f.gl, new ColorMaterial());
-    a.initBuffers(f.gl, m);
+  it('destroying one leaves the shared buffers to the others', () => {
+    const f = fakeGl(), m = quad(), a = new GpuMesh(f.gl);
+    a.fill(m);
     a.destroy();
     expect(f.deleted).toEqual([]);
   });
 
   it('binds interleaved attributes with their stride and offsets', () => {
-    const f = fakeGl(), a = new Shader(f.gl, new ColorMaterial());
-    a.initBuffers(f.gl, quad());
-    a._shaderProgram = {} as WebGLProgram;
-    a.bindBuffers();
+    const f = fakeGl(), a = new GpuMesh(f.gl);
+    a.fill(quad());
+    VertexAttributes.bind(f.gl, {} as WebGLProgram, a.buffers);
     expect(f.pointers).toEqual([
       { location: 0, size: 3, stride: 48, offset: 0 },
       { location: 1, size: 3, stride: 48, offset: 12 },
@@ -71,15 +71,15 @@ describe('shared buffers', () => {
 
   it('shares a plain mesh marked sharesBuffers, and not one that is not', () => {
     const f = fakeGl(), m = new MeshData([[0, 0, 0], [1, 0, 0], [0, 1, 0]], [], [[0, 0], [1, 0], [0, 1]], [0, 1, 2]);
-    const a = new Shader(f.gl, new ColorMaterial()), b = new Shader(f.gl, new ColorMaterial());
-    a.initBuffers(f.gl, m);
-    b.initBuffers(f.gl, m);
+    const a = new GpuMesh(f.gl), b = new GpuMesh(f.gl);
+    a.fill(m);
+    b.fill(m);
     expect(a.buffers.position).not.toBe(b.buffers.position);
     m.sharesBuffers = true;
-    const c = new Shader(f.gl, new ColorMaterial()), d = new Shader(f.gl, new ColorMaterial());
-    c.initBuffers(f.gl, m);
+    const c = new GpuMesh(f.gl), d = new GpuMesh(f.gl);
+    c.fill(m);
     const before = f.uploads.length;
-    d.initBuffers(f.gl, m);
+    d.fill(m);
     expect(f.uploads.length).toBe(before);
     expect(c.buffers.position).toBe(d.buffers.position);
   });

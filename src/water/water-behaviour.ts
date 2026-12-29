@@ -161,7 +161,7 @@ export class WaterBehaviour extends MeshRendererBehaviour implements WaveSetting
     const mesh = WaterMesh.of(WaterMesh.divisionsFor(this.size, WaterWaves.shortest(this.waveLength)));
     if (mesh === this.mesh.meshData) return;
     this.mesh.meshData = mesh;
-    this.shader?.initBuffers(this._gl, mesh);
+    this.gpuMesh.fill(mesh);
   }
 
   /** The flat sheet's bounds, and room for its waves. */

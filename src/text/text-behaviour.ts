@@ -85,7 +85,7 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
 
   protected override initializeShader(): void {
     super.initializeShader();
-    this.shader!.initBuffers(this._gl, this.mesh.meshData);
+    this.gpuMesh.fill(this.mesh.meshData);
   }
 
   override beforeRender(): void {
@@ -152,8 +152,7 @@ export class TextBehaviour extends RendererBehaviour implements TextStyle {
     this._painted = complete ? look : '';
     this._box = [x, -y - layout.height, x + width, -y];
     this.mesh.meshData.vertices = TextBehaviour.corners(this._box);
-    const buffer = this.shader?.buffers.position;
-    if (buffer && this._initialized) this.shader!.setBuffer(buffer, this.mesh.meshData.vertices);
+    if (this.gpuMesh.ready) this.gpuMesh.fill(this.mesh.meshData);
   }
 
   private static corners([left, bottom, right, top]: [number, number, number, number]): vec3[] {
