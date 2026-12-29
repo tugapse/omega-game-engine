@@ -17,6 +17,7 @@
 
 - Behaviours draw gizmos in the editor's Scene view: `onDrawGizmos(gizmos)` always, `onDrawGizmosSelected(gizmos)` while the entity or one it is inside of is selected. `GizmoHelper` has a colour, a matrix, lines, rays, arrows, circles, boxes, spheres, capsules, meshes, frustums and labels; `GizmoRenderer` draws them over a scene, faint where something hides them. A game never calls them.
 - Renderers: `sortOrder` (when it is drawn among the transparent ones), `writeColor` (off, only its depth is drawn: a depth prepass, or an unseen thing that hides others) and `depthOffsetFactor` / `depthOffsetUnits` (`polygonOffset`). They are saved and shown in the inspector, so effects made of several layers need no renderer of their own.
+- Baked props whose textures repeat past their top and bottom (`repeatsUp` in the header), as the bark of the editor's trees does.
 
 ### Fixed
 

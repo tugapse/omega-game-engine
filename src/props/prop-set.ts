@@ -143,7 +143,7 @@ export class PropSets {
     texture.loader = loader;
     // An atlas: its cells must not bleed into each other at the edges.
     texture.wrapS = TextureWrapMode.CLAMP_TO_EDGE;
-    texture.wrapT = TextureWrapMode.CLAMP_TO_EDGE;
+    texture.wrapT = bin.header.repeatsUp ? TextureWrapMode.REPEAT : TextureWrapMode.CLAMP_TO_EDGE;
     await texture.load();
     return texture;
   }
