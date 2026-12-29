@@ -1,8 +1,8 @@
 # Omega Game Engine
 
-A 3D and 2D game engine for the browser, written in TypeScript on WebGL2: scenes of entities and behaviours, a forward renderer with HDR, tone mapping and shadow-mapped lights, skies, water and reflections, sprites and tile maps, game interfaces, Rapier physics, large editable terrains with biomes, caves, vegetation and grass, animated FBX/COLLADA models, linked prefabs with overrides, Web Audio synthesis and sequencing, and scenes that save to JSON and load back.
+A 3D and 2D game engine for the browser, written in TypeScript on WebGL2: scenes of entities and behaviours, a forward renderer with HDR, shadows and post-processing, skies, water and reflections, particles, sprites and tile maps, game interfaces, Rapier physics, large editable terrains with biomes, caves, vegetation and grass, animated glTF, FBX and COLLADA models, linked prefabs with overrides, Web Audio synthesis and sequencing, and scenes that save to JSON and load back.
 
-It is the engine behind the Omega editor (`omega-editor`) and the games in `omega-games`, and it is published to npm as [`omega-game-engine`](https://www.npmjs.com/package/omega-game-engine).
+**[Try it in the playground](https://tugapse.github.io/omega-game-engine/playground/)** · **[Read the guide](https://tugapse.github.io/omega-game-engine/guide/)** · **[Make a game in the Omega Editor](https://editor.omegagameengine.com)**, which runs in the browser and is built on this engine.
 
 [![npm](https://img.shields.io/npm/v/omega-game-engine)](https://www.npmjs.com/package/omega-game-engine)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
@@ -32,6 +32,7 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
 | | Link |
 | :--- | :--- |
 | **📖 Guide** | [tugapse.github.io/omega-game-engine/guide](https://tugapse.github.io/omega-game-engine/guide/): how to make a game with it, step by step, with examples that run |
+| **🎮 Playground** | [tugapse.github.io/omega-game-engine/playground](https://tugapse.github.io/omega-game-engine/playground/): demo scenes that run in the browser, with their controls |
 | **Knowledge Viewer** | [tugapse.github.io/omega-game-engine/knowledge](https://tugapse.github.io/omega-game-engine/knowledge/): the engine's code as an explorable 3D graph (folders, files and how they depend on each other) |
 | **API reference** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): TypeDoc pages for the engine's classes, behaviours and functions |
 | **Editor docs** | [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/): the Omega editor built on this engine |
@@ -42,11 +43,14 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
 
 - **Scenes, entities and behaviours.** A `Scene` holds `SceneEntity` objects with a `Transform` (parents and children) and any number of `EntityBehaviour`s, the unit of game logic. `Camera.isMain` and `Camera.findMain` mark and locate a scene's main camera.
 - **Rendering.**
-  - A forward pipeline that works in linear light, with HDR targets, exposure, tone mapping (Reinhard, ACES), saturation and contrast, plus post effects.
-  - Up to 4 spot lights and 2 point lights with shadows, all in one shadow atlas.
+  - A forward pipeline that works in linear light, with HDR targets, exposure, tone mapping (Reinhard, ACES), saturation and contrast.
+  - Up to 10 spot lights and 2 point lights with shadows, besides the sun, all in one shadow atlas.
+  - Smooth edges with FXAA or MSAA (`RenderPipelineSettings.antiAliasing`).
   - Camera render textures, instancing, fog, a skybox, and quality presets from Low to Ultra (`EngineQuality.host` for runtime overrides).
-- **Materials.** Blinn-Phong `LitMaterial` with normal, specular, roughness, AO and emissive maps, reflections and cut-out alpha; unlit, colour and skybox materials. Shader graphs (`GraphMaterial`) bring your own surface code into the same lights, shadows and fog.
-- **Sky and water.** A sky with sun, moon, stars and clouds (flat or volumetric), real air or a panorama, that lights the scene; a day cycle; water with waves, foam, refraction and a look of its own under it; reflection probes for rooms.
+- **Post-processing.** A `PostProcessVolume` for the whole scene or for the cameras inside a box, blended over a distance: bloom, contact shadows, depth of field, automatic exposure, colour tables and more.
+- **Particles.** `ParticleSystemBehaviour` for smoke, fire, sparks, rain or coins, as images or 3D models: values along curves, bursts, seven shapes, sprite sheets, light and shadow, soft edges, bouncing, trails, and particles that make others.
+- **Materials.** Blinn-Phong `LitMaterial` with normal, specular, roughness, AO and emissive maps, reflections and cut-out alpha; unlit, colour and skybox materials. Shader graphs (`GraphMaterial`) bring your own surface and vertex code into the same lights, shadows and fog, and the shadow follows the moved vertices.
+- **Sky and water.** A sky with sun, moon, stars and clouds (flat or volumetric), real air or a panorama, that lights the scene; a day cycle; water with waves, foam, refraction and a look of its own under it; reflection probes for rooms; cubemap files (`.cubemap`) made of six images, each on a named side.
 - **2D.** Sprites and sprite animation, sorting layers, tile maps, filled shapes, 2D lights with shadows, and Rapier 2D physics.
 - **Interface.** Canvases on the screen or in the world with panels, text, buttons, sliders, toggles, inputs, lists and layouts, used with mouse, touch, keys or gamepad. Text from any font, sharp at any size.
 - **Physics.** `PhysicsWorld` on a swappable backend (`RapierBackend` over `@dimforge/rapier3d-compat`, `Rapier2DBackend` over `@dimforge/rapier2d-compat`).
@@ -56,13 +60,16 @@ It is the engine behind the Omega editor (`omega-editor`) and the games in `omeg
   - Chunked heightfields with four levels of detail, painted by up to 8 layers placed by height and slope rules or by hand, with up to 4 biomes and per-chunk biome overrides.
   - Sculpting, stamps, ramps, terraces, hydraulic and thermal erosion (manual or rule-based), with undo.
   - A relief generator, heightmap import and export, instanced forests, wind-blown grass, stones, rock outcrops, 4-channel plant painting, graph-based caves (surface nets), and heightfield/trimesh colliders.
-- **Models and animation.** FBX 7.x and COLLADA meshes with skins and animation clips. `ModelInstantiator.instantiate` places one as a tree of entities with optional scale and fitted colliders (`box` or `convexHull`), keeping meshes referenced by `meshUri`; `Animator` plays, loops and cross-fades its clips, by name or through a controller with states and transitions; clips made of keys animate any field of an entity.
+- **Models and animation.** glTF 2.0 (`.gltf`, `.glb`), FBX 7.x and COLLADA meshes with skins and animation clips, and OBJ/MTL. `ModelInstantiator.instantiate` places one as a tree of entities with optional scale and fitted colliders (`box` or `convexHull`), keeping meshes referenced by `meshUri`; `Animator` plays, loops and cross-fades its clips, by name or through a controller with states and transitions; clips made of keys animate any field of an entity.
 - **Prefabs.** Standalone entity trees (`Prefabs.fromEntity`, `Prefabs.fromModel`) instantiated with remapped UUIDs (`Prefabs.instantiate`). Linked instances track property and hierarchy overrides, refresh cleanly when the source prefab changes, and can apply changes back (`Prefabs.fromInstance`).
+- **Input.** `Input` reads named actions, so a game asks for "jump" and not for a key: keyboard, mouse and gamepads, several players, action maps to switch between, and Nintendo Switch controllers over WebHID with motion and rumble.
+- **Loading screens.** A scene shown while the next one gets its files, shaders and terrain ready behind it; `LoadingProgressBehaviour` shows how far it is.
+- **Scripts for an editor.** Decorators such as `@range`, `@header` and `@tooltip` say how a field looks in an inspector; `@entity` and `@prefab` make it a reference.
 - **Resources.** Per-context caches with shared loads and reference counting, a pluggable loader (for example `asset://` URIs in an editor), and built-in textures.
 - **3D sound.** Emitters and a listener as behaviours, with distance, direction, cones, categories and filters (yours too); sounds out of reach or over the limit go on silently.
 - **Audio.** Web Audio engine (`AudioEngine`) with master compression, sub-mix buses (`synth`, `sfx`, `music`), shared reverb and delay returns, click-free synthesized voices (`VoiceFactory`), and a Worker-backed `SequencerClock`.
 - **Serialization.** Every entity, behaviour, material and render setting saves to JSON, and `SceneManager.loadScene` rebuilds the scene, parents included.
-- **Also included:** input (mouse, keyboard, gamepads), primitives (cube, sphere, plane, quad, lathe) and OBJ/MTL parsing.
+- **Also included:** primitives (cube, sphere, plane, quad, lathe), tweens and typed events (`Signal`).
 
 ## Install
 
@@ -188,20 +195,24 @@ How to do things with the public API, with examples that compile and run. It has
 | [Getting started](https://tugapse.github.io/omega-game-engine/guide/getting-started.html) | a first program: the canvas, the camera, the light, the loop |
 | [Scenes and entities](https://tugapse.github.io/omega-game-engine/guide/scenes-and-entities.html) | places, parents, finding, hiding and removing |
 | [Behaviours](https://tugapse.github.io/omega-game-engine/guide/behaviours.html) | writing the game: scripts, their life, talking to each other |
-| [Input](https://tugapse.github.io/omega-game-engine/guide/input.html) | keyboard, mouse, touch and gamepad |
+| [Input](https://tugapse.github.io/omega-game-engine/guide/input.html) | named actions, keyboard, mouse, touch and gamepad |
 | [Cameras, lights and picture](https://tugapse.github.io/omega-game-engine/guide/cameras-and-light.html) | a camera that follows, lights, shadows, tone and fog |
 | [Shapes and materials](https://tugapse.github.io/omega-game-engine/guide/shapes-and-materials.html) | meshes, textures, instances, shader graphs |
-| [Models and animation](https://tugapse.github.io/omega-game-engine/guide/models-and-animation.html) | FBX and COLLADA, clips, controllers, keys |
+| [Models and animation](https://tugapse.github.io/omega-game-engine/guide/models-and-animation.html) | glTF, FBX and COLLADA, clips, controllers, keys |
+| [Sky, water and reflections](https://tugapse.github.io/omega-game-engine/guide/sky-water-and-reflections.html) | day and night, clouds, water, probes |
+| [Particles](https://tugapse.github.io/omega-game-engine/guide/particles.html) | smoke, fire, sparks and rain, trails, bouncing |
 | [Physics](https://tugapse.github.io/omega-game-engine/guide/physics.html) | bodies, colliders, contacts, a character, rays, 2D |
-| [Sprites and 2D](https://tugapse.github.io/omega-game-engine/guide/sprites-and-2d.html) | sprite sheets, layers, tile maps, shapes, 2D light |
 | [Interface](https://tugapse.github.io/omega-game-engine/guide/interface.html) | HUD, menus, tweens, panels in the world |
 | [Sound and music](https://tugapse.github.io/omega-game-engine/guide/sound.html) | emitters, buses, filters, synthesis |
-| [Sky, water and reflections](https://tugapse.github.io/omega-game-engine/guide/sky-water-and-reflections.html) | day and night, clouds, water, probes |
+| [Sprites and 2D](https://tugapse.github.io/omega-game-engine/guide/sprites-and-2d.html) | sprite sheets, layers, tile maps, shapes, 2D light |
 | [Terrain](https://tugapse.github.io/omega-game-engine/guide/terrain.html) | relief, layers, grass and trees, sculpting |
 | [Prefabs, files and saving](https://tugapse.github.io/omega-game-engine/guide/prefabs-and-saving.html) | copies, scenes, levels, loaders |
+| [Loading screens](https://tugapse.github.io/omega-game-engine/guide/loading-screens.html) | a scene while the next one gets ready, and its progress |
 | [Speed and quality](https://tugapse.github.io/omega-game-engine/guide/performance.html) | presets, options menus, what costs |
 
 ## Playground
+
+It runs online at [tugapse.github.io/omega-game-engine/playground](https://tugapse.github.io/omega-game-engine/playground/). In a checkout of the repository:
 
 ```bash
 npm run playground   # http://localhost:8800 (PORT=9000 for another port)
@@ -217,6 +228,8 @@ Controls:
 - **Mouse:** drag to orbit, Shift or right drag to pan, wheel to zoom.
 - **Keys:** WASD to move, Q/E to go down/up, F to re-centre, R to reload the scene.
 - **URL:** the scene in the hash (`#physics`) is kept on reload.
+
+There are also scenes for particles, post-processing, shader graphs, reflections, water, text and interfaces.
 
 To add a scene, write a `DemoScene` in `playground/src/scenes/` and add it to `SCENES` in `main.ts`. `playground/src/kit.ts` has the controls panel and one-line helpers for meshes and bodies. `npx tsc -p playground` type-checks it. The playground is not part of the npm package.
 
@@ -256,13 +269,16 @@ To try a local build in the editor, run `npm install --no-save ../omega-engine` 
 | Materials and shaders | `src/materials`, `src/shaders` | `LitMaterial` + `LitShader` (Blinn-Phong, normal/specular/roughness/AO/emissive maps), unlit, colour, skybox. |
 | Terrain | `src/terrain` | `TerrainBehaviour` and its grid, material, biomes, brush, generator, vegetation, grass, stones, outcrops, erosion rules, heightmaps and caves. |
 | Physics | `src/physics` | `PhysicsWorld`, `RigidBodyBehaviour`, `ColliderBehaviour` over a swappable backend (`RapierBackend`). |
-| Models and animation | `src/parsers`, `src/model`, `src/animation` | FBX, COLLADA and OBJ/MTL parsers, `ModelInstantiator.instantiate`, `AnimationClip`, `Animator`. |
+| Models and animation | `src/parsers`, `src/model`, `src/animation` | glTF, FBX, COLLADA and OBJ/MTL parsers, `ModelInstantiator.instantiate`, `AnimationClip`, `Animator`. |
 | Prefabs | `src/prefab` | `PrefabData`, `Prefabs.fromEntity`, `Prefabs.instantiate`, `Prefabs.fromModel`, linked instances and override diff/apply. |
 | Primitives and textures | `src/primitives`, `src/textures` | Built-in geometry primitives (cube, sphere, plane, quad, lathe, skybox) and 2D, array, cubemap and render textures. |
 | Sky and reflections | `src/sky`, `src/reflections` | The sky's settings, air, clouds, panoramas and sun rays; sky light, reflection probes and what mirrors them. |
 | Water | `src/water` | `WaterBehaviour`, its waves, and the look of under water. |
 | 2D | `src/sprites` | Sprite, tile map and shape renderers, sprite animation, sorting layers, 2D shadows. |
 | Interface and text | `src/ui`, `src/text` | `UiCanvas`, its elements, layout, navigation and tweens; fonts drawn from distance fields. |
+| Post-processing | `src/post-processing` | `PostProcessVolume` and the passes of its effects. |
+| Particles | `src/particles` | `ParticleSystemBehaviour`, its emitters, looks, collisions and trails. |
+| Input | `src/input` | `Input`, its action maps, and the Switch controllers. |
 | Shader graphs | `src/shader-graph` | `GraphMaterial` and the shaders that take a compiled graph. |
 | Audio | `src/audio` | `AudioEngine` (buses, master volume), `AudioCache`, `VoiceFactory`, `SequencerClock`. |
 | Guide | `guide/` | The pages of the guide. `guide/pages.txt` has their order. |
@@ -277,7 +293,7 @@ Each frame, `RenderPipeline.draw()`:
 1. Builds a `FrameData` once: camera, visible entities by layer (opaque nearest first, skybox, transparent farthest first), lights and shadow casters.
 2. Plans the shadows (`ShadowPlanner.plan`) and draws their depth into one 4096² atlas (`ShadowAtlasPass`):
    - 1 directional light: a 2048² tile, orthographic, following the camera up to `shadowDistance` and snapped to texels;
-   - up to 4 spot lights: one 1024² tile each;
+   - up to 10 spot lights (`maxSpotShadows`, 4 unless the scene asks for more): one 1024² tile each for the first 8, half of that resolution for the last 2;
    - up to 2 point lights: six 512² tiles each, one per cube face.
    The nearest shadow-casting lights to the camera get the budget.
 3. Uploads three uniform blocks shared by every shader: `CameraBlock` (binding 0), `LightsBlock` (1, `LightsUBO`) and `ShadowsBlock` (2).
@@ -374,7 +390,7 @@ GLSL sources live in `src/shaders/glsl` and are referenced by `ShaderSources` UR
 
 ## Changes
 
-See [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](https://github.com/tugapse/omega-game-engine/blob/master/CHANGELOG.md).
 
 ## License
 
