@@ -5,6 +5,7 @@ import { PackedMeshData } from '../core/packed-mesh';
 import { ImpostorPlanes } from '../props/impostor/impostor-planes';
 import { PlantGroup } from './plants/plant-group';
 import { IMPOSTOR_CUTOFF, ImpostorBaker, PropImpostor } from '../props/impostor/impostor-baker';
+import { PropDress } from '../props/prop-dress';
 import { PropSet, PropSets } from '../props/prop-set';
 import { LitShader } from '../shaders/lit-shader';
 import { PropDraw, PropDrawOptions } from './terrain-prop-entries';
@@ -40,31 +41,11 @@ export class PropDraws {
     const r = new InstancedMeshRendererBehaviour(gl);
     r.mesh = new Mesh();
     r.mesh.meshData = PropSets.mesh(set, variant, o.lod)!;
-    PropDraws.dress(gl, r, set, o.wind);
+    PropDress.dress(gl, r, set, o.wind);
     r.castShadows = o.shadows && h.shadows;
     r.setInstances(data, count);
     e.addBehaviour(r);
     return { entity: e, renderer: r, set, variant, lod: o.lod, count };
-  }
-
-  /**
-   * Gives a renderer a prop's material and how it is drawn.
-   * @param gl The context.
-   * @param r The renderer, not initialised yet.
-   * @param set The prop.
-   * @param wind Wind for props baked with wind, or null.
-   */
-  static dress(gl: WebGL2RenderingContext, r: InstancedMeshRendererBehaviour, set: PropSet, wind: PropDrawOptions['wind']): void {
-    const h = set.header;
-    r.prop = true;
-    r.propNormalMap = !!set.normal;
-    r.alphaCutoff = h.alphaCutoff ?? 0;
-    if (h.wind !== 'none' && wind) r.wind = wind;
-    r.enableCullFace = !h.doubleSided;
-    const shader = new LitShader(gl, set.material);
-    // One program for every renderer of the same kind: compiled once.
-    shader.shareProgram = true;
-    r.shader = shader;
   }
 
   /** The ball a prop is lit as: around where most of it is. */
@@ -106,7 +87,7 @@ export class PropDraws {
       levels.push(mesh);
     }
     const planes = far?.meshes[variant], round = o.roundLight ? PropDraws.round(levels[0]) : null;
-    const mesh = (r: InstancedMeshRendererBehaviour) => { PropDraws.dress(gl, r, set, o.wind); r.roundLight = round; };
+    const mesh = (r: InstancedMeshRendererBehaviour) => { PropDress.dress(gl, r, set, o.wind); r.roundLight = round; };
     if (!far || !planes) return { key, levels, distances, shadows: h.shadows, dress: mesh };
     levels.push(planes);
     return {
@@ -128,14 +109,8 @@ export class PropDraws {
    */
   static setLod(gl: WebGL2RenderingContext, draw: PropDraw, distance: number): boolean {
     const lod = PropSets.lodAt(draw.set.header, distance);
-    if (lod === draw.lod) return false;
-    const mesh = PropSets.mesh(draw.set, draw.variant, lod);
-    if (!mesh) return false;
+    if (lod === draw.lod || !PropDress.show(draw.renderer, draw.set, draw.variant, lod)) return false;
     draw.lod = lod;
-    draw.renderer.mesh.meshData = mesh;
-    // The program may still be compiling, but the buffers are there since the
-    // renderer was made: with the old ones the new count would cut the mesh.
-    if (draw.renderer.gpuMesh.ready) draw.renderer.gpuMesh.fill(mesh);
     return true;
   }
 }

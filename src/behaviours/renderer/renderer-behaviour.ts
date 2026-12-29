@@ -346,7 +346,7 @@ export class RendererBehaviour extends DrawableBehaviour {
   override toJsonObject(): JsonSerializedData {
     return {
       ...super.toJsonObject(),
-      shader: this.shader?.toJsonObject(),
+      shader: this.serializesShader ? this.shader?.toJsonObject() : undefined,
       // Meshes from model files are not saved (and may still be loading).
       mesh: this.serializesMesh && this.mesh?.meshData ? this.mesh.toJsonObject() : undefined,
       ...RendererBehaviour.drawSettingsOf(this),
@@ -402,6 +402,13 @@ export class RendererBehaviour extends DrawableBehaviour {
    */
   public override fromJson(jsonObject: JsonSerializedData): void {
     super.fromJson(jsonObject);
+    if (this.serializesShader) this.readShader(jsonObject);
+    if (jsonObject["mesh"]) this.mesh.fromJson(jsonObject["mesh"]);
+    this.readDrawSettings(jsonObject);
+  }
+
+  /** Makes the shader and the material saved in `jsonObject`. */
+  private readShader(jsonObject: JsonSerializedData): void {
     const materialData = jsonObject["shader"]["material"];
     const material = ObjectInstanciator.instanciateObjectFromJsonData<Material>(materialData.className);
     material!.fromJson(materialData);
@@ -413,8 +420,6 @@ export class RendererBehaviour extends DrawableBehaviour {
       this.useMaterialAsset(uri, jsonObject["shader"]).catch((error) =>
         console.warn(`Material ${uri} could not be loaded; the scene's copy is drawn.`, error));
     }
-    if (jsonObject["mesh"]) this.mesh.fromJson(jsonObject["mesh"]);
-    this.readDrawSettings(jsonObject);
   }
 
   /**
@@ -612,6 +617,11 @@ export class RendererBehaviour extends DrawableBehaviour {
 
   /** Whether the mesh data is saved in the scene (false when it comes from a model file). */
   public get serializesMesh(): boolean {
+    return true;
+  }
+
+  /** Whether its shader, with the material, is saved in the scene (false when something else gives it, as a baked prop does). */
+  public get serializesShader(): boolean {
     return true;
   }
 
