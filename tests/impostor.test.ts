@@ -61,6 +61,23 @@ describe('ImpostorBaker', () => {
   });
 });
 
+describe('where an impostor starts', () => {
+  it('is after the finer levels, and not before its planes stop showing', () => {
+    const cases: [number[], number][] = [[[30, 80], 30], [[12, 30], 30], [[20, 50], 30], [[8, 15], 15], [[80], 80], [[40, 100], 40], [[], 0]];
+    for (const [lod, start] of cases) expect(ImpostorBaker.start(lod)).toBe(start);
+  });
+
+  it('leaves the level before it to be drawn', () => {
+    const mesh = () => PackedMeshData.fromInterleaved(new Float32Array(3 * 12), new Uint16Array([0, 1, 2]));
+    const set = {
+      uri: 'p', header: { lod: [12, 30], levels: 3, shadows: true, wind: 'none' }, lods: [[mesh(), mesh(), mesh()]], material: new LitMaterial(),
+      impostor: { start: 30, end: 34.5, meshes: [mesh()], material: new LitMaterial() },
+    } as any;
+    const g = PropDraws.group({} as any, 'k', set, 0, { wind: null, impostors: true, roundLight: false });
+    expect([5, 20, 50].map((d) => PlantGroups.levels(g, d, d, [])[0])).toEqual([0, 1, 3]);
+  });
+});
+
 describe('meshes beside an impostor', () => {
   it('are the finest, and one coarser for the shadows and what is dissolving', () => {
     const levels = [0, 1, 2].map(() => PackedMeshData.fromInterleaved(new Float32Array(3 * 12), new Uint16Array([0, 1, 2])));
