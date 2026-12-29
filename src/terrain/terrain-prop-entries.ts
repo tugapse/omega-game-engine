@@ -10,6 +10,7 @@ import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced
 import { Resources } from '../core/resources/resources';
 import { SceneEntity } from '../entities/entity';
 import { PropSet } from '../props/prop-set';
+import { PropVersions } from '../props/prop-versions';
 
 /** One prop in a behaviour's library. */
 export interface TerrainPropEntry {
@@ -56,12 +57,18 @@ export const PROP_METRES = {
  * so the behaviour builds its chunks again.
  */
 export class PropLibrary {
-  /** Changes when a prop finished loading (or failed). */
-  version = 0;
+  private arrived = 0;
   private readonly sets = new Map<string, PropSet | null>();
+  /** The version of each prop's file that `sets` holds, or is loading. */
+  private readonly versions = new Map<string, number>();
   private readonly loading = new Map<string, Promise<void>>();
 
   constructor(private readonly gl: WebGL2RenderingContext) {}
+
+  /** Changes when a prop finished loading (or failed), or its file changed. */
+  get version(): number {
+    return this.arrived + PropVersions.total;
+  }
 
   /**
    * The loaded prop of an asset; starts loading it the first time.
@@ -69,9 +76,10 @@ export class PropLibrary {
    * @returns The prop, or null for now.
    */
   get(asset: string): PropSet | null {
-    const known = this.sets.get(asset);
-    if (known !== undefined) return known;
+    const known = this.sets.get(asset), version = PropVersions.of(asset);
+    if (known !== undefined && this.versions.get(asset) === version) return known;
     if (!this.loading.has(asset)) {
+      this.versions.set(asset, version);
       const done = Resources.for(this.gl).getProp(asset).then(
         (set) => { this.sets.set(asset, set); },
         (error) => {
@@ -80,11 +88,12 @@ export class PropLibrary {
         },
       ).finally(() => {
         this.loading.delete(asset);
-        this.version++;
+        this.arrived++;
       });
       this.loading.set(asset, done);
     }
-    return null;
+    // The one from before its file changed, meanwhile.
+    return known ?? null;
   }
 
   /**

@@ -483,7 +483,7 @@ export class Scene extends SceneEntity {
   static textureMapsOf(renderers: (RendererBehaviour | undefined)[]): { [key: string]: JsonSerializedData } {
     const textureMaps: { [key: string]: JsonSerializedData } = {};
     for (const renderer of renderers) {
-      if (!renderer || renderer.parent?.transient || !renderer.shader?.material) continue;
+      if (!renderer || renderer.parent?.transient || !renderer.serializesShader || !renderer.shader?.material) continue;
       for (const key of Object.keys(renderer.shader.material)) {
         const property = (renderer.shader.material as any)[key];
         if (property instanceof CubemapTexture) {

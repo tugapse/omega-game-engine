@@ -26,6 +26,7 @@ import { CameraFlyBehaviour } from '../behaviours/camera-fly-behaviour';
 import { CameraOrbitBehaviour } from '../behaviours/camera-orbit-behaviour';
 import { SunBehaviour } from '../behaviours/sun-behaviour';
 import { RotateBehaviour } from '../behaviours/rotate-behaviour';
+import { PropRendererBehaviour } from '../props/prop-renderer-behaviour';
 import { SkyboxRenderer } from '../behaviours/renderer/skybox-renderer';
 import { Transform } from '../core';
 import { Color } from '../core/color';
@@ -299,6 +300,8 @@ export class DependencyManager {
         description: 'Renders a mesh from a model file, deformed by its bone entities.',
       },
     );
+    // Without metadata: it is made with a prop, not added empty from a menu.
+    ObjectInstanciator.addDependency('PropRendererBehaviour', PropRendererBehaviour.instanciate);
     ObjectInstanciator.addDependency('SunBehaviour', SunBehaviour.instanciate, {
       name: 'SunBehaviour',
       type: ClassType.EntityBehaviour,
