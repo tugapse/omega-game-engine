@@ -6,23 +6,28 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements a camera controller that manages orbiting, panning, and zooming around a specified target point. It uses spherical coordinates to calculate the camera's position and orientation based on user input from mouse events. The behavior supports smooth state transitions via damping, automatic rotation, and dynamically adjusting the view to fit specified bounding boxes."
+    "semantic_summary": "This component implements a camera controller that manages orbital movement around a specified target point. It handles user input for orbiting (yaw/pitch adjustment), panning the target, and zooming via the scroll wheel. The behavior uses smooth damping and supports optional automatic rotation, ensuring the camera position is always calculated via spherical coordinates relative to the target."
   },
   "graph_edges": [
     {
       "source": "/behaviours/camera-orbit-behaviour.ts",
-      "target": "/core/input.ts",
+      "target": "/behaviours/camera-orbit-behaviour.json",
       "relation": "imports"
     },
     {
       "source": "/behaviours/camera-orbit-behaviour.ts",
-      "target": "/interfaces/json-serialized-data.ts",
+      "target": "/core/input.json",
       "relation": "imports"
     },
     {
       "source": "/behaviours/camera-orbit-behaviour.ts",
-      "target": "/behaviours/entity-behaviour.ts",
+      "target": "/interfaces/json-serialized-data.json",
       "relation": "imports"
+    },
+    {
+      "source": "/behaviours/camera-orbit-behaviour.ts",
+      "target": "/behaviours/entity-behaviour.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

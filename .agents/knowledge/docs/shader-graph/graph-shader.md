@@ -1,46 +1,57 @@
 # GraphShader (`src/shader-graph/graph-shader.ts`)
 
-This file implements `GraphShader`, which extends `LitShader` to render a lit surface where the surface appearance is defined by a shader graph, allowing the graph to influence lighting, shadows, and reflections.
+This file implements `GraphShader`, which extends `LitShader` to render surfaces defined by a shader graph, handling both the graph rendering pass and subsequent lighting effects.
 
 ## Look here to
-- How to trigger a re-compilation of the shader program after the graph definition changes.
-- Where to find the vertex and fragment shader source templates used by the graph.
-- How to check if the graph requires reading scene data during rendering.
-- How to initialize the `GraphBinding` using the material's graph structure.
+- How to change the shader program sharing behavior for a graph material
+- Where to hook into the shader compilation process to inject graph data into vertex or fragment stages
+- How to trigger a full recompilation of the shader when the underlying graph data changes
+- How to access the vertex reach or scene reading status defined by the graph binding
+- How to ensure the shadow shader is correctly destroyed when the `GraphShader` instance is destroyed
 
 ## Not here
-- The definition of the base lighting model: handled by `LitShader` ([shaders/lit-shader.md]).
-- The specific shader source file paths: defined in `ShaderSources` ([shaders/shader-sources.md]).
-- The structure of the graph data itself: managed by `GraphBinding` ([./graph-binding.md]).
+- The definition of the underlying shader sources: see [shaders/shader-sources.md](/shaders/shader-sources.md).
+- The base implementation of lighting and material handling: see [shaders/lit-shader.md](/shaders/lit-shader.md).
+- The definition of the `GraphBinding` structure: see ./graph-binding.md.
+- The implementation details of the shadow shader: see ./graph-shadow-shader.md.
 
 ## How it works
 ### Initialization Flow
-1. `GraphShader.instanciate` is called to create a new instance, setting `fragUri` to `ShaderSources.frag.graph_lit` and setting `shareProgram` to `true`.
-2. `initialize()` is called: If not already initialized, it attempts to create a `GraphBinding` by calling `this.material.loadGraph()`. If successful, it calls `super.initialize()`. If `loadGraph()` fails, it logs an error and returns `false`.
+1. The `GraphShader` is instantiated via `GraphShader.instanciate(gl, material)`.
+2. `initialize()` is called:
+    a. If already initialized, it returns true immediately.
+    b. A `GraphBinding` is created using `this.material.loadGraph()`.
+    c. `dropShadow()` is called to ensure any existing shadow shader is destroyed.
+    d. `GraphShadowShader.for()` is called to create the shadow shader using the binding and defines.
+    e. If successful, `super.initialize()` is called.
+3. If initialization fails, an error is logged, and `false` is returned.
 
-### Shader Compilation/Rebuild Flow
-1. `rebuild()` is called: It nullifies `this.binding` and sets `this._initialized` to `false`.
-2. It then calls `this.initialize()` to re-establish the binding and re-initialize the shader.
+### Shader Compilation Flow
+1. When the graph changes, `rebuild()` is called, which sets `this.binding = null` and `this._initialized = false`.
+2. `initialize()` is then called again, re-executing the binding and shadow shader setup.
+3. During rendering, `editSource()` intercepts the source string:
+    a. If `this.binding` exists, it calls `fillGraphTemplate` for the fragment stage or `fillGraphVertex` for the vertex stage, injecting the graph data into the source.
 
-### Rendering Data Flow
-1. `loadDataIntoShader()` is called: It first calls `super.loadDataIntoShader()`, and then calls `this.binding?.apply(this, this.material)` to apply graph-specific data to the shader.
+### Data Loading Flow
+1. `loadDataIntoShader()` is called:
+    a. `super.loadDataIntoShader()` is executed.
+    b. `this.binding?.apply(this, this.material)` is called to apply graph-specific data to the shader instance.
 
 ## Changing it
-### Modifying the Shader Source Templates
-1. Locate `fillGraphTemplate` and `fillGraphVertex` in `./graph-source.ts`.
-2. Modify the logic within these functions to change how the raw shader source is augmented with graph data.
-3. Ensure the corresponding `GraphBinding` structure supports the new data being injected.
+### Modifying how graph data is injected into shader source
+1. Modify the logic within `protected override editSource(source: string, stage: 'vertex' | 'fragment'): string`.
+2. Ensure that `this.binding` is present before attempting to call `fillGraphTemplate` or `fillGraphVertex`.
+3. If the injection logic needs to change, the implementation of `fillGraphTemplate` or `fillGraphVertex` (in ./graph-source.ts) must also be updated.
 
-### Changing Graph Initialization Dependency
-1. Modify the `initialize()` method in `GraphShader`.
-2. Change the call to `this.material.loadGraph()` to use a different data loading mechanism or check for different preconditions.
-3. Update error handling if the new loading mechanism introduces different failure modes.
+### Changing the shadow shader lifecycle
+1. Modify the `dropShadow()` method to handle different cleanup logic if necessary.
+2. Ensure `destroy()` calls `dropShadow()` before calling `super.destroy()` to prevent resource leaks.
 
 ## Contracts & pitfalls
-- The shader program is shared across instances sharing the same graph and defines because `this.shareProgram` is set to `true` in the constructor.
-- `GraphShader` relies on `this.binding` being successfully created in `initialize()` before any rendering or data application occurs.
-- `boundsMargin` relies on `this.binding?.graph.vertex?.reach` being present; if `binding` is null, it defaults to 0.
-- `readsScene` relies on `this.binding?.graph.readsScene` being present; if `binding` is null, it defaults to `false`.
+- The `GraphShader` relies on `this.material.loadGraph()` succeeding during initialization; failure results in `initialize()` returning `false`.
+- The `shadowShader` must be explicitly destroyed via `dropShadow()` during `destroy()` and before re-initialization in `rebuild()`.
+- `boundsMargin` relies on `this.binding?.graph.vertex?.reach` being defined on the loaded graph structure.
+- `readsScene` relies on `this.binding?.graph.readsScene` being a boolean property on the loaded graph structure.
 
 ## Configuration
 No configuration.

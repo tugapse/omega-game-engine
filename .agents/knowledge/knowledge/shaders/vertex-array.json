@@ -6,20 +6,18 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages and caches the state of a Vertex Array Object (VAO) for a specific shader program and set of mesh buffers. It implements a dependency-checking mechanism within its `bind` method to ensure that the VAO is only recreated if the bound program, buffers, or instances have changed. It provides methods to bind, unbind, and explicitly destroy the associated rendering resources, optimizing rendering state reuse."
+    "semantic_summary": "This component manages the state and binding of a Vertex Array Object (VAO) for a specific shader program. Its primary role is to ensure the VAO is only re-recorded when its underlying dependencies—such as the shader program, vertex buffers, or instance data—actually change. It provides methods to bind, unbind, and safely destroy the VAO resources, enforcing dependency checks to optimize rendering performance by reusing existing state where possible."
   },
   "graph_edges": [
     {
       "source": "/shaders/vertex-array.ts",
-      "target": "/shaders/vertex-array.json",
+      "target": "/shaders/shader.md",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "WebGL2RenderingContext"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

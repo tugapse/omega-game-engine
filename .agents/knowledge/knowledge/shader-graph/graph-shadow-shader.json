@@ -1,0 +1,48 @@
+{
+  "component": {
+    "name": "GraphShadowShader",
+    "source_path": "/shader-graph/graph-shadow-shader.ts",
+    "doc_path": "/shader-graph/graph-shadow-shader.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements GraphShadowShader, a specialized shader responsible for rendering the depth map of meshes whose geometry is dynamically manipulated by a shader graph. It is designed specifically for shadow mapping passes, utilizing a depth-only rendering mode. The shader determines if vertex movement is active based on graph definitions and sets up necessary uniforms like light matrices and camera position during the rendering phase. It relies on graph binding and material configuration to execute the specialized shadow rendering logic."
+  },
+  "graph_edges": [
+    {
+      "source": "/shader-graph/graph-shadow-shader.ts",
+      "target": "/shader-graph/graph-shadow-shader.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shadow-shader.ts",
+      "target": "/core/render/instancing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shadow-shader.ts",
+      "target": "/entities/camera.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shadow-shader.ts",
+      "target": "/enums/shader-uniforms.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shadow-shader.ts",
+      "target": "/shaders/shader-sources.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/shader-graph/graph-shadow-shader.ts",
+      "target": "/shaders/shader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

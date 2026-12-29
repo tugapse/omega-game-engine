@@ -6,17 +6,12 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the rendering pipeline for generating a shadow atlas texture, aggregating depth maps from multiple light views. It handles caching of view states to avoid redundant rendering, determining if a view is 'dirty' based on caster movement or light changes. The class initializes various rendering programs for different mesh types (plain, skinned, instanced) and manages the binding and uploading of shadow data to a Uniform Buffer Object (UBO) for use in the main rendering pass."
+    "semantic_summary": "This component manages the rendering pipeline for generating a shadow depth atlas, consolidating depth maps from multiple shadow views into a single texture. It implements caching logic to avoid redundant redraws by tracking caster state changes (position, version, etc.). The core functionality involves setting up WebGL rendering contexts, performing frustum culling, and packing view data into a Uniform Buffer Object (UBO) for downstream use in lit shaders."
   },
   "graph_edges": [
     {
       "source": "/core/render/pass/shadow-atlas-pass.ts",
       "target": "/behaviours/renderer/instanced-mesh-renderer-behaviour.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/core/render/pass/shadow-atlas-pass.ts",
-      "target": "/core/render/pass/shadow-atlas-pass.json",
       "relation": "imports"
     },
     {

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "cubemap-file",
+    "source_path": "/textures/cubemap-file.ts",
+    "doc_path": "/textures/cubemap-file.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component is responsible for the serialization and deserialization of cubemap files, which are structured JSON objects. It enforces strict format and version checks upon reading and constructs the required JSON structure when writing. It also provides a signature check against raw byte arrays to validate file integrity before parsing."
+  },
+  "graph_edges": [
+    {
+      "source": "/textures/cubemap-file.ts",
+      "target": "/textures/cubemap-file.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "TextDecoder"
+    ],
+    "has_side_effects": false
+  }
+}

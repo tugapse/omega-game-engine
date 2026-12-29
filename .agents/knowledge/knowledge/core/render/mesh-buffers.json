@@ -6,8 +6,8 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages and caches GPU buffers for meshes, ensuring that shared mesh data is uploaded to the WebGL context only once per mesh instance. It provides methods to retrieve, check existence, and explicitly release these shared buffers, preventing GPU memory leaks. It handles the direct upload of packed mesh data into vertex and index buffers, constructing interleaved layouts for rendering.",
-    "semantic_summary": "This component manages and caches GPU buffers for meshes, ensuring that shared mesh data is uploaded to the WebGL context only once per mesh instance. It provides methods to retrieve, check existence, and explicitly release these shared buffers, preventing GPU memory leaks. It handles the direct upload of packed mesh data into vertex and index buffers, constructing interleaved layouts for rendering."
+    "semantic_summary": "This component manages the caching and sharing of GPU buffers for meshes within a WebGL context to optimize rendering performance by preventing redundant buffer uploads. It provides methods to retrieve, check for existence, and explicitly release shared buffers associated with specific MeshData instances. It handles the direct upload of packed mesh data into vertex and index buffers, constructing an interleaved layout definition for the GPU.",
+    "semantic_summary": "This component manages the caching and sharing of GPU buffers for meshes within a WebGL context to optimize rendering performance by preventing redundant buffer uploads. It provides methods to retrieve, check for existence, and explicitly release shared buffers associated with specific MeshData instances. It handles the direct upload of packed mesh data into vertex and index buffers, constructing an interleaved layout definition for the GPU."
   },
   "graph_edges": [
     {
@@ -19,9 +19,7 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "WebGL2RenderingContext",
-      "MeshData",
-      "PackedMeshData"
+      "WebGL2RenderingContext"
     ],
     "has_side_effects": true
   }

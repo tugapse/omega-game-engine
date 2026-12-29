@@ -1,0 +1,44 @@
+{
+  "source_path": "/sky/cube-panorama.ts",
+  "symbols": [
+    {
+      "id": "src/sky/cube-panorama.ts#CubePanorama",
+      "label": "Class",
+      "name": "CubePanorama",
+      "parent": "",
+      "signature": "export class CubePanorama {",
+      "description": "Service that generates a 2D texture representation from an existing WebGL texture cube map, making it suitable for sky rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/sky/cube-panorama.ts#CubePanorama.make",
+      "label": "Method",
+      "name": "CubePanorama.make",
+      "parent": "CubePanorama",
+      "signature": "static make(gl: WebGL2RenderingContext, cube: WebGLTexture, width: number): WebGLTexture",
+      "description": "Generates a 2D texture picture from a cubemap by rendering it through a fullscreen program. It configures the texture with specific filtering and wrapping modes, renders the cubemap onto a framebuffer, generates mipmaps, and restores the GL state.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for all GL operations",
+        "cube": "The input WebGLTexture representing the cubemap",
+        "width": "The desired width of the resulting 2D texture; the height is set to width / 2"
+      },
+      "returns": "The resulting WebGLTexture containing the cubemap projection",
+      "raises": [],
+      "side_effects": "Creates and deletes a framebuffer, binds and unbinds textures, sets viewport, and modifies the GL state via GlStateGuard.",
+      "calls": [
+        "GlStateGuard.constructor",
+        "FullscreenProgram.constructor",
+        "FullscreenProgram.use",
+        "FullscreenProgram.uniform",
+        "FullscreenProgram.draw",
+        "FullscreenProgram.dispose"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

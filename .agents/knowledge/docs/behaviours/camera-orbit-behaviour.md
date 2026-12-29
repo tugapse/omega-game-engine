@@ -1,57 +1,53 @@
 # CameraOrbitBehaviour (`src/behaviours/camera-orbit-behaviour.ts`)
 
-This file implements the `CameraOrbitBehaviour`, which controls a camera orbiting a specified target point using mouse input for rotation, panning, and zooming.
+This file implements the `CameraOrbitBehaviour`, which controls a camera's position and orientation by orbiting around a specified target point using mouse input for control.
 
 ## Look here to
-- How to implement or modify the camera's orbit speed or zoom sensitivity.
-- Where to set the pivot point (`target`) for the camera orbit.
-- How to force the camera to fit an entire bounding box into view (`frameBounds`).
-- How the camera state is serialized to and deserialized from JSON.
-- How to change which mouse buttons control orbiting or panning.
+- How to change the camera's orbit speed or zoom sensitivity.
+- Where to adjust the minimum or maximum allowed camera distance.
+- How to implement automatic rotation of the camera around the target.
+- How to programmatically frame the camera to fit a given bounding box.
+- How to modify which mouse buttons control orbiting versus panning.
 
 ## Not here
-- The definition of the input events or mouse state: handled by [core/input.md](/core/input.md).
-- The structure of the serialized data object: defined in [interfaces/json-serialized-data.md](/interfaces/json-serialized-data.md).
-- The overall system initialization: managed by [index.md](/index.md).
+- The definition of the `EntityBehaviour` base class ([behaviours/entity-behaviour.md]).
+- The structure of mouse input events ([core/input.md]).
+- Serialization/deserialization logic for other components ([interfaces/json-serialized-data.md]).
 
 ## How it works
-### Initializing State
-1. `initialize()` is called: It copies the current `target`, `distance`, `yaw`, and `pitch` to internal desired state variables (`_desiredTarget`, etc.).
-2. The current `distance` and `pitch` are clamped using `clampDistance` and `clampPitch`.
-3. `applyTransform()` is called to set the initial camera position and orientation based on the current state.
+### Initialization
+1. `initialize()` sets the internal desired states (`_desiredTarget`, `_desiredDistance`, etc.) from the current instance properties (`this.target`, `this.distance`, etc.).
+2. It clamps the initial distance and pitch, updates the instance properties, and calls `applyTransform()`.
 
-### Updating Camera State (Per Frame)
-1. `update(elapsed)` checks for mouse button states (`orbiting`, `panning`) and wheel input (`Mouse.wheelY`).
-2. If orbiting, `_desiredYaw` and `_desiredPitch` are adjusted based on mouse movement scaled by `orbitSpeed`.
-3. If panning, `_desiredTarget` is adjusted based on mouse movement scaled by `panSpeed` using the camera's current `right` and `up` vectors.
-4. If wheel input is detected, `_desiredDistance` is scaled by an exponential factor derived from `zoomSpeed`.
+### Update Loop (Frame-by-Frame Control)
+1. `update(elapsed)` checks for mouse button states to determine if orbiting or panning is active.
+2. If orbiting is active, `_desiredYaw` and `_desiredPitch` are adjusted based on `Mouse.mouseMovement` and `orbitSpeed`. If not orbiting, and `autoRotateSpeed` is non-zero, `_desiredYaw` is incremented by `autoRotateSpeed * elapsed`.
+3. If panning is active, `_desiredTarget` is moved by scaling `Mouse.mouseMovement` against the current camera's `transform.right` and `transform.up` vectors.
+4. If `Mouse.wheelY` is non-zero, `_desiredDistance` is scaled exponentially by `zoomSpeed`.
 5. Damping is applied: `yaw`, `pitch`, and `distance` are smoothly interpolated towards their respective `_desired` values using the `damping` factor.
-6. `target` is interpolated towards `_desiredTarget` using `vec3.lerp` with the damping factor.
-7. `applyTransform()` is called to update the entity's transform based on the new calculated state.
+6. `vec3.lerp` is used to smoothly move the `this.target` towards `_desiredTarget` using the damping factor.
+7. `applyTransform()` is called to update the entity's local position and orientation based on the calculated spherical coordinates.
 
-### Applying Transform
-1. `applyTransform()` calculates the camera's world position (`x`, `y`, `z`) using spherical coordinates derived from `target`, `distance`, `pitch`, and `yaw`.
-2. The entity's transform is set to this calculated position, and `transform.lookAt(this.target)` is called to orient the camera correctly.
+### Transformation Calculation
+1. `applyTransform()` calculates the camera's world position (`x`, `y`, `z`) using spherical coordinates (distance, pitch, yaw) relative to the `target`.
+2. It sets the entity's local position to this calculated point and calls `this.transform.lookAt(this.target)` to orient the camera correctly.
 
 ## Changing it
-### Adjusting Damping or Speed
-1. Modify the `damping` property to change the smoothness of movement.
-2. Adjust `orbitSpeed`, `panSpeed`, or `zoomSpeed` to change input sensitivity.
-3. If changing behavior, ensure `update()` logic correctly uses the new constants.
+### Adjusting Camera Sensitivity
+1. Modify `orbitSpeed` to change the rotation rate per pixel drag.
+2. Modify `panSpeed` to change how much the target shifts per pixel drag.
+3. Modify `zoomSpeed` to change the distance change per wheel tick.
 
-### Implementing Auto-Rotation
-1. Set `autoRotateSpeed` to a non-zero value.
-2. Ensure the `autoRotateSpeed` is correctly passed into the `update()` method's logic path.
-
-### Changing Frame Bounds Calculation
-1. Modify the logic inside `frameBounds()` to change how `radius` is calculated (e.g., using different dimensions from `min`/`max`).
-2. Adjust the default `fovDegrees` or `padding` values if the fit calculation needs tuning.
+### Implementing Bounding Box Framing
+1. Call `frameBounds(min, max, fovDegrees, padding)` on the instance.
+2. This updates `this.minDistance`, `this.maxDistance`, `this._desiredTarget`, and `this.distance` based on the input geometry and FOV.
 
 ## Contracts & pitfalls
-- The camera relies on `Mouse` from [core/input.md](/core/input.md) to provide current button states and movement deltas.
-- `applyTransform()` assumes `this.parent` exists; if `this.parent` is null, the transformation is skipped.
-- `setTarget` and `setOrbit` use internal desired states (`_desired...`) and only apply changes immediately if `immediate` is true, otherwise, they are subject to damping in `update()`.
-- `frameBounds` modifies `minDistance` and `maxDistance` properties, which affect subsequent updates.
+- The camera's position is always derived from spherical coordinates relative to `this.target` via `applyTransform()`.
+- `pitch` is strictly constrained between `minPitch` and `maxPitch` to prevent gimbal lock/flipping.
+- `distance` is strictly constrained between `minDistance` and `maxDistance`.
+- `setTarget` and `setOrbit` allow for an `immediate` flag to bypass damping and snap instantly.
+- The panning calculation relies on the assumption that `this.transform.right` and `this.transform.up` are correctly oriented in the engine's coordinate system.
 
 ## Configuration
 No configuration.

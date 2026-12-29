@@ -7,11 +7,11 @@
       "name": "Resources",
       "parent": "",
       "signature": "export abstract class Resources {",
-      "description": "Entry point for engine resources, managing the lifecycle and caching of resources scoped to specific WebGL rendering contexts. It maintains a map of resource managers keyed by their associated WebGL context.",
+      "description": "Entry point for the engine's resources, managing the lifecycle, loading, and caching of resources across multiple WebGL contexts. It provides a global interface for acquiring and disposing of resources specific to a given WebGL context.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Manages static state including managers, current context, URI resolver, and custom loader.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -21,7 +21,7 @@
       "name": "defaultLoader",
       "parent": "",
       "signature": "static readonly defaultLoader: ResourceLoader = new DefaultResourceLoader((uri) => Resources.resolveUri(uri));",
-      "description": "The engine's inherent resource loader, which uses the URI resolver to determine the final URL before fetching.",
+      "description": "The engine's default resource loader, which fetches and loads resources by first passing the URI through the URI resolver before fetching.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -37,13 +37,13 @@
       "name": "Resources.for",
       "parent": "Resources",
       "signature": "static for(gl?: WebGL2RenderingContext | null): ResourceManager",
-      "description": "Retrieves or creates the ResourceManager associated with a given WebGL context. If no context is provided, it uses the most recently used context. It updates the internal current context if a context is passed.",
+      "description": "Determines or creates the resource manager associated with a specific WebGL context. If a context is provided, it is set as the current context; otherwise, it uses the most recently used context.",
       "params": {
-        "gl": "Optional WebGL2RenderingContext. If provided, the manager is created for this context; otherwise, the most recently used context is used."
+        "gl": "Optional WebGL2RenderingContext. If provided, the manager is created for this context. If null or undefined, the most recently used context is used."
       },
       "returns": "The ResourceManager instance associated with the context.",
       "raises": [],
-      "side_effects": "Mutates the static state by adding or retrieving a ResourceManager from the internal managers map and setting currentGl.",
+      "side_effects": "Mutates the static `managers` map and `currentGl` state.",
       "calls": [
         "ResourceManager"
       ],
@@ -55,13 +55,13 @@
       "name": "Resources.setLoader",
       "parent": "Resources",
       "signature": "static setLoader(loader: ResourceLoader | null): void",
-      "description": "Replaces the global resource loading mechanism for all active managers. If a loader is provided, it is set globally; if null, the system reverts to using the default loader.",
+      "description": "Replaces the loading mechanism used by all resource managers. Setting it to null reverts all managers to use the engine's default loader.",
       "params": {
         "loader": "The new ResourceLoader to use for all managers, or null to revert to default."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the static state by setting customLoader and iterates over all managers to apply the new loader configuration.",
+      "side_effects": "Mutates the static `customLoader` state and calls `setLoader` on every existing `ResourceManager`.",
       "calls": [
         "ResourceManager.setLoader"
       ],
@@ -73,13 +73,13 @@
       "name": "Resources.setUriResolver",
       "parent": "Resources",
       "signature": "static setUriResolver(resolver: UriResolver | null): void",
-      "description": "Activates a custom URI rewriting mechanism for all resource loading operations. Setting it to null disables any custom resolution.",
+      "description": "Injects custom logic for rewriting URIs before they are fetched. Setting it to null disables custom URI rewriting.",
       "params": {
         "resolver": "The UriResolver to use for rewriting URIs, or null to disable custom resolution."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the static state by setting the uriResolver.",
+      "side_effects": "Mutates the static `uriResolver` state.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -89,7 +89,7 @@
       "name": "Resources.resolveUri",
       "parent": "Resources",
       "signature": "static async resolveUri(uri: string): Promise<string>",
-      "description": "Determines the final URL string to be loaded from a given URI. It first checks if the URI is a built-in URL; otherwise, it awaits the custom URI resolver if one is set, falling back to the original URI if no resolver is present.",
+      "description": "Determines the final URL for a given URI. It first checks if the URI is a known built-in asset; if not, it attempts to use the configured URI resolver, falling back to the original URI if no resolver is set.",
       "params": {
         "uri": "The original URI string."
       },
@@ -107,13 +107,13 @@
       "name": "Resources.releaseContext",
       "parent": "Resources",
       "signature": "static releaseContext(gl: WebGL2RenderingContext): void",
-      "description": "Disposes of all resources associated with a specific WebGL context and removes its manager from the active tracking map. It also resets the current context if the released context was the active one.",
+      "description": "Disposes of all resources loaded for a specific WebGL context and removes the manager's entry from the global map. If the released context was the current one, the current context is reset to null.",
       "params": {
         "gl": "The WebGL2RenderingContext whose resources should be disposed."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the static state by calling dispose on the manager and deleting the context from the managers map.",
+      "side_effects": "Calls `dispose()` on the associated `ResourceManager` and mutates the static `managers` and `currentGl` state.",
       "calls": [
         "ResourceManager.dispose"
       ],
@@ -125,16 +125,34 @@
       "name": "Resources.forgetTexture",
       "parent": "Resources",
       "signature": "static forgetTexture(texture: Texture): void",
-      "description": "Removes a specific texture's cache entry from the first resource manager it finds across all active contexts, without freeing the underlying resource.",
+      "description": "Removes a specific texture's cache entry from every active resource manager. It iterates over all managers and calls the `remove` method on the texture cache if the texture URI is present.",
       "params": {
         "texture": "The Texture object whose cache entry should be removed."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the cache state of the first manager found.",
+      "side_effects": "Mutates the internal cache state of all active `ResourceManager` instances.",
       "calls": [
-        "Texture.textureUri",
         "ResourceManager.textures.remove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/resources/resources.ts#Resources.reloadCubemap",
+      "label": "Method",
+      "name": "Resources.reloadCubemap",
+      "parent": "Resources",
+      "signature": "static async reloadCubemap(uri: string): Promise<void>",
+      "description": "Triggers a reload attempt for a specified cubemap URI across all active resource managers. It then notifies the CubemapVersions tracker that the URI has been checked for changes.",
+      "params": {
+        "uri": "The file's URI."
+      },
+      "returns": "A promise that resolves when all reload attempts are complete.",
+      "raises": [],
+      "side_effects": "Calls `load()` on the cubemap asset in every manager and updates the global cubemap version tracking.",
+      "calls": [
+        "ResourceManager.cubemaps.peek",
+        "CubemapVersions.changed"
       ],
       "docstring_drift": ""
     },
@@ -144,11 +162,11 @@
       "name": "Resources.trim",
       "parent": "Resources",
       "signature": "static trim(): number",
-      "description": "Iterates over all active resource managers and calls their trim method, summing the results to report the total count of resources freed across all managed contexts.",
+      "description": "Iterates over all managed resource managers and calls their respective trim methods to free resources that are no longer held by any context. It aggregates and returns the total count of freed resources across all contexts.",
       "params": {},
       "returns": "The total number of resources freed across all managed contexts.",
       "raises": [],
-      "side_effects": "Calls trim on every active ResourceManager.",
+      "side_effects": "",
       "calls": [
         "ResourceManager.trim"
       ],
@@ -160,7 +178,7 @@
       "name": "Resources.stats",
       "parent": "Resources",
       "signature": "static stats(): ResourceManagerStats[]",
-      "description": "Gathers and returns the current resource usage statistics from every active resource manager, providing a snapshot of memory and resource usage per context.",
+      "description": "Retrieves the current statistics for every active resource manager. It returns an array containing a `ResourceManagerStats` object for each managed context.",
       "params": {},
       "returns": "An array of ResourceManagerStats objects, one for each active context manager.",
       "raises": [],
@@ -176,11 +194,11 @@
       "name": "Resources.clear",
       "parent": "Resources",
       "signature": "static clear(): void",
-      "description": "Performs a complete cleanup by calling dispose on every active resource manager, clearing the internal manager map, and resetting the current context to null.",
+      "description": "Performs a complete cleanup of the resource system by disposing of all managed resources and clearing the internal map of all resource managers, resetting the current context to null.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the static state by disposing all managers and clearing the manager map.",
+      "side_effects": "Calls `dispose()` on every `ResourceManager` and clears the static `managers` map.",
       "calls": [
         "ResourceManager.dispose"
       ],
@@ -188,11 +206,11 @@
     },
     {
       "id": "/core/resources/resources.ts#Resources.get",
-      "label": "Property",
-      "name": "Resources.loader",
+      "label": "Method",
+      "name": "Resources.get",
       "parent": "Resources",
       "signature": "private static get loader(): ResourceLoader",
-      "description": "Retrieves the currently active ResourceLoader instance, which prioritizes the custom loader if one has been explicitly set.",
+      "description": "Retrieves the currently active resource loader. It prioritizes the custom loader if one has been set; otherwise, it defaults to the engine's predefined default loader.",
       "params": {},
       "returns": "The active ResourceLoader instance.",
       "raises": [],

@@ -7,7 +7,7 @@
       "name": "VertexArray",
       "parent": "",
       "signature": "export class VertexArray {",
-      "description": "Manages and caches the state of a Vertex Array Object (VAO) for a specific shader program and set of mesh buffers, ensuring efficient re-use of rendering state.",
+      "description": "Manages the state and binding of a Vertex Array Object (VAO) for a single shader program. It ensures the VAO is only re-recorded when its underlying dependencies (program, buffers, instances) change.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,9 +21,9 @@
       "name": "VertexArray.constructor",
       "parent": "VertexArray",
       "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
-      "description": "Initializes the VertexArray instance by storing a reference to the WebGL2RenderingContext.",
+      "description": "Initializes a new instance of VertexArray, requiring a WebGL2RenderingContext to manage graphics state.",
       "params": {
-        "gl": "The WebGL2RenderingContext used for all rendering operations"
+        "gl": "The WebGL2RenderingContext used for all graphics operations"
       },
       "returns": "",
       "raises": [],
@@ -37,18 +37,18 @@
       "name": "VertexArray.bind",
       "parent": "VertexArray",
       "signature": "bind(program: WebGLProgram, buffers: WebGLBuffers, instances: WebGLBuffer | null, record: () => void): void",
-      "description": "Binds the VAO, first checking if the current dependencies (program, buffers, instances) match the previously recorded state. If they match, it binds the existing VAO and returns early; otherwise, it destroys the old VAO, creates a new one, binds it, executes the provided record callback, and updates the recorded dependencies.",
+      "description": "Binds the vertex array, recording it if dependencies have changed. It constructs a dependency list, compares it against recorded dependencies, and either reuses the existing VAO or destroys and recreates it before executing the provided record callback.",
       "params": {
-        "program": "The shader program whose attributes the VAO feeds",
+        "program": "The program whose attributes the VAO feeds",
         "buffers": "The mesh's buffers",
         "instances": "The instances' buffer, or null",
-        "record": "A function that configures the vertex attributes for the bound VAO"
+        "record": "A function that configures the VAO attributes while it is bound"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls gl.destroyVertexArray if dependencies change; creates and binds a new VAO if dependencies change.",
+      "side_effects": "Calls this.destroy() if dependencies differ, creates a new VAO via this.gl.createVertexArray(), and binds the VAO via this.gl.bindVertexArray()",
       "calls": [
-        "this.destroy",
+        "VertexArray.destroy",
         "this.gl.createVertexArray",
         "this.gl.bindVertexArray"
       ],
@@ -60,11 +60,11 @@
       "name": "VertexArray.unbind",
       "parent": "VertexArray",
       "signature": "unbind(): void",
-      "description": "Returns control to the context's default array by binding null to the vertex array, effectively unbinding the current VAO.",
+      "description": "Returns the context's vertex array binding to null, effectively unbinding the VAO from the rendering context.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Calls gl.bindVertexArray(null) to reset the bound VAO state.",
+      "side_effects": "Calls this.gl.bindVertexArray(null)",
       "calls": [
         "this.gl.bindVertexArray"
       ],
@@ -76,11 +76,11 @@
       "name": "VertexArray.destroy",
       "parent": "VertexArray",
       "signature": "destroy(): void",
-      "description": "Frees the associated VAO resource if it is currently set. It deletes the VAO using the graphics context and then resets both the internal VAO reference and the recorded dependency array to null or empty.",
+      "description": "Frees the allocated VAO resource by deleting it from the context and resets both the VAO reference and the recorded dependencies to null or empty.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Calls gl.deleteVertexArray if vao is set; resets internal state (vao and recorded).",
+      "side_effects": "Calls this.gl.deleteVertexArray(this.vao), sets this.vao to null, and sets this.recorded to []",
       "calls": [
         "this.gl.deleteVertexArray"
       ],

@@ -1,66 +1,48 @@
 # GltfParser (`src/parsers/gltf/gltf-parser.ts`)
 
-This file is responsible for parsing glTF 2.0 files (both `.glb` binary and `.gltf` JSON) into a structured `ModelData` object containing scene hierarchy, meshes, materials, animations, and images.
+This file is responsible for parsing glTF 2.0 files (both `.glb` binary and `.gltf` JSON) into a structured `ModelData` object containing scene hierarchy, meshes, materials, and animations.
 
 ## Look here to
-- How to check if a raw buffer is a `.glb` or `.gltf` file.
-- How to configure the parser to force flat shading on meshes lacking vertex normals.
-- How to initiate the full parsing process from a raw `ArrayBuffer`.
-- Where to find the logic for resolving external or embedded image data URIs.
-- How the node hierarchy is constructed from glTF nodes, including handling multiple primitives per node.
+- How to determine if an input buffer is a `.glb` or `.gltf` file.
+- How to configure the parser to force flat shading for meshes lacking vertex normals.
+- The sequence of operations required to convert raw glTF data into `ModelData`.
+- How to handle the transformation decomposition (translation, rotation, scale) of a glTF node.
 
 ## Not here
-- The definition of the final `ModelData` structure: detailed in [core/model/model-data.md](/core/model/model-data.md).
-- The structure of animation properties and channels: detailed in [animation/animation-clip.md](/animation/animation-clip.md).
-- The implementation details of mesh geometry: detailed in [core/mesh.ts](/core/mesh.md).
-- The logic for reading specific accessor types (like `vec3`, `mat4`): handled by [./gltf-accessor.ts](/src/parsers/gltf/gltf-accessor.ts).
+- The definition of the underlying data structures like `ModelData` or `MeshData` ([core/model/model-data.md]).
+- The specific logic for reading individual buffer views or accessing raw glTF types ([./gltf-types.md]).
+- The handling of scene loading or rendering pipeline setup ([engine.md]).
 
 ## How it works
-### Parsing a Buffer
+### Parsing a glTF/GLB buffer
 1. `GltfParser.parse(buffer, options)` is called, which uses `GltfReader.read(buffer)` to separate the glTF document (`doc`) and binary data (`bin`).
-2. A `GltfConverter` instance is created, which resolves all necessary external/embedded buffers via `resolveBuffers()`.
-3. The `convert()` method executes the parsing steps in order: `readImages()`, `readMaterials()`, `readMeshes()`, `readNodes()`, `readSkins()`, and finally `readAnimations()`.
+2. A `GltfConverter` instance is created, which resolves external buffers using `resolveBuffers()`.
+3. The `convert()` method executes the parsing pipeline in order: `readImages()`, `readMaterials()`, `readMeshes()`, `readNodes()`, `readSkins()`, and finally `readAnimations()`.
+4. `readMeshes()` iterates over glTF meshes, calling `parsePrimitive()` for each primitive.
+5. `parsePrimitive()` reads position, normal, UV, and potentially joint/weight data using `GltfAccessorReader` to construct a `MeshData` (or `SkinnedMeshData`).
+6. `readNodes()` traverses the node hierarchy (starting from scene roots) to build the `ModelData.nodes` array, mapping glTF indices to internal indices using `nodeMap`.
+7. `readSkins()` uses the established `nodeMap` to resolve joint indices for each skin.
+8. `readAnimations()` iterates through animations, mapping target node names to their internal indices via `nodeMap` to build `AnimationClip`s.
 
-### Reading Images
-1. `readImages()` iterates over `doc.images`.
-2. If `bufferView` exists, `reader.readBufferView()` is used to extract binary data.
-3. If `uri` exists, `GltfReader.decodeDataUri()` is attempted; if it fails, `mimeFromPath(img.uri)` is used as a fallback MIME type.
-
-### Reading Meshes
-1. `readMeshes()` iterates over `doc.meshes`.
-2. For each mesh, it iterates over primitives, skipping any that are not `GLTF_MODE_TRIANGLES`.
-3. `parsePrimitive(prim)` is called to extract geometry (positions, normals, UVs, indices).
-4. If `JOINTS_0` and `WEIGHTS_0` attributes are present, `SkinnedMeshData` is created; otherwise, `MeshData` is used.
-5. The resulting `MeshData` is added to `model.meshes`, and a reference is stored in `meshPrimitives`.
-
-### Reading Nodes
-1. The parent-child relationships are pre-calculated into `parentOf` array.
-2. Scene roots are identified from `doc.scenes` (defaulting to scene 0).
-3. A depth-first traversal (`visit`) is performed to create an ordered list of nodes.
-4. For each source node, a `ModelNode` is created, its index is mapped in `nodeMap`, and it is added to `model.nodes`.
-5. If a node has multiple primitives, subsequent primitives create identity child nodes under the main node to preserve material separation.
-
-### Reading Animations
-1. `readAnimations()` iterates over `doc.animations`.
-2. For each animation, it iterates over channels, filtering for 'translation', 'rotation', or 'scale' paths.
-3. The target node's glTF index is mapped to the engine's `ModelData.nodes` index using `nodeMap`.
-4. Sampler input (times) and output (values) are read using `reader.readFloat32()`.
-5. An `AnimationClip` is created and pushed to `model.clips`.
+### Resolving external buffers
+1. `resolveBuffers()` checks the `doc.buffers` array.
+2. If a buffer entry has no `uri`, it defaults to using the main binary buffer (`this.bin`).
+3. If a `uri` exists, `GltfReader.decodeDataUri()` attempts to decode it; if successful, the bytes are used; otherwise, `undefined` is stored.
 
 ## Changing it
 ### Adjusting Mesh Shading Behavior
-1. Modify the `GltfParseOptions` interface to add a new shading option if needed.
-2. Update the logic inside `parsePrimitive` to check for the new option and adjust the `mesh.flatShading` or `mesh.providedNormals` flags accordingly.
+1. Modify the `GltfParseOptions` interface to introduce a new shading flag if needed.
+2. Update the logic inside `parsePrimitive()` to check the new flag alongside the existing `this.options.flatShading` check when determining `mesh.flatShading`.
 
-### Modifying Node Hierarchy Construction
-1. Change the logic within `readNodes` to alter how scene roots are selected (e.g., if `doc.scenes` is empty or structured differently).
-2. If the node mapping logic needs adjustment, modify how `parentOf` is populated or how `nodeMap` is populated during traversal.
+### Modifying Node Transformation Decomposition
+1. Edit the static method `GltfConverter.decomposeNodeTransform(src)` to change how `mat4` is decomposed into translation, rotation, and scale.
+2. Ensure that any changes to the returned `vec3` or `quat` structures are compatible with how `ModelNode` consumes them.
 
 ## Contracts & pitfalls
-- The parser assumes that if `doc.scene` is present, it points to a valid scene index within `doc.scenes`.
-- `readNodes` relies on `nodeMap` being correctly populated before `readSkins` and `readAnimations` are called, as these methods use the mapped indices.
-- `parsePrimitive` assumes that if `prim.attributes['POSITION']` is missing, the primitive cannot be parsed, returning `null`.
-- `decomposeNodeTransform` handles matrix vs. separate translation/rotation/scale inputs, but non-uniform scale extraction relies on specific matrix component division which might hide issues if the input matrix is malformed.
+- The `nodeMap` relies on a complete traversal of the node hierarchy before skin and animation data can be correctly resolved; ensure `readNodes()` runs before `readSkins()` and `readAnimations()`.
+- `readMeshes()` explicitly skips any primitive mode that is not `GLTF_MODE_TRIANGLES`.
+- When creating nodes from primitives with multiple references, the first primitive populates the main node, and subsequent primitives create identity child nodes under it.
+- The `decomposeNodeTransform` method assumes that if a `matrix` is present, it is a valid 4x4 matrix, and it handles non-uniform scaling by dividing components before quaternion extraction.
 
 ## Configuration
 No configuration.
