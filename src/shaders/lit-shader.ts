@@ -74,6 +74,11 @@ export class LitShader extends Shader {
     return this.constructor === LitShader && this.fragUri === ShaderSources.frag.default_lit && this.vertexUri === ShaderSources.vertex.default;
   }
 
+  /** While its material reflects. */
+  public override get reflectsSky(): boolean {
+    return this.material?.reflection > 0;
+  }
+
   /** Its own fragment stage can; shaders made from it with another one (water, graphs, sprites) cannot. */
   public override get cutsAlpha(): boolean {
     return this.fragUri === ShaderSources.frag.default_lit;

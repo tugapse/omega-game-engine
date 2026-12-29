@@ -1,3 +1,4 @@
+import { JOINT_TEXTURE_UNIT, SHADOW_ATLAS_UNIT } from '../shadow-units';
 import { GpuMesh } from '../gpu-mesh';
 import { VertexAttributes } from '../vertex-attributes';
 import { InstancedMeshRendererBehaviour } from '../../../behaviours/renderer/instanced-mesh-renderer-behaviour';
@@ -18,10 +19,6 @@ import { FULL_INSTANCES, InstanceBatch, InstanceLayout, InstanceSource, Instanci
 
 /** Uniform block binding point of `ShadowsBlock`. */
 export const SHADOWS_BINDING_POINT = 2;
-/** Texture unit the lit shader samples the atlas from (`u_shadowAtlasMap`). */
-export const SHADOW_ATLAS_UNIT = 2;
-/** Texture unit of a skinned mesh's joint matrices (`u_jointTexture`). */
-export const JOINT_TEXTURE_UNIT = 7;
 
 /** What a caster looked like when the atlas was last drawn. */
 interface CasterState {

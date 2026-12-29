@@ -813,7 +813,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
    * kept up to date while one of them is in sight.
    */
   public get reflectsSky(): boolean {
-    return false;
+    return this.shader?.reflectsSky ?? false;
   }
 
   /** The time (s) its shader animates by. */

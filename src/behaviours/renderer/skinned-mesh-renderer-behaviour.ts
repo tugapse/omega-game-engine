@@ -5,7 +5,8 @@ import { Resources } from '../../core/resources/resources';
 import { ModelData, SkinnedMeshData } from '../../core/model/model-data';
 import { ShaderUniformsEnum } from '../../enums/shader-uniforms.enum';
 import { JsonSerializedData } from '../../interfaces/json-serialized-data';
-import { JOINT_TEXTURE_UNIT, ShadowAtlasPass } from '../../core/render/pass/shadow-atlas-pass';
+import { ShadowAtlasPass } from '../../core/render/pass/shadow-atlas-pass';
+import { JOINT_TEXTURE_UNIT } from '../../core/render/shadow-units';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
 import { ModelPartUri } from '../../core/model/model-part-uri';
 

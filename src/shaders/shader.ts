@@ -92,6 +92,11 @@ export class Shader extends JsonSerializable {
     return false;
   }
 
+  /** Whether its surface shows the sky's cubemap, which is then kept up to date while it is in sight. */
+  public get reflectsSky(): boolean {
+    return false;
+  }
+
   /**
    * What draws this shader's meshes into the shadow maps, when it moves their
    * vertices (a shader graph's vertex stage); null for the usual casters.

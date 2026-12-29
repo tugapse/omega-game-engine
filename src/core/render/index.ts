@@ -26,3 +26,5 @@ export * from "./mesh-buffers";
 export * from "./mesh-upload";
 export * from "./gpu-mesh";
 export * from './shadow-matrices'
+export * from './shadow-units';
+export * from './scene-uniforms';
