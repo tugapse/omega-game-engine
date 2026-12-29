@@ -18,6 +18,7 @@ import { Shader } from "../../shaders/shader";
 import { Resources } from "../../core/resources/resources";
 import type { ResourceHandle } from "../../core/resources/resource-cache";
 import { MaterialAssets } from "../../materials/material-assets";
+import { Primitives } from "../../core/render/primitives";
 import { Sphere, Culling } from "../../core/render/culling";
 import type { InstanceSource } from "../../core/render/instancing";
 import { EntityBehaviour } from "../entity-behaviour";
@@ -458,6 +459,7 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
 
   /** The keys of the draw settings saved with a renderer. */
   static readonly DRAW_SETTINGS = [
+    'drawPrimitiveType',
     'renderLayer',
     'castShadows',
     'inReflections',
@@ -638,7 +640,12 @@ export class RendererBehaviour extends EntityBehaviour implements IRendererBehav
 
   /** Triangles (or other primitives) it draws now. */
   public get trianglesDrawn(): number {
-    return (this.indexCount / 3) * (this.instancing?.count ?? 1);
+    return Primitives.count(this.drawPrimitiveType, this.indexCount) * (this.instancing?.count ?? 1);
+  }
+
+  /** Whether it casts a shadow: `castShadows`, for what has a surface. Points and lines cast none. */
+  public get hasShadow(): boolean {
+    return this.castShadows && Primitives.areTriangles(this.drawPrimitiveType);
   }
 
   /**

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Meshes of lines and points (`drawPrimitiveType`): starting one whose indices were not a multiple of three threw an error, as its tangents, and its normals when it had none, were worked out as if it were made of triangles. They cast no shadow now (it was drawn as triangles), are saved as what they are, and `trianglesDrawn` counts lines and points (`Primitives`, `RendererBehaviour.hasShadow`).
+
 ## 9.13.1 (2026-12-29)
 
 ### Changed

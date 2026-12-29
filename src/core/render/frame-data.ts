@@ -76,7 +76,7 @@ export class FrameDataBuilder {
         if (camera.drawSkybox) skybox.push(entity);
         continue;
       }
-      if (renderer.castShadows) shadowCasters.push(entity);
+      if (renderer.hasShadow) shadowCasters.push(entity);
       if (renderer.shadowOnly) continue;
       if (layer !== RenderLayer.OPAQUE && layer !== RenderLayer.TRANSPARENT) continue;
       renderer.prepareView(planes, eye);

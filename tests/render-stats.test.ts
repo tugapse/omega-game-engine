@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { InstancedMeshRendererBehaviour, Instancing, INSTANCE_FLOATS, Mesh, MeshData, RenderStats, RendererBehaviour, SceneEntity } from '../src';
+import { InstancedMeshRendererBehaviour, Instancing, INSTANCE_FLOATS, Mesh, MeshData, MeshRendererBehaviour, RenderStats, RendererBehaviour, SceneEntity } from '../src';
 
 const mesh = () => Object.assign(new Mesh(), { meshData: new MeshData([] as any, [] as any, [] as any, [0, 1, 2, 0, 2, 3]) });
 const entity = (r: RendererBehaviour) => { const e = new SceneEntity('e'); r.initialize = () => true; e.addBehaviour(r); return e; };
@@ -12,7 +12,7 @@ const entity = (r: RendererBehaviour) => { const e = new SceneEntity('e'); r.ini
 describe('RenderStats', () => {
   it('counts each kind, instances and all, and nothing for what draws nothing', () => {
     const gl = { createBuffer: () => ({}), bindBuffer: () => {}, bufferData: () => {} } as any;
-    const one = new RendererBehaviour(gl), many = new InstancedMeshRendererBehaviour(gl), none = new InstancedMeshRendererBehaviour(gl);
+    const one = new MeshRendererBehaviour(gl), many = new InstancedMeshRendererBehaviour(gl), none = new InstancedMeshRendererBehaviour(gl);
     for (const r of [one, many, none]) r.mesh = mesh();
     many.statsGroup = none.statsGroup = 'plants';
     const data = new Float32Array(5 * INSTANCE_FLOATS);

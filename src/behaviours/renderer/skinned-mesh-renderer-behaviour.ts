@@ -116,7 +116,7 @@ export class SkinnedMeshRendererBehaviour extends MeshRendererBehaviour {
     this.inverseBindMatrices = skin?.inverseBindMatrices ?? [];
 
     this.mesh.meshData = meshData;
-    this.shader!.initBuffers(this._gl, meshData);
+    this.shader!.initBuffers(this._gl, meshData, this.drawPrimitiveType);
     this.createJointTexture(Math.max(1, this.inverseBindMatrices.length));
     this.jointReach = SkinnedMeshRendererBehaviour.jointReach(meshData, this.inverseBindMatrices);
     this.loaded = true;

@@ -16,6 +16,8 @@ import { InstanceBatch, InstanceLayout, InstanceSource, Instancing } from '../co
 import { LoadingWork } from '../core/loading/loading-work';
 import { ProgramQueue } from '../core/loading/program-queue';
 import { ProgramState, UniformKind, UniformNames } from '../core/render/program-state';
+import { Primitives } from '../core/render/primitives';
+import { GLPrimitiveType } from '../enums/gl-primitive-type.enum';
 import { VertexArray } from './vertex-array';
 import { InterleavedLayout, SharedMeshBuffers, SharedMeshes } from '../core/render/mesh-buffers';
 
@@ -331,11 +333,12 @@ export class Shader extends JsonSerializable {
    * Calculates normals and tangents if necessary, and populates buffers for positions, normals, UVs, tangents, bitangents, and indices.
    * @param gl The WebGL2RenderingContext.
    * @param mesh The MeshData object containing vertex data.
+   * @param primitive What the mesh's indices make: only triangles have normals and tangents to work out.
    */
-  public initBuffers(gl: WebGL2RenderingContext, mesh: MeshData): void {
+  public initBuffers(gl: WebGL2RenderingContext, mesh: MeshData, primitive = GLPrimitiveType.TRIANGLES): void {
     const buffers = mesh.sharesBuffers
       ? SharedMeshes.buffers(gl, mesh, () => (mesh instanceof PackedMeshData ? SharedMeshes.uploadPacked(gl, mesh) : this.uploadMesh(gl, mesh)))
-      : this.uploadMesh(gl, mesh);
+      : this.uploadMesh(gl, mesh, primitive);
     this.sharedBuffers = mesh.sharesBuffers;
     const { indexType, ...rest } = buffers;
     this._buffers = rest;
@@ -346,13 +349,17 @@ export class Shader extends JsonSerializable {
    * Uploads a mesh made of vec3/vec2 arrays (normals and tangents worked out first when missing).
    * @param gl The WebGL2RenderingContext.
    * @param mesh The mesh.
+   * @param primitive What its indices make. Shared buffers are always filled as triangles, as any renderer may draw them.
    * @returns Its buffers.
    */
-  private uploadMesh(gl: WebGL2RenderingContext, mesh: MeshData): SharedMeshBuffers {
+  private uploadMesh(gl: WebGL2RenderingContext, mesh: MeshData, primitive = GLPrimitiveType.TRIANGLES): SharedMeshBuffers {
     // Nothing in it yet, as in a tile map without tiles.
     if (mesh.vertices.length) {
-      if (!mesh.providedNormals || mesh.normals.length !== mesh.vertices.length) mesh.calculateNormals();
-      mesh.calculateTangentsAndBitangents();
+      const surface = Primitives.areTriangles(primitive);
+      if (surface && (!mesh.providedNormals || mesh.normals.length !== mesh.vertices.length)) mesh.calculateNormals();
+      // Points and lines face nowhere: without normals of their own they are lit as the ground is.
+      else if (mesh.normals.length !== mesh.vertices.length) mesh.normals = mesh.vertices.map(() => vec3.fromValues(0, 1, 0));
+      if (surface) mesh.calculateTangentsAndBitangents();
     }
     const buffers: WebGLBuffers & { indexType?: number } = {
       position: null,

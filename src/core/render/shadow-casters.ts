@@ -17,7 +17,7 @@ export class ShadowCasters {
   static among(entities: readonly SceneEntity[]): SceneEntity[] {
     return entities.filter((e) => {
       const r = e.active && e.show ? e.getBehaviour(RendererBehaviour) : undefined;
-      return !!r && r.castShadows && r.renderLayer !== RenderLayer.SKYBOX;
+      return !!r && r.hasShadow && r.renderLayer !== RenderLayer.SKYBOX;
     });
   }
 
