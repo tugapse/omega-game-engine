@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.13.1 (2026-12-29)
+
+### Changed
+
+- The README, which npm shows, tells of what came since 9.8: particles, post-processing, glTF, cubemap files, actions of input, Switch controllers and loading screens, with links to the playground and the editor.
+- The API reference, the knowledge of the code and its viewer are those of this version. The engine's code is that of 9.13.0.
+
 ## 9.13.0 (2026-12-28)
 
 ### Added
