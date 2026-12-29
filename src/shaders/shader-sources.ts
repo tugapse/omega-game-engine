@@ -85,6 +85,7 @@ export class ShaderSources {
     tangent: 'assets/shaders/tools/tangent.frag',
     uv: 'assets/shaders/tools/uv.frag',
     quad: 'assets/shaders/quads/quad.frag',
+    gizmo: 'assets/shaders/gizmos/gizmo.frag',
     water: 'assets/shaders/water/water.frag',
     waves: 'assets/shaders/water/waves.glsl',
     water_noise: 'assets/shaders/water/noise.glsl',
@@ -108,6 +109,7 @@ export class ShaderSources {
     particle_trail: 'assets/shaders/particles/particle-trail.vert',
     skybox: 'assets/shaders/vertex/skybox.vert',
     quad: 'assets/shaders/quads/quad.vert',
+    gizmo: 'assets/shaders/gizmos/gizmo.vert',
     water: 'assets/shaders/water/water.vert',
   };
 }

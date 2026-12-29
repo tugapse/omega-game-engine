@@ -1,3 +1,4 @@
+import type { GizmoHelper } from '../gizmos/gizmo-helper';
 import { Transform } from '../core/transform';
 import { SceneEntity } from '../entities/entity';
 import { JsonSerializable } from '../core/json-serializable';
@@ -114,6 +115,22 @@ export class EntityBehaviour extends JsonSerializable {
   protected own(cleanup: () => void): void {
     this._cleanups.push(cleanup);
   }
+
+  /**
+   * Draws helpers for whoever edits the scene, such as a path or a spawn
+   * point. The editor calls it on every frame of its Scene view; a game never
+   * does, and one built by the Omega Editor does not have its code. `onStart`
+   * may not have run: only what the inspector shows can be counted on.
+   * @param gizmos Draws in world space, unless its `matrix` is changed.
+   */
+  public onDrawGizmos(gizmos: GizmoHelper): void {}
+
+  /**
+   * As `onDrawGizmos`, only while the entity or one it is inside of is
+   * selected: the range of a turret, the size of a zone.
+   * @param gizmos Draws in world space, unless its `matrix` is changed.
+   */
+  public onDrawGizmosSelected(gizmos: GizmoHelper): void {}
 
   /** Run by the running scene: see `onStart`. */
   public startPlay(): void {
