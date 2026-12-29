@@ -128,6 +128,8 @@ pole.getBehaviour(MeshRendererBehaviour)!.shader = new GraphShader(gl, paint);
 
 For a value that every such shader reads, such as the wind, use `ShaderGlobals.set`.
 
+A `Shader` written whole, from `#version` to `main`, has to give its colour in linear light: the engine draws the scene in it, and only the last copy to the screen makes it sRGB. Turn the colours you pick into linear ones at the end, `fragColor = vec4(pow(color, vec3(2.2)), alpha);`, or they come out washed out. In a `CompiledShaderGraph` this is done for you.
+
 ## Good to know
 
 - `CubePrimitive` and `SpherePrimitive` take a size: without it they are 2 m across.

@@ -174,7 +174,7 @@ export class MeshData extends JsonSerializable implements IMeshData {
     const vertexNormalSums = Array.from({ length: numVertices }, () => vec3.create());
     const vertexNormalCounts = new Array(numVertices).fill(0);
 
-    for (let i = 0; i < this.indices.length; i += 3) {
+    for (let i = 0; i + 2 < this.indices.length; i += 3) {
       const i1 = this.indices[i];
       const i2 = this.indices[i + 1];
       const i3 = this.indices[i + 2];
@@ -333,7 +333,7 @@ export class MeshData extends JsonSerializable implements IMeshData {
     const tangents = Array.from({ length: this.vertices.length }, () => vec3.create());
     const bitangents = Array.from({ length: this.vertices.length }, () => vec3.create());
 
-    for (let i = 0; i < this.indices.length; i += 3) {
+    for (let i = 0; i + 2 < this.indices.length; i += 3) {
       const i1 = this.indices[i];
       const i2 = this.indices[i + 1];
       const i3 = this.indices[i + 2];
