@@ -56,7 +56,7 @@ describe('EngineQuality', () => {
     EngineQuality.host = {
       renderScale: 0.5, dynamicResolution: true, shadows: false, shadowDistance: 2, shadowMapSize: ShadowMapSize.Small,
       shadowFilter: ShadowFilter.Soft, maxSpotShadows: 0, maxPointShadows: 0, terrainDetailDistance: 40,
-      terrainLodBias: 0.5, triplanar: false, grassRadius: 0.5, grassDensity: 0.5, treeDensity: 0.5, treeShadows: false,
+      terrainLodBias: 0.5, triplanar: false, parallax: false, grassRadius: 0.5, grassDensity: 0.5, treeDensity: 0.5, treeShadows: false,
     };
     expect(JSON.stringify(p.toJsonObject())).toBe(before);
   });
@@ -73,7 +73,7 @@ describe('quality presets', () => {
     for (const q of qualities) {
       const preset = QUALITY_PRESETS[q];
       expect(Object.keys(preset.pipeline).sort()).toEqual([...pipelineKeys].sort());
-      expect(Object.keys(preset.terrain).sort()).toEqual(['grassDensity', 'grassRadius', 'lodBias', 'treeShadows', 'triplanar']);
+      expect(Object.keys(preset.terrain).sort()).toEqual(['grassDensity', 'grassRadius', 'lodBias', 'parallax', 'treeShadows', 'triplanar']);
     }
   });
 
@@ -127,7 +127,7 @@ describe('Scene.applyQuality', () => {
     const low = QUALITY_PRESETS[RenderQuality.Low];
     expect(t).toEqual(low.terrain);
     expect(scene.renderPipeline.settings.pipelineQuality()).toEqual(low.pipeline);
-    expect([terrain.lodBias, terrain.material.triplanar]).toEqual([low.terrain.lodBias, low.terrain.triplanar]);
+    expect([terrain.lodBias, terrain.material.triplanar, terrain.material.parallax]).toEqual([low.terrain.lodBias, low.terrain.triplanar, false]);
     expect([grass.radius, grass.density]).toEqual([low.terrain.grassRadius, low.terrain.grassDensity]);
     expect(trees.castShadows).toBe(false);
 

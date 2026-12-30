@@ -323,6 +323,7 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 - **Each layer** has a ground texture (made in code, such as grass, dirt, rock, snow, sand or gravel, or from images), a tiling, a tint, and rules on height and slope with noisy edges.
 - **Order.** Each layer covers the ones before it wherever its rules hold. The painted splat (two RGBA textures per chunk) goes on top; its weights add up to how much it covers.
 - **Blending.** Layers blend by the height of their textures, with triplanar mapping on steep slopes (`triplanar`) and a large-scale variation that hides the tiling.
+- **Depth.** A layer with a `depth` (m) is drawn with parallax within 18 m of the camera: its stones stand out and hide each other. The depth comes from the height in the colour's alpha. `parallax` turns it off, as Low and Medium quality do.
 - **Code.** All of this is in `terrain.frag`; `terrain-rules.ts` does the same sums in TypeScript.
 
 **Editing**, in world space:

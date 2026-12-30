@@ -1193,14 +1193,15 @@ export class TerrainBehaviour extends EntityBehaviour {
   }
 
   /**
-   * Applies quality settings (like LOD bias and triplanar mapping) to this terrain.
+   * Applies quality settings (like LOD bias, triplanar mapping and parallax) to this terrain.
    * @param q The TerrainQuality preset object.
    */
   applyTerrainQuality(q: TerrainQuality): void {
     this.lodBias = q.lodBias;
     this.applyLod();
-    // The chunks' shaders see the new triplanar and compile the variant once.
+    // The chunks' shaders see the new settings and compile the variant once.
     this.material.triplanar = q.triplanar;
+    this.material.parallax = q.parallax;
   }
 
   /**
