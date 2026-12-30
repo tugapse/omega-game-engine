@@ -198,9 +198,20 @@ vec2 calculateBlinnPhong(vec3 lightDir, vec3 viewDir, vec3 normal, float shinine
 
 @INCLUDE_SKY_CLOUD_SHADOW_FUNC
 
+// Leaves let light through: it goes on round to their far side.
+#if defined(ALPHA_CUT) && (defined(PROP) || defined(IMPOSTOR))
+const float LEAF_WRAP = 0.5;
+float leafLight(float facing) {
+    return max((facing + LEAF_WRAP) / (1.0 + LEAF_WRAP), 0.0);
+}
+#endif
+
 vec3 applyDirectionalLight(int index, vec3 baseColor, vec3 viewDir, vec3 normal, float shininess, float specStrength) {
     vec3 lightDir = normalize(-u_dirDirection[index].xyz);
     vec2 intensities = calculateBlinnPhong(lightDir, viewDir, normal, shininess, specStrength);
+#if defined(ALPHA_CUT) && (defined(PROP) || defined(IMPOSTOR))
+    intensities.x = leafLight(dot(normal, lightDir));
+#endif
     
     if (intensities.x <= 0.0) return vec3(0.0);
 
