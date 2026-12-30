@@ -98,7 +98,7 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
    * @override
    */
   override setCameraMatrices(): void {
-    if (!this.shader?._shaderProgram) {
+    if (!this.shader?.shaderProgram) {
       return;
     }
 
@@ -122,7 +122,7 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
    * @override
    */
   override draw(): void {
-    if (!this.shader?._shaderProgram) {
+    if (!this.readyShader()) {
       return;
     }
     this.setGlSettings();
@@ -138,7 +138,7 @@ export class SkyboxRenderer extends MeshRendererBehaviour {
    * @override
    */
   override setShaderVariables(): void {
-    if (!this.shader?._shaderProgram) {
+    if (!this.shader?.shaderProgram) {
       return;
     }
 

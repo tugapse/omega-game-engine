@@ -6,10 +6,10 @@
   <title>Behaviours · Omega Game Engine guide</title>
   <meta name="description" content="A behaviour is a piece of game: what makes a door open or a coin spin. You write a class, and add it to the entities that should do it.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%2382aaff'>Ω</text></svg>">
-  <link rel="stylesheet" href="guide.css?v=3ee0b8c187">
-  <script src="guide.js?v=3ee0b8c187" defer></script>
+  <link rel="stylesheet" href="guide.css?v=5d530f80c0">
+  <script src="guide.js?v=5d530f80c0" defer></script>
 </head>
-<body data-search="search.json?v=3ee0b8c187">
+<body data-search="search.json?v=5d530f80c0">
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
     <a class="brand" href="index.html">Ω <span>Engine guide</span></a>
@@ -179,6 +179,51 @@
 </tr>
 </tbody></table>
 <p>Give <code>this.own</code> whatever has to be undone at the end: listeners, timers, sounds.</p>
+<h2 id="draw-gizmos-in-the-editor"><a class="anchor" href="#draw-gizmos-in-the-editor">Draw gizmos in the editor</a></h2>
+<p>A gizmo is a drawing that helps whoever edits the scene, such as the range of a turret or the path of a patrol. It shows in the Scene view of the Omega Editor, never in the game.</p>
+<pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { ClassMetadata, ClassType, Color, GizmoHelper, ScriptBehaviour } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'omega-game-engine'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> class</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Turret</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> extends</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ScriptBehaviour</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">  static</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70"> metadata</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> ClassMetadata</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { name: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'Turret'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, type: ClassType.EntityBehaviour, path: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'Scripts'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">  range</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 8</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">  override</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> onDrawGizmos</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">gizmos</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> GizmoHelper</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> void</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    gizmos.color </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Color</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.8</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0.2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    gizmos.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">drawArrow</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">this</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">.transform.worldPosition, [</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">]);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">  override</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> onDrawGizmosSelected</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">gizmos</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> GizmoHelper</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> void</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    gizmos.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">drawWireSphere</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">this</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">.transform.worldPosition, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">this</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">.range);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+<p><code>onDrawGizmos</code> draws all the time, and <code>onDrawGizmosSelected</code> only while the entity, or one it is inside of, is selected.</p>
+<table>
+<thead>
+<tr>
+<th align="left">To draw</th>
+<th align="left">Call</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Lines</td>
+<td align="left"><code>drawLine</code>, <code>drawRay</code>, <code>drawArrow</code>, <code>drawLineList</code>, <code>drawLineStrip</code></td>
+</tr>
+<tr>
+<td align="left">Outlines</td>
+<td align="left"><code>drawWireCircle</code>, <code>drawWireSphere</code>, <code>drawWireCube</code>, <code>drawWireCapsule</code>, <code>drawWireMesh</code>, <code>drawFrustum</code></td>
+</tr>
+<tr>
+<td align="left">Solids</td>
+<td align="left"><code>drawSphere</code>, <code>drawCube</code>, <code>drawMesh</code></td>
+</tr>
+<tr>
+<td align="left">A text</td>
+<td align="left"><code>drawLabel</code></td>
+</tr>
+</tbody></table>
+<p>Places are in the world. To give them in the entity&#39;s own space, turned and scaled with it, set <code>gizmos.matrix = this.transform.modelMatrix</code> first.</p>
+<p>The game may not be running, so <code>onStart</code> may not have run: use the fields and the transform. A game built by the Omega Editor does not have the code of these two methods. What only they call is left out too when it is a function outside the class, but not when it is another method.</p>
 <h2 id="scenes-that-contain-it"><a class="anchor" href="#scenes-that-contain-it">Scenes that contain it</a></h2>
 <p>A saved scene has only the names of its behaviours. Say once how each is made, before loading one:</p>
 <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { ObjectInstanciator, SceneEntity } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'omega-game-engine'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
@@ -198,7 +243,7 @@
   </main>
   <aside>
     <h2>On this page</h2>
-    <ul><li><a href="#write-one">Write one</a></li><li><a href="#when-each-part-runs">When each part runs</a></li><li><a href="#use-other-behaviours">Use other behaviours</a></li><li><a href="#scenes-that-contain-it">Scenes that contain it</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+    <ul><li><a href="#write-one">Write one</a></li><li><a href="#when-each-part-runs">When each part runs</a></li><li><a href="#use-other-behaviours">Use other behaviours</a></li><li><a href="#draw-gizmos-in-the-editor">Draw gizmos in the editor</a></li><li><a href="#scenes-that-contain-it">Scenes that contain it</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
   </aside>
 </body>
 </html>

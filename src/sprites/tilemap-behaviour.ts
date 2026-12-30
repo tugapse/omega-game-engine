@@ -11,6 +11,7 @@ import { SpriteShader } from '../shaders/sprite-shader';
 import { Texture, TextureFilterMode } from '../textures/texture';
 import { SortingLayers } from './sorting-layers';
 import { TileGrid } from './tile-grid';
+import { defineInspector } from '../core/inspector/inspector-spec';
 
 const TILEMAP_FIELDS = ['tilesetUri', 'columns', 'rows', 'tileSize', 'pixelArt', 'lit', 'castShadows2D', 'solid', 'sortingLayer', 'orderInLayer'] as const;
 
@@ -20,6 +21,9 @@ const TILEMAP_FIELDS = ['tilesetUri', 'columns', 'rows', 'tileSize', 'pixelArt',
  * to the right. With `solid`, its filled cells collide while the game runs.
  */
 export class TilemapBehaviour extends MeshRendererBehaviour {
+  /** Its sorting layer says when it is drawn. */
+  static readonly inspector = defineInspector<TilemapBehaviour>({ namespace: 'renderer', fields: { sortOrder: { hidden: true } } });
+
   static override instanciate(gl: WebGL2RenderingContext): TilemapBehaviour {
     return new TilemapBehaviour(gl);
   }
@@ -52,7 +56,7 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
     super(gl);
     this.renderLayer = RenderLayer.TRANSPARENT;
     this.enableCullFace = false;
-    this.writeToDephBuffer = false;
+    this.writeToDepthBuffer = false;
     this.castShadows = false;
     this.receiveShadows = false;
     this.inReflections = false;
@@ -158,13 +162,8 @@ export class TilemapBehaviour extends MeshRendererBehaviour {
   private rebuildMesh(key: string): void {
     this.builtKey = key;
     this.mesh.meshData = this.grid.mesh(this.tileSize, this.columns, this.rows);
-    if (!this._initialized || !this.shader?._shaderProgram) return;
-    const old = this.shader.buffers;
-    for (const name of ['position', 'normal', 'uv', 'tangent', 'bitangent', 'indices'] as const) {
-      const buffer = old[name];
-      if (buffer) this._gl.deleteBuffer(buffer);
-    }
-    this.shader.initBuffers(this._gl, this.mesh.meshData);
+    if (!this._initialized) return;
+    this.gpuMesh.fill(this.mesh.meshData);
   }
 
   override get isEmpty(): boolean {

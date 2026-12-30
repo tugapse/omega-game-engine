@@ -93,9 +93,16 @@ export interface GltfMaterial {
   occlusionTexture?: GltfOcclusionTextureInfo;
   emissiveTexture?: GltfTextureInfo;
   emissiveFactor?: [number, number, number];
+  extensions?: { KHR_materials_emissive_strength?: { emissiveStrength?: number } };
   alphaMode?: 'OPAQUE' | 'MASK' | 'BLEND';
   alphaCutoff?: number;
   doubleSided?: boolean;
+}
+
+/** How a texture is read; without a wrap it repeats. */
+export interface GltfSampler {
+  wrapS?: number;
+  wrapT?: number;
 }
 
 export interface GltfTexture {
@@ -176,6 +183,7 @@ export interface GltfDocument {
   meshes?: GltfMesh[];
   materials?: GltfMaterial[];
   textures?: GltfTexture[];
+  samplers?: GltfSampler[];
   images?: GltfImage[];
   accessors?: GltfAccessor[];
   bufferViews?: GltfBufferView[];

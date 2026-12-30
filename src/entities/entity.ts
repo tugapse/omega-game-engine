@@ -1,4 +1,4 @@
-import type { PrefabOverrideSet } from '../prefab/prefab-overrides';
+import { PrefabOverrides, type PrefabOverrideSet } from '../prefab/prefab-overrides';
 import { EntityBehaviour } from '../behaviours/entity-behaviour';
 import { JsonSerializable } from '../core/json-serializable';
 import { Transform } from '../core/transform';
@@ -299,7 +299,7 @@ export class SceneEntity extends JsonSerializable {
     const { prefabIds, prefabOverrides, ...rest } = jsonObject;
     this.deserializeAutomatically(rest);
     this.prefabIds = prefabIds && typeof prefabIds === 'object' ? { ...prefabIds } : {};
-    this.prefabOverrides = prefabOverrides && typeof prefabOverrides === 'object' ? JSON.parse(JSON.stringify(prefabOverrides)) : null;
+    this.prefabOverrides = prefabOverrides && typeof prefabOverrides === 'object' ? PrefabOverrides.current(JSON.parse(JSON.stringify(prefabOverrides))) : null;
   }
 
   /**

@@ -31,7 +31,7 @@ const balls: SceneEntity[] = [];
 const gen: Required<Pick<ReliefFieldOptions, 'seed' | 'scale' | 'amplitude' | 'ridges' | 'warp' | 'island'>> = {
   seed: 7, scale: 160, amplitude: 55, ridges: 0.35, warp: 0.3, island: 0.5,
 };
-const state = { trees: 1, grass: 2.5, water: -6, waterOn: true, fog: true, sunPitch: 38, stamp: 'hill' as StampShape, stampRadius: 14, stampHeight: 8 };
+const state = { trees: 1, grass: 8, water: -6, waterOn: true, fog: true, sunPitch: 38, stamp: 'hill' as StampShape, stampRadius: 14, stampHeight: 8 };
 const sphere = new SpherePrimitive(1, 20, 14);
 
 function generate(): void {
@@ -124,7 +124,7 @@ export const terrainScene: DemoScene = {
     ui.slider('Height', state.stampHeight, -30, 30, 1, (v) => (state.stampHeight = v));
     ui.group('Plants');
     ui.slider('Trees', state.trees, 0, 3, 0.1, (v) => { trees.density = v; trees.rebuild(); }, false);
-    ui.slider('Grass', state.grass, 0, 6, 0.1, (v) => { grass.density = v; grass.rebuild(); }, false);
+    ui.slider('Grass', state.grass, 0, 12, 0.1, (v) => { grass.density = v; grass.rebuild(); }, false);
     ui.group('Environment');
     ui.check('Water', state.waterOn, (v) => { state.waterOn = v; placeWater(); });
     ui.slider('Water level', state.water, -30, 30, 0.5, (v) => { state.water = v; placeWater(); }, false);

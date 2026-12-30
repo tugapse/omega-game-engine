@@ -32,6 +32,8 @@ export interface FinalFrame {
   tone: ToneSettings;
   quality: PostQuality;
   antiAliasing: AntiAliasing;
+  /** How many pixels of the output one of the picture covers, each way. */
+  stretch: number;
   time: number;
   targets: PostTargets;
   /** Binds where the finished picture goes, with its viewport. */
@@ -84,6 +86,7 @@ export class FinalPass {
       fxaa.bindTexture('u_screenTexture', finished.colorTexture, 0);
       fxaa.bindTexture('u_depth', frame.depth, 1);
       gl.uniform2f(fxaa.uniform('u_texel'), 1 / finished.width, 1 / finished.height);
+      gl.uniform1f(fxaa.uniform('u_sharpen'), FinalPass.sharpness(frame.stretch));
       this.setGrain(fxaa, grain, frame.time);
       fxaa.draw();
     }
@@ -94,6 +97,11 @@ export class FinalPass {
       gl.bindTexture(gl.TEXTURE_3D, null);
       gl.bindTexture(gl.TEXTURE_2D, null);
     }
+  }
+
+  /** How much to sharpen a picture shown that much larger: nothing at its own size, all of it from 1.5 on. */
+  static sharpness(stretch: number): number {
+    return Math.min(Math.max((stretch - 1) * 2, 0), 1);
   }
 
   dispose(): void {

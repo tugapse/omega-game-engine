@@ -8,14 +8,16 @@
 // with its own layers.
 import { InstancedMeshRendererBehaviour } from '../behaviours/renderer/instanced-mesh-renderer-behaviour';
 import { Resources } from '../core/resources/resources';
+import { MarkedKind } from './painted-kinds';
 import { SceneEntity } from '../entities/entity';
 import { PropSet } from '../props/prop-set';
+import { PropVersions } from '../props/prop-versions';
 
 /** One prop in a behaviour's library. */
-export interface TerrainPropEntry {
+export interface TerrainPropEntry extends MarkedKind {
   /** The baked prop (`asset://<id>` of a .prop.bin), or `builtin:<name>` for one of the behaviour's own looks. */
   asset: string;
-  /** How common beside the other entries (1 = as common). */
+  /** How common beside the other entries (1 = as common; 0 only where it is painted by itself). */
   weight: number;
   /** The texture layers it grows on; empty: the behaviour's own layers. */
   layers: number[];
@@ -33,7 +35,7 @@ export interface TerrainPropEntry {
 export const BUILTIN_PROP = 'builtin:';
 
 /** Most entries a library holds (more are ignored). */
-export const MAX_PROP_ENTRIES = 8;
+export const MAX_PROP_ENTRIES = 16;
 
 /** Variants a scattered item may pick: wrapped round each prop's own count, so loading a prop never moves the others. */
 export const ENTRY_VARIANTS = 8;
@@ -44,7 +46,7 @@ export const ENTRY_VARIANTS = 8;
  * baked in prop units (a tree 1 high, a model 1 across), not metres.
  */
 export const PROP_METRES = {
-  /** A tree's height. */
+  /** A tree's height, when its file does not tell (`PropBinHeader.metres`). */
   tree: 9,
   /** A stone's width. */
   stone: 0.25,
@@ -56,12 +58,18 @@ export const PROP_METRES = {
  * so the behaviour builds its chunks again.
  */
 export class PropLibrary {
-  /** Changes when a prop finished loading (or failed). */
-  version = 0;
+  private arrived = 0;
   private readonly sets = new Map<string, PropSet | null>();
+  /** The version of each prop's file that `sets` holds, or is loading. */
+  private readonly versions = new Map<string, number>();
   private readonly loading = new Map<string, Promise<void>>();
 
   constructor(private readonly gl: WebGL2RenderingContext) {}
+
+  /** Changes when a prop finished loading (or failed), or its file changed. */
+  get version(): number {
+    return this.arrived + PropVersions.total;
+  }
 
   /**
    * The loaded prop of an asset; starts loading it the first time.
@@ -69,9 +77,10 @@ export class PropLibrary {
    * @returns The prop, or null for now.
    */
   get(asset: string): PropSet | null {
-    const known = this.sets.get(asset);
-    if (known !== undefined) return known;
+    const known = this.sets.get(asset), version = PropVersions.of(asset);
+    if (known !== undefined && this.versions.get(asset) === version) return known;
     if (!this.loading.has(asset)) {
+      this.versions.set(asset, version);
       const done = Resources.for(this.gl).getProp(asset).then(
         (set) => { this.sets.set(asset, set); },
         (error) => {
@@ -80,11 +89,12 @@ export class PropLibrary {
         },
       ).finally(() => {
         this.loading.delete(asset);
-        this.version++;
+        this.arrived++;
       });
       this.loading.set(asset, done);
     }
-    return null;
+    // The one from before its file changed, meanwhile.
+    return known ?? null;
   }
 
   /**

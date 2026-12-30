@@ -134,7 +134,8 @@ describe('GltfParser', () => {
         { bufferView: 8, mimeType: 'image/png', name: 'albedo' },
         { bufferView: 8, mimeType: 'image/png', name: 'orm' },
       ],
-      textures: [{ source: 0 }, { source: 1 }],
+      textures: [{ source: 0 }, { source: 1, sampler: 0 }],
+      samplers: [{ wrapS: 33071 }],
       materials: [
         {
           name: 'Metal',
@@ -178,6 +179,8 @@ describe('GltfParser', () => {
     expect(model.unitScale).toBe(1);
     expect(model.images).toHaveLength(2);
     expect(model.images[0].data).toEqual(fakePng);
+    // Without a wrap a texture repeats.
+    expect(model.images.map((i) => i.wrap)).toEqual([[10497, 10497], [33071, 10497]]);
 
     expect(model.materials).toHaveLength(1);
     const mat = model.materials[0];
@@ -218,6 +221,15 @@ describe('GltfParser', () => {
     const model = GltfParser.parse(makeGlb(doc));
     expect(model.materials[0].roughness).toBeCloseTo(0.9);
     expect(model.materials[0].metallic).toBe(0);
+  });
+
+  it('reads the own light of a material, times its strength', () => {
+    const emissiveFactor = [1, 0.5, 0.2];
+    const model = GltfParser.parse(makeGlb({
+      asset: { version: '2.0' },
+      materials: [{ name: 'Lamp', emissiveFactor, extensions: { KHR_materials_emissive_strength: { emissiveStrength: 4 } } }, { name: 'Dim', emissiveFactor }, { name: 'Dark', emissiveFactor: [0, 0, 0] }],
+    }));
+    expect(model.materials.map((m) => m.emissiveFactor)).toEqual([[4, 2, 0.8], [1, 0.5, 0.2], undefined]);
   });
 
   it('parses .gltf JSON with data URI buffer and sets flatShading when requested', () => {

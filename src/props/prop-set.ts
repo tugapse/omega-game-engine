@@ -5,6 +5,7 @@ import { Color } from '../core/color';
 import { PackedMeshData } from '../core/packed-mesh';
 import type { LoadedImage, ResourceLoader } from '../core/resources/resource-loader';
 import { LitMaterial } from '../materials/lit-material';
+import { AlphaCoverage } from '../textures/alpha-coverage';
 import { Texture, TextureWrapMode } from '../textures/texture';
 import { PropBin, PropBinHeader, PropBinFile } from './prop-bin-reader';
 import type { PropImpostor } from './impostor/impostor-baker';
@@ -143,8 +144,10 @@ export class PropSets {
     texture.loader = loader;
     // An atlas: its cells must not bleed into each other at the edges.
     texture.wrapS = TextureWrapMode.CLAMP_TO_EDGE;
-    texture.wrapT = TextureWrapMode.CLAMP_TO_EDGE;
+    texture.wrapT = bin.header.repeatsUp ? TextureWrapMode.REPEAT : TextureWrapMode.CLAMP_TO_EDGE;
     await texture.load();
+    const cutoff = name === 'albedo' ? bin.header.alphaCutoff ?? 0 : 0;
+    if (cutoff > 0 && texture.glTexture) AlphaCoverage.mipmaps(gl, texture.glTexture, texture.width, texture.height, cutoff);
     return texture;
   }
 }

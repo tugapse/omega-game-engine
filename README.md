@@ -184,7 +184,7 @@ requestAnimationFrame(function frame(now) {
 | `Resources.for(gl)` | The `ResourceManager` of a WebGL context: textures, cubemaps, meshes, models and shaders, cached and shared. |
 | `DependencyManager` / `ObjectInstanciator` | The registry of classes by name, used to rebuild saved scenes (and by the editor to list behaviours). |
 
-Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RGB (the pipeline encodes sRGB at the end, so `gl.clearColor` and the fog colour are linear too).
+Units: metres, seconds, degrees in the Euler API, and colours in linear 0–1 RGB (the pipeline encodes sRGB at the end, so the background given to `engine.render` and the fog colour are linear too).
 
 ## Guide
 
@@ -323,6 +323,7 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 - **Each layer** has a ground texture (made in code, such as grass, dirt, rock, snow, sand or gravel, or from images), a tiling, a tint, and rules on height and slope with noisy edges.
 - **Order.** Each layer covers the ones before it wherever its rules hold. The painted splat (two RGBA textures per chunk) goes on top; its weights add up to how much it covers.
 - **Blending.** Layers blend by the height of their textures, with triplanar mapping on steep slopes (`triplanar`) and a large-scale variation that hides the tiling.
+- **Depth.** A layer with a `depth` (m) is drawn with parallax within 18 m of the camera: its stones stand out and hide each other. The depth comes from the height in the colour's alpha. `parallax` turns it off, as Low and Medium quality do.
 - **Code.** All of this is in `terrain.frag`; `terrain-rules.ts` does the same sums in TypeScript.
 
 **Editing**, in world space:
@@ -374,7 +375,7 @@ A terrain is an entity with a `TerrainBehaviour`. Its `grid` (`TerrainGrid`) hol
 
 **Instancing.** An `InstancedMeshRendererBehaviour` draws one mesh many times in a single call.
 - **Instances.** Each instance (`Instancing.pack`) has a place, a turn about y, width and height scales, a tint and a phase. `drawCount` draws only the first ones.
-- **Shader defines.**
+- **Shader variants.** A renderer asks its shader for what it needs (`ShaderVariant`), so one shader serves plain, skinned and instanced meshes.
   - `INSTANCED` reads the instances, in lit shaders and shadow casters.
   - `WIND` sways a mesh by its uv's v.
   - `GRASS` darkens it towards the foot and turns its tips to `tipColor`.

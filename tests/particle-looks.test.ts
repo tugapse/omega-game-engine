@@ -192,7 +192,7 @@ describe('the behaviour', () => {
     system.lit = true;
     system.prepareView(new Float32Array(24), vec3.create());
     expect(shader.look).toBe(system);
-    expect(shader.defines).toContain('PARTICLE_LIT');
+    expect(system.variant.defines).toContain('PARTICLE_LIT');
   });
 
   it('draws and counts each model', async () => {

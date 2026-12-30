@@ -20,6 +20,13 @@ export * from "./shadow-casters";
 export * from "./scene-index";
 export * from "./quality-profiles";
 export * from "./render-stats";
+export * from "./primitives";
 export * from "./fallback-textures";
 export * from "./mesh-buffers";
+export * from "./mesh-upload";
+export * from "./gpu-mesh";
 export * from './shadow-matrices'
+export * from './shadow-units';
+export * from './scene-uniforms';
+export * from './draw-tools';
+export * from './offscreen-pass';

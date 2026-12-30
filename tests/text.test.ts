@@ -163,8 +163,7 @@ describe('text in the world', () => {
     Object.assign(text, { text: 'ab cd', size: 2, align: 'left', verticalAlign: 'top' });
     await Font.get(text).whenReady();
     for (let i = 0; i < 6; i++) { Font.beginFrame(); text.beforeRender(); }
-    const xs = text.mesh.meshData.vertices.map((v) => v[0]), ys = text.mesh.meshData.vertices.map((v) => v[1]);
-    expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)].map((v) => +v.toFixed(5) + 0)).toEqual([0, 5, -2, 0]);
+    expect(text.box.map((v) => +v.toFixed(5) + 0)).toEqual([0, -2, 5, 0]);
     expect(text.trianglesDrawn).toBe(8);
   });
 

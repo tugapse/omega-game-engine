@@ -88,7 +88,7 @@ export class ProbeSchedule {
   /** Whether an entity has all it needs to be drawn. */
   private static isIn(entity: SceneEntity): boolean {
     const renderer = entity.getBehaviour(RendererBehaviour);
-    if (!renderer?.shader?._shaderProgram || !renderer.mesh?.meshData) return false;
+    if (!renderer?.shader?.shaderProgram || !renderer.mesh?.meshData) return false;
     const { mainTex } = (renderer.shader.material ?? {}) as { mainTex?: { isImageLoaded?: boolean } };
     return !mainTex || !!mainTex.isImageLoaded;
   }

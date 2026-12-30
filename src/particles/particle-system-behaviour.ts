@@ -1,5 +1,6 @@
 // Many small things that are born, move and die: smoke, sparks, rain, coins.
 // Each is an image that faces the camera or a 3D model; the rest is the same.
+import { GpuMesh } from '../core/render/gpu-mesh';
 import { mat4, vec3 } from 'gl-matrix';
 import type { RendererBehaviour } from '../behaviours/renderer/renderer-behaviour';
 import { MeshRendererBehaviour } from '../behaviours/renderer/mesh-renderer-behaviour';
@@ -32,6 +33,10 @@ import { PARTICLE_STEP } from './particle-step';
 import { ParticleReceiver, ParticleSubEmitters } from './particle-sub-emitters';
 import { ParticleTrailLook } from './particle-trail-look';
 import { ParticleVariant, ParticleVariants } from './particle-variants';
+import { defineInspector } from '../core/inspector/inspector-spec';
+import { ShaderVariant } from '../shaders/shader-variant';
+
+const MODELS = ShaderVariant.of('INSTANCED_FULL'), MODELS_CUT = MODELS.with('ALPHA_CUT'), LIT_IMAGES = ShaderVariant.of('PARTICLE_LIT');
 
 /** What each particle is. */
 export enum ParticleKind {
@@ -82,6 +87,9 @@ const least = vec3.create(), most = vec3.create();
 const IDENTITY = mat4.create(), eyeInside = vec3.create(), toInside = mat4.create();
 
 export class ParticleSystemBehaviour extends MeshRendererBehaviour implements ParticleSettings, ParticleReceiver {
+  /** Its sorting layer says when it is drawn. */
+  static readonly inspector = defineInspector<ParticleSystemBehaviour>({ namespace: 'renderer', fields: { sortOrder: { hidden: true } } });
+
   static override instanciate(gl: WebGL2RenderingContext): ParticleSystemBehaviour {
     return new ParticleSystemBehaviour(gl);
   }
@@ -432,7 +440,7 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     old?.destroy();
     this._loadedUri = '';
     this.renderLayer = image ? RenderLayer.TRANSPARENT : RenderLayer.OPAQUE;
-    this.enableCullFace = this.writeToDephBuffer = this.castShadows = this.receiveShadows = this.inReflections = !image;
+    this.enableCullFace = this.writeToDepthBuffer = this.castShadows = this.receiveShadows = this.inReflections = !image;
     this.blend();
   }
 
@@ -456,9 +464,10 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
 
   // ---- Drawing ----
 
-  protected override initializeShader(): void {
-    if (this._kind === ParticleKind.Model) this.shader?.setDefine('INSTANCED_FULL', true);
-    super.initializeShader();
+  override get variant(): ShaderVariant {
+    if (this._ribboning) return ShaderVariant.plain;
+    if (this._kind === ParticleKind.Model) return super.variant.has('ALPHA_CUT') ? MODELS_CUT : MODELS;
+    return this.lit ? LIT_IMAGES : ShaderVariant.plain;
   }
 
   /** Whether images add their light to what is behind them. */
@@ -509,7 +518,6 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     // Here, and not when it is made: a system that was saved gets another shader as it is read.
     if (this.shader instanceof ParticleShader) this.shader.look = this;
     this.loadTexture();
-    this.shader?.setDefine('PARTICLE_LIT', this.lit);
     if (this.adds || this.count < 2) return;
     if (this.sorting !== ParticleSorting.Distance) {
       if (this._written !== this._version) this.write(this._sorter.sortByAge(this._simulation.buffer, this.sorting === ParticleSorting.NewestOnTop));
@@ -549,7 +557,7 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
       this._uploaded = this._version;
     }
     if (!this._instanceBuffer) return null;
-    const others = this._kind === ParticleKind.Model && this.shader && this._variants.any ? this._variants.batches(this.shader) : undefined;
+    const others = this._kind === ParticleKind.Model && this.shader && this._variants.any ? this._variants.batches() : undefined;
     return { buffer: this._instanceBuffer, count, layout: FULL_INSTANCES, others };
   }
 
@@ -583,13 +591,17 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     }
   }
 
+  protected override get drawnMesh(): GpuMesh {
+    return this._ribboning ? this._ribbons.mesh : super.drawnMesh;
+  }
+
   protected override setGlSettings(): void {
     if (!this._ribboning) return super.setGlSettings();
-    const { enableCullFace, writeToDephBuffer, blendMode } = this;
-    this.enableCullFace = this.writeToDephBuffer = false;
+    const { enableCullFace, writeToDepthBuffer, blendMode } = this;
+    this.enableCullFace = this.writeToDepthBuffer = false;
     this.blendMode = ParticleSystemBehaviour.mixing(this.trails.additive);
     super.setGlSettings();
-    Object.assign(this, { enableCullFace, writeToDephBuffer, blendMode });
+    Object.assign(this, { enableCullFace, writeToDepthBuffer, blendMode });
   }
 
   protected override issueDraw(): void {
@@ -597,14 +609,14 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     if (shader && this._ribboning) {
       const pieces = this._ribbons.pieces;
       if (!this.foggy) shader.setInt('u_fogEnabled', 0);
-      if (pieces) this._gl.drawElementsInstanced(this._gl.TRIANGLES, 6, shader.indexType, 0, pieces.count);
+      if (pieces) this._gl.drawElementsInstanced(this._gl.TRIANGLES, 6, this.drawnMesh.indexType, 0, pieces.count);
       return;
     }
     if (!shader || !this.count) return;
     if (shader instanceof ParticleShader && !this.foggy) shader.setInt('u_fogEnabled', 0);
-    if (this._ownCount) this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, shader.indexType, 0, this._ownCount);
+    if (this._ownCount) this._gl.drawElementsInstanced(this.drawPrimitiveType, this.indexCount, this.drawnMesh.indexType, 0, this._ownCount);
     if (this._kind !== ParticleKind.Model || !this._variants.any) return;
-    for (const batch of this._variants.batches(shader)) shader.drawBatch(batch, FULL_INSTANCES, this.drawPrimitiveType);
+    for (const batch of this._variants.batches()) GpuMesh.drawBatch(this._gl, shader.shaderProgram!, batch, FULL_INSTANCES, this.drawPrimitiveType);
   }
 
   override get trianglesDrawn(): number {
@@ -642,9 +654,4 @@ export class ParticleSystemBehaviour extends MeshRendererBehaviour implements Pa
     if (color2) this.start.color2.fromJson(color2);
   }
 
-  /** Draws each particle with another shader and material, lit or not. */
-  override useShader(shader: Shader): void {
-    if (this._kind === ParticleKind.Model) shader.setDefine('INSTANCED_FULL', true);
-    super.useShader(shader);
-  }
 }

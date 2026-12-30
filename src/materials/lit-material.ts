@@ -1,4 +1,5 @@
 import { Resources } from '../core/resources/resources';
+import { Color } from '../core/color';
 import { BuiltinTextures } from '../core/resources/builtin-textures';
 import { JsonSerializedData } from "../interfaces/json-serialized-data";
 import { Texture } from "../textures/texture";
@@ -20,6 +21,8 @@ export class LitMaterial extends UnlitMaterial {
       reflection: { header: 'Surface', order: 3, range: { min: 0, max: 1, step: 0.01 }, unit: '%', tooltip: 'How much it mirrors the sky and the reflection probes' },
       specularStrength: { header: 'Surface', order: 4, range: { min: 0, max: 2, step: 0.01 }, unit: '%', label: 'Shine', tooltip: "How strong the lights' highlights are" },
       normalMapStrength: { header: 'Surface', order: 5, range: { min: 0, max: 3, step: 0.01 }, unit: '%', label: 'Relief', tooltip: 'How deep the relief texture looks' },
+      emissiveColor: { header: 'Own light', order: 6, label: 'Colour', tooltip: 'What shines by itself, also in the dark: a flame, a lit window. Black: nothing' },
+      emissiveStrength: { header: 'Own light', order: 7, range: { min: 0, max: 20, step: 0.1 }, unit: '×', label: 'Strength', tooltip: 'Of the colour and of the own light texture. Over 1 it glows, with bloom' },
     },
   });
 
@@ -66,6 +69,15 @@ export class LitMaterial extends UnlitMaterial {
   public metallic: number = 0;
 
   /**
+   * The light the surface gives of itself, all over it: a flame, a lit window.
+   * It is seen in the dark, but lights nothing else: put a light beside it for that.
+   */
+  public emissiveColor: Color = new Color(0, 0, 0, 1);
+
+  /** How strong the own light is: `emissiveColor` and `emissiveTex`. Over 1 it is brighter than white, and glows with bloom. */
+  public emissiveStrength: number = 1;
+
+  /**
    * The normal map texture object.
    * @type {Texture}
    */
@@ -102,6 +114,8 @@ export class LitMaterial extends UnlitMaterial {
       normalMapStrength: this.normalMapStrength,
       reflection: this.reflection,
       metallic: this.metallic,
+      emissiveColor: this.emissiveColor.toJsonObject(),
+      emissiveStrength: this.emissiveStrength,
     };
   }
 
@@ -154,6 +168,8 @@ export class LitMaterial extends UnlitMaterial {
     this.normalMapStrength = jsonObject['normalMapStrength'] ?? this.normalMapStrength;
     this.reflection = jsonObject['reflection'] ?? this.reflection;
     this.metallic = jsonObject['metallic'] ?? this.metallic;
+    if (jsonObject['emissiveColor']) this.emissiveColor.fromJson(jsonObject['emissiveColor']);
+    this.emissiveStrength = jsonObject['emissiveStrength'] ?? this.emissiveStrength;
   }
 
   /**

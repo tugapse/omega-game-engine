@@ -180,7 +180,10 @@ export class Scene extends SceneEntity {
     
     // Behaviours start before anything updates, the main camera included.
     if (this.isRunning) this.startBehaviours();
-    Camera.mainCamera && Camera.mainCamera.update(ellapsed);
+    const camera = Camera.mainCamera;
+    // In the game, the scene's own camera updates with the other entities below: here it only gets its matrices.
+    if (this.isRunning && camera && this.objects.includes(camera)) camera.refreshMatrices();
+    else camera?.update(ellapsed);
 
     this.behaviours.forEach((behaviour) => behaviour.beforeUpdate(ellapsed));
 
@@ -483,7 +486,7 @@ export class Scene extends SceneEntity {
   static textureMapsOf(renderers: (RendererBehaviour | undefined)[]): { [key: string]: JsonSerializedData } {
     const textureMaps: { [key: string]: JsonSerializedData } = {};
     for (const renderer of renderers) {
-      if (!renderer || renderer.parent?.transient || !renderer.shader?.material) continue;
+      if (!renderer || renderer.parent?.transient || !renderer.serializesShader || !renderer.shader?.material) continue;
       for (const key of Object.keys(renderer.shader.material)) {
         const property = (renderer.shader.material as any)[key];
         if (property instanceof CubemapTexture) {

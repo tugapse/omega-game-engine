@@ -6,10 +6,10 @@
   <title>Shapes and materials · Omega Game Engine guide</title>
   <meta name="description" content="A mesh says what shape a thing has, and a material what it is made of. A MeshRendererBehaviour puts the two together.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%2382aaff'>Ω</text></svg>">
-  <link rel="stylesheet" href="guide.css?v=3ee0b8c187">
-  <script src="guide.js?v=3ee0b8c187" defer></script>
+  <link rel="stylesheet" href="guide.css?v=5d530f80c0">
+  <script src="guide.js?v=5d530f80c0" defer></script>
 </head>
-<body data-search="search.json?v=3ee0b8c187">
+<body data-search="search.json?v=5d530f80c0">
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
     <a class="brand" href="index.html">Ω <span>Engine guide</span></a>
@@ -133,6 +133,10 @@
 <td align="left">How strong the shine of the lights is</td>
 </tr>
 <tr>
+<td align="left"><code>emissiveColor</code>, <code>emissiveStrength</code></td>
+<td align="left">The light it gives of itself, seen in the dark. Over 1 it glows, with bloom. It lights nothing else: put a light beside it</td>
+</tr>
+<tr>
 <td align="left"><code>reflection</code> and <code>metallic</code></td>
 <td align="left">It mirrors <a href="sky-water-and-reflections.html">the sky or the room</a>; metals tint what they mirror</td>
 </tr>
@@ -146,6 +150,7 @@
 </tr>
 </tbody></table>
 <p>Change a field whenever you like: the next frame shows it. A material used by several entities changes in all of them.</p>
+<p>A shader can be shared too, by renderers of any kind: a plain mesh, an animated character and a field of instances may all draw with the same <a href="../classes/shaders_lit-shader.LitShader.html"><code>LitShader</code></a>. Each keeps its own mesh, and asks the shader for what it needs.</p>
 <h2 id="many-of-the-same"><a class="anchor" href="#many-of-the-same">Many of the same</a></h2>
 <p>A thousand stones as entities are a thousand draws. As instances, they are one:</p>
 <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { INSTANCE_FLOATS, InstancedMeshRendererBehaviour, Instancing, Mesh, SceneEntity } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 'omega-game-engine'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
@@ -191,6 +196,37 @@
 <span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> pole</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> addMesh</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'Pole'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> CubePrimitive</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">), </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Color</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">));</span></span>
 <span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">pole.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">getBehaviour</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(MeshRendererBehaviour)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">.shader </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> GraphShader</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(gl, paint);</span></span></code></pre>
 <p>For a value that every such shader reads, such as the wind, use <a href="../classes/shader-graph_shader-globals.ShaderGlobals.html#set"><code>ShaderGlobals.set</code></a>.</p>
+<p>A <a href="../classes/shaders_shader.Shader.html"><code>Shader</code></a> written whole, from <code>#version</code> to <code>main</code>, has to give its colour in linear light: the engine draws the scene in it, and only the last copy to the screen makes it sRGB. Turn the colours you pick into linear ones at the end, <code>fragColor = vec4(pow(color, vec3(2.2)), alpha);</code>, or they come out washed out. In a <a href="../interfaces/shader-graph_compiled-shader-graph.CompiledShaderGraph.html"><code>CompiledShaderGraph</code></a> this is done for you.</p>
+<h2 id="several-layers-in-one-place"><a class="anchor" href="#several-layers-in-one-place">Several layers in one place</a></h2>
+<p>An effect such as a hologram is the same mesh drawn a few times: its depth first, then a see-through body, then its lines. The renderer says how each one is drawn:</p>
+<table>
+<thead>
+<tr>
+<th align="left">Field of <a href="../classes/behaviours_renderer_mesh-renderer-behaviour.MeshRendererBehaviour.html"><code>MeshRendererBehaviour</code></a></th>
+<th align="left">What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>drawPrimitiveType</code></td>
+<td align="left"><code>TRIANGLES</code>, or <code>LINES</code> and <code>POINTS</code> for a mesh whose indices are pairs or single corners. Set it before the renderer starts</td>
+</tr>
+<tr>
+<td align="left"><code>writeColor</code></td>
+<td align="left">Off, it is not seen but still hides what is behind it</td>
+</tr>
+<tr>
+<td align="left"><code>writeToDepthBuffer</code></td>
+<td align="left">Off, it does not hide what is behind it, as light should not</td>
+</tr>
+<tr>
+<td align="left"><code>depthOffsetFactor</code>, <code>depthOffsetUnits</code></td>
+<td align="left">Push its faces back a little, so that lines on them do not flicker</td>
+</tr>
+<tr>
+<td align="left"><code>sortOrder</code></td>
+<td align="left">Among transparent layers, the lower is drawn first</td>
+</tr>
+</tbody></table>
 <h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
 <ul>
 <li><a href="../classes/primitives_cube-primitive.CubePrimitive.html"><code>CubePrimitive</code></a> and <a href="../classes/primitives_sphere-primitive.SpherePrimitive.html"><code>SpherePrimitive</code></a> take a size: without it they are 2 m across.</li>
@@ -202,7 +238,7 @@
   </main>
   <aside>
     <h2>On this page</h2>
-    <ul><li><a href="#ready-made-shapes">Ready-made shapes</a></li><li><a href="#a-shape-of-your-own">A shape of your own</a></li><li><a href="#materials">Materials</a></li><li><a href="#many-of-the-same">Many of the same</a></li><li><a href="#a-shader-of-your-own">A shader of your own</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+    <ul><li><a href="#ready-made-shapes">Ready-made shapes</a></li><li><a href="#a-shape-of-your-own">A shape of your own</a></li><li><a href="#materials">Materials</a></li><li><a href="#many-of-the-same">Many of the same</a></li><li><a href="#a-shader-of-your-own">A shader of your own</a></li><li><a href="#several-layers-in-one-place">Several layers in one place</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
   </aside>
 </body>
 </html>

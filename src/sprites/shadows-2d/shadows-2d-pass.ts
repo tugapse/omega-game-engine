@@ -113,8 +113,8 @@ export class Shadows2DPass {
     const gl = this._gl;
     // Up to date even when out of sight (not drawn yet this frame, or ever).
     renderer.beforeRender();
-    const buffers = renderer.shader?.buffers;
-    if (!buffers?.position || !renderer.indexCount) return;
+    const { buffers } = renderer.gpuMesh;
+    if (!buffers.position || !renderer.indexCount) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
     gl.vertexAttribPointer(program.position, 3, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(program.position);
@@ -134,7 +134,7 @@ export class Shadows2DPass {
     gl.uniform1i(program.textured, textured ? 1 : 0);
     gl.uniformMatrix4fv(program.world, false, entity.transform.modelMatrix as Float32Array);
     if (buffers.indices) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
-    gl.drawElements(gl.TRIANGLES, renderer.indexCount, renderer.shader!.indexType, 0);
+    gl.drawElements(gl.TRIANGLES, renderer.indexCount, buffers.indexType, 0);
     gl.disableVertexAttribArray(program.position);
     if (textured) gl.disableVertexAttribArray(program.uv);
   }

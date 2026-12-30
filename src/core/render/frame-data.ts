@@ -1,5 +1,5 @@
 import { vec3 } from "gl-matrix";
-import { RendererBehaviour } from "../../behaviours";
+import { DrawableBehaviour } from "../../behaviours/renderer/drawable-behaviour";
 import { Camera, Scene, SceneEntity } from "../../entities";
 import { Light } from "../../entities/lights/light";
 import { RenderLayer } from "../../enums";
@@ -27,7 +27,7 @@ export interface FrameData {
   shadowCasters: SceneEntity[];
   /** Seconds since the pipeline started, for animated effects. */
   time: number;
-  /** Whether something in sight reflects the sky (`RendererBehaviour.reflectsSky`). */
+  /** Whether something in sight reflects the sky (`DrawableBehaviour.reflectsSky`). */
   reflectsSky?: boolean;
 }
 
@@ -36,7 +36,7 @@ interface Drawable {
   entity: SceneEntity;
   /** What is drawn after the others: 1 for cut-out leaves and the like, after the solid meshes that may hide them. */
   late: number;
-  /** Transparent ones only: `RendererBehaviour.drawOrder`, lower first. */
+  /** Transparent ones only: `DrawableBehaviour.drawOrder`, lower first. */
   order?: number;
   /** From the camera (m). */
   distance: number;
@@ -69,14 +69,14 @@ export class FrameDataBuilder {
     index.sync(scene.objects);
     for (const entity of cull && index.enabled ? index.query([planes]) : scene.objects) {
       if (!entity.active || !entity.show) continue;
-      const renderer = entity.getBehaviour(RendererBehaviour);
+      const renderer = entity.getBehaviour(DrawableBehaviour);
       if (!renderer || (forProbe && !renderer.inReflections)) continue;
       const layer = renderer.renderLayer;
       if (layer === RenderLayer.SKYBOX) {
         if (camera.drawSkybox) skybox.push(entity);
         continue;
       }
-      if (renderer.castShadows) shadowCasters.push(entity);
+      if (renderer.hasShadow) shadowCasters.push(entity);
       if (renderer.shadowOnly) continue;
       if (layer !== RenderLayer.OPAQUE && layer !== RenderLayer.TRANSPARENT) continue;
       renderer.prepareView(planes, eye);

@@ -105,7 +105,7 @@ export class CloudShadowMap {
   }
 
   private draw(pictures: WebGLTexture, shape: Vec4, move: Vec4): void {
-    const { gl } = this, guard = new GlStateGuard(gl);
+    const { gl } = this, guard = new GlStateGuard(gl, false);
     if (this.target) gl.bindFramebuffer(gl.FRAMEBUFFER, this.target);
     else this.works = this.attach(pictures);
     if (this.works) {

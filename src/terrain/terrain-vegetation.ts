@@ -18,7 +18,7 @@ import {
 } from './terrain-prop-entries';
 import { BuiltinTrees } from './builtin-trees';
 import { PropDraws } from './prop-draws';
-import { PackedPlant, PlantCells, PlantField, PlantGroup } from './plants';
+import { PackedPlant, PlantCells, PlantField, PlantGroup, TREE_CELL } from './plants';
 import { PropEntries } from './prop-entries';
 import { Biomes } from './terrain-biomes';
 
@@ -148,7 +148,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     super();
     this.species = species ?? BuiltinTrees.species();
     this.library = new PropLibrary(gl);
-    this._serializationIgnoreKeys.push('madeNow', 'gl', 'species', 'chunks', 'speciesVersion', 'cover', 'library', 'scattered', 'entries', 'wind', 'field', 'looks', 'looksKey', 'generation');
+    this._serializationIgnoreKeys.push('madeNow', 'resolvedFor', 'resolvedFrom', 'gl', 'species', 'chunks', 'speciesVersion', 'cover', 'library', 'scattered', 'entries', 'wind', 'field', 'looks', 'looksKey', 'generation');
   }
 
   /**
@@ -201,11 +201,29 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
   }
 
   /**
+   * The species of the plants that grew: `species`, or one for each enabled
+   * entry of the library. `ScatterItem.species` is an index into it. A prop's
+   * size is only known once its file is here: see `whenLoaded`.
+   */
+  get grown(): readonly VegetationSpecies[] {
+    return this.scattered;
+  }
+
+  /** Waits for the props of the library; `refresh` then plants them with their sizes. */
+  whenLoaded(): Promise<void> {
+    return this.library.ready(this.entries.filter((e) => e.enabled).map((e) => e.asset));
+  }
+
+  /**
    * Increments the species version, forcing a rebuild of all chunks on the next update cycle.
    */
   rebuild(): void {
     this.speciesVersion++;
   }
+
+  /** What `scattered` was worked out for. */
+  private resolvedFor = '';
+  private resolvedFrom: VegetationSpecies[] | null = null;
 
   /** Tiles made by the last refresh. */
   private madeNow = 0;
@@ -241,8 +259,14 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     // The host's tree density changes the key: the chunks are scattered again, `limit` a frame.
     const density = Math.min(EngineQuality.scale(this.density, 'treeDensity'), 1);
     const options: Partial<ScatterOptions> = { seed: this.seed, density, cell: this.cell, water: this.water, woods: this.woods, open: this.open, fill: this.autoFill };
-    const species = this.resolveSpecies();
     const numbers = `${this.seed}:${density}:${this.cell}:${this.water}:${this.woods}:${this.open}:${this.autoFill}:${this.speciesVersion}:${this.impostors}:${this.roundLight}:${this.libraryKey}`;
+    // Worked out again only when something they come from changed, not every frame.
+    if (numbers !== this.resolvedFor || this.species !== this.resolvedFrom) {
+      this.resolveSpecies();
+      this.resolvedFor = numbers;
+      this.resolvedFrom = this.species;
+    }
+    const species = this.scattered;
     const present = new Set<string>();
     let built = 0;
     for (const c of terrain.grid.all()) {
@@ -255,7 +279,7 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
         this.madeNow++;
       const items = TerrainScatter.place(terrain.grid, c, species, (x, z, out) => Biomes.cover(terrain, x, z, out, 'trees'), options);
       this.chunks.set(id, { key, items });
-      field.set(id, PlantCells.cut(this.pack(items)));
+      field.set(id, PlantCells.cut(this.pack(items), TREE_CELL));
     }
     for (const id of [...this.chunks.keys()]) {
       if (present.has(id)) continue;
@@ -377,14 +401,14 @@ export class TerrainVegetationBehaviour extends EntityBehaviour {
     if (!enabled.length) return (this.scattered = this.species);
     const builtins = BuiltinTrees.species();
     this.scattered = enabled.map((e) => {
-      const rules = { weight: e.weight, heights: e.heights, fade: e.heights ? 6 : undefined, maxSlope: e.slope, scale: e.size };
+      const rules = { mark: e.mark, weight: e.weight, heights: e.heights, fade: e.heights ? 6 : undefined, maxSlope: e.slope, scale: e.size };
       if (e.asset.startsWith(BUILTIN_PROP)) {
         const b = builtins[BUILTIN_TREES[e.asset.slice(BUILTIN_PROP.length)] ?? 1];
         return { ...b, ...rules, heights: e.heights ?? b.heights, fade: e.heights ? 6 : b.fade, layers: e.layers.length ? e.layers : b.layers };
       }
       const set = this.library.get(e.asset), f = set?.header.footprint;
       return {
-        ...rules, scale: PropEntries.scaled(e, PropEntries.unit(set, PROP_METRES.tree, 'height')).size, name: e.asset, prop: e.asset, layers: e.layers.length ? e.layers : TREE_LAYERS, variants: ENTRY_VARIANTS,
+        ...rules, scale: PropEntries.scaled(e, PropEntries.unit(set, set?.header.metres ?? PROP_METRES.tree, 'height')).size, name: e.asset, prop: e.asset, layers: e.layers.length ? e.layers : TREE_LAYERS, variants: ENTRY_VARIANTS,
         height: f?.height ?? 1, radius: f?.radius ?? 1, trunk: f?.trunk ?? 0, parts: [],
       };
     });

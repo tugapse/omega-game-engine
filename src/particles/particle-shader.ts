@@ -1,4 +1,4 @@
-import { SHADOW_ATLAS_UNIT } from '../core/render/pass/shadow-atlas-pass';
+import { SHADOW_ATLAS_UNIT } from '../core/render/shadow-units';
 import { SCENE_COPY_UNITS } from '../core/render/scene-copy';
 import { Camera } from '../entities/camera';
 import { UnlitMaterial } from '../materials/unlit-material';

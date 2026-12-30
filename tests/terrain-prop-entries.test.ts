@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
-  (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
+  (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: (_, name) => (name === 'REPEAT' ? 10497 : name === 'CLAMP_TO_EDGE' ? 33071 : 0) });
 });
 import {
   PROP_METRES,
@@ -23,7 +23,10 @@ import {
   OutcropRocks,
   PropSets,
   PropBinFile,
+  Texture,
+  TextureWrapMode,
 } from '../src';
+import type { PropBin, PropSet } from '../src';
 import { boxMesh, propBinBytes } from './prop-bin-fixture';
 
 const half = (x: number, _z: number, out: Float32Array) => { out.fill(0); out[x < 64 ? 0 : 2] = 1; return out; };
@@ -36,6 +39,24 @@ function flat(height = 5): TerrainGrid {
 }
 
 const tileOptions = { seed: 1, density: 1, water: null, shore: 0, fill: true, channel: 1, clusters: 0, smallMostly: false, tint: [0.4, 0.6] as [number, number], sinks: [0, 0] };
+
+describe('textures of a baked prop', () => {
+  const REPEAT = TextureWrapMode.REPEAT, CLAMP = TextureWrapMode.CLAMP_TO_EDGE;
+  afterEach(() => vi.restoreAllMocks());
+
+  it('end at their edges, or repeat up when the file says so', async () => {
+    const wraps: unknown[] = [];
+    vi.spyOn(Texture.prototype, 'load').mockImplementation(async function (this: Texture) { wraps.push([this.wrapS, this.wrapT]); return undefined as never; });
+    for (const repeatsUp of [undefined, true]) {
+      const bin = {
+        header: { repeatsUp, textures: { albedo: { mime: 'image/png' } } },
+        texture: (name: string) => (name === 'albedo' ? new Uint8Array(4) : null),
+      } as unknown as PropBin;
+      await PropSets.loadTexture(new Proxy({}, { get: () => () => null }) as WebGL2RenderingContext, { uri: 'x', material: {} } as PropSet, bin);
+    }
+    expect(wraps).toEqual([[CLAMP, CLAMP], [CLAMP, REPEAT]]);
+  });
+});
 
 describe('entries', () => {
   it('are read cleaned from saved data', () => {
@@ -142,7 +163,7 @@ describe('behaviours', () => {
       scene.addEntity(e);
       v.refresh();
       // Nothing drawn while the prop loads, then the chunk is built again with it.
-      await (v as any).library.ready(['asset://oak']);
+      await v.whenLoaded();
       v.refresh();
       expect(v.count).toBeGreaterThan(10);
       // One look, drawn by a batch per level of detail, for the view and for the shadows.
@@ -152,39 +173,66 @@ describe('behaviours', () => {
       expect(batches.every((b) => b.prop)).toBe(true);
       // Pushed out of a trunk by its prop's footprint.
       const it0 = v.itemsOf(0, 0)[0];
+      expect(v.grown[it0.species]).toMatchObject({ prop: 'asset://oak', trunk: 0.3 });
       const p = new Float32Array([it0.x + 0.1, 0, it0.z]);
       expect(v.pushOut(p as any, 0.2)).toBe(true);
     });
   });
 
-  it('grass tiles from a library draw props with their wind, near the centre', async () => {
-    const bytes = propBinBytes({ header: { category: 'grass', wind: 'grass', doubleSided: true, lod: [20] } });
-    Resources.setLoader({ loadText: async () => '', loadImage: async () => { throw new Error('none'); }, loadBinary: async () => bytes.slice().buffer });
-    const scene = new Scene();
-    const gl = new Proxy({}, { get: () => () => null }) as unknown as WebGL2RenderingContext;
-    const t = new TerrainBehaviour(gl);
-    t.createShader = () => new Proxy({}, { get: () => () => true }) as any;
-    t.grid.add(0, 0);
-    const e = new SceneEntity('Terrain');
-    e.addBehaviour(t);
-    const g = new TerrainGrassBehaviour(gl);
-    g.entries = [PropEntries.create('asset://tuft', { layers: [0] })];
-    g.center = new Float32Array([8, 0, 8]) as any;
-    g.perFrame = 100;
-    e.addBehaviour(g);
-    scene.addEntity(e);
-    g.refresh();
-    await (g as any).library.ready(['asset://tuft']);
-    g.refresh();
-    const parts = [...(g as any).tiles.values()].flatMap((tile: any) => tile.parts);
-    expect(parts.length).toBeGreaterThan(0);
-    for (const p of parts) {
-      expect(p.draw).toBeDefined();
-      expect(p.renderer.wind).toEqual(g.wind);
-      expect(p.renderer.enableCullFace).toBe(false);
+  describe('grass from a library', () => {
+    async function grown(header: object) {
+      const bytes = propBinBytes({ header: { category: 'grass', wind: 'grass', doubleSided: true, lod: [20], ...header } });
+      Resources.setLoader({ loadText: async () => '', loadImage: async () => { throw new Error('none'); }, loadBinary: async () => bytes.slice().buffer });
+      const scene = new Scene();
+      const gl = new Proxy({}, { get: () => () => null }) as unknown as WebGL2RenderingContext;
+      const t = new TerrainBehaviour(gl);
+      t.createShader = () => new Proxy({}, { get: () => () => true }) as any;
+      t.grid.add(0, 0);
+      const e = new SceneEntity('Terrain');
+      e.addBehaviour(t);
+      const g = new TerrainGrassBehaviour(gl);
+      g.entries = [PropEntries.create('asset://tuft', { layers: [0], size: [1, 1] })];
+      g.center = new Float32Array([8, 0, 8]) as any;
+      g.perFrame = 100;
+      e.addBehaviour(g);
+      scene.addEntity(e);
+      g.refresh();
+      await (g as any).library.ready(['asset://tuft']);
+      g.refresh();
+      Resources.setLoader(null);
+      const parts = [...(g as any).tufts.tiles.values()].flatMap((tile: any) => tile.parts);
+      expect(parts.length).toBeGreaterThan(0);
+      expect(g.drawn).toBeGreaterThan(0);
+      return { g, parts };
     }
-    expect(g.drawn).toBeGreaterThan(0);
-    Resources.setLoader(null);
+
+    it('draws props with their wind, near the centre', async () => {
+      const { g, parts } = await grown({});
+      for (const p of parts) {
+        expect(p.draw).toBeDefined();
+        expect(p.draw.renderer.wind).toEqual(g.wind);
+        expect(p.draw.renderer.enableCullFace).toBe(false);
+      }
+    }, 20_000);
+
+    it('draws those that tell their height as blades, as tall as they say', async () => {
+      const { g, parts } = await grown({ metres: 0.3, tint: [0.5, 0.4, 0.1] });
+      for (const p of parts) {
+        expect(p.levels.map((l: any) => [l.from, l.to])).toEqual([[0, 20], [20, Infinity]]);
+        for (const r of p.batches) {
+          if (!r) continue;
+          expect(r.prop).toBe(true);
+          expect(r.blades.edge).toEqual([42, 60]);
+          expect(r.wind).toEqual(g.wind);
+          expect(r.enableCullFace).toBe(false);
+        }
+      }
+      // A box 1 high: its scale is its height, more or less in patches.
+      const { count, patches: [{ data }] } = parts[0], tall = Array.from({ length: count }, (_, i) => data[i * INSTANCE_FLOATS + 5]);
+      expect(Math.max(...tall)).toBeLessThan(0.3 * 1.5);
+      expect(Math.max(...tall)).toBeGreaterThan(0.2);
+      expect((g as any).dressCarpet().material.color.r).toBeCloseTo(0.5);
+    }, 20_000);
   });
 });
 

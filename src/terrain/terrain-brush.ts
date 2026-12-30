@@ -212,12 +212,14 @@ export class TerrainBrush {
    * @param brush The brush settings.
    * @param dt The time step duration.
    * @param mode The painting mode ('draw', 'erase', or 'restore').
+   * @param kind What to draw: the mark of one of them (PaintedKinds), or 0 for any.
    * @returns An array of chunks that were modified.
    */
-  static paintPlants(grid: TerrainGrid, channel: number, x: number, z: number, brush: BrushSettings, dt: number, mode: PlantPaintMode): TerrainChunkData[] {
+  static paintPlants(grid: TerrainGrid, channel: number, x: number, z: number, brush: BrushSettings, dt: number, mode: PlantPaintMode, kind = 0): TerrainChunkData[] {
     const { size, splatResolution: S } = grid.settings;
     const r = brush.radius;
     const target = mode === 'draw' ? 255 : mode === 'erase' ? 0 : PLANTS_NEUTRAL;
+    const drawn = mode === 'draw' ? kind : 0;
     const changed: TerrainChunkData[] = [];
     const texel = size / S;
     for (const c of grid.all()) {
@@ -227,6 +229,7 @@ export class TerrainBrush {
       const sx0 = Math.max(0, Math.floor((u - r) / texel)), sx1 = Math.min(S - 1, Math.ceil((u + r) / texel));
       const sy0 = Math.max(0, Math.floor((v - r) / texel)), sy1 = Math.min(S - 1, Math.ceil((v + r) / texel));
       const mask = c.plants ?? new Uint8Array(S * S * PLANT_CHANNELS).fill(PLANTS_NEUTRAL);
+      const kinds = c.plantKinds ?? (drawn ? new Uint8Array(mask.length) : null);
       let any = false;
       for (let sy = sy0; sy <= sy1; sy++) {
         for (let sx = sx0; sx <= sx1; sx++) {
@@ -235,6 +238,7 @@ export class TerrainBrush {
           const a = 1 - Math.pow(1 - Math.min(brush.strength, 1), dt * 10 * f);
           if (a <= 0) continue;
           const idx = (sy * S + sx) * PLANT_CHANNELS + channel;
+          if (kinds && kinds[idx] !== drawn) { kinds[idx] = drawn; any = true; }
           const w = mask[idx];
           // Rounded away from where it is, so a weak brush still gets there.
           const step = (target - w) * a;
@@ -247,6 +251,7 @@ export class TerrainBrush {
         if (!mask.some((b) => b !== PLANTS_NEUTRAL)) c.plants = null;
         c.plantsVersion++;
       } else c.setPlants(mask);
+      if (kinds) c.setPlantKinds(kinds);
       changed.push(c);
     }
     return changed;
@@ -331,7 +336,9 @@ interface Step {
 /**
  * A structure used internally to copy the state of a TerrainChunkData for history saving.
  */
-interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array]; holes?: { mask: Uint8Array | null }; plants?: { mask: Uint8Array | null } }
+interface ChunkCopy { heights?: Float32Array; splat?: [Uint8Array, Uint8Array]; holes?: { mask: Uint8Array | null }; plants?: PlantsCopy }
+/** A chunk's painted plants, and which ones. */
+interface PlantsCopy { mask: Uint8Array | null; kinds: Uint8Array | null }
 
 /**
  * Manages the undo and redo functionality for terrain modifications.
@@ -477,9 +484,9 @@ export class TerrainHistory {
         heights: copy.heights ? c.heights.slice() : undefined,
         splat: copy.splat ? [c.splat[0].slice(), c.splat[1].slice()] : undefined,
         holes: copy.holes ? { mask: c.holes?.slice() ?? null } : undefined,
-        plants: copy.plants ? { mask: c.plants?.slice() ?? null } : undefined,
+        plants: copy.plants ? TerrainHistory.plantsOf(c) : undefined,
       });
-      if (copy.plants) c.setPlants(copy.plants.mask);
+      if (copy.plants) { c.setPlants(copy.plants.mask); c.setPlantKinds(copy.plants.kinds); }
       if (copy.holes) c.setHoles(copy.holes.mask);
       if (copy.heights) {
         c.heights.set(copy.heights);
@@ -505,8 +512,11 @@ export class TerrainHistory {
    */
   private static copyOf(c: TerrainChunkData, kind: StrokeKind): ChunkCopy {
     if (kind === 'holes') return { holes: { mask: c.holes?.slice() ?? null } };
-    if (kind === 'plants') return { plants: { mask: c.plants?.slice() ?? null } };
+    if (kind === 'plants') return { plants: TerrainHistory.plantsOf(c) };
     return kind === 'heights' ? { heights: c.heights.slice() } : { splat: [c.splat[0].slice(), c.splat[1].slice()] };
   }
-}
 
+  private static plantsOf(c: TerrainChunkData): PlantsCopy {
+    return { mask: c.plants?.slice() ?? null, kinds: c.plantKinds?.slice() ?? null };
+  }
+}

@@ -55,6 +55,7 @@ export class ShaderSources {
     functions: 'assets/shaders/functions/functions.frag',
     light: 'assets/shaders/functions/light.frag',
     lights_block: 'assets/shaders/functions/lights-block.glsl',
+    parallax: 'assets/shaders/functions/parallax.glsl',
     shadows_block: 'assets/shaders/functions/shadows-block.glsl',
     particle_light: 'assets/shaders/particles/particle-light.glsl',
     reflections: 'assets/shaders/functions/reflections.frag',
@@ -85,6 +86,7 @@ export class ShaderSources {
     tangent: 'assets/shaders/tools/tangent.frag',
     uv: 'assets/shaders/tools/uv.frag',
     quad: 'assets/shaders/quads/quad.frag',
+    gizmo: 'assets/shaders/gizmos/gizmo.frag',
     water: 'assets/shaders/water/water.frag',
     waves: 'assets/shaders/water/waves.glsl',
     water_noise: 'assets/shaders/water/noise.glsl',
@@ -108,6 +110,7 @@ export class ShaderSources {
     particle_trail: 'assets/shaders/particles/particle-trail.vert',
     skybox: 'assets/shaders/vertex/skybox.vert',
     quad: 'assets/shaders/quads/quad.vert',
+    gizmo: 'assets/shaders/gizmos/gizmo.vert',
     water: 'assets/shaders/water/water.vert',
   };
 }

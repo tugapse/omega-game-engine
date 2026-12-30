@@ -55,6 +55,8 @@ terrain.material.layers = [
 terrain.material.changed(true); // the textures changed too
 ```
 
+Near the camera the ground has depth: cobbles and stones stand out and hide each other. `depth` is how deep, in metres, for each layer; 0 is flat. `terrain.material.parallax = false` turns it off for them all.
+
 ## Grass and trees
 
 ```ts
