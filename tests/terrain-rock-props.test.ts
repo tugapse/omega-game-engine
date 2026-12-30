@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { ColliderBehaviour, INSTANCE_FLOATS, Instancing, OutcropRock, OutcropRocks, PhysicsWorld, PropBinFile, PropEntries, PropHull, PropSets, RockColliders, Scene, SceneEntity, TerrainGrid } from '../src';
+import { Camera, ColliderBehaviour, INSTANCE_FLOATS, Instancing, OutcropRock, OutcropRocks, PhysicsWorld, PropBinFile, PropEntries, PropHull, PropSets, Resources, RockColliders, Scene, SceneEntity, TerrainBehaviour, TerrainGrid, TerrainOutcropsBehaviour } from '../src';
 import { boxMesh, propBinBytes } from './prop-bin-fixture';
 
 const rock = (header: object = {}) => PropSets.fromBin(PropBinFile.read(propBinBytes({ header: {
@@ -79,5 +79,27 @@ describe('the collision of rocks', () => {
     expect(colliders.count).toBe(1);
     colliders.clear();
     expect(colliders.count).toBe(0);
+  });
+});
+
+describe('the rocks of a library', () => {
+  afterEach(() => { Resources.setLoader(null); (Camera as any)._mainCamera = null; });
+
+  it('come out on ground made before their props loaded', async () => {
+    const bytes = propBinBytes({ header: { category: 'rock', footprint: { height: 2, radius: 1.5, trunk: 0, sink: 0.1 }, metres: 2 }, meshes: [{ variant: 0, lod: 0, mesh: boxMesh(3, 2) }] });
+    Resources.setLoader({ loadText: async () => '', loadImage: async () => { throw new Error('none'); }, loadBinary: async () => bytes.slice().buffer });
+    (Camera as any)._mainCamera = new Camera('Main');
+    const gl = new Proxy({}, { get: () => () => null }) as unknown as WebGL2RenderingContext, terrain = new TerrainBehaviour(gl), rocks = new TerrainOutcropsBehaviour(gl), entity = new SceneEntity('Terrain'), scene = new Scene();
+    terrain.createShader = () => new Proxy({}, { get: () => () => true }) as any;
+    terrain.grid.add(0, 0);
+    Object.assign(rocks, { entries: [PropEntries.create('asset://rock')], autoFill: true, density: 1, slope: [0, 90], cell: 20, perFrame: 100 });
+    entity.addBehaviour(terrain);
+    entity.addBehaviour(rocks);
+    scene.addEntity(entity);
+    rocks.refresh();
+    expect(rocks.count).toBe(0);
+    await (rocks as any).library.ready(['asset://rock']);
+    rocks.refresh();
+    expect(rocks.count).toBeGreaterThan(0);
   });
 });

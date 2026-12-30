@@ -95,8 +95,8 @@ export interface OutcropArea {
 /** Outcrop entries that name no layers grow on any. */
 export const ANY_LAYER = [0, 1, 2, 3, 4, 5, 6, 7];
 
-/** Rocks with a size of their own: how close two may stand (a share of their radii), how far down a slope pulls one and how much of `sink` they take (shares of their height). */
-const APART = 0.5, MOST_SUNK = 0.7, SHALLOW = 0.25;
+/** Rocks with a size of their own: how close two may stand (a share of their radii), how far down a slope pulls one (on a wall more than half of it stands out) and how much of `sink` they take (shares of their height). */
+const APART = 0.5, MOST_SUNK = 0.4, SHALLOW = 0.25;
 
 /** Places groups of rocks on the ground. */
 export class OutcropRocks {
@@ -148,8 +148,8 @@ export class OutcropRocks {
         // Painted in (towards one in every place, whatever the slope, layers and density) or out (towards none) by hand.
         fit = PlantChannels.fit(Math.min(fit, 1) * o.density, c.plantsAtLocal(x - c.originX, z - c.originZ, ROCKS_CHANNEL));
         if (r0 >= fit) continue;
-        // Along the hillside: the outcrop's long side runs across the slope.
-        const across = Math.atan2(n[0], n[2]) + Math.PI / 2;
+        // Along the hillside: the outcrop's long side runs across the slope (an angle from x towards z).
+        const across = Math.atan2(-n[0], n[2]);
         const size = o.size[0] + (o.size[1] - o.size[0]) * Math.pow(random(), 1.6);
         const rocks = 3 + Math.floor(random() * 5), mark = c.plantKindAtLocal(x - c.originX, z - c.originZ, ROCKS_CHANNEL);
         for (let k = 0; k < rocks; k++) {
@@ -164,7 +164,7 @@ export class OutcropRocks {
           out.push({
             variant: Math.min(Math.floor(random() * variants), variants - 1),
             x: rx, y: gh - tall * (o.sink + random() * 0.1), z: rz,
-            turn: -across + (random() - 0.5) * 0.6,
+            turn: across + (random() - 0.5) * 0.6,
             width: w, height: tall, mark,
           });
         }

@@ -20,6 +20,15 @@ function slopedGround(degrees: number, layer = 2) {
 const auto = { density: 1, cell: 40, clusters: 0, fill: true };
 
 describe('terrain-outcrops', () => {
+  it('lie along the hillside, their long side across the slope', () => {
+    // It climbs along x, so level ground runs along z.
+    const g = slopedGround(30), rocks = OutcropRocks.place(g, g.c, 6, auto);
+    const spread = (axis: 'x' | 'z') => { let sum = 0; for (let i = 1; i < rocks.length; i++) { const d = Math.abs(rocks[i][axis] - rocks[i - 1][axis]); if (d < 25) sum += d; } return sum; };
+    expect(spread('z')).toBeGreaterThan(spread('x') * 1.5);
+    // The turn takes a rock's own x to (cos, sin) of x and z.
+    for (const r of rocks) expect(Math.abs(Math.sin(r.turn))).toBeGreaterThan(0.9);
+  });
+
   it('puts clusters of big rocks on slopes in its band, sunk into the ground, the same every time', () => {
     const g = slopedGround(30);
     const a = OutcropRocks.place(g, g.c, 6, auto);

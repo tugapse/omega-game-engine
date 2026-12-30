@@ -330,6 +330,11 @@ export class TerrainOutcropsBehaviour extends EntityBehaviour {
     return { key, parts: builtin.length ? OutcropRocks.instances(builtin, VARIANTS) : [], rocks: count, props };
   }
 
+  /** Changes with the entries and as their props load: the tiles are made again then. */
+  private get libraryKey(): string {
+    return this.entries.some((e) => e.enabled) ? `${JSON.stringify(this.entries)}:${this.library.version}` : '';
+  }
+
   /**
    * @private
    * @method upload
