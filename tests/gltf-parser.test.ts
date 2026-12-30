@@ -223,6 +223,15 @@ describe('GltfParser', () => {
     expect(model.materials[0].metallic).toBe(0);
   });
 
+  it('reads the own light of a material, times its strength', () => {
+    const emissiveFactor = [1, 0.5, 0.2];
+    const model = GltfParser.parse(makeGlb({
+      asset: { version: '2.0' },
+      materials: [{ name: 'Lamp', emissiveFactor, extensions: { KHR_materials_emissive_strength: { emissiveStrength: 4 } } }, { name: 'Dim', emissiveFactor }, { name: 'Dark', emissiveFactor: [0, 0, 0] }],
+    }));
+    expect(model.materials.map((m) => m.emissiveFactor)).toEqual([[4, 2, 0.8], [1, 0.5, 0.2], undefined]);
+  });
+
   it('parses .gltf JSON with data URI buffer and sets flatShading when requested', () => {
     const pos = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
     const b64 = Buffer.from(pos.buffer).toString('base64');

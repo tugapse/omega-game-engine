@@ -105,6 +105,9 @@ export class LitShader extends Shader {
 
     this.setFloat('u_reflection', this.material.reflection);
     this.setFloat('u_metallic', this.material.metallic);
+    const { emissiveColor: own, emissiveStrength: strength } = this.material;
+    this.setVec3('u_emissiveColor', [own.r ** 2.2 * strength, own.g ** 2.2 * strength, own.b ** 2.2 * strength]);
+    this.setFloat('u_emissiveStrength', strength);
     this.setInt('u_metallicRoughnessPacked', this.hasPackedMetallicRoughness() ? 1 : 0);
     // Always: cubemaps and plain textures must not share a unit, used or not.
     this.setInt('u_skyMap', REFLECTION_UNITS.sky);

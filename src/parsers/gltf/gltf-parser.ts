@@ -166,6 +166,8 @@ class GltfConverter {
         metallic: pbr?.metallicFactor ?? (pbr?.metallicRoughnessTexture ? 1.0 : 0.0),
         doubleSided: !!src.doubleSided,
       };
+      const glow = src.emissiveFactor, strength = src.extensions?.KHR_materials_emissive_strength?.emissiveStrength ?? 1;
+      if (glow?.some((c) => c > 0)) mat.emissiveFactor = [glow[0] * strength, glow[1] * strength, glow[2] * strength];
       if (src.alphaMode === 'MASK') {
         mat.alphaCutoff = src.alphaCutoff ?? 0.5;
       }
