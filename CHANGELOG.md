@@ -20,6 +20,7 @@
 
 - Rocks and stones from props that tell their size (`PropBinHeader.metres`) are that big on a terrain, whatever the size of the outcrop: a boulder as tall as a person or a cliff. They sit on the lowest ground under them and do not stand inside each other. Props baked without it are sized as before.
 - Collision `hull` in a baked prop's header: the convex hull of its simplest mesh (`PropHull`). The rocks of outcrops collide near the camera (`TerrainOutcropsBehaviour.colliderReach`, 40 m).
+- Rocks are meshes at any distance, never crossed planes with pictures of them as trees are: on a wall those were seen from the side. `TerrainOutcropsBehaviour.impostors` is gone.
 - Two more generated grounds, `forest` (fallen leaves and needles) and `cobble`.
 - One tree, grass or rock can be painted by itself: `paintPlantsAt` takes the `mark` of an entry or of a kind of grass, and only that one grows there, whatever the ground is (`PaintedKinds`, `TerrainChunkData.plantKinds`). An entry with `weight` 0 grows only where it is painted. A library holds up to 16 entries.
 - Grass that covers its ground: `GrassKind.blade` is a blade's width in metres. Such kinds have three levels of detail (many tufts in front of the camera, fewer and wider blades further away), stand on the slope, take the ground's colour at their foot, differ in height and tone over some metres, glow against the sun and shrink away at the edge of the grass.
