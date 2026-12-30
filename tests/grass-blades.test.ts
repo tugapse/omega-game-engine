@@ -4,9 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   (globalThis as any).WebGL2RenderingContext ??= new Proxy({}, { get: () => 0 });
 });
-import { BLADE_LEVELS, DEFAULT_TUFT, GRASS_PRESETS, GrassBlades, GroundTextures, INSTANCE_FLOATS, Instancing, TerrainGrassBehaviour, TerrainGrid, TerrainMaterial } from '../src';
+import { BLADE_LEVELS, DEFAULT_TUFT, GRASS_PRESETS, GrassBlades, GroundTextures, INSTANCE_FLOATS, Instancing, Scene, SceneEntity, TerrainGrassBehaviour, TerrainGrid, TerrainMaterial } from '../src';
 import { KindGroups } from '../src/terrain/grass/kind-groups';
 import { GrassField, GrassFieldView, GrassPart } from '../src/terrain/grass/grass-field';
+import { BladeBatches, BladePatch } from '../src/terrain/grass/blade-batches';
+import type { GrassHost, GrassLevel, TuftLook } from '../src/terrain/grass/grass-parts';
 import { GrassPatches } from '../src/terrain/grass/grass-patches';
 import { GrassSlope } from '../src/terrain/grass/grass-slope';
 import { GroundTint } from '../src/terrain/grass/ground-tint';
@@ -145,5 +147,57 @@ describe('grass saved before blades', () => {
     back.fromJson(JSON.parse(JSON.stringify(grass.toJsonObject())));
     expect(back.carpet).toBe(0.4);
     expect(back.kinds).toEqual(grass.kinds);
+  });
+});
+
+describe('the batches of blades', () => {
+  const setup = () => {
+    const scene = new Scene(), parent = new SceneEntity('Terrain'), batches = new BladeBatches();
+    scene.addEntity(parent);
+    const host = { gl: new Proxy({}, { get: () => () => null }), parent, wind: [1, 0, 0, 1], batches } as unknown as GrassHost;
+    const level: GrassLevel = { mesh: GrassBlades.tuft(tuft, 0.03, BLADE_LEVELS[0]), from: 0, to: 20 };
+    const look: TuftLook = { source: {}, dry: 0, wear: () => {} };
+    return { scene, batches, host, level, look, add: (p: BladePatch, l = look) => batches.add(host, level, l, [40, 60], p) };
+  };
+  const patch = (x: number, count = 2, green = 0.5): BladePatch => {
+    const data = new Float32Array(count * INSTANCE_FLOATS);
+    for (let i = 0; i < count; i++) Instancing.pack(data, i, x, 0, i);
+    return { data, count, bounds: { center: new Float32Array([x, 0, 0]) as never, radius: 2 }, ground: [0, green, 0, 0] };
+  };
+  // Six planes that everything within 50 m of the middle is inside of.
+  const planes = new Float32Array([1, 0, 0, 50, -1, 0, 0, 50, 0, 1, 0, 50, 0, -1, 0, 50, 0, 0, 1, 50, 0, 0, -1, 50]);
+  const eye = new Float32Array([0, 0, 0]) as never;
+
+  it('are one for each look, and gone with their last tile', () => {
+    const { scene, batches, add, look } = setup(), before = scene.objects.length, a = patch(0), b = patch(10);
+    const batch = add(a);
+    expect(add(b)).toBe(batch);
+    expect(add(patch(5), { ...look, source: {} })).not.toBe(batch);
+    expect(batches.size).toBe(2);
+    batches.remove(batch, a);
+    expect(batches.size).toBe(2);
+    batches.remove(batch, b);
+    expect(batches.size).toBe(1);
+    expect(scene.objects.length).toBe(before + 1);
+  });
+
+  it('draw the tiles in sight, the nearest first, each with its ground', () => {
+    const { add } = setup(), batch = add(patch(30, 2, 0.3)), set = vi.spyOn(batch, 'setInstances');
+    for (const p of [patch(4, 1, 0.7), patch(200), patch(10, 0)]) add(p);
+    batch.prepareView(planes, eye);
+    const [data, count] = set.mock.calls[0];
+    expect(count).toBe(3);
+    expect([data[0], data[12], data[24]]).toEqual([4, 30, 30]);
+    expect([data[9], data[21], data[33]].map((v) => +v.toFixed(2))).toEqual([0.7, 0.3, 0.3]);
+  });
+
+  it('copy nothing until what they draw changes', () => {
+    const { add } = setup(), p = patch(4), batch = add(p), set = vi.spyOn(batch, 'setInstances');
+    batch.prepareView(planes, eye);
+    batch.prepareView(planes, eye);
+    expect(set).toHaveBeenCalledTimes(1);
+    p.count = 1;
+    batch.prepareView(planes, eye);
+    expect(set).toHaveBeenCalledTimes(2);
   });
 });

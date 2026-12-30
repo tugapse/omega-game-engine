@@ -122,7 +122,7 @@ out vec3 v_round;
 // others (z, w). a_instanceB.w is the slope of their ground (grass-slope.ts).
 uniform vec4 u_bladeRange;
 // The ground's colour, and how much it changes over large patches (as terrain.frag does).
-uniform vec4 u_bladeGround;
+in vec4 a_instanceC;
 uniform vec3 u_cameraPosition;
 flat out vec3 v_ground;
 @INCLUDE_UTIL_FUNC
@@ -212,7 +212,7 @@ void main() {
   localPosition.y = a_instanceA.y + (localPosition.y - a_instanceA.y) * grown + dot(localPosition.xz - a_instanceA.xz, slope);
   localNormal = normalize(localNormal - vec3(slope.x, 0.0, slope.y) * localNormal.y);
   instancePhase = chance * 6.2831853;
-  v_ground = u_bladeGround.rgb * (1.0 + (noise3D(foot * 0.012) - 0.5) * u_bladeGround.w);
+  v_ground = a_instanceC.rgb * (1.0 + (noise3D(foot * 0.012) - 0.5) * a_instanceC.w);
 #endif
   v_tint = a_instanceB.z;
 #endif

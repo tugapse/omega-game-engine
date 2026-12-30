@@ -654,12 +654,13 @@ export class RenderPipeline extends JsonSerializable {
    * False when it has neither: the plain copy does.
    */
   private finish(camera: Camera, look: PostLook | null, view: ViewTargets, color: RenderTarget, output: RenderTarget | null, time: number): boolean {
-    const quality = this.postQuality, antiAliasing = this.antiAliasing;
+    const gl = this._gl, quality = this.postQuality, antiAliasing = this.antiAliasing;
     if (!this._final || (!look && antiAliasing !== AntiAliasing.Fxaa)) return false;
     const { toneMapping, exposure, saturation, contrast } = this.settings;
     this.withFullscreenState(() => this._final!.render({
       color, camera, depth: view.scene.depthTexture, look, quality, antiAliasing, time, targets: view.effects,
       tone: { toneMapping, exposure: exposure.value, saturation: saturation.value, contrast: contrast.value },
+      stretch: (output?.width ?? gl.drawingBufferWidth) / color.width,
       bindOutput: () => this.bindOutput(output),
     }));
     return true;

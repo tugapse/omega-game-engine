@@ -151,15 +151,50 @@ float ruleCover(int i, float height, float slope, float n, vec4 biome) {
     return band(hh, h.x, h.y, h.z) * band(ss, s.x, s.y, s.z) * min(dot(biome, u_layerBiome[i]), 1.0);
 }
 
+// How the place changes across the screen. Neighbouring pixels may have layers of other
+// sizes in the same place of the list: what `texture` worked out from them would draw lines.
+vec3 acrossX, acrossY;
+
+vec4 layerTexel(highp sampler2DArray tex, int i, vec2 at, vec2 dx, vec2 dy, float scale) {
+    return textureGrad(tex, vec3(at * scale, float(i)), dx * scale, dy * scale);
+}
+
 // Triplanar fades into the plain top view with `tri` (0 to 1).
 vec4 sampleLayer(highp sampler2DArray tex, int i, vec3 p, vec3 blend, float tri) {
     float scale = 1.0 / max(u_layerTiling[i].x, 0.01);
-    vec4 top = texture(tex, vec3(p.xz * scale, float(i)));
+    vec4 top = layerTexel(tex, i, p.xz, acrossX.xz, acrossY.xz, scale);
     if (tri <= 0.0) return top;
-    vec4 sides = texture(tex, vec3(p.zy * scale, float(i))) * blend.x
+    vec4 sides = layerTexel(tex, i, p.zy, acrossX.zy, acrossY.zy, scale) * blend.x
                + top * blend.y
-               + texture(tex, vec3(p.xy * scale, float(i))) * blend.z;
+               + layerTexel(tex, i, p.xy, acrossX.xy, acrossY.xy, scale) * blend.z;
     return mix(top, sides, tri);
+}
+
+// What the layers that show add up to.
+struct Ground {
+    vec3 color;
+    vec3 detail;   // their relief, flat on the ground
+    vec3 sides;    // the relief of steep ground, seen from its sides, in the world
+    float rough;
+};
+
+// Adds a layer, `share` (0 to 1) of the ground.
+void addLayer(inout Ground ground, int i, vec3 albedo, float share, float near, float flank, vec3 blend) {
+    vec4 own = u_layerTiling[i];
+    float scale = 1.0 / max(own.x, 0.01);
+    // Far away, the normal map's smallest mip (one texel, its average: about
+    // flat, its mean roughness), which every pixel shares in the cache.
+    vec4 nm = near < 1.0 ? textureLod(u_layerNormal, vec3(0.5, 0.5, float(i)), 16.0) : vec4(0.0);
+    if (near > 0.0) nm = mix(nm, layerTexel(u_layerNormal, i, v_position.xz, acrossX.xz, acrossY.xz, scale), near);
+    ground.color += pow(albedo + 0.0001, vec3(2.2)) * u_layerTint[i].rgb * share;
+    ground.detail += vec3((nm.rg * 2.0 - 1.0) * own.y, nm.b * 2.0 - 1.0) * share;
+    if (flank > 0.0) {
+        vec2 a = layerTexel(u_layerNormal, i, v_position.zy, acrossX.zy, acrossY.zy, scale).rg * 2.0 - 1.0;
+        vec2 c = layerTexel(u_layerNormal, i, v_position.xy, acrossX.xy, acrossY.xy, scale).rg * 2.0 - 1.0;
+        vec2 d = nm.rg * 2.0 - 1.0;
+        ground.sides += (vec3(0.0, a.y, a.x) * blend.x + vec3(d.x, 0.0, d.y) * blend.y + vec3(c.x, c.y, 0.0) * blend.z) * own.y * share;
+    }
+    ground.rough += nm.a * own.z * share;
 }
 
 void main() {
@@ -169,6 +204,8 @@ void main() {
     // behind other ground would be shaded in full.
     if (u_caveCount > 0 && inCaveAir((v_position - u_caveFrame.xyz) * u_caveFrame.w)) discard;
 #endif
+    acrossX = dFdx(v_position);
+    acrossY = dFdy(v_position);
     vec3 geo = normalize(v_normal);
     float slope = degrees(acos(clamp(geo.y, 0.0, 1.0)));
     float height = v_position.y - u_terrainBaseY;
@@ -183,28 +220,36 @@ void main() {
     float fine = near > 0.0 ? mix(0.5, noise3D(v_position * 0.31), near) : 0.5;
     float n = noise3D(v_position * 0.09) * 0.65 + fine * 0.35 - 0.5;
 
-    // 1. The rules: each layer covers those before it, where the biomes let it.
-    vec4 biome = texture(u_biomeMap, (v_uv * (u_biomeMapSize - 1.0) + 0.5) / u_biomeMapSize);
-    float w[MAX_LAYERS];
-    for (int i = 0; i < MAX_LAYERS; i++) w[i] = 0.0;
-    for (int i = 0; i < MAX_LAYERS; i++) {
-        float c = ruleCover(i, height, slope, n, biome);
-        for (int j = 0; j < i; j++) w[j] *= 1.0 - c;
-        w[i] = c;
-    }
+    // 1. The painting: its weights sum to how much of the rules it covers.
+    vec4 s0 = texture(u_splat0, v_uv);
+    vec4 s1 = texture(u_splat1, v_uv);
+    float ruled = 1.0 - clamp(s0.r + s0.g + s0.b + s0.a + s1.r + s1.g + s1.b + s1.a, 0.0, 1.0);
 
+    // 2. The rules: each layer covers those before it, where the biomes let it, so from the
+    // last one down each gets what those over it leave. Only the strongest few are kept:
+    // the others would hardly show, and every one that is read costs up to seven texels.
+    vec4 biome = texture(u_biomeMap, (v_uv * (u_biomeMapSize - 1.0) + 0.5) / u_biomeMapSize);
 #ifdef CAVE
     float under = smoothstep(0.5, 2.5, v_uv.x);
     float floorCover = smoothstep(0.5, 0.8, geo.y + n * 0.3);
-    for (int i = 0; i < MAX_LAYERS; i++) w[i] *= 1.0 - under;
-    w[min(u_caveLayers.x, MAX_LAYERS - 1)] += under * (1.0 - floorCover);
-    w[min(u_caveLayers.y, MAX_LAYERS - 1)] += under * floorCover;
+    ivec2 caveLayers = min(u_caveLayers, ivec2(MAX_LAYERS - 1));
 #endif
-
-    // 2. The painting on top: its weights sum to how much it covers.
-    vec4 s0 = texture(u_splat0, v_uv);
-    vec4 s1 = texture(u_splat1, v_uv);
-    float cover = clamp(s0.r + s0.g + s0.b + s0.a + s1.r + s1.g + s1.b + s1.a, 0.0, 1.0);
+    ivec3 layer = ivec3(0);   // the strongest first
+    vec3 weight = vec3(0.0);
+    float left = 1.0;
+    for (int i = MAX_LAYERS - 1; i >= 0; i--) {
+        float c = ruleCover(i, height, slope, n, biome), w = c * left;
+        left *= 1.0 - c;
+#ifdef CAVE
+        w *= 1.0 - under;
+        if (i == caveLayers.x) w += under * (1.0 - floorCover);
+        if (i == caveLayers.y) w += under * floorCover;
+#endif
+        w = w * ruled + (i < 4 ? s0[i & 3] : s1[i & 3]);
+        if (w > weight.x) { weight = vec3(w, weight.xy); layer = ivec3(i, layer.xy); }
+        else if (w > weight.y) { weight.yz = vec2(w, weight.y); layer.yz = ivec2(i, layer.y); }
+        else if (w > weight.z) { weight.z = w; layer.z = i; }
+    }
 
     // 3. Sample the layers that show, blended by their texture heights.
     // Steep ground takes them from its sides, at any distance: from above they are drawn out into streaks.
@@ -219,58 +264,30 @@ void main() {
     vec3 tb = pow(abs(geo), vec3(4.0));
     tb /= max(tb.x + tb.y + tb.z, 0.0001);
 
-    vec4 albedo[MAX_LAYERS];
-    float score[MAX_LAYERS];
-    float best = -1.0;
-    for (int i = 0; i < MAX_LAYERS; i++) {
-        score[i] = -1.0;
-        albedo[i] = vec4(0.0);
-    }
-    float strongest = 0.0;
-    for (int i = 0; i < MAX_LAYERS; i++) {
-        w[i] = w[i] * (1.0 - cover) + (i < 4 ? s0[i & 3] : s1[i & 3]);
-        strongest = max(strongest, w[i]);
-    }
     // A texel adds at most u_heightBlend to its layer's score, so a layer this
     // far under the strongest can never reach the blend: it is not sampled.
-    float least = u_heightBlend > 0.0 ? strongest - 2.0 * u_heightBlend - 0.12 : 0.0;
-    for (int i = 0; i < MAX_LAYERS; i++) {
-        if (w[i] < 0.004 || w[i] <= least) continue;
-        albedo[i] = sampleLayer(u_layerAlbedo, i, v_position, tb, tri);
-        score[i] = w[i] + albedo[i].a * u_heightBlend;
-        best = max(best, score[i]);
+    float least = max(u_heightBlend > 0.0 ? weight.x - 2.0 * u_heightBlend - 0.12 : 0.0, 0.004);
+    vec4 albedo0 = sampleLayer(u_layerAlbedo, layer.x, v_position, tb, tri), albedo1 = vec4(0.0), albedo2 = vec4(0.0);
+    vec3 score = vec3(weight.x + albedo0.a * u_heightBlend, -1.0, -1.0);
+    if (weight.y > least) {
+        albedo1 = sampleLayer(u_layerAlbedo, layer.y, v_position, tb, tri);
+        score.y = weight.y + albedo1.a * u_heightBlend;
+    }
+    if (weight.z > least) {
+        albedo2 = sampleLayer(u_layerAlbedo, layer.z, v_position, tb, tri);
+        score.z = weight.z + albedo2.a * u_heightBlend;
     }
     // Layers within the blend depth of the strongest show, the higher texels first.
-    float floorScore = best - max(u_heightBlend, 0.0001) - 0.12;
-    vec3 color = vec3(0.0);
-    vec3 detail = vec3(0.0);
-    vec3 sides = vec3(0.0);   // the relief of steep ground, seen from its sides, in the world
-    float rough = 0.0;
-    float total = 0.0;
-    for (int i = 0; i < MAX_LAYERS; i++) {
-        if (score[i] < 0.0) continue;
-        float b = u_heightBlend > 0.0 ? max(score[i] - floorScore, 0.0) : w[i];
-        if (b <= 0.0) continue;
-        // Far away, the normal map's smallest mip (one texel, its average: about
-        // flat, its mean roughness), which every pixel shares in the cache.
-        vec4 nm = textureLod(u_layerNormal, vec3(0.5, 0.5, float(i)), 16.0);
-        if (near > 0.0) nm = mix(nm, texture(u_layerNormal, vec3(v_position.xz / max(u_layerTiling[i].x, 0.01), float(i))), near);
-        color += pow(albedo[i].rgb + 0.0001, vec3(2.2)) * u_layerTint[i].rgb * b;
-        detail += vec3((nm.rg * 2.0 - 1.0) * u_layerTiling[i].y, nm.b * 2.0 - 1.0) * b;
-        if (flank > 0.0) {
-            float scale = 1.0 / max(u_layerTiling[i].x, 0.01);
-            vec2 a = texture(u_layerNormal, vec3(v_position.zy * scale, float(i))).rg * 2.0 - 1.0;
-            vec2 c = texture(u_layerNormal, vec3(v_position.xy * scale, float(i))).rg * 2.0 - 1.0;
-            vec2 d = nm.rg * 2.0 - 1.0;
-            sides += (vec3(0.0, a.y, a.x) * tb.x + vec3(d.x, 0.0, d.y) * tb.y + vec3(c.x, c.y, 0.0) * tb.z) * u_layerTiling[i].y * b;
-        }
-        rough += nm.a * u_layerTiling[i].z * b;
-        total += b;
-    }
-    total = max(total, 0.0001);
-    color /= total;
-    detail /= total;
-    rough /= total;
+    float floorScore = max(score.x, max(score.y, score.z)) - max(u_heightBlend, 0.0001) - 0.12;
+    vec3 share = max(u_heightBlend > 0.0 ? score - floorScore : weight, 0.0) * step(0.0, score);
+    share /= max(share.x + share.y + share.z, 0.0001);
+
+    Ground ground = Ground(vec3(0.0), vec3(0.0), vec3(0.0), 0.0);
+    if (share.x > 0.0) addLayer(ground, layer.x, albedo0.rgb, share.x, near, flank, tb);
+    if (share.y > 0.0) addLayer(ground, layer.y, albedo1.rgb, share.y, near, flank, tb);
+    if (share.z > 0.0) addLayer(ground, layer.z, albedo2.rgb, share.z, near, flank, tb);
+    vec3 color = ground.color, detail = ground.detail;
+    float rough = ground.rough;
 
     // Large patches a little lighter or darker, against visible tiling.
     color *= 1.0 + (noise3D(v_position * 0.012) - 0.5) * u_macroVariation;
@@ -281,7 +298,7 @@ void main() {
     vec3 bt = normalize(cross(t, geo));
     vec3 normal = normalize(mat3(t, bt, geo) * detail);
     normal = normalize(mix(geo, normal, clamp(geo.y * 1.4, 0.0, 1.0)));
-    if (flank > 0.0) normal = normalize(mix(normal, normalize(geo + sides / total * 1.3), flank));
+    if (flank > 0.0) normal = normalize(mix(normal, normalize(geo + ground.sides * 1.3), flank));
 
     vec3 lit = calculateLitColorWithNormal(color, normal, 0.04 * (1.0 - rough), rough, 1.0, vec3(0.0));
 #ifdef CAVE

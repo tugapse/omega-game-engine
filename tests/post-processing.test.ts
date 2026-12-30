@@ -1,4 +1,5 @@
 /** Post-process volumes: where they count, how they add up, what is saved, and the numbers of the final shader. */
+import { FinalPass } from '../src/post-processing/final-pass';
 import { mat3, vec3 } from 'gl-matrix';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -235,5 +236,11 @@ describe('several samples per pixel', () => {
   it('are as many as the GPU has, or none', () => {
     expect([RenderTarget.samplesFor(gl([8, 4, 2]), 'rgba16f', 4), RenderTarget.samplesFor(gl([2]), 'rgba16f', 4)]).toEqual([4, 2]);
     expect([RenderTarget.samplesFor(gl([]), 'rgba16f', 4), RenderTarget.samplesFor(gl([4]), 'rgba8', 0), RenderTarget.samplesFor(gl([4]), null, 4)]).toEqual([0, 0, 0]);
+  });
+});
+
+describe('a picture smaller than the screen', () => {
+  it('is sharpened, more the further it is stretched', () => {
+    expect([0.5, 1, 1.25, 1.5, 4].map((s) => FinalPass.sharpness(s))).toEqual([0, 0, 0.5, 1, 1]);
   });
 });

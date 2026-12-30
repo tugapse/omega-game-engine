@@ -8,6 +8,7 @@ in vec2 v_uv;
 uniform sampler2D u_screenTexture;
 uniform highp sampler2D u_depth;
 uniform vec2 u_texel;
+uniform float u_sharpen;   // 0 to 1: for a picture smaller than the screen it is shown on
 out vec4 fragColor;
 
 @INCLUDE_GRAIN_FUNC
@@ -72,8 +73,21 @@ vec2 smoothed() {
     return v_uv + (level ? vec2(0.0, shift * side) : vec2(shift * side, 0.0));
 }
 
+// Brings back what stretching a smaller picture over the screen softens. Never past the
+// colours around, so nothing gets a halo, and less where the contrast is already high.
+vec3 sharpened(vec3 color, vec2 uv) {
+    vec3 up = textureLod(u_screenTexture, uv + vec2(0.0, u_texel.y), 0.0).rgb, down = textureLod(u_screenTexture, uv - vec2(0.0, u_texel.y), 0.0).rgb;
+    vec3 left = textureLod(u_screenTexture, uv - vec2(u_texel.x, 0.0), 0.0).rgb, right = textureLod(u_screenTexture, uv + vec2(u_texel.x, 0.0), 0.0).rgb;
+    vec3 low = min(color, min(min(up, down), min(left, right))), high = max(color, max(max(up, down), max(left, right)));
+    vec3 room = sqrt(clamp(min(low, 1.0 - high) / max(high, 1e-3), 0.0, 1.0));
+    vec3 share = room * -0.2 * u_sharpen;
+    return clamp((color + (up + down + left + right) * share) / (1.0 + 4.0 * share), low, high);
+}
+
 void main() {
-    vec4 color = textureLod(u_screenTexture, smoothed(), 0.0);
+    vec2 at = smoothed();
+    vec4 color = textureLod(u_screenTexture, at, 0.0);
+    if (u_sharpen > 0.0) color.rgb = sharpened(color.rgb, at);
     fragColor = vec4(withGrain(color.rgb), color.a);
     gl_FragDepth = texture(u_depth, v_uv).r;
 }

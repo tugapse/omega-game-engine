@@ -28,6 +28,9 @@ export interface InstanceLayout {
 /** Place, turn about y, two scales, tint and phase: plants, and `InstancedMeshRendererBehaviour`. */
 export const COMPACT_INSTANCES: InstanceLayout = { floats: INSTANCE_FLOATS, attributes: INSTANCE_ATTRIBUTES };
 
+/** The same and the colour of the ground under it: blades of grass (`GRASS_BLADES`). */
+export const BLADE_INSTANCES: InstanceLayout = { floats: 12, attributes: [...INSTANCE_ATTRIBUTES, 'a_instanceC'] };
+
 /**
  * Any turn, three scales and a colour, for shaders compiled with INSTANCED_FULL:
  * a_instanceA = position (and one to spare), a_instanceB = a quaternion,

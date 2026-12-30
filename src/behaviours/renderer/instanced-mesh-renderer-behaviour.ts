@@ -1,5 +1,5 @@
 import { vec3 } from 'gl-matrix';
-import { INSTANCE_FLOATS, InstanceSource, Instancing } from '../../core/render/instancing';
+import { COMPACT_INSTANCES, InstanceLayout, InstanceSource, Instancing } from '../../core/render/instancing';
 import { Sphere, Culling } from '../../core/render/culling';
 import { MeshRendererBehaviour } from './mesh-renderer-behaviour';
 import { defineInspector } from '../../core/inspector/inspector-spec';
@@ -8,14 +8,12 @@ import { ShaderVariant } from '../../shaders/shader-variant';
 /** What instances may ask of a shader, in the order of `variant`. */
 const PARTS = ['INSTANCED', 'WIND', 'GRASS', 'PROP', 'PROP_NORMAL', 'ALPHA_CUT', 'IMPOSTOR', 'FADE', 'ROUND_LIGHT', 'GRASS_BLADES'] as const;
 
-/** Grass made of blades (`GrassBlades`), with `tipShade` and `tipColor`. */
+/** Grass made of blades (`GrassBlades`), with `tipShade` and `tipColor`; its instances are `BLADE_INSTANCES`. */
 export interface BladesLook {
   /** Instances nearer than the first or further than the second (m) are not drawn. */
   range: [number, number];
   /** Where they start to shrink and where they are gone (m). */
   edge: [number, number];
-  /** The ground's colour at their foot (linear), and how much it changes over large patches. */
-  ground: [number, number, number, number];
   /** How many of the blades are dry (0 to 1). */
   dry: number;
 }
@@ -77,6 +75,10 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * cover each other. Set before initialising.
    */
   fade: { start: number; end: number; into: boolean } | null = null;
+  /** How its instances are laid out: the renderers with numbers of their own add them after the usual ones. */
+  protected get layout(): InstanceLayout {
+    return COMPACT_INSTANCES;
+  }
   /** The mesh is blades of grass, on the slope and in the colour of their ground. Set before initialising. */
   blades: BladesLook | null = null;
   /** How many instances to draw (all when null). */
@@ -105,9 +107,9 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    * @param count The number of instances to process (defaults to calculated count).
    * @param bounds Around them, in the renderer's space, when known already.
    */
-  setInstances(data: Float32Array, count = Math.floor(data.length / INSTANCE_FLOATS), bounds?: Sphere): void {
+  setInstances(data: Float32Array, count = Math.floor(data.length / this.layout.floats), bounds?: Sphere): void {
     this.data = data;
-    this.total = Math.min(count, Math.floor(data.length / INSTANCE_FLOATS));
+    this.total = Math.min(count, Math.floor(data.length / this.layout.floats));
     this.version++;
     if (bounds) {
       vec3.copy(this.localBounds.center, bounds.center);
@@ -153,7 +155,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
    */
   override get instancing(): InstanceSource | null {
     const buffer = this.upload();
-    return buffer ? { buffer, count: this.instancesDrawn } : null;
+    return buffer ? { buffer, count: this.instancesDrawn, layout: this.layout } : null;
   }
 
   /** Its own cutoff, or its material's. */
@@ -199,7 +201,6 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     if (this.fade) shader.setVec3('u_fade', [this.fade.start, this.fade.end, this.fade.into ? 1 : 0]);
     if (this.blades) {
       shader.setVec4('u_bladeRange', [...this.blades.range, ...this.blades.edge]);
-      shader.setVec4('u_bladeGround', this.blades.ground);
       shader.setFloat('u_bladeDry', this.blades.dry);
     }
     if (this.tipShade > 0) {
@@ -229,7 +230,7 @@ export class InstancedMeshRendererBehaviour extends MeshRendererBehaviour {
     if (!this.buffer) this.buffer = gl.createBuffer();
     if (this.uploaded !== this.version) {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, this.total * INSTANCE_FLOATS) as Float32Array<ArrayBuffer>, gl.DYNAMIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, this.total * this.layout.floats) as Float32Array<ArrayBuffer>, gl.DYNAMIC_DRAW);
       this.uploaded = this.version;
     }
     return this.buffer;
